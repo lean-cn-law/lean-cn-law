@@ -237,7 +237,7 @@ private def subjects {db : Registry Edition} {k : ProvisionId} (s : Selected db 
   let s ← ((← registry).atEdition (article97.key `localQuota) edition).toOption
   return subjects s == some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩,
     [⟨"cn.election.deputyQuota"⟩,⟨"cn.election.selectionMethod"⟩],
-    ⟨"cn.constitution.art5.nationalLaw"⟩,⟨"cn.constitution.art59.prescribe"⟩)) == some true
+    ⟨"cn.legal.nationalLaw"⟩,⟨"cn.constitution.art59.prescribe"⟩)) == some true
 
 #guard HistoricalCorpus.supportedEditions.all fun edition => (show Option Bool from do
   let s ← ((← registry).atEdition (article97.key `localQuota) edition).toOption

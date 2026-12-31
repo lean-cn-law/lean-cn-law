@@ -259,8 +259,8 @@ private def roster : Option (List Nat) := do
 
 example : roster.isSome = true := by decide +kernel
 #guard HistoricalCorpus.supportedEditions.all fun e => (suppliers e).any fun xs =>
-  xs.length == 3 && xs.eraseDups.length == 3 && xs == [⟨"cn.constitution.art5.stateOrgans"⟩,
-    ⟨"cn.constitution.art5.socialAssociations"⟩,⟨"cn.constitution.citizen"⟩]
+  xs.length == 3 && xs.eraseDups.length == 3 && xs == [⟨"cn.category.stateOrgans"⟩,
+    ⟨"cn.category.socialAssociations"⟩,⟨"cn.constitution.citizen"⟩]
 
 #guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let db ← registry
@@ -277,7 +277,7 @@ example : roster.isSome = true := by decide +kernel
   let condition ← idAt required
   return states.all fun activeStatus =>
     let category := fun actor kind => FactStatus.ofBool
-      (actor == issue && kind == ⟨"cn.constitution.art5.stateOrgans"⟩)
+      (actor == issue && kind == ⟨"cn.category.stateOrgans"⟩)
     let active := fun source kind caseId operation =>
       if source == board && kind == (.category ⟨"cn.classification.investigation-body"⟩ ⟨"prc.npc.investigation_committee"⟩) &&
           caseId == inquiryId && operation == ⟨"cn.constitution.art71.investigate"⟩

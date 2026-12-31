@@ -89,7 +89,7 @@ private def exactCountrySourceMissing (e : CnLaw.Semantics.Constitution.Edition)
   let selected ← (db.atEdition (article35.key `politicalFreedoms) e).toOption
   let country := (← (query selected `politicalFreedoms.country).toOption).cursor
   let relay ← (country.resolve `stateNature.prcTerm).toOption
-  let .error .missingEvidence := relay.origin.resolve `paragraph5sentence1_1982.prcTerm | none
+  let .error .missingEvidence := relay.origin.resolve `preamble.paragraph5.sentence1.prcTerm | none
   return country.objectId.toOption.isNone
 
 #guard HistoricalCorpus.supportedEditions.all fun e => exactCountrySourceMissing e == some true

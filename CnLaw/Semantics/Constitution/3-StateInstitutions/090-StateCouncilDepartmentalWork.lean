@@ -269,7 +269,7 @@ private def publicationGeometry90? (e : Edition) :
 
 private def actualPublication90? := publicationGeometry90? .amended2018
 #guard actualPublication90? == some
-  ([ministry,commission], ⟨"cn-state-council"⟩, (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId),
+  ([ministry,commission], ⟨"cn-state-council"⟩, (⟨"cn.legal.nationalLaw"⟩ : ObjectId),
     [(⟨"cn.constitution.art90.regulationBasis"⟩ : ObjectId), (⟨"cn.constitution.art90.decisionBasis"⟩ : ObjectId), (⟨"cn.constitution.art90.orderBasis"⟩ : ObjectId)],
     (⟨"cn.constitution.art90.scope"⟩ : ObjectId), [(⟨"cn.constitution.art90.order"⟩ : ObjectId),(⟨"cn.constitution.art90.instruction"⟩ : ObjectId),(⟨"cn.constitution.art90.rule"⟩ : ObjectId)]) &&
   (⟨"cn.constitution.art90.order"⟩ : ObjectId) != (⟨"cn.constitution.art90.orderBasis"⟩ : ObjectId)
@@ -297,7 +297,7 @@ private def applies90 (publisher kind : ObjectRef) (event form : ObjectId)
     if (actor,event,scope,form) == (body,first,(⟨"cn.constitution.art90.scope"⟩ : ObjectId),(⟨"cn.constitution.art90.instruction"⟩ : ObjectId)) then state else .undetermined
   let basedOn := fun actor event statute council forms =>
     if (actor,event,statute,council,forms) ==
-      (body,first,(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId),⟨"cn-state-council"⟩,
+      (body,first,(⟨"cn.legal.nationalLaw"⟩ : ObjectId),⟨"cn-state-council"⟩,
         [(⟨"cn.constitution.art90.regulationBasis"⟩ : ObjectId),(⟨"cn.constitution.art90.decisionBasis"⟩ : ObjectId),(⟨"cn.constitution.art90.orderBasis"⟩ : ObjectId)])
     then .established else .undetermined
   applies90 body ministry first (⟨"cn.constitution.art90.instruction"⟩ : ObjectId) belongs within basedOn == state &&

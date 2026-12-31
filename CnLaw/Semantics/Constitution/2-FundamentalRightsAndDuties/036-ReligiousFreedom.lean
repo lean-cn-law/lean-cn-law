@@ -325,8 +325,8 @@ private def id36 (n : String) : ObjectId := ⟨"cn.constitution.art36." ++ n⟩
 private def state : ObjectId := ⟨"cn-prc"⟩
 private def citizen : ObjectId := ⟨"cn.constitution.citizen"⟩
 private def religion : ObjectId := ⟨"cn.constitution.art34.religion"⟩
-private def stateOrgan36 : ObjectId := ⟨"cn.constitution.art5.stateOrgans"⟩
-private def socialGroup36 : ObjectId := ⟨"cn.constitution.art5.socialAssociations"⟩
+private def stateOrgan36 : ObjectId := ⟨"cn.category.stateOrgans"⟩
+private def socialGroup36 : ObjectId := ⟨"cn.category.socialAssociations"⟩
 private def stateOrgan := stateOrgan36
 private def socialGroup := socialGroup36
 private def individual := RelationClaims.Category.personRef
@@ -688,7 +688,9 @@ private def abuseDemand36 (event : ObjectId) : Option AbuseDemands36 := do
   guard (plan.inputs == inputs.map Prod.fst && inputs.length == rows.length+2)
   return ⟨actorKey,methodKey,conductKey,rows,plan,inputs⟩
 private def AbuseDemands36.evaluate (d : AbuseDemands36) (facts : Observations AbuseCase36) : FactStatus :=
-  ((bindConditionObservations d.plan d.inputs).evaluate facts).and (d.conduct.read facts)
+  match bindConditionObservations d.plan d.inputs with
+  | .ok bound => (bound.evaluate facts).and (d.conduct.read facts)
+  | .error _ => .undetermined
 private def abusePlan36 (scope : FactStatus) (read : ObjectId → FactStatus) : FactStatus := (show Option FactStatus from do
   let d ← abuseDemand36 witnessActivity
   let facts ← d.inputs.mapM fun (_,key) => do
@@ -702,7 +704,8 @@ private def abusePlan36 (scope : FactStatus) (read : ObjectId → FactStatus) : 
         else some (read actual)
       | _ => none
     return (key,status)
-  return scope.and ((bindConditionObservations d.plan d.inputs).evaluate facts)).getD .undetermined
+  let bound ← (bindConditionObservations d.plan d.inputs).toOption
+  return scope.and (bound.evaluate facts)).getD .undetermined
 #guard abusePlan36 .established (indicators [id36 "person",id36 "means",id36 "harm",citizen]) == .established
 #guard abusePlan36 .established (indicators [id36 "person",id36 "means",id36 "harm"]) == .negated
 #guard abusePlan36 .established (indicators [id36 "person",id36 "disruption"]) == .negated

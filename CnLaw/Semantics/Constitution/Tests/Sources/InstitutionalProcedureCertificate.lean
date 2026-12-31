@@ -58,7 +58,7 @@ private def prescriptionSource : Option Bool := do
   guard (citation.targetKey == article2.key `powerOrgans &&
     citation.origin.objectReference.toOption == some (.object ⟨"cn-npc"⟩) &&
     legal.targetKey == RuleOfLaw.article5.key `constitutionalSupremacy &&
-    legal.origin.identity == some ⟨"cn.constitution.art5.nationalLaw"⟩ &&
+    legal.origin.identity == some ⟨"cn.legal.nationalLaw"⟩ &&
     act.identity == some ⟨"cn.constitution.art31.prescribeRegime"⟩ &&
     circumstance.node.row.grammar.adjunction)
   guard (citation.target.record.site.source.provision.law ==

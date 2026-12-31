@@ -356,18 +356,22 @@ structure ConductInput (s : Selected db key) where
 
 structure ConductCase (s : Selected db key) where
   private mk ::
-  condition : CompiledCondition Facts
+  sourcePlan : SourceConditionPlan
   inputs : List (ConductInput s)
+
+def ConductCase.condition (c : ConductCase s) := c.sourcePlan.plan
 
 omit [DecidableEq E] in
 /-- Reuse the native condition plan. All action branches must agree on
 the participants and the exact modal occurrence. A different independent
 clause or an unrelated observation cannot enter the same case. -/
 def Hit.conductCase {name : Lean.Name} (hit : Hit s name) : Except Failure (ConductCase s) := do
-  let .ok plan := interpret hit | throw .invalidTree
+  let .ok located := hit.conditionPlan | throw .invalidTree
+  let plan := located.plan
   let mut common : Option (Predication s) := none
-  let inputs ← plan.inputs.mapM fun field => do
-    let c := (← query s field).cursor
+  let inputs ← located.inputs.mapM fun input => do
+    let field := input.name
+    let c := input.binding
     unless hit.node.start ≤ c.id && c.id ≤ hit.id do throw .wrongSource
     let some id := c.identity | throw .missingEvidence
     let action := c.node.row.grammar.category == .lex .VERB
@@ -401,7 +405,8 @@ def Hit.conductCase {name : Lean.Name} (hit : Hit s name) : Except Failure (Cond
     let i := input.occurrence.id
     unless (p.subject.node.start ≤ i && i ≤ p.subject.id) ||
         (p.object.node.start ≤ i && i ≤ p.object.id) do throw .wrongSource
-  return ⟨plan,inputs⟩
+  let source ← located.certify (inputs.map (·.occurrence))
+  return ⟨source,inputs⟩
 
 omit [DecidableEq E] in
 def ConductCase.demands (c : ConductCase s) (event : T) (actor item : ObjectId) :
@@ -420,7 +425,9 @@ def ConductCase.evaluate [DecidableEq T] (c : ConductCase s) (event : T)
   | none => .undetermined
   | some target =>
     let keys := c.demands event actor target
-    (bindConditionObservations c.condition keys).evaluate facts
+    match c.sourcePlan.bind keys with
+    | .ok plan => plan.evaluate facts
+    | .error _ => .undetermined
 
 
 /-- A class-qualified ascription binds the qualifier and its category at
@@ -522,7 +529,9 @@ structure Procedure (s : Selected db key) where
   kind : NKind
   action : ObjectId
   steps : List (ProcedureStep s)
-  plan : CompiledCondition Facts
+  sourcePlan : SourceConditionPlan
+
+def Procedure.plan (p : Procedure s) := p.sourcePlan.plan
 
 /-- A marked conditional precedes a single normative predicate. Read
 only the plan's actual observations, preserving grouping and negation. -/
@@ -543,16 +552,19 @@ def Hit.procedure {name : Lean.Name} (root : Hit s name) : Except Failure (Proce
   let some words := focus.children | throw .invalidTree
   let [act] := words.filter (·.node.row.grammar.category == .lex .VERB) | throw .conflict
   unless act.node.children.isEmpty && act.node.row.grammar.dependency.isNone do throw .wrongSource
-  let .ok plan := interpret root | throw .wrongSource
+  let .ok located := root.conditionPlan | throw .wrongSource
+  let plan := located.plan
   if plan.inputs.isEmpty then throw .missingEvidence
-  let steps ← plan.inputs.mapM fun input => do
-    let predicate := (← query s input).cursor
-    unless includes condition predicate do throw .wrongSource
+  let steps ← located.inputs.mapM fun input => do
+    let predicate := input.binding
+    unless includes condition predicate && includes condition input.owner do throw .wrongSource
     let actor ← predicate.conditionSubject
     unless includes condition actor do throw .wrongSource
     let who ← actor.objectReference
-    return ProcedureStep.mk input predicate (← predicate.objectId) who
-  return ⟨subject,act,kind,← act.objectId,steps,plan⟩
+    return ProcedureStep.mk input.name predicate (← predicate.objectId) who
+  unless plan.inputs == steps.map (·.input) && (steps.map (·.predicate.id)).Nodup do throw .conflict
+  let source ← located.certify (steps.map (·.predicate))
+  return ⟨subject,act,kind,← act.objectId,steps,source⟩
 
 namespace Procedure
 
@@ -564,19 +576,27 @@ def demands (p : Procedure s) (event : T) (person : ObjectId) : List (Lean.Name 
 omit [DecidableEq E] in
 def rule (p : Procedure s) [DecidableEq T] (event : T) (person : ObjectId)
     (scope eligible occurrence : FactStatus) :
-    RulePair.Rule (Observations T) (NKind × ObjectId) FactStatus :=
+    Except Failure (RulePair.Rule (Observations T) (NKind × ObjectId) FactStatus) := do
   let keys := p.demands event person
-  let bound := bindConditionObservations p.plan keys
-  bound.toRule (p.kind,p.action) (fun _ => [scope,eligible,occurrence])
+  let bound ← p.sourcePlan.bind keys
+  return bound.toRule (p.kind,p.action) (fun _ => [scope,eligible,occurrence])
 
 omit [DecidableEq E] in
 /-- The occurrence is an independent premise, even when all procedural
 steps are known. No completed procedure by itself supplies a permission. -/
 theorem active (p : Procedure s) [DecidableEq T] (event : T) (person : ObjectId)
-    (scope eligible occurrence : FactStatus) (facts : Observations T) :
-    (p.rule event person scope eligible occurrence).activeStatus facts =
+    (scope eligible occurrence : FactStatus) (facts : Observations T)
+    (bound : CompiledCondition (Observations T))
+    (checked : p.sourcePlan.bind (p.demands event person) = .ok bound)
+    (rule : RulePair.Rule (Observations T) (NKind × ObjectId) FactStatus)
+    (built : p.rule event person scope eligible occurrence = .ok rule) :
+    rule.activeStatus facts =
       scope.and (eligible.and (occurrence.and (p.plan.evaluate fun field =>
         (((p.demands event person).lookup field).map (·.readCondition facts)).getD .undetermined))) := by
+  simp [Procedure.rule,checked] at built
+  subst rule
+  rw [bindConditionObservations_exact p.plan (p.demands event person) bound
+    (p.sourcePlan.bind_exact (p.demands event person) bound checked)]
   exact FactStatus.and_established _
 
 end Procedure
@@ -1211,18 +1231,22 @@ structure DatedOccurrenceKey (T : Type) where
 selected ascription. Condition evaluation remains the common interpreter. -/
 structure ConditionDemands (T : Type) (Result : Type := FactStatus) where
   private mk ::
-  plan : CompiledCondition Facts Result
+  sourcePlan : SourceConditionPlan Result
   demands : List (Lean.Name × FactKey T)
+
+def ConditionDemands.plan (d : ConditionDemands T Result) := d.sourcePlan.plan
 
 /-- A complete actual source condition binds every selected operand once.
 The same typed plan and evaluator also serve ascribed and beneficiary scopes. -/
 def Hit.locatedConditionDemands {name : Lean.Name} (root : Hit s name)
     (event : T) (person : ObjectId) : Except Failure (ConditionDemands T) := do
-  let .ok (plan,inputs) := root.conditionInputs | throw .invalidTree
+  let .ok located := root.conditionPlan | throw .invalidTree
+  let inputs := located.inputs
   let demands ← inputs.mapM fun input => do
     return (input.name,← input.observationDemand inputs event person)
-  unless plan.inputs == demands.map Prod.fst do throw .wrongSource
-  return ⟨plan,demands⟩
+  let source ← located.certify (inputs.map (·.owner))
+  checkLocatedConditionBindings located.plan inputs (inputs.map (·.owner)) demands
+  return ⟨source,demands⟩
 
 /-- Bind the actual predicate of a distributed condition. A named lexical
 case alternative qualifies the object of the embedded action; it does not
@@ -1232,7 +1256,8 @@ def Hit.distributedConditionDemands {name : Lean.Name} (root : Hit s name)
     (frame : PredicateContent s) (event : T) (person : ObjectId) :
     Except Failure (ConditionDemands T) := do
   unless root.node.start ≤ frame.predicate.id && frame.predicate.id ≤ root.id do throw .wrongSource
-  let .ok (plan,inputs) := root.conditionInputs | throw .invalidTree
+  let .ok located := root.conditionPlan | throw .invalidTree
+  let inputs := located.inputs
   unless !inputs.isEmpty do throw .missingEvidence
   let demands ← inputs.mapM fun input => do
     let [scope] := frame.distributed.filter (fun scope => scope.node.row.grammar.dependency == some .advcl &&
@@ -1265,35 +1290,52 @@ def Hit.distributedConditionDemands {name : Lean.Name} (root : Hit s name)
     let occurrence ← predicate.predicate.predicateOccurrence
     return (input.name,⟨s.record.site,input.owner.id,event,
       .qualifiedCondition person occurrence target (chosen ++ manner)⟩)
-  unless plan.inputs == demands.map Prod.fst do throw .wrongSource
-  return ⟨plan,demands⟩
+  let source ← located.certify (inputs.map (·.owner))
+  checkLocatedConditionBindings located.plan inputs (inputs.map (·.owner)) demands
+  return ⟨source,demands⟩
 
 private def AscribedAction.eligibilityUsing {name : Lean.Name} {Result : Type}
     (a : AscribedAction s)
-    (compile : Hit s name → Except ConditionError (CompiledCondition Facts Result))
+    (compile : Hit s name → Except ConditionError (LocatedConditionPlan s Result))
     (root : Hit s name) (event : T) (person : ObjectId) :
     Except Failure (ConditionDemands T Result) := do
   let actual ← root.cursor.ascribedActionFor a.predicate a.position.nominal
   unless actual.position.holder.id == a.position.holder.id &&
       actual.position.nominal.id == a.position.nominal.id do throw .wrongSource
   let some parts := root.cursor.children | throw .invalidTree
-  let .ok plan := compile root | throw .wrongSource
+  let .ok located := compile root | throw .wrongSource
+  let plan := located.plan
   let input ← a.position.holder.holderInput
   let key ← a.qualifiedHolder event person
   let groups ← (parts.filter (·.node.row.grammar.adjunction)).mapM
     (fun scope => scope.circumstanceDemands event person)
   let keys := (input,key) :: groups.flatten
-  unless plan.inputs == keys.map Prod.fst do throw .missingEvidence
-  return ⟨plan,keys⟩
+  unless conditionBindingShape plan keys && keys.all (fun (_,key) => key.site == s.record.site) do throw .wrongSource
+  let anchors ← located.inputs.mapM fun operand => do
+    if operand.name == input then return a.position.holder
+    let [(_,fact)] := keys.filter (fun pair => pair.1 == operand.name) | throw .wrongSource
+    if fact.occurrence == operand.owner.id then return operand.owner
+    if fact.occurrence == operand.binding.id then return operand.binding
+    throw .wrongSource
+  let source ← located.certify anchors
+  checkLocatedConditionBindings plan located.inputs anchors keys
+  return ⟨source,keys⟩
 
 def AscribedAction.eligibilityDemands {name : Lean.Name} (a : AscribedAction s)
     (root : Hit s name) (event : T) (person : ObjectId) :
     Except Failure (ConditionDemands T) :=
-  a.eligibilityUsing interpret root event person
+  a.eligibilityUsing Hit.conditionPlan root event person
 
+def ConditionDemands.evaluateChecked [DecidableEq T] (d : ConditionDemands T)
+    (force : FactStatus) (facts : Observations T) : Except Failure FactStatus := do
+  let plan ← d.sourcePlan.bind d.demands
+  return force.and (plan.evaluate facts)
+
+/-- Legacy status-only projection; authoritative judgments use the checked
+result and distinguish a malformed binding from absent observations. -/
 def ConditionDemands.evaluate [DecidableEq T] (d : ConditionDemands T)
     (force : FactStatus) (facts : Observations T) : FactStatus :=
-  force.and ((bindConditionObservations d.plan d.demands).evaluate facts)
+  (d.evaluateChecked force facts).toOption.getD .undetermined
 
 /-- A relative clause group qualifying a particular concrete nominal
 referent. Source subject roles stay within each actual relative clause;
@@ -1329,7 +1371,8 @@ def PredicateContent.locativeCondition {name : Lean.Name} (frame : PredicateCont
     throw .wrongSource
   let governor ← head.objectOccurrence
   let frames ← relative.relativePredications
-  let .ok (plan,inputs) := root.conditionInputs | throw .invalidTree
+  let .ok located := root.conditionPlan | throw .invalidTree
+  let inputs := located.inputs
   unless !inputs.isEmpty && inputs.length == frames.length do throw .missingEvidence
   let demands ← inputs.mapM fun input => do
     let [clause] := frames.filter (fun clause => clause.clause.id == input.owner.id &&
@@ -1341,9 +1384,10 @@ def PredicateContent.locativeCondition {name : Lean.Name} (frame : PredicateCont
     return (input.name,⟨s.record.site,input.owner.id,event,
       .nominalPredicateCondition region governor .acl source
         (subjectQualifications ++ objectQualifications ++ manner)⟩)
-  unless plan.inputs == demands.map Prod.fst do throw .wrongSource
+  let source ← located.certify (inputs.map (·.owner))
+  checkLocatedConditionBindings located.plan inputs (inputs.map (·.owner)) demands
   return ⟨marker,nominal,region,event,
-    ⟨s.record.site,head.id,event,.qualifiedMembership region governor []⟩,⟨plan,demands⟩⟩
+    ⟨s.record.site,head.id,event,.qualifiedMembership region governor []⟩,⟨source,demands⟩⟩
 
 structure LocalPropertyDemand (T : Type) where
   kind : FactKey (DatedOccurrenceKey T)
@@ -1402,8 +1446,9 @@ prunes only resolved subgroups. The external rule force is not a source atom. -/
 def AscribedAction.assessEligibility {name : Lean.Name} (a : AscribedAction s)
     (root : Hit s name) (event : T) (person : ObjectId) (force : FactStatus)
     (facts : Observations T) [DecidableEq T] : Except Failure ConditionAssessment := do
-  let d ← a.eligibilityUsing interpretAssessment root event person
-  let report := (bindConditionObservations d.plan d.demands).evaluate facts
+  let d ← a.eligibilityUsing Hit.assessmentConditionPlan root event person
+  let bound ← d.sourcePlan.bind d.demands
+  let report := bound.evaluate facts
   let status := force.and report.status
   return {report with status, pending := if status == .undetermined then report.pending else []}
 
@@ -1414,24 +1459,28 @@ def AscribedAction.conclusion {name : Lean.Name} (a : AscribedAction s)
     Except Failure (Except FactStatus (Position s)) := do
   let d ← a.eligibilityDemands root event person
   -- Eligibility's existing plan already includes declared exception scope.
+  let bound ← d.sourcePlan.bind d.demands
   let rule : CnLaw.RulePair.Rule (Observations T) (Position s) FactStatus :=
-    ⟨d.evaluate force,fun _ => .negated,a.position⟩
+    ⟨fun observed => force.and (bound.evaluate observed),fun _ => .negated,a.position⟩
   return rule.conclusion facts
 
 theorem AscribedAction.conclusion_status {name : Lean.Name} (a : AscribedAction s)
     (root : Hit s name) (event : T) (person : ObjectId) (force : FactStatus)
     (facts : Observations T) [DecidableEq T] (d : ConditionDemands T)
-    (h : a.eligibilityDemands root event person = .ok d) :
+    (h : a.eligibilityDemands root event person = .ok d)
+    (bound : CompiledCondition (Observations T))
+    (checked : d.sourcePlan.bind d.demands = .ok bound) :
     (a.conclusion root event person force facts).map (fun answer => answer.toOption.isSome) =
-      .ok (d.evaluate force facts == .established) := by
+      .ok (force.and (bound.evaluate facts) == .established) := by
   unfold AscribedAction.conclusion
   rw [h]
-  change (Except.ok ((match (d.evaluate force facts).and .established with
+  simp only [bind, Except.bind, checked]
+  change (Except.ok ((match (force.and (bound.evaluate facts)).and .established with
     | .established => (Except.ok a.position : Except FactStatus (Position s))
     | status => .error status).toOption.isSome) : Except Failure Bool) =
-      .ok (d.evaluate force facts == .established)
+      .ok (force.and (bound.evaluate facts) == .established)
   rw [FactStatus.and_established]
-  cases d.evaluate force facts <;> rfl
+  cases force.and (bound.evaluate facts) <;> rfl
 
 
 /-- Shared holder and any recognized source circumstances, with no invented
@@ -1440,7 +1489,7 @@ def AscribedAction.holderEligibility {name : Lean.Name} (a : AscribedAction s)
     (root : Hit s name) (event : T) (person : ObjectId) (force : FactStatus)
     (facts : Observations T) [DecidableEq T] : Except Failure FactStatus := do
   let d ← a.eligibilityDemands root event person
-  return d.evaluate force facts
+  d.evaluateChecked force facts
 
 /-- The ascribed holder's intransitive activity is observed independently
 of eligibility; the actual person is supplied by the case. -/
@@ -1943,9 +1992,8 @@ inductive BeneficiaryScope (T : Type) where
 private def Cursor.beneficiaryScope (scope : Cursor s) (event : T)
     (person : ObjectId) : Except Failure (BeneficiaryScope T × Option (OwnedNominalCondition s)) := do
   let head ← scope.nominalHead
-  let .ok compiled := interpretAssessmentAt (s := s) scope.id scope.node scope.located |
-    throw .wrongSource
-  let some plan := compiled | do
+  let .ok compiled := scope.assessmentConditionPlan | throw .wrongSource
+  let some located := compiled | do
     let some parts := scope.children | throw .invalidTree
     unless scope.id == head.id || parts.map (·.id) == [head.id] do throw .wrongSource
     return (.classOnly ⟨s.record.site,head.id,event,.state person (← head.objectId)⟩, none)
@@ -1961,8 +2009,16 @@ private def Cursor.beneficiaryScope (scope : Cursor s) (event : T)
   let alternatives ← group.groupedConditionDemands event person
   let classKey ← classPart.circumstanceDemand event person
   let keys := alternatives ++ [classKey]
-  unless plan.inputs == keys.map Prod.fst do throw .missingEvidence
-  return (.conditioned ⟨plan,keys⟩, some ⟨head,modifier⟩)
+  let plan := located.plan
+  unless conditionBindingShape plan keys && keys.all (fun (_,key) => key.site == s.record.site) do throw .wrongSource
+  let anchors ← located.inputs.mapM fun operand => do
+    let [(_,fact)] := keys.filter (fun pair => pair.1 == operand.name) | throw .wrongSource
+    if fact.occurrence == operand.owner.id then return operand.owner
+    if fact.occurrence == operand.binding.id then return operand.binding
+    throw .wrongSource
+  let source ← located.certify anchors
+  checkLocatedConditionBindings plan located.inputs anchors keys
+  return (.conditioned ⟨source,keys⟩, some ⟨head,modifier⟩)
 
 /-- The actual oblique recipient condition and independently sourced
 qualified act remain separate. One matching recipient never establishes
@@ -1974,16 +2030,15 @@ structure RecipientDemand (T : Type) where
 
 def RecipientFrame.demands (r : RecipientFrame s) (event : T) (person : ObjectId) :
     Except Failure (RecipientDemand T) := do
-  let .ok compiled := interpretAssessmentAt (s := s) r.recipients.id r.recipients.node r.recipients.located |
-    throw .wrongSource
-  let some plan := compiled | throw .missingEvidence
+  let .ok compiled := r.recipients.assessmentConditionPlan | throw .wrongSource
+  let some located := compiled | throw .missingEvidence
+  let plan := located.plan
   let some group := r.recipients.coordination | throw .wrongSource
   unless group.modifiers.isEmpty && r.recipients.node.row.group.isSome do throw .wrongSource
   -- The selected condition compiler has already validated source order
   -- and unique inputs. A member may contribute its head and separately
   -- marked nominal qualifiers. Bind each actual input once to its member.
-  let mut remaining ← plan.inputs.mapM fun input => do
-    return (input,(← query s input).id)
+  let mut remaining := located.inputs.map (fun input => (input.name,input.binding.id))
   let mut keys := []
   for member in group.members do
     let memberInputs := remaining.takeWhile (fun (_,id) => member.node.start ≤ id && id ≤ member.id)
@@ -2000,8 +2055,12 @@ def RecipientFrame.demands (r : RecipientFrame s) (event : T) (person : ObjectId
         pure [edge]
       keys := (input,(⟨s.record.site,id,event,.qualifiedMembership person category scope⟩ : FactKey T)) :: keys
   keys := keys.reverse
-  unless remaining.isEmpty && plan.inputs == keys.map Prod.fst do throw .missingEvidence
-  return ⟨⟨plan,keys⟩,← r.frame.participationDemands event (some person)⟩
+  unless remaining.isEmpty && conditionBindingShape plan keys &&
+      keys.all (fun (_,key) => key.site == s.record.site) do throw .wrongSource
+  let anchors := located.inputs.map (·.binding)
+  let source ← located.certify anchors
+  checkLocatedConditionBindings plan located.inputs anchors keys
+  return ⟨⟨source,keys⟩,← r.frame.participationDemands event (some person)⟩
 
 /-- A recipient qualification is decided separately from the event's
 other facets. The qualifier key contains the actual selected recipient
@@ -2009,7 +2068,8 @@ and predicate/target occurrences; an unrelated observation cannot answer it. -/
 def RecipientDemand.qualificationReports [DecidableEq T] (d : RecipientDemand T)
     (scope : FactStatus) (actor : ObjectId) (facts : Observations T) :
     Option (List (ObjectId × FactStatus)) := do
-  let eligible := ((bindConditionObservations d.eligibility.plan d.eligibility.demands).evaluate facts).status
+  let bound ← (d.eligibility.sourcePlan.bind d.eligibility.demands).toOption
+  let eligible := (bound.evaluate facts).status
   let groups ← d.performance.mapM fun key => do
     let .participation p := key.role | none
     let keys ← key.participationQualificationDemands
@@ -2037,12 +2097,16 @@ def BeneficiaryScope.evaluate [DecidableEq T] (scope : BeneficiaryScope T)
     (force : FactStatus) (facts : Observations T) : FactStatus :=
   match scope with
   | .classOnly key => force.and (key.read facts)
-  | .conditioned plan => force.and ((bindConditionObservations plan.plan plan.demands).evaluate facts).status
+  | .conditioned plan =>
+    match plan.sourcePlan.bind plan.demands with
+    | .ok bound => force.and (bound.evaluate facts).status
+    | .error _ => .undetermined
 
 def BeneficiaryScope.assessment [DecidableEq T] (scope : BeneficiaryScope T)
     (force : FactStatus) (facts : Observations T) : Option ConditionAssessment := do
   let .conditioned plan := scope | none
-  let report := (bindConditionObservations plan.plan plan.demands).evaluate facts
+  let bound ← (plan.sourcePlan.bind plan.demands).toOption
+  let report := bound.evaluate facts
   let status := force.and report.status
   return {report with status, pending := if status == .undetermined then report.pending else []}
 
@@ -2272,7 +2336,7 @@ structure StatutoryExceptionDemand (s : Selected db key) (T : Type) where
   event : DatedOccurrenceKey T
   holder : ObjectId
   holderClass : ObjectRef
-  premise : CompiledCondition Facts
+  premiseSource : SourceConditionPlan
   premiseDemand : Lean.Name × FactKey (DatedOccurrenceKey T)
   exceptionPlan : CompiledCondition Facts
   exceptionInput : Lean.Name
@@ -2281,6 +2345,8 @@ structure StatutoryExceptionDemand (s : Selected db key) (T : Type) where
   operation : ObjectId
   matter : SourceObjectOccurrence
   whole : FactKey (DatedOccurrenceKey T)
+
+def StatutoryExceptionDemand.premise (d : StatutoryExceptionDemand s T) := d.premiseSource.plan
 
 structure StatutoryExceptionCitation (T : Type) where
   authority : FactKey (DatedOccurrenceKey T)
@@ -2306,11 +2372,11 @@ def PredicateContent.statutoryExceptionDemand {name : Lean.Name} (frame : Predic
   let some subject := frame.subject | throw .missingField
   let reference ← (← subject.nominalHead).objectReference
   unless reference != .unidentified do throw .missingEvidence
-  let .ok (scope,inputs) := root.conditionScopeInputs | throw .invalidTree
-  let some exceptionPlan := scope.exceptionPlan | throw .missingEvidence
-  let [premise] := inputs.filter (fun entry => scope.premise.inputs.contains entry.name) | throw .wrongSource
-  let [exception] := inputs.filter (fun entry => exceptionPlan.inputs.contains entry.name) | throw .wrongSource
-  unless inputs.length == 2 && frame.distributed.any (·.id == premise.owner.id) do throw .wrongSource
+  let .ok (premisePlan,possibleException) := root.conditionScopePlans | throw .invalidTree
+  let some exceptionPlan := possibleException | throw .missingEvidence
+  let [premise] := premisePlan.inputs | throw .wrongSource
+  let [exception] := exceptionPlan.inputs | throw .wrongSource
+  unless frame.distributed.any (·.id == premise.owner.id) do throw .wrongSource
   let trigger ← premise.owner.verbalConditionDemand premise.binding event holder
   let (head,attachments) ← exception.owner.nominalStructure
   unless head.id == exception.binding.id do throw .wrongSource
@@ -2327,7 +2393,8 @@ def PredicateContent.statutoryExceptionDemand {name : Lean.Name} (frame : Predic
   for attachment in attachments.filter (·.id != relative.id) do
     let _ ← nominalQualificationEdges (attachment.id-attachment.node.start+1) head.id attachment
   let action ← frame.predicate.objectId
-  return ⟨event,holder,reference,scope.premise,(premise.name,trigger),exceptionPlan,exception.name,
+  let premiseSource ← premisePlan.certify [premise.owner]
+  return ⟨event,holder,reference,premiseSource,(premise.name,trigger),exceptionPlan.plan,exception.name,
     prescribes.predicate.id,law,action,item,
     ⟨s.record.site,exception.owner.id,event,.applicability law none action event.event item.identity⟩⟩
 

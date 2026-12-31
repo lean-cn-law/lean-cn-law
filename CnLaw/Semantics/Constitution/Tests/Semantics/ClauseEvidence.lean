@@ -10,9 +10,9 @@ def person : ObjectId := ⟨"holder"⟩
 def event : ObjectId := ⟨"occasion"⟩
 def other : ObjectId := ⟨"other"⟩
 def committee : ObjectId := ⟨"cn-npcsc"⟩
-def chair : ObjectId := ⟨"cn.constitution.art65.chair"⟩
-def deputy : ObjectId := ⟨"cn.constitution.art65.viceChair"⟩
-def secretary : ObjectId := ⟨"cn.constitution.art65.secretaryGeneral"⟩
+def chair : ObjectId := ⟨"cn.office.npcscChair"⟩
+def deputy : ObjectId := ⟨"cn.office.npcscViceChair"⟩
+def secretary : ObjectId := ⟨"cn.office.npcscSecretaryGeneral"⟩
 
 variable {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
 

@@ -434,9 +434,13 @@ private def ClauseTree.contrastEndpointsAt (tree : ClauseTree Component) (itemPa
 not a split at the position of a manually distinguished verb. -/
 private def ClauseTree.governedFrames? (tree : ClauseTree Component)
     (itemPath : GornAddress) (selected : RoseTree (SelectedNode SourcePayloadBinding))
-    (frames : List SourcePredicateFrame) :
+    (frames : List SourcePredicateFrame) (links : List (GornAddress × GornAddress))
+    (grantOnly : Bool := true) :
     Option (List (GovernedClause CnLaw.Objects.ObjectId SourcePayloadBinding)) := do
   guard (!frames.isEmpty)
+  -- An absent modality is not an ambiguous modality. Shared phrase modality
+  -- stays on the source frame and is not distributed to its lexical heads.
+  guard (frames.all fun frame => frame.modalityBindings.length <= 1)
   let actions ← frames.mapM fun frame => do
     let identity ← frame.predicate
     let head ← frame.headBinding
@@ -447,12 +451,18 @@ private def ClauseTree.governedFrames? (tree : ClauseTree Component)
   -- Coordinated lexical heads with the identical realized argument scope
   -- form one clause; distinct occurrences never merge by ObjectId.
   let key := fun (frame : SourcePredicateFrame) =>
-    (frame.source, frame.arguments.map (fun argument => (argument.role, argument.source)))
-  let affirmative := frames.filter (fun frame => frame.modality?.isNone || frame.modality? == some .power)
-  let restrictive := frames.filter (fun frame => frame.modality? == some .prohibition)
+    (frame.source, frame.arguments.map (fun argument => (argument.role, argument.source)),
+      if grantOnly then none else frame.modalityBinding?.map (fun modal => (modal.source, modal.value)))
+  -- The existing authority projection keeps its original grant boundary.
+  -- The structural view instead retains each modality's own occurrence;
+  -- it never pairs two norms merely because they form a contrast.
+  let affirmative := if grantOnly then
+    frames.filter (fun frame => frame.modality?.isNone || frame.modality? == some .power)
+    else frames
+  let restrictive := if grantOnly then frames.filter (fun frame => frame.modality? == some .prohibition)
+    else []
   guard (!affirmative.isEmpty && affirmative.length + restrictive.length == frames.length)
   let groups := (affirmative.map key).eraseDups
-  let links := tree.contrastEndpointsAt itemPath
   -- Resolve only the opposite actual endpoint. Do not interpret general
   -- contrast as a restriction or duplicate it across multiple grants.
   let assigned ← restrictive.mapM fun frame => do
@@ -469,7 +479,7 @@ private def ClauseTree.governedFrames? (tree : ClauseTree Component)
     let some first := localFrames.head? | none
     let headPaths := localFrames.map (·.headSource)
     let targets := (first.arguments.filter SourceArgumentBinding.governedTarget).map (·.source)
-    guard (!targets.isEmpty)
+    guard (!grantOnly || !targets.isEmpty)
     let targetTrees ← targets.mapM (selectedAt? itemPath selected)
     guard (targetTrees.all (fun target => target.values.any (·.binding.isSome)))
     let shared := tree.sharedPredicateScopesAt first.source
@@ -500,17 +510,49 @@ private def ClauseTree.governedFrames? (tree : ClauseTree Component)
   guard (sourceBindings.all (fun path => covered.any (fun outer => sourceContains outer path)))
   return projections.map Prod.fst
 
-/-- Native source frames, not an author role sum, assemble each actual
-numbered item. Only the legacy typed reader still uses its old projection. -/
-def ClauseTree.numberedGovernedItems? (tree : ClauseTree Component)
+/-- One item resolver for every numbered projection. Labels must be from
+this actual item roster, including items without a predicate. -/
+private def ClauseTree.numberedSelectedFrames? (tree : ClauseTree Component)
     (source : NumberedSource SourcePayloadBinding) :
-    Option (List (String × GovernedItem CnLaw.Objects.ObjectId SourcePayloadBinding CnLaw.Objects.ObjectId)) := do
+    Option (List (GornAddress × String × Option (List SourcePredicateFrame) ×
+      RoseTree (SelectedNode SourcePayloadBinding))) := do
   let origin ← source.origin
   let items ← tree.numberedPredicateItemsAt? origin
   guard (items.map (fun (_, label, _) => label) == source.items.map Prod.fst)
-  items.zip source.items |>.mapM fun ((itemPath, label, frames), (_, selected)) => do
+  return (items.zip source.items).map fun ((path, label, frames), (_, selected)) =>
+    (path, label, frames, selected)
+
+/-- Actual normative source groups, not a decision on legal applicability.
+`none` groups means no predicate was resolved; it does not establish an open
+or unrestricted norm. All local and scoped modality bindings remain in the
+frames. A contrast is only a syntactic link; no restriction is thereby asserted. -/
+structure NumberedNormativeGroups where
+  item : GornAddress
+  label : String
+  groups : Option (List (GovernedClause CnLaw.Objects.ObjectId SourcePayloadBinding))
+  contrasts : List (GornAddress × GornAddress)
+
+/-- Reuse the exact same checked argument, scope, target, and source-coverage
+projection as the authority reader. No group is an authorization by itself. -/
+def ClauseTree.numberedNormativeGroups? (tree : ClauseTree Component)
+    (source : NumberedSource SourcePayloadBinding) : Option (List NumberedNormativeGroups) := do
+  let items ← tree.numberedSelectedFrames? source
+  items.mapM fun (path, label, frames, selected) => do
+    let links := tree.contrastEndpointsAt path
+    let groups ← match frames with
+      | none => pure none
+      | some frames => some <$> tree.governedFrames? path selected frames links false
+    return ⟨path, label, groups, links⟩
+
+/-- Native source frames, not an author role sum, assemble each actual
+numbered grant. Only the legacy typed reader uses its old projection. -/
+def ClauseTree.numberedGovernedItems? (tree : ClauseTree Component)
+    (source : NumberedSource SourcePayloadBinding) :
+    Option (List (String × GovernedItem CnLaw.Objects.ObjectId SourcePayloadBinding CnLaw.Objects.ObjectId)) := do
+  let items ← tree.numberedSelectedFrames? source
+  items.mapM fun (itemPath, label, frames, selected) => do
     let item ← match frames with
-      | some frames => (.governed ·) <$> tree.governedFrames? itemPath selected frames
+      | some frames => (.governed ·) <$> tree.governedFrames? itemPath selected frames (tree.contrastEndpointsAt itemPath)
       | none => do
         let (path, basis) ← tree.numberedOpenHead? itemPath
         let basisNode ← selectedAt? itemPath selected path

@@ -32,7 +32,7 @@ private def check (e : Edition) : Option Bool := do
   let .ballot _ bill ← ordinary.countSyntax.toOption | none
   let [den,relation,num,cmp] := proposed.threshold.operands | none
   let [d,_,n,_] := vote.threshold.operands | none
-  let member : ObjectId := ⟨"cn.constitution.art59.deputy"⟩
+  let member : ObjectId := ⟨"cn.office.npcDeputy"⟩
   let committee : ObjectId := ⟨"cn-npcsc"⟩
   guard (proposed.route == .alternative committee && proposed.member == member &&
     proposed.action == ⟨"cn.constitution.art64.proposeAmendment"⟩ &&

@@ -275,3 +275,68 @@ example (system key : ObjectId) : (ObjectRef.category system key).categoryKeyFor
       second.targetOwner == some seed.targetKey &&
       second.evidence.map (·.site) == some seed.target.record.site)
   return true).getD false
+
+
+-- One logical owner and its term across disjoint source versions: the
+-- selected edition, never a suffix in the name, supplies legal authority.
+formalized_article versionedFixture retained_from .enactedinitial where
+  | S provision.item source 11 "1" retained_from .enactedinitial through .enactedinitial
+    | NOUN "first" export_term concept => model value : ObjectId := ⟨"fixture.first"⟩
+    | PUNCT "."
+  | S provision.item source 13 "2" retained_from .amendedcurrent
+    | NOUN "current" export_term concept => model value : ObjectId := ⟨"fixture.current"⟩
+    | PUNCT "."
+  | S reader source 12 "1"
+    | NOUN "term" => use_term versionedFixture.provision.item.concept as selectedValue
+    | NOUN "alias" => model sharedValue := versionedFixture.provision.item.value
+    | PUNCT "."
+
+private def variantPin (key : ProvisionId) (e : Edition) : Option Site := do
+  let ref ← editionFamily.reference? e
+  let located : Option (ArticleId × String × Nat × String) :=
+    if key == versionedFixture.key `reader then some (12,"1",1,"termalias.")
+    else if key == versionedFixture.key `provision.item then
+      if e == .enactedinitial then some (11,"1",1,"first.")
+      else if e == .amendedcurrent then some (13,"2",2,"current.") else none
+    else none
+  let (article,p,n,text) ← located
+  return ⟨key,⟨"fixture","versioned-digest",article,[n]⟩,.paragraph p,
+    LawSource.SourceText.inEdition ref article p text⟩
+
+private def variantCorpus (key : ProvisionId) (ref : CnLaw.Edition.Reference) : Option Site := do
+  let e ← editions.find? (fun e => editionFamily.reference? e == some ref)
+  variantPin key e
+
+private def variantDb := registry editionFamily.reference? variantCorpus variantPin [versionedFixture]
+
+#guard (show Option Bool from do
+  let db ← variantDb.toOption
+  let key := versionedFixture.key `provision.item
+  let a ← (db.atEdition key .enactedinitial).toOption
+  let b ← (db.atEdition key .amendedcurrent).toOption
+  guard (a.record.site.identity == b.record.site.identity && a.ref != b.ref &&
+    a.record.site.address == .paragraph "1" && b.record.site.address == .paragraph "2" &&
+    a.record.site.position.article == .ordinary 11 && b.record.site.position.article == .ordinary 13 &&
+    a.record.site.source.quotation == "first." && b.record.site.source.quotation == "current." &&
+    !validate b a.record.site a.record.tree.rows)
+  let .error .absent := db.atEdition key .amendedmiddle | none
+  for e in editions do
+    let citing ← (db.atEdition (versionedFixture.key `reader) e).toOption
+    let citingTerm ← (query citing `reader.selectedValue).toOption
+    let aliasHit ← (query citing `reader.sharedValue).toOption
+    if e == .amendedmiddle then
+      guard ((citingTerm.cursor.resolve `versionedFixture.provision.item.concept).toOption.isNone &&
+        aliasHit.cursor.objectId.toOption.isNone)
+    else
+      let expected : ObjectId := if e == .enactedinitial then ⟨"fixture.first"⟩ else ⟨"fixture.current"⟩
+      let origin ← (citingTerm.cursor.resolve `versionedFixture.provision.item.concept).toOption
+      guard (origin.targetKey == key && origin.target.edition == e &&
+        origin.origin.objectId.toOption == some expected && aliasHit.cursor.objectId.toOption == some expected &&
+        (citingTerm.cursor.resolve `versionedFixture.provision.wrong.concept).toOption.isNone)
+  let [first,_,_] := versionedFixture.sentences | none
+  let duplicated := {versionedFixture with sentences := first :: versionedFixture.sentences}
+  let .error .conflict := registry editionFamily.reference? variantCorpus variantPin [duplicated] | none
+  let wrongPin := fun key e => (variantPin key e).map fun site => {site with identity := versionedFixture.key `reader}
+  let wrong ← (registry editionFamily.reference? variantCorpus wrongPin [versionedFixture]).toOption
+  guard ((wrong.atEdition key .enactedinitial).toOption.isNone)
+  return true).getD false

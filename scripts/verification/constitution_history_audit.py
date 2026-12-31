@@ -78,12 +78,12 @@ private def diagnoseArticle (article : Article Edition Label Bindings) (db : Reg
   match article.entries (fun key e => (db.reference e).bind (db.corpus key)) with
   | .error reason => IO.println s!"DIAGNOSTIC {article.name} entries: {repr reason}"
   | .ok entries =>
-    for (sentence,entry) in article.sentences.zip entries do
+    for entry in entries do
       match entry.plan.get with
       | .error reason => IO.println s!"DIAGNOSTIC {article.name} key={entry.identity.key} plan: {repr reason}"
       | .ok plan =>
         for (edition,i) in article.domain.editions.zipIdx do
-          if article.scope.contains i && sentence.scope.contains i then
+          if (article.activeSentences i).any (fun sentence => article.key sentence.owner == entry.identity) then
             let some ref := db.reference edition | continue
             noteFailure s!"{article.name} key={entry.identity.key} declared" (entry.declared edition)
             noteFailure s!"{article.name} key={entry.identity.key} treeAt" (plan.treeAt edition)

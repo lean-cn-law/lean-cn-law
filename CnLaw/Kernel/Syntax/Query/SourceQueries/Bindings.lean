@@ -180,14 +180,17 @@ def SourcePredicateFrame.quantifierAt? (frame : SourcePredicateFrame) (role : UD
 /-- The explicit legal modality can be realized by the head or by its
 actual auxiliary or copula. A grammatical marker without a modality payload does
 not create one; simultaneous typed sources stay ambiguous. -/
-def SourcePredicateFrame.modalityBinding? (frame : SourcePredicateFrame) :
-    Option (SourceBinding CnLaw.NKind) := do
+def SourcePredicateFrame.modalityBindings (frame : SourcePredicateFrame) :
+    List (SourceBinding CnLaw.NKind) :=
   let project := fun meaning => match meaning with
     | SourceAtomicMeaning.modality value => some value
     | _ => none
-  let candidates := (frame.headBinding.bind (·.projectMeaning? project)).toList ++
+  (frame.headBinding.bind (·.projectMeaning? project)).toList ++
     frame.meaningBindingsAt .aux project ++ frame.meaningBindingsAt .cop project
-  let [binding] := candidates | none
+
+def SourcePredicateFrame.modalityBinding? (frame : SourcePredicateFrame) :
+    Option (SourceBinding CnLaw.NKind) := do
+  let [binding] := frame.modalityBindings | none
   return binding
 
 def SourcePredicateFrame.modality? (frame : SourcePredicateFrame) : Option CnLaw.NKind :=

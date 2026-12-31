@@ -121,7 +121,7 @@ private def meetingGeometry? (edition : CnLaw.Semantics.Constitution.Edition) (a
 #guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
   .amended1999,.amended2004,.amended2018].all fun edition =>
     conduct.all (fun action => meetingGeometry? edition action ==
-      some (npc,(⟨"cn.constitution.art59.deputy"⟩ : ObjectId),npc,(⟨"cn.constitution.art61.meeting"⟩ : ObjectId))) &&
+      some (npc,(⟨"cn.office.npcDeputy"⟩ : ObjectId),npc,(⟨"cn.constitution.art61.meeting"⟩ : ObjectId))) &&
     (meetingGeometry? edition ⟨"unlisted-action"⟩).isNone
 
 private def protectionAt (holder meeting event action : ObjectId)

@@ -15,7 +15,7 @@ structure ComparisonFrame (s : Selected db key) where
   comparators : List (Cursor s)
   requirement : EmbeddedPredication s
   result : EmbeddedPredication s
-  premise : CompiledCondition Facts ConditionAssessment
+  premise : LocatedConditionPlan s ConditionAssessment
   input : Lean.Name
 
 /-- Only a local ccomp and its actual conditional adverbial own these
@@ -36,13 +36,12 @@ def Cursor.comparisonFrame (governor : Cursor s) : Except Failure (ComparisonFra
       requirement.modifiers.isEmpty && requirement.obliques.isEmpty && result.obliques.isEmpty do
     throw .wrongSource
   let some root := governor.parent? | throw .wrongSource
-  let .ok compiled := interpretAssessmentAt (s := s) root.id root.node root.located |
-    throw .wrongSource
+  let .ok compiled := root.assessmentConditionPlan | throw .wrongSource
   let some premise := compiled | throw .missingEvidence
   let [input] := premise.inputs | throw .conflict
-  let hit ← query s input
-  unless condition.node.start ≤ hit.id && hit.id ≤ condition.id do throw .wrongSource
-  return ⟨issuer,governor,group.members,requirement,result,premise,input⟩
+  unless condition.node.start ≤ input.owner.node.start && input.owner.id ≤ condition.id &&
+      input.binding.node.start ≤ requirement.predicate.id && requirement.predicate.id ≤ input.binding.id do throw .wrongSource
+  return ⟨issuer,governor,group.members,requirement,result,premise,input.name⟩
 
 structure ComparisonDemand (T : Type) where
   private mk ::
@@ -50,7 +49,7 @@ structure ComparisonDemand (T : Type) where
   categories : List (FactKey T)
   requirement : FactKey T
   result : FactKey T
-  premise : CompiledCondition Facts ConditionAssessment
+  sourcePlan : SourceConditionPlan ConditionAssessment
   input : Lean.Name
 
 /-- A caller identifies a concrete comparison participant by its actual
@@ -76,7 +75,8 @@ def ComparisonFrame.demands [DecidableEq E] (frame : ComparisonFrame s) (event :
   let [requirement,result] := compare | throw .invalidTree
   let (issuer,attachments) ← frame.issuer.nominalStructure
   unless attachments.isEmpty do throw .missingEvidence
-  return ⟨← issuer.objectId,categories,requirement,result,frame.premise,frame.input⟩
+  let source ← frame.premise.certify [frame.requirement.predicate]
+  return ⟨← issuer.objectId,categories,requirement,result,source,frame.input⟩
 
 structure ComparisonReport where
   applicability : FactStatus
@@ -85,12 +85,13 @@ structure ComparisonReport where
   deriving BEq
 
 def ComparisonDemand.assess [DecidableEq T] (d : ComparisonDemand T) (authority : ObjectId)
-    (scope : FactStatus) (facts : Observations T) : ComparisonReport :=
+    (scope : FactStatus) (facts : Observations T) : Except Failure ComparisonReport := do
   let eligible := FactStatus.all (d.categories.map (·.read facts))
-  let condition := ((bindConditionObservations d.premise [(d.input,d.requirement)]).evaluate facts).status
+  let bound ← d.sourcePlan.bind [(d.input,d.requirement)]
+  let condition := (bound.evaluate facts).status
   let applies := scope.and ((FactStatus.ofBool (authority == d.issuer)).and (eligible.and condition))
   let observed := d.result.read facts
-  ⟨applies,observed,applies.and observed.not⟩
+  return ⟨applies,observed,applies.and observed.not⟩
 
 /-- A named nominal comparison applies to the actual open enumeration
 in its clause. The comparable reference is neither the holder nor the

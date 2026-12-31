@@ -239,7 +239,7 @@ private def membership (worker employer : ObjectId) (status : FactStatus := .est
     ObjectId → ObjectId → FactStatus :=
   fun a b => if a == worker && b == employer then status else .negated
 private def law (kind prescription : ObjectId) : FactStatus :=
-  if kind == (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) &&
+  if kind == (⟨"cn.legal.nationalLaw"⟩ : ObjectId) &&
     prescription == (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId)
   then .established else .negated
 #guard simpleImplementation44 .established actor
@@ -302,8 +302,8 @@ private def governanceEvidence (fact : FactStatus) (lawKey basisKey : ObjectId) 
     (membership (⟨"cn.constitution.art41.stateOfficial"⟩ : ObjectId) (⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId))
     (fun l b => if l == lawKey && b == basisKey then fact else .undetermined)
 #guard [.established, .negated, .undetermined].all (fun evidence =>
-  governanceEvidence evidence (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId) == evidence)
-#guard governanceEvidence .established (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId) (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) == .undetermined
+  governanceEvidence evidence (⟨"cn.legal.nationalLaw"⟩ : ObjectId) (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId) == evidence)
+#guard governanceEvidence .established (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId) (⟨"cn.legal.nationalLaw"⟩ : ObjectId) == .undetermined
 
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44 (fun site index =>
   if site.source.quotation.startsWith "国家依照" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
@@ -333,7 +333,7 @@ open CnLaw.Semantics.Constitution
 )).isSome
 
 #guard HistoricalCorpus.supportedEditions.all fun e => (systemAt e).any fun r =>
-  r.law == (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) && r.basis == (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId)
+  r.law == (⟨"cn.legal.nationalLaw"⟩ : ObjectId) && r.basis == (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId)
 private def event44 : ObjectId := ⟨"case"⟩
 private def unit44 : ObjectId := ⟨"unit"⟩
 private def system44 (e who employer role kind : ObjectId) (done : FactStatus) :=
@@ -403,7 +403,7 @@ private def security44 (e who : ObjectId) (retired publicAid socialAid : FactSta
     (fun edited => some (retiredLife edited).isSome) : Option Bool) == some true
 #guard HistoricalCorpus.supportedEditions.all fun e => (systemAt e).any fun info =>
   info.kind == .duty && info.actor == (⟨"cn-prc"⟩ : ObjectId) &&
-    info.law == (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) &&
+    info.law == (⟨"cn.legal.nationalLaw"⟩ : ObjectId) &&
   info.basis == (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId) &&
     info.system == (⟨"cn.constitution.art44.retirementSystem"⟩ : ObjectId) &&
   info.roles == [((⟨"cn.constitution.art16.congressWorkers"⟩ : ObjectId),(⟨"cn.constitution.art44.employingOrganization"⟩ : ObjectId),

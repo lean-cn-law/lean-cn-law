@@ -191,7 +191,7 @@ private def necessity61 (key : ObjectId) (known : FactStatus)
     target == target61 then known else .undetermined
 private def proposal61 (key : ObjectId) (record : Option (Nat × Nat))
     (event : ObjectId) (body : CnLaw.Objects.ObjectRef) (role proposal target : ObjectId) :=
-  if event == key && body == .object ⟨"cn-npc"⟩ && role == (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) &&
+  if event == key && body == .object ⟨"cn-npc"⟩ && role == (⟨"cn.office.npcDeputy"⟩ : ObjectId) &&
     proposal == ⟨"cn.constitution.art61.proposal"⟩ && target == target61 then record else none
 
 private def mayConvene61 (event : ObjectId)
@@ -286,7 +286,7 @@ private def chairEvidence (e : Edition) (event candidate : ObjectId)
   let subject ← clause.role .nsubj
   let ratio ← subject.threshold.toOption
   return ratio.value == {num := 1, den := 5, kind := .ge} &&
-    idAt subject == some (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) && subject.vote.toOption.isNone &&
+    idAt subject == some (⟨"cn.office.npcDeputy"⟩ : ObjectId) && subject.vote.toOption.isNone &&
     ratio.operands.map (·.id) == (← [`extraordinary.ratioDenominator,`extraordinary.ratioRole,
       `extraordinary.ratio,`extraordinary.inclusive].mapM (loc s)).map (·.id)) == some true
 

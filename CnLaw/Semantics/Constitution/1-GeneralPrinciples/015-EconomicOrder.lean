@@ -246,7 +246,7 @@ private def socialismFirstSourceMissing15 (e : Edition) : Option Bool := do
     article1,article4,article6,article7,article11,article15]).toOption
   let nature ← (db.atEdition (article1.key `stateNature) e).toOption
   let ideology := (← (query nature `stateNature.ideology).toOption).cursor
-  let .error .missingEvidence := ideology.resolve `paragraph6sentence1_1982.socialismTerm | none
+  let .error .missingEvidence := ideology.resolve `preamble.paragraph6.sentence1.socialismTerm | none
   return ideology.objectId.toOption.isNone
 
 #guard HistoricalCorpus.supportedEditions.all fun e => socialismFirstSourceMissing15 e == some true

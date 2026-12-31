@@ -138,7 +138,7 @@ private def mandates (e : Edition) : Option (List ((ObjectRef × ObjectId) × Ob
     return ((actor,← idAt holder),body)
 
 #guard HistoricalCorpus.supportedEditions.all fun e => mandates e == some [
-  ((npc, (⟨"cn.constitution.art59.deputy"⟩ : ObjectId)), npc),
+  ((npc, (⟨"cn.office.npcDeputy"⟩ : ObjectId)), npc),
   ((committee, ⟨"cn.constitution.art72.committeeMember"⟩), committee)]
 private def member : ObjectId := ⟨"member"⟩
 private def bill : ObjectId := ⟨"bill"⟩

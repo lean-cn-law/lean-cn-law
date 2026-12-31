@@ -8,7 +8,7 @@ formalized_article preamble
   retained_from .enacted1982
   source body
   where
-  | S paragraph4sentence1_1982 source "4[1]"
+  | S paragraph4.sentence1 source "4[1]"
     | NOUN .nsubj
       | NOUN "一九一一年" .nmod => model yearNumber : Nat := 1911
       | VERB .adjunction .acl
@@ -29,7 +29,7 @@ formalized_article preamble
         | NOUN "中华民国" .obj => model republic : ObjectId := ⟨"cn.preamble.republicOfChina"⟩
     | PUNCT "。"
 
-  | S paragraph4sentence2_1982 source "4[2]"
+  | S paragraph4.sentence2 source "4[2]"
     | CCONJ "但是"
     | PUNCT "，"
     | NOUN .nsubj

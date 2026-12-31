@@ -228,7 +228,7 @@ private def different : ObjectId := ⟨"different"⟩
       ⟨"cn.presidency.action.announceWarState"⟩, ⟨"cn.presidency.action.issueMobilization"⟩]
 #guard withDecisions .amended2018 fun reading =>
   let query := assess80 reading
-  let statute := (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId)
+  let statute := (⟨"cn.legal.nationalLaw"⟩ : ObjectId)
   let pardon := (⟨"cn.constitution.art80.pardonOrder"⟩ : ObjectId)
   let personnel := (⟨"cn-state-council"⟩ : ObjectId)
   let confirmed := fun _ _ _ _ _ _ _ _ => FactStatus.established

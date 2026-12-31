@@ -8,13 +8,13 @@ formalized_article preamble
   retained_from .enacted1982
   source body
   where
-  | S paragraph9sentence1_1982 source "9[1]"
+  | S paragraph9.sentence1 source "9[1]"
     | PROPN "台湾" .nsubj => model taiwan : ObjectId := ⟨"cn.preamble.taiwanTerritorialReferent"⟩
     | AUX "是" .cop
     | NOUN
       | NOUN .adjunction .nmod
         | NOUN
-          | PROPN "中华人民共和国" .nmod => use_term paragraph5sentence1_1982.prcTerm as country
+          | PROPN "中华人民共和国" .nmod => use_term preamble.paragraph5.sentence1.prcTerm as country
           | PART "的" .case
           | ADJ "神圣" .amod
           | NOUN "领土" => model territory : ObjectId := ⟨"cn.preamble.prcTerritory"⟩

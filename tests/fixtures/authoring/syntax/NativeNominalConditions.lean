@@ -171,9 +171,10 @@ private def relativeChecks : Option Bool := do
   let ids := [fid "basis",fid "event",fid "licence"]
   let actual ← inputs.mapM fun i => i.binding.objectId.toOption
   let (realPlan,demands) ← relativePlan s `deprivation `deprivation.affected
+  let bound ← (bindConditionObservations realPlan demands).toOption
   guard (realPlan.inputs == keys && plan.inputs == keys && actual == ids && inputs.map (·.name) == keys &&
     states.all fun a => states.all fun b => states.all fun c =>
-      (bindConditionObservations realPlan demands).evaluate ((demands.map Prod.snd).zip [a,b,c]) == a.and (b.and c))
+      bound.evaluate ((demands.map Prod.snd).zip [a,b,c]) == a.and (b.and c))
   let event ← field s `deprivation.event
   let broken ← selectedEdit s (fun i row => if i == event.id then {row with value := row.value.map (List.map fun b => {b with identity := none})} else row)
   let bad ← (broken.atEdition (relativeEvidence.key `deprivation) .enactedinitial).toOption
@@ -236,9 +237,10 @@ private def retainedChecks (edition : Edition) := (show Option Bool from do
   let action ← field s `varying.action
   let (realPlan,demands) ← relativePlan s `varying `varying.affected
   let expected := if edition == .enactedinitial then [`varying.action,`varying.right] else [`varying.legalBasis,`varying.action,`varying.right]
+  let bound ← (bindConditionObservations realPlan demands).toOption
   return realPlan.inputs == expected && plan.inputs == expected && inputs.map (·.name) == expected && action.objectId.toOption == some (fid "retainedAct") &&
-    (bindConditionObservations realPlan demands).evaluate (demands.map (fun (_,k) => (k,.established))) == .established &&
-    (bindConditionObservations realPlan demands).evaluate (demands.map (fun (name,k) => (k,if name == `varying.action then .negated else .established))) == .negated).getD false
+    bound.evaluate (demands.map (fun (_,k) => (k,.established))) == .established &&
+    bound.evaluate (demands.map (fun (name,k) => (k,if name == `varying.action then .negated else .established))) == .negated).getD false
 #guard [Edition.enactedinitial,.amendedlater].all retainedChecks
 
 -- Whole named phrases use the true syntactic head, even when two distinct
@@ -364,7 +366,8 @@ private def assess (scope actor first second : FactStatus) (edition : Edition) :
   let s ← (db.atEdition (fixture.key `reward) edition).toOption
   let (plan,keys) ← sourceDemands s actualCase
   let facts := (keys.map Prod.snd).zip [actor,first,second]
-  return scope.and ((bindConditionObservations plan keys).evaluate facts)
+  let bound ← (bindConditionObservations plan keys).toOption
+  return scope.and (bound.evaluate facts)
 #guard [Edition.enactedinitial,.amendedlater].all fun e => states.all fun scope => states.all fun a => states.all fun b => states.all fun c =>
   assess scope a b c e == some (scope.and (a.and (b.or c)))
 #guard (show Option Bool from do
@@ -372,10 +375,12 @@ private def assess (scope actor first second : FactStatus) (edition : Edition) :
   let s ← (db.atEdition (fixture.key `reward) .enactedinitial).toOption
   let (p,ks) ← sourceDemands s actualCase
   let facts := (ks.map Prod.snd).zip [.established,.undetermined,.established]
-  guard ((bindConditionObservations p ks).evaluate facts == .established)
+  let bound ← (bindConditionObservations p ks).toOption
+  guard (bound.evaluate facts == .established)
   let wrong := fid "sharedCase.other"
   return [{actualCase with actor := wrong},{actualCase with event := wrong},{actualCase with person := wrong}].all fun c =>
-    (sourceDemands s c).any (fun (plan,keys) => (bindConditionObservations plan keys).evaluate facts == .undetermined)).getD false
+    (sourceDemands s c).any (fun (plan,keys) =>
+      (bindConditionObservations plan keys).toOption.any (fun bound => bound.evaluate facts == .undetermined))).getD false
 #guard [UD.DepRel.nmod,.obj,.amod].all fun role => (show Option Bool from do
   let db ← registry48
   let s ← (db.atEdition (fixture.key `reward) .enactedinitial).toOption
@@ -447,9 +452,10 @@ private def obliquePlan {db : Registry Edition} {key : ProvisionId} (s : Selecte
   let db ← obliqueRegistry
   let s ← (db.atEdition (fixture.key `handling) e).toOption
   let (p,keys) ← obliquePlan s
+  let bound ← (bindConditionObservations p keys).toOption
   return s.record.site.source.provision.edition == (if e == .enactedinitial then "initial" else "later") &&
     states.all fun a => states.all fun b => states.all fun c =>
-      (bindConditionObservations p keys).evaluate ((keys.map Prod.snd).zip [b,c,a]) == a.and (b.or c)).getD false
+      bound.evaluate ((keys.map Prod.snd).zip [b,c,a]) == a.and (b.or c)).getD false
 #guard [Edition.enactedinitial,.amendedlater].all fun e => (show Option Bool from do
   let db ← obliqueRegistry
   let s ← (db.atEdition (fixture.key `handling) e).toOption
@@ -509,7 +515,8 @@ private def rootDemand {db : Registry Edition} {key : ProvisionId} (s : Selected
   let db ← rootRegistry
   let s ← (db.atEdition (fixture.key `prohibition) e).toOption
   let (p,k) ← rootDemand s
-  return states.all fun scope => states.all fun status => scope.and ((bindConditionObservations p [(`prohibition.conflict,k)]).evaluate [(k,status)]) == scope.and status).getD false
+  let bound ← (bindConditionObservations p [(`prohibition.conflict,k)]).toOption
+  return states.all fun scope => states.all fun status => scope.and (bound.evaluate [(k,status)]) == scope.and status).getD false
 #guard (show Option Bool from do
   let db ← rootRegistry
   let selected ← (db.atEdition (fixture.key `unrelated) .enactedinitial).toOption
@@ -748,8 +755,9 @@ private def qualifiedRegistry (a : Static.Article Edition Label Bindings) := arc
   let demands ← inputs.mapM fun row => do
     let actual ← row.binding.objectId.toOption
     return (row.name,(⟨s.record.site,row.binding.id,0,.state (fid "qualifier.case") actual⟩ : FactKey Nat))
+  let bound ← (bindConditionObservations plan demands).toOption
   return states.all fun a => states.all fun b => states.all fun c =>
-    (bindConditionObservations plan demands).evaluate ((demands.map Prod.snd).zip [a,b,c]) == (a.and b).and c).getD false
+    bound.evaluate ((demands.map Prod.snd).zip [a,b,c]) == (a.and b).and c).getD false
 
 -- A nominal argument in the wrong role is not another condition operand.
 formalized_article wrongFixture retained_from .enactedinitial where

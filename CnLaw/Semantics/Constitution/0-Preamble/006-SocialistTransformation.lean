@@ -8,9 +8,9 @@ formalized_article preamble
   retained_from .enacted1982
   source body
   where
-  | S paragraph6sentence1_1982 source "6[1]"
+  | S paragraph6.sentence1 source "6[1]"
     | S .adjunction .advcl
-      | PROPN "中华人民共和国" .nsubj => use_term paragraph5sentence1_1982.prcTerm as polity
+      | PROPN "中华人民共和国" .nsubj => use_term preamble.paragraph5.sentence1.prcTerm as polity
       | VERB "成立"
       | PART "以后" .mark => model afterReference : Tense.Connective.Relation := .after
     | PUNCT "，"
@@ -31,7 +31,7 @@ formalized_article preamble
           | NOUN "过渡"
     | PUNCT "。"
 
-  | S paragraph6sentence2_1982 source "6[2]"
+  | S paragraph6.sentence2 source "6[2]"
     | S
       | NOUN "生产资料私有制的社会主义改造" .nsubj => model socialistTransformation : ObjectId := ⟨"cn.preamble.socialistTransformationPrivateProductionMeans"⟩
       | VERB
@@ -51,11 +51,11 @@ formalized_article preamble
         | VERB "确立" => model establishSystem : ObjectId := ⟨"cn.preamble.establishSocialistSystem"⟩
     | PUNCT "。"
 
-  | S paragraph6sentence3_1982 source "6[3]"
+  | S paragraph6.sentence3 source "6[3]"
     | NOUN .nsubj
       | S .adjunction .acl
         | NOUN "工人阶级" .nsubj export_term workerClassTerm => model workers : ObjectId := ⟨"cn.constitution.workerClass"⟩
-        | VERB "领导" export_term workerLeadershipTerm => model workerLeadership : ObjectId := ⟨"cn.constitution.art1.workerLeadership"⟩
+        | VERB "领导" export_term workerLeadershipTerm => model workerLeadership : ObjectId := ⟨"cn.relation.workingClassLeadership"⟩
         | PART "的" .case
       | PUNCT "、"
       | S .adjunction .acl
@@ -63,7 +63,7 @@ formalized_article preamble
           | ADP "以"
           | NOUN "工农联盟" .obl export_term workerPeasantAllianceTerm => model alliance : ObjectId := ⟨"cn.constitution.workerPeasantAlliance"⟩
         | VERB "为" => model takeAsFoundation : ObjectId := ⟨"cn.preamble.takeWorkerPeasantAllianceAsFoundation"⟩
-        | NOUN "基础" .obj export_term foundationTerm => model foundation : ObjectId := ⟨"cn.constitution.art1.foundation"⟩
+        | NOUN "基础" .obj export_term foundationTerm => model foundation : ObjectId := ⟨"cn.relation.stateNatureFoundation"⟩
         | PART "的" .case
       | NOUN "人民民主专政" export_term peoplesDemocraticDictatorshipTerm => model regime : ObjectId := ⟨"cn.constitution.peoplesDemocraticDictatorship"⟩
     | PUNCT "，"
@@ -109,7 +109,7 @@ formalized_article preamble
         | NOUN "国防" .obj => model defense : ObjectId := ⟨"cn.preamble.nationalDefense"⟩
     | PUNCT "。"
 
-  | S paragraph6sentence5_1982 source "6[5]"
+  | S paragraph6.sentence5 source "6[5]"
     | S
       | NOUN "经济建设" .nsubj => model economicConstruction : ObjectId := ⟨"cn.preamble.economicConstruction"⟩
       | VERB
@@ -131,7 +131,7 @@ formalized_article preamble
         | VERB "提高" => model improveAgriculture : ObjectId := ⟨"cn.preamble.improveAgriculturalProduction"⟩
     | PUNCT "。"
 
-  | S paragraph6sentence6_1982 source "6[6]"
+  | S paragraph6.sentence6 source "6[6]"
     | S
       | NOUN "教育、科学、文化等事业" .nsubj => model educationScienceCulture : ObjectId := ⟨"cn.preamble.educationScienceCultureUndertakings"⟩
       | VERB
@@ -147,7 +147,7 @@ formalized_article preamble
         | NOUN "明显的成效" .obj => model outcome : ObjectId := ⟨"cn.preamble.socialistIdeologicalEducationOutcome"⟩
     | PUNCT "。"
 
-  | S paragraph6sentence7_1982 source "6[7]"
+  | S paragraph6.sentence7 source "6[7]"
     | NOUN "广大人民的生活" .nsubj => model peopleLivingConditions : ObjectId := ⟨"cn.preamble.peoplesLivingConditions"⟩
     | VERB
       | VERB

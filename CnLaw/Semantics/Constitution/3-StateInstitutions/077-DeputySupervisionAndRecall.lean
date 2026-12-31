@@ -133,8 +133,8 @@ private def recallGeometry? (edition : CnLaw.Semantics.Constitution.Edition) :
   return (← idAt verb, ← idAt target, ← idAt elector, ← idAt statute, ← idAt process)
 #guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
   .amended1999,.amended2004,.amended2018].all fun edition =>
-    supervisionGeometry? edition == some (npc,(⟨"cn.constitution.art59.deputy"⟩ : ObjectId),(⟨"cn.constitution.art76.electingUnit"⟩ : ObjectId),(⟨"cn.constitution.art77.inspect"⟩ : ObjectId)) &&
-    recallGeometry? edition == some ((⟨"cn.constitution.art77.remove"⟩ : ObjectId),(⟨"cn.constitution.art59.deputy"⟩ : ObjectId),(⟨"cn.constitution.art76.electingUnit"⟩ : ObjectId),(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId),(⟨"cn.constitution.art77.procedure"⟩ : ObjectId))
+    supervisionGeometry? edition == some (npc,(⟨"cn.office.npcDeputy"⟩ : ObjectId),(⟨"cn.constitution.art76.electingUnit"⟩ : ObjectId),(⟨"cn.constitution.art77.inspect"⟩ : ObjectId)) &&
+    recallGeometry? edition == some ((⟨"cn.constitution.art77.remove"⟩ : ObjectId),(⟨"cn.office.npcDeputy"⟩ : ObjectId),(⟨"cn.constitution.art76.electingUnit"⟩ : ObjectId),(⟨"cn.legal.nationalLaw"⟩ : ObjectId),(⟨"cn.constitution.art77.procedure"⟩ : ObjectId))
 
 private def member : ObjectId := ⟨"member"⟩
 private def seat : ObjectId := ⟨"seat"⟩

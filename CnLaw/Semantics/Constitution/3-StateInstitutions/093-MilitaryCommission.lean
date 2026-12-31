@@ -162,7 +162,7 @@ private def leadershipAt (db : Registry Edition) (e : Edition) (day : Nat) : Opt
   let some country ← p.object.nominalOwner.toOption | none
   let action ← p.predicate.objectId.toOption
   guard (actor == cmc93 && p.modality == some .power && action == ⟨"action.lead.armed-forces"⟩ &&
-    target == ⟨"cn.constitution.art5.armedForces"⟩ && country == ⟨"cn-prc"⟩ &&
+    target == ⟨"cn.category.armedForces"⟩ && country == ⟨"cn-prc"⟩ &&
     (← p.subject.nominalOwner.toOption) == some country)
   let event : ObjectId := ⟨"test.order"⟩
   let reading : LegalModel.ConceptReading :=
@@ -177,7 +177,7 @@ private def leadershipAt (db : Registry Edition) (e : Edition) (day : Nat) : Opt
     let evidence : CnLaw.Syntax.RelationClaims.EvidenceAt Nat :=
       ⟨instant,[⟨action,[reading],[]⟩],records,fun _ _ => true⟩
     evidence.answer action (roles actor target country occurrence)
-  let yes := observe cmc93 ⟨"cn.constitution.art5.armedForces"⟩ ⟨"cn-prc"⟩ true
+  let yes := observe cmc93 ⟨"cn.category.armedForces"⟩ ⟨"cn-prc"⟩ true
   let no := observe actor target country false
   return answer day [] event == none && answer day [yes] event == some true &&
     answer day [no] event == some false && answer day [yes,no] event == none &&

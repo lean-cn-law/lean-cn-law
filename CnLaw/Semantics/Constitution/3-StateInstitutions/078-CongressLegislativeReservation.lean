@@ -99,7 +99,7 @@ private def selected? (e : Edition) : Option Reservation := do
   (selected? edition).any fun source =>
     [(ObjectRef.object ⟨"cn-npc"⟩), (ObjectRef.object ⟨"cn-npcsc"⟩)].all fun body =>
       [(⟨"cn.constitution.art78.organization"⟩ : ObjectId),(⟨"cn.constitution.art78.procedure"⟩ : ObjectId)].all fun matter =>
-        actualReservation source body matter == some ((⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId),(⟨"cn.constitution.art78.prescribe"⟩ : ObjectId))
+        actualReservation source body matter == some ((⟨"cn.legal.nationalLaw"⟩ : ObjectId),(⟨"cn.constitution.art78.prescribe"⟩ : ObjectId))
 
 #guard (selected? .amended2018).any fun source =>
   actualReservation source (.object ⟨"unlisted"⟩) (⟨"cn.constitution.art78.organization"⟩ : ObjectId) == none &&
@@ -107,7 +107,7 @@ private def selected? (e : Edition) : Option Reservation := do
   [(ObjectRef.object ⟨"cn-npc"⟩), (ObjectRef.object ⟨"cn-npcsc"⟩)].all fun body =>
     [(⟨"cn.constitution.art78.organization"⟩ : ObjectId),(⟨"cn.constitution.art78.procedure"⟩ : ObjectId)].all fun subject =>
       states.all fun result =>
-        let sourceIs := fun ref kind => FactStatus.ofBool (ref == legalSource && kind == (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId))
+        let sourceIs := fun ref kind => FactStatus.ofBool (ref == legalSource && kind == (⟨"cn.legal.nationalLaw"⟩ : ObjectId))
         let governs := fun ref actor matter action =>
           if (ref,actor,matter,action) == (legalSource,body,subject,(⟨"cn.constitution.art78.prescribe"⟩ : ObjectId))
           then result else .undetermined

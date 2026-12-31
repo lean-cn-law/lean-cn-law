@@ -55,7 +55,9 @@ def PassivePosition.linked [DecidableEq E] (p : PassivePosition base)
             [(⟨"role.authoritySystem"⟩,system),(⟨"role.authority"⟩,cls)]
         | .object org => read step.action [(⟨"role.authorityObject"⟩,org)]
         | .unidentified => .undetermined)
-    (procedure.rule event holder scope eligible (read procedure.action [])).activeStatus facts⟩
+    match procedure.rule event holder scope eligible (read procedure.action []) with
+    | .ok rule => rule.activeStatus facts
+    | .error _ => .undetermined⟩
 
 /-- A whole-exception assessment is an independently supplied legal
 determination, not the absence of a matching citation. Positive exception
@@ -81,7 +83,8 @@ def StatutoryExceptionDemand.evaluate [DecidableEq E] [Hashable E] [DecidableEq 
   let exceptionStatus := if witness then
       if whole == .negated then .undetermined else .established
     else if whole == .negated then .negated else .undetermined
-  let premise := (bindConditionObservations d.premise [d.premiseDemand]).evaluate facts
+  let bound ← d.premiseSource.bind [d.premiseDemand]
+  let premise := bound.evaluate facts
   let eligible := (data.referenceStatus d.holder d.holderClass).and premise
   let actualException := d.exceptionPlan.evaluate (fun name =>
     if name == d.exceptionInput then exceptionStatus else .undetermined)

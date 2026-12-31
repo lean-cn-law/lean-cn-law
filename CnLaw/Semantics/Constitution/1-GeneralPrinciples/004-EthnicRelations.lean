@@ -32,7 +32,7 @@ formalized_article article4
           model uniformScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "各民族适用同一平等判断，不因具体民族不同而变更。" }
       | ADJ "平等" =>
-          model relation := paragraph11sentence2_1982.equality =>
+          model relation := preamble.paragraph11.sentence2.equality =>
             { explanation := "确立不区分民族的平等原则，不据此列举所有具体权利或认定某个人的民族归属。" }
       , { description := "只表达各民族普遍适用同一平等关系；不推断具体民族身份。" }
     | PUNCT "。"
@@ -98,14 +98,14 @@ formalized_article article4
                   { explanation := "复用首句平等概念；在这里是国家维护和发展关系的性质之一。" }
             | PUNCT "、" through .amended2004
             | NOUN "团结" .conj =>
-                model unity := paragraph11sentence2_1982.unity =>
+                model unity := preamble.paragraph11.sentence2.unity =>
                   { explanation := "团结是各版均保留的关系性质。" }
             | PUNCT "、" through .amended2004
             | NOUN "互助" .conj =>
-                model aid := paragraph11sentence2_1982.assistance =>
+                model aid := preamble.paragraph11.sentence2.assistance =>
                   { explanation := "互助与平等、团结并列，不推定某项具体给付义务。" }
             | ADJ "和谐" .conj retained_from .amended2018 =>
-                use_term paragraph11sentence2_2018.harmonyTerm as harmony =>
+                use_term preamble.paragraph11.sentence2.harmonyTerm as harmony =>
                   { explanation := spelling ++ "自 2018 年改文起新增为关系性质，不回填早期版原文。" }
           | NOUN "关系" =>
               model relation : ObjectId := ⟨"cn.constitution.art4.interethnicRelations"⟩ =>
@@ -503,13 +503,13 @@ private def actualProtection4 (e : Edition) : Bool := (show Option Bool from do
         scope.and (eligible.and lawful))
   let h := (query s `protectionAndRelations.harmony).toOption
   guard (h.isSome == (e == .amended2018))
-  let expected := ["equalStanding","ethnicUnity","mutualAssistance"] ++ if e == .amended2018 then ["harmony"] else []
+  let expected : List ObjectId := [⟨"cn.relation.ethnicEquality"⟩,⟨"cn.relation.ethnicUnity"⟩,⟨"cn.relation.ethnicMutualAssistance"⟩] ++ if e == .amended2018 then [⟨"cn.relation.ethnicHarmony"⟩] else []
   for (name,expectedAct) in [(`protectionAndRelations.maintain,"maintainRelations"),(`protectionAndRelations.develop,"developRelations")] do
     let action := (← (query s name).toOption).cursor
     let f ← action.predication.toOption
     let [_,qualities,relation] ← f.object.children | none
     guard (f.subject.id == p.subject.id && f.modality == some .duty && action.identity == some (id4case expectedAct) &&
-      relation.identity == some (id4case "interethnicRelations") && (← qualities.children).filterMap Cursor.identity == expected.map id4case)
+      relation.identity == some (id4case "interethnicRelations") && (← qualities.children).filterMap Cursor.identity == expected)
   return true).getD false
 #guard HistoricalCorpus.supportedEditions.all actualProtection4
 
@@ -539,7 +539,7 @@ private def bans4case (e : Edition) : Bool := (show Option Bool from do
   let [secondAction,secondObject] ← second.children | none
   guard (firstAction.identity == some (id4case "undermineEthnicUnity") && secondAction.identity == some (id4case "causeEthnicDivision") &&
     firstObject.node.row.grammar.dependency == some .obj && secondObject.node.row.grammar.dependency == some .obj &&
-    firstObject.identity == some (id4case "ethnicUnity") && secondObject.identity == some (id4case "ethnicDivision"))
+    firstObject.identity == some ((⟨"cn.relation.ethnicUnity"⟩ : ObjectId)) && secondObject.identity == some (id4case "ethnicDivision"))
   return states4case.all fun force => states4case.all fun eligible => states4case.all fun first => states4case.all fun second =>
     let tFacts : Facts := fun field => if field == `ethnicConductBans.protectedCommunity then eligible
       else if field == `ethnicConductBans.discrimination then first
@@ -747,8 +747,8 @@ private def equality4case (e : Edition) : Bool := (show Option Bool from do
   let (qualifier,domain) ← c.qualifier
   let ref ← (country.resolve `stateNature.prcTerm).toOption
   guard (ref.target.edition == e && ref.origin.identity == some ⟨"cn-prc"⟩ && domain == ⟨"cn-prc"⟩ && qualifier.id == country.id &&
-    c.head.id >= body.node.start && c.head.id < body.id && c.category == id4case "ethnicCommunities" && rule.relation == id4case "equalStanding" &&
-    c.branches.isEmpty && relation.identity == some (id4case "equalStanding") &&
+    c.head.id >= body.node.start && c.head.id < body.id && c.category == id4case "ethnicCommunities" && rule.relation == (⟨"cn.relation.ethnicEquality"⟩ : ObjectId) &&
+    c.branches.isEmpty && relation.identity == some ((⟨"cn.relation.ethnicEquality"⟩ : ObjectId)) &&
     (← uniform.binding).meaning == some (.quantifier .universal))
   let a : ObjectId := ⟨"case.groupA"⟩
   let b : ObjectId := ⟨"case.groupB"⟩

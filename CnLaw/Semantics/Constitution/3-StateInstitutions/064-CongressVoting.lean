@@ -170,7 +170,7 @@ private def exactFirstSources : Bool := (show Option Bool from do
   let o ← (missingState.atEdition (GeneralPrinciple.article2.key `popularSovereignty) e).toOption
   let state ← (query o `popularSovereignty.state).toOption
   let relay ← (state.cursor.resolve `stateNature.prcTerm).toOption
-  let .error .missingEvidence := relay.origin.resolve `paragraph5sentence1_1982.prcTerm | none
+  let .error .missingEvidence := relay.origin.resolve `preamble.paragraph5.sentence1.prcTerm | none
   guard (state.cursor.objectId.toOption.isNone)
   let db ← database.toOption
   let a ← (db.atEdition (article64.key `amendment) e).toOption
@@ -182,14 +182,14 @@ private def exactFirstSources : Bool := (show Option Bool from do
   guard (source.targetKey == Preamble.Paragraph13.preamble.key `constitutionStatus &&
     source.target.record.site == first.record.site && source.origin.id == term.origin.id &&
     source.target.ref == a.ref && source.origin.spelling == "宪法" &&
-    law.cursor.objectId.toOption == some ⟨"cn.constitution.art5.constitution"⟩)
+    law.cursor.objectId.toOption == some ⟨"cn.constitution"⟩)
   let o ← (db.atEdition (GeneralPrinciple.article2.key `popularSovereignty) e).toOption
   let state ← (query o `popularSovereignty.state).toOption
   let relay ← (state.cursor.resolve `stateNature.prcTerm).toOption
-  let source ← (relay.origin.resolve `paragraph5sentence1_1982.prcTerm).toOption
-  let first ← (db.atEdition (Preamble.Paragraph05.preamble.key `paragraph5sentence1_1982) e).toOption
-  let term ← (first.term `paragraph5sentence1_1982.prcTerm).toOption
-  return source.targetKey == Preamble.Paragraph05.preamble.key `paragraph5sentence1_1982 &&
+  let source ← (relay.origin.resolve `preamble.paragraph5.sentence1.prcTerm).toOption
+  let first ← (db.atEdition (Preamble.Paragraph05.preamble.key `paragraph5.sentence1) e).toOption
+  let term ← (first.term `paragraph5.sentence1.prcTerm).toOption
+  return source.targetKey == Preamble.Paragraph05.preamble.key `paragraph5.sentence1 &&
     source.target.record.site == first.record.site && source.origin.id == term.origin.id &&
     source.target.ref == o.ref && source.origin.spelling == "中华人民共和国" &&
     state.cursor.objectId.toOption == some ⟨"cn-prc"⟩).getD false
@@ -242,7 +242,7 @@ private def checkThresholds (e : Edition) : Bool := Id.run do
   let .ok power := items.cursor.powerItem (.sentence "1" 1 [1]) | return false
   let .ok amendment := power.action `powers.amendment | return false
   let .error _ := power.action `powers.oversight | return false
-  let expectedLaw := some ⟨"cn.constitution.art5.constitution"⟩
+  let expectedLaw := some ⟨"cn.constitution"⟩
   if p.value != ⟨1,5,.ge⟩ || a.threshold.value != ⟨2,3,.ge⟩ || o.threshold.value != strictHalf then return false
   if a.population != .whole || o.population != .whole then return false
   let counts : List (Nat × Nat × FactStatus) := [(1,5,.established),(1,6,.negated),(2,10,.established),(1,10,.negated)]
@@ -265,7 +265,7 @@ private def checkThresholds (e : Edition) : Bool := Id.run do
     congressRef.origin.objectReference.toOption == some (.object ⟨"cn-npc"⟩) &&
     ordinaryRef.targetKey == congressRef.targetKey && ordinaryRef.target.ref == ref &&
     proposingRef.targetKey == votingRef.targetKey && votingRef.targetKey == ordinaryVotingRef.targetKey &&
-    proposingRef.origin.identity == some ⟨"cn.constitution.art59.deputy"⟩ &&
+    proposingRef.origin.identity == some ⟨"cn.office.npcDeputy"⟩ &&
     constitutionRef.origin.identity == expectedLaw && constitutionRef.target.ref == ref &&
     revision.cursor.identity == some ⟨"cn.constitution.art64.revision"⟩ &&
     revision.id < propose.id && revision.id < adopt.id &&
@@ -310,8 +310,8 @@ private def checkCollective (e : Edition) : Bool := Id.run do
     rule.evaluate motion64 (some actor) adoptId revision64 evidence
   let standard := pKey.site == first.record.site && aKey.site == first.record.site &&
     pKey.occurrence != aKey.occurrence && p.subject.id == a.subject.id &&
-    pKey.actor == congress64 && pKey.member == some ⟨"cn.constitution.art59.deputy"⟩ &&
-    pKey.owner == some ⟨"cn.constitution.art5.constitution"⟩ &&
+    pKey.actor == congress64 && pKey.member == some ⟨"cn.office.npcDeputy"⟩ &&
+    pKey.owner == some ⟨"cn.constitution"⟩ &&
     pKey.population.isNone && institution.actor == committee64 && institution.member.isNone &&
     aKey.actor == congress64 && aKey.member == pKey.member && aKey.population == some .whole &&
     aKey.target == revision64 && pKey.target == revision64 && aKey.action == adoptId && pKey.action == proposeId
@@ -329,7 +329,7 @@ private def checkCollective (e : Edition) : Bool := Id.run do
     p.evaluate motion64 none proposeId revision64 {institutional := [(key,.established)],counts := [(pKey,1,10)]} == .undetermined
   let cases := [none,some (0,0),some (11,10)].all fun record =>
     proposal p .negated record == .undetermined && proposal p .established record == .established
-  let ordinary := [ObjectId.mk "cn.constitution.art5.nationalLaw",⟨"cn.constitution.art64.otherBill"⟩].all fun target =>
+  let ordinary := [ObjectId.mk "cn.legal.nationalLaw",⟨"cn.constitution.art64.otherBill"⟩].all fun target =>
     match o.demand motion64 target with
     | none => false
     | some key =>
@@ -388,7 +388,7 @@ private def checkAdoption64 (event : Act64) (day : Nat) (matter : ObjectId)
   let order ← (query origin `popularSovereignty.state).toOption
   let holder ← (query origin `popularSovereignty.holder).toOption
   let items ← (query power `powers.items).toOption
-  let grant ← (items.cursor.simpleGrant ⟨"cn.action.amendConstitution"⟩ ⟨"cn.constitution.art5.constitution"⟩).toOption
+  let grant ← (items.cursor.simpleGrant ⟨"cn.action.amendConstitution"⟩ ⟨"cn.constitution"⟩).toOption
   let chain ← (grant.directPowerAt order.cursor holder.cursor lookup day
     (fun _ (request : ObjectId) => FactStatus.ofBool (request == motion64))).toOption
   let orderId ← order.cursor.objectId.toOption
@@ -410,7 +410,7 @@ private def checkGrant (e : Edition) (day : Nat) : Bool := Id.run do
   let .ok order := query origin `popularSovereignty.state | return false
   let .ok holder := query origin `popularSovereignty.holder | return false
   let .ok list := query power `powers.items | return false
-  let .ok grant := list.cursor.simpleGrant ⟨"cn.action.amendConstitution"⟩ ⟨"cn.constitution.art5.constitution"⟩ | return false
+  let .ok grant := list.cursor.simpleGrant ⟨"cn.action.amendConstitution"⟩ ⟨"cn.constitution"⟩ | return false
   let .ok _chain := grant.directPowerAt order.cursor holder.cursor lookup day (fun _ (_ : ObjectId) => .established) | return false
   let .error _ := grant.directPowerAt order.cursor holder.cursor lookup (day-1) (fun _ (_ : ObjectId) => .established) | return false
   let .error _ := list.cursor.simpleGrant ⟨"cn.action.amendConstitution"⟩ motion64 | return false

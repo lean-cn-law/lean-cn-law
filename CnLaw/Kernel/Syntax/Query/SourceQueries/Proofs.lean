@@ -70,4 +70,19 @@ theorem SourcePredicateFrame.modality_ignores_scoped
   rw [SourcePredicateFrame.modality?, SourcePredicateFrame.modalityBinding_ignores_scoped]
   rfl
 
+/-- The local modality resolver returns a value exactly when there is one
+actual typed modality binding. Absent and conflicting bindings are not
+interchangeable in a source group. -/
+theorem SourcePredicateFrame.modalityBinding_eq_some_iff
+    (frame : SourcePredicateFrame) (binding : SourceBinding CnLaw.NKind) :
+    frame.modalityBinding? = some binding ↔ frame.modalityBindings = [binding] := by
+  cases found : frame.modalityBindings with
+  | nil => simp [SourcePredicateFrame.modalityBinding?, found]
+  | cons head tail =>
+    cases tail <;> simp [SourcePredicateFrame.modalityBinding?, found]
+
+theorem SourcePredicateFrame.modalityBindings_ignores_scoped
+    (frame : SourcePredicateFrame) (group : List (SourceBinding CnLaw.NKind)) :
+    ({frame with scopedModalities := group}).modalityBindings = frame.modalityBindings := by rfl
+
 end CnLaw.Syntax

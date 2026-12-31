@@ -8,8 +8,8 @@ formalized_article preamble
   retained_from .enacted1982
   source body
   where
-  | S paragraph11sentence1_1982 source "11[1]"
-    | PROPN "中华人民共和国" .nsubj => use_term paragraph5sentence1_1982.prcTerm as country
+  | S paragraph11.sentence1 source "11[1]"
+    | PROPN "中华人民共和国" .nsubj => use_term preamble.paragraph5.sentence1.prcTerm as country
     | AUX "是" .cop
     | NOUN
       | VERB .adjunction .acl
@@ -21,17 +21,17 @@ formalized_article preamble
         | ADJ "统一" => model unifiedStateQualifier : ObjectId := ⟨"cn.preamble.unifiedStateQualifier"⟩
         | PART "的" .case
       | ADJ "多民族" .amod => model multiethnicStateQualifier : ObjectId := ⟨"cn.preamble.multiethnicStateQualifier"⟩
-      | NOUN "国家" => use_term paragraph1sentence1_1982.stateTerm as stateType
+      | NOUN "国家" => use_term preamble.paragraph1.sentence1.stateTerm as stateType
     | PUNCT "。"
 
-  | S paragraph11sentence2_1982 source "11[2]" retained_from .enacted1982 through .amended2004
+  | S paragraph11.sentence2 source "11[2]" retained_from .enacted1982 through .amended2004
     | NOUN .nsubj
       | ADJ .amod
-        | ADJ "平等" export_term equalStandingTerm => model equality : ObjectId := ⟨"cn.constitution.art4.equalStanding"⟩
+        | ADJ "平等" export_term equalStandingTerm => model equality : ObjectId := ⟨"cn.relation.ethnicEquality"⟩
         | PUNCT "、"
-        | ADJ "团结" .conj export_term ethnicUnityTerm => model unity : ObjectId := ⟨"cn.constitution.art4.ethnicUnity"⟩
+        | ADJ "团结" .conj export_term ethnicUnityTerm => model unity : ObjectId := ⟨"cn.relation.ethnicUnity"⟩
         | PUNCT "、"
-        | ADJ "互助" .conj export_term mutualAssistanceTerm => model assistance : ObjectId := ⟨"cn.constitution.art4.mutualAssistance"⟩
+        | ADJ "互助" .conj export_term mutualAssistanceTerm => model assistance : ObjectId := ⟨"cn.relation.ethnicMutualAssistance"⟩
       | PART "的" .case
       | NOUN "社会主义民族关系" => model ethnicRelations : ObjectId := ⟨"cn.preamble.socialistEthnicRelations"⟩
     | VERB
@@ -46,13 +46,13 @@ formalized_article preamble
         | VERB "加强" => model strengthenEthnicRelations : ObjectId := ⟨"cn.preamble.strengthenSocialistEthnicRelations"⟩
     | PUNCT "。"
 
-  | S paragraph11sentence2_2018 source "11[2]" retained_from .amended2018
+  | S paragraph11.sentence2 source "11[2]" retained_from .amended2018
     | NOUN .nsubj
       | ADJ .amod
-        | ADJ "平等" export_term equalStandingTerm => model equality := paragraph11sentence2_1982.equality
-        | ADJ "团结" .conj export_term ethnicUnityTerm => model unity := paragraph11sentence2_1982.unity
-        | ADJ "互助" .conj export_term mutualAssistanceTerm => model assistance := paragraph11sentence2_1982.assistance
-        | ADJ "和谐" .conj export_term harmonyTerm => model harmony : ObjectId := ⟨"cn.constitution.art4.harmony"⟩
+        | ADJ "平等" export_term equalStandingTerm => model equality : ObjectId := ⟨"cn.relation.ethnicEquality"⟩
+        | ADJ "团结" .conj export_term ethnicUnityTerm => model unity : ObjectId := ⟨"cn.relation.ethnicUnity"⟩
+        | ADJ "互助" .conj export_term mutualAssistanceTerm => model assistance : ObjectId := ⟨"cn.relation.ethnicMutualAssistance"⟩
+        | ADJ "和谐" .conj export_term harmonyTerm => model harmony : ObjectId := ⟨"cn.relation.ethnicHarmony"⟩
       | PART "的" .case
       | NOUN "社会主义民族关系" => model ethnicRelations : ObjectId := ⟨"cn.preamble.socialistEthnicRelations"⟩
     | VERB
@@ -67,7 +67,7 @@ formalized_article preamble
         | VERB "加强" => model strengthenEthnicRelations : ObjectId := ⟨"cn.preamble.strengthenSocialistEthnicRelations"⟩
     | PUNCT "。"
 
-  | S paragraph11sentence3_1982 source "11[3]"
+  | S paragraph11.sentence3 source "11[3]"
     | ADP .adjunction .obl
       | ADP "在"
       | NOUN .obl
@@ -96,8 +96,8 @@ formalized_article preamble
         | NOUN "地方民族主义" .obj => model localEthnicChauvinism : ObjectId := ⟨"cn.preamble.localEthnicChauvinism"⟩
     | PUNCT "。"
 
-  | S paragraph11sentence4_1982 source "11[4]"
-    | NOUN "国家" .nsubj => use_term paragraph5sentence1_1982.prcTerm as state
+  | S paragraph11.sentence4 source "11[4]"
+    | NOUN "国家" .nsubj => use_term preamble.paragraph5.sentence1.prcTerm as state
     | VERB
       | VERB
         | VERB "尽" => model makeEfforts : ObjectId := ⟨"cn.preamble.makeEffortsForEthnicProsperity"⟩

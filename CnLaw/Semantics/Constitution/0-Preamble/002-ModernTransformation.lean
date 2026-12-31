@@ -8,7 +8,7 @@ formalized_article preamble
   retained_from .enacted1982
   source body
   where
-  | S paragraph2sentence1_1982 source "2[1]" retained_from .enacted1982 through .amended1999
+  | S paragraph2.sentence1 source "2[1]" retained_from .enacted1982 through .amended1999
     | NOUN .obl
       | NUM "一八四〇" .nummod => model historicalNumber : Nat := 1840
       | NOUN "年" => model yearUnit : CnLaw.Quantitative.Unit := .calendarYear
@@ -27,10 +27,10 @@ formalized_article preamble
           | PUNCT "、"
           | ADJ "半封建" .conj => model semiFeudal : ObjectId := ⟨"cn.preamble.semiFeudalCondition"⟩
         | PART "的" .case
-        | NOUN "国家" => use_term paragraph1sentence1_1982.stateTerm as stateType
+        | NOUN "国家" => use_term preamble.paragraph1.sentence1.stateTerm as stateType
     | PUNCT "。"
 
-  | S paragraph2sentence1_2004 source "2[1]" retained_from .amended2004 through .amended2004
+  | S paragraph2.sentence1 source "2[1]" retained_from .amended2004 through .amended2004
     | NOUN .obl
       | NUM "一八四０" .nummod => model historicalNumber : Nat := 1840
       | NOUN "年" => model yearUnit : CnLaw.Quantitative.Unit := .calendarYear
@@ -49,10 +49,10 @@ formalized_article preamble
           | PUNCT "、"
           | ADJ "半封建" .conj => model semiFeudal : ObjectId := ⟨"cn.preamble.semiFeudalCondition"⟩
         | PART "的" .case
-        | NOUN "国家" => use_term paragraph1sentence1_1982.stateTerm as stateType
+        | NOUN "国家" => use_term preamble.paragraph1.sentence1.stateTerm as stateType
     | PUNCT "。"
 
-  | S paragraph2sentence1_2018 source "2[1]" retained_from .amended2018
+  | S paragraph2.sentence1 source "2[1]" retained_from .amended2018
     | NOUN .obl
       | NUM "一八四○" .nummod => model historicalNumber : Nat := 1840
       | NOUN "年" => model yearUnit : CnLaw.Quantitative.Unit := .calendarYear
@@ -71,10 +71,10 @@ formalized_article preamble
           | PUNCT "、"
           | ADJ "半封建" .conj => model semiFeudal : ObjectId := ⟨"cn.preamble.semiFeudalCondition"⟩
         | PART "的" .case
-        | NOUN "国家" => use_term paragraph1sentence1_1982.stateTerm as stateType
+        | NOUN "国家" => use_term preamble.paragraph1.sentence1.stateTerm as stateType
     | PUNCT "。"
 
-  | S paragraph2sentence2_1982 source "2[2]"
+  | S paragraph2.sentence2 source "2[2]"
     | NOUN "中国人民" .nsubj => model chinesePeople : ObjectId := ⟨"cn.preamble.chinesePeople"⟩
     | NOUN "为国家独立、民族解放和民主自由" .obl => model struggleGoals : ObjectId := ⟨"cn.preamble.independenceLiberationFreedomGoals"⟩
     | VERB

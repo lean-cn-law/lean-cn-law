@@ -363,7 +363,9 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 #print axioms CnLaw.Syntax.SourceQuery.evaluate_preparedProvisionQualifiedMembers
 -- CnLaw.Kernel.Syntax.Query.SourceQueries.Proofs
+#print axioms CnLaw.Syntax.SourcePredicateFrame.modalityBinding_eq_some_iff
 #print axioms CnLaw.Syntax.SourcePredicateFrame.modalityBinding_ignores_scoped
+#print axioms CnLaw.Syntax.SourcePredicateFrame.modalityBindings_ignores_scoped
 #print axioms CnLaw.Syntax.SourcePredicateFrame.modality_ignores_scoped
 #print axioms CnLaw.Syntax.SourcePredicateFrame.observeMembers_sound
 #print axioms CnLaw.Syntax.SourcePredicateFrame.subjectBinding_eq_some_iff
@@ -466,6 +468,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.DecisionBranch.established_iff
 -- CnLaw.Kernel.Syntax.Tree.Facts
 #print axioms CnLaw.Syntax.Static.FactKey.read_single
+#print axioms CnLaw.Syntax.Static.SourceConditionPlan.bind_exact
+#print axioms CnLaw.Syntax.Static.bindConditionObservations_exact
 -- CnLaw.Kernel.Syntax.Tree.Operations
 #print axioms CnLaw.Syntax.Static.DefinitionCase.conclusion_iff
 -- CnLaw.Kernel.Syntax.Tree.Predication

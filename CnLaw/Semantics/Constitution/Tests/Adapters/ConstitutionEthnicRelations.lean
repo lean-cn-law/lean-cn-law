@@ -41,7 +41,7 @@ def principle (root : Cursor s) (kind : NKind) : Option Norm := do
   let community ← word s (owner ++ `community)
   let relation ← word s (owner ++ `relation)
   guard (community.identity == some (id4 "ethnicCommunities") &&
-    relation.identity == some (id4 "equalStanding"))
+    relation.identity == some ((⟨"cn.relation.ethnicEquality"⟩ : ObjectId)))
   simplePredication root kind
 
 def rights (root : Cursor s) (kind : NKind) : Option Norm := do
@@ -69,8 +69,8 @@ def rights (root : Cursor s) (kind : NKind) : Option Norm := do
       relations.identity == some (id4 "interethnicRelations") &&
       possessor.node.row.grammar.dependency == some .nmod &&
       qualities.node.row.grammar.dependency == some .amod &&
-      terms == (["equalStanding","ethnicUnity","mutualAssistance"] ++
-        if s.edition == .amended2018 then ["harmony"] else []).map id4)
+      terms == ([⟨"cn.relation.ethnicEquality"⟩,⟨"cn.relation.ethnicUnity"⟩,⟨"cn.relation.ethnicMutualAssistance"⟩] ++
+        if s.edition == .amended2018 then [⟨"cn.relation.ethnicHarmony"⟩] else []))
   simplePredication root kind
 
 def development (root : Cursor s) (kind : NKind) : Option Norm := do

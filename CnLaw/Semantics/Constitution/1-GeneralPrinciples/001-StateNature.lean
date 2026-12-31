@@ -18,7 +18,7 @@ formalized_article article1
   where
   | S stateNature source 1 "1"
     | PROPN "中华人民共和国" export_term prcTerm =>
-        use_term paragraph5sentence1_1982.prcTerm as subject =>
+        use_term preamble.paragraph5.sentence1.prcTerm as subject =>
           { explanation := "引用序言首次标明的同一国家对象；本款继续为实际国家归类提供法源。"
             scopeFacets := [⟨"主体", "只标识所指国家，不认定成立日期、组织类别或权限。"⟩] }
     | VERB
@@ -46,7 +46,7 @@ formalized_article article1
                         "这不是排除候选的规则；候选尚不参与法律推理。" }] }
                   | S as leadershipRef
                     | NOUN .nsubj export_term workerClassTerm
-                      as workers use_term paragraph6sentence3_1982.workerClassTerm
+                      as workers use_term preamble.paragraph6.sentence3.workerClassTerm
                       , { description := "「工人阶级」作为整体属于社会阶级类别；本款未规定成员认定标准。" }
                       | NOUN .adjunction
                         , { description := "「工人」限定「阶级」的词义；本条并未规定个案成员资格。" }
@@ -60,7 +60,7 @@ formalized_article article1
                           model workerClassHead := CnLaw.Objects.RelationClaims.Category.socialClassRef =>
                             { explanation := "是社会阶级类别；「工人」限定它，不凭词形认定成员。" }
                     | VERB "领导" export_term workerLeadershipTerm =>
-                        use_term paragraph6sentence3_1982.workerLeadershipTerm as leading =>
+                        use_term preamble.paragraph6.sentence3.workerLeadershipTerm as leading =>
                           { explanation := "在本款定义工人阶级领导这一动作；具体关系和适用时点按本款核对。"
                             scopeFacets := [⟨"动作范围", "限于工人阶级的领导，不直接认定某机关或个人有具体权限。"⟩] }
                     | PART "的"
@@ -76,7 +76,7 @@ formalized_article article1
                         , { explanation := "引出「以……为基础」的关系，后接作为基础的对象。"
                             scopeFacets := [⟨"关系起点", "仅在「以……为基础」结构中引出作为基础的工农联盟。"⟩] }
                     | NOUN .obl export_term workerPeasantAllianceTerm
-                      as alliance use_term paragraph6sentence3_1982.workerPeasantAllianceTerm
+                      as alliance use_term preamble.paragraph6.sentence3.workerPeasantAllianceTerm
                       , { description := "「工农联盟」是独立的联盟对象；工农限定构成方向，不据此确认成员资格、实际参加或排除其他参与者。" }
                       | NOUN as allianceConstituentLabels
                         , { description := "「工」与「农」在词内并列，不能据此认定任何具体成员。" }
@@ -88,13 +88,13 @@ formalized_article article1
                                 { explanation := "指农民，复用时变个人身份；本款不规定具体认定标准。"
                                   scopeFacets := [⟨"身份范围", "用于识别同一时点的农民候选，不直接认定联盟成员。"⟩] }
                       | NOUN "联盟" =>
-                          use_term paragraph6sentence3_1982.workerPeasantAllianceTerm as allianceHead =>
+                          use_term preamble.paragraph6.sentence3.workerPeasantAllianceTerm as allianceHead =>
                             { explanation := "联盟为中心词；工农限定其构成方向，不认定个案成员。" }
                     | VERB "为" []
                         , { explanation := "与「以」配对，连接工农联盟和基础限定。"
                             scopeFacets := [⟨"关系连接", "把工农联盟接到基础限定，不是独立的等同判断。"⟩] }
                     | NOUN "基础" =>
-                        use_term paragraph6sentence3_1982.foundationTerm as foundationRelation =>
+                        use_term preamble.paragraph6.sentence3.foundationTerm as foundationRelation =>
                           { explanation := "限定工农联盟与人民民主专政的基础关系；按时点读取本款解释。"
                             relationSlot := .identity
                             scopeFacets := [⟨"限定范围", "记录工农联盟是该政治制度的基础，不等于第二款所说的根本制度地位。"⟩] }
@@ -104,7 +104,7 @@ formalized_article article1
                     , { description := "「以……为基础」以工农联盟为宾语，整个短语限定人民民主专政。"
                         syntaxRef := some `foundationPhrase }
               | NOUN "人民民主专政" export_term peoplesDemocraticDictatorshipTerm =>
-                    use_term paragraph6sentence3_1982.peoplesDemocraticDictatorshipTerm as regime =>
+                    use_term preamble.paragraph6.sentence3.peoplesDemocraticDictatorshipTerm as regime =>
                     { explanation := "对象类别是政治制度。"
                       scopeFacets := [⟨"概念范围", "指人民民主专政这一政治制度，不从词项推出具体机关权限。"⟩,
                         ⟨"构词", "整个用语作名词；「专政」可有动作义，但本句不把「民主」定为其方式状语。"⟩] }
@@ -113,13 +113,13 @@ formalized_article article1
                     syntaxRef := some `politicalSystem
                     scopeFacets := [⟨"修饰范围", "直接修饰「社会主义」，不凭此节点单独认定国家的制度。"⟩] }
           | NOUN "社会主义" export_term socialismTerm =>
-                  use_term paragraph6sentence1_1982.socialismTerm as ideology =>
+                  use_term preamble.paragraph6.sentence1.socialismTerm as ideology =>
                     { explanation := "引用同一个社会主义概念；本款用前面的制度短语限定它。"
                       value := .temporalConcept ideology
                       scopeFacets := [⟨"概念范围", "在这里说明国家的社会主义性质；其具体含义按时点和法源核对。"⟩,
                         ⟨"计数与指称", "别处可用「这种社会主义」区分主义类型。本处用它说明国家性质，原文没在数主义，也不据此断定有多少项制度。"⟩] }
         | NOUN "国家" export_term stateTerm =>
-            use_term paragraph1sentence1_1982.stateTerm as category =>
+            use_term preamble.paragraph1.sentence1.stateTerm as category =>
               { explanation := "「国家」是本款归类关系的类别端，不是另一个组织。"
                 scopeFacets :=
                   [⟨"类别范围",
@@ -152,7 +152,7 @@ formalized_article article1
                 value := .temporalConcept stateNature.ideology
                 scopeFacets := [⟨"含义", "用同一个具体制度核对不同社会主义读法的结果。"⟩] }
       | NOUN "制度" =>
-          use_term paragraph6sentence2_1982.socialistSystemTerm as classification
+          use_term preamble.paragraph6.sentence2.socialistSystemTerm as classification
               =>
               { explanation := "具体制度是否符合条件，由「社会主义制度」短语的解释按时点核查。"
                 scopeFacets := [⟨"概念范围", "此处保留归类条件；是否符合，要对具体对象核对。"⟩] }
@@ -192,7 +192,7 @@ formalized_article article1
   | S partyLeadership source 1 "2" inserted_from .amended2018
     | NOUN .nsubj
       | PROPN "中国共产党" .nsubj export_term cpcTerm =>
-          use_term paragraph5sentence1_1982.cpcTerm as party =>
+          use_term preamble.paragraph5.sentence1.cpcTerm as party =>
             { relationSlot := .participant ⟨"role.actor"⟩
               explanation := "本节点定义本句所指的中国共产党组织对象，并保留既有标识。"
               scopeFacets := [⟨"主体", "只标识所指组织；本句的生效时点不是其成立日期，也不据此推定具体职权。"⟩] }

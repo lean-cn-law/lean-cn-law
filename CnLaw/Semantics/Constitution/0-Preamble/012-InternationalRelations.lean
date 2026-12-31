@@ -8,7 +8,7 @@ formalized_article preamble
   retained_from .enacted1982
   source body
   where
-  | S paragraph12sentence1_1982 source "12[1]" retained_from .enacted1982 through .amended2004
+  | S paragraph12.sentence1 source "12[1]" retained_from .enacted1982 through .amended2004
     | NOUN "中国革命和建设的成就" .nsubj => model nationalAchievements : ObjectId := ⟨"cn.preamble.revolutionConstructionAchievements"⟩
     | AUX "是" .cop
     | ADP .adjunction .obl
@@ -22,7 +22,7 @@ formalized_article preamble
     | PART "的"
     | PUNCT "。"
 
-  | S paragraph12sentence1_2018 source "12[1]" retained_from .amended2018
+  | S paragraph12.sentence1 source "12[1]" retained_from .amended2018
     | NOUN "中国革命、建设、改革的成就" .nsubj => model nationalAchievements : ObjectId := ⟨"cn.preamble.revolutionConstructionReformAchievements"⟩
     | AUX "是" .cop
     | ADP .adjunction .obl
@@ -36,7 +36,7 @@ formalized_article preamble
     | PART "的"
     | PUNCT "。"
 
-  | S paragraph12sentence2_1982 source "12[2]"
+  | S paragraph12.sentence2 source "12[2]"
     | NOUN .nsubj
       | NOUN .adjunction .nmod
         | PROPN "中国"
@@ -57,8 +57,8 @@ formalized_article preamble
       | PART "的"
     | PUNCT "。"
 
-  | S paragraph12sentence3_1982 source "12[3]" retained_from .enacted1982 through .amended2004
-    | PROPN "中国" .nsubj => use_term paragraph5sentence1_1982.prcTerm as state
+  | S paragraph12.sentence3 source "12[3]" retained_from .enacted1982 through .amended2004
+    | PROPN "中国" .nsubj => use_term preamble.paragraph5.sentence1.prcTerm as state
     | VERB
       | VERB
         | VERB "坚持" => model maintainIndependentForeignPolicy : ObjectId := ⟨"cn.preamble.maintainIndependentForeignPolicy"⟩
@@ -91,8 +91,8 @@ formalized_article preamble
         | VERB "努力" => model striveForGoals : ObjectId := ⟨"cn.preamble.striveForWorldPeaceHumanProgress"⟩
     | PUNCT "。"
 
-  | S paragraph12sentence3_2018 source "12[3]" retained_from .amended2018
-    | PROPN "中国" .nsubj => use_term paragraph5sentence1_1982.prcTerm as state
+  | S paragraph12.sentence3 source "12[3]" retained_from .amended2018
+    | PROPN "中国" .nsubj => use_term preamble.paragraph5.sentence1.prcTerm as state
     | VERB
       | VERB
         | VERB "坚持" => model maintainIndependentForeignPolicy : ObjectId := ⟨"cn.preamble.maintainIndependentForeignPolicy"⟩

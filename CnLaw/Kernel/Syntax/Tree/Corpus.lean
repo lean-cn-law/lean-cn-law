@@ -11,7 +11,8 @@ def indexed [DecidableEq E] (archive : CorpusData E) (article : Article E Label 
   let (ref,snapshot,digest) ← archive.metadata e
   let i ← article.domain.ordinal? e
   if !article.scope.contains i then return []
-  let active := article.sentences.filter fun s => s.scope.contains i
+  let active := article.activeSentences i
+  guard ((active.map (·.owner)).Nodup)
   let first ← active.head?
   let [(_,number)] := first.numbers.filter (fun w => w.1.contains i) | none
   let sourceGroups ← archive.rows number
@@ -114,7 +115,7 @@ def corpus [DecidableEq E] (archive : CorpusData E) (articles : List (Input E)) 
 -- article; only the shared checked map is carried between articles.
 private abbrev OwnerRow (E : Type) := ProvisionId × (Input E)
 private def ownerRows (article : (Input E)) : List (OwnerRow E) :=
-  article.sentences.map fun sentence => (article.key sentence.owner, article)
+  article.owners.map fun owner => (article.key owner, article)
 
 /-- Proof-only flat owner roster, not called by ownerIndex. -/
 def ownerEntries (articles : List (Input E)) : List (OwnerRow E) :=
@@ -124,7 +125,8 @@ def ownerEntries (articles : List (Input E)) : List (OwnerRow E) :=
 theorem memOwnerEntries (articles : List (Input E)) (article : (Input E)) (sentence : Sentence Label Bindings)
     (articleMem : article ∈ articles) (sentenceMem : sentence ∈ article.sentences) :
     (article.key sentence.owner,article) ∈ ownerEntries articles := by
-  exact List.mem_flatMap.mpr ⟨article,articleMem,List.mem_map.mpr ⟨sentence,sentenceMem,rfl⟩⟩
+  refine List.mem_flatMap.mpr ⟨article,articleMem,List.mem_map.mpr ⟨sentence.owner,?_,rfl⟩⟩
+  exact List.mem_eraseDups.mpr (List.mem_map.mpr ⟨sentence,sentenceMem,rfl⟩)
 
 def ownerIndex (articles : List (Input E)) :
     Except Failure (Std.TreeMap String (OwnerRow E)) :=
@@ -133,9 +135,9 @@ def ownerIndex (articles : List (Input E)) :
 private theorem ownerRow_nonempty (articles : List (Input E)) (row : (OwnerRow E))
     (member : row ∈ (ownerEntries articles)) : ¬ row.1.key.isEmpty := by
   obtain ⟨article, _, rowMem⟩ := List.mem_flatMap.mp member
-  obtain ⟨sentence, _, eqRow⟩ := List.mem_map.mp rowMem
+  obtain ⟨owner, _, eqRow⟩ := List.mem_map.mp rowMem
   rw [← eqRow]
-  exact article.key_nonempty sentence.owner
+  exact article.key_nonempty owner
 
 private theorem ownerIndex_complete (articles : List (Input E))
     (unique : ((ownerEntries articles).map (·.1.key)).Nodup) :

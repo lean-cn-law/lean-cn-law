@@ -52,7 +52,7 @@ formalized_article article59
                     { explanation := "由各单位选出代表。" }
             | PART "的", { explanation := "整个选出关系修饰代表。", value := .term composition.elect }
           | NOUN "代表" export_term deputyTerm =>
-              model deputy : ObjectId := ⟨"cn.constitution.art59.deputy"⟩ =>
+              model deputy : ObjectId := ⟨"cn.office.npcDeputy"⟩ =>
                 { explanation := "全国人大的组成人员。" }
       | VERB "组成" =>
           model compose : ObjectId := ⟨"cn.constitution.art59.compose"⟩ =>
@@ -219,7 +219,7 @@ private def delegation (e : Edition) : Option (ObjectRef × List ObjectRef × Ob
 
 #guard editions59.all fun e => (delegation e).any fun (body,units,act,elect,role) =>
   body == .object npcOrgId && units == units59 e && act == ⟨"cn.constitution.art59.compose"⟩ &&
-    elect == ⟨"cn.constitution.art59.elect"⟩ && role == (⟨"cn.constitution.art59.deputy"⟩ : ObjectId)
+    elect == ⟨"cn.constitution.art59.elect"⟩ && role == (⟨"cn.office.npcDeputy"⟩ : ObjectId)
 #guard editions59.all fun e => editions59.all fun supplied => (show Option Bool from do
   let db ← registry
   let s ← (db.atEdition (article59.key `composition) e).toOption
@@ -239,7 +239,7 @@ private def other59 : ObjectId := ⟨"other"⟩
   let fact := fun ev person u act role body =>
     if ev == event59 && person == person59 && u == unit &&
       act == (⟨"cn.constitution.art59.elect"⟩ : ObjectId) &&
-      role == (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) &&
+      role == (⟨"cn.office.npcDeputy"⟩ : ObjectId) &&
       body == CnLaw.Objects.ObjectRef.object npcOrgId then FactStatus.established else .undetermined
   query event59 person59 unit fact == (added59 e,.established) &&
   query other59 person59 unit fact == (added59 e,.undetermined) &&
@@ -264,7 +264,7 @@ private def minority {db : Registry Edition} {k : ProvisionId} (s : Selected db 
   let some (.quantity criterion) := (← adjective.binding).meaning | none
   guard (scope == .universal && idAt p.subject == some (⟨"cn.constitution.art4.ethnicMinorities"⟩ : ObjectId) &&
     idAt verb == some ⟨"cn.constitution.art59.hasRepresentation"⟩ &&
-    idAt p.object == some (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) && idAt owner == some (⟨"cn.constitution.art59.seats"⟩ : ObjectId) &&
+    idAt p.object == some (⟨"cn.office.npcDeputy"⟩ : ObjectId) && idAt owner == some (⟨"cn.constitution.art59.seats"⟩ : ObjectId) &&
     criterion == appropriate && adjective.id == (← loc s `minoritySeats.appropriate).id &&
     (← (← (← verb.parent?).role .aux).binding).meaning == some (.modality .duty))
   return (scope,criterion)
@@ -318,8 +318,8 @@ private def reservationGeometry59 (edition : Edition) :
   return (← refAt body, ← idAt law, ← idAt (← frame.head), ← (pieces subject).mapM idAt)
 #guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
   chairGeometry59 edition == some (.object npcscOrgId,⟨"cn.constitution.art59.presideDeputyElection"⟩,
-    .object npcOrgId,(⟨"cn.constitution.art59.deputy"⟩ : ObjectId),⟨"cn.constitution.art59.election"⟩) &&
-  reservationGeometry59 edition == some (.object npcOrgId,(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId),
+    .object npcOrgId,(⟨"cn.office.npcDeputy"⟩ : ObjectId),⟨"cn.constitution.art59.election"⟩) &&
+  reservationGeometry59 edition == some (.object npcOrgId,(⟨"cn.legal.nationalLaw"⟩ : ObjectId),
     ⟨"cn.constitution.art59.prescribe"⟩,[(⟨"cn.election.deputyQuota"⟩ : ObjectId),(⟨"cn.election.selectionMethod"⟩ : ObjectId)])
 
 private def chairedAt59 (event : ObjectId)
@@ -340,7 +340,7 @@ private def regulatedBy59 (provision : ObjectId)
 #guard [npcOrgId,npcscOrgId,stateCouncilOrgId].all fun actor =>
   let result := chairedAt59 event59 fun ev who act body role target =>
     if ev == event59 && who == .object actor && act == ⟨"cn.constitution.art59.presideDeputyElection"⟩ &&
-      body == .object npcOrgId && role == (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) && target == (⟨"cn.constitution.art59.election"⟩ : ObjectId)
+      body == .object npcOrgId && role == (⟨"cn.office.npcDeputy"⟩ : ObjectId) && target == (⟨"cn.constitution.art59.election"⟩ : ObjectId)
     then .established else .undetermined
   result == (if actor == npcscOrgId then .established else .undetermined)
 -- 两场选举仅事件标识不同，证据独立取值。
@@ -349,7 +349,7 @@ private def regulatedBy59 (provision : ObjectId)
     let another : ObjectId := ⟨"another-election"⟩
     let query (key : ObjectId) := chairedAt59 key fun supplied who act body role target =>
       if who == .object npcscOrgId && act == ⟨"cn.constitution.art59.presideDeputyElection"⟩ &&
-          body == .object npcOrgId && role == (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) &&
+          body == .object npcOrgId && role == (⟨"cn.office.npcDeputy"⟩ : ObjectId) &&
           target == (⟨"cn.constitution.art59.election"⟩ : ObjectId) then
         if supplied == event59 then first
         else if supplied == another then second else .undetermined
@@ -364,7 +364,7 @@ private def matter59 : Congress.ReservedElectionMatter → ObjectId
 #guard reservedMatters59.all fun item =>
   regulatedBy59 event59 (fun ref body law act matter =>
     if ref == event59 && body == .object npcOrgId &&
-      law == (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) &&
+      law == (⟨"cn.legal.nationalLaw"⟩ : ObjectId) &&
       act == ⟨"cn.constitution.art59.prescribe"⟩ && item == matter then .established else .undetermined) ==
     (Congress.reservedElectionMatters.expected.map matter59).map fun x =>
       (x,if x == item then .established else .undetermined)

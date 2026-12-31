@@ -753,8 +753,8 @@ private def checkScopes (e : Edition) : Bool := Id.run do
   let .ok emergencyAct := sixteen.action `powers.decideBinding184 | return false
   let latest := e == .amended2018
   let modern := e == .amended2004 || latest
-  return cRef.origin.identity == some ⟨"cn.constitution.art5.constitution"⟩ &&
-    lRef.origin.identity == some ⟨"cn.constitution.art5.nationalLaw"⟩ &&
+  return cRef.origin.identity == some ⟨"cn.constitution"⟩ &&
+    lRef.origin.identity == some ⟨"cn.legal.nationalLaw"⟩ &&
     cRef.target.ref == ref && lRef.target.ref == ref && cRef.targetKey == lRef.targetKey &&
     basisA.id == basisB.id && basisB.id == basisC.id &&
     basisA.node.start ≤ constitution.id && constitution.id ≤ basisA.id &&

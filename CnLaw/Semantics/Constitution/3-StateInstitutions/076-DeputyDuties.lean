@@ -195,7 +195,7 @@ private def duties76 (e : Edition) (known heard : FactStatus) :
   let role ← idAt deputy
   let institution ← idAt congress
   guard (idAt member == some role && idAt body == some institution &&
-    role == ⟨"cn.constitution.art59.deputy"⟩ && institution == ⟨"cn-npc"⟩)
+    role == ⟨"cn.office.npcDeputy"⟩ && institution == ⟨"cn-npc"⟩)
   let [must,observe,_,keep,_,_,assist] ← actions.children | none
   let [should,maintain,_,respond,_,serve] ← contacts.children | none
   guard (must.modality == some .duty && should.modality == some .duty)

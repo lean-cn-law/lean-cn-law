@@ -69,7 +69,7 @@ private def proofInputs : List Author :=
   let wide ← (HistoricalCorpus.registryFor reviewInputs).toOption
   let localDb ← (HistoricalCorpus.registryFor proofInputs).toOption
   for key in [article1.key `stateNature, article10.key `urbanLand,
-      CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble.key `paragraph5sentence1_1982] do
+      CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble.key `paragraph5.sentence1] do
     let a ← (wide.atEdition key .amended2018).toOption
     let b ← (localDb.atEdition key .amended2018).toOption
     guard (a.record.site == b.record.site &&

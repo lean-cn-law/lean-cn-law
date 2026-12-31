@@ -303,7 +303,7 @@ private def completion60 (key : ObjectId) (date : Ymd)
     (ev : ObjectId) (actor : CnLaw.Objects.ObjectRef) (act next : ObjectId) (office : CnLaw.Objects.ObjectRef) (role subject : ObjectId) :=
   if ev == key && actor == .object npcscOrgId && act == ⟨"cn.constitution.art60.complete"⟩ &&
       next == ⟨"cn.constitution.art60.nextTerm"⟩ && office == .object npcOrgId &&
-      role == (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) && subject == (⟨"cn.constitution.art59.election"⟩ : ObjectId) then some date else none
+      role == (⟨"cn.office.npcDeputy"⟩ : ObjectId) && subject == (⟨"cn.constitution.art59.election"⟩ : ObjectId) then some date else none
 private def expiry60 (date : Ymd) (ev : ObjectId) (body : CnLaw.Objects.ObjectRef) (tenure endpoint : ObjectId) :=
   if ev == event60 && body == .object npcOrgId && tenure == (⟨"cn.constitution.art60.tenure"⟩ : ObjectId) &&
       endpoint == ⟨"cn.constitution.art60.expiry"⟩ then some date else none

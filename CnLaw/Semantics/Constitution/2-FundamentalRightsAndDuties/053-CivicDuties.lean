@@ -170,7 +170,7 @@ private def national53 := CnLawNational.N.Constitution.S001.i_120.rules
 )).isSome
 
 private def branches53 : List (ObjectId × Option ObjectId × ObjectId) :=
-  [((⟨"cn.constitution.art5.complyWithLaw"⟩ : ObjectId), none, (⟨"cn.constitution.art5.constitution"⟩ : ObjectId)),
+  [((⟨"cn.constitution.art5.complyWithLaw"⟩ : ObjectId), none, (⟨"cn.constitution"⟩ : ObjectId)),
    ((⟨"cn.constitution.art5.complyWithLaw"⟩ : ObjectId), none, (⟨"cn.constitution.art5.complianceLaws"⟩ : ObjectId)),
    ((⟨"cn.constitution.art53.keep"⟩ : ObjectId), some (⟨"cn-prc"⟩ : ObjectId),
      (⟨"cn.constitution.art53.secret"⟩ : ObjectId)),
@@ -219,7 +219,7 @@ private def dutiesAt53 (e : Edition) := do
   rows.eraseDups.length == 7 && (rows[4]?).map (·.1) != (rows[5]?).map (·.1) &&
     (rows[6]?).map (·.1) != some ⟨"cn.constitution.art24.promoteCivicVirtue"⟩
 #guard (dutiesAt53 .amended2018).any fun (_,_,rows) =>
-  (rows[1]?).map (·.2.2) != some ⟨"cn.constitution.art5.nationalLaw"⟩ &&
+  (rows[1]?).map (·.2.2) != some ⟨"cn.legal.nationalLaw"⟩ &&
     (rows[5]?).map (·.2.1) != (rows[3]?).map (·.2.1)
 private def event53 : ObjectId := ⟨"event"⟩
 private def person53 : ObjectId := ⟨"person"⟩

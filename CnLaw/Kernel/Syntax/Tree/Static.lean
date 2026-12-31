@@ -174,13 +174,23 @@ private inductive Definition where
   | citation (localName target : Lean.Name)
   | alias (localKey target : Lean.Name) (view : AliasView)
 
-private abbrev Definitions := Std.TreeMap Lean.Name (List (ProvisionId × Definition)) Lean.Name.cmp
+private structure DefinitionAt (E : Type) where
+  owner : ProvisionId
+  value : Definition
+  domain : Edition.EditionOrdinals E
+  scope : Interval
 
-private def Definitions.addBinding (table : Definitions) (key : ProvisionId)
-    (ns name : Lean.Name) (d : Definition) : Definitions :=
-  let table := table.insert name ((key,d) :: table.getD name [])
-  if ns.isAnonymous then table
-  else table.insert (ns ++ name) ((key,d) :: table.getD (ns ++ name) [])
+private abbrev Definitions (E : Type) := Std.TreeMap Lean.Name (List (DefinitionAt E)) Lean.Name.cmp
+
+/-- One canonical logical path, with existing local and declaration-scope
+spellings as lookup shorthands. The same keys index fields and exports. -/
+private def declarationNames (a : Article E Label Bindings) (name : Lean.Name) : List Lean.Name :=
+  let scoped := if a.symbols.isAnonymous || a.symbols.isPrefixOf name then name else a.symbols ++ name
+  [name,a.logicalPath name,scoped].eraseDups
+
+private def addDeclaration {A : Type} (table : Std.TreeMap Lean.Name (List A) Lean.Name.cmp)
+    (keys : List Lean.Name) (value : A) : Std.TreeMap Lean.Name (List A) Lean.Name.cmp :=
+  keys.foldl (fun current key => current.insert key (value :: current.getD key [])) table
 
 private abbrev Scopes := Std.TreeMap String Lean.Name
 
@@ -204,7 +214,7 @@ private structure Export (E : Type) where
 private abbrev Exports (E : Type) := Std.TreeMap Lean.Name (List (Export E)) Lean.Name.cmp
 
 private abbrev PendingDeclarations := List (Interval × Nat)
-private abbrev DeclarationTables (E : Type) := Definitions × Exports E × Scopes
+private abbrev DeclarationTables (E : Type) := Definitions E × Exports E × Scopes
 
 /-- One original declaration-geometry step. The map payload has no bearing
 on whether a parent/child window is valid. -/
@@ -291,15 +301,11 @@ private def declarationEvents (r : TimedRow Label Bindings) : List DeclarationEv
 private def declarationAdd (a : Article E Label Bindings) (key : ProvisionId) (active : Interval)
     (tables : DeclarationTables E) (event : DeclarationEvent) : DeclarationTables E :=
   match event with
-  | .binding name value => (tables.1.addBinding key a.symbols name value,tables.2)
+  | .binding name value =>
+    (addDeclaration tables.1 (declarationNames a name) ⟨key,value,a.domain,active⟩,tables.2)
   | .export name =>
     let entry : Export E := ⟨key,name,a.domain,active⟩
-    let exports := tables.2.1.insert name (entry :: tables.2.1.getD name [])
-    let exports := if !a.symbols.isAnonymous && !a.symbols.isPrefixOf name then
-        let qualified := a.symbols ++ name
-        exports.insert qualified (entry :: exports.getD qualified [])
-      else exports
-    (tables.1,exports,tables.2.2)
+    (tables.1,addDeclaration tables.2.1 (declarationNames a name) entry,tables.2.2)
 
 private def declarationVisit (a : Article E Label Bindings) (key : ProvisionId)
     (tables : DeclarationTables E) (r : TimedRow Label Bindings) (active : Interval) :
@@ -434,18 +440,19 @@ private theorem prependAt_insert {A : Type}
     simp [prependAt, same]
   · simp [prependAt, same]
 
-private theorem Definitions.addBinding_projection (table : Definitions)
-    (key : ProvisionId) (ns name needle : Lean.Name) (d : Definition) :
-    (table.addBinding key ns name d).getD needle [] =
-      let direct := prependAt name needle (key,d) (table.getD needle [])
-      if ns.isAnonymous then direct else prependAt (ns ++ name) needle (key,d) direct := by
-  unfold Definitions.addBinding
-  split
-  · rw [prependAt_insert]
-  · rw [prependAt_insert, prependAt_insert]
+private theorem addDeclaration_projection {A : Type}
+    (table : Std.TreeMap Lean.Name (List A) Lean.Name.cmp)
+    (keys : List Lean.Name) (needle : Lean.Name) (value : A) :
+    (addDeclaration table keys value).getD needle [] =
+      keys.foldl (fun rows key => prependAt key needle value rows) (table.getD needle []) := by
+  unfold addDeclaration
+  exact foldl_projection
+    (fun current key => current.insert key (value :: current.getD key []))
+    (fun rows key => prependAt key needle value rows) (fun current => current.getD needle [])
+    (fun current key => prependAt_insert current key needle value) table keys
 
 private abbrev DeclarationProjection (E : Type) :=
-  List (ProvisionId × Definition) × List (Export E) × Lean.Name
+  List (DefinitionAt E) × List (Export E) × Lean.Name
 
 private def declarationProject (needle : Lean.Name) (caller : ProvisionId)
     (tables : DeclarationTables E) : DeclarationProjection E :=
@@ -456,14 +463,12 @@ private def declarationAddProjected (needle : Lean.Name) (a : Article E Label Bi
     (event : DeclarationEvent) : DeclarationProjection E :=
   match event with
   | .binding name binding =>
-    let direct := prependAt name needle (key,binding) value.1
-    let defs := if a.symbols.isAnonymous then direct else prependAt (a.symbols ++ name) needle (key,binding) direct
+    let entry : DefinitionAt E := ⟨key,binding,a.domain,active⟩
+    let defs := (declarationNames a name).foldl (fun rows n => prependAt n needle entry rows) value.1
     (defs,value.2)
   | .export name =>
     let entry : Export E := ⟨key,name,a.domain,active⟩
-    let direct := prependAt name needle entry value.2.1
-    let exports := if !a.symbols.isAnonymous && !a.symbols.isPrefixOf name then
-      prependAt (a.symbols ++ name) needle entry direct else direct
+    let exports := (declarationNames a name).foldl (fun rows n => prependAt n needle entry rows) value.2.1
     (value.1,exports,value.2.2)
 
 private theorem declarationAdd_projection (needle : Lean.Name) (caller : ProvisionId)
@@ -473,14 +478,9 @@ private theorem declarationAdd_projection (needle : Lean.Name) (caller : Provisi
       declarationAddProjected needle a key active (declarationProject needle caller tables) event := by
   cases event with
   | binding name value =>
-    simp [declarationProject, declarationAdd, declarationAddProjected, Definitions.addBinding_projection]
+    simp [declarationProject, declarationAdd, declarationAddProjected, addDeclaration_projection]
   | «export» name =>
-    simp only [declarationProject, declarationAdd, declarationAddProjected]
-    split
-    · rename_i qualified
-      rw [prependAt_insert, prependAt_insert]
-    · rename_i unqualified
-      rw [prependAt_insert]
+    simp [declarationProject, declarationAdd, declarationAddProjected, addDeclaration_projection]
 
 private def declarationVisitProjected (needle : Lean.Name) (a : Article E Label Bindings)
     (key : ProvisionId) (value : DeclarationProjection E) (r : TimedRow Label Bindings) (active : Interval) :
@@ -1130,11 +1130,19 @@ end Legal
 
 /-- Direct caller definitions take precedence over the same scoped name's
 other definitions, exactly as the original resolver did. -/
-private def effectiveDefinitions (table : Definitions) (caller : ProvisionId)
+private def effectiveDefinitions (table : Definitions E) (caller : ProvisionId) (edition : E)
     (name : Lean.Name) : List (ProvisionId × Definition) :=
   let options := table.getD name []
-  let nearby := options.filter (·.1 == caller)
-  if nearby.isEmpty then options else nearby
+  let nearby := options.filter (·.owner == caller)
+  let scoped := if nearby.isEmpty then options else nearby
+  let active := scoped.filter (fun d => (d.domain.ordinal? edition).any d.scope.contains)
+  -- Different logical owners remain ambiguous. Only versions of the same
+  -- actual owner are compared by their effective interval. A single shared
+  -- definition retains its original neutral identity while inactive; active
+  -- legal citations still require the independently selected source.
+  let chosen := if (scoped.map (·.owner)).eraseDups.length > 1 then scoped
+    else if active.isEmpty && scoped.length == 1 then scoped else active
+  chosen.map (fun d => (d.owner,d.value))
 
 private structure AtomResolution where
   value : SourcePayloadBinding
@@ -1171,14 +1179,14 @@ private def traceKind : AliasView → ModelTraceKind
 ordinary path projects `value` without forcing a trace or materializing a
 source just for provenance. -/
 private def resolveAtomCore [DecidableEq E] (db : Registry E) (e : E)
-    (scopes : Scopes) (table : Definitions) (caller : ProvisionId) (name : Lean.Name)
+    (scopes : Scopes) (table : Definitions E) (caller : ProvisionId) (name : Lean.Name)
     (visited : Std.TreeSet Lean.Name Lean.Name.cmp) : Nat → Except Failure AtomResolution
   | 0 => .error .conflict
   | fuel + 1 => do
     let name := lookupScopedName scopes caller name table.contains
     if visited.contains name then throw .conflict
     let visited := visited.insert name
-    match effectiveDefinitions table caller name with
+    match effectiveDefinitions table caller e name with
     | [] => throw .missingEvidence
     | [(owner, .atom value)] =>
       return ⟨value,Thunk.mk fun _ => [⟨owner,name,.atom,none,none,atomEvidence db e owner value⟩]⟩
@@ -1260,7 +1268,7 @@ private def resolveAtomCore [DecidableEq E] (db : Registry E) (e : E)
         return ⟨⟨some name,none,some (.category sys id),none⟩,steps⟩
     | _ => throw .conflict
 
-private def resolveAtom [DecidableEq E] (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions)
+private def resolveAtom [DecidableEq E] (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions E)
     (caller : ProvisionId) (name : Lean.Name) (visited : Std.TreeSet Lean.Name Lean.Name.cmp) (fuel : Nat) :
     Except Failure SourcePayloadBinding :=
   (resolveAtomCore db e scopes table caller name visited fuel).map (·.value)
@@ -1269,22 +1277,22 @@ private def resolveAtom [DecidableEq E] (db : Registry E) (e : E) (scopes : Scop
 -- evaluator. They do not prove that the declaration table was populated:
 -- that remains the scoped declaration-index correctness obligation.
 private theorem resolveAtom_fromDirect {E : Type} [DecidableEq E]
-    (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions)
+    (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions E)
     (caller owner : ProvisionId) (name resolvedName : Lean.Name)
     (visited : Std.TreeSet Lean.Name Lean.Name.cmp) (fuel : Nat) (value : SourcePayloadBinding)
     (scopeExact : lookupScopedName scopes caller name table.contains = resolvedName)
     (fresh : ¬ visited.contains resolvedName)
-    (found : effectiveDefinitions table caller resolvedName = [(owner,.atom value)]) :
+    (found : effectiveDefinitions table caller e resolvedName = [(owner,.atom value)]) :
     resolveAtom db e scopes table caller name visited (fuel+1) = .ok value := by
   simp [resolveAtom, resolveAtomCore, scopeExact, fresh, found, Except.map]; rfl
 
 private theorem resolveAtom_fromUnchangedAlias {E : Type} [DecidableEq E]
-    (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions)
+    (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions E)
     (caller owner : ProvisionId) (name resolvedName localKey target : Lean.Name)
     (visited : Std.TreeSet Lean.Name Lean.Name.cmp) (fuel : Nat) (value : SourcePayloadBinding)
     (scopeExact : lookupScopedName scopes caller name table.contains = resolvedName)
     (fresh : ¬ visited.contains resolvedName)
-    (found : effectiveDefinitions table caller resolvedName = [(owner,.alias localKey target .unchanged)])
+    (found : effectiveDefinitions table caller e resolvedName = [(owner,.alias localKey target .unchanged)])
     (next : resolveAtom db e scopes table owner target (visited.insert resolvedName) fuel = .ok value) :
     resolveAtom db e scopes table caller name visited (fuel+1) = .ok value := by
   unfold resolveAtom at next ⊢
@@ -1298,7 +1306,7 @@ private theorem resolveAtom_fromUnchangedAlias {E : Type} [DecidableEq E]
     exact congrArg Except.ok next
 
 private theorem resolveAtom_fromDirectCitation {E : Type} [DecidableEq E]
-    (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions)
+    (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions E)
     (caller owner : ProvisionId) (name resolvedName localName term : Lean.Name)
     (visited : Std.TreeSet Lean.Name Lean.Name.cmp) (fuel : Nat)
     (value : SourcePayloadBinding) (ref : Edition.Reference)
@@ -1306,7 +1314,7 @@ private theorem resolveAtom_fromDirectCitation {E : Type} [DecidableEq E]
     (citation : Reference hit.cursor term) (head : Cursor citation.target)
     (scopeExact : lookupScopedName scopes caller name table.contains = resolvedName)
     (fresh : ¬ visited.contains resolvedName)
-    (found : effectiveDefinitions table caller resolvedName = [(owner,.citation localName term)])
+    (found : effectiveDefinitions table caller e resolvedName = [(owner,.citation localName term)])
     (referenced : db.reference e = some ref)
     (selected : select db owner (.unique e ref) = .ok origin)
     (located : query origin localName = .ok hit)
@@ -1319,19 +1327,19 @@ private theorem resolveAtom_fromDirectCitation {E : Type} [DecidableEq E]
   simp [resolveAtom, resolveAtomCore, scopeExact, fresh, found, referenced, selected,
     located, resolved, lexical, binding, noAliases, bind, Except.bind, Except.map]; rfl
 
-private def resolveDefinition [DecidableEq E] (db : Registry E) (scopes : Scopes) (table : Definitions)
+private def resolveDefinition [DecidableEq E] (db : Registry E) (scopes : Scopes) (table : Definitions E)
     (caller : ProvisionId) (e : E) (name : Lean.Name) :
     Except Failure Bindings := do
   return [← resolveAtom db e scopes table caller name {} (table.size + 1)]
 
-private def resolveDefinitionWithOrigin [DecidableEq E] (db : Registry E) (scopes : Scopes) (table : Definitions)
+private def resolveDefinitionWithOrigin [DecidableEq E] (db : Registry E) (scopes : Scopes) (table : Definitions E)
     (caller : ProvisionId) (e : E) (name : Lean.Name) : Except Failure (ModelResolution Bindings) := do
   let result ← resolveAtomCore db e scopes table caller name {} (table.size + 1)
   return ⟨[result.value],result.origin.get⟩
 
 /-- The exact registry callback projects the existing ordinary model value. -/
 private theorem resolveDefinitionWithOrigin_projects [DecidableEq E] (db : Registry E)
-    (scopes : Scopes) (table : Definitions) (caller : ProvisionId) (e : E) (name : Lean.Name) :
+    (scopes : Scopes) (table : Definitions E) (caller : ProvisionId) (e : E) (name : Lean.Name) :
     (resolveDefinitionWithOrigin db scopes table caller e name).map (·.value) =
       resolveDefinition db scopes table caller e name := by
   unfold resolveDefinitionWithOrigin resolveDefinition resolveAtom
@@ -1408,7 +1416,7 @@ private theorem registry_fromDeclaredComponents {E : Type}
     (pin : ProvisionId → E → Option Site) (first : Article E Label Bindings)
     (rest : List (Article E Label Bindings))
     (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
-    (table : Definitions) (exports : Exports E) (scopes : Scopes)
+    (table : Definitions E) (exports : Exports E) (scopes : Scopes)
     (entries : List (List (Entry E Label Bindings)))
     (instrument : (first :: rest).all (·.instrument == first.instrument) = true)
     (declared : declarations (first :: rest) = .ok (table,exports,scopes))

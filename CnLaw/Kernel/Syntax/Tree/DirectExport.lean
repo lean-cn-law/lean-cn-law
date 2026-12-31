@@ -14,9 +14,8 @@ def Article.directExportIdentityAt {E : Type}
     (address : LawSource.ArticlePosition) (term : Lean.Name) : Option Objects.ObjectId := do
   let ref ← reference edition
   guard (ref.instrument == source.instrument && !term.isAnonymous)
-  let [sentence] := source.sentences.filter (·.owner == owner) | none
   let ordinal ← source.domain.ordinal? edition
-  guard (source.scope.contains ordinal && sentence.scope.contains ordinal)
+  let [sentence] := (source.activeSentences ordinal).filter (·.owner == owner) | none
   let [(_,actualNumber)] := sentence.numbers.filter (fun row => row.1.contains ordinal) | none
   let [(_,actualAddress)] := sentence.addresses.filter (fun row => row.1.contains ordinal) | none
   guard (actualNumber == number && actualAddress == address)

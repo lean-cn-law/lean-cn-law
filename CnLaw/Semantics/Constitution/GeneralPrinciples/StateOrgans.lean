@@ -37,7 +37,7 @@ PreambleSources audit authenticates the 2018 Article 1 reference. -/
 private def communistPartyIdentity : Option ObjectId :=
   CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble.directExportIdentityAt
     CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?
-    .amended2018 `paragraph5sentence1_1982 .body (.sentence "5" 1 []) `cpcTerm
+    .amended2018 `paragraph5.sentence1 .body (.sentence "5" 1 []) `cpcTerm
 
 /-- 旧调用沿用第一条正式树登记的组织身份。 -/
 @[legal_auxiliary "Compatibility projection of the article's registered identity",

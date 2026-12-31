@@ -101,7 +101,7 @@ def superior (root : Cursor s) (kind : NKind) : Option Norm := do
     second.identity == some (id5 "localScope") &&
     oblique.node.row.grammar.dependency == some .obl &&
     (← verb.head).id == action.id && action.node.row.grammar.dependency.isNone &&
-    constitution.identity == some (id5 "constitution") &&
+    constitution.identity == some ((⟨"cn.constitution"⟩ : ObjectId)) &&
     modal.modality == some .prohibition && action.identity == some (id5 "constitutionalConflict"))
   let heads ← group.members.mapM (·.nominalHead.toOption)
   guard (heads.mapM Cursor.identity == some kinds)
@@ -118,7 +118,7 @@ private def sources (law : Cursor s) : Option Unit := do
   let [constitution,_,laws] ← law.children | none
   let link ← (constitution.resolve `constitutionalSupremacy.constitutionTerm).toOption
   guard (link.targetKey == article5.key `constitutionalSupremacy &&
-    link.origin.identity == some (id5 "constitution") && laws.identity == some (id5 "complianceLaws"))
+    link.origin.identity == some ((⟨"cn.constitution"⟩ : ObjectId)) && laws.identity == some (id5 "complianceLaws"))
 
 def comply (root : Cursor s) (kind : NKind) : Option Norm := do
   let owner := `complianceDuty
@@ -140,7 +140,7 @@ def comply (root : Cursor s) (kind : NKind) : Option Norm := do
       (["stateOrgans","armedForces","politicalParties","socialAssociations",
         "enterpriseAndInstitutionOrganizations"].map id5) &&
     (← constituents.children).filterMap Cursor.identity ==
-      [id5 "enterpriseOrganization",id5 "institutionOrganization"] &&
+      [(⟨"cn.category.enterpriseOrganization"⟩ : ObjectId),(⟨"cn.category.institutionOrganization"⟩ : ObjectId)] &&
     modal.modality == some .duty && act.identity == some (id5 "complyWithLaw"))
   distributed root kind
 

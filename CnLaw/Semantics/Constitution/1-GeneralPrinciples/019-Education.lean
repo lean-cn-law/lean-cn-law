@@ -629,7 +629,7 @@ private def distinctRecipient19 (e : Edition) : Bool := (show Option Bool from d
     q.occurrence == qualifier.id && h.occurrence == head.id && edge.governor == head.id &&
     edge.member.occurrence == qualifier.id && headEdges.contains edge &&
     q.read [(h,.established)] == .undetermined && h.read [(q,.established)] == .undetermined)
-  let plan := bindConditionObservations demand.eligibility.plan demand.eligibility.demands
+  let plan ← (demand.eligibility.sourcePlan.bind demand.eligibility.demands).toOption
   for qualifierStatus in states do
     for headStatus in states do
       let facts := [(w,.negated),(f,.negated),(staff,.negated),(q,qualifierStatus),(h,headStatus)]

@@ -186,13 +186,13 @@ private def checkBounds66 (e : Edition) : Bool := Id.run do
   let .ok vice := query s `consecutiveTenure.viceChair | return false
   let .ok chairRef := chair.cursor.resolve `offices.chairTerm | return false
   let .ok viceRef := vice.cursor.resolve `offices.viceChairTerm | return false
-  if limit.kind != .prohibition || limit.participants != [⟨"cn.constitution.art65.chair"⟩,⟨"cn.constitution.art65.viceChair"⟩] ||
+  if limit.kind != .prohibition || limit.participants != [⟨"cn.office.npcscChair"⟩,⟨"cn.office.npcscViceChair"⟩] ||
       limit.op != .gt || limit.limit.amount != 2 || limit.limit.scale != .count ||
       limit.limit.number.id != n.id || limit.limit.unit.id != u.id ||
       limit.predicate != ⟨"cn.constitution.art66.holding"⟩ || limit.modifier != ⟨"cn.constitution.art66.consecutive"⟩ ||
       chairRef.targetKey != StandingCommitteeComposition.article65.key `offices ||
       chairRef.targetKey != viceRef.targetKey || chairRef.origin.id == viceRef.origin.id then return false
-  return TenureEvidence.samples limit [⟨"cn.constitution.art65.ordinaryMember"⟩]
+  return TenureEvidence.samples limit [⟨"cn.office.npcscOrdinaryMember"⟩]
 
 #guard TenureEvidence.check articles article66 ⟨"cn-npcsc"⟩ `duration.committeeTerm
 #guard supportedEditions.all checkCompletion66

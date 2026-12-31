@@ -187,7 +187,7 @@ open CnLawNational.N.Constitution.S001
   let first ← (intermediate.origin.resolve original).toOption
   guard (first.targetKey == Preamble.Paragraph13.preamble.key `constitutionStatus &&
     first.target.edition == e && intermediate.target.edition == e &&
-    idAt cited == some ⟨"cn.constitution.art5.constitution"⟩)
+    idAt cited == some ⟨"cn.constitution"⟩)
   let absent ← (HistoricalCorpus.registryFor inputs.tail).toOption
   let source ← (absent.atEdition (article95.key `autonomyReservation) e).toOption
   let missing ← loc source `autonomyReservation.constitution
@@ -268,7 +268,7 @@ private def bases (e : Edition) (body : ObjectRef) (form : ObjectId) :
     basis.node.start ≤ principle.id && principle.id < basis.id)
   guard (refAt (← loc s `autonomyReservation.organ) == some body &&
     idAt (← loc s `autonomyReservation.statute) == some form &&
-    idAt (← loc s `autonomyReservation.constitution) == some ⟨"cn.constitution.art5.constitution"⟩)
+    idAt (← loc s `autonomyReservation.constitution) == some ⟨"cn.constitution"⟩)
   let matters ← (pieces (← loc s `autonomyReservation.subjects)).mapM idAt
   let chapter ← loc s `autonomyReservation.chapter
   let some (.quantityMagnitude number) := (← chapter.binding).meaning | none
@@ -327,7 +327,7 @@ private def bases (e : Edition) (body : ObjectRef) (form : ObjectId) :
     query 20201201 (⟨"cn.category.administrative-division.city"⟩ : ObjectId) congress ⟨"fixture.other"⟩ == none
 
 #guard HistoricalCorpus.supportedEditions.all fun e =>
-  let form := (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId)
+  let form := (⟨"cn.legal.nationalLaw"⟩ : ObjectId)
   let query := reserved
   let org := (⟨"cn.constitution.art78.organization"⟩ : ObjectId)
   let body := autonomous
@@ -339,7 +339,7 @@ private def bases (e : Edition) (body : ObjectRef) (form : ObjectId) :
       if !subjects.contains subject then FactStatus.undetermined else
         FactStatus.all (sections.map (evidence ⟨"fixture.provision"⟩ prescribe body subject))
     ordinaryBodies.all (fun b => query b org form && !query b work form) &&
-      !query congress org (⟨"cn.constitution.art5.constitution"⟩ : ObjectId) && sections.map (fun x => (x.2.1,x.2.2.1)) == [(3,5),(3,6)] &&
+      !query congress org (⟨"cn.constitution"⟩ : ObjectId) && sections.map (fun x => (x.2.1,x.2.2.1)) == [(3,5),(3,6)] &&
       subjects == [org,work] && [org,work].all fun subject =>
         check subject (fun _ _ _ _ _ => .established) == .established &&
         check subject (fun _ _ _ _ b => if b.2.2.1 == 5 then .established else .undetermined) == .undetermined &&

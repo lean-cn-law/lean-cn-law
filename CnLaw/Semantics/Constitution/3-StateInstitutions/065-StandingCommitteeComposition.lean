@@ -33,12 +33,12 @@ formalized_article article65
       | NOUN .appos
         , { description := "冒号后是前面人员的职务列举。", syntaxRef := some `committeeMembers }
         | NOUN "委员长" export_term chairTerm =>
-            model chair : ObjectId := ⟨"cn.constitution.art65.chair"⟩ =>
+            model chair : ObjectId := ⟨"cn.office.npcscChair"⟩ =>
               { explanation := "全国人大常委会委员长这一职务；单数席位不证明已有人任职。" }
         | PUNCT "，"
         | NOUN .conj
           | NOUN "副委员长" export_term viceChairTerm =>
-              model viceChair : ObjectId := ⟨"cn.constitution.art65.viceChair"⟩ =>
+              model viceChair : ObjectId := ⟨"cn.office.npcscViceChair"⟩ =>
                 { explanation := "全国人大常委会副委员长这一职务。" }
           | NOUN .nummod
             | NUM "若干" .nummod =>
@@ -49,12 +49,12 @@ formalized_article article65
                   { explanation := "以人员计副委员长席位。" }
         | PUNCT "，"
         | NOUN "秘书长" .conj export_term secretaryTerm =>
-            model secretary : ObjectId := ⟨"cn.constitution.art65.secretaryGeneral"⟩ =>
+            model secretary : ObjectId := ⟨"cn.office.npcscSecretaryGeneral"⟩ =>
               { explanation := "本机关的秘书长；不与其他机关的同名职务混用。" }
         | PUNCT "，"
         | NOUN .conj
           | NOUN "委员" export_term ordinaryMemberTerm =>
-              model ordinaryMember : ObjectId := ⟨"cn.constitution.art65.ordinaryMember"⟩ =>
+              model ordinaryMember : ObjectId := ⟨"cn.office.npcscOrdinaryMember"⟩ =>
                 { explanation := "此处明列的一类职务，不泛指常委会全部组成人员。" }
           | NOUN .nummod
             | NUM "若干" .nummod =>
@@ -246,8 +246,8 @@ private def checkComposition (e : Edition) : Bool := Id.run do
     a.governor.node.children.contains compose.id && cid == committee65 &&
     compose.cursor.identity == some ⟨"cn.constitution.art65.compose"⟩ &&
     personRef.referent == some CnLaw.Objects.RelationClaims.Category.personRef &&
-    ids == [⟨"cn.constitution.art65.chair"⟩,⟨"cn.constitution.art65.viceChair"⟩,
-      ⟨"cn.constitution.art65.secretaryGeneral"⟩,⟨"cn.constitution.art65.ordinaryMember"⟩] &&
+    ids == [⟨"cn.office.npcscChair"⟩,⟨"cn.office.npcscViceChair"⟩,
+      ⟨"cn.office.npcscSecretaryGeneral"⟩,⟨"cn.office.npcscOrdinaryMember"⟩] &&
     vc.cardinality == .unspecified && vc.measure == .count && oc.cardinality == .unspecified && oc.measure == .count &&
     vc.number.id != oc.number.id && vc.unit.id != oc.unit.id && vc.number.id != vc.unit.id && oc.number.id != oc.unit.id
 

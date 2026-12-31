@@ -12,7 +12,7 @@ def LocativeCondition.applicability [DecidableEq T] [Hashable E] [LT T]
     (windows : Edition.PreparedWindowLookup E T)
     (facts : Observations (DatedOccurrenceKey T)) : Except Failure FactStatus := do
   unless windows.referenceInForceAt s.ref context.event.instant do throw .wrongSource
-  return context.conditions.evaluate (context.classification.read facts) facts
+  context.conditions.evaluateChecked (context.classification.read facts) facts
 
 /-- The same selected predicate supplies its local subject member, quantity,
 property and basis. They remain distinct observations of this concrete case. -/

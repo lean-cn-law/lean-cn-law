@@ -11,7 +11,7 @@ formalized_article preamble
   | S constructionDuty source "10[1]"
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        | NOUN "社会主义" => use_term paragraph6sentence1_1982.socialismTerm as socialistIdeology
+        | NOUN "社会主义" => use_term preamble.paragraph6.sentence1.socialismTerm as socialistIdeology
         | PART "的" .case
       | NOUN "建设事业" => model construction : ObjectId := ⟨"cn.preamble.socialistConstruction"⟩
     | VERB
@@ -37,7 +37,7 @@ formalized_article preamble
             | NOUN "力量" => model eligibleForces : ObjectId := ⟨"cn.preamble.unitableForces"⟩
     | PUNCT "。"
 
-  | S paragraph10sentence2_1982 source "10[2]" retained_from .enacted1982 through .amended1999
+  | S paragraph10.sentence2 source "10[2]" retained_from .enacted1982 through .amended1999
     | NOUN "在长期的革命和建设过程中" .obl => model historicalPeriod : ObjectId := ⟨"cn.preamble.revolutionConstructionPeriod"⟩
     | PUNCT "，"
     | S
@@ -48,7 +48,7 @@ formalized_article preamble
           | VERB .adjunction .acl
             | ADP .adjunction .obl
               | ADP "由"
-              | PROPN "中国共产党" .obl => use_term paragraph5sentence1_1982.cpcTerm as party
+              | PROPN "中国共产党" .obl => use_term preamble.paragraph5.sentence1.cpcTerm as party
             | VERB "领导" => model leadFront : ObjectId := ⟨"cn.preamble.leadPatrioticUnitedFront"⟩
             | PART "的" .case
           | PUNCT "，"
@@ -71,7 +71,7 @@ formalized_article preamble
           | NOUN "爱国统一战线" => model unitedFront : ObjectId := ⟨"cn.preamble.patrioticUnitedFront"⟩
     | PUNCT "，"
     | S .conj
-      | NOUN "这个统一战线" .nsubj => model referredFront := paragraph10sentence2_1982.unitedFront
+      | NOUN "这个统一战线" .nsubj => model referredFront := preamble.paragraph10.sentence2.unitedFront
       | VERB
         | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
         | ADV "继续" .advmod => model continuation1 : Aspect.Phasal := .continuation
@@ -81,7 +81,7 @@ formalized_article preamble
           | VERB "发展" .conj => model developFront : ObjectId := ⟨"cn.preamble.developPatrioticUnitedFront"⟩
     | PUNCT "。"
 
-  | S paragraph10sentence2_2004 source "10[2]" retained_from .amended2004 through .amended2004
+  | S paragraph10.sentence2 source "10[2]" retained_from .amended2004 through .amended2004
     | NOUN "在长期的革命和建设过程中" .obl => model historicalPeriod : ObjectId := ⟨"cn.preamble.revolutionConstructionPeriod"⟩
     | PUNCT "，"
     | S
@@ -92,7 +92,7 @@ formalized_article preamble
           | VERB .adjunction .acl
             | ADP .adjunction .obl
               | ADP "由"
-              | PROPN "中国共产党" .obl => use_term paragraph5sentence1_1982.cpcTerm as party
+              | PROPN "中国共产党" .obl => use_term preamble.paragraph5.sentence1.cpcTerm as party
             | VERB "领导" => model leadFront : ObjectId := ⟨"cn.preamble.leadPatrioticUnitedFront"⟩
             | PART "的" .case
           | PUNCT "，"
@@ -115,7 +115,7 @@ formalized_article preamble
           | NOUN "爱国统一战线" => model unitedFront : ObjectId := ⟨"cn.preamble.patrioticUnitedFront"⟩
     | PUNCT "，"
     | S .conj
-      | NOUN "这个统一战线" .nsubj => model referredFront := paragraph10sentence2_2004.unitedFront
+      | NOUN "这个统一战线" .nsubj => model referredFront := preamble.paragraph10.sentence2.unitedFront
       | VERB
         | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
         | ADV "继续" .advmod => model continuation1 : Aspect.Phasal := .continuation
@@ -125,7 +125,7 @@ formalized_article preamble
           | VERB "发展" .conj => model developFront : ObjectId := ⟨"cn.preamble.developPatrioticUnitedFront"⟩
     | PUNCT "。"
 
-  | S paragraph10sentence2_2018 source "10[2]" retained_from .amended2018
+  | S paragraph10.sentence2 source "10[2]" retained_from .amended2018
     | NOUN "在长期的革命、建设、改革过程中" .obl => model historicalPeriod : ObjectId := ⟨"cn.preamble.revolutionConstructionReformPeriod"⟩
     | PUNCT "，"
     | S
@@ -136,7 +136,7 @@ formalized_article preamble
           | VERB .adjunction .acl
             | ADP .adjunction .obl
               | ADP "由"
-              | PROPN "中国共产党" .obl => use_term paragraph5sentence1_1982.cpcTerm as party
+              | PROPN "中国共产党" .obl => use_term preamble.paragraph5.sentence1.cpcTerm as party
             | VERB "领导" => model leadFront : ObjectId := ⟨"cn.preamble.leadPatrioticUnitedFront"⟩
             | PART "的" .case
           | PUNCT "，"
@@ -159,7 +159,7 @@ formalized_article preamble
           | NOUN "爱国统一战线" => model unitedFront : ObjectId := ⟨"cn.preamble.patrioticUnitedFront"⟩
     | PUNCT "，"
     | S .conj
-      | NOUN "这个统一战线" .nsubj => model referredFront := paragraph10sentence2_2018.unitedFront
+      | NOUN "这个统一战线" .nsubj => model referredFront := preamble.paragraph10.sentence2.unitedFront
       | VERB
         | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
         | ADV "继续" .advmod => model continuation1 : Aspect.Phasal := .continuation
@@ -202,10 +202,10 @@ formalized_article preamble
           | NOUN "它的重要作用" .obj => model futureRole : ObjectId := ⟨"cn.preamble.cppccFutureRole"⟩
     | PUNCT "。"
 
-  | S paragraph10sentence4_1993 source "10[4]" retained_from .amended1993
+  | S paragraph10.sentence4 source "10[4]" retained_from .amended1993
     | NOUN .nsubj
       | VERB .adjunction .acl
-        | PROPN "中国共产党" .nsubj => use_term paragraph5sentence1_1982.cpcTerm as party
+        | PROPN "中国共产党" .nsubj => use_term preamble.paragraph5.sentence1.cpcTerm as party
         | VERB "领导" => model leadCooperation : ObjectId := ⟨"cn.preamble.leadMultipartyCooperationConsultation"⟩
         | PART "的" .case
       | NOUN

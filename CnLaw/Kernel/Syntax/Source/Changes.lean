@@ -81,6 +81,12 @@ def Changes.segmentAt (changes : Changes E G V) (edition : E) : Except Failure (
   let some (first, tree) := changes.cuts.getEntryLE? ordinal | throw .missingEvidence
   return (first, ← tree.get)
 
+/-- Read the same cut index without forcing the prepared tree. -/
+def Changes.segmentStart (changes : Changes E G V) (edition : E) : Except Failure Nat := do
+  let some ordinal := changes.domain.ordinal? edition | throw .missingEvidence
+  let some (first, _) := changes.cuts.getEntryLE? ordinal | throw .missingEvidence
+  return first
+
 def Changes.treeAt (changes : Changes E G V) (edition : E) : Except Failure (Prepared G V) :=
   (changes.segmentAt edition).map Prod.snd
 
@@ -274,6 +280,10 @@ private def archiveFromIndex (reference : E → Option Edition.Reference)
     (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
     (table : Std.TreeMap String (Entry E G V)) : Archive E G V :=
   {reference, corpus, targets
+   segmentStart := fun key edition => do
+     let some entry := table[key.key]? | throw .absent
+     discard <| entry.declared edition
+     (← entry.plan.get).segmentStart edition
    record := fun key edition => do
      let some entry := table[key.key]? | throw .absent
      entry.read edition}
@@ -454,29 +464,79 @@ def Article.plan (a : Article E G V) (s : Sentence G V) : Except Failure (Change
   if a.scope.last >= a.domain.size || s.scope.last >= a.domain.size then throw .invalidTree
   changes a.domain s.rows (some ⟨max a.scope.first s.scope.first, min a.scope.last s.scope.last⟩)
 
+/-- A logical owner has disjoint source variants. Only actual interval cuts
+are stored; no edition enumeration or realized tree is needed to register it. -/
+private def Article.variantSchedule (a : Article E G V) (variants : List (Sentence G V)) :
+    Except Failure (Std.TreeMap Nat (Interval × Sentence G V)) := do
+  let ordered := variants.mergeSort (fun l r =>
+    (a.scope.intersect l.scope).first ≤ (a.scope.intersect r.scope).first)
+  let mut last : Option Nat := none
+  let mut schedule : Std.TreeMap Nat (Interval × Sentence G V) := {}
+  for variant in ordered do
+    let scope := a.scope.intersect variant.scope
+    if scope.first > scope.last then throw .invalidTree
+    if last.any (fun stop => scope.first ≤ stop) then throw .conflict
+    schedule := schedule.insert scope.first (scope,variant)
+    last := some scope.last
+  return schedule
+
+/-- Join the existing lazy change cuts of disjoint source variants. A gap
+selects explicit absence; a following variant at the same boundary replaces
+that absence. The actual tree is still forced at only the requested cut. -/
+private def Article.variantChanges (a : Article E G V)
+    (schedule : Std.TreeMap Nat (Interval × Sentence G V)) : Except Failure (Changes E G V) := do
+  let mut cuts : Std.TreeMap Nat (Thunk (Except Failure (Prepared G V))) :=
+    ({} : Std.TreeMap Nat (Thunk (Except Failure (Prepared G V)))).insert 0 (Thunk.mk fun _ => .error .absent)
+  for (_,scope,variant) in schedule.toList do
+    let plan ← a.plan variant
+    for (bound,tree) in plan.cuts.toList do
+      if scope.contains bound then cuts := cuts.insert bound tree
+    if scope.last + 1 < a.domain.size then
+      cuts := cuts.insert (scope.last+1) (Thunk.mk fun _ => .error .absent)
+  return ⟨a.domain,cuts⟩
+
 /-- The independent position witness is keyed by stable sentence and
 edition. Neither the text nor the source digest comes from the tree. -/
+private def Article.declaredVariant (a : Article E G V) (pin : ProvisionId → E → Option Site)
+    (key : ProvisionId) (s : Sentence G V) (e : E) : Except Failure Site := do
+  let some i := a.domain.ordinal? e | throw Failure.missingEvidence
+  if !(a.scope.contains i && s.scope.contains i) then throw Failure.absent
+  let number ← choose s.numbers i
+  let path ← choose s.addresses i
+  let some site := pin key e | throw Failure.missingEvidence
+  if site.source.provision.law != .registered a.instrument then throw Failure.wrongSource
+  if site.identity != key || site.position.article != number || site.address != path then throw Failure.wrongSource
+  return site
+
 def Article.entries (a : Article E G V) (pin : ProvisionId → E → Option Site) :
     Except Failure (List (Entry E G V)) := do
   let valid := fun (w : Interval) => w.first ≤ w.last && w.last < a.domain.size
-  -- Same predicate as trimAscii, without constructing a dependent slice.
   if a.instrument.toList.all Char.isWhitespace || a.name.isAnonymous then throw .wrongSource
   if !valid a.scope || a.sentences.isEmpty then throw .invalidTree
-  let mut entries : List (Entry E G V) := []
+  let mut variants : Std.TreeMap String (List (Sentence G V)) := {}
   for s in a.sentences do
-    if !valid s.scope || s.numbers.isEmpty || s.addresses.isEmpty ||
+    if s.owner.isAnonymous || !valid s.scope || s.numbers.isEmpty || s.addresses.isEmpty ||
         !s.numbers.all (valid ·.1) || !s.addresses.all (valid ·.1) then throw .invalidTree
     let key := a.key s.owner
-    let declared : E → Except Failure Site := fun (e : E) => do
-      let some i := a.domain.ordinal? e | throw Failure.missingEvidence
-      if !(a.scope.contains i && s.scope.contains i) then throw Failure.absent
-      let number ← choose s.numbers i
-      let path ← choose s.addresses i
-      let some site := pin key e | throw Failure.missingEvidence
-      if site.source.provision.law != .registered a.instrument then throw Failure.wrongSource
-      if site.position.article != number || site.address != path then throw Failure.wrongSource
-      pure site
-    entries := ⟨key, Thunk.mk fun _ => a.plan s, declared⟩ :: entries
+    variants := variants.insert key.key (s :: variants.getD key.key [])
+  let mut entries : List (Entry E G V) := []
+  for owner in a.owners do
+    let key := a.key owner
+    let members := variants.getD key.key []
+    -- Do not conflate different Name structures with an equal serialized key.
+    unless members.all (·.owner == owner) do throw .conflict
+    match members with
+    | [] => throw .invalidTree
+    | [s] =>
+      entries := ⟨key,Thunk.mk fun _ => a.plan s,a.declaredVariant pin key s⟩ :: entries
+    | _ =>
+      let schedule ← a.variantSchedule members
+      let declared := fun e => do
+        let some i := a.domain.ordinal? e | throw Failure.missingEvidence
+        let some (_,scope,s) := schedule.getEntryLE? i | throw Failure.absent
+        unless scope.contains i do throw Failure.absent
+        a.declaredVariant pin key s e
+      entries := ⟨key,Thunk.mk fun _ => a.variantChanges schedule,declared⟩ :: entries
   return entries.reverse
 
 end CnLaw.Syntax.Static

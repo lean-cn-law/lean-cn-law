@@ -8,7 +8,7 @@ formalized_article preamble
   retained_from .enacted1982
   source body
   where
-  | S paragraph5sentence1_1982 source "5[1]"
+  | S paragraph5.sentence1 source "5[1]"
     | NOUN "一九四九年" .obl => model yearNumber : Nat := 1949
     | PUNCT "，"
     | NOUN .nsubj
@@ -49,7 +49,7 @@ formalized_article preamble
         | PROPN "中华人民共和国" .obj export_term prcTerm => model state : ObjectId := ⟨"cn-prc"⟩
     | PUNCT "。"
 
-  | S paragraph5sentence2_1982 source "5[2]"
+  | S paragraph5.sentence2 source "5[2]"
     | NOUN "从此" .obl
     | PUNCT "，"
     | NOUN "中国人民" .nsubj => model chinesePeople : ObjectId := ⟨"cn.preamble.chinesePeople"⟩

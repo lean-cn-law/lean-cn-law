@@ -122,21 +122,22 @@ def Article.auditHistory (a : Article E Label Bindings) (archive : Registry E) :
     Except Failure Unit := do
   let pin := fun key e => (archive.reference e).bind (archive.corpus key)
   let entries ← a.entries pin
-  for (sentence, entry) in a.sentences.zip entries do
+  for entry in entries do
     let plan ← entry.plan.get
     for (edition, i) in a.domain.editions.zipIdx do
       unless a.domain.ordinal? edition == some i do throw .conflict
       let some ref := archive.reference edition | throw .missingEvidence
       let id := entry.identity
-      if a.scope.contains i && sentence.scope.contains i then
-        let site ← entry.declared edition
+      match entry.declared edition with
+      | .ok site =>
         let tree ← plan.treeAt edition
         let selected ← select archive id (.unique edition ref)
         unless validate selected site tree.rows do throw .wrongSource
         selected.auditLocal
-      else
+      | .error .absent =>
         if (archive.corpus id ref).isSome then throw .wrongSource
         let .error .absent := archive.record id edition | throw .wrongSource
+      | .error issue => throw issue
 
 /-- Verify an explicitly selected set of compiled source owners against the
 independent corpus. Each represented physical document is complete; callers
@@ -163,15 +164,18 @@ private def Article.endpoints (a : Article E Label Bindings) (archive : Registry
   unless ref.instrument == a.instrument do throw .wrongSource
   let entries ← a.entries fun key e => (archive.reference e).bind (archive.corpus key)
   let mut points := []
-  for (sentence, entry) in a.sentences.zip entries do
-    if a.scope.contains i && sentence.scope.contains i then
+  for entry in entries do
+    match entry.declared edition with
+    | .ok site =>
+      let [sentence] := (a.activeSentences i).filter (fun s => a.key s.owner == entry.identity) | throw .conflict
       let selected ← select archive entry.identity (.unique edition ref)
-      let site ← entry.declared edition
       let tree ← (← entry.plan.get).treeAt edition
       unless validate selected site tree.rows do throw .wrongSource
       points := ⟨(site.position.article,sentence.owner), sentence.inserted && sentence.scope.first == i,
         tree.rows⟩ :: points
-    else if (archive.corpus entry.identity ref).isSome then throw .wrongSource
+    | .error .absent =>
+      if (archive.corpus entry.identity ref).isSome then throw .wrongSource
+    | .error issue => throw issue
   return points
 
 /-- An omitted transition requires the same article, sentence, tokens,

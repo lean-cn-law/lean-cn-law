@@ -937,7 +937,7 @@ private def regionChecks : Option (Bool × Bool) := do
   let enactment := citation.targetKey == article2.key `powerOrgans &&
     citation.origin.objectReference.toOption == some (.object ⟨"cn-npc"⟩) &&
     legal.targetKey == RuleOfLaw.article5.key `constitutionalSupremacy &&
-    legal.origin.identity.map (·.key) == some "cn.constitution.art5.nationalLaw" &&
+    legal.origin.identity.map (·.key) == some "cn.legal.nationalLaw" &&
     act.identity.map (·.key) == some "cn.constitution.art31.prescribeRegime" &&
     circumstance.node.row.grammar.adjunction &&
     procedure.inputs == [`prescribeSpecialRegionSystem.circumstances,

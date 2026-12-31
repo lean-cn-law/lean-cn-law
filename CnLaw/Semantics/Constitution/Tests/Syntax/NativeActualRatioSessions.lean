@@ -26,7 +26,7 @@ private def check (e : Edition) : Option Bool := do
   let [den,division,num,cmp] := ratio.operands | none
   guard (proposal.identity == some ⟨"cn.constitution.art61.proposal"⟩ &&
     head.id == (← (query s `extraordinary.deputy).toOption).id &&
-    (← head.objectId.toOption) == ⟨"cn.constitution.art59.deputy"⟩ &&
+    (← head.objectId.toOption) == ⟨"cn.office.npcDeputy"⟩ &&
     ratio.value == ⟨1,5,.ge⟩ && den.id < division.id && division.id < num.id && num.id < cmp.id)
   return (subject.vote).toOption.isNone &&
     (ratio.evaluate (some 1) (some 5)).toOption.getD .undetermined == .established &&

@@ -438,17 +438,17 @@ private def exactAllianceSource (e : Edition) : Option Bool := do
   let nature ← (missing.atEdition (article1.key `stateNature) e).toOption
   let alliance := (← (query nature `stateNature.alliance).toOption).cursor
   let head := (← (query nature `stateNature.allianceHead).toOption).cursor
-  let .error .missingEvidence := alliance.resolve `paragraph6sentence3_1982.workerPeasantAllianceTerm | none
-  let .error .missingEvidence := head.resolve `paragraph6sentence3_1982.workerPeasantAllianceTerm | none
+  let .error .missingEvidence := alliance.resolve `preamble.paragraph6.sentence3.workerPeasantAllianceTerm | none
+  let .error .missingEvidence := head.resolve `preamble.paragraph6.sentence3.workerPeasantAllianceTerm | none
   guard (alliance.objectId.toOption.isNone && head.objectId.toOption.isNone)
   let db ← (HistoricalCorpus.registryFor channelInputs).toOption
   let nature ← (db.atEdition (article1.key `stateNature) e).toOption
   let alliance := (← (query nature `stateNature.alliance).toOption).cursor
   let head := (← (query nature `stateNature.allianceHead).toOption).cursor
-  let first ← (db.atEdition (Preamble.Paragraph06.preamble.key `paragraph6sentence3_1982) e).toOption
-  let term ← (first.term `paragraph6sentence3_1982.workerPeasantAllianceTerm).toOption
-  let original ← (alliance.resolve `paragraph6sentence3_1982.workerPeasantAllianceTerm).toOption
-  let lexical ← (head.resolve `paragraph6sentence3_1982.workerPeasantAllianceTerm).toOption
+  let first ← (db.atEdition (Preamble.Paragraph06.preamble.key `paragraph6.sentence3) e).toOption
+  let term ← (first.term `paragraph6.sentence3.workerPeasantAllianceTerm).toOption
+  let original ← (alliance.resolve `preamble.paragraph6.sentence3.workerPeasantAllianceTerm).toOption
+  let lexical ← (head.resolve `preamble.paragraph6.sentence3.workerPeasantAllianceTerm).toOption
   return original.targetKey == first.record.site.identity && lexical.targetKey == original.targetKey &&
     original.target.record.site == first.record.site && lexical.target.record.site == first.record.site &&
     original.origin.id == term.origin.id && lexical.origin.id == term.origin.id &&

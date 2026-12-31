@@ -260,7 +260,7 @@ private def recall102 (edition : CnLaw.Semantics.Constitution.Edition)
   let removalRoles : List (ObjectId × ObjectId) := [(⟨"role.event"⟩, removal),
     (⟨"role.action"⟩, ⟨"cn.constitution.art77.remove"⟩), (⟨"role.actor"⟩, actor),
     (⟨"role.body"⟩, body), (⟨"role.target"⟩, person),
-    (⟨"role.statute"⟩, ⟨"cn.constitution.art5.nationalLaw"⟩)]
+    (⟨"role.statute"⟩, ⟨"cn.legal.nationalLaw"⟩)]
   let .ok recallSource := db.atEdition (article102.key `localRecall) .amended2018 | return false
   let basis := stated recallSource
   let record : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=

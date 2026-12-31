@@ -101,6 +101,35 @@ class TestStaticBatch(unittest.TestCase):
             batch.compare(self.root, 1)
         self.assertFalse((self.root / "law.bin").exists())
 
+    def test_protected_geometry_baseline(self):
+        stage = self.root / "trial"
+        stage.mkdir()
+        (stage / "0.bin").write_bytes(b"trusted canonical data")
+        import hashlib
+        wire = hashlib.sha256(b"trusted canonical data").hexdigest()
+        target = batch.publish(stage, self.root, "a" * 64, wire, 1, "archive-A")
+        trusted = batch.digest(target / "receipt.json")
+        self.assertEqual(batch.baseline_bytes(target, trusted, "archive-A"), b"trusted canonical data")
+        self.assertIsNone(batch.baseline_bytes(target, trusted, "archive-B"))
+        with self.assertRaisesRegex(ValueError, "untrusted baseline receipt"):
+            batch.baseline_bytes(target, "0" * 64, "archive-A")
+        (target / "law.bin").write_bytes(b"other packet")
+        with self.assertRaisesRegex(ValueError, "untrusted baseline packet"):
+            batch.baseline_bytes(target, trusted, "archive-A")
+
+    def test_geometry_gate_only_calls_real_runner_for_matching_archive(self):
+        stage = self.root / "trial"
+        stage.mkdir()
+        with patch.object(batch, "baseline_bytes", return_value=None), patch.object(batch, "run_lean") as run:
+            batch.geometry_gate(stage, self.root, "a" * 64, "archive-A")
+            run.assert_not_called()
+        with patch.object(batch, "baseline_bytes", return_value=b"base"), patch.object(batch, "run_lean") as run:
+            batch.geometry_gate(stage, self.root, "a" * 64, "archive-A")
+            self.assertEqual(run.call_count, 2)
+            self.assertEqual((stage / "baseline.bin").read_bytes(), b"base")
+            self.assertIn("GeometryPublication.compare", (stage / "Geometry.lean").read_text("utf8"))
+            self.assertIn(str(stage / "formal.bin"), run.call_args.args[0])
+
     def test_atomic_publication_rejects_stale_result(self):
         def publish(i):
             stage = self.root / f"trial{i}"

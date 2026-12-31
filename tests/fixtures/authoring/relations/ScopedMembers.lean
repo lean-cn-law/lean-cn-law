@@ -423,3 +423,88 @@ private def supportPredicateFixture (boundSupport : Bool := false)
       [([2,1,0], some "change", some [[0]]), ([2,1,2], some "supplement", some [[0]])]
 #guard (supportPredicateFixture true).predicateFramesAt? ⟨[]⟩ |>.isNone
 #guard (supportPredicateFixture false true).predicateFramesAt? ⟨[]⟩ |>.isNone
+
+-- A04: the same source-frame and selected-payload reader preserves local
+-- normative modality; an independent prohibition is not a failed grant.
+private def modalAction (name : Lean.Name) (kind : CnLaw.NKind) :=
+  (ClauseTree.writtenToken .VERB "act" : ClauseTree CnLaw.LegalModel.ReviewTypeBinding).withSourcePayload
+    name (some ⟨name.toString⟩) none (some (.modality kind))
+
+private def modalBranch (name : Lean.Name) (kind : CnLaw.NKind) (additional : Option CnLaw.NKind := none) :=
+  ClauseTree.nativePhrase .VERB .projection
+    ((additional.toList.map fun other => ((ClauseTree.writtenToken .AUX "aux").withSourcePayload
+      `extra none none (some (.modality other))).withDependency .aux) ++
+      [modalAction name kind,
+       ((ClauseTree.writtenToken .NOUN "object").withObjectBinding
+          (some (`object, ⟨"object"⟩))).withDependency .obj])
+
+private def modalItem (n : Nat) (branch : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) :=
+  PhraseStructure.Tree.node {
+    linguistic := some (.lex .VERB)
+    note := some { description := "", sourceAddress := some (some 900, .sentence "1" 1 [n]) }
+  } [ClauseTree.writtenToken .PUNCT (toString n), branch]
+
+-- Obtain the selected payload at each actual occurrence, not a hand-supplied
+-- list of action identities. Only this test fixture constructs the selection.
+private def modalSelection (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding)
+    (wrong : Bool := false) : Option (NumberedSource SourcePayloadBinding) := do
+  let items ← tree.numberedItemsAt? ⟨[1]⟩
+  return ⟨some ⟨[1]⟩, items.map fun (_, label, item) => (label,
+    item.fold (β := RoseTree (SelectedNode SourcePayloadBinding)) fun node children =>
+      let binding := node.cat.payloads.head?
+      let binding := if wrong then binding.map (fun b => { b with declaration := some `forged }) else binding
+      .node {binding} children)⟩
+
+private def independentModes := sourceGroup [
+  modalItem 1 (modalBranch `power .power), modalItem 2 (modalBranch `duty .duty),
+  modalItem 3 (modalBranch `right .right), modalItem 4 (modalBranch `prohibit .prohibition)]
+
+private def modalRead (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) (wrong : Bool := false) :=
+  (modalSelection tree wrong).bind tree.numberedNormativeGroups?
+
+#guard (modalRead independentModes).any fun items =>
+  items.map (·.item.toList) == [[1,0],[1,1],[1,2],[1,3]] &&
+  items.map (fun item => item.groups.map (fun groups => groups.flatMap fun group =>
+    group.sourceFrames.map (·.modality?))) ==
+    [some [some .power], some [some .duty], some [some .right], some [some .prohibition]] &&
+  items.all fun item => item.contrasts.isEmpty && item.groups.any (fun groups =>
+    groups.all (fun group => group.restrictions.isEmpty && group.targetIdentities == [⟨"object"⟩]))
+#guard (modalSelection independentModes |>.bind independentModes.numberedGovernedItems?).isNone
+#guard (modalRead independentModes true).isNone
+#guard (modalRead (sourceGroup [modalItem 1 (modalBranch `ambiguous .power (some .power))])).isNone
+
+private def contrastedModes (second : CnLaw.NKind) := sourceGroup [modalItem 1
+  (PhraseStructure.Tree.node {
+      linguistic := some (.lex .VERB), link := some (.contrast, some 0, some 2)
+    } [modalBranch `first .power, ClauseTree.writtenToken .CCONJ "but", modalBranch `second second])]
+
+-- Structural contrast and independent modal meanings stay intact even when
+-- a specialized grant-plus-prohibition reader can consume the actual link.
+#guard [CnLaw.NKind.prohibition, .duty].all fun mode =>
+  (modalRead (contrastedModes mode)).any fun items => match items with
+    | [item] => item.contrasts.map (fun (a,b) => (a.toList,b.toList)) == [([1,0,1,0],[1,0,1,2])] &&
+      item.groups.any (fun groups => groups.length == 2 && groups.all (·.restrictions.isEmpty) &&
+        groups.flatMap (fun group => group.sourceFrames.map (·.modality?)) == [some .power, some mode])
+    | _ => false
+#guard (modalSelection (contrastedModes .prohibition) |>.bind
+    (contrastedModes .prohibition).numberedGovernedItems?).any fun items => match items with
+  | [(_, .governed [clause])] => clause.restrictions.length == 1 &&
+    clause.actions == [⟨"first"⟩] && clause.sourceFrames.map (·.modality?) == [some .power, some .prohibition]
+  | _ => false
+#guard (modalSelection (contrastedModes .duty) |>.bind
+    (contrastedModes .duty).numberedGovernedItems?).isNone
+
+-- A contradictory local modality and a repeated equal local modality both
+-- fail the structural reader; neither is reinterpreted as absence.
+#guard (modalRead (sourceGroup [modalItem 1 (modalBranch `contradictory .power (some .duty))])).isNone
+-- A neighboring item's selected payload cannot certify this item, even
+-- with the original roster labels and matching object spelling.
+#guard (do
+  let selected ← modalSelection independentModes
+  let first ← selected.items[0]?
+  let second ← selected.items[1]?
+  let swapped := {selected with items := [(first.1,second.2),(second.1,first.2)] ++ selected.items.drop 2}
+  independentModes.numberedNormativeGroups? swapped).isNone
+#guard (do
+  let selected ← modalSelection independentModes
+  independentModes.numberedNormativeGroups? { selected with origin := some ⟨[]⟩ }).isNone

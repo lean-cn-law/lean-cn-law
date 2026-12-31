@@ -85,4 +85,17 @@ structure Article (E G V : Type) where
   /-- Namespace for declaration lookup only. Never used as legal identity. -/
   symbols : Lean.Name := .anonymous
 
+/-- The same qualified logical path is used for a source owner and its
+named descendants/terms. Printed numbering and effective time are separate. -/
+def Article.logicalPath (a : Article E G V) (localName : Lean.Name) : Lean.Name :=
+  a.name ++ localName
+
+/-- Stable logical owners, independent of the number of historical variants. -/
+def Article.owners (a : Article E G V) : List Lean.Name :=
+  (a.sentences.map (·.owner)).eraseDups
+
+/-- Active declarations retain their original order for printed source matching. -/
+def Article.activeSentences (a : Article E G V) (ordinal : Nat) : List (Sentence G V) :=
+  if a.scope.contains ordinal then a.sentences.filter (·.scope.contains ordinal) else []
+
 end CnLaw.Syntax.Static

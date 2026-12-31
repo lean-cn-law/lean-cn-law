@@ -342,7 +342,7 @@ private def exactCountrySourceMissing (e : CnLaw.Semantics.Constitution.Edition)
   let selected ← (db.atEdition (LaborAndEmployment.article42.key `laborRights) e).toOption
   let country := (← (query selected `laborRights.country).toOption).cursor
   let relay ← (country.resolve `stateNature.prcTerm).toOption
-  let .error .missingEvidence := relay.origin.resolve `paragraph5sentence1_1982.prcTerm | none
+  let .error .missingEvidence := relay.origin.resolve `preamble.paragraph5.sentence1.prcTerm | none
   return country.objectId.toOption.isNone
 
 #guard HistoricalCorpus.supportedEditions.all fun e => exactCountrySourceMissing e == some true
@@ -357,7 +357,7 @@ private def exactSocialismSource42 (e : Edition) : Option Bool := do
   let missing ← (HistoricalCorpus.registryFor inputs42WithoutSocialism).toOption
   let nature ← (missing.atEdition (GeneralPrinciple.article1.key `stateNature) e).toOption
   let ideology := (← (query nature `stateNature.ideology).toOption).cursor
-  let .error .missingEvidence := ideology.resolve `paragraph6sentence1_1982.socialismTerm | none
+  let .error .missingEvidence := ideology.resolve `preamble.paragraph6.sentence1.socialismTerm | none
   guard (ideology.objectId.toOption.isNone)
   let selected ← (missing.atEdition (article42.key `promoteAndReward) e).toOption
   let actual := (← (query selected `promoteAndReward.socialism).toOption).cursor
@@ -365,9 +365,9 @@ private def exactSocialismSource42 (e : Edition) : Option Bool := do
   let db ← registry42
   let nature ← (db.atEdition (GeneralPrinciple.article1.key `stateNature) e).toOption
   let ideology := (← (query nature `stateNature.ideology).toOption).cursor
-  let original ← (ideology.resolve `paragraph6sentence1_1982.socialismTerm).toOption
-  let first ← (db.atEdition (Preamble.Paragraph06.preamble.key `paragraph6sentence1_1982) e).toOption
-  let term ← (first.term `paragraph6sentence1_1982.socialismTerm).toOption
+  let original ← (ideology.resolve `preamble.paragraph6.sentence1.socialismTerm).toOption
+  let first ← (db.atEdition (Preamble.Paragraph06.preamble.key `paragraph6.sentence1) e).toOption
+  let term ← (first.term `paragraph6.sentence1.socialismTerm).toOption
   let selected ← (db.atEdition (article42.key `promoteAndReward) e).toOption
   let actual := (← (query selected `promoteAndReward.socialism).toOption).cursor
   return original.targetKey == first.record.site.identity && original.target.record.site == first.record.site &&

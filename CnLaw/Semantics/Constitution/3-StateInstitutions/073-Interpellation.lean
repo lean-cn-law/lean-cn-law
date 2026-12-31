@@ -194,7 +194,7 @@ private def eligible (scope : ObjectRef × ObjectRef × List ObjectRef) (target 
 
 #guard HistoricalCorpus.supportedEditions.all fun e => (sittings e).any fun routes =>
   routes.map (fun (org,role,body,_) => ((org,role),body)) == [
-  ((npc, (⟨"cn.constitution.art59.deputy"⟩ : ObjectId)), npc),
+  ((npc, (⟨"cn.office.npcDeputy"⟩ : ObjectId)), npc),
   ((committee, ⟨"cn.constitution.art72.committeeMember"⟩), committee)]
 #guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let s ← ((← registry).atEdition (article73.key `interpellation) e).toOption

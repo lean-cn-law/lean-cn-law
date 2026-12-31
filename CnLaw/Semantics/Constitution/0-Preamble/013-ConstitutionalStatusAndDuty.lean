@@ -11,7 +11,7 @@ formalized_article preamble
   | S constitutionStatus source "13[1]"
     | NOUN .nsubj
       | DET "本" .det
-      | NOUN "宪法" export_term constitutionTerm => model constitution : ObjectId := ⟨"cn.constitution.art5.constitution"⟩
+      | NOUN "宪法" export_term constitutionTerm => model constitution : ObjectId := ⟨"cn.constitution"⟩
     | S
       | S
         | ADP .adjunction .obl
@@ -33,7 +33,7 @@ formalized_article preamble
           | NOUN .obj
             | NOUN .adjunction .nmod
               , { adjunctDistribution := .distributive }
-              | NOUN "国家" => use_term paragraph5sentence1_1982.prcTerm as state
+              | NOUN "国家" => use_term preamble.paragraph5.sentence1.prcTerm as state
               | PART "的" .case
             | NOUN
               | NOUN "根本制度" => model fundamentalInstitutions : ObjectId := ⟨"cn.preamble.nationalFundamentalInstitutions"⟩
@@ -44,7 +44,7 @@ formalized_article preamble
         | AUX "是" .cop
         | NOUN
           | NOUN .adjunction .nmod
-            | NOUN "国家" => use_term paragraph5sentence1_1982.prcTerm as basicLawState
+            | NOUN "国家" => use_term preamble.paragraph5.sentence1.prcTerm as basicLawState
             | PART "的" .case
           | NOUN "根本法" => model basicLawKind : ObjectId := ⟨"cn.preamble.fundamentalLaw"⟩
       | PUNCT "，"
@@ -64,22 +64,22 @@ formalized_article preamble
       | NOUN .conj
         | DET "一切" .det => model allInstitutions : CnLaw.LegalModel.ScopeQuantifier := .universal
         | NOUN
-          | NOUN "国家机关" export_term stateOrgansTerm => model organs : ObjectId := ⟨"cn.constitution.art5.stateOrgans"⟩
+          | NOUN "国家机关" export_term stateOrgansTerm => model organs : ObjectId := ⟨"cn.category.stateOrgans"⟩
           | CCONJ "和"
-          | NOUN "武装力量" .conj export_term armedForcesTerm => model forces : ObjectId := ⟨"cn.constitution.art5.armedForces"⟩
+          | NOUN "武装力量" .conj export_term armedForcesTerm => model forces : ObjectId := ⟨"cn.category.armedForces"⟩
       | PUNCT "、"
       | NOUN .conj
         | NOUN
           | DET "各" .det => model allParties : CnLaw.LegalModel.ScopeQuantifier := .universal
-          | NOUN "政党" export_term politicalPartiesTerm => model parties : ObjectId := ⟨"cn.constitution.art5.politicalParties"⟩
+          | NOUN "政党" export_term politicalPartiesTerm => model parties : ObjectId := ⟨"cn.category.politicalParties"⟩
         | CCONJ "和"
         | NOUN .conj
           | DET "各" .det => model allAssociations : CnLaw.LegalModel.ScopeQuantifier := .universal
-          | NOUN "社会团体" export_term socialAssociationsTerm => model associations : ObjectId := ⟨"cn.constitution.art5.socialAssociations"⟩
+          | NOUN "社会团体" export_term socialAssociationsTerm => model associations : ObjectId := ⟨"cn.category.socialAssociations"⟩
       | PUNCT "、"
       | NOUN .conj
         | DET "各" .det => model allUnits : CnLaw.LegalModel.ScopeQuantifier := .universal
-        | NOUN "企业事业组织" export_term enterpriseInstitutionTerm => model units : ObjectId := ⟨"cn.constitution.art5.enterpriseAndInstitutionOrganizations"⟩
+        | NOUN "企业事业组织" export_term enterpriseInstitutionTerm => model units : ObjectId := ⟨"cn.category.enterpriseAndInstitutionOrganizations"⟩
     | PUNCT "，"
     | VERB
       | VERB as guidingRule

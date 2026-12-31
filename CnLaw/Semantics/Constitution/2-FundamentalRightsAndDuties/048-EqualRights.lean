@@ -216,7 +216,7 @@ private def comparisonRows (k : EqualPayKey) (roles : ObjectId → FactStatus) (
   let recorded ← comparison48 .enacted1982 pair
   let facts ← comparisonFacts (if freshPremises then d else recorded) roles work pay
   let observations := if freshPremises then facts.filter (fun row => row.1 != d.result) ++ [(recorded.result,pay)] else facts
-  let report := d.assess state .established observations
+  let report ← (d.assess state .established observations).toOption
   return (report.applicability,report.breach)
 private def payAssessment (k : EqualPayKey) (work pay : FactStatus) := comparisonRows k (fun _ => .established) work pay true
 private def comparisonRoles (woman man : FactStatus) := comparisonRows pair (fun id => if id == id48 "women" then woman else if id == id48 "men" then man else .negated) .established .negated true
@@ -226,7 +226,7 @@ private def comparisonRoles (woman man : FactStatus) := comparisonRows pair (fun
   let .comparisonObservation source := d.requirement.role | none
   let wrong := {d.requirement with role := .comparisonObservation {source with predicate := {source.predicate with identity := some source.object.identity}, object := {source.object with identity := (id48 "sameWork")}}}
   let facts := d.categories.map (fun k => (k,FactStatus.established)) ++ [(wrong,.established),(d.result,.negated)]
-  let report := d.assess state .established facts
+  let report ← (d.assess state .established facts).toOption
   return report.applicability == .undetermined && report.breach == .undetermined).getD false
 #guard payAssessment pair .established .negated == some (.established,.established)
 #guard payAssessment pair .established .established == some (.established,.negated)
@@ -395,7 +395,7 @@ private def rejectsConditionalComparison48 {db : Registry Edition} {key : Provis
   let d ← comparison48 .enacted1982 pair
   let wrong := {d.requirement with occurrence := d.result.occurrence}
   let observations := d.categories.map (fun k => (k,.established)) ++ [(wrong,.established),(d.result,.negated)]
-  let report := d.assess state .established observations
+  let report ← (d.assess state .established observations).toOption
   return d.requirement.occurrence != d.result.occurrence && d.requirement.read observations == .undetermined &&
     report.applicability == .undetermined && report.breach == .undetermined).getD false
 

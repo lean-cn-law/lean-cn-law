@@ -263,8 +263,11 @@ private def establishment31 (e : Edition) (actor category : ObjectId) (ev : Obje
   let requirement ← input.binding.objectId.toOption
   guard (frame.modality == some .power && input.name == `establishSpecialRegion.requirement)
   let evidence : FactKey Nat := ⟨s.record.site,input.owner.id,0,.state category requirement⟩
+  let keys := [(input.name,evidence)]
+  guard ((checkLocatedConditionBindings plan inputs [input.owner] keys).isOk)
+  let bound ← (bindConditionObservations plan keys).toOption
   return (FactStatus.ofBool (actor == subject && category == target)).and
-    ((bindConditionObservations plan [(input.name,evidence)]).evaluate [(evidence,ev requirement)])
+    (bound.evaluate [(evidence,ev requirement)])
 #guard establishment31 .amended2018 state31 category31 (fun key => if key == id31 "necessityToEstablish" then .undetermined else .negated) == some .undetermined
 #guard establishment31 .amended2018 state31 ⟨"cn.category.administrative-division.province"⟩ (fun _ => .established) == some .negated
 #guard establishment31 .amended2018 ⟨"other"⟩ category31 (fun _ => .established) == some .negated

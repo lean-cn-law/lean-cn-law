@@ -206,7 +206,7 @@ remains with the selected constitutional office-holder source. -/
 private def countrySubject : Option CnLaw.Objects.ObjectId :=
   CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble.directExportIdentityAt
     CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?
-    .amended2018 `paragraph5sentence1_1982 .body (.sentence "5" 1 []) `prcTerm
+    .amended2018 `paragraph5.sentence1 .body (.sentence "5" 1 []) `prcTerm
 
 @[legal_auxiliary "用具名机关身份检验职务所属，不决定罢免行为是否发生"]
 def officeBody (office : Office) : CnLaw.Objects.ObjectId :=

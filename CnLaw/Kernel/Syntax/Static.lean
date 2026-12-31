@@ -174,6 +174,9 @@ structure Archive (EditionId Grammar Value : Type) where
   address evidence admit no source judgment. -/
   sourceOwners : EditionId → LawSource.Provision → Except Failure (List ProvisionId) :=
     fun _ _ => .error .missingEvidence
+  /-- Actual registered structural cut, not source identity. -/
+  segmentStart : ProvisionId → EditionId → Except Failure Nat :=
+    fun _ _ => .error .missingEvidence
 
 variable {E : Type}
 
@@ -471,6 +474,14 @@ def interpretAssessmentAt (id : Nat) (node : Occurrence Grammar Value)
   (scopeAtUsingLocated (fun input facts => ConditionAssessment.atom input (facts input))
     ConditionAssessment.group ConditionAssessment.withException id node located).map
       (Option.map fun plan => plan.active ConditionAssessment.withException)
+
+/-- The same assessment fold with canonical operand-owner locations. -/
+def interpretAssessmentLocatedAt (id : Nat) (node : Occurrence Grammar Value)
+    (located : s.record.tree.index.nodes[id]? = some node) :
+    Except ConditionError (Option (CompiledCondition Facts ConditionAssessment × List (Lean.Name × Nat))) :=
+  (scopeAtUsingLocated (fun input facts => ConditionAssessment.atom input (facts input))
+    ConditionAssessment.group ConditionAssessment.withException id node located true).map
+      (Option.map fun plan => (plan.active ConditionAssessment.withException,plan.inputLocations))
 
 private def scopeAt (hit : Hit s name) : Except ConditionError (ConditionScope FactStatus) :=
   scopeAtUsing (fun input facts => facts input) ConditionGrouping.evaluate

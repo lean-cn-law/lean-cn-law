@@ -277,11 +277,11 @@ private def interferenceBar91 (subject behavior : ObjectId) : Bool :=
     subjects.contains subject && actualBehavior == behavior
 
 #guard exerciseGeometry91 .amended2018 ==
-  some (auditType,(⟨"cn-state-council"⟩ : ObjectId),(⟨"cn.office.premier"⟩ : ObjectId),(⟨"cn.constitution.art91.oversight"⟩ : ObjectId),(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId))
+  some (auditType,(⟨"cn-state-council"⟩ : ObjectId),(⟨"cn.office.premier"⟩ : ObjectId),(⟨"cn.constitution.art91.oversight"⟩ : ObjectId),(⟨"cn.legal.nationalLaw"⟩ : ObjectId))
 
 #guard HistoricalCorpus.supportedEditions.all fun edition =>
   exerciseGeometry91 edition ==
-    some (auditType,(⟨"cn-state-council"⟩ : ObjectId),(⟨"cn.office.premier"⟩ : ObjectId),(⟨"cn.constitution.art91.oversight"⟩ : ObjectId),(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId)) &&
+    some (auditType,(⟨"cn-state-council"⟩ : ObjectId),(⟨"cn.office.premier"⟩ : ObjectId),(⟨"cn.constitution.art91.oversight"⟩ : ObjectId),(⟨"cn.legal.nationalLaw"⟩ : ObjectId)) &&
   interferenceGeometry91 edition ==
     some ([(⟨"cn.constitution.art91.otherAdministrativeOrgan"⟩ : ObjectId),(⟨"cn.constitution.art91.association"⟩ : ObjectId),(⟨"cn.constitution.art91.individual"⟩ : ObjectId)],
       (⟨"cn.constitution.art91.interference"⟩ : ObjectId))
@@ -307,7 +307,7 @@ private def interferenceBar91 (subject behavior : ObjectId) : Bool :=
   let event : ObjectId := ⟨"audit-one"⟩
   let proof := fun actor occurrence authority office statute =>
     if (actor,occurrence,authority,office,statute) ==
-      (organ,event,(⟨"cn.constitution.art91.oversight"⟩ : ObjectId),(⟨"cn.office.premier"⟩ : ObjectId),(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId))
+      (organ,event,(⟨"cn.constitution.art91.oversight"⟩ : ObjectId),(⟨"cn.office.premier"⟩ : ObjectId),(⟨"cn.legal.nationalLaw"⟩ : ObjectId))
     then state else .undetermined
   let classified := fun actor council kind =>
     if (actor,council,kind) == (organ,⟨"cn-state-council"⟩,auditType) then .established else .undetermined

@@ -8,7 +8,7 @@ formalized_article preamble
   retained_from .enacted1982
   source body
   where
-  | S paragraph7sentence1_1982 source "7[1]" retained_from .enacted1982 through .amended1993
+  | S paragraph7.sentence1 source "7[1]" retained_from .enacted1982 through .amended1993
     | NOUN .nsubj
       | NOUN "中国新民主主义革命的胜利" => model victory : ObjectId := ⟨"cn.preamble.newDemocraticVictory"⟩
       | CCONJ "和"
@@ -17,7 +17,7 @@ formalized_article preamble
     | ADV "都" .advmod => model both : CnLaw.LegalModel.ScopeQuantifier := .universal
     | AUX "是" .cop
     | S
-      | PROPN "中国共产党" .nsubj => use_term paragraph5sentence1_1982.cpcTerm as party
+      | PROPN "中国共产党" .nsubj => use_term preamble.paragraph5.sentence1.cpcTerm as party
       | VERB
         | VERB "领导" => model leadPeoples : ObjectId := ⟨"cn.preamble.leadChineseEthnicPeoples"⟩
         | NOUN "中国各族人民" .obj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
@@ -41,7 +41,7 @@ formalized_article preamble
       | PART "的"
     | PUNCT "。"
 
-  | S paragraph7sentence1_1999 source "7[1]" retained_from .amended1999
+  | S paragraph7.sentence1 source "7[1]" retained_from .amended1999
     | NOUN .nsubj
       | NOUN "中国新民主主义革命的胜利" => model victory : ObjectId := ⟨"cn.preamble.newDemocraticVictory"⟩
       | CCONJ "和"
@@ -49,7 +49,7 @@ formalized_article preamble
     | PUNCT "，"
     | AUX "是" .cop
     | S
-      | PROPN "中国共产党" .nsubj => use_term paragraph5sentence1_1982.cpcTerm as party
+      | PROPN "中国共产党" .nsubj => use_term preamble.paragraph5.sentence1.cpcTerm as party
       | VERB
         | VERB "领导" => model leadPeoples : ObjectId := ⟨"cn.preamble.leadChineseEthnicPeoples"⟩
         | NOUN "中国各族人民" .obj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
@@ -73,11 +73,11 @@ formalized_article preamble
       | PART "的"
     | PUNCT "。"
 
-  | S paragraph7sentence2_1982 source "7[2]" retained_from .enacted1982 through .amended1988
+  | S paragraph7.sentence2 source "7[2]" retained_from .enacted1982 through .amended1988
     | NOUN "今后" .obl
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        | NOUN "国家" => use_term paragraph5sentence1_1982.prcTerm as state
+        | NOUN "国家" => use_term preamble.paragraph5.sentence1.prcTerm as state
         | PART "的" .case
       | ADJ "根本" .amod => model fundamentalTaskQualifier : ObjectId := ⟨"cn.preamble.fundamentalTaskQualifier"⟩
       | NOUN "任务" => model fundamentalTask : ObjectId := ⟨"cn.preamble.nationalFundamentalTask"⟩
@@ -90,16 +90,16 @@ formalized_article preamble
         | NOUN "社会主义现代化建设" .obj => model modernization : ObjectId := ⟨"cn.preamble.socialistModernization"⟩
     | PUNCT "。"
 
-  | S paragraph7sentence2_1993 source "7[2]" retained_from .amended1993 through .amended1993
-    | PRON "我国" .nsubj => use_term paragraph5sentence1_1982.prcTerm as state
+  | S paragraph7.sentence2 source "7[2]" retained_from .amended1993 through .amended1993
+    | PRON "我国" .nsubj => use_term preamble.paragraph5.sentence1.prcTerm as state
     | VERB
       | ADV "正" .advmod => model imperfective1 : Aspect.ViewpointType := .imperfective
       | VERB "处于" => model beInInitialStage : ObjectId := ⟨"cn.preamble.beInInitialStage"⟩
       | NOUN "社会主义初级阶段" .obl => model initialStage : ObjectId := ⟨"cn.preamble.socialismInitialStage"⟩
     | PUNCT "。"
 
-  | S paragraph7sentence2_1999 source "7[2]" retained_from .amended1999
-    | PRON "我国" .nsubj => use_term paragraph5sentence1_1982.prcTerm as state
+  | S paragraph7.sentence2 source "7[2]" retained_from .amended1999
+    | PRON "我国" .nsubj => use_term preamble.paragraph5.sentence1.prcTerm as state
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
       | ADV "长期" .advmod
@@ -107,7 +107,7 @@ formalized_article preamble
       | NOUN "社会主义初级阶段" .obl => model initialStage : ObjectId := ⟨"cn.preamble.socialismInitialStage"⟩
     | PUNCT "。"
 
-  | S paragraph7sentence3_1982 source "7[3]" retained_from .enacted1982 through .amended1988
+  | S paragraph7.sentence3 source "7[3]" retained_from .enacted1982 through .amended1988
     | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
@@ -115,7 +115,7 @@ formalized_article preamble
       | ADP .adjunction .obl
         | ADP "在"
         | NOUN .obl
-          | PROPN "中国共产党" .nmod => use_term paragraph5sentence1_1982.cpcTerm as party
+          | PROPN "中国共产党" .nmod => use_term preamble.paragraph5.sentence1.cpcTerm as party
           | NOUN "领导" => model partyLeadership : ObjectId := ⟨"cn.preamble.partyLeadership"⟩
         | ADP "下" .case
       | PUNCT "，"
@@ -127,7 +127,7 @@ formalized_article preamble
       | VERB
         | VERB
           | VERB "坚持" => model maintainRegime : ObjectId := ⟨"cn.preamble.maintainRegime"⟩
-          | NOUN "人民民主专政" .obj => use_term paragraph6sentence3_1982.peoplesDemocraticDictatorshipTerm as regime
+          | NOUN "人民民主专政" .obj => use_term preamble.paragraph6.sentence3.peoplesDemocraticDictatorshipTerm as regime
         | PUNCT "，"
         | VERB .conj
           | VERB "坚持" => model maintainSocialistRoad : ObjectId := ⟨"cn.preamble.maintainSocialistRoad"⟩
@@ -160,16 +160,16 @@ formalized_article preamble
         | VERB .conj
           | ADP .adjunction .obl
             | ADP "把"
-            | PRON "我国" .obl => use_term paragraph5sentence1_1982.prcTerm as state
+            | PRON "我国" .obl => use_term preamble.paragraph5.sentence1.prcTerm as state
           | VERB "建设" => model constructGoal : ObjectId := ⟨"cn.preamble.constructSocialistDevelopmentGoal"⟩
           | VERB "成为" .xcomp => model becomeGoal : ObjectId := ⟨"cn.preamble.becomeSocialistDevelopmentGoal"⟩
           | NOUN "高度文明、高度民主的社会主义国家" => model developmentGoal : ObjectId := ⟨"cn.preamble.highCivilizationDemocracyGoal"⟩
     | PUNCT "。"
 
-  | S paragraph7sentence3_1993 source "7[3]" retained_from .amended1993 through .amended1993
+  | S paragraph7.sentence3 source "7[3]" retained_from .amended1993 through .amended1993
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        | NOUN "国家" => use_term paragraph5sentence1_1982.prcTerm as state
+        | NOUN "国家" => use_term preamble.paragraph5.sentence1.prcTerm as state
         | PART "的" .case
       | ADJ "根本" .amod => model fundamentalTaskQualifier : ObjectId := ⟨"cn.preamble.fundamentalTaskQualifier"⟩
       | NOUN "任务" => model fundamentalTask : ObjectId := ⟨"cn.preamble.nationalFundamentalTask"⟩
@@ -185,10 +185,10 @@ formalized_article preamble
         | NOUN "社会主义现代化建设" .obj => model modernization : ObjectId := ⟨"cn.preamble.socialistModernization"⟩
     | PUNCT "。"
 
-  | S paragraph7sentence3_1999 source "7[3]" retained_from .amended1999 through .amended1999
+  | S paragraph7.sentence3 source "7[3]" retained_from .amended1999 through .amended1999
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        | NOUN "国家" => use_term paragraph5sentence1_1982.prcTerm as state
+        | NOUN "国家" => use_term preamble.paragraph5.sentence1.prcTerm as state
         | PART "的" .case
       | ADJ "根本" .amod => model fundamentalTaskQualifier : ObjectId := ⟨"cn.preamble.fundamentalTaskQualifier"⟩
       | NOUN "任务" => model fundamentalTask : ObjectId := ⟨"cn.preamble.nationalFundamentalTask"⟩
@@ -204,10 +204,10 @@ formalized_article preamble
         | NOUN "社会主义现代化建设" .obj => model modernization : ObjectId := ⟨"cn.preamble.socialistModernization"⟩
     | PUNCT "。"
 
-  | S paragraph7sentence3_2004 source "7[3]" retained_from .amended2004
+  | S paragraph7.sentence3 source "7[3]" retained_from .amended2004
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        | NOUN "国家" => use_term paragraph5sentence1_1982.prcTerm as state
+        | NOUN "国家" => use_term preamble.paragraph5.sentence1.prcTerm as state
         | PART "的" .case
       | ADJ "根本" .amod => model fundamentalTaskQualifier : ObjectId := ⟨"cn.preamble.fundamentalTaskQualifier"⟩
       | NOUN "任务" => model fundamentalTask : ObjectId := ⟨"cn.preamble.nationalFundamentalTask"⟩
@@ -223,7 +223,7 @@ formalized_article preamble
         | NOUN "社会主义现代化建设" .obj => model modernization : ObjectId := ⟨"cn.preamble.socialistModernization"⟩
     | PUNCT "。"
 
-  | S paragraph7sentence4_1993 source "7[4]" retained_from .amended1993 through .amended1993
+  | S paragraph7.sentence4 source "7[4]" retained_from .amended1993 through .amended1993
     | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
@@ -231,7 +231,7 @@ formalized_article preamble
       | ADP .adjunction .obl
         | ADP "在"
         | NOUN .obl
-          | PROPN "中国共产党" .nmod => use_term paragraph5sentence1_1982.cpcTerm as party
+          | PROPN "中国共产党" .nmod => use_term preamble.paragraph5.sentence1.cpcTerm as party
           | NOUN "领导" => model partyLeadership : ObjectId := ⟨"cn.preamble.partyLeadership"⟩
         | ADP "下" .case
       | PUNCT "，"
@@ -243,7 +243,7 @@ formalized_article preamble
       | VERB
         | VERB
           | VERB "坚持" => model maintainRegime : ObjectId := ⟨"cn.preamble.maintainRegime"⟩
-          | NOUN "人民民主专政" .obj => use_term paragraph6sentence3_1982.peoplesDemocraticDictatorshipTerm as regime
+          | NOUN "人民民主专政" .obj => use_term preamble.paragraph6.sentence3.peoplesDemocraticDictatorshipTerm as regime
         | PUNCT "，"
         | VERB .conj
           | VERB "坚持" => model maintainSocialistRoad : ObjectId := ⟨"cn.preamble.maintainSocialistRoad"⟩
@@ -280,13 +280,13 @@ formalized_article preamble
         | VERB .conj
           | ADP .adjunction .obl
             | ADP "把"
-            | PRON "我国" .obl => use_term paragraph5sentence1_1982.prcTerm as state
+            | PRON "我国" .obl => use_term preamble.paragraph5.sentence1.prcTerm as state
           | VERB "建设" => model constructGoal : ObjectId := ⟨"cn.preamble.constructSocialistDevelopmentGoal"⟩
           | VERB "成为" .xcomp => model becomeGoal : ObjectId := ⟨"cn.preamble.becomeSocialistDevelopmentGoal"⟩
           | NOUN "富强、民主、文明的社会主义国家" => model developmentGoal : ObjectId := ⟨"cn.preamble.prosperousDemocraticCivilizedGoal"⟩
     | PUNCT "。"
 
-  | S paragraph7sentence4_1999 source "7[4]" retained_from .amended1999 through .amended1999
+  | S paragraph7.sentence4 source "7[4]" retained_from .amended1999 through .amended1999
     | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
@@ -294,7 +294,7 @@ formalized_article preamble
       | ADP .adjunction .obl
         | ADP "在"
         | NOUN .obl
-          | PROPN "中国共产党" .nmod => use_term paragraph5sentence1_1982.cpcTerm as party
+          | PROPN "中国共产党" .nmod => use_term preamble.paragraph5.sentence1.cpcTerm as party
           | NOUN "领导" => model partyLeadership : ObjectId := ⟨"cn.preamble.partyLeadership"⟩
         | ADP "下" .case
       | PUNCT "，"
@@ -306,7 +306,7 @@ formalized_article preamble
       | VERB
         | VERB
           | VERB "坚持" => model maintainRegime : ObjectId := ⟨"cn.preamble.maintainRegime"⟩
-          | NOUN "人民民主专政" .obj => use_term paragraph6sentence3_1982.peoplesDemocraticDictatorshipTerm as regime
+          | NOUN "人民民主专政" .obj => use_term preamble.paragraph6.sentence3.peoplesDemocraticDictatorshipTerm as regime
         | PUNCT "，"
         | VERB .conj
           | VERB "坚持" => model maintainSocialistRoad : ObjectId := ⟨"cn.preamble.maintainSocialistRoad"⟩
@@ -347,13 +347,13 @@ formalized_article preamble
         | VERB .conj
           | ADP .adjunction .obl
             | ADP "把"
-            | PRON "我国" .obl => use_term paragraph5sentence1_1982.prcTerm as state
+            | PRON "我国" .obl => use_term preamble.paragraph5.sentence1.prcTerm as state
           | VERB "建设" => model constructGoal : ObjectId := ⟨"cn.preamble.constructSocialistDevelopmentGoal"⟩
           | VERB "成为" .xcomp => model becomeGoal : ObjectId := ⟨"cn.preamble.becomeSocialistDevelopmentGoal"⟩
           | NOUN "富强、民主、文明的社会主义国家" => model developmentGoal : ObjectId := ⟨"cn.preamble.prosperousDemocraticCivilizedGoal"⟩
     | PUNCT "。"
 
-  | S paragraph7sentence4_2004 source "7[4]" retained_from .amended2004 through .amended2004
+  | S paragraph7.sentence4 source "7[4]" retained_from .amended2004 through .amended2004
     | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
@@ -361,7 +361,7 @@ formalized_article preamble
       | ADP .adjunction .obl
         | ADP "在"
         | NOUN .obl
-          | PROPN "中国共产党" .nmod => use_term paragraph5sentence1_1982.cpcTerm as party
+          | PROPN "中国共产党" .nmod => use_term preamble.paragraph5.sentence1.cpcTerm as party
           | NOUN "领导" => model partyLeadership : ObjectId := ⟨"cn.preamble.partyLeadership"⟩
         | ADP "下" .case
       | PUNCT "，"
@@ -373,7 +373,7 @@ formalized_article preamble
       | VERB
         | VERB
           | VERB "坚持" => model maintainRegime : ObjectId := ⟨"cn.preamble.maintainRegime"⟩
-          | NOUN "人民民主专政" .obj => use_term paragraph6sentence3_1982.peoplesDemocraticDictatorshipTerm as regime
+          | NOUN "人民民主专政" .obj => use_term preamble.paragraph6.sentence3.peoplesDemocraticDictatorshipTerm as regime
         | PUNCT "，"
         | VERB .conj
           | VERB "坚持" => model maintainSocialistRoad : ObjectId := ⟨"cn.preamble.maintainSocialistRoad"⟩
@@ -418,13 +418,13 @@ formalized_article preamble
         | VERB .conj
           | ADP .adjunction .obl
             | ADP "把"
-            | PRON "我国" .obl => use_term paragraph5sentence1_1982.prcTerm as state
+            | PRON "我国" .obl => use_term preamble.paragraph5.sentence1.prcTerm as state
           | VERB "建设" => model constructGoal : ObjectId := ⟨"cn.preamble.constructSocialistDevelopmentGoal"⟩
           | VERB "成为" .xcomp => model becomeGoal : ObjectId := ⟨"cn.preamble.becomeSocialistDevelopmentGoal"⟩
           | NOUN "富强、民主、文明的社会主义国家" => model developmentGoal : ObjectId := ⟨"cn.preamble.prosperousDemocraticCivilizedGoal"⟩
     | PUNCT "。"
 
-  | S paragraph7sentence4_2018 source "7[4]" retained_from .amended2018
+  | S paragraph7.sentence4 source "7[4]" retained_from .amended2018
     | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
@@ -432,7 +432,7 @@ formalized_article preamble
       | ADP .adjunction .obl
         | ADP "在"
         | NOUN .obl
-          | PROPN "中国共产党" .nmod => use_term paragraph5sentence1_1982.cpcTerm as party
+          | PROPN "中国共产党" .nmod => use_term preamble.paragraph5.sentence1.cpcTerm as party
           | NOUN "领导" => model partyLeadership : ObjectId := ⟨"cn.preamble.partyLeadership"⟩
         | ADP "下" .case
       | PUNCT "，"
@@ -444,7 +444,7 @@ formalized_article preamble
       | VERB
         | VERB
           | VERB "坚持" => model maintainRegime : ObjectId := ⟨"cn.preamble.maintainRegime"⟩
-          | NOUN "人民民主专政" .obj => use_term paragraph6sentence3_1982.peoplesDemocraticDictatorshipTerm as regime
+          | NOUN "人民民主专政" .obj => use_term preamble.paragraph6.sentence3.peoplesDemocraticDictatorshipTerm as regime
         | PUNCT "，"
         | VERB .conj
           | VERB "坚持" => model maintainSocialistRoad : ObjectId := ⟨"cn.preamble.maintainSocialistRoad"⟩
@@ -493,7 +493,7 @@ formalized_article preamble
         | VERB .conj
           | ADP .adjunction .obl
             | ADP "把"
-            | PRON "我国" .obl => use_term paragraph5sentence1_1982.prcTerm as state
+            | PRON "我国" .obl => use_term preamble.paragraph5.sentence1.prcTerm as state
           | VERB "建设" => model constructGoal : ObjectId := ⟨"cn.preamble.constructSocialistDevelopmentGoal"⟩
           | VERB "成为" .xcomp => model becomeGoal : ObjectId := ⟨"cn.preamble.becomeSocialistDevelopmentGoal"⟩
           | NOUN "富强民主文明和谐美丽的社会主义现代化强国" => model developmentGoal : ObjectId := ⟨"cn.preamble.modernPowerGoal"⟩

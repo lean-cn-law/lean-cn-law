@@ -906,7 +906,7 @@ private def directingChecks : Bool := (show Option Bool from do
   let shared : FactKey Nat := ⟨s.record.site,actual.id,0,.state ⟨"case.directed"⟩ ⟨"fixture.audience"⟩⟩
   let conduct1 : FactKey Nat := ⟨s.record.site,a.occurrence,0,.predicateObservation ⟨none,op,a,[],none⟩⟩
   let conduct2 : FactKey Nat := ⟨s.record.site,b.occurrence,0,.predicateObservation ⟨none,op,b,[],none⟩⟩
-  let compiled := bindConditionObservations plan [(`directing.audience,shared),(`directing.abuse,conduct1),(`directing.coercion,conduct2)]
+  let compiled ← (bindConditionObservations plan [(`directing.audience,shared),(`directing.abuse,conduct1),(`directing.coercion,conduct2)]).toOption
   guard (conduct1.read [(conduct2,.established)] == .undetermined && shared.read [(conduct1,.established)] == .undetermined)
   return states.all fun audience => states.all fun first => states.all fun second =>
     compiled.evaluate [(shared,audience),(conduct1,first),(conduct2,second)] == audience.and (first.or second)).getD false
@@ -937,7 +937,7 @@ private def relativeChecks : Bool := (show Option Bool from do
   let hlt ← health.objectOccurrence.toOption
   let d : FactKey Nat := ⟨s.record.site,first.predicate.id,0,.predicateObservation ⟨none,f,o,[],none⟩⟩
   let h : FactKey Nat := ⟨s.record.site,second.predicate.id,0,.predicateObservation ⟨none,g,hlt,[],none⟩⟩
-  let compiled := bindConditionObservations plan [(`relative.disturb,d),(`relative.harm,h)]
+  let compiled ← (bindConditionObservations plan [(`relative.disturb,d),(`relative.harm,h)]).toOption
   guard (compiled.evaluate [(d,.negated),(h,.established)] == .established &&
     d.read [(h,.established)] == .undetermined && states.all fun a => states.all fun b => compiled.evaluate [(d,a),(h,b)] == a.or b)
   let changed := s.record.tree.rows.zipIdx.map fun (row,i) => if i == health.id then {row with grammar := {row.grammar with dependency := some .iobj}} else row
@@ -958,7 +958,7 @@ private def relativeChecks : Bool := (show Option Bool from do
   let badKey : FactKey Nat := ⟨bad.record.site,badFirst.predicate.id,0,.predicateObservation ⟨none,badF,badO,[],none⟩⟩
   let badCompiled := bindConditionObservations badPlan [(`wrongRelative.disturb,badKey)]
   return badSecond.object.isNone && s.record.site.source.quotation == bad.record.site.source.quotation &&
-    badCompiled.evaluate [(badKey,.negated),(h,.established)] != .established).getD false
+    badCompiled.toOption.isNone).getD false
 #guard relativeChecks
 end NativeSharedConditionGeometry
 

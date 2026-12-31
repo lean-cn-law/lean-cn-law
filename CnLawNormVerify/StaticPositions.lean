@@ -22,6 +22,10 @@ def collect {E α : Type}
   letI := article.domain.equal
   unless article.instrument == family.instrument &&
       family.registered.map Prod.fst == article.domain.editions do throw .wrongSource
+  -- Inventory is not authority, but it must not emit two active declarations
+  -- for one logical owner. The same registration geometry rejects overlap;
+  -- its pin and lazy plans are not forced by this validation.
+  discard <| article.entries (fun _ _ => none)
   let mut rows := #[]
   for (sentence, slot) in article.sentences.zipIdx do
     let changes ← article.plan sentence

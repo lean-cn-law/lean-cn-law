@@ -141,7 +141,7 @@ def sources(root):
              "scripts/verify_static_batch.py", "scripts/verification/check_architecture_imports.py",
              "scripts/verification/generate_constitution_historical_corpus.py",
              "scripts/lean_module_path.py", "scripts/sync_registry.py", "scripts/semantic_mutation_check.py"]
-    for directory, pattern in (("CnLaw/Kernel", "*.lean"), ("CnLawTools", "*.lean"),
+    for directory, pattern in (("CnLaw/Kernel", "*.lean"), ("CnLawTools", "*.lean"), ("CnLawNormVerify", "*.lean"),
                                (LAW, "*.lean"), ("corpus/constitution-history", "*")):
         files.extend(p.relative_to(root).as_posix() for p in (root / directory).rglob(pattern)
                      if p.is_file() and "__pycache__" not in p.parts)
@@ -181,7 +181,7 @@ def compare(stage, phases):
     return hashlib.sha256(expected).hexdigest()
 
 
-def publish(stage, store, policy, wire, count):
+def publish(stage, store, policy, wire, count, archive=None):
     # The final directory either contains both files or does not exist.
     # No retries trust arbitrary existing bytes, even if their names match.
     tmp = stage / "publish"
@@ -189,6 +189,8 @@ def publish(stage, store, policy, wire, count):
     os.replace(stage / "0.bin", tmp / "law.bin")
     require(digest(tmp / "law.bin") == wire, "staged bytes changed")
     receipt = dict(schema=2, source=policy, artifact=wire, owners=count)
+    if archive is not None:
+        receipt["archive"] = archive
     (tmp / "receipt.json").write_text(json.dumps(receipt, sort_keys=True), "utf8")
     target = store / policy
     if target.exists():
@@ -209,7 +211,71 @@ def run_lean(args, stdin="", **kwargs):
     return result
 
 
-def verify(root, owners, commands, policy, store, exercise):
+def archive_signature(root):
+    # Bind the existing independently generated corpus and edition reference
+    # source. The current archive must be identical to the protected baseline.
+    paths = ["corpus/manifest.json", "CnLaw/Generated/Corpus/Constitution.lean",
+             (LAW / "Editions.lean").as_posix()]
+    paths.extend(p.relative_to(root).as_posix() for p in (root / "corpus/constitution-history").rglob("*")
+                 if p.is_file() and "__pycache__" not in p.parts)
+    relevant = {p: digest(root / p) for p in sorted(paths)}
+    return signature(relevant)
+
+
+def baseline_bytes(directory, trusted_receipt, archive):
+    """Only a protected caller may supply the expected receipt SHA, never an author."""
+    require(re.fullmatch(r"[0-9a-f]{64}", trusted_receipt), "invalid trusted receipt SHA")
+    require(directory.is_dir() and not directory.is_symlink(), "invalid baseline directory")
+    raw = checked_bytes(directory / "receipt.json")
+    require(hashlib.sha256(raw).hexdigest() == trusted_receipt, "untrusted baseline receipt")
+    receipt = json.loads(raw)
+    require(receipt.get("schema") == 2 and isinstance(receipt.get("owners"), int) and
+            receipt["owners"] > 0 and re.fullmatch(r"[0-9a-f]{64}", receipt.get("source", "")),
+            "invalid baseline receipt")
+    wire = checked_bytes(directory / "law.bin")
+    require(hashlib.sha256(wire).hexdigest() == receipt.get("artifact"), "untrusted baseline packet")
+    if receipt.get("archive") != archive:
+        return None
+    return wire
+
+
+GEOMETRY_DRIVER = """import CnLawTools.Constitution
+import CnLawNormVerify.GeometryPublication
+open CnLaw CnLaw.Syntax.Static CnLaw.Syntax.Static.Artifact CnLaw.Semantics.Constitution
+def main (args : List String) : IO Unit := do
+  let [oldPath,newPath] := args | throw <| IO.userError "expected pinned packets"
+  let oldWire ← Artifact.readBounded (64*1024*1024) oldPath
+  let newWire ← Artifact.readBounded (64*1024*1024) newPath
+  let .ok old := Artifact.decode (64*1024*1024) oldWire | throw <| IO.userError "baseline wire"
+  let .ok new := Artifact.decode (64*1024*1024) newWire | throw <| IO.userError "candidate wire"
+  let report ← match CnLawNormVerify.GeometryPublication.compare
+      CnLaw.Generated.Corpus.Constitution.archive articlePreparedWindows.referenceFor?
+      articleOrdinals articlePreparedWindows.family.instrument old new with
+    | .ok report => pure report
+    | .error error => throw <| IO.userError error
+  IO.println s!"geometry compared={report.compared} unknown={report.unknown} structural_pairs={report.structuralPairs}"
+  for (ref,site,f) in report.violations do
+    IO.println s!"geometry regression: {ref.instrument}/{ref.key}/{site.position.article.key}/{site.position.path}: {f.first}-{f.stop} hides {f.priorFirst}-{f.priorStop}"
+  unless report.violations.isEmpty do throw <| IO.userError "source geometry regression"
+"""
+
+
+def geometry_gate(stage, baseline, trusted_receipt, archive):
+    if baseline is None:
+        print("geometry=unknown (no protected baseline supplied)", flush=True)
+        return
+    wire = baseline_bytes(baseline, trusted_receipt, archive)
+    if wire is None:
+        print("geometry=unknown (baseline independent archive differs or was not pinned)", flush=True)
+        return
+    (stage / "baseline.bin").write_bytes(wire)
+    (stage / "Geometry.lean").write_text(GEOMETRY_DRIVER, "utf8")
+    run_lean(["lake", "build", "CnLawNormVerify.GeometryPublication"])
+    run_lean(["lake", "env", "lean", "-j1", "--run", str(stage / "Geometry.lean"),
+              str(stage / "baseline.bin"), str(stage / "formal.bin")])
+
+
+def verify(root, owners, commands, policy, store, exercise, baseline=None, trusted_receipt=None):
     # This command is opt-in for trusted build trees only. The static reader never
     # receives arbitrary author code or replacement imports from runtime requests.
     run_lean([sys.executable, "scripts/verification/generate_constitution_historical_corpus.py"])
@@ -228,7 +294,12 @@ def verify(root, owners, commands, policy, store, exercise):
         require(snapshot(root, now, generate(now)) == policy, "sources changed; restart")
         for row in owners:
             require(digest(stage / "sealed" / row.file) == row.sha, "modified private source")
-        return publish(stage, store, policy, wire, len(owners))
+        archive = archive_signature(root)
+        geometry_gate(stage, baseline, trusted_receipt, archive)
+        now = catalog(root)
+        require(snapshot(root, now, generate(now)) == policy, "source drift during geometry gate")
+        require(compare(stage, 3 if exercise else 1) == wire, "packet drift during geometry gate")
+        return publish(stage, store, policy, wire, len(owners), archive)
 
 
 def main():
@@ -236,7 +307,10 @@ def main():
     parser.add_argument("--verify", action="store_true", help="trusted checkout only, compile and compare")
     parser.add_argument("--exercise", action="store_true", help="also verify no-op refresh and forced rebuild")
     parser.add_argument("--approve", help="require a specific previously inspected source signature")
+    parser.add_argument("--baseline", type=Path, help="protected verified static-batch result directory")
+    parser.add_argument("--baseline-receipt-sha", help="protected baseline receipt digest (not author input)")
     args = parser.parse_args()
+    require((args.baseline is None) == (args.baseline_receipt_sha is None), "baseline and trusted SHA must be supplied together")
     owners = catalog(ROOT)
     commands = generate(owners)
     policy = snapshot(ROOT, owners, commands)
@@ -247,7 +321,7 @@ def main():
         require(args.approve == policy, "inspect and approve the trusted source signature first")
         store = ROOT / ".lake" / "static-batch"
         store.mkdir(parents=True, exist_ok=True)
-        print(verify(ROOT, owners, commands, policy, store, args.exercise))
+        print(verify(ROOT, owners, commands, policy, store, args.exercise, args.baseline, args.baseline_receipt_sha))
 
 
 if __name__ == "__main__":

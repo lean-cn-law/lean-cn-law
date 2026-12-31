@@ -9,8 +9,8 @@ open CnLaw.Syntax CnLaw.Semantics.Constitution in
   let owner := Preamble.Paragraph05.preamble
   let db ← (Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
     articlePreparedWindows.referenceFor? [owner]).toOption
-  let selected ← (db.atEdition (owner.key `paragraph5sentence1_1982) .amended2018).toOption
-  let term ← (selected.term `paragraph5sentence1_1982.prcTerm).toOption
+  let selected ← (db.atEdition (owner.key `paragraph5.sentence1) .amended2018).toOption
+  let term ← (selected.term `paragraph5.sentence1.prcTerm).toOption
   let country ← term.origin.objectId.toOption
   return country == ⟨"cn-prc"⟩ &&
     Personnel.officeBody .president == country &&

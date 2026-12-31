@@ -8,10 +8,10 @@ formalized_article preamble
   retained_from .enacted1982
   source body
   where
-  | S paragraph8sentence1_1982 source "8[1]"
+  | S paragraph8.sentence1 source "8[1]"
     | ADP .adjunction .obl
       | ADP "在"
-      | PRON "我国" .obl => use_term paragraph5sentence1_1982.prcTerm as state
+      | PRON "我国" .obl => use_term preamble.paragraph5.sentence1.prcTerm as state
     | PUNCT "，"
     | S
       | NOUN "剥削阶级" .nsubj => model exploitingClass : ObjectId := ⟨"cn.preamble.exploitingClass"⟩
@@ -45,7 +45,7 @@ formalized_article preamble
           | VERB "敌视" => model hostility : ObjectId := ⟨"cn.preamble.hostilityTowardSocialistSystem"⟩
           | CCONJ "和"
           | VERB "破坏" .conj => model disrupt : ObjectId := ⟨"cn.preamble.disruptSocialistSystem"⟩
-          | NOUN "我国社会主义制度" .obj => use_term paragraph6sentence2_1982.socialistSystemTerm as socialistSystem
+          | NOUN "我国社会主义制度" .obj => use_term preamble.paragraph6.sentence2.socialistSystemTerm as socialistSystem
           | PART "的" .case
         | NOUN "国内外的敌对势力" => model hostileForces : ObjectId := ⟨"cn.preamble.hostileForces"⟩
         | CCONJ "和"

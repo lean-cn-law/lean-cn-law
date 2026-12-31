@@ -194,7 +194,7 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
 
 
 private def people : ObjectId := ⟨"cn.constitution.people"⟩
-private def forces : ObjectId := ⟨"cn.constitution.art5.armedForces"⟩
+private def forces : ObjectId := ⟨"cn.category.armedForces"⟩
 private def country : ObjectId := ⟨"cn-prc"⟩
 
 private structure Task where

@@ -134,9 +134,12 @@ def Review.check [DecidableEq E] (review : Review E) (article : Article E Label 
     Except Failure Norm := do
   let key := review.site.identity
   unless article.key review.owner == key do throw .wrongSource
-  let [sentence] := article.sentences.filter (·.owner == review.owner) | throw .conflict
   let some i := article.domain.ordinal? review.edition | throw .missingEvidence
-  let [entry] ← ({article with sentences := [sentence]} : Article E Label Bindings).entries
+  let [sentence] := (article.activeSentences i).filter (·.owner == review.owner) | throw .conflict
+  -- Validate all declarations of the same logical owner, including overlap
+  -- outside this selected point. Only the active source rows are realized.
+  let variants := article.sentences.filter (·.owner == review.owner)
+  let [entry] ← ({article with sentences := variants} : Article E Label Bindings).entries
       (fun _ _ => some review.site) | throw .invalidTree
   let site ← entry.declared review.edition
   let selected ← select review.registry review.site.identity (.unique review.edition review.reference)

@@ -372,7 +372,9 @@ private def linkedRequest32 (motivatedRequest effectiveGrant : ObjectId)
     right.identity == some (id32 "rightToAsylum") && act.identity == some (id32 "asylumGrant"))
   let keys := [(cause.name,causeKey requestOne32),(request.name,requestKey),(identity.name,identityKey)]
   let facts := [(causeKey motivatedRequest,.established),(requestKey,.established),(identityKey,.established)]
-  let eligible := (bindConditionObservations plan keys).evaluate facts
+  guard ((checkLocatedConditionBindings plan inputs (inputs.map (·.owner)) keys).isOk)
+  let bound ← (bindConditionObservations plan keys).toOption
+  let eligible := bound.evaluate facts
   let grantKey := fun id => (⟨s.record.site,act.id,event id,.qualifiedRelation claimant32
     (id32 "asylumGrant") (id32 "shelter") (id32 "rightToAsylum")⟩ : FactKey RequestCase32)
   return (eligible,eligible.and ((grantKey requestOne32).read [(grantKey effectiveGrant,grant)]))

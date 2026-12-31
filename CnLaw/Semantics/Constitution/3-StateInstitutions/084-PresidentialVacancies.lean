@@ -210,7 +210,7 @@ private def vacancyCases (e : Edition) : Option (Bool × Bool) := do
   let scope := single == [head] && successor == deputy && target == head &&
     alternate == [deputy] && elector == npc && joint == [head,deputy] &&
     jointElector == npc && act == ⟨"cn.constitution.art84.byElection"⟩ &&
-    authority == committee && title == (⟨"cn.constitution.art65.chair"⟩ : ObjectId) && seat == head
+    authority == committee && title == (⟨"cn.office.npcscChair"⟩ : ObjectId) && seat == head
   let results := states.all fun president => states.all fun vice => states.all fun waiting =>
     let vacant := fun caseId office =>
       if caseId != event then .undetermined
@@ -231,11 +231,11 @@ private def vacancyCases (e : Edition) : Option (Bool × Bool) := do
       status alternate (elector == npc) == vice.and president.not &&
       status joint (jointElector == npc) == president.and vice &&
       status joint (jointElector == committee) == .negated &&
-    temporary event committee (⟨"cn.constitution.art65.chair"⟩ : ObjectId) ⟨"cn.office.president"⟩ ==
+    temporary event committee (⟨"cn.office.npcscChair"⟩ : ObjectId) ⟨"cn.office.president"⟩ ==
       FactStatus.all [president,vice,waiting] &&
-    temporary event committee (⟨"cn.constitution.art65.secretaryGeneral"⟩ : ObjectId) ⟨"cn.office.president"⟩ == .negated &&
-    temporary event committee (⟨"cn.constitution.art65.chair"⟩ : ObjectId) ⟨"cn.office.vicePresident"⟩ == .negated &&
-    temporary ⟨"different.case"⟩ committee (⟨"cn.constitution.art65.chair"⟩ : ObjectId)
+    temporary event committee (⟨"cn.office.npcscSecretaryGeneral"⟩ : ObjectId) ⟨"cn.office.president"⟩ == .negated &&
+    temporary event committee (⟨"cn.office.npcscChair"⟩ : ObjectId) ⟨"cn.office.vicePresident"⟩ == .negated &&
+    temporary ⟨"different.case"⟩ committee (⟨"cn.office.npcscChair"⟩ : ObjectId)
       ⟨"cn.office.president"⟩ == .undetermined
   return (scope,results)
 

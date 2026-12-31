@@ -8,7 +8,7 @@ formalized_article preamble
   retained_from .enacted1982
   source body
   where
-  | S paragraph1sentence1_1982 source "1[1]"
+  | S paragraph1.sentence1 source "1[1]"
     | PROPN "中国" .nsubj
     | AUX "是" .cop
     | NOUN
@@ -22,7 +22,7 @@ formalized_article preamble
       | PART "之一"
     | PUNCT "。"
 
-  | S paragraph1sentence2_1982 source "1[2]"
+  | S paragraph1.sentence2 source "1[2]"
     | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
     | VERB
       | VERB

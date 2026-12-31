@@ -197,8 +197,8 @@ private def state : ObjectId := ⟨"cn-prc"⟩
 private def citizen : ObjectId := ⟨"cn.constitution.citizen"⟩
 private def nationality : ObjectId := ⟨"cn.constitution.nationality"⟩
 private def humanRight : ObjectId := ⟨"cn.constitution.humanRights"⟩
-private def law : ObjectId := ⟨"cn.constitution.art5.nationalLaw"⟩
-private def constitution : ObjectId := ⟨"cn.constitution.art5.constitution"⟩
+private def law : ObjectId := ⟨"cn.legal.nationalLaw"⟩
+private def constitution : ObjectId := ⟨"cn.constitution"⟩
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs33 article33).getD []
 private def identityFrom33 (articles : List (Article Edition Label Bindings)) (owner field : Lean.Name) (edition : Edition) : Option ObjectId := do
   let db ← (HistoricalCorpus.registryFor articles).toOption

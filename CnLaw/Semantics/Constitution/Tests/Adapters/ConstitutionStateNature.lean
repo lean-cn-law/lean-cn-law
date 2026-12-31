@@ -45,7 +45,7 @@ private def natureRoles (s : Selected db key) : Option Unit := do
   guard (workers.id == (← node s `stateNature.workers).id &&
     workers.identity == some ⟨"cn.constitution.workerClass"⟩ &&
     leadership.node.children.contains leading.id &&
-    leading.identity == some ⟨"cn.constitution.art1.workerLeadership"⟩)
+    leading.identity == some ⟨"cn.relation.workingClassLeadership"⟩)
   let basis ← foundation.role .obl
   guard (basis.id == (← node s `stateNature.alliance).id &&
     basis.identity == some ⟨"cn.constitution.workerPeasantAlliance"⟩ &&

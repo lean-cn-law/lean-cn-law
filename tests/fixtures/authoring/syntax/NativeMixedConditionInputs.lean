@@ -130,6 +130,49 @@ private def multipleChecks (edition : Edition) : Option Bool := do
 
 #guard [Edition.enactedinitial,.amendedlater].all fun e => multipleChecks e == some true
 
+-- The condition compiler supplies exact ordered operands and typed source
+-- locations. Malformed binding maps are distinct from absent observations.
+private def bindingChecks (edition : Edition) : Option Bool := do
+  let db ← mixedRegistry
+  let s ← (db.atEdition (fixture.key `multiple) edition).toOption
+  let root ← (query s `multiple).toOption
+  let located ← root.conditionPlan.toOption
+  let plan := located.plan
+  let inputs := located.inputs
+  let keys ← inputs.mapM fun input => do
+    let identity ← input.binding.objectId.toOption
+    return (input.name, (⟨s.record.site,input.owner.id,1,
+      .state ⟨"fixture.case.person"⟩ identity⟩ : FactKey Nat))
+  let [first,second,third,fourth,fifth,sixth] := keys | none
+  let anchors := inputs.map (·.owner)
+  let typed := checkLocatedConditionBindings plan inputs anchors
+  guard ((typed keys).isOk)
+  let certified ← (located.certify anchors).toOption
+  let bound ← (certified.bind keys).toOption
+  let truth := keys.map fun (_,key) => (key,FactStatus.established)
+  guard (bound.evaluate truth == .established && bound.evaluate [] == .undetermined)
+  let malformed := [first :: keys,keys.tail,keys ++ [(`foreign.input,first.2)],
+    second :: first :: [third,fourth,fifth,sixth],
+    first :: (second.1,first.2) :: [third,fourth,fifth,sixth],
+    (first.1,{first.2 with instanceId := 2}) :: keys.tail]
+  -- Event identity is checked by the runtime binder, while all source
+  -- locations were checked against the selected typed inputs upstream.
+  guard (malformed.all fun bad => (bindConditionObservations plan bad).toOption.isNone)
+  let other := if edition == .enactedinitial then Edition.amendedlater else .enactedinitial
+  let wrong ← (db.atEdition (fixture.key `multiple) other).toOption
+  let badSite := (first.1,{first.2 with site := wrong.record.site}) :: keys.tail
+  let badOwner := (first.1,{first.2 with occurrence := second.2.occurrence}) :: keys.tail
+  let a :: b :: rest := anchors | none
+  let badAnchor := b :: a :: rest
+  let allWrongSite := keys.map fun (name,key) => (name,{key with site := wrong.record.site})
+  let allWrongAnchor := keys.map fun (name,key) => (name,{key with occurrence := key.occurrence+1000})
+  guard ((certified.bind allWrongSite).toOption.isNone && (certified.bind allWrongAnchor).toOption.isNone)
+  return (typed badSite).toOption.isNone && (typed badOwner).toOption.isNone &&
+    (checkLocatedConditionBindings plan inputs badAnchor keys).toOption.isNone &&
+    (bindConditionObservations plan badSite).toOption.isNone
+
+#guard [Edition.enactedinitial,.amendedlater].all fun e => bindingChecks e == some true
+
 -- An edition-specific coordinator belongs to the matching actual condition
 -- operand. The stable condition is not assigned a spurious conjunct role.
 open Lean in

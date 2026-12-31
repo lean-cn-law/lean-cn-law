@@ -146,6 +146,12 @@ formalized_article timed retained_from .enactedinitial where
       | NOUN "下午事项" .conj retained_from .amendedafternoon through .amendedafternoon =>
           model afternoon : CnLaw.Objects.ObjectId := ⟨"afternoon"⟩ => { explanation := "下午有效。" }
     | PUNCT "。"
+  | S interval.item source 1 "3" retained_from .enactedinitial through .amendedmorning
+    | NOUN "旧事项" export_term itemWord => model marker : ObjectId := ⟨"old-item"⟩
+    | PUNCT "。"
+  | S interval.item source 1 "3" retained_from .amendedafternoon through .amendedafternoon
+    | NOUN "新事项" export_term itemWord => model marker : ObjectId := ⟨"new-item"⟩
+    | PUNCT "。"
 
 
 private abbrev Boundary := LegalBoundary "UTC+08 synthetic seconds"
@@ -157,6 +163,9 @@ private def pin (id : ProvisionId) (e : Edition) : Option Site := do
     else if id == timed.key `changed then
       some ("2",if e == .amendedmorning then "原事项上午事项。"
         else if e == .amendedafternoon then "原事项下午事项。" else "原事项。")
+    else if id == timed.key `interval.item then
+      if e == .amendedlater then none
+      else some ("3",if e == .amendedafternoon then "新事项。" else "旧事项。")
     else none
   return ⟨id,⟨"fixture","authored-clock-digest",1,[← para.toNat?]⟩,.paragraph para,
     LawSource.SourceText.inEdition ref 1 para words⟩
@@ -188,6 +197,21 @@ private def changedAt (point : Boundary) : Option (List ObjectId) := do
 #guard changedAt (.timed 20260102 32400 .second) == some [⟨"base"⟩,⟨"morning"⟩]
 #guard changedAt (.timed 20260102 55800 .second) == some [⟨"base"⟩,⟨"afternoon"⟩]
 #guard changedAt (.timed 20260102 55801 .second) == some [⟨"base"⟩]
+
+-- The same hierarchical logical key selects different exact source terms
+-- at legal second boundaries; a day-only observation or retired owner
+-- cannot resolve a term just because the spelling was registered before.
+private def variantAt (point : Boundary) : Option (String × ObjectId) := do
+  let db ← archive
+  let selected ← (selectAt db (timed.key `interval.item) sharedIndex point).toOption
+  let term ← (selected.term `interval.item.itemWord).toOption
+  let id ← term.origin.objectId.toOption
+  return (selected.record.site.source.provision.edition,id)
+
+#guard variantAt (.timed 20260102 55799 .second) == some ("morning",⟨"old-item"⟩)
+#guard variantAt (.timed 20260102 55800 .second) == some ("afternoon",⟨"new-item"⟩)
+#guard (variantAt (.timed 20260102 55801 .second)).isNone
+#guard (variantAt (.date 20260102)).isNone
 
 private def caseClock : EditionClock (TemporalValidity.Day × Nat) where
   legalDay := Prod.fst

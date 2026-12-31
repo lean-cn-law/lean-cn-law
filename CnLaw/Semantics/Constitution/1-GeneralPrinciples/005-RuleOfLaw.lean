@@ -95,7 +95,7 @@ formalized_article article5
             { explanation := "与后面的「都」相应，三种规范都逐一受约束。" }
       | NOUN .any as instruments condition
         | NOUN "法律" export_term nationalLawTerm =>
-            model nationalLaw : ObjectId := ⟨"cn.constitution.art5.nationalLaw"⟩ =>
+            model nationalLaw : ObjectId := ⟨"cn.legal.nationalLaw"⟩ =>
               { explanation := "这里与行政法规、地方性法规并列，区别于条文中较宽泛的「法律」用法。" }
         | PUNCT "、"
         | NOUN .conj condition administrativeRegulation export_term administrativeRegulationTerm
@@ -103,7 +103,7 @@ formalized_article article5
               model administrativeScope : ObjectId := ⟨"cn.constitution.art5.administrativeScope"⟩ =>
                 { explanation := "行政性质限定这里的法规类别；不是对所有行政文件的判断。" }
           | NOUN "法规" =>
-              model administrativeRegulation : ObjectId := ⟨"cn.constitution.art5.administrativeRegulation"⟩ =>
+              model administrativeRegulation : ObjectId := ⟨"cn.legal.administrativeRegulation"⟩ =>
                 { explanation := "中心词采用本短语限定的法规类别，不把两类法规混用。" }
           , { description := "本款列出的一类规范，不自动纳入部门规章。" }
         | CCONJ "和", { explanation := "列明行政法规和地方性法规两类，均受不得抵触的约束。" }
@@ -112,7 +112,7 @@ formalized_article article5
               model localScope : ObjectId := ⟨"cn.constitution.art5.localScope"⟩ =>
                 { explanation := "地方性限定这里的法规类别；不据此推定每一时点的制发机关。" }
           | NOUN "法规" =>
-              model localRegulation : ObjectId := ⟨"cn.constitution.art5.localRegulation"⟩ =>
+              model localRegulation : ObjectId := ⟨"cn.legal.localRegulation"⟩ =>
                 { explanation := "中心词采用本短语限定的法规类别，不把两类法规混用。" }
           , { description := "这里只列规范类别，不向早期版本回填现行制发主体。" }
     | VERB condition conflict
@@ -180,10 +180,10 @@ formalized_article article5
         | NOUN
           | NOUN .adjunction
             | NOUN "企业" =>
-                model enterpriseKind : ObjectId := ⟨"cn.constitution.art5.enterpriseOrganization"⟩ =>
+                model enterpriseKind : ObjectId := ⟨"cn.category.enterpriseOrganization"⟩ =>
                   { explanation := "企业分支修饰组织，不加国有条件。" }
             | NOUN "事业" .conj =>
-                model institutionKind : ObjectId := ⟨"cn.constitution.art5.institutionOrganization"⟩ =>
+                model institutionKind : ObjectId := ⟨"cn.category.institutionOrganization"⟩ =>
                   { explanation := "事业分支同样修饰组织，不要求同时是企业。" }
           | NOUN "组织" =>
               use_term constitutionalDuty.enterpriseInstitutionTerm as units =>
@@ -346,11 +346,11 @@ private def selected5 (e : Edition) : Bool := (show Option Bool from do
 private def termEvidence5 (e : Edition) : Bool := (show Option Bool from do
   let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article5.key `constitutionalSupremacy) e).toOption
-  for (term,word,expected) in [("administrativeRegulationTerm","行政法规","administrativeRegulation"),("localRegulationTerm","地方性法规","localRegulation")] do
+  for (term,word,expected) in [("administrativeRegulationTerm","行政法规","cn.legal.administrativeRegulation"),("localRegulationTerm","地方性法规","cn.legal.localRegulation")] do
     let declared := s.record.tree.index.terms.toList.filter (fun p => p.1.getString! == term)
     let [(_, [id])] := declared | none
     let origin ← Cursor.at? s id
-    guard (origin.spelling == word && origin.identity == some (key5 expected))
+    guard (origin.spelling == word && origin.identity == some (⟨expected⟩ : ObjectId))
   for owner in [`complianceDuty,`accountability,`noPrivilege] do
     let t ← (db.atEdition (article5.key owner) e).toOption
     let constitution := (← (query t (owner ++ `constitution)).toOption).cursor
@@ -358,8 +358,8 @@ private def termEvidence5 (e : Edition) : Bool := (show Option Bool from do
     let c ← (constitution.resolve ref).toOption
     let laws := (← (query t (owner ++ `laws)).toOption).cursor
     guard (c.targetKey == article5.key `constitutionalSupremacy && c.target.edition == e &&
-      c.origin.identity == some (key5 "constitution") && c.origin.spelling == "宪法" &&
-      laws.identity == some (key5 "complianceLaws") && laws.identity != some (key5 "nationalLaw"))
+      c.origin.identity == some ((⟨"cn.constitution"⟩ : ObjectId)) && c.origin.spelling == "宪法" &&
+      laws.identity == some (key5 "complianceLaws") && laws.identity != some ((⟨"cn.legal.nationalLaw"⟩ : ObjectId)))
   return true).getD false
 #guard HistoricalCorpus.supportedEditions.all termEvidence5
 
@@ -379,7 +379,7 @@ private def supremacyCases5 (e : Edition) : Bool := (show Option Bool from do
   let [oblique,_,action] ← verb.children | none
   let [_,constitution] ← oblique.children | none
   guard (adminScope.identity == some (key5 "administrativeScope") && localScope.identity == some (key5 "localScope") &&
-    constitution.identity == some (key5 "constitution") && action.identity == some (key5 "constitutionalConflict"))
+    constitution.identity == some ((⟨"cn.constitution"⟩ : ObjectId)) && action.identity == some (key5 "constitutionalConflict"))
   let factFor (laws : List FactStatus) (clash : FactStatus) (field : Lean.Name) : FactStatus :=
     if field == `constitutionalSupremacy.conflict then clash
     else match (query s field).toOption.map (·.id) with
@@ -408,7 +408,7 @@ private def privilegeCases5 (e : Edition) : Bool := (show Option Bool from do
   let [exceeds,law,_] ← qualifier.children | none
   let ls ← law.coordination
   let ids ← ls.members.mapM (·.objectId.toOption)
-  guard (ids == [key5 "constitution",key5 "complianceLaws"] && modal.modality == some .prohibition &&
+  guard (ids == [(⟨"cn.constitution"⟩ : ObjectId),key5 "complianceLaws"] && modal.modality == some .prohibition &&
     possess.identity == some (key5 "holdsPrivilege") && exceeds.identity == some (key5 "exceedsConstitutionAndLaws") &&
     privileged.identity == some (key5 "extraLegalPrivilege"))
   return states5.all fun force => states5.all fun org => states5.all fun p => states5.all fun conduct =>
@@ -432,7 +432,7 @@ private def accountabilityCases5 (e : Edition) : Bool := (show Option Bool from 
   let [_,act] ← verb.children | none
   let group ← law.coordination
   let [first,second] := group.members | none
-  guard ((← first.objectId.toOption) == key5 "constitution" && (← second.objectId.toOption) == key5 "complianceLaws" &&
+  guard ((← first.objectId.toOption) == (⟨"cn.constitution"⟩ : ObjectId) && (← second.objectId.toOption) == key5 "complianceLaws" &&
     violate.identity == some (key5 "violatesApplicableLaw") && act.identity == some (key5 "pursueAccountability") && modal.modality == some .duty)
   let event : ObjectId := ⟨"example.conduct"⟩
   let other : ObjectId := ⟨"example.other"⟩
@@ -465,7 +465,7 @@ private def conflictEvidence5 (e : Edition) : Bool := (show Option Bool from do
   let read (rows : Observations Nat) := plan.evaluate fun field =>
     if field == `constitutionalSupremacy.conflict then requested.read rows
     else if field == `constitutionalSupremacy.localRegulation then .established else .negated
-  let otherLaw : FactKey Nat := {requested with role := .incident ⟨"event"⟩ ⟨"regulation"⟩ none verb (some (key5 "nationalLaw"))}
+  let otherLaw : FactKey Nat := {requested with role := .incident ⟨"event"⟩ ⟨"regulation"⟩ none verb (some ((⟨"cn.legal.nationalLaw"⟩ : ObjectId)))}
   let otherVerb : FactKey Nat := {requested with role := .incident ⟨"event"⟩ ⟨"regulation"⟩ none (key5 "complyWithLaw") (some legalSource)}
   let otherEvent : FactKey Nat := {requested with role := .incident ⟨"other"⟩ ⟨"regulation"⟩ none verb (some legalSource)}
   let otherInstrument : FactKey Nat := {requested with role := .incident ⟨"event"⟩ ⟨"other"⟩ none verb (some legalSource)}
@@ -505,7 +505,7 @@ private def changedSupremacy5 (e : Edition) (mode : Nat) : Bool := (show Option 
     else if mode == 1 && i == action.id then {row with grammar.dependency := some .obj}
     else if mode == 2 && i == constitution.id then
       -- The actual constitution occurrence is now a named citation, not a direct value.
-      {row with value := some [⟨none, some (key5 "nationalLaw"), none, none⟩],
+      {row with value := some [⟨none, some (⟨"cn.legal.nationalLaw"⟩ : ObjectId), none, none⟩],
                 grammar.references := row.grammar.references.filter
                   (fun l => match l with | .alias .. | .exported _ => false | _ => true)}
     else if mode == 3 && i == adminScope.id then {row with grammar.dependency := some .amod}
@@ -520,7 +520,7 @@ private def changedSupremacy5 (e : Edition) (mode : Nat) : Bool := (show Option 
   let after := (← (query selected `constitutionalSupremacy).toOption).cursor
   if mode == 2 then
     let changedBoundary := (← (query selected `constitutionalSupremacy.constitution).toOption).cursor
-    guard (changedBoundary.id == constitution.id && changedBoundary.identity == some (key5 "nationalLaw"))
+    guard (changedBoundary.id == constitution.id && changedBoundary.identity == some (⟨"cn.legal.nationalLaw"⟩ : ObjectId))
   return (superior after .prohibition).isNone
   ).getD false
 #guard HistoricalCorpus.supportedEditions.all fun e => (List.range 5).all (changedSupremacy5 e)
@@ -541,7 +541,7 @@ private def changedPrivilege5 (e : Edition) (mode : Nat) : Bool := (show Option 
   let changed := rows.zipIdx.map fun (row,i) =>
     if mode == 0 && i == qualifier.id then {row with grammar.dependency := some .advmod}
     else if mode == 1 && i == laws.id then
-      { row with value := some [⟨none, some (key5 "nationalLaw"), none, none⟩], grammar.references := row.grammar.references.filter (fun l => match l with | .alias .. | .exported _ => false | _ => true) }
+      { row with value := some [⟨none, some ((⟨"cn.legal.nationalLaw"⟩ : ObjectId)), none, none⟩], grammar.references := row.grammar.references.filter (fun l => match l with | .alias .. | .exported _ => false | _ => true) }
     else if mode == 2 && i == actors.id then {row with group := some .all}
     else if mode == 3 && i == privileged.id then {row with value := none}
     else if mode == 4 && i == possess.id then {row with value := none}
@@ -573,9 +573,9 @@ private def selectedDuty5 (e : Edition) : Bool := (show Option Bool from do
   let duty ← frame.classifiedDuty.toOption
   let [organs,forces,parties,associations,units] := duty.classes | none
   guard (duty.action == key5Duty "complyWithLaw" && duty.frame.modality == some .duty &&
-    duty.objects == [key5Duty "constitution",key5Duty "complianceLaws"] &&
-    duty.classes.map (·.category) == ["stateOrgans","armedForces","politicalParties","socialAssociations","enterpriseAndInstitutionOrganizations"].map key5Duty &&
-    units.branches.map Prod.snd == ["enterpriseOrganization","institutionOrganization"].map key5Duty &&
+    duty.objects == [(⟨"cn.constitution"⟩ : ObjectId),key5Duty "complianceLaws"] &&
+    duty.classes.map (·.category) == [⟨"cn.category.stateOrgans"⟩,⟨"cn.category.armedForces"⟩,⟨"cn.category.politicalParties"⟩,⟨"cn.category.socialAssociations"⟩,⟨"cn.category.enterpriseAndInstitutionOrganizations"⟩] &&
+    units.branches.map Prod.snd == [⟨"cn.category.enterpriseOrganization"⟩,⟨"cn.category.institutionOrganization"⟩] &&
     [organs,forces,parties,associations].all fun c => c.branches.isEmpty)
   let event : ObjectId := ⟨"event5"⟩
   let actor : ObjectId := ⟨"actor5"⟩
@@ -590,8 +590,8 @@ private def selectedDuty5 (e : Edition) : Bool := (show Option Bool from do
     let values := [a,b,c,d,f]
     duty.report event actor force (factsFor values) == report force (FactStatus.any values))
   let negOther : Observations ObjectId := ([organs,forces,parties,associations].map fun c => (c.demand event actor,.negated))
-  let enterprise ← units.branch? event actor (key5Duty "enterpriseOrganization")
-  let institution ← units.branch? event actor (key5Duty "institutionOrganization")
+  let enterprise ← units.branch? event actor ((⟨"cn.category.enterpriseOrganization"⟩ : ObjectId))
+  let institution ← units.branch? event actor ((⟨"cn.category.institutionOrganization"⟩ : ObjectId))
   guard (enterprise != institution && (units.branch? event actor ⟨"unknownType"⟩).isNone)
   guard (states5Duty.all fun force => states5Duty.all fun a => states5Duty.all fun b =>
     duty.report event actor force (negOther ++ [(enterprise,a),(institution,b)]) == report force (a.or b))
@@ -621,8 +621,8 @@ private def stateAuthorityScope5 (e : Edition) (mutate : Bool) : Bool := (show O
   let duty ← frame.classifiedDuty.toOption
   let klass ← duty.classes.head?
   guard (origin.spelling == "国家机关" && country.spelling == "国家" && head.spelling == "机关" && head.id == head'.id &&
-    country.node.row.grammar.dependency == some .compound && country.identity == some ⟨"cn-prc"⟩ && head.identity == some ⟨"cn.constitution.art5.stateOrgans"⟩ &&
-    origin.identity == head.identity && klass.head.id == head.id && klass.category == ⟨"cn.constitution.art5.stateOrgans"⟩)
+    country.node.row.grammar.dependency == some .compound && country.identity == some ⟨"cn-prc"⟩ && head.identity == some ⟨"cn.category.stateOrgans"⟩ &&
+    origin.identity == head.identity && klass.head.id == head.id && klass.category == ⟨"cn.category.stateOrgans"⟩)
   let rows := s.record.tree.rows
   let changed := rows.zipIdx.map fun (row,i) =>
     if i == country.id then if mutate then {row with grammar.dependency := some .obj}

@@ -36,16 +36,16 @@ private def exactFirstSource : Bool := (show Option Bool from do
   let missing ← (lacking.atEdition (RestAndLeave.article43.key `rightToRest) e).toOption
   let country ← (query missing `rightToRest.country).toOption
   let relay ← (country.cursor.resolve `stateNature.prcTerm).toOption
-  let .error .missingEvidence := relay.origin.resolve `paragraph5sentence1_1982.prcTerm | none
+  let .error .missingEvidence := relay.origin.resolve `preamble.paragraph5.sentence1.prcTerm | none
   guard (country.cursor.objectId.toOption.isNone)
   let db ← (HistoricalCorpus.registryFor inputs).toOption
   let selected ← (db.atEdition (RestAndLeave.article43.key `rightToRest) e).toOption
   let holder ← (query selected `rightToRest.country).toOption
   let intermediate ← (holder.cursor.resolve `stateNature.prcTerm).toOption
-  let original ← (intermediate.origin.resolve `paragraph5sentence1_1982.prcTerm).toOption
-  let first ← (db.atEdition (Preamble.Paragraph05.preamble.key `paragraph5sentence1_1982) e).toOption
-  let actual ← (first.term `paragraph5sentence1_1982.prcTerm).toOption
-  guard (original.targetKey == Preamble.Paragraph05.preamble.key `paragraph5sentence1_1982 &&
+  let original ← (intermediate.origin.resolve `preamble.paragraph5.sentence1.prcTerm).toOption
+  let first ← (db.atEdition (Preamble.Paragraph05.preamble.key `paragraph5.sentence1) e).toOption
+  let actual ← (first.term `paragraph5.sentence1.prcTerm).toOption
+  guard (original.targetKey == Preamble.Paragraph05.preamble.key `paragraph5.sentence1 &&
     original.target.record.site == first.record.site && original.origin.id == actual.origin.id &&
     original.target.ref == selected.ref && original.origin.spelling == "中华人民共和国" &&
     holder.cursor.objectId.toOption == some ⟨"cn-prc"⟩)

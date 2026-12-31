@@ -307,9 +307,9 @@ private def cityProcedure100 {db : Registry Edition} {k : ProvisionId} (s : Sele
   let approval ← loc s `cityLegislation.approval
   let after ← loc s `cityLegislation.after
   let implement ← loc s `cityLegislation.implement
-  guard (basis.objectId.toOption == some ⟨"cn.constitution.art5.nationalLaw"⟩ &&
+  guard (basis.objectId.toOption == some ⟨"cn.legal.nationalLaw"⟩ &&
     enact.objectId.toOption == some ⟨"cn.action.enactLocalRegulation"⟩ &&
-    instrument.objectId.toOption == some ⟨"cn.constitution.art5.localRegulation"⟩ &&
+    instrument.objectId.toOption == some ⟨"cn.legal.localRegulation"⟩ &&
     submit.objectId.toOption == some ⟨"cn.action.submitLocalRegulation"⟩ && home.objectId.toOption == own.objectId.toOption &&
     submit.id < recipient.id && recipient.id < approval.id && approval.id < after.id && after.id < implement.id)
   return (← recipient.objectId.toOption,← approval.objectId.toOption,← after.objectId.toOption,← implement.objectId.toOption)
@@ -387,7 +387,7 @@ private def conflictAnswer100 {db : Registry Edition} {k : ProvisionId}
   let city : ObjectId := ⟨"test.city"⟩
   let regionId : ObjectId := ⟨"test.region"⟩
   let draft : ObjectId := ⟨"test.draft"⟩
-  let law : ObjectId := ⟨"cn.constitution.art5.localRegulation"⟩
+  let law : ObjectId := ⟨"cn.legal.localRegulation"⟩
   let pred : ObjectId := ⟨"cn.constitution.art5.constitutionalConflict"⟩
   let roles : List (ObjectId × ObjectId) := [(⟨"role.author"⟩, actor), (⟨"role.place"⟩, city),
     (⟨"role.draft"⟩, draft), (⟨"role.standard"⟩, law),
@@ -408,8 +408,8 @@ private def provinceConflict100 : Option (ObjectId × List ObjectId × Option (O
   let db ← registry100
   let s ← (db.atEdition (article100.key `provinceLegislation) .amended2018).toOption
   conflictGeometry100 s `provinceLegislation
-private def originalStandards100 : List ObjectId := [⟨"cn.constitution.art5.constitution"⟩,
-  ⟨"cn.constitution.art5.nationalLaw"⟩,⟨"cn.constitution.art5.administrativeRegulation"⟩]
+private def originalStandards100 : List ObjectId := [⟨"cn.constitution"⟩,
+  ⟨"cn.legal.nationalLaw"⟩,⟨"cn.legal.administrativeRegulation"⟩]
 private def originalActors100 : List (ObjectRef ⊕ ObjectId) := [
   .inl (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩),
   .inr ⟨"cn.organ.localCongress.standingCommittee"⟩]
@@ -459,7 +459,7 @@ private def provinceOperations100 : Option (NKind × ObjectId × ObjectId × Obj
   guard (discretion.id < enact.id && enact.id < instrument.id && instrument.id < submit.id && submit.id < recipient.id && recipient.id < file.id)
   return (modal,← enact.objectId.toOption,← instrument.objectId.toOption,← submit.objectId.toOption,← recipient.objectId.toOption,← file.objectId.toOption)
 private def expectedOperations100 : NKind × ObjectId × ObjectId × ObjectId × ObjectId × ObjectId :=
-  (.permission,⟨"cn.action.enactLocalRegulation"⟩,⟨"cn.constitution.art5.localRegulation"⟩,⟨"cn.action.submitLocalRegulation"⟩,⟨"cn-npcsc"⟩,⟨"cn.action.fileForRecord"⟩)
+  (.permission,⟨"cn.action.enactLocalRegulation"⟩,⟨"cn.legal.localRegulation"⟩,⟨"cn.action.submitLocalRegulation"⟩,⟨"cn-npcsc"⟩,⟨"cn.action.fileForRecord"⟩)
 private theorem provinceOperationsExact100 : provinceOperations100 = some expectedOperations100 := by decide +kernel
 private def procedure100 (area : ObjectId) (actor : ObjectRef ⊕ ObjectId) := do
   let _ ← filing100 .amended2018 area actor

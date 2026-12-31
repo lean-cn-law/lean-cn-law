@@ -422,11 +422,13 @@ structure ConditionInput {E : Type} {db : Registry E} {key : ProvisionId} (s : S
   owner : Cursor s
   binding : Cursor s
 
-private def Hit.locatedConditionInputs {E : Type} {db : Registry E} {key : ProvisionId}
-    {s : Selected db key} {name : Lean.Name} (h : Hit s name)
-    (located : Except ConditionError (CompiledCondition Facts × List (Lean.Name × Nat))) :
-    Except ConditionError (CompiledCondition Facts × List (ConditionInput s)) := do
+private def Cursor.locatedConditionInputs {E Result : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (h : Cursor s)
+    (located : Except ConditionError (CompiledCondition Facts Result × List (Lean.Name × Nat))) :
+    Except ConditionError (CompiledCondition Facts Result × List (ConditionInput s)) := do
   let (plan,locations) ← located
+  unless plan.inputs == locations.map Prod.fst && plan.inputs.Nodup &&
+      (locations.map Prod.snd).Nodup do throw .invalidScope
   let inputs ← locations.mapM fun (name,location) => do
     let some owner := Cursor.at? s location | throw .invalidScope
     let .ok binding := query s name | throw (.unresolvedInput name)
@@ -440,7 +442,7 @@ readers. The ordinary condition compiler remains the only evaluator. -/
 def Hit.conditionInputs {E : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} {name : Lean.Name} (h : Hit s name) :
     Except ConditionError (CompiledCondition Facts × List (ConditionInput s)) :=
-  h.locatedConditionInputs (interpretLocated h)
+  h.cursor.locatedConditionInputs (interpretLocated h)
 
 /-- Same source fold and owner resolver; expose the already prepared
 premise and exception without a second source preparation. -/
@@ -448,17 +450,145 @@ def Hit.conditionScopeInputs {E : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} {name : Lean.Name} (h : Hit s name) :
     Except ConditionError (ConditionScope FactStatus × List (ConditionInput s)) := do
   let scope ← interpretScopeLocated h
-  let (_,inputs) ← h.locatedConditionInputs (.ok (scope.activeStatusPlan,scope.inputLocations))
+  let (_,inputs) ← h.cursor.locatedConditionInputs (.ok (scope.activeStatusPlan,scope.inputLocations))
   return (scope,inputs)
 
 def Hit.branchConditionInputs {E : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} {name branchName : Lean.Name} (root : Hit s name) (branch : Hit s branchName) :
     Except ConditionError (CompiledCondition Facts × List (ConditionInput s)) :=
-  root.locatedConditionInputs (interpretBranchLocated root branch)
+  root.cursor.locatedConditionInputs (interpretBranchLocated root branch)
 
-/-- Bind a verified source condition to its actual observation keys. The
-same three-valued interpreter handles all callers, including absent evidence. -/
-def bindConditionObservations {Result : Type} [DecidableEq T] (plan : CompiledCondition Facts Result)
-    (keys : List (Lean.Name × FactKey T)) : CompiledCondition (Observations T) Result :=
-  plan.contramap fun facts field => ((keys.lookup field).map (·.readCondition facts)).getD .undetermined
+structure LocatedConditionPlan {E : Type} {db : Registry E} {key : ProvisionId}
+    (s : Selected db key) (Result : Type := FactStatus) where
+  private mk ::
+  plan : CompiledCondition Facts Result
+  inputs : List (ConditionInput s)
+
+def Hit.conditionPlan {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} {name : Lean.Name} (h : Hit s name) :
+    Except ConditionError (LocatedConditionPlan s) := do
+  let (plan,inputs) ← h.conditionInputs
+  return ⟨plan,inputs⟩
+
+def Hit.conditionScopePlans {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} {name : Lean.Name} (h : Hit s name) :
+    Except ConditionError (LocatedConditionPlan s × Option (LocatedConditionPlan s)) := do
+  let (scope,inputs) ← h.conditionScopeInputs
+  let premise : LocatedConditionPlan s := ⟨scope.premise,inputs.filter (fun input => scope.premise.inputs.contains input.name)⟩
+  let exception := scope.exceptionPlan.map fun plan =>
+    (⟨plan,inputs.filter (fun input => plan.inputs.contains input.name)⟩ : LocatedConditionPlan s)
+  return (premise,exception)
+
+def Cursor.assessmentConditionPlan {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (c : Cursor s) :
+    Except ConditionError (Option (LocatedConditionPlan s ConditionAssessment)) := do
+  let some located ← interpretAssessmentLocatedAt c.id c.node c.located | return none
+  let (plan,inputs) ← c.locatedConditionInputs (.ok located)
+  return some ⟨plan,inputs⟩
+
+def Hit.assessmentConditionPlan {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} {name : Lean.Name} (h : Hit s name) :
+    Except ConditionError (LocatedConditionPlan s ConditionAssessment) := do
+  let some plan ← h.cursor.assessmentConditionPlan | throw .missingRoot
+  return plan
+
+/-- A source certificate contains the actual compiled plan, not a caller's
+same-name substitute, and the exact selected site plus observation anchors. -/
+structure SourceConditionPlan (Result : Type := FactStatus) where
+  private mk ::
+  plan : CompiledCondition Facts Result
+  site : Site
+  anchors : List (Lean.Name × Nat)
+
+/-- Freeze the exact anchors of a source reader. A reader selects its owner,
+binding or actual enclosing nominal holder using its existing geometry.
+The certificate does not confer a role or any factual observation. -/
+def LocatedConditionPlan.certify {E Result : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (located : LocatedConditionPlan s Result)
+    (anchors : List (Cursor s)) : Except Failure (SourceConditionPlan Result) := do
+  unless located.plan.inputs == located.inputs.map (·.name) &&
+      located.inputs.length == anchors.length && (anchors.map (·.id)).Nodup do throw .conflict
+  for (input,anchor) in located.inputs.zip anchors do
+    unless anchor.id == input.owner.id || anchor.id == input.binding.id ||
+        (anchor.node.children.isEmpty && input.binding.node.children.contains anchor.id &&
+          [PhraseStructure.Cat.lex .ADJ,.lex .VERB].contains anchor.node.row.grammar.category) ||
+        (anchor.node.row.grammar.category == .lex .NOUN &&
+          anchor.node.start ≤ input.owner.node.start && input.owner.id ≤ anchor.id) do throw .wrongSource
+  return ⟨located.plan,s.record.site,(located.inputs.map (·.name)).zip (anchors.map (·.id))⟩
+
+/-- A complete binding has exactly the ordered names of the compiled source
+and independent actual observation occurrences. This checks the structure,
+not whether any of those facts has been observed. -/
+def conditionBindingShape {Result T : Type} (plan : CompiledCondition Facts Result)
+    (keys : List (Lean.Name × FactKey T)) : Bool :=
+  plan.inputs == keys.map Prod.fst && plan.inputs.Nodup &&
+    (keys.map (·.2.occurrence)).Nodup
+
+/-- A source producer supplies the actual typed anchor for each operand.
+Some readers need the condition owner and others the named lexical binding;
+a reader whose observation refers to a separately verified holder may use
+that actual holder. The generic check never infers a role from a numeric
+offset or from a field name. No source site may be substituted. -/
+def checkLocatedConditionBindings {E T Result : Type} {db : Registry E}
+    {key : ProvisionId} {s : Selected db key} (plan : CompiledCondition Facts Result)
+    (inputs : List (ConditionInput s)) (anchors : List (Cursor s))
+    (keys : List (Lean.Name × FactKey T)) : Except Failure Unit := do
+  unless conditionBindingShape plan keys &&
+      plan.inputs == inputs.map (·.name) && inputs.length == anchors.length do throw .conflict
+  for ((input,anchor),(_,fact)) in (inputs.zip anchors).zip keys do
+    -- The specific reader has already checked its actual governing geometry;
+    -- only an occurrence containing the binding or its exact source owner may
+    -- carry that observation. Unrelated siblings are never accepted.
+    unless (anchor.id == input.owner.id || anchor.id == input.binding.id ||
+        (anchor.node.start ≤ input.owner.node.start && input.owner.id ≤ anchor.id)) &&
+        fact.occurrence == anchor.id && fact.site == s.record.site do throw .wrongSource
+
+/-- The checked interpreter refuses malformed binding maps before running
+the condition algebra. Missing or competing factual observations still
+read as undetermined in the ordinary evaluator. A bare plan/map alone
+does not certify provenance; authoritative producers use SourceConditionPlan.bind. -/
+def conditionBindingContext [DecidableEq T] (keys : List (Lean.Name × FactKey T)) : Bool :=
+  match keys with
+  | [] => true
+  | (_,first) :: _ => keys.all (fun (_,key) => key.site == first.site && key.instanceId == first.instanceId)
+
+def bindConditionObservations {Result : Type} [DecidableEq T]
+    (plan : CompiledCondition Facts Result) (keys : List (Lean.Name × FactKey T)) :
+    Except Failure (CompiledCondition (Observations T) Result) := do
+  unless conditionBindingShape plan keys do throw .conflict
+  unless conditionBindingContext keys do throw .wrongSource
+  return plan.contramap fun facts field => ((keys.lookup field).map (·.readCondition facts)).getD .undetermined
+
+/-- Source-authoritative binding: exact actual site and anchor roster must
+match this certificate. An internally consistent wrong edition is rejected. -/
+def SourceConditionPlan.bind {T Result : Type} [DecidableEq T]
+    (source : SourceConditionPlan Result) (keys : List (Lean.Name × FactKey T)) :
+    Except Failure (CompiledCondition (Observations T) Result) := do
+  unless source.anchors == keys.map (fun (name,key) => (name,key.occurrence)) &&
+      keys.all (fun (_,key) => key.site == source.site) do throw .wrongSource
+  bindConditionObservations source.plan keys
+
+theorem SourceConditionPlan.bind_exact {T Result : Type} [DecidableEq T]
+    (source : SourceConditionPlan Result) (keys : List (Lean.Name × FactKey T))
+    (bound : CompiledCondition (Observations T) Result)
+    (ok : source.bind keys = .ok bound) :
+    bindConditionObservations source.plan keys = .ok bound := by
+  by_cases actual : (source.anchors == keys.map (fun (name,key) => (name,key.occurrence)) &&
+      keys.all (fun (_,key) => key.site == source.site)) = true
+  · simpa [SourceConditionPlan.bind,actual] using ok
+  · simp [SourceConditionPlan.bind,actual] at ok
+
+/-- Successful checked binding uses the unchanged ordinary algebra. -/
+theorem bindConditionObservations_exact {Result : Type} [DecidableEq T]
+    (plan : CompiledCondition Facts Result) (keys : List (Lean.Name × FactKey T))
+    (bound : CompiledCondition (Observations T) Result)
+    (ok : bindConditionObservations plan keys = .ok bound) :
+    bound = plan.contramap (fun facts field => ((keys.lookup field).map (·.readCondition facts)).getD .undetermined) := by
+  by_cases shape : conditionBindingShape plan keys = true
+  · by_cases context : conditionBindingContext keys = true
+    · simp [bindConditionObservations,shape,context] at ok
+      exact ok.symm
+    · simp [bindConditionObservations,shape,context] at ok
+  · simp [bindConditionObservations,shape] at ok
+
 end CnLaw.Syntax.Static

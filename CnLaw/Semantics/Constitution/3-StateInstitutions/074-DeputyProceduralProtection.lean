@@ -172,7 +172,7 @@ private def measuresFor (e : Edition) : Option (List ObjectId) := do
   return states.all fun sittingPermit => states.all fun recessPermit =>
    measures.all fun measure =>
     let holding := fun who body role =>
-      FactStatus.ofBool (who == deputy && body == npc && role == (⟨"cn.constitution.art59.deputy"⟩ : ObjectId))
+      FactStatus.ofBool (who == deputy && body == npc && role == (⟨"cn.office.npcDeputy"⟩ : ObjectId))
     let phase := fun status body when key =>
       if (body, when, key) == (npc, period, ⟨"cn.constitution.art74.recess"⟩)
       then status else .undetermined

@@ -8,7 +8,7 @@ formalized_article preamble
   retained_from .enacted1982
   source body
   where
-  | S paragraph3sentence1_1982 source "3[1]"
+  | S paragraph3.sentence1 source "3[1]"
     | NOUN .obl
       | NUM "二十" .nummod => model historicalNumber : Nat := 20
       | NOUN "世纪"
