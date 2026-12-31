@@ -453,10 +453,6 @@ private def hasSyntaxReference
     match entry.1.declaration with | .str _ suffix => Lean.Name.mkSimple suffix == name | _ => false) ||
   (match c.tokenLayout with | .projected p => p.anchor.slot == name | _ => false)
 
-private def ClauseTree.syntaxReferenceMatches (node : ClauseTree Component) (name : Lean.Name) :
-    List (ClauseTree Component) :=
-  node.subtrees.filter fun part => hasSyntaxReference part.value name
-
 /-- Source-coordinate identity is independent of names and unary wrappers. -/
 abbrev CandidateSpan := Nat × Nat
 
@@ -478,11 +474,17 @@ def sourceOccurrences (node : ClauseTree Component) :
     (finish, (path, (start, finish), label) :: entries)
   (walk ⟨[]⟩ 0).2
 
+/-- Count actual matching occurrences, including distinct nodes with the same
+printed span. Multiple reference labels on one node still count once. -/
+private def sourceEndpointMatches (occurrences : List (SourceOccurrence Component))
+    (ref : Lean.Name) : List (SourceOccurrence Component) :=
+  occurrences.filter (fun (_, _, label) => hasSyntaxReference label ref)
+
 /-- Resolve one actual source endpoint. Every source-reference consumer
 uses the same occurrence identity, not a spelling or positional guess. -/
 def resolveSourceEndpoint? (occurrences : List (SourceOccurrence Component))
     (ref : Lean.Name) : Option (GornAddress × CandidateSpan) :=
-  match occurrences.filter (fun (_, _, label) => hasSyntaxReference label ref) with
+  match sourceEndpointMatches occurrences ref with
   | [(path, span, _)] => some (path, span)
   | _ => none
 
@@ -579,10 +581,6 @@ def ClauseTree.uniqueSourceHead? (node : ClauseTree Component)
   let some (index, child) := node.uniqueSourceChild? eligible | none
   sourceBindingOf ⟨[index]⟩ child.value
 
-private def candidateLocations (node : ClauseTree Component) :
-    List (CandidateSpan × PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component)) :=
-  (sourceOccurrences node).map Prod.snd
-
 /-- Source gaps between a direct conjunct and its preceding sibling.
 The native relation provides the scope; punctuation is not a legal operator. -/
 private def candidateCoordinationGaps (node : ClauseTree Component) :
@@ -615,22 +613,20 @@ private def candidateCoordinationGaps (node : ClauseTree Component) :
     (finish, label, nested ++ gaps)
   (walk 0).2.2
 
-/-- Check this attachment delta against the same edition's tree, not against
-the displayed names. The delta retains the original word leaves. It does not
-prove that either analysis is preferable or has a different legal effect. -/
-def ClauseTree.syntaxReferenceProblems (node : ClauseTree Component) : List String := Id.run do
-  let located := candidateLocations node
-  let active := located.flatMap fun (span, part) =>
-    part.cat.note.toList.flatMap fun note =>
-      note.syntaxCandidates.map fun candidate => (span, candidate)
+/-- The checked roster and its origin witnesses share the same preorder
+occurrence list. No second traversal is needed to recover the host path. -/
+private def locatedSyntaxCandidates (occurrences : List (SourceOccurrence Component)) :
+    List ((GornAddress × CandidateSpan) × LocalSyntaxCandidate) :=
+  occurrences.flatMap fun (path, span, label) =>
+    (label.cat.note.toList.flatMap (·.syntaxCandidates)).map ((path, span), ·)
+
+private def syntaxReferenceProblemsUsing (occurrences : List (SourceOccurrence Component))
+    (active : List ((GornAddress × CandidateSpan) × LocalSyntaxCandidate)) : List String := Id.run do
   if active.isEmpty then return []
-  let resolve := fun name =>
-    match located.filter (fun (_, part) => hasSyntaxReference part name) with
-    | [(span, _)] => some span
-    | _ => none
+  let resolve := fun name => (resolveSourceEndpoint? occurrences name).map Prod.snd
   let refs := (active.flatMap fun (_, candidate) =>
     candidate.modifiers.flatten ++ candidate.fromTargets ++ [candidate.target]).eraseDups
-  let unavailable := refs.filterMap fun name => match (node.syntaxReferenceMatches name).length with
+  let unavailable := refs.filterMap fun name => match (sourceEndpointMatches occurrences name).length with
     | 0 => some s!"missing syntax candidate reference `{name}`"
     | 1 => none
     | n => some s!"ambiguous syntax candidate reference `{name}` ({n} matching nodes)"
@@ -639,7 +635,7 @@ def ClauseTree.syntaxReferenceProblems (node : ClauseTree Component) : List Stri
   if keys.length != active.length then return ["syntax candidate needs a key"]
   if keys.eraseDups.length != keys.length then return ["duplicate syntax candidate key"]
   return active.flatMap fun (host, candidate) =>
-    let groups := if candidate.modifiers.isEmpty then [[host]]
+    let groups := if candidate.modifiers.isEmpty then [[host.2]]
       else candidate.modifiers.map (·.filterMap resolve)
     let pieces := groups.flatten
     let sourceTargets := candidate.fromTargets.filterMap resolve
@@ -661,25 +657,34 @@ def ClauseTree.syntaxReferenceProblems (node : ClauseTree Component) : List Stri
     (if !sourceTargets.isEmpty && sourceTargets.all (· == target) then
       ["syntax candidate changes no attachment"] else [])
 
+/-- Check this attachment delta against the same edition's tree, not against
+the displayed names. The delta retains the original word leaves. It does not
+prove that either analysis is preferable or has a different legal effect. -/
+def ClauseTree.syntaxReferenceProblems (node : ClauseTree Component) : List String :=
+  let occurrences := sourceOccurrences node
+  syntaxReferenceProblemsUsing occurrences (locatedSyntaxCandidates occurrences)
+
+private def checkedLocatedSyntaxCandidates (occurrences : List (SourceOccurrence Component)) :
+    Except SyntaxSelectionError (List ((GornAddress × CandidateSpan) × LocalSyntaxCandidate)) := do
+  let active := locatedSyntaxCandidates occurrences
+  unless (syntaxReferenceProblemsUsing occurrences active).isEmpty do throw .invalidCandidateTree
+  return active
+
 /-- Enumerate the checked syntax alternatives of this edition. Existence here
 does not claim that a typed rule has been supplied. -/
 def ClauseTree.checkedSyntaxCandidates (tree : ClauseTree Component) :
     Except SyntaxSelectionError (List LocalSyntaxCandidate) := do
-  unless tree.syntaxReferenceProblems.isEmpty do throw .invalidCandidateTree
-  return tree.subtrees.flatMap fun part =>
-    part.value.cat.note.toList.flatMap (·.syntaxCandidates)
+  return (← checkedLocatedSyntaxCandidates (sourceOccurrences tree)).map Prod.snd
 
 /-- The single resolved candidate origin retains both actual tree paths and
 printed spans. The latter additionally disambiguate the visible occurrence;
 an identical span never substitutes another node's path. -/
 def ClauseTree.resolvedSyntaxAttachments? (tree : ClauseTree Component) :
     Option (List SyntaxCandidateOrigin) := do
-  let .ok candidates := tree.checkedSyntaxCandidates | none
-  if candidates.isEmpty then return []
   let occurrences := sourceOccurrences tree
+  let .ok candidates := checkedLocatedSyntaxCandidates occurrences | none
   let resolve := resolveSourceEndpoint? occurrences
-  (occurrences.flatMap fun (path, span, label) =>
-    (label.cat.note.toList.flatMap (·.syntaxCandidates)).map ((path, span), ·)).mapM fun (host, candidate) => do
+  candidates.mapM fun (host, candidate) => do
       let key ← candidate.key
       let modifiers ← if candidate.modifiers.isEmpty then some [[host]]
         else candidate.modifiers.mapM (·.mapM resolve)
@@ -706,17 +711,18 @@ assertion about an already resolved node, never a way to choose between nodes.
 Unary wrappers around one occurrence do not create a second source span. -/
 def ClauseTree.matchesSyntaxAttachment (tree : ClauseTree Component) (key : Lean.Name)
     (modifiers : List (List String)) (current : List String) (target : String) : Bool := Id.run do
-  let .ok alternatives := tree.checkedSyntaxCandidates | return false
-  let [candidate] := alternatives.filter (·.key == some key) | return false
-  let locations := candidateLocations tree
+  let occurrences := sourceOccurrences tree
+  let .ok alternatives := checkedLocatedSyntaxCandidates occurrences | return false
+  let [candidate] := (alternatives.map Prod.snd).filter (·.key == some key) | return false
+  let locations := occurrences.map fun (_, span, _) => span
   let tokens := (PhraseStructure.Tree.yield tree).map SourceComponent.text
   let spelling := fun (span : CandidateSpan) =>
     String.join ((tokens.drop span.1).take (span.2 - span.1))
   let matchesEndpoint := fun (ref : Lean.Name) (expected : String) =>
-    match locations.filter (fun (_, label) => hasSyntaxReference label ref) with
-    | [(span, _)] => spelling span == expected &&
-        ((locations.map Prod.fst).filter (fun other => spelling other == expected)).eraseDups == [span]
-    | _ => false
+    match resolveSourceEndpoint? occurrences ref with
+    | some (_, span) => spelling span == expected &&
+        (locations.filter (fun other => spelling other == expected)).eraseDups == [span]
+    | none => false
   let matchesList := fun (refs : List Lean.Name) (expected : List String) =>
     refs.length == expected.length && (refs.zip expected).all (fun (ref, text) => matchesEndpoint ref text)
   return candidate.modifiers.length == modifiers.length &&
@@ -762,10 +768,14 @@ private def RetainedRoleSelection.layout (selection : RetainedRoleSelection) : L
   | other => other
 
 def ClauseTree.layout (node : ClauseTree Component) : Layout :=
-  let resolve := fun (name : Lean.Name) =>
-    match node.syntaxReferenceMatches name with
-    | [part] => some (String.join (PhraseStructure.Tree.yield part |>.map SourceComponent.text))
-    | _ => none
+  -- Most layouts have no alternatives. Share the occurrence index and gap
+  -- geometry lazily, so ordinary source rendering adds no extra traversal.
+  let occurrences := Thunk.mk fun _ => sourceOccurrences node
+  let coordinationGaps := Thunk.mk fun _ => candidateCoordinationGaps node
+  let resolve := fun (name : Lean.Name) => do
+    let (path, _) ← resolveSourceEndpoint? occurrences.get name
+    let part : ClauseTree Component ← node.subtreeAt path
+    return String.join (PhraseStructure.Tree.yield part |>.map SourceComponent.text)
   (node.fold fun (label : PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component))
       (children : List (Layout × Bool × List (SourceComponent Component))) =>
     let tokens := label.terminal?.toList.map (·.2) ++ children.flatMap (·.2.2)
@@ -775,13 +785,9 @@ def ClauseTree.layout (node : ClauseTree Component) : Layout :=
         else candidate.modifiers.mapM fun refs => (refs.mapM resolve).map String.join
       let target ← resolve candidate.target
       let evidence ← if candidate.modifiers.length < 2 then some "" else do
-        let locations := candidateLocations node
-        let resolveSpan := fun name =>
-          match locations.filter (fun (_, label) => hasSyntaxReference label name) with
-          | [(span, _)] => some span
-          | _ => none
+        let resolveSpan := fun name => (resolveSourceEndpoint? occurrences.get name).map Prod.snd
         let spans ← candidate.modifiers.mapM (·.mapM resolveSpan)
-        let gaps := candidateCoordinationGaps node
+        let gaps := coordinationGaps.get
         pure (String.join ((spans.zip (spans.drop 1)).zipIdx.flatMap
           fun ((left, right), index) =>
             match left.getLast?, right.head? with

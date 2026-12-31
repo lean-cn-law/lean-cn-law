@@ -296,6 +296,46 @@ private def syntaxReferenceFixture (targets : List Lean.Name)
   ["syntax candidate modifier pieces must be disjoint and contiguous within each group"]
 
 private def checkedChoice := syntaxReferenceFixture [`destination]
+
+-- Source path order and token spans agree with the original native tree
+-- preorder and direct subtree yield, including unary wrappers.
+#guard
+  let occurrences := sourceOccurrences checkedChoice
+  let tokens := (PhraseStructure.Tree.yield checkedChoice).map SourceComponent.text
+  let oldKeys := checkedChoice.subtrees.flatMap fun part =>
+    part.value.cat.note.toList.flatMap (fun note => note.syntaxCandidates.map (·.key))
+  (occurrences.map Prod.fst == checkedChoice.positionedSubtrees.map Prod.fst) &&
+    (checkedChoice.checkedSyntaxCandidates.toOption.map (List.map (·.key)) == some oldKeys) &&
+    occurrences.all (fun (path, span, _) =>
+      match checkedChoice.subtreeAt path with
+      | some (part : ClauseTree ReviewTypeBinding) =>
+        (PhraseStructure.Tree.yield part).map SourceComponent.text ==
+          (tokens.drop span.1).take (span.2 - span.1)
+      | none => false)
+
+-- The same spelling and even the same printed span never merge two
+-- distinct syntax nodes. Multiple references on one node count once.
+#guard
+  let leaf := ClauseTree.terminology (ClauseTree.writtenToken .NOUN "目标") ⟨`destination⟩ true []
+  let wrapper : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.node
+    { note := some { description := "", syntaxRef := some `destination } } [leaf]
+  let duplicated := checkedChoice.replaceAt ⟨[2]⟩ wrapper
+  let occurrences := sourceOccurrences duplicated
+  let targetSpans := (occurrences.filter (fun (path, _, _) =>
+    path == ⟨[2]⟩ || path == ⟨[2,0]⟩)).map (fun (_, span, _) => span)
+  targetSpans.length == 2 && targetSpans.eraseDups.length == 1 &&
+    (resolveSourceEndpoint? occurrences `destination).isNone &&
+    duplicated.syntaxReferenceProblems ==
+      ["ambiguous syntax candidate reference `destination` (2 matching nodes)"] &&
+    duplicated.syntaxOrigins?.isNone
+
+#guard
+  let leaf := ClauseTree.terminology (ClauseTree.writtenToken .NOUN "目标") ⟨`destination⟩ true []
+  let both := ClauseTree.annotate (fun c =>
+    { c with note := some { description := "", syntaxRef := some `destination } }) leaf
+  let single := checkedChoice.replaceAt ⟨[2]⟩ both
+  (resolveSourceEndpoint? (sourceOccurrences single) `destination).isSome &&
+    single.syntaxReferenceProblems.isEmpty && single.syntaxOrigins?.isSome
 private def twenty (key : Lean.Name) :
     SyntaxModelAlternative 10 (fun (n : Nat) (_ : Unit) => n) :=
   ⟨key, 20, .different () (by decide)⟩
