@@ -80,8 +80,8 @@ private def checkedConstructor (modules : Std.HashSet String) (value : SelectedC
       (actionTypeTag.hasTag env ty || nonActionTypeTag.hasTag env ty) do return false
   let some field := value.binding.declaration | return false
   try
-    let encoded ← mkAppM ``Encode.encode #[toExpr field,mkConst value.ctor]
-    isDefEq encoded (toExpr value.binding)
+    let encoded ← Meta.mkAppM ``Encode.encode #[toExpr field,mkConst value.ctor]
+    Meta.isDefEq encoded (toExpr value.binding)
   catch _ => return false
 
 unsafe def checkedRetainedConstructors (typeModules : Std.HashSet String)
