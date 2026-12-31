@@ -1,5 +1,22 @@
 [
   {
+    "id": "9e18c798de08",
+    "family": "reference",
+    "kind": "dangling-ref",
+    "basis": "mechanical",
+    "taxonomy": "legislativeDefect",
+    "citation_zh": "government_procurement_expert_measures第6条第1款",
+    "provision_id": "/cn/norm/government_procurement_expert_measures/art6/p1",
+    "words": "前款",
+    "target_citation": "government_procurement_expert_measures第6条",
+    "explanation_zh": "前款 used in paragraph 1 of government_procurement_expert_measures#6",
+    "explanation_en": "前款 used in paragraph 1 of government_procurement_expert_measures#6",
+    "lean_decl": "CnLaw.Generated.all_resolved_refs_sound",
+    "lean_file": "CnLaw/Generated/SkeletonProofs.lean",
+    "featured": false,
+    "reviewStatus": "underReview"
+  },
+  {
     "id": "abea91320860",
     "family": "logic",
     "kind": "non-monotone-cliff",

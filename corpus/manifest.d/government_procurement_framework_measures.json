@@ -1,0 +1,20 @@
+{
+  "id": "government_procurement_framework_measures",
+  "department": "Economic",
+  "local_file": "corpus/government_procurement_framework_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.mof.gov.cn/gkml/caizhengwengao/wg2022/wg202202/202206/t20220616_3818666.htm",
+  "title_zh": "政府采购框架协议采购方式管理暂行办法",
+  "title_en": "Interim Measures for the Administration of Framework Agreement Procurement in Government Procurement",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2022-01-14",
+  "amended_date": "2022-01-14",
+  "effective_date": "2022-03-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "90347f617386e531888521643c09ea6b97b5ae812e2ce4e1a28da979d3ad7a4e",
+  "bytes": 25753,
+  "lines": 372,
+  "document_number": "财政部令第110号"
+}

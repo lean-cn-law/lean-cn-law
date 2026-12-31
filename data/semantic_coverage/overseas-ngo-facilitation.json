@@ -1,0 +1,128 @@
+[
+  {
+    "law_id": "cn_06_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.support_scope_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.support_scope_excluded"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.service_gap_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.service_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.guidance_work_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.guidance_work_excluded"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "35",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.advice_gap_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "35",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.advice_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.service_levels_differ"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "35",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.publication_gap_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "35",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.publication_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.directory_does_not_replace_procedures"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.policy_right_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.policy_right_excluded"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.fee_breach_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.fee_breach_excluded"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.no_tax_condition_for_fee_ban"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.work_access_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.work_access_excluded"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.overseas_status_for_both_roles"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Social.OverseasNGO.Facilitation",
+    "theorem": "CnLaw.Semantics.Social.OverseasNGO.Facilitation.facilitation_sources"
+  }
+]

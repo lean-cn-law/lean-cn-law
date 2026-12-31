@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_06_007",
+    "article": "35",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.equality_right_iff"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "35",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.equality_right_excluded"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "35",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.guarantee_gap_iff"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "35",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.guarantee_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "35",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.entitlement_despite_gap"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.plan_gap_iff"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.plan_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.implementation_gap_iff"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.implementation_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.literacy_plan_and_action_can_diverge"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "40",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.participation_gap_iff"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "40",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.participation_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "40",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.other_cultural_activity_matters"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "35",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.literacy_sources"
+  }
+]

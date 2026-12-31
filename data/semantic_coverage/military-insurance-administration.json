@@ -1,0 +1,122 @@
+[
+  {
+    "law_id": "cn_06_021",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.system_gap_iff"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.system_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.payment_gap_iff"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.payment_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.late_or_short"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.transfer_gap_iff"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.transfer_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.local_agency_can_miss_transfer"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.covered_person_iff"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.covered_person_excluded"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.spouse_needs_both_conditions"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.entry_gap_iff"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.entry_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.delivery_gap_iff"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.delivery_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.accurate_file_and_missing_statement"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.advice_gap_iff"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.advice_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.local_advice_without_delivery_duty"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.Administration",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.Administration.administration_sources"
+  }
+]
