@@ -107,6 +107,17 @@
           ]
         },
         {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers",
+          "checks": [
+            "listedItem10Review",
+            "listedItem11Review",
+            "listedItem12Review",
+            "listedItem13Review",
+            "listedItem14Review",
+            "listedItem15Review"
+          ]
+        },
+        {
           "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand",
           "checks": [
             "ownership"

@@ -67,6 +67,29 @@ class RegisteredQualificationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "not tracked in reviewed tree"):
                 runner.selected_external_commands("exact-external", root=root)
 
+    def test_reviewed_external_only_tag_does_not_change_required_lean_roster(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            script = root / "scripts/check_example.py"
+            registry = root / "scripts/verification/audit_cases.json"
+            (root / "CnLaw/Semantics").mkdir(parents=True)
+            for path, content in ((script, "print('fixture')\n"),
+                                  (registry, '{"external":{"overlay":[{"script":"scripts/check_example.py","args":["--check"]}]}}')):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", "--", "scripts"], cwd=root, check=True)
+            with self.assertRaises(ValueError):
+                runner.select_audits("overlay", root=root)
+            self.assertEqual(runner.select_audits("overlay", allow_external=True, root=root), [])
+            self.assertEqual(runner.selected_external_commands("overlay", root=root),
+                             [[sys.executable, "scripts/check_example.py", "--check"]])
+            with self.assertRaises(ValueError):
+                runner.select_audits("unknown", allow_external=True, root=root)
+            subprocess.run(["git", "rm", "--cached", "-f", "--", str(script)], cwd=root, check=True)
+            with self.assertRaisesRegex(ValueError, "not tracked in reviewed tree"):
+                runner.selected_external_commands("overlay", root=root)
+
     def test_external_mode_executes_same_registry_commands_and_preserves_failure(self):
         sha = "a" * 40
         audit = runner.Audit(runner.ROOT / "CnLaw/Semantics/Example/Tests/Actual.lean", "exact-external")

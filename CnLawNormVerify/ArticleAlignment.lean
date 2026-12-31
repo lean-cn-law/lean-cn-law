@@ -112,6 +112,8 @@ Neither changes the legal modality or the complete-record verdict. -/
 inductive ComparisonScope where
   | sentence
   | enumeration (extracted : NKind)
+  | enumerationAt (address : ArticlePosition) (source : SourceText)
+      (extracted : NKind) (variants : List (String → String))
   | discrepancy (extracted : NKind) (actor : String)
 
 /-- The verifier owns this review. The syntax tree stores no projector.
@@ -126,6 +128,25 @@ structure Review (E : Type) where
   kind : NKind
   project : {s : Selected registry site.identity} → Cursor s → NKind → Option Norm
   scope : ComparisonScope
+
+/-- Exact independently selected comparison text, while the parent remains
+the authoritative corpus pin. -/
+def Review.source (review : Review E) : SourceText :=
+  match review.scope with
+  | .enumerationAt _ source _ _ => source
+  | _ => review.site.source
+
+/-- Independent enumerated meanings and every omitted-value negative use
+the same actual values. A missing or empty list never certifies a model. -/
+def enumerationAgrees [DecidableEq α] (actual expected : List α) : Bool :=
+  decide (actual = expected) && (!expected.isEmpty &&
+    expected.all (fun value => !decide (actual.Perm (expected.filter (· != value)))))
+
+/-- The selected proof contract cannot accept a reordered or omitted row. -/
+theorem enumerationAgrees_exact [DecidableEq α] (actual expected : List α)
+    (accepted : enumerationAgrees actual expected = true) : actual = expected := by
+  simp [enumerationAgrees] at accepted
+  exact accepted.1
 
 /-- Resolve the registered record once. Reconstruct only the selected
 rows of the supplied author data and compare them to the certified program.
@@ -152,8 +173,21 @@ def Review.check [DecidableEq E] (review : Review E) (article : Article E Label 
       review.effects.all (fun n => actual.contains (n, review.kind)) do throw .conflict
   let root ← query selected review.owner
   unless root.id + 1 == selected.record.tree.index.nodes.size do throw .wrongSource
-  let some norm := review.project root.cursor review.kind | throw .missingField
-  unless norm.kind == review.kind && norm.quote == site.source.quotation do throw .wrongSource
+  let cursor ← match review.scope with
+    | .enumerationAt address source _ _ => do
+      let .paragraph label := selected.record.site.address | throw .wrongSource
+      let owners := (article.activeSentences i).filter fun sentence =>
+        sentence.addresses.any fun window => window.1.contains i &&
+          match window.2 with
+          | .paragraph p | .sentence p _ _ => p == label
+          | .article => false
+      unless owners.length == 1 do throw .conflict
+      let (child,actual) ← selected.structuralChildSource address
+      unless source == actual do throw .wrongSource
+      pure child
+    | _ => pure root.cursor
+  let some norm := review.project cursor review.kind | throw .missingField
+  unless norm.kind == review.kind && norm.quote == review.source.quotation do throw .wrongSource
   return norm
 
 end CnLawNormVerify.ArticleAlignment

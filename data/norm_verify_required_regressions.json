@@ -753,13 +753,10 @@
     ]
   },
   {
-    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "function": "CnLawNormVerify.CheckedSentence.regressions",
     "arguments": [
       {
-        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem10"
-      },
-      {
-        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedItem10Projection"
+        "declaration": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem10Review"
       },
       {
         "declaration": "NormSemanticsPilot.constitution"
@@ -767,13 +764,10 @@
     ]
   },
   {
-    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "function": "CnLawNormVerify.CheckedSentence.regressions",
     "arguments": [
       {
-        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem11"
-      },
-      {
-        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedItem11Projection"
+        "declaration": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem11Review"
       },
       {
         "declaration": "NormSemanticsPilot.constitution"
@@ -781,13 +775,10 @@
     ]
   },
   {
-    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "function": "CnLawNormVerify.CheckedSentence.regressions",
     "arguments": [
       {
-        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem12"
-      },
-      {
-        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedItem12Projection"
+        "declaration": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem12Review"
       },
       {
         "declaration": "NormSemanticsPilot.constitution"
@@ -795,13 +786,10 @@
     ]
   },
   {
-    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "function": "CnLawNormVerify.CheckedSentence.regressions",
     "arguments": [
       {
-        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem13"
-      },
-      {
-        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedItem13Projection"
+        "declaration": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem13Review"
       },
       {
         "declaration": "NormSemanticsPilot.constitution"
@@ -809,13 +797,10 @@
     ]
   },
   {
-    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "function": "CnLawNormVerify.CheckedSentence.regressions",
     "arguments": [
       {
-        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem14"
-      },
-      {
-        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedItem14Projection"
+        "declaration": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem14Review"
       },
       {
         "declaration": "NormSemanticsPilot.constitution"
@@ -823,13 +808,10 @@
     ]
   },
   {
-    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "function": "CnLawNormVerify.CheckedSentence.regressions",
     "arguments": [
       {
-        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem15"
-      },
-      {
-        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedItem15Projection"
+        "declaration": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem15Review"
       },
       {
         "declaration": "NormSemanticsPilot.constitution"

@@ -824,7 +824,7 @@ def discover_bindings(registrations: dict, all_models: bool = False,
     print(f"NormVerify discovery: {len(bindings)} binding(s), {len(declarations)} declared legal source(s) in "
           f"{len(marked)} module(s); {len(set(model_modules) - marked)} consulted model/import candidates unclassified "
           "(informational, not a coverage denominator).")
-    return bindings + [r for r in records if r["kind"] in {"edition_family", "historical_projection", "realized_positions"}]
+    return bindings + [r for r in records if r["kind"] in {"edition_family", "historical_projection"}] + positions
 
 
 def load_national_index(root: Path | None = None) -> list[dict]:
@@ -1844,6 +1844,37 @@ def projection_inventory(check: dict) -> dict | None:
 
 def attach_reviews(bindings, rows, positions=(), *, reviewers):
     """Match compiled test readers to one realized tree or direct model."""
+    # A scoped checked reader may select one nested native occurrence from
+    # the independently discovered parent inventory. Only reviewed children
+    # get their own comparison row; do not count every raw child twice.
+    parent_fields = ("module", "registration", "law", "edition", "article",
+                     "suffix", "staticKey")
+    nested = []
+    for row in rows:
+        address = row.get("staticAddress")
+        if not address:
+            continue
+        parents = [b for b in positions if b.get("kind") == "realized_positions"
+                   and b.get("declaration") == row.get("staticArticle")
+                   and b.get("sentence") == row.get("reader")
+                   and all(b.get(k) == row.get(k) for k in parent_fields)]
+        matches = [(b, child) for b in parents for child in b.get("staticChildren", [])
+                   if child.get("address") == address
+                   and child.get("paragraph") == row.get("paragraph")
+                   and child.get("quotation") == row.get("quotation")]
+        if len(matches) != 1:
+            raise ValueError(f"Missing or ambiguous checked child: {row['declaration']}")
+        parent, child = matches[0]
+        candidate = dict(parent, paragraph=child["paragraph"], quotation=child["quotation"],
+                         staticAddress=address,
+                         mappedText=[dict(kind="ordered", terms=[], pieces=child["pieces"])])
+        candidate.pop("staticChildren", None)
+        nested.append(candidate)
+    # Reuse all ordinary checked-reader matching/coverage and gate paths.
+    if nested:
+        if not isinstance(positions, list):
+            raise ValueError("Checked child inventory must use the actual mutable discovery rows")
+        positions.extend(nested)
     indexed = {}
     for b in [*bindings, *positions]:
         indexed.setdefault(review_address(b), []).append(b)

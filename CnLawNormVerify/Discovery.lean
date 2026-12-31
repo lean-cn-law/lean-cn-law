@@ -4,6 +4,7 @@ import CnLawNormVerify.MeaningReferences
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Adposition
 import CnLaw.Kernel.Syntax.Tree.Coordination
+import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLawNormVerify.CheckedSentence
 import CnLaw.Kernel.Metadata.Declarations
 import Lean.Meta.Eval
@@ -59,6 +60,8 @@ unsafe def discoverCheckedReader (decl : Name) : MetaM Json := do
     let some (owner,key,source,contract) ← Meta.evalExpr (Option (Name × String × SourceText × String))
         (← Meta.inferType expr) expr | throwError "Unverified static reader: {decl}"
     let p := source.provision
+    let addressExpr ← Meta.mkAppM ``CnLawNormVerify.CheckedSentence.Binding.address #[mkConst decl]
+    let address ← Meta.evalExpr (Option String) (← Meta.inferType addressExpr) addressExpr
     return Json.mkObj (identityFields p.law ++ [
       ("kind", toJson "checked_reader"), ("declaration", toJson decl.toString),
       ("module", toJson env.header.moduleNames[idx.toNat]!.toString),
@@ -66,7 +69,7 @@ unsafe def discoverCheckedReader (decl : Name) : MetaM Json := do
       ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation),
       ("reader", toJson owner.toString), ("edition", toJson p.edition),
       ("staticKey", toJson key), ("staticArticle", toJson article.toString),
-      ("contract", toJson contract)])
+      ("contract", toJson contract)] ++ (address.toList.map fun a => ("staticAddress",toJson a)))
   let model := decl
   let some (.defnInfo defn) := env.find? model | throwError "Missing definition: {model}"
   unless defn.type.isAppOf ``LegalModel do throwError "Expected LegalModel: {model}"
@@ -333,9 +336,43 @@ private def piecesJson (pieces : Array (String × Bool)) : Json :=
 
 open CnLawNormVerify.StaticPositions
 
+/-- Reuse the one cut's token inventory. Postorder prefix counts give each
+addressed occurrence its exact slice without rerunning semantic traversal. -/
+private structure ChildInventory where
+  address : ArticlePosition
+  quote : String
+  pieces : Array (String × Bool)
+
+private structure SentenceInventory where
+  pieces : Array (String × Bool)
+  children : Array ChildInventory
+
+private def sentenceInventory (tree : Prepared Label Bindings) :
+    Except Failure SentenceInventory := do
+  let pieces ← sourcePieces tree
+  let mut counts := #[0]
+  let mut n := 0
+  for node in tree.index.nodes do
+    if let .token _ := node.row.shape then n := n + 1
+    counts := counts.push n
+  unless n == pieces.size do throw .invalidTree
+  let mut children := #[]
+  let characters := tree.index.text.toList.toArray
+  for i in [:tree.index.nodes.size] do
+    let some node := tree.index.nodes[i]? | throw .invalidTree
+    let some address := node.row.grammar.address | continue
+    let some start := counts[node.start]? | throw .invalidTree
+    let some stop := counts[i+1]? | throw .invalidTree
+    let selected := pieces.extract start stop
+    let quote := String.join (selected.toList.map Prod.fst)
+    let exact := String.ofList (characters.extract node.first node.stop).toList
+    unless quote == exact do throw .wrongSource
+    children := children.push ⟨address,quote,selected⟩
+  return ⟨pieces,children⟩
+
 private def positionsFor {E : Type} (article : CnLaw.Syntax.Static.Article E
     CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings) (family : CnLaw.Edition.Family E) :=
-  collect (fun _ _ _ => sourcePieces) article family
+  collect (fun _ _ _ => sentenceInventory) article family
 
 private unsafe def realizedMappings (index : FamilyTable) (i : ModuleIdx)
     (recordRetained : String → Name → SourceText → MetaM Unit) : MetaM Unit := do
@@ -347,7 +384,7 @@ private unsafe def realizedMappings (index : FamilyTable) (i : ModuleIdx)
     let some edition := info.type.getAppArgs[0]? | throwError "Missing article domain: {decl}"
     let #[family] := index.getD edition #[] | throwError "Missing or ambiguous edition family for {decl}"
     let expr ← Meta.mkAppM ``positionsFor #[mkConst decl,mkConst family]
-    let result ← Meta.evalExpr (Except CnLaw.Syntax.Static.Failure (Array (Position (Array (String × Bool)))))
+    let result ← Meta.evalExpr (Except CnLaw.Syntax.Static.Failure (Array (Position SentenceInventory)))
       (← Meta.inferType expr) expr
     let .ok rows := result | throwError "Invalid source inventory for {decl}"
     for row in rows do
@@ -355,13 +392,19 @@ private unsafe def realizedMappings (index : FamilyTable) (i : ModuleIdx)
       let p := src.provision
       let modName := env.header.moduleNames[i]!.toString
       recordRetained modName row.owner src
+      let parent := ArticlePosition.parse? p.paragraph
+      let children := row.pieces.children.filterMap fun child => do
+        let path ← parent >>= (structuralChildPath · child.address)
+        return Json.mkObj [("address",toJson child.address.key),("paragraph",toJson path),
+          ("quotation",toJson child.quote),("pieces",piecesJson child.pieces)]
       IO.println (Json.mkObj (identityFields p.law ++ [
         ("kind", toJson "realized_positions"), ("sentence", toJson row.owner.toString),
         ("staticKey", toJson row.key), ("declaration", toJson decl.toString),
         ("module", toJson modName), ("edition", toJson p.edition), ("article", articleJson p.article),
         ("suffix", articleSuffixJson p.article), ("paragraph", toJson p.paragraph),
-        ("quotation", toJson src.quotation), ("mappedText", Json.arr #[Json.mkObj [
-          ("kind", toJson "ordered"), ("terms", Json.arr #[]), ("pieces", piecesJson row.pieces)]])])).compress
+        ("quotation", toJson src.quotation), ("staticChildren", .arr children),
+        ("mappedText", Json.arr #[Json.mkObj [
+          ("kind", toJson "ordered"), ("terms", Json.arr #[]), ("pieces", piecesJson row.pieces.pieces)]])])).compress
 
 private unsafe def discoverNormVerifyCore (targetModules? : Option (List String))
     (recordRetained : String → Name → SourceText → MetaM Unit := fun _ _ _ => pure ())

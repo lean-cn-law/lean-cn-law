@@ -86,11 +86,21 @@ private def listedGroups (source : ItemSource) :
   let groups ← members.mapM listedGroup
   return groups.filter (!·.isEmpty)
 
+private def pairsOfListedGroup {db : Registry Edition} {key} {s : Selected db key}
+    (rows : List (Subject × List (Action × Exercise s))) : List (Action × Subject) :=
+  rows.flatMap fun (subject,exercises) => exercises.map fun (action,_) => (action,subject)
+
+/-- The independent source review uses the very same selected exercise
+projection as the deprecated finite query. It does not parse the text. -/
+@[legal_auxiliary "Project one selected source member for an independent comparison"]
+def listedPairsForItem {db : Registry Edition} {key} {s : Selected db key}
+    (power : PowerItem s) : Option (List (Action × Subject)) :=
+  (listedGroup power).map pairsOfListedGroup
+
 @[legal_auxiliary "Project the numbered action and object pairs from one edition"]
 def listedItemRoutesFor (edition : Edition) : Option (List (List (Action × Subject))) := do
   let groups ← listedGroups (← itemSource edition)
-  return groups.map fun rows => rows.flatMap fun (subject,exercises) =>
-    exercises.map fun (action,_) => (action,subject)
+  return groups.map pairsOfListedGroup
 
 @[legal_auxiliary "Check the residual scope against the standing classification in the same edition"]
 def residualScope (edition : Edition) : Option (ObjectId × ResidualPowerBasis) := do

@@ -1,5 +1,8 @@
 {
   "external": {
+    "native-enumeration-review": [
+      {"script": "scripts/build_norm_verify.py", "args": ["--check", "--build", "CnLawNormVerify", "CnLaw.Generated.Constitution.NormVerify"]}
+    ],
     "stable-data-certificate": [
       {
         "build": [

@@ -14,13 +14,13 @@ open CnLaw.Syntax
 #guard ListedPowers.listedPower npcOrgId .change .stateBudget .established == .negated
 -- 用迁移前保留的短语配对检查查询在整个有限输入域的结果。
 private def independentListedPairs : List (ListedPowers.Action × ListedPowers.Subject) :=
-  ListedPowers.independentListedPairs
+  CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.independentListedPairs
 
 #guard
   let check := ListedPowers.listedPower
   [npcOrgId, npcscOrgId].all fun actor =>
     ListedPowers.actionUniverse.all fun action =>
-      ListedPowers.listedSubjectTerms.expected.all fun subject =>
+      CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.independentSubjects.all fun subject =>
         [FactStatus.established, .negated, .undetermined].all fun evidence =>
           let expected :=
             if actor != npcOrgId || !independentListedPairs.contains (action, subject) then .negated

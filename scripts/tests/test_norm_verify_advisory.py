@@ -1151,6 +1151,42 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertNotIn("selectPrinted", driver)
         self.assertNotIn("selectRetained", driver)
 
+    def test_scoped_static_review_requires_one_exact_native_child(self):
+        from copy import deepcopy
+        from generation.build_norm_verify import attach_reviews, reviewed_sentence, sentence_projection
+        parent = dict(kind="realized_positions",module="Fixture.Article",registration="registered",
+                      law="fixture",title="",edition="v1",article=1,suffix=0,paragraph="1",
+                      quotation="actor heading first second",staticKey="key",declaration="Fixture.article",
+                      sentence="Fixture.source",mappedText=[dict(kind="ordered",terms=[],pieces=[["actor heading first second",True]])],
+                      staticChildren=[dict(address="1[1].1",paragraph="1.1",quotation="first",pieces=[["first",True]]),
+                                      dict(address="1[1].2",paragraph="1.2",quotation="second",pieces=[["second",True]])])
+        review = dict(kind="checked_reader",module=parent["module"],registration="registered",law="fixture",
+                      title="",edition="v1",article=1,suffix=0,paragraph="1.1",quotation="first",
+                      staticKey="key",staticArticle=parent["declaration"],reader=parent["sentence"],
+                      staticAddress="1[1].1",contract="enumeration",declaration="Fixture.Adapter.first")
+        reviewers = {review["declaration"]: ("fixture","v1")}
+        positions = [deepcopy(parent)]
+        attach_reviews([], [review], positions, reviewers=reviewers)
+        self.assertEqual(len(positions), 2)
+        self.assertIsNone(reviewed_sentence(positions[0]))
+        self.assertEqual(reviewed_sentence(positions[1]), review["declaration"])
+        self.assertEqual(positions[1]["mappedText"], [dict(kind="ordered",terms=[],pieces=[["first",True]])])
+        check = sentence_projection(positions[1], "Fixture.snapshot")
+        self.assertEqual(check["function"], "CnLawNormVerify.CheckedSentence.regressions")
+        self.assertEqual(check["arguments"], [{"declaration":review["declaration"]},{"declaration":"Fixture.snapshot"}])
+        self.assertEqual(check["projectionKey"][4:6], ["1.1","first"])
+        for change in (dict(staticAddress="1[1].2"),dict(paragraph="1.2"),dict(quotation="second"),
+                       dict(staticKey="wrong"),dict(edition="v2"),dict(staticArticle="Other.article"),
+                       dict(reader="Other.source")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                attach_reviews([], [dict(review, **change)], [deepcopy(parent)], reviewers=reviewers)
+        duplicate = deepcopy(parent)
+        duplicate["staticChildren"].append(duplicate["staticChildren"][0])
+        with self.assertRaises(ValueError):
+            attach_reviews([], [review], [duplicate], reviewers=reviewers)
+        with self.assertRaises(ValueError):
+            attach_reviews([], [review, review], [deepcopy(parent)], reviewers=reviewers)
+
     def test_unreviewed_static_article_is_reported_without_evidence(self):
         from verification.norm_verify_generation import render_article_coverage, relocated_owners
         row = dict(kind="realized_positions", registration="registered", law="fixture",

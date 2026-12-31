@@ -268,5 +268,101 @@
     ],
     "paragraph": "1",
     "quotation": "全国人民代表大会有权罢免下列人员："
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      62,
+      0
+    ],
+    "paragraph": "1.10",
+    "quotation": "（十）审查和批准国民经济和社会发展计划和计划执行情况的报告；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem10Review",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List (CnLaw.Semantics.Constitution.ListedPowers.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      62,
+      0
+    ],
+    "paragraph": "1.11",
+    "quotation": "（十一）审查和批准国家的预算和预算执行情况的报告；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem11Review",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List (CnLaw.Semantics.Constitution.ListedPowers.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      62,
+      0
+    ],
+    "paragraph": "1.12",
+    "quotation": "（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem12Review",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List (CnLaw.Semantics.Constitution.ListedPowers.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      62,
+      0
+    ],
+    "paragraph": "1.13",
+    "quotation": "（十三）批准省、自治区和直辖市的建置；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem13Review",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List (CnLaw.Semantics.Constitution.ListedPowers.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      62,
+      0
+    ],
+    "paragraph": "1.14",
+    "quotation": "（十四）决定特别行政区的设立及其制度；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem14Review",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List (CnLaw.Semantics.Constitution.ListedPowers.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      62,
+      0
+    ],
+    "paragraph": "1.15",
+    "quotation": "（十五）决定战争和和平的问题；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem15Review",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List (CnLaw.Semantics.Constitution.ListedPowers.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)"
+    ]
   }
 ]

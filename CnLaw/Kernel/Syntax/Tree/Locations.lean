@@ -55,6 +55,18 @@ def Locations.source? (index : Locations s) (address : ArticlePosition) : Option
   let cursor ← index.cursor? address
   return SourceText.inEdition s.ref s.record.site.position.article address.key cursor.spelling
 
+/-- A whole independently pinned paragraph has one root sentence. Its
+addressed descendants may align to the canonical structural path of an
+independent source. An ordinal of a sentence in a multi-sentence
+paragraph is not an item number, so no such conversion is inferred. -/
+def structuralChildPath (parent child : ArticlePosition) : Option String := do
+  let .paragraph label := parent | none
+  let .sentence actual 1 nodes := child | none
+  let p ← label.toNat?
+  guard (label == actual && p > 0 && label == toString p &&
+    !nodes.isEmpty && nodes.all (· > 0))
+  return String.intercalate "." (label :: nodes.map toString)
+
 /-- A printed item address belongs to the same selected paragraph and
 has a genuine positive numbered path. This is independent of its meaning. -/
 private def Cursor.checkNumberedAddress (list : Cursor s) (address : ArticlePosition) :
@@ -128,5 +140,23 @@ def Cursor.numberedMembers (list : Cursor s) : Except Failure (List (ArticlePosi
     let some address := member.node.row.grammar.address | throw .missingField
     unless member.parent?.any (·.id == list.id) do throw .wrongSource
     return (address,member)
+
+/-- Link a checked source occurrence to an independent structural position.
+The caller still needs the independent child text and comparison evidence;
+this function alone does not certify a legal model. -/
+def Selected.structuralChildSource (selected : Selected db key) (address : ArticlePosition) :
+    Except Failure (Cursor selected × SourceText) := do
+  let site := selected.record.site
+  let p ← match site.position.path with
+    | [p] | [p,1] => pure p
+    | _ => throw .wrongSource
+  let some path := structuralChildPath site.address address | throw .wrongSource
+  unless site.address == .paragraph (toString p) do throw .wrongSource
+  let index ← selected.locations
+  let some member := index.cursor? address | throw .missingField
+  let some list := member.parent? | throw .wrongSource
+  let (_,exact) ← list.numberedMemberGroup address
+  unless exact.id == member.id do throw .wrongSource
+  return (member,SourceText.inEdition selected.ref site.position.article path member.spelling)
 
 end CnLaw.Syntax.Static

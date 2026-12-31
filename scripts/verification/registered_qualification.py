@@ -37,7 +37,10 @@ def select_audits(value: str, *, sources: str = "", allow_external: bool = False
             raise ValueError(f"external audit not supported by Lean-only qualification: {tag}")
         has_external |= bool(commands)
         audits = registered_audits(tag, root=root)
-        if not audits:
+        # The ordinary registry runner also accepts a registered external-only
+        # tag. In reviewed manual mode this requires explicit external opt-in,
+        # and selected_external_commands still authenticates every target.
+        if not audits and not (allow_external and commands):
             raise ValueError(f"unknown registered Lean audit tag: {tag}")
         for audit in audits:
             path = audit.file.relative_to(root).as_posix()

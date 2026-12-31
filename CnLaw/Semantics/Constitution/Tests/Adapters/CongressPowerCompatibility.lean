@@ -18,12 +18,12 @@ private def powers62 : List SourceText :=
    Personnel.selectionItem7.reading.source,
    Personnel.selectionItem8.reading.source,
    Personnel.selectionItem9.reading.source,
-   ListedPowers.listedPairsItem10.reading.source,
-   ListedPowers.listedPairsItem11.reading.source,
-   ListedPowers.listedPairsItem12.reading.source,
-   ListedPowers.listedPairsItem13.reading.source,
-   ListedPowers.listedPairsItem14.reading.source,
-   ListedPowers.listedPairsItem15.reading.source,
+   CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem10Review.source,
+   CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem11Review.source,
+   CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem12Review.source,
+   CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem13Review.source,
+   CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem14Review.source,
+   CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers.listedItem15Review.source,
    ListedPowers.residualPowerScope.reading.source]
 
 #guard Personnel.selectionItem7.expected == [⟨npcOrgId,.elect,.supervisionDirector,none⟩]
