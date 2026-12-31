@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "8",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Administration",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Administration.art8_justice_administration_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "8",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Administration",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Administration.art8_related_department_duties_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "8",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Administration",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Administration.art8_procuratorate_supervision_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "8",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Administration",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Administration.art8_community_correction_committee_iff"
+  }
+]
