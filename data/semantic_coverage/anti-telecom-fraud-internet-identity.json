@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "21",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.InternetIdentity",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.InternetIdentity.art21_real_identity_requirement_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "21",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.InternetIdentity",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.InternetIdentity.art21_no_service_without_identity_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "21",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.InternetIdentity",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.InternetIdentity.art21_service_categories_iff"
+  }
+]
