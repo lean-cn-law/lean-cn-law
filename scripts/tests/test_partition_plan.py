@@ -33,6 +33,48 @@ class PartitionTests(unittest.TestCase):
     run.reset_mock()
     with self.assertRaises(ValueError):national.primary(P("plan"),P("seed"),stage,bad)
     run.assert_not_called()
+ def test_partition_targets_include_exact_registered_discovery_support(self):
+  from verification import norm_verify_generation as generation
+  from unittest.mock import patch
+  ordinary=['Ordinary','CnLaw','Main']
+  reviewer='CnLaw.Semantics.Fixture.Tests.Independent'
+  adapter='CnLaw.Semantics.Fixture.Tests.Comparison'
+  discovery='CnLawNormVerify.Discovery'
+  registrations={'groups':[{'imports':[reviewer],'discover_reviewers':[reviewer]}],
+    'sources':[{'law':'fixture','edition':'current','comparisons':[{'adapter':adapter,'checks':['check']}]}]}
+  with tempfile.TemporaryDirectory() as td:
+   root=P(td)
+   for name in (reviewer,adapter,discovery):
+    source=root/trial.source_path_for_module(name)
+    source.parent.mkdir(parents=True,exist_ok=True);source.write_text('-- actual test source\n')
+   with patch.object(trial,'ROOT',root), patch.object(generation,'ROOT',root), \
+        patch.object(generation,'load_registrations',return_value=registrations) as load, \
+        patch.object(trial.verify,'project_lean_modules',return_value=ordinary):
+    targets=sorted(set(ordinary)|{reviewer,adapter,discovery})
+    self.assertEqual(trial.partition_targets(),targets)
+    load.assert_called_with(root=root)
+    graph={m:set() for m in targets}
+    graph['CnLaw']={'Ordinary'};graph['Main']={'CnLaw'}
+    graph[reviewer]={'Ordinary'};graph[adapter]={'Ordinary'}
+    groups={'common':['Ordinary'],'left':[reviewer,discovery],'right':[adapter],'aggregate':['CnLaw','Main']}
+    plan={'targets':targets,'graph':{m:sorted(ds) for m,ds in graph.items()},'groups':groups}
+    trial.validate_plan(plan)
+    for m in targets:
+     with self.subTest(omitted=m),self.assertRaisesRegex(ValueError,'original core target inventory changed'):
+      trial.validate_plan(dict(plan,targets=[n for n in targets if n!=m]))
+    bad=copy.deepcopy(plan);bad['graph'][reviewer].append(adapter)
+    with self.assertRaisesRegex(ValueError,'Sibling dependency'):trial.validate_plan(bad)
+    for name in (reviewer,adapter,discovery):
+     source=root/trial.source_path_for_module(name);contents=source.read_bytes();source.unlink()
+     with self.subTest(missing_source=name),self.assertRaises(ValueError):trial.partition_targets()
+     source.write_bytes(contents)
+    broken=copy.deepcopy(registrations);broken['groups'][0]['imports']=[]
+    load.return_value=broken
+    with self.assertRaisesRegex(ValueError,'owned by its generated group'):trial.partition_targets()
+    broken=copy.deepcopy(registrations);broken['sources'][0]['comparisons'][0]['adapter']='CnLaw.Semantics.Fixture.Ordinary'
+    load.return_value=broken
+    with self.assertRaisesRegex(ValueError,'test-only comparison adapter'):trial.partition_targets()
+
  def test_diamond_and_exact_coverage(self):
   graph={'Common':set(),'Left':{'Common'},'Right':{'Common'},'CnLaw':{'Left','Right'},'Main':{'CnLaw'}}
   targets=set(graph);w={k:1 for k in graph}

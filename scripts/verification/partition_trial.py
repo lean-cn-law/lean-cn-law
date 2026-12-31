@@ -207,8 +207,28 @@ def resolve_packages():
     for name,rev in pkg.locked_packages(ROOT).items():
         if pkg.verified_package(ROOT,name,rev) is None:
             raise ValueError('unverified pinned package '+name)
+def partition_targets():
+    """Original ordinary targets plus actual registered discovery support.
+
+    Warm these same proof modules with the stock partition build; NormVerify
+    still builds and reads its exact independent discovery environments.
+    """
+    from verification.norm_verify_generation import (
+        load_registrations, registered_reviewer_modules, comparison_contracts,
+    )
+    registrations=load_registrations(root=ROOT)
+    reviewers=registered_reviewer_modules(registrations)
+    _, adapters=comparison_contracts(registrations)
+    support=set(reviewers)|set(adapters)|{'CnLawNormVerify.Discovery'}
+    for m in support:
+        source=ROOT/source_path_for_module(m)
+        if not source.is_file() or not pkg.no_links(ROOT,source):
+            raise ValueError('missing or linked registered discovery support '+m)
+    return sorted(set(verify.project_lean_modules())|support)
+
+
 def discover():
-    targets=sorted(verify.project_lean_modules());tracked={x.decode() for x in git('ls-files','-z','--','*.lean').split(b'\0') if x}
+    targets=partition_targets();tracked={x.decode() for x in git('ls-files','-z','--','*.lean').split(b'\0') if x}
     read=HeaderCache(prefer_native=True);pending=set(targets);graph={};external=set();weights={}
     while pending:
         modules=sorted(pending);pending=set()
@@ -231,7 +251,7 @@ def discover():
     groups=split_graph(targets,graph,weights,{'CnLaw','Main'})
     return {'targets':targets,'graph':{k:sorted(v) for k,v in graph.items()},'groups':groups,'external':sorted(external)}
 def validate_plan(plan):
-    if sorted(verify.project_lean_modules())!=plan['targets']:
+    if partition_targets()!=plan['targets']:
         raise ValueError('original core target inventory changed')
     if any(not valid_module_name(m) for m in plan['graph']):
         raise ValueError('invalid project module name')
