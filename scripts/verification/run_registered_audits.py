@@ -129,18 +129,26 @@ def _lean_session(root: Path, env: dict[str, str], count: int) -> tuple[list[str
     """Resolve the actual executable inside Lake once, without sharing any Lean state."""
     if count < 2:
         return ["lake", "env", "lean"], env
+    binary, resolved = resolve_lean_environment(root, env)
+    if env["LEAN_PATH"].split(os.pathsep)[0] not in resolved.get("LEAN_PATH", "").split(os.pathsep):
+        raise ValueError("missing fixture search path")
+    return [binary], resolved
+
+
+def resolve_lean_environment(root: Path, env: dict[str, str], *, launcher=None):
+    """Capture paths in memory for one read phase of this checkout."""
     probe = ("import json,os,shutil; "
              "print(json.dumps([shutil.which('lean'),dict(os.environ)]))")
     # The full environment can contain secrets. Never print or persist the response.
-    raw = subprocess.check_output(["lake", "env", sys.executable, "-I", "-S", "-c", probe],
-                                  cwd=root, env=env)
+    command = ["lake", "env", sys.executable, "-I", "-S", "-c", probe]
+    raw = subprocess.check_output(launcher(command) if launcher else command, cwd=root, env=env)
     binary, resolved = json.loads(raw)
     if (not isinstance(binary, str) or not Path(binary).is_absolute() or not Path(binary).is_file()
             or not isinstance(resolved, dict) or not all(isinstance(k, str) and isinstance(v, str)
                                                        for k, v in resolved.items())
-            or env["LEAN_PATH"].split(os.pathsep)[0] not in resolved.get("LEAN_PATH", "").split(os.pathsep)):
-        raise ValueError("invalid Lean executable or missing fixture search path")
-    return [binary], resolved
+            or not resolved.get("LEAN_PATH")):
+        raise ValueError("invalid Lean executable or missing module search path")
+    return binary, resolved
 
 
 def run_audits(audits: list[Audit], *, root: Path = ROOT, collect_failures: bool = False) -> None:

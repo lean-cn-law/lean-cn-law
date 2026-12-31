@@ -150,3 +150,54 @@ class EmbeddedArticlePrerequisiteTests(unittest.TestCase):
                 self.verify.run_embedded_articles(self.articles)
             self.assertEqual(run.call_count, 3)
             self.assertEqual(run.call_args_list[-1].args[0], ["lake build CnLaw.Shared CnLaw.Other"])
+
+    def test_ci_environment_resolves_again_after_build_without_coalescing_lean(self):
+        import os
+        from verification import run_registered_audits as runner
+        events = []
+        def resolve(*args, **kwargs):
+            events.append("env")
+            return "lean", {"LEAN_PATH": str(len(events))}
+        def execute(cmd, **kwargs):
+            events.append((cmd, kwargs))
+            return self.prerequisites("Shared")
+        with patch.object(self.verify, "os", SimpleNamespace(name="posix", environ=os.environ)), patch.dict(os.environ, CNLAW_CI_LAKE=""), \
+                patch.object(self.verify.sys, "platform", "linux"), \
+                patch.object(runner, "resolve_lean_environment", side_effect=resolve), \
+                patch.object(self.verify, "run_cmd", side_effect=execute):
+            self.verify.run_embedded_articles(self.articles, shared=True)
+        self.assertEqual(events[0], "env")
+        self.assertEqual(events[3], (["lake build CnLaw.Shared"], {}))
+        self.assertEqual(events[4], "env")
+        self.assertEqual(len(events), 7)
+        for index, source in enumerate(self.sources):
+            self.assertEqual(events[index + 1], (["lean", "--src-deps", "--stdin"],
+                dict(input_text=source, display_output=False, env={"LEAN_PATH": "1"})))
+            self.assertEqual(events[index + 5], (["lean", "--stdin"],
+                dict(input_text=source, env={"LEAN_PATH": "5"})))
+
+    def test_ci_lock_matches_the_worker_and_unknown_launchers_fall_back(self):
+        import os
+        from verification import run_registered_audits as runner
+        launcher = self.root / "lake"
+        launcher.write_bytes(Path(self.verify.__file__).with_name("ci_lake.sh").read_bytes())
+        with patch.object(self.verify, "os", SimpleNamespace(name="posix", environ=os.environ)), patch.dict(os.environ, CNLAW_CI_LAKE="original"), \
+                patch.object(self.verify.shutil, "which", return_value=str(launcher)), \
+                patch.object(runner, "resolve_lean_environment", return_value=("lean", {})) as resolve:
+            cmd, _ = self.verify._embedded_reader(["--stdin"], True)
+            self.assertEqual(cmd, ["flock", "-s", str(launcher) + ".lock", "lean", "--stdin"])
+            launcher.write_bytes(b"unrecognized launcher")
+            self.assertEqual(self.verify._embedded_reader(["--stdin"], True),
+                             (["lake env lean --stdin"], {}))
+            resolve.assert_called_once()
+
+    def test_ci_missing_environment_stops_before_scanning(self):
+        import os
+        from verification import run_registered_audits as runner
+        with patch.object(self.verify, "os", SimpleNamespace(name="posix", environ=os.environ)), patch.dict(os.environ, CNLAW_CI_LAKE=""), \
+                patch.object(self.verify.sys, "platform", "linux"), \
+                patch.object(runner, "resolve_lean_environment", side_effect=ValueError("invalid")), \
+                patch.object(self.verify, "run_cmd") as run:
+            with self.assertRaisesRegex(ValueError, "invalid"):
+                self.verify.run_embedded_articles(self.articles, shared=True)
+            run.assert_not_called()

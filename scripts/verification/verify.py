@@ -24,6 +24,7 @@ import os
 import pathlib
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -45,6 +46,7 @@ def run_cmd(
     input_text: str | None = None,
     display_output: bool = True,
     stream_build: str | None = None,
+    env: dict[str, str] | None = None,
 ) -> str:
     # Leave the runner's live build output visible. The module list can exceed
     # the CI log line limit; print a compact description, not the entire argv.
@@ -53,6 +55,7 @@ def run_cmd(
     proc = subprocess.run(
         cmd,
         cwd=cwd,
+        env=env,
         input=input_text,
         stdout=None if stream_build else subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -85,7 +88,28 @@ def lean_cmd(inner: str) -> list[str]:
     return ["bash", "-lc", f'export PATH="$HOME/.elan/bin:$PATH"; {inner}']
 
 
-def run_embedded_articles(articles: Iterable[str]) -> None:
+def _embedded_reader(flags: list[str], shared: bool):
+    if not shared:
+        return lean_cmd(shlex.join(["lake", "env", "lean", *flags])), {}
+    from verification.run_registered_audits import resolve_lean_environment
+
+    # Preserve the worker's reader/writer exclusion for each independent
+    # process. Never keep a reader lock across the prerequisite build.
+    prefix = []
+    if os.environ.get("CNLAW_CI_LAKE"):
+        launcher = shutil.which("lake")
+        if not launcher or not pathlib.Path(launcher).is_absolute() or (
+                pathlib.Path(launcher).read_bytes() != pathlib.Path(__file__).with_name("ci_lake.sh").read_bytes()):
+            return _embedded_reader(flags, False)
+        prefix = ["flock", "-s", launcher + ".lock"]
+    started = time.monotonic()
+    binary, env = resolve_lean_environment(
+        ROOT, dict(os.environ), launcher=lambda argv: lean_cmd(shlex.join(argv)))
+    print(f"Embedded Lake environment {shlex.join(flags)}: {time.monotonic() - started:.3f}s", flush=True)
+    return [*prefix, binary, *flags], {"env": env}
+
+
+def run_embedded_articles(articles: Iterable[str], *, shared: bool = False) -> None:
     """Build the union of actual suite imports once, then check each suite separately.
 
     The same extracted stdin goes to Lean's native dependency scanner and the
@@ -97,11 +121,15 @@ def run_embedded_articles(articles: Iterable[str]) -> None:
     prerequisites: dict[str, None] = {}
     with tempfile.TemporaryDirectory(prefix="cnlaw-embedded-tests-") as directory:
         staged: list[tuple[pathlib.Path, pathlib.Path]] = []
+        articles = list(articles)
+        if not articles:
+            return
+        shared = shared and len(articles) > 1 and sys.platform == "linux"
+        scan, scan_options = _embedded_reader(["--src-deps", "--stdin"], shared)
         for index, article in enumerate(articles):
             embedded = ROOT / SEMANTICS_TEST_ROOT / article
             source = read_embedded_article_tests(embedded)
-            dependencies = run_cmd(lean_cmd("lake env lean --src-deps --stdin"),
-                                   input_text=source, display_output=False)
+            dependencies = run_cmd(scan, input_text=source, display_output=False, **scan_options)
             targets = project_modules_from_sources(ROOT, dependencies, lean_root=lean_root)
             if not targets:
                 raise RuntimeError(f"No repository imports found in {embedded.relative_to(ROOT)}")
@@ -113,9 +141,10 @@ def run_embedded_articles(articles: Iterable[str]) -> None:
             payload.write_bytes(source.encode("utf-8"))
             staged.append((embedded.relative_to(ROOT), payload))
         _build_batched_targets(list(prerequisites))
+        check, check_options = _embedded_reader(["--stdin"], shared)
         for embedded, payload in staged:
             print(f"Embedded article tests: {embedded}", flush=True)
-            run_cmd(lean_cmd("lake env lean --stdin"), input_text=payload.read_bytes().decode("utf-8"))
+            run_cmd(check, input_text=payload.read_bytes().decode("utf-8"), **check_options)
 
 
 def run_embedded_article(article: str) -> None:
@@ -805,8 +834,11 @@ def main(argv: list[str] | None = None) -> int:
     verify_constitution_history()
     run_stable_data_checks()
     run_cmd(lean_cmd("lake build CnLawNormVerify.SyntaxStructure"))
-    run_embedded_articles(article.relative_to(ROOT / SEMANTICS_TEST_ROOT).as_posix()
-                          for article in discover_embedded_articles(ROOT))
+    run_embedded_articles(
+        (article.relative_to(ROOT / SEMANTICS_TEST_ROOT).as_posix()
+         for article in discover_embedded_articles(ROOT)),
+        shared=args.external_regressions and "CNLAW_CI_LAKE" in os.environ,
+    )
     run_cmd([sys.executable, "scripts/verification/run_registered_audits.py"])
     run_cmd([sys.executable, "scripts/verification/run_registered_audits.py", "--tag", "source-concordance"])
     run_cmd(lean_cmd("lake build CnLaw.Kernel.Interpretation.Authority.CitedSelection "
