@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "11",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.SocialWorkers",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.SocialWorkers.art11_social_workers_iff"
+  }
+]
