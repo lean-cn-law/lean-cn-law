@@ -9,31 +9,45 @@ def scopedRows (rows : List R) (domain : R → Edition.EditionOrdinals E)
     (window : R → Interval) (edition : E) : List R :=
   rows.filter fun row => ((domain row).ordinal? edition).any (window row).contains
 
+/-- The prepared value is concrete data, rather than a curried function.
+Lean can fully apply the latter anew on every query. -/
+inductive ScopedRowIndex (E R : Type) where
+  | direct (rows : List R) (domain : R → Edition.EditionOrdinals E) (window : R → Interval)
+  | sparse (domain : Edition.EditionOrdinals E) (index : SourceScopeIndex R)
+
+def ScopedRowIndex.read (prepared : ScopedRowIndex E R) (edition : E) : List R :=
+  match prepared with
+  | .direct rows domain window => scopedRows rows domain window edition
+  | .sparse chosen index => (chosen.ordinal? edition).bind index.activeAt |>.getD []
+
 /-- Prepare a reusable index only when the actual roster has multiple
-rows in one exact ordinal domain. The caller retains owner and alias
-selection rules. Mixed domains and invalid spans use the original
-per-row selector; no source row is silently dropped. -/
-def prepareScopedRows (rows : List R) (domain : R → Edition.EditionOrdinals E)
-    (window : R → Interval) : E → List R :=
+rows in one exact ordinal domain. Mixed domains and invalid spans use
+the original per-row selector; no source row is silently dropped. -/
+@[noinline] def prepareScopedRows (rows : List R) (domain : R → Edition.EditionOrdinals E)
+    (window : R → Interval) : ScopedRowIndex E R :=
   match rows with
   | first :: _ :: _ =>
     let chosen := domain first
     letI := chosen.equal
     if rows.all (fun row => (domain row).editions == chosen.editions) then
       match SourceScopeIndex.prepare chosen.size (rows.map fun row => (window row,row)) with
-      | some index => fun edition =>
-        (chosen.ordinal? edition).bind index.activeAt |>.getD []
-      | none => scopedRows rows domain window
-    else scopedRows rows domain window
-  | _ => scopedRows rows domain window
+      | some index => .sparse chosen index
+      | none => .direct rows domain window
+    else .direct rows domain window
+  | _ => .direct rows domain window
 
-/-- Build each name's selection closure at most once. The immutable
-roster is preserved and unused names do not force their interval index. -/
-def prepareScopedTable (table : Std.TreeMap Key (List R) cmp)
-    (domain : R → Edition.EditionOrdinals E) (window : R → Interval) : Key → E → List R :=
-  let prepared := table.map fun _ rows => Thunk.mk fun _ => prepareScopedRows rows domain window
-  fun name edition => match prepared[name]? with
-    | some index => index.get edition
-    | none => []
+abbrev ScopedTable (Key E R : Type) (cmp : Key → Key → Ordering) :=
+  Std.TreeMap Key (Thunk (ScopedRowIndex E R)) cmp
+
+/-- Build actual index data once, with lazy per-name preparation. The
+point reader consumes data and cannot rebuild the name table. -/
+@[noinline] def prepareScopedTable (table : Std.TreeMap Key (List R) cmp)
+    (domain : R → Edition.EditionOrdinals E) (window : R → Interval) : ScopedTable Key E R cmp :=
+  table.map fun _ rows => Thunk.mk fun _ => prepareScopedRows rows domain window
+
+def ScopedTable.read (prepared : ScopedTable Key E R cmp) (name : Key) (edition : E) : List R :=
+  match prepared[name]? with
+  | some index => index.get.read edition
+  | none => []
 
 end CnLaw.Syntax.Static

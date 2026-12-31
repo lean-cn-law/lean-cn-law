@@ -321,7 +321,7 @@ private structure ExampleRow where
 private def ascending := EditionOrdinals.from ([3,7,9] : List Nat)
 private def descending := EditionOrdinals.from ([9,7,3] : List Nat)
 private def values (rows : List ExampleRow) (edition : Nat) : List Nat :=
-  (prepareScopedRows rows ExampleRow.domain ExampleRow.window edition).map ExampleRow.value
+  ((prepareScopedRows rows ExampleRow.domain ExampleRow.window).read edition).map ExampleRow.value
 private def uniform : List ExampleRow :=
   [⟨ascending,⟨1,2⟩,7⟩,⟨ascending,⟨0,1⟩,9⟩,⟨ascending,⟨1,1⟩,7⟩]
 #guard values uniform 3 == [9]
@@ -338,8 +338,8 @@ private def mixed : List ExampleRow :=
 private def table : Std.TreeMap Nat (List ExampleRow) := (∅ : Std.TreeMap Nat (List ExampleRow))
   |>.insert 10 uniform |>.insert 20 mixed
 private def read := prepareScopedTable table ExampleRow.domain ExampleRow.window
-#guard (read 10 7).map ExampleRow.value == [7,9,7]
-#guard (read 20 9).map ExampleRow.value == [2]
-#guard (read 0 7).isEmpty
+#guard (read.read 10 7).map ExampleRow.value == [7,9,7]
+#guard (read.read 20 9).map ExampleRow.value == [2]
+#guard (read.read 0 7).isEmpty
 
 end ScopedRosterFixture

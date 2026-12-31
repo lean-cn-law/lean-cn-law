@@ -665,13 +665,15 @@ private def destinations (exports : Exports E) (edition : E) (name : Lean.Name) 
     List (ProvisionId × Lean.Name) :=
   destinationList (exports.getD name []) edition
 
-private def preparedDestinations (exports : Exports E) : E → Lean.Name → List (ProvisionId × Lean.Name) :=
-  let read := prepareScopedTable exports Export.domain Export.scope
-  fun edition name => ((read name edition).map fun row => (row.key,row.name)).eraseDups
+private abbrev PreparedExports (E : Type) := ScopedTable Lean.Name E (Export E) Lean.Name.cmp
 
-private theorem preparedDestinations_exact :
-    @preparedDestinations E = @destinations E := by
-  funext exports edition name
+private def preparedDestinations (prepared : PreparedExports E) (edition : E) (name : Lean.Name) :
+    List (ProvisionId × Lean.Name) :=
+  ((prepared.read name edition).map fun row => (row.key,row.name)).eraseDups
+
+private theorem preparedDestinations_exact (exports : Exports E) (edition : E) (name : Lean.Name) :
+    preparedDestinations (prepareScopedTable exports Export.domain Export.scope) edition name =
+      destinations exports edition name := by
   unfold preparedDestinations destinations destinationList
   rw [prepareScopedTable_exact]
 
@@ -1258,34 +1260,60 @@ private def effectiveDefinitions (table : Definitions E) (caller : ProvisionId) 
     (name : Lean.Name) : List (ProvisionId × Definition) :=
   effectiveDefinitionList (table.getD name []) caller edition
 
-private def prepareDefinitionRoster (options : List (DefinitionAt E)) :
-    E → List (ProvisionId × Definition) :=
-  let read := Thunk.mk fun _ => prepareScopedRows options DefinitionAt.domain DefinitionAt.scope
-  definitionRoster options (fun edition => read.get edition)
+private inductive PreparedDefinitionRoster (E : Type) where
+  | fixed (values : List (ProvisionId × Definition))
+  | varying (rows : Thunk (ScopedRowIndex E (DefinitionAt E)))
 
-private theorem prepareDefinitionRoster_exact (options : List (DefinitionAt E)) :
-    prepareDefinitionRoster options =
-      definitionRoster options (scopedRows options DefinitionAt.domain DefinitionAt.scope) := by
-  unfold prepareDefinitionRoster
-  rw [prepareScopedRows_exact]
-  rfl
+private def PreparedDefinitionRoster.read (prepared : PreparedDefinitionRoster E) (edition : E) :
+    List (ProvisionId × Definition) :=
+  match prepared with
+  | .fixed values => values
+  | .varying rows => (rows.get.read edition).map fun d => (d.owner,d.value)
 
-/-- Build exact owner rosters once, preserving original list order. No
-effective query scans every past version to rediscover its owner. -/
-private def prepareMultipleDefinitionName (options : List (DefinitionAt E)) :
-    ProvisionId → E → List (ProvisionId × Definition) :=
+@[noinline] private def prepareDefinitionRoster (options : List (DefinitionAt E)) :
+    PreparedDefinitionRoster E :=
+  if (options.map (·.owner)).eraseDups.length > 1 || options.length == 1 then
+    .fixed (options.map fun d => (d.owner,d.value))
+  else .varying (Thunk.mk fun _ => prepareScopedRows options DefinitionAt.domain DefinitionAt.scope)
+
+private theorem prepareDefinitionRoster_exact (options : List (DefinitionAt E)) (edition : E) :
+    (prepareDefinitionRoster options).read edition =
+      definitionRoster options (scopedRows options DefinitionAt.domain DefinitionAt.scope) edition := by
+  unfold prepareDefinitionRoster definitionRoster
+  split
+  · rfl
+  · simp only [PreparedDefinitionRoster.read, Thunk.get]
+    rw [prepareScopedRows_exact]
+
+private abbrev OwnerReaders (E : Type) :=
+  Std.HashMap String (Bool × Thunk (PreparedDefinitionRoster E))
+
+private inductive PreparedDefinitionName (E : Type) where
+  | uniform (roster : PreparedDefinitionRoster E)
+  | multiple (shared : Thunk (PreparedDefinitionRoster E)) (owners : OwnerReaders E)
+
+private def PreparedDefinitionName.read (prepared : PreparedDefinitionName E)
+    (caller : ProvisionId) (edition : E) : List (ProvisionId × Definition) :=
+  match prepared with
+  | .uniform roster => roster.read edition
+  | .multiple shared owners => match owners[caller.key]? with
+    | some (false,read) => read.get.read edition
+    | _ => shared.get.read edition
+
+/-- Build exact owner rosters once, preserving original list order. The
+prepared result is concrete data, not a higher-arity function application. -/
+@[noinline] private def prepareMultipleDefinitionName (options : List (DefinitionAt E)) :
+    PreparedDefinitionName E :=
   let shared := Thunk.mk fun _ => prepareDefinitionRoster options
   let owners := Edition.groupedRows (fun row => row.owner.key) options
   let readers := owners.map fun _ rows =>
     (rows.isEmpty,Thunk.mk fun _ => prepareDefinitionRoster rows)
-  fun caller edition => match readers[caller.key]? with
-    | some (false,read) => read.get edition
-    | _ => shared.get edition
+  .multiple shared readers
 
 private theorem prepareMultipleDefinitionName_exact (options : List (DefinitionAt E))
     (caller : ProvisionId) (edition : E) :
-    prepareMultipleDefinitionName options caller edition = effectiveDefinitionList options caller edition := by
-  unfold prepareMultipleDefinitionName effectiveDefinitionList
+    (prepareMultipleDefinitionName options).read caller edition = effectiveDefinitionList options caller edition := by
+  unfold prepareMultipleDefinitionName PreparedDefinitionName.read effectiveDefinitionList
   dsimp only
   rw [Std.HashMap.getElem?_map]
   have ownerExact : (Edition.groupedRows (fun row : DefinitionAt E => row.owner.key) options).getD caller.key [] =
@@ -1306,29 +1334,27 @@ private theorem prepareMultipleDefinitionName_exact (options : List (DefinitionA
   | none =>
     simp only [h,Option.getD_none] at ownerExact
     rw [← ownerExact]
-    simp [prepareDefinitionRoster_exact]
-    rfl
+    simp [Thunk.get,prepareDefinitionRoster_exact]
   | some rows =>
     simp only [h,Option.getD_some] at ownerExact
     rw [← ownerExact]
-    cases empty : rows.isEmpty <;> simp [empty,prepareDefinitionRoster_exact] <;> rfl
+    cases empty : rows.isEmpty <;> simp [empty,Thunk.get,prepareDefinitionRoster_exact]
 
 /-- A sole actual owner has exactly the same roster for every caller.
 Share its one prepared index instead of building separate local/global
 copies of identical windows. -/
-private def prepareDefinitionName (options : List (DefinitionAt E)) :
-    ProvisionId → E → List (ProvisionId × Definition) :=
+@[noinline] private def prepareDefinitionName (options : List (DefinitionAt E)) :
+    PreparedDefinitionName E :=
   match options with
-  | [] => fun _ _ => []
+  | [] => .uniform (.fixed [])
   | first :: rest =>
     if rest.all (fun row => row.owner == first.owner) then
-      let read := prepareDefinitionRoster options
-      fun _ => read
+      .uniform (prepareDefinitionRoster options)
     else prepareMultipleDefinitionName options
 
 private theorem prepareDefinitionName_exact (options : List (DefinitionAt E))
     (caller : ProvisionId) (edition : E) :
-    prepareDefinitionName options caller edition = effectiveDefinitionList options caller edition := by
+    (prepareDefinitionName options).read caller edition = effectiveDefinitionList options caller edition := by
   cases options with
   | nil => rfl
   | cons first rest =>
@@ -1346,25 +1372,31 @@ private theorem prepareDefinitionName_exact (options : List (DefinitionAt E))
           apply List.filter_eq_self.mpr
           intro row present
           simp [sameOwner row present,localOwner]
-        simp [effectiveDefinitionList,allLocal,prepareDefinitionRoster_exact]
+        simp [PreparedDefinitionName.read,effectiveDefinitionList,allLocal,prepareDefinitionRoster_exact]
       · have noLocal : (first :: rest).filter (·.owner == caller) = [] := by
           apply List.filter_eq_nil_iff.mpr
           intro row present
           simp [sameOwner row present,Ne.symm localOwner]
-        simp [effectiveDefinitionList,noLocal,prepareDefinitionRoster_exact]
+        simp [PreparedDefinitionName.read,effectiveDefinitionList,noLocal,prepareDefinitionRoster_exact]
     · exact prepareMultipleDefinitionName_exact (first :: rest) caller edition
 
-private def preparedEffectiveDefinitions (table : Definitions E) :
-    ProvisionId → E → Lean.Name → List (ProvisionId × Definition) :=
-  let readers := table.map fun _ options => Thunk.mk fun _ => prepareDefinitionName options
-  fun caller edition name => match readers[name]? with
-    | some read => read.get caller edition
-    | none => []
+private abbrev PreparedDefinitions (E : Type) :=
+  Std.TreeMap Lean.Name (Thunk (PreparedDefinitionName E)) Lean.Name.cmp
 
-private theorem preparedEffectiveDefinitions_exact :
-    @preparedEffectiveDefinitions E = @effectiveDefinitions E := by
-  funext table caller edition name
-  unfold preparedEffectiveDefinitions effectiveDefinitions
+@[noinline] private def prepareEffectiveDefinitions (table : Definitions E) : PreparedDefinitions E :=
+  table.map fun _ options => Thunk.mk fun _ => prepareDefinitionName options
+
+private def preparedEffectiveDefinitions (prepared : PreparedDefinitions E)
+    (caller : ProvisionId) (edition : E) (name : Lean.Name) : List (ProvisionId × Definition) :=
+  match prepared[name]? with
+  | some read => read.get.read caller edition
+  | none => []
+
+private theorem preparedEffectiveDefinitions_exact (table : Definitions E) (caller : ProvisionId)
+    (edition : E) (name : Lean.Name) :
+    preparedEffectiveDefinitions (prepareEffectiveDefinitions table) caller edition name =
+      effectiveDefinitions table caller edition name := by
+  unfold preparedEffectiveDefinitions prepareEffectiveDefinitions effectiveDefinitions
   rw [Std.TreeMap.getElem?_map,Std.TreeMap.getD_eq_getD_getElem?]
   cases h : table[name]? with
   | none => rfl
@@ -1683,9 +1715,38 @@ private def registryTargets (exports : Exports E) (scopes : Scopes)
     registryTargetsUsing (destinations exports) exports scopes targets =
       registryTargets exports scopes targets := rfl
 
+/-- The two actual callback closures are returned together as a value.
+Both model readers share the same prepared definition table. -/
+private structure DeclarationReaders (E : Type) where
+  definitions : ProvisionId → E → Lean.Name → List (ProvisionId × Definition)
+  destinations : E → Lean.Name → List (ProvisionId × Lean.Name)
+
+private def rawDeclarationReaders (table : Definitions E) (exports : Exports E) : DeclarationReaders E :=
+  ⟨effectiveDefinitions table,destinations exports⟩
+
+@[noinline] private def indexedDeclarationReaders (table : Definitions E) (exports : Exports E) :
+    DeclarationReaders E :=
+  let prepared := prepareEffectiveDefinitions table
+  let exported := prepareScopedTable exports Export.domain Export.scope
+  ⟨preparedEffectiveDefinitions prepared,preparedDestinations exported⟩
+
+private theorem indexedDeclarationReaders_exact : @indexedDeclarationReaders E = @rawDeclarationReaders E := by
+  funext table exports
+  have definitions :
+      preparedEffectiveDefinitions (prepareEffectiveDefinitions table) = effectiveDefinitions table := by
+    funext caller edition name
+    exact preparedEffectiveDefinitions_exact table caller edition name
+  have exportsExact :
+      preparedDestinations (prepareScopedTable exports Export.domain Export.scope) = destinations exports := by
+    funext edition name
+    exact preparedDestinations_exact exports edition name
+  unfold indexedDeclarationReaders rawDeclarationReaders
+  dsimp only
+  rw [definitions,exportsExact]
+
+
 private def registryUsing
-    (selectDefinitions : Definitions E → ProvisionId → E → Lean.Name → List (ProvisionId × Definition))
-    (selectExports : Exports E → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (prepare : Definitions E → Exports E → DeclarationReaders E)
     (reference : E → Option Edition.Reference)
     (corpus : ProvisionId → Edition.Reference → Option Site)
     (pin : ProvisionId → E → Option Site) (articles : List (Article E Label Bindings))
@@ -1694,8 +1755,9 @@ private def registryUsing
   let first :: _ := articles | throw .missingEvidence
   unless articles.all (·.instrument == first.instrument) do throw .wrongSource
   let (table,exports,scopes) ← declarations articles
-  let resolve := registryTargetsUsing (selectExports exports) exports scopes targets
-  let read := selectDefinitions table
+  let readers := prepare table exports
+  let resolve := registryTargetsUsing readers.destinations exports scopes targets
+  let read := readers.definitions
   let db ← register reference corpus (← articles.mapM (·.entries pin)).flatten resolve
   return { db with
     model := @resolveDefinitionUsing E first.domain.equal db scopes table read
@@ -1709,19 +1771,19 @@ def registry (reference : E → Option Edition.Reference)
     (pin : ProvisionId → E → Option Site) (articles : List (Article E Label Bindings))
     (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name) := fun _ _ _ => []) :
     Except Failure (Registry E) :=
-  registryUsing effectiveDefinitions destinations reference corpus pin articles targets
+  registryUsing rawDeclarationReaders reference corpus pin articles targets
 
 private def registryIndexed (reference : E → Option Edition.Reference)
     (corpus : ProvisionId → Edition.Reference → Option Site)
     (pin : ProvisionId → E → Option Site) (articles : List (Article E Label Bindings))
     (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name)) :
     Except Failure (Registry E) :=
-  registryUsing preparedEffectiveDefinitions preparedDestinations reference corpus pin articles targets
+  registryUsing indexedDeclarationReaders reference corpus pin articles targets
 
-theorem registry_compiled : @registry = @registryIndexed := by
+@[csimp] theorem registry_compiled : @registry = @registryIndexed := by
   funext E reference corpus pin articles targets
   unfold registry registryIndexed
-  rw [preparedEffectiveDefinitions_exact,preparedDestinations_exact]
+  rw [indexedDeclarationReaders_exact]
 
 /-- Actual registry construction pairs the optional provenance reader with
 its ordinary value reader; raw caller-supplied archives do not acquire this
@@ -1745,9 +1807,9 @@ theorem registry_modelWithOrigin_projection (reference : E → Option Edition.Re
         | error issue => simp [registry,registryUsing,instrument,declared,entries,bind,Except.bind] at built
         | ok rows =>
           cases source : register reference corpus rows.flatten (registryTargets exports scopes targets) with
-          | error issue => simp [registry,registryUsing,instrument,declared,entries,source,bind,Except.bind] at built
+          | error issue => simp [registry,registryUsing,rawDeclarationReaders,instrument,declared,entries,source,bind,Except.bind] at built
           | ok base =>
-            simp [registry,registryUsing,instrument,declared,entries,source,bind,Except.bind] at built
+            simp [registry,registryUsing,rawDeclarationReaders,instrument,declared,entries,source,bind,Except.bind] at built
             change Except.ok { base with
               model := @resolveDefinition E first.domain.equal base scopes table
               modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal base scopes table)
@@ -1776,7 +1838,7 @@ theorem registry_model_fromComponents {E : Type}
     (registered : register reference corpus entries.flatten (registryTargets exports scopes targets) = .ok base)
     (built : registry reference corpus pin (first :: rest) targets = .ok db) :
     db.model = @resolveDefinition E first.domain.equal base scopes table := by
-  simp [registry,registryUsing,instrument,declared,sourceEntries,registered,bind,Except.bind] at built
+  simp [registry,registryUsing,rawDeclarationReaders,instrument,declared,sourceEntries,registered,bind,Except.bind] at built
   change Except.ok { base with
     model := @resolveDefinition E first.domain.equal base scopes table
     modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal base scopes table)
@@ -1824,7 +1886,7 @@ theorem registry_model_usesDeclarations {E : Type}
       | error issue => simp [registry,registryUsing,instrument,declared,entries,bind,Except.bind] at built
       | ok rows =>
         cases registered : register reference corpus rows.flatten (registryTargets exports scopes targets) with
-        | error issue => simp [registry,registryUsing,instrument,declared,entries,registered,bind,Except.bind] at built
+        | error issue => simp [registry,registryUsing,rawDeclarationReaders,instrument,declared,entries,registered,bind,Except.bind] at built
         | ok base =>
           refine ⟨base,?_⟩
           rw [registry_model_fromComponents reference corpus pin first rest targets table exports scopes
@@ -1913,9 +1975,9 @@ theorem registry_targets_usesDeclarations {E : Type}
       | error issue => simp [registry,registryUsing,instrument,declared,entries,bind,Except.bind] at built
       | ok rows =>
         cases registered : register reference corpus rows.flatten (registryTargets exports scopes targets) with
-        | error issue => simp [registry,registryUsing,instrument,declared,entries,registered,bind,Except.bind] at built
+        | error issue => simp [registry,registryUsing,rawDeclarationReaders,instrument,declared,entries,registered,bind,Except.bind] at built
         | ok base =>
-          simp [registry,registryUsing,instrument,declared,entries,registered,bind,Except.bind] at built
+          simp [registry,registryUsing,rawDeclarationReaders,instrument,declared,entries,registered,bind,Except.bind] at built
           change Except.ok { base with
             model := @resolveDefinition E first.domain.equal base scopes table
             modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal base scopes table)
@@ -2078,7 +2140,7 @@ private theorem registry_fromDeclaredComponents {E : Type}
     modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal base scopes table)
     sourceOwners := addressOwnerLookup (first :: rest) }, ?_,
     ref,pinned,resolved,records⟩
-  simp [registry,registryUsing, instrument, declared, sourceEntries, bind, Except.bind, built]; rfl
+  simp [registry,registryUsing,rawDeclarationReaders, instrument, declared, sourceEntries, bind, Except.bind, built]; rfl
 
 /-- Register the actual source rows after proving only their structural
 declaration success and the actual local entry roster. The registry's concrete

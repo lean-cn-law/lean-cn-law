@@ -22,8 +22,8 @@ end CnLaw.Edition
 namespace CnLaw.Syntax.Static
 
 theorem prepareScopedRows_exact (rows : List R) (domain : R → Edition.EditionOrdinals E)
-    (window : R → Interval) : prepareScopedRows rows domain window = scopedRows rows domain window := by
-  funext edition
+    (window : R → Interval) (edition : E) :
+    (prepareScopedRows rows domain window).read edition = scopedRows rows domain window edition := by
   cases rows with
   | nil => rfl
   | cons first tail =>
@@ -66,12 +66,12 @@ theorem prepareScopedTable_exact {cmp : Key → Key → Ordering} [Std.TransCmp 
     (table : Std.TreeMap Key (List R) cmp)
     (domain : R → Edition.EditionOrdinals E) (window : R → Interval)
     (name : Key) (edition : E) :
-    prepareScopedTable table domain window name edition =
+    (prepareScopedTable table domain window).read name edition =
       scopedRows (table.getD name []) domain window edition := by
-  unfold prepareScopedTable
+  unfold ScopedTable.read prepareScopedTable
   rw [Std.TreeMap.getElem?_map, Std.TreeMap.getD_eq_getD_getElem?]
   cases h : table[name]? with
   | none => rfl
-  | some rows => exact congrFun (prepareScopedRows_exact rows domain window) edition
+  | some rows => exact prepareScopedRows_exact rows domain window edition
 
 end CnLaw.Syntax.Static
