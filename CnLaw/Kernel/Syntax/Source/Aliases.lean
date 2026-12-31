@@ -8,7 +8,7 @@ precision, pending dates and conflicts stay in the registered domain. -/
 structure SourceAliases where
   instrument : String
   size : Nat
-  spellings : Array (Name × Nat)
+  spellings : NameMap Nat
   prepared : Name
 
 private def indexAliases (m : NameMap SourceAliases) (e : Name × SourceAliases) :=

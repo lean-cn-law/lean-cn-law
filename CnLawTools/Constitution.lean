@@ -32,7 +32,8 @@ def policy (items : Array Batch.Input) : Batch.Policy where
   editionType := ``CnLaw.Semantics.Constitution.Edition
   imports := basicImports
   inputs := items
-  pack data := pack (data.map (·.toArticle articleOrdinals))
+  domain := PacketDomain.prepare articlePreparedWindows.family.instrument articleOrdinals
+    articlePreparedWindows.referenceFor?
   audit data := audit (data.map (·.toArticle articleOrdinals))
 
 unsafe def start (items : Array Batch.Input) (args : List String) : IO Unit := do

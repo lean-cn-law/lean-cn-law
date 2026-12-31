@@ -4,6 +4,13 @@ import CnLaw.Kernel.Syntax.Artifact.Codec
 import CnLaw.Kernel.Syntax.Compiler.Input
 open CnLaw CnLaw.LawSource StaticEnum
 #eval show Lean.MetaM Unit from do
+  let some aliases := (CnLaw.Edition.sourceAliasIndex.getState (← Lean.getEnv)).find?
+      ``StaticEnum.articleOrdinals | throwError "missing imported registry"
+  for (name, slot) in [("enacted2000-01-01",0), ("enacted2000",0),
+      ("amended2001-01-01",1), ("amended2001",1)] do
+    unless aliases.spellings.find? (Lean.Name.mkSimple name) == some slot do
+      throwError "wrong registered ordinal for {name}"
+  if aliases.spellings.contains `amended2000 then throwError "invented alias"
   let sec : Sec := { id := "fixture-enum#art1", lawId := "fixture-enum", articleNo := 1, status := .inForce, subs := [("1",.inForce)] }
   for (e, expected) in [(StaticEnum.Edition.enacted2000,``Act.old),(StaticEnum.Edition.amended2001,``Act.current)] do
     let some ref := editionFamily.reference? e | throwError "missing family"

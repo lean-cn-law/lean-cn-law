@@ -106,10 +106,9 @@ private def expandFamily (input : Syntax) :
     let mut keyRows : Array (TSyntax `editionIdentityRow) := #[]
     let mut catalogRows : Array (TSyntax `term) := #[]
     let mut counts : NameMap Nat := {}
-    let mut canonicalNames : NameSet := {}
-    let mut index : NameMap Nat := {}
-    let mut spellings : Array (Name × Nat) := #[]
-    let mut shortAliases : Array (Ident × Ident) := #[]
+    -- The persisted index uses the same unqualified keys as source windows.
+    let mut spellings : NameMap Nat := {}
+    let mut shortAliases : Array (Ident × Ident × Nat) := #[]
     let catalog := mkIdentFrom kind (kind.getId.str "catalog")
     let registered := mkIdentFrom kind (kind.getId.str "registeredKeys")
     let defaults := mkIdentFrom family (Name.mkSimple "articleEditionDefaults")
@@ -140,9 +139,9 @@ private def expandFamily (input : Syntax) :
           let keyLit : TSyntax `str := ⟨Syntax.mkStrLit key⟩
           let name := Name.mkSimple (label ++ key)
           let canonical := mkIdentFrom version (kind.getId ++ name)
-          canonicalNames := canonicalNames.insert canonical.getId
-          index := index.insert canonical.getId spellings.size
-          spellings := spellings.push (name,spellings.size)
+          if spellings.contains name then Macro.throwErrorAt version "duplicate canonical edition"
+          let slot := keyRows.size
+          spellings := spellings.insert name slot
           let start ← match startDay with
             | none => `(none)
             | some day =>
@@ -152,7 +151,7 @@ private def expandFamily (input : Syntax) :
                 let year := day.getNat / 10000
                 let short := kind.getId.str (label ++ toString year)
                 counts := counts.insert short ((counts.find? short).getD 0 + 1)
-                shortAliases := shortAliases.push (mkIdentFrom version short, canonical)
+                shortAliases := shortAliases.push (mkIdentFrom version short, canonical, slot)
               match basis, precise with
               | none, _ => `(some $day)
               | some _, none => `(some (CnLaw.TemporalValidity.LegalBoundary.date $day))
@@ -163,10 +162,10 @@ private def expandFamily (input : Syntax) :
           catalogRows := catalogRows.push (← `(⟨$canonical, $start⟩))
       | _ => Macro.throwErrorAt group "expected an enacted or amended group"
     let mut aliases : Array (TSyntax `command) := #[]
-    for (short,canonical) in shortAliases do
-      if counts.find? short.getId == some 1 && !canonicalNames.contains short.getId then
-        let some slot := index.find? canonical.getId | Macro.throwErrorAt short "missing canonical key"
-        spellings := spellings.push (Name.mkSimple short.getId.getString!,slot)
+    for (short,canonical,slot) in shortAliases do
+      let spelling := Name.mkSimple short.getId.getString!
+      if counts.find? short.getId == some 1 && !spellings.contains spelling then
+        spellings := spellings.insert spelling slot
         aliases := aliases.push (← `(abbrev $short : $kind := $canonical))
     let commands : Array (TSyntax `command) := #[
       ← `(edition_keys $kind for $instrument where $keyRows*),

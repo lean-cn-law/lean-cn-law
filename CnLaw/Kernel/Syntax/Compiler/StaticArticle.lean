@@ -194,7 +194,8 @@ def moduleContext (cmd : Lean.Syntax) : Term.TermElabM (Closed.Context × NameMa
   let opened ← getOpenDecls
   let resolve := fun n => onlyGlobals (ResolveName.resolveGlobalName env opts ns opened n)
   let mut knownEnums : NameMap (NameMap Closed.EnumValue) := {}
-  let mut seen : NameSet := {}
+  -- Cache all outcomes, including ambiguity, only inside this command's scope.
+  let mut globals : NameMap (List Name) := {}
   let mut extra : NameMap Objects.ObjectId := {}
   let mut rosters : NameMap Readings := {}
   let mut requests := #[]
@@ -203,12 +204,14 @@ def moduleContext (cmd : Lean.Syntax) : Term.TermElabM (Closed.Context × NameMa
       if n.getId == `interpretations && !v.raw.isIdent then requests := requests.push v
     unless stx.isIdent do continue
     let id := stx.getId
-    if seen.contains id then continue
-    seen := seen.insert id
-    let [n] := resolve id | continue
+    if globals.contains id then continue
+    let candidates := resolve id
+    globals := globals.insert id candidates
+    let [n] := candidates | continue
     let some ci := env.find? n | continue
     if let .inductInfo info := ci then
-      if info.numParams == 0 && info.numIndices == 0 && LegalModel.modelTag.hasTag env n then
+      if !knownEnums.contains n && info.numParams == 0 && info.numIndices == 0 &&
+          LegalModel.modelTag.hasTag env n then
         knownEnums := knownEnums.insert n (← closedEnum n info.ctors)
       continue
     unless ci.levelParams.isEmpty && ci.type.isConst do continue
@@ -218,8 +221,11 @@ def moduleContext (cmd : Lean.Syntax) : Term.TermElabM (Closed.Context × NameMa
       let .lit (.strVal key) ← whnf (mkApp (mkConst ``CnLaw.Objects.ObjectId.key) (mkConst n)) |
         throwErrorAt stx "expected registered literal identity"
       extra := extra.insert n (Objects.ObjectId.ofString key)
+  let lookup := fun n => match globals.find? n with
+    | some candidates => candidates
+    | none => resolve n
   let symbols : Name → Name → List Closed.Symbol := fun k n =>
-    match resolve n with
+    match lookup n with
     | [] => [Closed.Symbol.occurrence]
     | [resolved] =>
       match extra.find? resolved with
@@ -227,7 +233,7 @@ def moduleContext (cmd : Lean.Syntax) : Term.TermElabM (Closed.Context × NameMa
       | none => Closed.constant k resolved
     | _ => []
   let enumerated := fun n ctor => (knownEnums.find? n).bind (·.find? ctor)
-  return (⟨resolve,symbols,enumerated⟩,rosters,requests)
+  return (⟨lookup,symbols,enumerated⟩,rosters,requests)
 
 /-- Hand-declared boolean domains in synthetic fixtures still use their
 own registered order. No edition ordering is inferred from a spelling. -/
@@ -306,8 +312,7 @@ def articleData (stx : Lean.Syntax) : Term.TermElabM (Artifact.ArticleData × Ex
   let (symbols,readings,requests) ← moduleContext stx
   let domain ← match (CnLaw.Edition.sourceAliasIndex.getState (← getEnv)).find? ordName with
     | some entries =>
-      let aliases := entries.spellings.foldl (fun (m : NameMap Nat) p => m.insert p.1 p.2) {}
-      let d : Direct.Domain := ⟨entries.instrument,entries.size,(fun n => aliases.find? n),symbols,readings,{}⟩
+      let d : Direct.Domain := ⟨entries.instrument,entries.size,entries.spellings.find?,symbols,readings,{}⟩
       if requests.isEmpty then pure d else bindInline entries.prepared d requests
     | none =>
       unless requests.isEmpty do throwErrorAt stx "inline interpretations require registered evidence"

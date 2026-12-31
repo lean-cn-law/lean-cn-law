@@ -92,20 +92,25 @@ def expression (articleType : Expr) (modules : Option (List Name) := none) : Met
     | none => pure ((List.range env.header.moduleNames.size).flatMap fun i =>
         (moduleArticles env i).toList)
     | some selected => do
-      unless selected.eraseDups.length == selected.length do throwError "duplicate source module"
+      let mut seen : NameSet := {}
+      for m in selected do
+        if seen.contains m then throwError "duplicate source module"
+        seen := seen.insert m
       selected.mapM fun m => do
         let some i := env.getModuleIdx? m | throwError "Missing source module {m}"
         let #[decl] := moduleArticles env i | throwError "Expected exactly one compiled article in {m}"
         return decl
+  let mut included : NameSet := {}
   let mut roster := []
   for decl in candidates do
     let info ← getConstInfo decl
     if ← isDefEq info.type articleType then
       unless canonicalArticle env decl do throwError "Noncanonical static article {decl}"
+      if included.contains decl then throwError "Duplicate registered article declaration"
+      included := included.insert decl
       roster := mkConst decl :: roster
     else if modules.isSome then throwError "Article edition type mismatch: {decl}"
   unless !roster.isEmpty do throwError "Empty registered source roster"
-  unless roster.eraseDups.length == roster.length do throwError "Duplicate registered article declaration"
   Meta.mkListLit articleType roster.reverse
 
 /-- Explicitly opt in to the actual imported same-law roster in tools or tests.

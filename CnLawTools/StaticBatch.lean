@@ -19,7 +19,7 @@ structure Policy where
   editionType : Name
   imports : Array Import
   inputs : Array Input
-  pack : List ArticleData → Except String Packet
+  domain : Except String PacketDomain
   audit : List ArticleData → Except String Unit
 
 private def build (env : Environment) (policy : Policy) (item : Input) (s : String) : IO ArticleData := do
@@ -142,7 +142,6 @@ private def writeDelta (packet : Packet) (changed : Array (Nat × ArticleData))
 
 private structure Snapshot where
   files : Array (Input × String)
-  data : Array ArticleData
   published : CheckedWire
 
 /-- A session is pinned to one trusted manifest, environment, time domain
@@ -152,21 +151,30 @@ private def step (env : Environment) (policy : Policy) (base : Option Snapshot)
   let start ← IO.monoMsNow
   let files ← inputs policy
   let loaded ← IO.monoMsNow
+  -- The certified packet is the only retained owner table. Advance it
+  -- alongside the pinned manifest, including rows whose source changed.
+  let mut previous := (base.map (·.published.packet.articles)).getD []
   let mut data : Array ArticleData := #[]
   let mut changed : Array (Nat × ArticleData) := #[]
   for ((plan,source),i) in files.zipIdx do
     if let some snapshot := base then
-      if let some (prior,old) := snapshot.files[i]? then
-        if prior.plan.path == plan.plan.path && source == old then
-          let some a := snapshot.data[i]? | throw <| IO.userError "partial cache"
-          data := data.push a
-          continue
+      let a :: rest := previous | throw <| IO.userError "partial cache"
+      previous := rest
+      let some (prior,old) := snapshot.files[i]? | throw <| IO.userError "partial manifest"
+      unless prior.plan.path == plan.plan.path && a.name == plan.plan.expectedName &&
+          a.symbols == plan.plan.expectedNS do throw <| IO.userError "owner cache mismatch"
+      if source == old then
+        data := data.push a
+        continue
     let a ← build env policy plan source
     data := data.push a
     changed := changed.push (i,a)
   let lowered ← IO.monoMsNow
   if let .error problem := verifyNames data then throw <| IO.userError problem
-  let .ok packet := policy.pack data.toList | throw <| IO.userError "invalid law domain"
+  unless previous.isEmpty do throw <| IO.userError "excess cache rows"
+  let .ok domain := policy.domain | throw <| IO.userError "invalid law domain"
+  let articles := data.toList
+  let .ok packet := domain.pack articles | throw <| IO.userError "invalid law domain"
   unless packet.schema == Artifact.schemaVersion && packet.articles.length == files.size do
     throw <| IO.userError "schema or count mismatch"
   let indexed ← IO.monoMsNow
@@ -187,7 +195,7 @@ private def step (env : Environment) (policy : Policy) (base : Option Snapshot)
   let auditStart ← IO.monoMsNow
   let reuseAudit := changed.isEmpty && base.isSome
   if !reuseAudit then
-    if let .error e := policy.audit data.toList then throw <| IO.userError e
+    if let .error e := policy.audit articles then throw <| IO.userError e
   let auditedAt ← IO.monoMsNow
   -- Keep the historical and kernel checks above independent of serialization.
   -- Re-read and recheck all changed owners, even for comment-only edits.
@@ -204,7 +212,7 @@ private def step (env : Environment) (policy : Policy) (base : Option Snapshot)
   let doneAt ← IO.monoMsNow
   IO.println s!"verified_wire=pass encode_roundtrip_write_ms={doneAt-auditedAt} full_wire_reused={same.isSome} exact_packet_ns={comparedAt-compared} delta_encode_ns={deltaEncode} delta_verify_ns={deltaVerify} delta_write_ns={deltaWrite} encode_ns={encodeNs} verify_ns={verifyNs} write_ns={writeNs}"
   IO.println s!"audit_requested=true audit_reused={reuseAudit} probe_ms={auditStart-checked} audit_ms={auditedAt-auditStart}"
-  return ⟨files,data,published⟩
+  return ⟨files,published⟩
 
 /-- The worker never loads an author-specified module. Outputs are staged;
 independent formal comparison and proof gates remain the caller's responsibility. -/

@@ -93,6 +93,14 @@ private def withReadings (packet : Packet) (r : Readings) : Packet :=
 private def checks : Bool := Id.run do
   let .ok packet := Packet.fromArticles "fixture" articleOrdinals (some ∘ reference) [demo] |
     return false
+  let .ok domain := PacketDomain.prepare "fixture" articleOrdinals (some ∘ reference) |
+    return false
+  let source := ArticleData.ofArticle demo
+  let .ok direct := domain.pack [source] | return false
+  unless agrees packet direct && direct.editions == articleOrdinals.editions.map reference &&
+      !(domain.pack []).isOk && !(domain.pack [source,{source with instrument := "other"}]).isOk &&
+      !(PacketDomain.prepare "fixture" articleOrdinals (fun _ => none)).isOk do
+    return false
   let input := encode packet
   let typed := withReadings packet roster
   unless typed != packet do return false

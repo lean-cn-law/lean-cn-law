@@ -1,3 +1,4 @@
+import Std.Data.HashSet.Basic
 import CnLaw.Kernel.Syntax.Tree.Data
 import CnLaw.Kernel.Syntax.Source.Program
 
@@ -40,12 +41,30 @@ def ArticleData.toArticle (a : ArticleData) (domain : CnLaw.Edition.EditionOrdin
 theorem articleData_roundtrip (a : Article E Label Bindings) :
     (ArticleData.ofArticle a).toArticle a.domain = a := by cases a; rfl
 
-private def registeredReferences (instrument : String) (domain : CnLaw.Edition.EditionOrdinals E)
-    (reference : E → Option CnLaw.Edition.Reference) : Except String (List CnLaw.Edition.Reference) := do
+/-- The checked domain contains no per-article or historical tree data.
+Only the actual registered order and reference mapping can prepare it. -/
+structure PacketDomain where
+  private mk ::
+  instrument : String
+  editions : List CnLaw.Edition.Reference
+
+def PacketDomain.prepare (instrument : String) (domain : CnLaw.Edition.EditionOrdinals E)
+    (reference : E → Option CnLaw.Edition.Reference) : Except String PacketDomain := do
   let some refs := domain.editions.mapM reference | throw "edition registry incomplete"
-  unless !refs.isEmpty && refs.all (·.instrument == instrument) && refs.eraseDups == refs do
-    throw "edition registry instrument or uniqueness mismatch"
-  return refs
+  let mut seen : Std.HashSet CnLaw.Edition.Reference := {}
+  for ref in refs do
+    if ref.instrument != instrument || seen.contains ref then
+      throw "edition registry instrument or uniqueness mismatch"
+    seen := seen.insert ref
+  if refs.isEmpty then throw "edition registry instrument or uniqueness mismatch"
+  return ⟨instrument,refs⟩
+
+/-- Both the typed compiler and the independent formal exporter pack the
+same data. Neither computes an intermediate family of edition trees. -/
+def PacketDomain.pack (d : PacketDomain) (data : List ArticleData) : Except String Packet := do
+  unless !data.isEmpty && data.all (·.instrument == d.instrument) do
+    throw "article instrument or edition domain mismatch"
+  return ⟨schemaVersion,d.instrument,d.editions,data⟩
 
 /-- Pack one registered instrument's immutable data. The reference mapping is
 supplied by its existing edition registry, not synthesized from names. -/
@@ -53,18 +72,16 @@ def Packet.fromArticles (instrument : String) (domain : CnLaw.Edition.EditionOrd
     (reference : E → Option CnLaw.Edition.Reference) (articles : List (Article E Label Bindings)) :
     Except String Packet := do
   let sameDomain (a : Article E Label Bindings) := (letI := domain.equal; a.domain.editions == domain.editions)
-  let refs ← registeredReferences instrument domain reference
-  unless !articles.isEmpty &&
-      articles.all (fun a => a.instrument == instrument && sameDomain a) do
-    throw "article instrument or edition domain mismatch"
-  return ⟨schemaVersion,instrument,refs,articles.map ArticleData.ofArticle⟩
+  let d ← PacketDomain.prepare instrument domain reference
+  unless articles.all sameDomain do throw "article instrument or edition domain mismatch"
+  d.pack (articles.map ArticleData.ofArticle)
 
 /-- Recover typed source data for the existing registry. This is not legal
 authority: the caller must independently authenticate source and edition data. -/
 def Packet.toArticles (packet : Packet) (instrument : String) (domain : CnLaw.Edition.EditionOrdinals E)
     (reference : E → Option CnLaw.Edition.Reference) : Except String (List (Article E Label Bindings)) := do
-  let refs ← registeredReferences instrument domain reference
-  unless packet.schema == schemaVersion && packet.instrument == instrument && packet.editions == refs &&
+  let d ← PacketDomain.prepare instrument domain reference
+  unless packet.schema == schemaVersion && packet.instrument == instrument && packet.editions == d.editions &&
       !packet.articles.isEmpty && packet.articles.all (·.instrument == instrument) do
     throw "artifact instrument or edition registry mismatch"
   return packet.articles.map (·.toArticle domain)
