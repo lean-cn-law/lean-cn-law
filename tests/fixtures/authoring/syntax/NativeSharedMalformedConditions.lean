@@ -190,6 +190,10 @@ private def focusCheck : Bool := (show Option Bool from do
   let root ← (query s `oneFocus).toOption
   let p ← root.procedure.toOption
   guard (p.action == ⟨"fixture.execute"⟩ && p.plan.inputs == [`oneFocus.approve])
+  let (prepared,_) ← (interpretLocated root).toOption
+  guard (prepared.inputs == p.plan.inputs &&
+    [FactStatus.established,.negated,.undetermined].all (fun value =>
+      prepared.evaluate (fun _ => value) == p.plan.evaluate (fun _ => value)))
   let t ← (db.atEdition two .enacted2020).toOption
   let bad ← (query t `twoFocus).toOption
   let .error .wrongSource := bad.procedure | none

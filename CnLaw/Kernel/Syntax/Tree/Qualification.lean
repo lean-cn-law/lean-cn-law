@@ -533,9 +533,14 @@ structure Procedure (s : Selected db key) where
 
 def Procedure.plan (p : Procedure s) := p.sourcePlan.plan
 
-/-- A marked conditional precedes a single normative predicate. Read
-only the plan's actual observations, preserving grouping and negation. -/
-def Hit.procedure {name : Lean.Name} (root : Hit s name) : Except Failure (Procedure s) := do
+private structure ProcedureGeometry (s : Selected db key) where
+  subject : Cursor s
+  condition : Cursor s
+  act : Cursor s
+  kind : NKind
+
+private def Hit.procedureGeometry {name : Lean.Name} (root : Hit s name) :
+    Except Failure (ProcedureGeometry s) := do
   unless root.node.row.grammar.category == .S do throw .wrongSource
   let some subject := root.cursor.role .nsubj | throw .missingEvidence
   let some parts := root.cursor.children | throw .invalidTree
@@ -552,19 +557,69 @@ def Hit.procedure {name : Lean.Name} (root : Hit s name) : Except Failure (Proce
   let some words := focus.children | throw .invalidTree
   let [act] := words.filter (·.node.row.grammar.category == .lex .VERB) | throw .conflict
   unless act.node.children.isEmpty && act.node.row.grammar.dependency.isNone do throw .wrongSource
-  let .ok located := root.conditionPlan | throw .wrongSource
+  return ⟨subject,condition,act,kind⟩
+
+private def ProcedureGeometry.readSteps (g : ProcedureGeometry s)
+    (located : LocatedConditionPlan s) : Except Failure (List (ProcedureStep s)) := do
   let plan := located.plan
   if plan.inputs.isEmpty then throw .missingEvidence
   let steps ← located.inputs.mapM fun input => do
     let predicate := input.binding
-    unless includes condition predicate && includes condition input.owner do throw .wrongSource
+    unless includes g.condition predicate && includes g.condition input.owner do throw .wrongSource
     let actor ← predicate.conditionSubject
-    unless includes condition actor do throw .wrongSource
+    unless includes g.condition actor do throw .wrongSource
     let who ← actor.objectReference
     return ProcedureStep.mk input.name predicate (← predicate.objectId) who
   unless plan.inputs == steps.map (·.input) && (steps.map (·.predicate.id)).Nodup do throw .conflict
+  return steps
+
+private def ProcedureGeometry.fromPlan (g : ProcedureGeometry s)
+    (located : LocatedConditionPlan s) : Except Failure (Procedure s) := do
+  let steps ← g.readSteps located
   let source ← located.certify (steps.map (·.predicate))
-  return ⟨subject,act,kind,← act.objectId,steps,source⟩
+  return ⟨g.subject,g.act,g.kind,← g.act.objectId,steps,source⟩
+
+private theorem ProcedureGeometry.fromPlan_plan (g : ProcedureGeometry s)
+    (located : LocatedConditionPlan s) (p : Procedure s)
+    (built : g.fromPlan located = .ok p) : p.plan = located.plan := by
+  unfold ProcedureGeometry.fromPlan at built
+  cases needed : g.readSteps located with
+  | error issue => simp [needed, bind, Except.bind] at built
+  | ok steps =>
+    cases certified : located.certify (steps.map (·.predicate)) with
+    | error issue => simp [needed, certified, bind, Except.bind] at built
+    | ok source =>
+      cases actual : g.act.objectId with
+      | error issue => simp [needed, certified, actual, bind, Except.bind] at built
+      | ok action =>
+        simp [needed, certified, actual, bind, Except.bind] at built
+        subst p
+        exact located.certify_plan _ source certified
+
+/-- A marked conditional precedes a single normative predicate. Read
+only the plan's actual observations, preserving grouping and negation. -/
+def Hit.procedure {name : Lean.Name} (root : Hit s name) : Except Failure (Procedure s) := do
+  let geometry ← root.procedureGeometry
+  let .ok located := root.conditionPlan | throw .wrongSource
+  geometry.fromPlan located
+
+/-- A successful procedure preserves the original selected source condition.
+This projection is proof-only: no alternative procedure or legal judgment
+is admitted, and a failed procedure cannot certify a source plan. -/
+theorem Hit.procedure_plan_projection {name : Lean.Name} (root : Hit s name) (p : Procedure s)
+    (built : root.procedure = .ok p) :
+    (interpretLocated root).map Prod.fst = .ok p.plan := by
+  unfold Hit.procedure at built
+  cases geometry : root.procedureGeometry with
+  | error issue => simp [geometry, bind, Except.bind] at built
+  | ok g =>
+    cases found : root.conditionPlan with
+    | error issue => simp [geometry, found, bind, Except.bind] at built
+    | ok located =>
+      have assembled : g.fromPlan located = .ok p := by
+        simpa only [geometry, found, bind, Except.bind] using built
+      rw [g.fromPlan_plan located p assembled]
+      exact root.conditionPlan_projection located found
 
 namespace Procedure
 

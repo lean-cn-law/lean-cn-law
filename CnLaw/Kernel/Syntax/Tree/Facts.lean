@@ -422,11 +422,10 @@ structure ConditionInput {E : Type} {db : Registry E} {key : ProvisionId} (s : S
   owner : Cursor s
   binding : Cursor s
 
-private def Cursor.locatedConditionInputs {E Result : Type} {db : Registry E} {key : ProvisionId}
+private def Cursor.readConditionLocations {E Result : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} (h : Cursor s)
-    (located : Except ConditionError (CompiledCondition Facts Result × List (Lean.Name × Nat))) :
-    Except ConditionError (CompiledCondition Facts Result × List (ConditionInput s)) := do
-  let (plan,locations) ← located
+    (plan : CompiledCondition Facts Result) (locations : List (Lean.Name × Nat)) :
+    Except ConditionError (List (ConditionInput s)) := do
   unless plan.inputs == locations.map Prod.fst && plan.inputs.Nodup &&
       (locations.map Prod.snd).Nodup do throw .invalidScope
   let inputs ← locations.mapM fun (name,location) => do
@@ -435,6 +434,14 @@ private def Cursor.locatedConditionInputs {E Result : Type} {db : Registry E} {k
     unless owner.node.row.input == some name && owner.node.start ≤ binding.id && binding.id ≤ owner.id &&
         h.node.start ≤ owner.node.start && owner.id ≤ h.id do throw .invalidScope
     return ⟨name,owner,binding.cursor⟩
+  return inputs
+
+private def Cursor.locatedConditionInputs {E Result : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (h : Cursor s)
+    (located : Except ConditionError (CompiledCondition Facts Result × List (Lean.Name × Nat))) :
+    Except ConditionError (CompiledCondition Facts Result × List (ConditionInput s)) := do
+  let (plan,locations) ← located
+  let inputs ← h.readConditionLocations plan locations
   return (plan,inputs)
 
 /-- Expose the already-compiled operands to existing typed observation
@@ -470,6 +477,24 @@ def Hit.conditionPlan {E : Type} {db : Registry E} {key : ProvisionId}
   let (plan,inputs) ← h.conditionInputs
   return ⟨plan,inputs⟩
 
+/-- Reading the actual operand locations checks their identities and geometry,
+but does not change the compiled condition produced by the existing source fold. -/
+theorem Hit.conditionPlan_projection {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} {name : Lean.Name} (h : Hit s name)
+    (output : LocatedConditionPlan s) (checked : h.conditionPlan = .ok output) :
+    (interpretLocated h).map Prod.fst = .ok output.plan := by
+  unfold Hit.conditionPlan Hit.conditionInputs Cursor.locatedConditionInputs at checked
+  cases found : interpretLocated h with
+  | error issue => simp [found, bind, Except.bind] at checked
+  | ok pair =>
+    rcases pair with ⟨plan,locations⟩
+    cases placed : h.cursor.readConditionLocations plan locations with
+    | error issue => simp [found, placed, bind, Except.bind] at checked
+    | ok inputs =>
+      simp [found, placed, bind, Except.bind] at checked
+      subst output
+      rfl
+
 def Hit.conditionScopePlans {E : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} {name : Lean.Name} (h : Hit s name) :
     Except ConditionError (LocatedConditionPlan s × Option (LocatedConditionPlan s)) := do
@@ -500,12 +525,9 @@ structure SourceConditionPlan (Result : Type := FactStatus) where
   site : Site
   anchors : List (Lean.Name × Nat)
 
-/-- Freeze the exact anchors of a source reader. A reader selects its owner,
-binding or actual enclosing nominal holder using its existing geometry.
-The certificate does not confer a role or any factual observation. -/
-def LocatedConditionPlan.certify {E Result : Type} {db : Registry E} {key : ProvisionId}
+private def LocatedConditionPlan.checkAnchors {E Result : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} (located : LocatedConditionPlan s Result)
-    (anchors : List (Cursor s)) : Except Failure (SourceConditionPlan Result) := do
+    (anchors : List (Cursor s)) : Except Failure Unit := do
   unless located.plan.inputs == located.inputs.map (·.name) &&
       located.inputs.length == anchors.length && (anchors.map (·.id)).Nodup do throw .conflict
   for (input,anchor) in located.inputs.zip anchors do
@@ -514,7 +536,29 @@ def LocatedConditionPlan.certify {E Result : Type} {db : Registry E} {key : Prov
           [PhraseStructure.Cat.lex .ADJ,.lex .VERB].contains anchor.node.row.grammar.category) ||
         (anchor.node.row.grammar.category == .lex .NOUN &&
           anchor.node.start ≤ input.owner.node.start && input.owner.id ≤ anchor.id) do throw .wrongSource
+  return ()
+
+/-- Freeze the exact anchors of a source reader. A reader selects its owner,
+binding or actual enclosing nominal holder using its existing geometry.
+The certificate does not confer a role or any factual observation. -/
+def LocatedConditionPlan.certify {E Result : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (located : LocatedConditionPlan s Result)
+    (anchors : List (Cursor s)) : Except Failure (SourceConditionPlan Result) := do
+  located.checkAnchors anchors
   return ⟨located.plan,s.record.site,(located.inputs.map (·.name)).zip (anchors.map (·.id))⟩
+
+/-- The existing anchor certificate preserves the located compiler output. -/
+theorem LocatedConditionPlan.certify_plan {E Result : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (located : LocatedConditionPlan s Result) (anchors : List (Cursor s))
+    (certificate : SourceConditionPlan Result) (checked : located.certify anchors = .ok certificate) :
+    certificate.plan = located.plan := by
+  unfold LocatedConditionPlan.certify at checked
+  cases found : located.checkAnchors anchors with
+  | error issue => simp [found, bind, Except.bind] at checked
+  | ok unit =>
+    simp [found, bind, Except.bind] at checked
+    subst certificate
+    rfl
 
 /-- A complete binding has exactly the ordered names of the compiled source
 and independent actual observation occurrences. This checks the structure,
