@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.RulingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.RulingReconsideration.art66_ruling_reconsideration_iff"
+  }
+]
