@@ -3,6 +3,7 @@ import Linglib.Data.UD.UPOS.Basic
 import Linglib.Semantics.Aspect.Viewpoint.Types
 import Linglib.Semantics.Aspect.Phasal.Defs
 import Linglib.Semantics.Tense.Connective.Types
+import Linglib.Semantics.Modality.ForceFlavor.Types
 import CnLaw.Kernel.Syntax.Reference.PredicativeReference
 import CnLaw.Kernel.Normative.Effect.Types
 import CnLaw.Kernel.Quantitative.QuantityCriteria
@@ -147,6 +148,11 @@ inductive SourceAtomicMeaning where
   | lawIdentity (value : CnLaw.LawSource.LawIdentity)
   /-- A position in an indexed domain, not a quantitative magnitude. -/
   | ordinalIndex (value : Nat)
+
+  -- Linguistic force/flavor describe the modal expression; neither
+  -- independently assigns a Hohfeldian legal position to a holder.
+  | linguisticModalForce (value : ModalForce)
+  | linguisticModalFlavor (value : ModalFlavor)
   deriving DecidableEq, BEq
 
 def SourceAtomicMeaning.isAspect : SourceAtomicMeaning → Bool
@@ -177,6 +183,17 @@ def SourceAtomicMeaning.acceptsNominalLexicalRole (m : SourceAtomicMeaning)
 and grammatical aspect meanings. -/
 def SourceAtomicMeaning.isPredicateMarker (m : SourceAtomicMeaning) : Bool :=
   m.isAspect || m.isLexicalModifier
+
+def SourceAtomicMeaning.linguisticForce? : SourceAtomicMeaning → Option ModalForce
+  | .linguisticModalForce value => some value
+  | _ => none
+
+def SourceAtomicMeaning.linguisticFlavor? : SourceAtomicMeaning → Option ModalFlavor
+  | .linguisticModalFlavor value => some value
+  | _ => none
+
+def SourceAtomicMeaning.isLinguisticModal (value : SourceAtomicMeaning) : Bool :=
+  value.linguisticForce?.isSome || value.linguisticFlavor?.isSome
 
 def SourceAtomicMeaning.isEventTimeRelation : SourceAtomicMeaning → Bool
   | .eventTimeRelation _ => true
@@ -253,6 +270,12 @@ instance : SourceAtomicValue Tense.Connective.Relation where
 
 instance : SourceAtomicValue CnLaw.LawSource.LawIdentity where
   meaning := .lawIdentity
+
+instance : SourceAtomicValue ModalForce where
+  meaning := .linguisticModalForce
+
+instance : SourceAtomicValue ModalFlavor where
+  meaning := .linguisticModalFlavor
 
 instance : SourceAtomicValue RelationClaims.Orientation where
   meaning := .orientation

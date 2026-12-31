@@ -31,7 +31,9 @@ formalized_article preamble
           | NOUN .obj
             | DET "一切" .det => model allEligible : CnLaw.LegalModel.ScopeQuantifier := .universal
             | VERB .adjunction .acl
-              | AUX "可以" .aux
+              | AUX "可以" .aux =>
+                  model capabilityForce : ModalForce := .possibility =>
+                    model capabilityFlavor : ModalFlavor := .circumstantial
               | VERB "团结" => model unite : ObjectId := ⟨"cn.preamble.uniteEligibleForcesCapability"⟩
               | PART "的" .case
             | NOUN "力量" => model eligibleForces : ObjectId := ⟨"cn.preamble.unitableForces"⟩

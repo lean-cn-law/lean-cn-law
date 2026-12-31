@@ -395,7 +395,8 @@ private def predicatePath (verb : Cursor s)
       let hasPredicateMarker ← match label.dependency with
         | some role =>
           if [UD.DepRel.aux,.advmod].contains role then do
-            let markers ← Cursor.roleMeaningsIn [part] role SourceAtomicMeaning.isPredicateMarker
+            let markers ← Cursor.roleMeaningsIn [part] role (fun m =>
+              m.isPredicateMarker || m.isLinguisticModal)
             pure (!markers.isEmpty)
           else pure false
         | none => pure false
@@ -512,6 +513,38 @@ def PredicateContent.roleMeanings (frame : PredicateContent s) (role : UD.DepRel
 def PredicateContent.uniqueRoleMeaning (frame : PredicateContent s) (role : UD.DepRel)
     (accept : SourceAtomicMeaning → Bool) : Except Failure (Option (Cursor s × SourcePayloadBinding)) :=
   Cursor.uniqueRoleMeaningIn frame.roleNodes role accept
+
+/-- An explicitly interpreted linguistic modal belongs to one actual
+auxiliary source and one actual governing scope. It is not a legal
+modality, a case observation, or a claim that its prejacent happened. -/
+structure LinguisticModalSource (s : Selected db key) where
+  private mk ::
+  marker : Cursor s
+  host : Cursor s
+  force : ModalForce
+  flavor : ModalFlavor
+
+private def linguisticModalsFrom (nodes : List (Cursor s)) :
+    Except Failure (List (LinguisticModalSource s)) := do
+  let rows ← Cursor.roleMeaningsIn nodes .aux SourceAtomicMeaning.isLinguisticModal
+  let mut sources : Std.TreeMap Nat (Cursor s × List SourcePayloadBinding) := {}
+  for (marker,binding) in rows do
+    let existing := (sources.get? marker.id).map Prod.snd |>.getD []
+    sources := sources.insert marker.id (marker,binding :: existing)
+  sources.toList.mapM fun (_,marker,bindings) => do
+    let g := marker.node.row.grammar
+    unless marker.node.children.isEmpty && !g.adjunction &&
+      g.category == .lex .AUX && g.dependency == some .aux do throw .wrongSource
+    let [force] := bindings.filterMap (fun v => v.meaning.bind SourceAtomicMeaning.linguisticForce?)
+      | throw .conflict
+    let [flavor] := bindings.filterMap (fun v => v.meaning.bind SourceAtomicMeaning.linguisticFlavor?)
+      | throw .conflict
+    let some host := marker.parent? | throw .wrongSource
+    return ⟨marker,host,force,flavor⟩
+
+def PredicateContent.linguisticModals (frame : PredicateContent s) :
+    Except Failure (List (LinguisticModalSource s)) :=
+  linguisticModalsFrom frame.roleNodes
 
 /-- A genuine linguistic marker and its actual governing source geometry.
 The host may be a coordinated projection; it does not assert independent
@@ -1009,11 +1042,18 @@ structure EmbeddedPredication (s : Selected db key) where
   object : Option (Cursor s)
   modifiers : List (Cursor s)
   obliques : List (Cursor s)
+  -- Retain the existing predicatePath role result, rather than
+  -- rewalking the embedded source for a typed lexical projection.
+  roleNodes : List (Cursor s) := []
+
+def EmbeddedPredication.linguisticModals (frame : EmbeddedPredication s) :
+    Except Failure (List (LinguisticModalSource s)) :=
+  linguisticModalsFrom frame.roleNodes
 
 private def embeddedAt (clause verb : Cursor s) : Except Failure (EmbeddedPredication s)  := do
     let p ← predicatePath verb (some clause) true
     unless p.modal.isNone && p.controller.isNone do throw .wrongSource
-    return ⟨clause,verb,p.subject,p.object,p.distributed,p.obliques⟩
+    return ⟨clause,verb,p.subject,p.object,p.distributed,p.obliques,p.roleNodes⟩
 
 /-- Follow the actual predicate spine. Nested explicit coordinated heads
 are expanded through their own layout, never by searching arbitrary
@@ -1382,7 +1422,7 @@ def Cursor.relativePredications (clause : Cursor s) : Except Failure (List (Embe
   -- An explicitly verbal lexical relative is itself the selected predicate.
   -- A missing expressed participant is not the host's participant.
   if g.dependency == some .acl && g.category == .lex .VERB && clause.node.children.isEmpty then
-    return [⟨clause,clause,none,none,[],[]⟩]
+    return [⟨clause,clause,none,none,[],[],[]⟩]
   if clause.predicativeAdjectiveModifier then
     let some parts := clause.children | throw .invalidTree
     let [head] := parts.filter Cursor.governingPredicateProjection | throw .conflict
@@ -1468,7 +1508,7 @@ def PredicateContent.eventBoundaries (frame : PredicateContent s) :
         parts.map (·.id) == [head.id,body.id,marker.id] do throw .wrongSource
       let predicates ← if body.node.children.isEmpty then do
           unless body.predicativeLeaf do throw .wrongSource
-          pure [⟨body,body,none,none,[],[]⟩]
+          pure [⟨body,body,none,none,[],[],[]⟩]
         else (← embeddedMembers body).mapM (embeddedAt body)
       unless !predicates.isEmpty do throw .missingField
       result := result ++ [⟨scope,marker,[head,marker],body,content,predicates⟩]

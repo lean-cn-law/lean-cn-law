@@ -284,6 +284,18 @@ formalized_article fixture retained_from .enacted2020 where
         | NOUN "C" .nsubj
         | VERB "acts"
 
+  | S linguisticModal source 1 "36"
+    | NOUN "A" .nsubj
+    | VERB
+      | VERB
+        | AUX "can" .aux => model force : ModalForce := .possibility =>
+            model flavor : ModalFlavor := .circumstantial
+        | VERB "act" => model first : ObjectId := ⟨"first"⟩
+      | CCONJ "and"
+      | VERB .conj
+        | AUX "may" .aux => model legal : NKind := .permission
+        | VERB "other" => model second : ObjectId := ⟨"second"⟩
+
   | S nominalCharacter source 1 "40"
     | NOUN .nsubj as subject
       | NOUN "grassroots" .nmod => model level : LexicalModifier := .grassrootsCharacter
@@ -329,6 +341,7 @@ private def checks : Option Bool := do
     (fixture.key `wrongUniversal,"33","everyBacts"),
     (fixture.key `wrongExistentialSubject,"34","existsacts"),
     (fixture.key `wrongExistentialObject,"35","existsBCacts"),
+    (fixture.key `linguisticModal,"36","Acanactandmayother"),
     (fixture.key `nominalCharacter,"40","grassrootsmassself-governancegroupsupportslocalwork")]
   let pin := fun key e => do
     let (_,paragraph,text) ← printed.find? fun row => row.1 == key
@@ -511,6 +524,18 @@ private def checks : Option Bool := do
     let selected ← (db.atEdition (fixture.key owner) .enacted2020).toOption
     let marker ← (query selected (owner ++ `existsClaim)).toOption
     guard marker.cursor.existentialComplement.toOption.isNone
+  let selected ← (db.atEdition (fixture.key `linguisticModal) .enacted2020).toOption
+  let force ← (query selected `linguisticModal.force).toOption
+  let flavor ← (query selected `linguisticModal.flavor).toOption
+  let first ← (query selected `linguisticModal.first).toOption
+  let second ← (query selected `linguisticModal.second).toOption
+  let actual ← (first.cursor.predicateContentFor none).toOption
+  let other ← (second.cursor.predicateContentFor none).toOption
+  let [marker] ← actual.linguisticModals.toOption | none
+  guard (marker.marker.id == force.id && force.id == flavor.id &&
+    marker.force == .possibility && marker.flavor == .circumstantial &&
+    actual.modal.isNone && other.linguisticModals.toOption.any List.isEmpty &&
+    other.modal.bind Cursor.modality == some .permission)
   return true
 #guard checks == some true
 
@@ -558,6 +583,19 @@ formalized_article wrongPartitiveRole retained_from .enacted2020 where
   | S passage source 1 "1"
     | ADV "one of" .advmod => model marker : SourceOperation := .cohortMember
 
+/-- invalid linguistic modality source -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongLinguisticModalRole retained_from .enacted2020 where
+  | S passage source 1 "1"
+    | ADV "can" .advmod => model force : ModalForce := .possibility =>
+        model flavor : ModalFlavor := .circumstantial
+
+/-- invalid linguistic modality source -/
+#guard_msgs (error, substring := true) in
+formalized_article incompleteLinguisticModal retained_from .enacted2020 where
+  | S passage source 1 "1"
+    | AUX "can" .aux => model force : ModalForce := .possibility
+
 /-- invalid relative event time marker role -/
 #guard_msgs (error, substring := true) in
 formalized_article wrongTimeRole retained_from .enacted2020 where
@@ -601,6 +639,10 @@ private def codecChecks : Bool := (show Option Bool from do
   guard (badLexical != wire && (Artifact.decode (badLexical.toUTF8.size + 1) badLexical).toOption.isNone)
   let badTime := wire.replace "asLongAs" "invalid-relative-time"
   guard (badTime != wire && (Artifact.decode (badTime.toUTF8.size + 1) badTime).toOption.isNone)
+  let badForce := wire.replace "possibility" "invalid-modal-force"
+  guard (badForce != wire && (Artifact.decode (badForce.toUTF8.size + 1) badForce).toOption.isNone)
+  let badFlavor := wire.replace "circumstantial" "invalid-modal-flavor"
+  guard (badFlavor != wire && (Artifact.decode (badFlavor.toUTF8.size + 1) badFlavor).toOption.isNone)
   return true).getD false
 #guard codecChecks
 

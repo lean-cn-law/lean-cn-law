@@ -32,6 +32,8 @@ deriving instance ToExpr for Aspect.ViewpointType
 deriving instance ToExpr for Aspect.Phasal
 deriving instance ToExpr for CnLaw.Syntax.LexicalModifier
 deriving instance ToExpr for Tense.Connective.Relation
+deriving instance ToExpr for ModalForce
+deriving instance ToExpr for ModalFlavor
 deriving instance ToExpr for ArgumentStructure.ThetaRole
 deriving instance ToExpr for CnLaw.Interpretation.EnumerationExtent
 deriving instance ToExpr for CnLaw.Interpretation.AppositionReading

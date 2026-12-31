@@ -165,6 +165,9 @@ private def meaningCode : SourceAtomicMeaning → String
   | .lawIdentity _ => "lawIdentity"
   | .ordinalIndex _ => "ordinalIndex"
 
+  | .linguisticModalForce _ => "linguisticModalForce"
+  | .linguisticModalFlavor _ => "linguisticModalFlavor"
+
 private def FactKind.code : FactKind → String × Option String
   | .coordination => ("coordination",none)
   | .dependency role => ("dependency",some (dependencyCode role))

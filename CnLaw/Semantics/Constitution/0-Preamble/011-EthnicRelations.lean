@@ -80,7 +80,9 @@ formalized_article preamble
     | PUNCT "，"
     | VERB
       | VERB
-        | AUX "要" .aux
+        | AUX "要" .aux =>
+            model majorModalForce : ModalForce := .necessity =>
+              model majorModalFlavor : ModalFlavor := .deontic
         | VERB "反对" => model opposeMajorEthnicChauvinism : ObjectId := ⟨"cn.preamble.opposeMajorEthnicChauvinism"⟩
         | NOUN "大民族主义" .obj => model majorEthnicChauvinism : ObjectId := ⟨"cn.preamble.majorEthnicChauvinism"⟩
       | PUNCT "，"
@@ -91,7 +93,9 @@ formalized_article preamble
       | PUNCT "，"
       | VERB .conj
         | ADV "也" .advmod => model additiveFocus : LexicalModifier := .additiveFocus
-        | AUX "要" .aux
+        | AUX "要" .aux =>
+            model localModalForce : ModalForce := .necessity =>
+              model localModalFlavor : ModalFlavor := .deontic
         | VERB "反对" => model opposeLocalEthnicChauvinism : ObjectId := ⟨"cn.preamble.opposeLocalEthnicChauvinism"⟩
         | NOUN "地方民族主义" .obj => model localEthnicChauvinism : ObjectId := ⟨"cn.preamble.localEthnicChauvinism"⟩
     | PUNCT "。"

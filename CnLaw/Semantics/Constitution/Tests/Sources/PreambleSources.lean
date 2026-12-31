@@ -1349,4 +1349,36 @@ private def participationExistenceAt (e : Edition) : Option Bool := do
   return true
 #guard supportedEditions.all fun e => participationExistenceAt e == some true
 
+-- Circumstantial capability and deontic linguistic necessity are
+-- actual auxiliary meanings, not a grant of permission or enactment
+-- of an independently enforceable duty.
+private def linguisticModalSourcesAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  let united ← (db.atEdition (bodyKey `paragraph10.sentence1) e).toOption
+  let force ← (query united `paragraph10.sentence1.capabilityForce).toOption
+  let flavor ← (query united `paragraph10.sentence1.capabilityFlavor).toOption
+  let action ← (query united `paragraph10.sentence1.unite).toOption
+  let scope ← force.cursor.parent?
+  let [frame] ← scope.relativePredications.toOption | none
+  let [actual] ← frame.linguisticModals.toOption | none
+  guard (force.id == flavor.id && actual.marker.id == force.id &&
+    actual.host.id == scope.id && frame.predicate.id == action.id &&
+    actual.force == .possibility && actual.flavor == .circumstantial &&
+    force.cursor.spelling == "可以" && force.cursor.modality.isNone)
+  let selected ← (db.atEdition (bodyKey `paragraph11.sentence3) e).toOption
+  for (predicate,forceName,flavorName) in [
+    (`opposeMajorEthnicChauvinism,`majorModalForce,`majorModalFlavor),
+    (`opposeLocalEthnicChauvinism,`localModalForce,`localModalFlavor)] do
+    let act ← (query selected (`paragraph11.sentence3 ++ predicate)).toOption
+    let force ← (query selected (`paragraph11.sentence3 ++ forceName)).toOption
+    let flavor ← (query selected (`paragraph11.sentence3 ++ flavorName)).toOption
+    let host ← force.cursor.parent?
+    let frame ← (act.cursor.predicateContentFor none).toOption
+    let [actual] ← frame.linguisticModals.toOption | none
+    guard (force.id == flavor.id && actual.marker.id == force.id && actual.host.id == host.id &&
+      actual.force == .necessity && actual.flavor == .deontic &&
+      force.cursor.spelling == "要" && frame.modal.isNone && force.cursor.modality.isNone)
+  return true
+#guard supportedEditions.all fun e => linguisticModalSourcesAt e == some true
+
 end CheckPreamble

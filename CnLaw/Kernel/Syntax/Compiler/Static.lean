@@ -431,6 +431,12 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
       | .partitivePortion => pos == .lex .DET && relation == some .det
       | _ => false
     unless !attachment && correct do bad tag "invalid degree source role"
+  let linguisticForces := f.values.filterMap (fun payload => payload.meaning.bind SourceAtomicMeaning.linguisticForce?)
+  let linguisticFlavors := f.values.filterMap (fun payload => payload.meaning.bind SourceAtomicMeaning.linguisticFlavor?)
+  unless linguisticForces.isEmpty && linguisticFlavors.isEmpty do
+    let .token _ := shape | bad tag "linguistic modality requires an actual lexical occurrence"
+    unless linguisticForces.size == 1 && linguisticFlavors.size == 1 && !attachment &&
+      pos == .lex .AUX && relation == some .aux do bad tag "invalid linguistic modality source"
   let eventTimes := f.values.filter fun payload => payload.meaning.any SourceAtomicMeaning.isEventTimeRelation
   unless eventTimes.isEmpty do
     let .token _ := shape | bad tag "relative event time requires an actual lexical connective"

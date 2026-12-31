@@ -110,11 +110,11 @@ for lang, labels in {
 
 # Constructor names come from the existing typed static artifact codec. The
 # structured value is preserved verbatim; only presentation is localized.
-MEANING_TAGS = ("operation", "simpleEffect", "linking", "orientation", "boolean", "quantifier", "quantity", "quantityMagnitude", "indefiniteCardinality", "quantityUnit", "relationalEffect", "modality", "ascription", "legalBasis", "normativeTrigger", "participantRole", "enumerationExtent", "appositionReading", "predicativeContent", "referentConstraint", "numericComparison", "ratioRole", "ratioFraction", "ratioBoundary", "ratioThreshold", "denominatorBase", "relationDirection", "viewpoint", "phase", "eventTimeRelation", "lexicalModifier", "lawIdentity", "ordinalIndex")
+MEANING_TAGS = ("operation", "simpleEffect", "linking", "orientation", "boolean", "quantifier", "quantity", "quantityMagnitude", "indefiniteCardinality", "quantityUnit", "relationalEffect", "modality", "ascription", "legalBasis", "normativeTrigger", "participantRole", "enumerationExtent", "appositionReading", "predicativeContent", "referentConstraint", "numericComparison", "ratioRole", "ratioFraction", "ratioBoundary", "ratioThreshold", "denominatorBase", "relationDirection", "viewpoint", "phase", "eventTimeRelation", "lexicalModifier", "lawIdentity", "ordinalIndex", "linguisticModalForce", "linguisticModalFlavor")
 MEANING_LABELS = {
-    "zh": ("操作", "效果", "连接", "方向", "布尔标记", "量词", "数量条件", "数量值", "不定数量", "计量单位", "关系效果", "规范模态", "规范归属", "法源依据", "规范触发", "参与角色", "列举范围", "同位读法", "谓词内容", "指称约束", "数值比较", "比例角色", "分数", "比例界限", "比例阈值", "分母口径", "关系履行方向", "事件视点", "事件阶段", "相对事件时间", "谓词词汇修饰", "声明法名标识（非生效判断）", "序位（非数量）"),
-    "en": ("Operation", "Effect", "Linking", "Orientation", "Boolean marker", "Quantifier", "Quantity condition", "Quantity value", "Indefinite quantity", "Unit", "Relational effect", "Normative modality", "Ascription", "Legal basis", "Trigger", "Participant role", "Enumeration extent", "Apposition reading", "Predicative content", "Referent constraint", "Numerical comparison", "Ratio role", "Fraction", "Ratio boundary", "Ratio threshold", "Denominator basis", "Relation performance direction", "Event viewpoint", "Event phase", "Relative event time", "Lexical predicate modifier", "Declared instrument identity (not an applicability judgment)", "Ordinal position (not a quantity)"),
-    "fr": ("Opération", "Effet", "Liaison", "Orientation", "Marqueur booléen", "Quantificateur", "Condition quantitative", "Quantité", "Quantité indéfinie", "Unité", "Effet relationnel", "Modalité normative", "Ascription", "Fondement juridique", "Déclencheur", "Rôle du participant", "Étendue de l'énumération", "Lecture d'apposition", "Contenu prédicatif", "Contrainte référentielle", "Comparaison numérique", "Rôle proportionnel", "Fraction", "Limite proportionnelle", "Seuil proportionnel", "Base du dénominateur", "Direction de mise en œuvre", "Point de vue événementiel", "Phase événementielle", "Temps événementiel relatif", "Modificateur lexical du prédicat", "Identité déclarée de la loi (sans jugement d’applicabilité)", "Rang ordinal (pas une quantité)"),
+    "zh": ("操作", "效果", "连接", "方向", "布尔标记", "量词", "数量条件", "数量值", "不定数量", "计量单位", "关系效果", "规范模态", "规范归属", "法源依据", "规范触发", "参与角色", "列举范围", "同位读法", "谓词内容", "指称约束", "数值比较", "比例角色", "分数", "比例界限", "比例阈值", "分母口径", "关系履行方向", "事件视点", "事件阶段", "相对事件时间", "谓词词汇修饰", "声明法名标识（非生效判断）", "序位（非数量）", "语言模态强度", "语言模态性质"),
+    "en": ("Operation", "Effect", "Linking", "Orientation", "Boolean marker", "Quantifier", "Quantity condition", "Quantity value", "Indefinite quantity", "Unit", "Relational effect", "Normative modality", "Ascription", "Legal basis", "Trigger", "Participant role", "Enumeration extent", "Apposition reading", "Predicative content", "Referent constraint", "Numerical comparison", "Ratio role", "Fraction", "Ratio boundary", "Ratio threshold", "Denominator basis", "Relation performance direction", "Event viewpoint", "Event phase", "Relative event time", "Lexical predicate modifier", "Declared instrument identity (not an applicability judgment)", "Ordinal position (not a quantity)", "Linguistic modal force", "Linguistic modal flavor"),
+    "fr": ("Opération", "Effet", "Liaison", "Orientation", "Marqueur booléen", "Quantificateur", "Condition quantitative", "Quantité", "Quantité indéfinie", "Unité", "Effet relationnel", "Modalité normative", "Ascription", "Fondement juridique", "Déclencheur", "Rôle du participant", "Étendue de l'énumération", "Lecture d'apposition", "Contenu prédicatif", "Contrainte référentielle", "Comparaison numérique", "Rôle proportionnel", "Fraction", "Limite proportionnelle", "Seuil proportionnel", "Base du dénominateur", "Direction de mise en œuvre", "Point de vue événementiel", "Phase événementielle", "Temps événementiel relatif", "Modificateur lexical du prédicat", "Identité déclarée de la loi (sans jugement d’applicabilité)", "Rang ordinal (pas une quantité)", "Force modale linguistique", "Saveur modale linguistique"),
 }
 VALUE_LABELS = {
     "succession": ("时序先后", "temporal succession", "succession temporelle"),
@@ -157,6 +157,13 @@ VALUE_LABELS = {
     "parallelApplication": ("并行适用", "parallel application", "application parallèle"),
     "unifiedDirection": ("统一领导方式", "unified direction", "direction unifiée"),
     "substantiveFocus": ("实质指向", "substantive focus", "objet substantiel"),
+    "necessity": ("必要性", "necessity", "nécessité"),
+    "weakNecessity": ("弱必要性", "weak necessity", "nécessité faible"),
+    "possibility": ("可能性", "possibility", "possibilité"),
+    "epistemic": ("认识模态", "epistemic", "épistémique"),
+    "deontic": ("规范性语言模态", "deontic linguistic modality", "modalité déontique linguistique"),
+    "bouletic": ("愿望模态", "bouletic", "boulétique"),
+    "circumstantial": ("情境模态", "circumstantial", "circonstancielle"),
     "upperExtremum": ("上端极值", "upper extremum", "extrême supérieur"),
     "lowerExtremum": ("下端极值", "lower extremum", "extrême inférieur"),
     "comparisonDomain": ("比较范围", "comparison domain", "domaine de comparaison"),
@@ -270,6 +277,8 @@ ENUM_VALUES={
     "viewpoint": {"imperfective","perfective","perfect","prospective"},
     "phase": {"cessation","inception","continuation"},
     "lexicalModifier": {"gradualChange","stagedChange","persistentProgression","extendedDuration","eventualCulmination","furtherProgression","approximateExtent","markedDegree","increasedRate","autonomousDetermination","closeAssociation","principalFocus","transformativeCharacter","evaluativeGreatness","broadScope","sacredCharacter","continuingRelevance","additiveFocus","parallelApplication","unifiedDirection","substantiveFocus","grassrootsCharacter","massCharacter","selfGovernanceCharacter","localCharacter"},
+    "linguisticModalForce": {"necessity","weakNecessity","possibility"},
+    "linguisticModalFlavor": {"epistemic","deontic","bouletic","circumstantial"},
     "eventTimeRelation": {"before","after","asSoonAs","when_","whenever","while_","asLongAs","until_","since"},
 }
 ENUM_VALUES["modality"]=ENUM_VALUES["simpleEffect"]
