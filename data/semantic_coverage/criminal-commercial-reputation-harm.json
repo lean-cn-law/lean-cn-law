@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "221", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommercialReputationHarmCrime", "theorem": "CnLaw.Semantics.CriminalCommercialReputationHarm.art221_elements_iff"},
+  {"law_id": "cn_08_001", "article": "221", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommercialReputationHarmCrime", "theorem": "CnLaw.Semantics.CriminalCommercialReputationHarm.art221_fixed_term_bounds_iff"}
+]
