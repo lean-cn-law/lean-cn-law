@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Private opt-in Lake compiler adapter, for a single trusted POSIX job only."""
-import os,sys,subprocess as sp,json,hashlib,time,fcntl
+import os,sys,subprocess as sp,json,hashlib,time,fcntl,stat
 from pathlib import Path as P
 
 def h(f):
@@ -65,7 +65,7 @@ def reader_trial(ab,seal,unlock):
         unlock()
     return trial
 
-def resolve_context(args,policy,root,lean_path):
+def resolve_context(args,policy,root,lean_path,capture=None):
     if '--setup' not in args or '--json' not in args or args[-3]!='--setup':return
     if any(x.startswith(('--incr','--plugin','--run')) for x in args):return
     candidates=[P(x).resolve() for x in args if x.endswith('.lean')]
@@ -75,14 +75,26 @@ def resolve_context(args,policy,root,lean_path):
     if not src:return
     raw=source.read_bytes()
     if hashlib.sha256(raw).hexdigest()!=src:return
-    setupfile=P(args[-2]);setup=get(setupfile)
+    setupfile=P(args[-2])
+    if capture is None:setup=get(setupfile)
+    else:
+        # The resident broker receives the exact bytes that determine both
+        # its complete compiler key and the authenticated import-region plan.
+        # No second read can accidentally describe a different ModuleSetup.
+        expected=root/'.lake/build/ir'/source.relative_to(root).with_suffix('.setup.json')
+        if setupfile!=expected or setupfile.resolve(strict=True)!=setupfile:return
+        with os.fdopen(os.open(setupfile,os.O_RDONLY|os.O_NOFOLLOW),'rb') as stream:
+            st=os.fstat(stream.fileno());require(stat.S_ISREG(st.st_mode),'actual setup is not a regular file');before=[st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns]
+            setup_raw=stream.read();after=os.fstat(stream.fileno());require(before==[after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns],'actual setup changed while reading')
+        require(before==list(statkey(setupfile)) and setupfile.resolve(strict=True)==setupfile,'actual setup path changed while reading')
+        setup=json.loads(setup_raw)
     required={'name','isModule','importArts','dynlibs','plugins','options'}
     if required-set(setup) or set(setup)-(required|{'package','imports'}):return
     # No custom plugins in v1. A changed argument or import group cannot hit.
     if setup.get('plugins') or setup.get('isModule') or setup.get('imports'):return
     name=setup.pop('name',None)
     if not isinstance(name,str):return
-    sys.path.insert(0,str(root/'scripts'))
+    if str(root/'scripts') not in sys.path:sys.path.insert(0,str(root/'scripts'))
     from lean_module_path import source_path_for_module
     if source_path_for_module(name).as_posix()!=source.relative_to(root).as_posix():return
     if not all(x in args for x in ['-o','-i','-c']):return
@@ -99,6 +111,9 @@ def resolve_context(args,policy,root,lean_path):
     if hashlib.sha256(raw[:header['headerBytes']]).hexdigest()!=header['rawSHA']:return
     key=sig(dict(header=header,lean=policy['lean_sha'],job=policy['job'],setup=setup,flags=flags,
                  targets=list(outputs),libs=libs,path=lean_path,root=str(root)))
+    if capture is not None:
+        capture.update(source=src,setup=dict(sha=hashlib.sha256(setup_raw).hexdigest(),stat=before),
+                       descriptor=dict(importArts=setup['importArts'],dynlibs=setup['dynlibs']))
     return source,setupfile,name,outputs,key
 def context():
     return resolve_context(args,policy,root,os.environ.get('LEAN_PATH'))

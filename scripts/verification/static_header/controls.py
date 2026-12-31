@@ -146,7 +146,7 @@ with tempfile.TemporaryDirectory() as folder:
     stem=Path(paths[0]).with_suffix('');setup=j.root/'.lake/build/ir'/stem.with_suffix('.setup.json');setup.write_text('actual setup');argv=[str(j.root/paths[0])]
     for flag,tree,suffix in [('-o','lib/lean','.olean'),('-i','lib/lean','.ilean'),('-c','ir','.c')]:argv.extend([flag,str(j.root/'.lake/build'/tree/stem.with_suffix(suffix))])
     argv.extend(['--setup',str(setup),'--json'])
-    record=dict(module='Independent.A',source=inputs[str(j.root/paths[0])],setup=dict(sha=j.h(setup)),argv=argv,adapterSeconds=dict(context=1,queue=1,beforeLoad=1,afterLoad=1,outputs=1,other=1),phaseNs=[1,1,1,1],records=[dict(op,label='ordinary'),op])
+    record=dict(module='Independent.A',source=inputs[str(j.root/paths[0])],setup=dict(sha=j.h(setup)),argv=argv,adapterSeconds=dict(context=1,queue=1,beforeLoad=1,afterLoad=1,outputs=1,other=1),phaseNs=[1,1,1,1],contextSeconds=dict(resolve=1,region_prepare=1,other=1),records=[dict(op,label='ordinary'),op])
     result=j.cold_receipts(paths,chosen,inputs,[record]);assert (result['requested'],result['eligible'],result['resident'],result['ordinary_fallback'],result['ordinary_comparisons'])==(3,2,1,2,1)
     for bad in ([dict(record,module='Other.Wrong')],[record,record],[dict(record,source='wrong')],[dict(record,setup={'sha':'wrong'})],[dict(record,records=[dict(op,label='ordinary',stdout='forged'),op])]):
         try:j.cold_receipts(paths,chosen,inputs,bad)
@@ -180,3 +180,81 @@ if sys.platform != 'win32':
     assert resident.admitted_slots(3,12*G,4*G+900*1024**2,2,[800*1024**2])[0]==2
     assert resident.admitted_slots(3,12*G,2*G,2,[3*G])[0]==2
     print('Binary relay transport and bounded measured admission controls passed')
+
+# Demand-aware worker leases are bounded by exact reviewed raw-header roster
+# only as an upper bound. Actual setup keys must still match. These are
+# scheduling controls with no Lean invocation or substitute proof result.
+if sys.platform != 'win32':
+    import collections,threading,time
+    from concurrent.futures import ThreadPoolExecutor
+    from unittest.mock import patch
+    class FakeWorker:
+        def __init__(self,broker,key,path,lean_path,cohort):
+            self.key=key;self.path=path;self.cohort=cohort;self.count=0;self.assigned=0;self.tested=set();self.busy=True;self.closed=False
+        def close(self):assert not self.closed;self.closed=True
+    def fixture_broker(root,sizes,limit=3):
+        b=resident.Broker.__new__(resident.Broker);b.cv=threading.Condition();b.failed=None;b.workers=[];b.serial=0;b.job=root;b.admitted=limit;b.reserve=2*1024**3;b.cohort_sizes=collections.Counter(sizes);b.cohort_assigned=collections.Counter();b.retirements=[];b.capacity_waits=0;return b
+    def run_request(b,cohort,key,index):
+        w=b.acquire(key,'/actual/path',cohort);assert w.key==key and w.cohort==cohort and 1<=w.assigned<=resident.BOUND
+        # Real concurrent reservations/release; the work here is intentionally
+        # synthetic, not a formal compiler timing or proof comparison.
+        time.sleep(.001 if index%3 else .002)
+        with b.cv:w.count+=1
+        b.release(w)
+    with tempfile.TemporaryDirectory() as folder, patch.object(resident,'Worker',FakeWorker), patch.object(resident,'available_bytes',return_value=16*1024**3):
+        root=Path(folder);b=fixture_broker(root,{'B':56,'N':100})
+        with ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(lambda i:run_request(b,'B','actual-B',i),range(56)))
+        assert b.serial==2,b.serial
+        with ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(lambda i:run_request(b,'N','actual-N',i),range(100)))
+        for w in list(b.workers):b.retire(w,'complete')
+        assert b.serial==6 and b.cohort_assigned=={'B':56,'N':100},(b.serial,b.cohort_assigned)
+        assert sum(w['requests'] for w in b.retirements)==156 and all(w['requests']<=32 for w in b.retirements)
+        assert b.capacity_waits>0
+        try:b.acquire('actual-B','/actual/path','B')
+        except RuntimeError:pass
+        else:raise AssertionError('extra unreviewed cohort capacity accepted')
+        # The same raw header can split into different actual compiler keys;
+        # a one-worker lane may need a real eviction, never cross-key reuse.
+        b=fixture_broker(root,{'mixed':3},limit=1)
+        for i,key in enumerate(['actual-A','actual-B','actual-A']):run_request(b,'mixed',key,i)
+        for w in list(b.workers):b.retire(w,'complete')
+        assert b.serial==3 and [x['reason'] for x in b.retirements]==['different-key','different-key','complete']
+    print('Demand-aware bounded reservations: 56+100 -> 6 synthetic workers, actual-key split and extra-request rejection passed')
+
+    # Immutable import-plan cache: exact same actual descriptor may reuse
+    # canonical path validation, never a changed file or a linked ancestor.
+    with tempfile.TemporaryDirectory() as folder:
+        root=Path(folder).resolve();parent=root/'package'/'lib';parent.mkdir(parents=True);p=parent/'A.olean';p.write_bytes(b'actual region');q=parent/'A.ir.sig';q.write_bytes(b'actual IR')
+        desc=dict(importArts={'A':[[str(p)]]},dynlibs=[]);ledger=resident.RegionLedger([root])
+        plan=ledger.prepare(desc);assert ledger.prepare(desc)==plan and ledger.metrics['descriptor_hits']==1 and ledger.metrics['initial_region_hashes']==1
+        changed=dict(importArts={'A':[[str(p)],[str(q)]]},dynlibs=[]);other=ledger.prepare(changed);assert other!=plan and ledger.metrics['descriptor_misses']==2 and ledger.metrics['initial_region_hashes']==2
+        ledger.finish();assert ledger.metrics['final_region_hashes']==2
+        old=parent/'saved';p.rename(old);p.symlink_to(old)
+        try:ledger.prepare(desc)
+        except RuntimeError:pass
+        else:raise AssertionError('same-content symlink region accepted')
+        p.unlink();old.rename(p)
+        ledger=resident.RegionLedger([root]);plan=ledger.prepare(desc);move=root/'moved-lib';parent.rename(move);parent.symlink_to(move,target_is_directory=True)
+        try:ledger.authenticate(plan)
+        except RuntimeError:pass
+        else:raise AssertionError('same-content symlink ancestor accepted')
+        parent.unlink();move.rename(parent)
+        ledger=resident.RegionLedger([root]);plan=ledger.prepare(desc);p.write_bytes(b'changed bytes')
+        for action in (lambda:ledger.authenticate(plan),ledger.finish):
+            try:action()
+            except RuntimeError:pass
+            else:raise AssertionError('changed exact region accepted')
+    print('Exact shared import descriptor, file/ancestor replacement and final digest controls passed')
+
+    # Setup bytes captured with the actual key: two identical setup plans
+    # differing only in the real module name can share a validation plan;
+    # an identically shaped setup at a wrong output path cannot accelerate.
+    with tempfile.TemporaryDirectory() as folder:
+        root=Path(folder).resolve();policy={'sources':{},'headers':{},'lean_sha':'T','job':'J'};entries=[]
+        for n in ['A','B']:
+            source=root/f'Independent/{n}.lean';source.parent.mkdir(parents=True,exist_ok=True);raw=b'fixture';source.write_bytes(raw);sha=hashlib.sha256(raw).hexdigest();policy['sources'][str(source)]=sha;policy['headers'][str(source)]={'imports':[],'rawSHA':sha,'headerBytes':len(raw)}
+            lib=root/'.lake/build/lib/lean/Independent';ir=root/'.lake/build/ir/Independent';lib.mkdir(parents=True,exist_ok=True);ir.mkdir(parents=True,exist_ok=True);setup=ir/f'{n}.setup.json';setup.write_text(json.dumps(dict(name='Independent.'+n,isModule=False,importArts={},dynlibs=[],plugins=[],options={})))
+            args=[str(source),'-o',str(lib/f'{n}.olean'),'-i',str(lib/f'{n}.ilean'),'-c',str(ir/f'{n}.c'),'--setup',str(setup),'--json'];captured={};entry=m.resolve_context(args,policy,root,'/actual/path',captured);assert entry and captured['setup']==m.bind(setup) and captured['source']==sha;entries.append((entry,captured))
+            wrong=root/f'{n}.setup.json';wrong.write_bytes(setup.read_bytes());args[-2]=str(wrong);bad={};assert m.resolve_context(args,policy,root,'/actual/path',bad) is None and not bad
+        assert entries[0][0][4]==entries[1][0][4] and entries[0][1]['descriptor']==entries[1][1]['descriptor'] and entries[0][1]['setup']!=entries[1][1]['setup']
+    print('Single authenticated actual setup bytes and wrong setup path controls passed')

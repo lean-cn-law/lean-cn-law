@@ -191,7 +191,7 @@ def cold_receipts(paths,chosen,files,reports):
         setup=root/'.lake/build/ir'/stem.with_suffix('.setup.json')
         argv=r['argv']
         check(r['setup']['sha']==h(setup) and argv[argv.index('-o')-1]==str(source) and argv[argv.index('--setup')+1]==str(setup) and all(argv[argv.index(k)+1]==str(p) for k,p in outputs.items()),'resident actual call/setup drift')
-        check(set(r['adapterSeconds'])=={'context','queue','beforeLoad','afterLoad','outputs','other'} and len(r['phaseNs'])==4,'incomplete actual native phase receipt')
+        check(set(r['adapterSeconds'])=={'context','queue','beforeLoad','afterLoad','outputs','other'} and set(r['contextSeconds'])=={'resolve','region_prepare','other'} and len(r['phaseNs'])==4,'incomplete actual native phase receipt')
         labels=[x['label'] for x in r['records']]
         check(labels in (['resident'],['ordinary','resident']),'invalid actual resident phase')
         final=r['records'][-1]
@@ -199,7 +199,7 @@ def cold_receipts(paths,chosen,files,reports):
         if labels==['ordinary','resident']:
             check(all(r['records'][0][k]==final[k] for k in ('artifacts','stdout','stderr')),'resident comparison drift');ordinary+=1
         else:warm+=1
-    return dict(adapter_seconds={k:sum(r["adapterSeconds"][k] for r in reports) for k in ("context","queue","beforeLoad","afterLoad","outputs","other")},native_phase_seconds={k:sum(r["phaseNs"][i] for r in reports)/1e9 for i,k in enumerate(("frontend","olean","ilean","c"))},requested=len(paths),eligible=len(eligible),resident=len(names),ordinary_fallback=len(paths)-len(names),ordinary_comparisons=ordinary,warm_only=warm,trace_sha=fingerprint(traces),resident_receipts_sha=fingerprint(sorted(reports,key=lambda r:r['module'])),phase_seconds={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','resident')})
+    return dict(context_detail_seconds={k:sum(r["contextSeconds"][k] for r in reports) for k in ("resolve","region_prepare","other")},adapter_seconds={k:sum(r["adapterSeconds"][k] for r in reports) for k in ("context","queue","beforeLoad","afterLoad","outputs","other")},native_phase_seconds={k:sum(r["phaseNs"][i] for r in reports)/1e9 for i,k in enumerate(("frontend","olean","ilean","c"))},requested=len(paths),eligible=len(eligible),resident=len(names),ordinary_fallback=len(paths)-len(names),ordinary_comparisons=ordinary,warm_only=warm,trace_sha=fingerprint(traces),resident_receipts_sha=fingerprint(sorted(reports,key=lambda r:r['module'])),phase_seconds={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','resident')})
 
 def cold_resident_build(paths,run_native,*,approval,workers=2):
     """Reviewed exact cold roster, no prewarmed or externally supplied native artifacts.
@@ -306,7 +306,7 @@ def main():
             dependencies=t2-t1,recognition=t3-t2,seal=start-t3+launched["preparation_seconds"],workspace=elapsed,
             recheck=end-recheckStart,noBuildSeconds=noBuildSeconds,total=end-t0),source=seal,
             commit=context['candidate'],stockLakeNoBuild=True)
-        if resident:summary.update(worker_telemetry=launched["worker_telemetry"],relay=launched["relay"])
+        if resident:summary.update(worker_telemetry=launched["worker_telemetry"],relay=launched["relay"],context_detail_seconds={k:sum(r["contextSeconds"][k] for r in reports) for k in ("resolve","region_prepare","other")})
         print(json.dumps(dict(summary,measured=reports)))
         if mode=='--ab':
             check(len(reports)==len(chosen) and groups==1,'need all three real same-setup compiler calls; ordinary Lake hits are not measurements')

@@ -4,7 +4,7 @@ Only the existing exact source/setup eligibility check can dispatch a resident c
 """
 from contextlib import contextmanager
 from pathlib import Path
-import json, os, re, select, socketserver, struct, subprocess, threading, time
+import collections, json, os, re, select, socketserver, stat, struct, subprocess, threading, time
 import compiler
 
 CAP=5*1024**3
@@ -55,8 +55,8 @@ def admitted_slots(limit,available,rss,count,observed):
     return min(ceiling,count+headroom//reserve),reserve
 
 
-def imports(setup,allowed=None):
-    obj=json.loads(setup.read_bytes());paths=set()
+def imports(setup,allowed=None,descriptor=None):
+    obj=json.loads(setup.read_bytes()) if descriptor is None else descriptor;paths=set()
     for entry in obj['importArts'].values():
         require(isinstance(entry,list) and len(entry) in (1,2) and isinstance(entry[0],list) and 1<=len(entry[0])<=3 and (len(entry)==1 or isinstance(entry[1],list) and len(entry[1])<=2),'unknown pinned ImportArtifacts shape')
         for group in entry:
@@ -68,6 +68,71 @@ def imports(setup,allowed=None):
         p=Path(name);require(p.is_absolute() and p.resolve(strict=True)==p and p.is_file() and not p.is_symlink(),'noncanonical imported library');paths.add(p)
     if allowed is not None:require(all(any(p.is_relative_to(root) for root in allowed) for p in paths),'import region outside reviewed workspace/toolchain')
     return paths
+
+def file_identity(path):
+    s=os.lstat(path);require(stat.S_ISREG(s.st_mode),'nonregular imported region')
+    return (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns,s.st_mode)
+
+def directory_identity(path):
+    s=os.lstat(path);require(stat.S_ISDIR(s.st_mode),'noncanonical import ancestor')
+    # Lake may create other files in this directory. Its inode/device/mode
+    # and the absence of links are the relevant path identity, not mtime.
+    return (s.st_dev,s.st_ino,s.st_mode)
+
+def digest_region(path,identity):
+    # Open the exact regular file without following a replacement symlink.
+    def from_stat(s):return (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns,s.st_mode)
+    with os.fdopen(os.open(path,os.O_RDONLY|os.O_NOFOLLOW),'rb') as stream:
+        require(from_stat(os.fstat(stream.fileno()))==identity,'import region replaced before digest')
+        sha=compiler.hashlib.file_digest(stream,'sha256').hexdigest()
+        require(from_stat(os.fstat(stream.fileno()))==identity and file_identity(path)==identity,'import region changed during digest')
+    return dict(sha=sha,stat=list(identity[:5]))
+
+class RegionLedger:
+    """Same-job immutable validation plan, not a cache of legal meanings.
+    One full canonical validation per identical actual import descriptor;
+    every request still checks exact regular-file/ancestor identities and
+    the job closes with full content rehashes. Never reuse a changed path.
+    """
+    def __init__(self,allowed):
+        self.allowed=allowed;self.plans={};self.regions={};self.directories={};self.metrics=collections.Counter()
+    def prepare(self,descriptor):
+        encoded=json.dumps(descriptor,sort_keys=True,separators=(',',':'))
+        key=compiler.hashlib.sha256(encoded.encode()).hexdigest()
+        if key in self.plans:
+            self.metrics['descriptor_hits']+=1
+            plan=self.plans[key];require(plan[0]==encoded,'import descriptor collision')
+        else:
+            self.metrics['descriptor_misses']+=1
+            paths=tuple(sorted(imports(None,self.allowed,descriptor)));dirs=tuple(sorted({q for p in paths for q in p.parents}))
+            self.metrics['canonical_region_checks']+=len(paths)
+            for q in dirs:
+                identity=directory_identity(q)
+                if q in self.directories:require(self.directories[q]==identity,'import ancestor changed during job')
+                else:self.directories[q]=identity
+            for p in paths:
+                identity=file_identity(p)
+                if p in self.regions:require(self.regions[p][0]==identity,'import region changed during job')
+                else:
+                    receipt=digest_region(p,identity)
+                    self.regions[p]=(identity,receipt);self.metrics['initial_region_hashes']+=1
+            plan=(encoded,paths,dirs);self.plans[key]=plan
+        self.authenticate(plan)
+        return plan
+    def authenticate(self,plan):
+        _,paths,dirs=plan
+        for q in dirs:
+            require(directory_identity(q)==self.directories[q],'import ancestor changed during resident job')
+            self.metrics['directory_identity_checks']+=1
+        for p in paths:
+            require(file_identity(p)==self.regions[p][0],'import changed during resident job')
+            self.metrics['file_identity_checks']+=1
+    def finish(self):
+        for q,identity in self.directories.items():require(directory_identity(q)==identity,'import ancestor changed before final digest')
+        for p,(identity,receipt) in self.regions.items():
+            require(file_identity(p)==identity and digest_region(p,identity)==receipt,'resident imported bytes changed during job')
+            self.metrics['final_region_hashes']+=1
+
 
 def outputs_for(root,source,setup,outputs):
     rel=source.relative_to(root);build=root/'.lake/build';expected={'-o':build/'lib/lean'/rel.with_suffix('.olean'),'-i':build/'lib/lean'/rel.with_suffix('.ilean'),'-c':build/'ir'/rel.with_suffix('.c')}
@@ -97,8 +162,8 @@ def response(result):
     return struct.pack('!III',status,len(out),len(err))+out+err
 
 class Worker:
-    def __init__(self,broker,key,path,lean_path):
-        self.key=key;self.count=0;self.tested=set();self.busy=True;self.failed=False;self.path=path
+    def __init__(self,broker,key,path,lean_path,cohort):
+        self.key=key;self.cohort=cohort;self.count=0;self.assigned=0;self.tested=set();self.busy=True;self.failed=False;self.path=path
         path.mkdir();self.err=(path/'stderr').open('wb')
         self.proc=subprocess.Popen([broker.native,str(broker.lean.parent.parent),'--stream'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self.err,env={**os.environ,'LEAN_PATH':lean_path,'LEAN_NUM_THREADS':'1'})
     def request(self,req):
@@ -123,7 +188,7 @@ class Broker:
     def __init__(self,job,policy):
         self.job=job;self.policy=policy;self.root=Path(policy['root']);self.lean=Path(policy['lean']);self.native=policy['resident']['native'];self.native_sha=policy['resident']['sha'];self.limit=policy['resident']['workers'];require(type(self.limit) is int and 1<=self.limit<=6,'invalid resident worker bound');self.native_receipt=compiler.bind(Path(self.native));self.lean_receipt=compiler.bind(self.lean);require(self.native_receipt['sha']==self.native_sha and self.lean_receipt['sha']==policy['lean_sha'],'native/compiler identity drift')
         self.relay=Path(policy['resident']['relay']);self.relay_receipt=compiler.bind(self.relay);require(self.relay_receipt['sha']==policy['resident']['relay_sha'],'reviewed relay identity drift')
-        self.initial_available=available_bytes();require(self.initial_available>=2*FLOOR,'insufficient initial available memory');self.cv=threading.Condition();self.workers=[];self.regions={};self.names=set();self.failed=None;self.serial=0;self.stop=threading.Event();self.peak=0;self.minimum=self.initial_available;self.worker_peaks={};self.baseline_peaks={};self.baselines={};self.peak_native=0;self.peak_baseline=0;self.admitted,self.reserve=admitted_slots(self.limit,self.initial_available,0,0,[]);self.max_active=0;self.admission=[dict(slots=self.admitted,reserve=self.reserve,available=self.initial_available,rss=0)]
+        self.initial_available=available_bytes();require(self.initial_available>=2*FLOOR,'insufficient initial available memory');self.cv=threading.Condition();self.workers=[];self.names=set();self.ledger=RegionLedger([self.root/'.lake/build',self.root/'.lake/packages',self.lean.parent.parent/'lib']);self.region_lock=threading.Lock();require(set(policy['headers'])==set(policy['sources']),'reviewed source/header roster differs');self.cohort_by_source={p:compiler.sig(header) for p,header in policy['headers'].items()};self.cohort_sizes=collections.Counter(self.cohort_by_source.values());self.cohort_assigned=collections.Counter();self.retirements=[];self.capacity_waits=0;self.failed=None;self.serial=0;self.stop=threading.Event();self.peak=0;self.minimum=self.initial_available;self.worker_peaks={};self.baseline_peaks={};self.baselines={};self.peak_native=0;self.peak_baseline=0;self.admitted,self.reserve=admitted_slots(self.limit,self.initial_available,0,0,[]);self.max_active=0;self.admission=[dict(slots=self.admitted,reserve=self.reserve,available=self.initial_available,rss=0)]
         self.watch=threading.Thread(target=self.monitor,daemon=True);self.watch.start()
     def monitor(self):
         while not self.stop.wait(.1):
@@ -156,28 +221,45 @@ class Broker:
                         if proc.poll() is None:proc.terminate()
                     self.cv.notify_all()
                 return
-    def authenticate(self,paths):
-        with self.cv:
-            for p in paths:
-                if p not in self.regions:self.regions[p]=compiler.bind(p)
-                else:require(list(compiler.statkey(p))==self.regions[p]['stat'],'import changed during resident job')
-    def acquire(self,key,lean_path):
+    def remaining(self,cohort):
+        return self.cohort_sizes[cohort]-self.cohort_assigned[cohort]
+    def retire(self,w,reason):
+        require(not w.busy and w.count<=w.assigned<=BOUND,'unsafe resident retirement')
+        w.close();self.workers.remove(w)
+        self.retirements.append(dict(worker=w.path.name,cohort=w.cohort,key=w.key,reason=reason,assigned=w.assigned,requests=w.count,ordinary_comparisons=len(w.tested),cohort_remaining=self.remaining(w.cohort)))
+    def acquire(self,key,lean_path,cohort):
+        waited=False
         with self.cv:
             while True:
                 require(self.failed is None,self.failed)
-                for w in self.workers:
-                    if w.key==key and not w.busy and w.count<BOUND:w.busy=True;return w
+                remaining=self.remaining(cohort);require(remaining>0,'resident request exceeds reviewed cohort')
+                matching=[w for w in self.workers if w.key==key]
+                require(all(w.cohort==cohort for w in matching),'inconsistent actual compiler cohort')
+                idle=next((w for w in matching if not w.busy and w.assigned<BOUND),None)
+                if idle is not None:
+                    idle.busy=True;idle.assigned+=1;self.cohort_assigned[cohort]+=1;return idle
+                # Remaining reviewed raw-header demand is an UPPER bound:
+                # setup/flag changes can split actual keys or fall back, but
+                # never permit actual-key reuse. If already leased compatible
+                # workers have enough reserved capacity, wait rather than
+                # import another header and repeat two genuine comparisons.
+                capacity=sum(BOUND-w.assigned for w in matching)
+                if matching and remaining<=capacity:
+                    if not waited:self.capacity_waits+=1;waited=True
+                    self.cv.wait();continue
                 if len(self.workers)<self.admitted:break
-                idle=next((w for w in self.workers if not w.busy),None)
-                if idle is not None:idle.close();self.workers.remove(idle);break
+                others=[w for w in self.workers if not w.busy]
+                if others:
+                    idle=min(others,key=lambda w:(self.remaining(w.cohort)>0,BOUND-w.assigned,w.path.name))
+                    self.retire(idle,'different-key');break
                 self.cv.wait()
             require(available_bytes()>=FLOOR+self.reserve,'resident worker admission headroom changed')
-            self.serial+=1;w=Worker(self,key,self.job/f'resident-worker-{self.serial}',lean_path);self.workers.append(w);return w
+            self.serial+=1;w=Worker(self,key,self.job/f'resident-worker-{self.serial}',lean_path,cohort);w.assigned=1;self.cohort_assigned[cohort]+=1;self.workers.append(w);return w
     def release(self,w):
         with self.cv:
             try:
-                if w.count>=BOUND:w.close();self.workers.remove(w)
-                else:w.busy=False
+                require(w.count<=w.assigned<=BOUND,'resident reservation mismatch');w.busy=False
+                if w.assigned>=BOUND:self.retire(w,'bound')
             except Exception as exc:self.failed=str(exc);raise
             finally:self.cv.notify_all()
     def invoke(self,obj):
@@ -185,20 +267,26 @@ class Broker:
         require(set(obj)=={'argv','leanPath','lean'} and obj['lean']==str(self.lean) and isinstance(obj['argv'],list) and all(isinstance(x,str) for x in obj['argv']) and isinstance(obj['leanPath'],str),'invalid compiler request')
         args=obj['argv'];lean_path=obj['leanPath']
         require(list(compiler.statkey(self.relay))==self.relay_receipt['stat'] and list(compiler.statkey(self.lean))==self.lean_receipt['stat'],'reviewed relay/compiler identity drift')
-        try:entry=compiler.resolve_context(args,self.policy,self.root,lean_path)
+        capture={};resolve_start=time.monotonic()
+        try:entry=compiler.resolve_context(args,self.policy,self.root,lean_path,capture)
         except (ValueError,KeyError,TypeError,OSError):entry=None
+        resolve_seconds=time.monotonic()-resolve_start
         if entry is None:return dict(ordinaryFallback=True)
         source,setup,name,outputs,key=entry
         if not outputs_for(self.root,source,setup,outputs):return dict(ordinaryFallback=True)
         flags=args[:args.index('-o')-1]
         if not all(v.startswith('-D') and '=' in v[2:] for v in flags):return dict(ordinaryFallback=True)
-        paths=imports(setup,[self.root/'.lake/build',self.root/'.lake/packages',self.lean.parent.parent/'lib']);self.authenticate(paths);setup_receipt=compiler.bind(setup);source_sha=compiler.h(source)
+        auth_start=time.monotonic()
+        with self.region_lock:plan=self.ledger.prepare(capture['descriptor'])
+        auth_seconds=time.monotonic()-auth_start;setup_receipt=capture['setup'];source_sha=capture['source'];cohort=self.cohort_by_source[str(source)]
         require(source_sha==self.policy['sources'][str(source)] and list(compiler.statkey(Path(self.native)))==self.native_receipt['stat'] and list(compiler.statkey(self.lean))==self.lean_receipt['stat'],'source or compiler changed')
         with self.cv:
             require(name not in self.names,'duplicate actual compiler request');self.names.add(name)
-        queued=time.monotonic();w=self.acquire(key,lean_path);acquired=time.monotonic()
+        queued=time.monotonic();w=self.acquire(key,lean_path,cohort);acquired=time.monotonic()
         try:
-            pre=time.monotonic();require(compiler.resolve_context(args,self.policy,self.root,lean_path)==entry,'actual compiler call changed while queued');self.authenticate(paths);before_seconds=time.monotonic()-pre
+            pre=time.monotonic();fresh={};require(compiler.resolve_context(args,self.policy,self.root,lean_path,fresh)==entry and fresh==capture,'actual compiler call changed while queued')
+            with self.region_lock:self.ledger.authenticate(plan)
+            before_seconds=time.monotonic()-pre
             trial=self.policy['ab'] or len(w.tested)<2
             temp=self.job/('resident-result-'+compiler.sig(name));temp.mkdir();stdout=temp/'stdout';stderr=temp/'stderr';records=[]
             def record(label,start,actual,sout,serr):
@@ -224,9 +312,11 @@ class Broker:
             if not info['ok']:return wire(1,sout,serr)
             records.append(record('resident',start,outputs,sout,serr))
             if trial:require(compiler.same(records[0],records[-1]),'resident compiler artifacts or diagnostics differed');w.tested.add(name)
-            post=time.monotonic();self.authenticate(paths);require(compiler.bind(setup)==setup_receipt and compiler.h(source)==source_sha,'source/setup changed during call');after_seconds=time.monotonic()-post
+            post=time.monotonic()
+            with self.region_lock:self.ledger.authenticate(plan)
+            require(setup.resolve(strict=True)==setup and not setup.is_symlink() and compiler.bind(setup)==setup_receipt and source.resolve(strict=True)==source and compiler.h(source)==source_sha,'source/setup changed during call');after_seconds=time.monotonic()-post
             adapter=dict(context=queued-entered,queue=acquired-queued,beforeLoad=before_seconds,afterLoad=after_seconds,outputs=sum(r['outputSeconds'] for r in records));adapter['other']=max(0,time.monotonic()-entered-sum(adapter.values())-sum(r['seconds'] for r in records))
-            compiler.put(self.job/(compiler.sig(name)+'.record.json'),dict(module=name,key=key,argv=args,source=source_sha,setup=setup_receipt,records=records,adapterSeconds=adapter,phaseNs=info['phaseNs']))
+            compiler.put(self.job/(compiler.sig(name)+'.record.json'),dict(module=name,key=key,argv=args,source=source_sha,setup=setup_receipt,records=records,adapterSeconds=adapter,phaseNs=info['phaseNs'],contextSeconds=dict(resolve=resolve_seconds,region_prepare=auth_seconds,other=max(0,queued-entered-resolve_seconds-auth_seconds))))
             return wire(0,sout,serr)
         except Exception as exc:
             with self.cv:self.failed=str(exc);self.cv.notify_all()
@@ -239,14 +329,14 @@ class Broker:
             errors.append('ordinary comparison process still active at close')
             for proc,_ in self.baselines.values():
                 if proc.poll() is None:proc.terminate()
-        for w in self.workers:
-            try:w.close()
+        for w in list(self.workers):
+            try:self.retire(w,'complete')
             except Exception as exc:errors.append(str(exc))
         require(self.failed is None and not errors,self.failed or '; '.join(errors))
-        require(all(compiler.bind(p)==receipt for p,receipt in self.regions.items()),'resident imported bytes changed during job')
+        self.ledger.finish()
         require(compiler.bind(Path(self.native))==self.native_receipt and compiler.bind(self.lean)==self.lean_receipt and compiler.bind(self.relay)==self.relay_receipt,'resident native/compiler/relay changed')
     def measurements(self):
-        return dict(requested_max=self.limit,worker_spawns=self.serial,maximum_sampled_workers=self.max_active,peak_combined_rss_bytes=self.peak,peak_native_rss_bytes=self.peak_native,peak_ordinary_comparison_rss_bytes=self.peak_baseline,minimum_available_bytes=self.minimum,worker_peaks=self.worker_peaks,ordinary_comparison_peaks=self.baseline_peaks,admission=self.admission,cpu_capacity=cpu_capacity())
+        return dict(requested_max=self.limit,worker_spawns=self.serial,maximum_sampled_workers=self.max_active,peak_combined_rss_bytes=self.peak,peak_native_rss_bytes=self.peak_native,peak_ordinary_comparison_rss_bytes=self.peak_baseline,minimum_available_bytes=self.minimum,worker_peaks=self.worker_peaks,ordinary_comparison_peaks=self.baseline_peaks,admission=self.admission,cpu_capacity=cpu_capacity(),capacity_waits=self.capacity_waits,cohort_sizes=dict(self.cohort_sizes),cohort_assigned=dict(self.cohort_assigned),worker_retirements=self.retirements,region_validation=dict(self.ledger.metrics))
 
 @contextmanager
 def serve(job,policy):
