@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_027",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.LawyersAndNotarization.ForeignRelatedLegalServices",
+    "theorem": "CnLaw.Semantics.Administrative.LawyersAndNotarization.ForeignRelatedLegalServices.art7_foreign_related_legal_services_iff"
+  }
+]
