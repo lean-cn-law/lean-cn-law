@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.SettlementRulingAndSecuredRights",
+    "theorem": "CnLaw.Semantics.Bankruptcy.SettlementRulingAndSecuredRights.art96_settlement_ruling_iff"
+  }
+]
