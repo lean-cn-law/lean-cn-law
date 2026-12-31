@@ -44,10 +44,10 @@ private def projectItem (phrase : String) (expected : List (Action × Subject))
   let power ← (list.powerItem address).toOption
   let actor ← power.subject
   let pairs ← listedPairsForItem power
-  let [prefix,body,suffix] ← item.children | none
+  let [openingMark,body,closingMark] ← item.children | none
   guard (power.item.id == item.id && power.modality.modality == some kind &&
-    prefix.node.row.grammar.category == .lex .PUNCT &&
-    suffix.node.row.grammar.category == .lex .PUNCT &&
+    openingMark.node.row.grammar.category == .lex .PUNCT &&
+    closingMark.node.row.grammar.category == .lex .PUNCT &&
     body.spelling == phrase && enumerationAgrees pairs expected)
   return {kind,who := actor.spelling,what := body.spelling,quote := item.spelling}
 
