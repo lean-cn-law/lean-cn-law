@@ -846,12 +846,16 @@ private def laborReview42 (e : Edition) : Option Bool := do
     copied.target.ref == employment.ref)
   -- Retain the genuine citing tree but remove the registered term target,
   -- or redirect it to a different real sentence without that term.
-  let missing : Registry Edition := {db with targets := fun key edition name =>
-    if key == citingKey && name == `laborRights.laborTerm then [] else db.targets key edition name}
-  let wrong : Registry Edition := {db with targets := fun key edition name =>
+  let missingTargets (key : ProvisionId) (edition : Edition) (name : Lean.Name) :
+      List (ProvisionId × Lean.Name) :=
+    if key == citingKey && name == `laborRights.laborTerm then [] else db.targets key edition name
+  let wrongTargets (key : ProvisionId) (edition : Edition) (name : Lean.Name) :
+      List (ProvisionId × Lean.Name) :=
     if key == citingKey && name == `laborRights.laborTerm then
       [(article42.key `preEmploymentTraining,`laborRights.laborTerm)]
-    else db.targets key edition name}
+    else db.targets key edition name
+  let missing : Registry Edition := {db with targets := missingTargets}
+  let wrong : Registry Edition := {db with targets := wrongTargets}
   for altered in [missing,wrong] do
     let selected ← (altered.atEdition citingKey e).toOption
     let leaf ← Cursor.at? selected labor.id

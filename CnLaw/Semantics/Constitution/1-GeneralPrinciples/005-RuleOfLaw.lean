@@ -504,17 +504,23 @@ private def changedSupremacy5 (e : Edition) (mode : Nat) : Bool := (show Option 
     if mode == 0 && i == localScope.id then {row with grammar.dependency := some .obj}
     else if mode == 1 && i == action.id then {row with grammar.dependency := some .obj}
     else if mode == 2 && i == constitution.id then
-      {row with value := row.value.map (List.map fun b => {b with identity := some (key5 "nationalLaw")})}
+      -- The actual constitution occurrence is now a named citation, not a direct value.
+      {row with value := some [⟨none, some (key5 "nationalLaw"), none, none⟩],
+                grammar.references := row.grammar.references.filter
+                  (fun l => match l with | .alias .. | .exported _ => false | _ => true)}
     else if mode == 3 && i == adminScope.id then {row with grammar.dependency := some .amod}
     else if mode == 4 && i == instruments.id then {row with group := some .all}
     else row
   let tree ← certify changed
-  guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
+  guard (changed != rows && tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
   let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
     if id == s.record.site.identity && edition == e then .ok ⟨s.record.site,tree⟩ else db.record id edition
   let modified : Registry Edition := {db with record := alternate}
   let selected ← (modified.atEdition s.record.site.identity e).toOption
   let after := (← (query selected `constitutionalSupremacy).toOption).cursor
+  if mode == 2 then
+    let changedBoundary := (← (query selected `constitutionalSupremacy.constitution).toOption).cursor
+    guard (changedBoundary.id == constitution.id && changedBoundary.identity == some (key5 "nationalLaw"))
   return (superior after .prohibition).isNone
   ).getD false
 #guard HistoricalCorpus.supportedEditions.all fun e => (List.range 5).all (changedSupremacy5 e)

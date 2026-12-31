@@ -223,10 +223,10 @@ private def wrongMember := { StateInstitution.article111 with
     { sentence with rows := sentence.rows.map fun (timed : TimedRow Label Bindings) =>
       if timed.row.names.contains `grassrootsStatus.villagers then
         { timed with row := { timed.row with grammar := { timed.row.grammar with
-          references := timed.row.grammar.references.map fun r =>
+          references := timed.row.grammar.references.map fun (r : Link) =>
             match r with
-            | .alias name _ (.categoryDeclaration key) =>
-              .alias name `grassrootsStatus.residentialArea (.categoryDeclaration key)
+            | Link.alias name _ (AliasView.categoryDeclaration key) =>
+              Link.alias name `grassrootsStatus.residentialArea (AliasView.categoryDeclaration key)
             | _ => r } } }
       else timed } }
 

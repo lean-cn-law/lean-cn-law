@@ -431,7 +431,7 @@ private def damaged18 (e : Edition) (owner name : Lean.Name) : Bool := (show Opt
 private def jointHolder : ObjectId := ⟨"facts.joint-holder"⟩
 private def foreignPerson : ObjectId := ⟨"facts.foreign-person"⟩
 
-#guard (HistoricalCorpus.registryFor [article18,GeneralPrinciple.article1,EconomicSystem.article6]).toOption.any fun db =>
+#guard (HistoricalCorpus.registryFor articles18).toOption.any fun db =>
   HistoricalCorpus.supportedEditions.all fun e =>
     (do
       let source ← (db.atEdition (article18.key `protectEntities) e).toOption

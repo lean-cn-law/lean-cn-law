@@ -283,6 +283,7 @@ end CnLaw.Semantics.Constitution.EconomicSystem
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
@@ -296,7 +297,8 @@ namespace CnLaw.ConstitutionArticle6Checks
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.EconomicSystem
 open CnLaw.Semantics.Constitution.Tests.Sources
-private def inputs6 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article4,article6]
+private def inputs6 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,
+  CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble,article1,article4,article6]
 private def old6 (e : Edition) : Bool := [.enacted1982,.amended1988,.amended1993].contains e
 private def id6 (key : String) : ObjectId := ⟨"cn.constitution.art6." ++ key⟩
 private def states6 : List FactStatus := [.established,.negated,.undetermined]
@@ -556,6 +558,7 @@ private def attribution6 (e : Edition) : Bool := (show Option Bool from do
   guard (a.subject.id == system.id && a.subject.identity == some (id6 "socialistEconomicSystem") &&
     a.properties.mapM Cursor.identity == some [id6 "economicDomain"] &&
     b.subject.id == domain.id && b.properties.map (·.id) == [ideology.id] &&
+    ideology.objectId.toOption == some ⟨"cn.constitution.socialism"⟩ &&
     c.subject.id == qualified.id && c.properties.map (·.id) == [state.id] &&
     d.subject.id == basis.id && d.properties.map (·.id) == [national.id] &&
     modifier.attribution.toOption.isNone && state.attribution.toOption.isNone)
