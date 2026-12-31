@@ -103,13 +103,13 @@ private def explicitNamedTermReference (s : Syntax) : Bool := Id.run do
   let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? $[$_:articleNodeWindow]? as $_:ident , $note:term) := (⟨s⟩ : TSyntax `articleIndentedLine) | return false
   let `({ $fields:structInstField,* }) := note | return false
   let names := fields.getElems.toList.filterMap fun field =>
-    match field with
+    match field.raw with
     | `(Lean.Parser.Term.structInstField| $name:ident := $_:term) => some name.getId
     | _ => none
   unless names.length == fields.getElems.size && names.eraseDups.length == names.length &&
       names.all (fun name => [`description,`explanation,`value].contains name) do return false
   return fields.getElems.any fun field =>
-    match field with
+    match field.raw with
     | `(Lean.Parser.Term.structInstField| $name:ident := .term $target:ident) =>
       name.getId == `value && !target.getId.isAnonymous
     | _ => false
@@ -117,10 +117,10 @@ private def explicitNamedTermReference (s : Syntax) : Bool := Id.run do
 private def checkExplicitSourceSpellingCoverage : CommandElabM Unit := do
   let env ← getEnv
   let cases : List (String × Bool) := [
-    ("| NOUN .nsubj through .old use_term prior.term\n  | NOUN "subject"",true),
-    ("| NOUN use_term prior.term\n  | NOUN "subject"\n  | NOUN "another"",false),
-    ("| NOUN use_term prior.term\n  | PROPN "subject"",false),
-    ("| NOUN\n  | NOUN "subject"",false)]
+    ("| NOUN .nsubj through .old use_term prior.term\n  | NOUN \"subject\"",true),
+    ("| NOUN use_term prior.term\n  | NOUN \"subject\"\n  | NOUN \"another\"",false),
+    ("| NOUN use_term prior.term\n  | PROPN \"subject\"",false),
+    ("| NOUN\n  | NOUN \"subject\"",false)]
   for (source,expected) in cases do
     let .ok owner := Parser.runParserCategory env `articleIndentedLine source |
       throwError "malformed citation-spelling control"
@@ -130,11 +130,11 @@ private def checkExplicitSourceSpellingCoverage : CommandElabM Unit := do
     unless directCitationSpelling owner child == expected do
       throwError "unexpected citation-spelling coverage"
   let named : List (String × Bool) := [
-    ("| PRON "it" as antecedent, { value := .term prior.term, explanation := "actual" }",true),
-    ("| VERB "suffer" as event, { explanation := "actual", value := .term prior.event }",true),
-    ("| PRON "it" as antecedent, { explanation := "only prose" }",false),
-    ("| PRON "it" as antecedent, { value := .fromSyntax }",false),
-    ("| PRON "it" as antecedent, { value := .term prior.term, value := .term prior.other }",false)]
+    ("| PRON \"it\" as antecedent, { value := .term prior.term, explanation := \"actual\" }",true),
+    ("| VERB \"suffer\" as event, { explanation := \"actual\", value := .term prior.event }",true),
+    ("| PRON \"it\" as antecedent, { explanation := \"only prose\" }",false),
+    ("| PRON \"it\" as antecedent, { value := .fromSyntax }",false),
+    ("| PRON \"it\" as antecedent, { value := .term prior.term, value := .term prior.other }",false)]
   for (source,expected) in named do
     let .ok leaf := Parser.runParserCategory env `articleIndentedLine source |
       throwError "malformed named-reference control"
