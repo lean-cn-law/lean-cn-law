@@ -96,6 +96,53 @@ private def checkConditionCoordinatorCoverage : CommandElabM Unit := do
 
 run_cmd checkConditionCoordinatorCoverage
 
+/-- A named leaf with an explicit term link has a source declaration;
+prose, an inheritance request or a different annotation is not that link.
+The compiler and selected registry still verify the actual reference. -/
+private def explicitNamedTermReference (s : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? $[$_:articleNodeWindow]? as $_:ident , $note:term) := (⟨s⟩ : TSyntax `articleIndentedLine) | return false
+  let `({ $fields:structInstField,* }) := note | return false
+  let names := fields.getElems.toList.filterMap fun field =>
+    match field with
+    | `(Lean.Parser.Term.structInstField| $name:ident := $_:term) => some name.getId
+    | _ => none
+  unless names.length == fields.getElems.size && names.eraseDups.length == names.length &&
+      names.all (fun name => [`description,`explanation,`value].contains name) do return false
+  return fields.getElems.any fun field =>
+    match field with
+    | `(Lean.Parser.Term.structInstField| $name:ident := .term $target:ident) =>
+      name.getId == `value && !target.getId.isAnonymous
+    | _ => false
+
+private def checkExplicitSourceSpellingCoverage : CommandElabM Unit := do
+  let env ← getEnv
+  let cases : List (String × Bool) := [
+    ("| NOUN .nsubj through .old use_term prior.term\n  | NOUN "subject"",true),
+    ("| NOUN use_term prior.term\n  | NOUN "subject"\n  | NOUN "another"",false),
+    ("| NOUN use_term prior.term\n  | PROPN "subject"",false),
+    ("| NOUN\n  | NOUN "subject"",false)]
+  for (source,expected) in cases do
+    let .ok owner := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed citation-spelling control"
+    unless owner.isOfKind `CnLaw.Syntax.articleIndentedPhrase do
+      throwError "citation-spelling control lacks its parent"
+    let some child := owner[6].getArgs[0]? | throwError "citation-spelling control lacks its child"
+    unless directCitationSpelling owner child == expected do
+      throwError "unexpected citation-spelling coverage"
+  let named : List (String × Bool) := [
+    ("| PRON "it" as antecedent, { value := .term prior.term, explanation := "actual" }",true),
+    ("| VERB "suffer" as event, { explanation := "actual", value := .term prior.event }",true),
+    ("| PRON "it" as antecedent, { explanation := "only prose" }",false),
+    ("| PRON "it" as antecedent, { value := .fromSyntax }",false),
+    ("| PRON "it" as antecedent, { value := .term prior.term, value := .term prior.other }",false)]
+  for (source,expected) in named do
+    let .ok leaf := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed named-reference control"
+    unless explicitNamedTermReference leaf == expected do
+      throwError "unexpected named-term coverage"
+
+run_cmd checkExplicitSourceSpellingCoverage
+
 -- An authored spelling and POS alone is not a semantic binding.
 -- This is a finding list, not a proof of coverage or of rule consumption.
 private partial def bareLeaves (f : FileMap) (s : Syntax)
@@ -115,7 +162,7 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     -- An unresolved collection must never fall back to grammar-only coverage.
     let collected := s[1].getId == `CCONJ && parent.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
       parent[4].getArgs.any (fun spec => spec[0].getAtomVal == "as")
-    let covered := if directConditionCoordinator parent s then true
+    let covered := if directCitationSpelling parent s || directConditionCoordinator parent s then true
       else if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
       else (s[3].getArgs.isEmpty &&
         (if s[1].getId == `CCONJ then directCoordinationMarker parent s
@@ -123,7 +170,8 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     if covered then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleNamedLeaf then
-    finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
+    if explicitNamedTermReference s then [] else
+      finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleWindowedLeaf then
     match (⟨s⟩ : TSyntax `articleIndentedLine) with
     | `(articleIndentedLine| | $tag:ident $word:str $[. $_:ident]? $_:articleNodeWindow $[=> $body:term]?) =>

@@ -340,6 +340,23 @@ def directCoordinationMarker (owner child : Syntax) : Bool := Id.run do
     | return false
   return layout.members.any (· < markerIndex) && layout.members.any (markerIndex < ·)
 
+/-- One actual lexical spelling may be the complete spelling of its
+parent's explicit source citation. This does not resolve that citation
+or manufacture a separate model for its only child. A competing local
+binding, sibling, category or source window must not inherit coverage. -/
+def directCitationSpelling (owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $[. $_:ident]* $[$_:articleNodeWindow]?
+      $specs:articlePhraseExport* $children:articleIndentedLine* $[, $note:term]?) :=
+    (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
+  let #[spec] := specs | return false
+  let `(articlePhraseExport| use_term $target:ident) := spec | return false
+  let #[actual] := children | return false
+  let `(articleIndentedLine| | $pos:ident $_:str) :=
+    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
+  return note.isNone && !target.getId.isAnonymous && tag.getId == pos.getId &&
+    child.getPos?.isSome && child.getPos? == actual.raw.getPos? &&
+    child.getTailPos? == actual.raw.getTailPos?
+
 /-- A bare copula is covered by an actual direct predication, not a
 lexical model or a typed legal modality. The shared layout may retain
 an absent subject without inferring one; versioned children fail closed. -/
