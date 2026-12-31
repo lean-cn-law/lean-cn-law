@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_020",
+    "article": "75",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.SecuredRightsInReorganization",
+    "theorem": "CnLaw.Semantics.Bankruptcy.SecuredRightsInReorganization.art75_suspension_iff"
+  }
+]
