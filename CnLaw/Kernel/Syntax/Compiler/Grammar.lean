@@ -472,6 +472,38 @@ def conditionLink? (line : TSyntax `articleIndentedLine) :
   | `all => some .all
   | _ => none
 
+/-- The compiler and source audit use the same direct-operand boundary.
+An explicit connective cannot manufacture an observation at either end. -/
+def conditionLinkHasOperands (children : Array (TSyntax `articleIndentedLine))
+    (i : Nat) : Bool :=
+  let operand := fun (c : TSyntax `articleIndentedLine) =>
+    let tag := c.raw[1].getId
+    ![`PUNCT,`CCONJ,`SCONJ,`PART,`DET,`AUX].contains tag &&
+      (tag != `ADP || c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase)
+  (children.extract 0 i).any operand && (children.extract (i+1) children.size).any operand
+
+/-- An explicitly typed evidence coordinator in an explicitly matching
+group already bears its operation. This is not a lexical collection,
+nor a license to infer a connective from its spelling. Versioned,
+competing or detached markers remain findings. -/
+def directConditionCoordinator (owner child : Syntax) : Bool := Id.run do
+  let some link := conditionLink? ⟨child⟩ | return false
+  let `(articleIndentedLine| | $_:ident $[. $marks:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) :=
+    (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
+  let explicit : Array ConditionGrouping := marks.filterMap fun mark =>
+    if mark.getId == `any then some .any
+    else if mark.getId == `all then some .all else none
+  unless explicit == #[link] && child.getPos?.isSome &&
+      !(children.any (fun c => containsVersionedNode c.raw)) do return false
+  let groups := children.filterMap conditionLink?
+  unless !groups.isEmpty && groups.all (· == link) do return false
+  let same := fun (c : TSyntax `articleIndentedLine) =>
+    c.raw.getPos? == child.getPos? && c.raw.getTailPos? == child.getTailPos?
+  unless (children.filter same).size == 1 do return false
+  let some i := children.findIdx? same | return false
+  return conditionLinkHasOperands children i
+
 /-- Erase only the checked evidence operation for the lexical collection
 lookup. Both the source audit and expansion still require a real collection. -/
 def lexicalCoordinator (c : TSyntax `articleIndentedLine) : TSyntax `articleIndentedLine :=

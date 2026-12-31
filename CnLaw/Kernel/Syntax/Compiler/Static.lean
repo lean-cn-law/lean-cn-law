@@ -539,13 +539,9 @@ private def conditionHead (child : TSyntax `articleIndentedLine) : Bool :=
 never a leading or trailing marker. The checked evidence operation is
 still erased only at lexicalCoordinator, not inferred from spelling. -/
 private def checkConditionLinks (children : Array (TSyntax `articleIndentedLine)) : Result Unit := do
-  let operand := fun (c : TSyntax `articleIndentedLine) =>
-    let tag := c.raw[1].getId
-    ![`PUNCT,`CCONJ,`SCONJ,`PART,`DET,`AUX].contains tag &&
-      (tag != `ADP || c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase)
   for (child,i) in children.toList.zipIdx do
     if (conditionLink? child).isSome then
-      unless (children.extract 0 i).any operand && (children.extract (i+1) children.size).any operand do
+      unless conditionLinkHasOperands children i do
         bad child "misplaced condition coordinator"
 
 /-- Propagate an explicit observation to eligible heads only. A named

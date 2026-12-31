@@ -74,6 +74,28 @@ private def checkInheritedFields : CommandElabM Unit := do
 
 run_cmd checkInheritedFields
 
+private def checkConditionCoordinatorCoverage : CommandElabM Unit := do
+  let env ← getEnv
+  let cases : List (String × Bool) := [
+    ("| NOUN .any\n  | NOUN \"one\"\n  | CCONJ \"or\" .any\n  | NOUN \"several\" .conj",true),
+    ("| S .all as conditions\n  | S condition left\n    | VERB \"first\"\n  | CCONJ \"and\" .all\n  | S .conj condition right\n    | VERB \"second\"",true),
+    ("| NOUN .all\n  | NOUN \"one\"\n  | CCONJ \"or\" .any\n  | NOUN \"several\" .conj",false),
+    ("| NOUN .any\n  | CCONJ \"or\" .any\n  | NOUN \"one\"",false),
+    ("| NOUN .any\n  | NOUN \"one\"\n  | CCONJ \"or\" .any",false),
+    ("| NOUN .any\n  | NOUN \"one\"\n  | CCONJ \"or\" .any\n  | NOUN \"two\" .conj\n  | CCONJ \"and\" .all\n  | NOUN \"three\" .conj",false)]
+  for (source,expected) in cases do
+    let .ok raw := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed condition-coordinator control"
+    let `(articleIndentedLine| | $_:ident $[. $_:ident]* $_:articlePhraseExport*
+      $children:articleIndentedLine*) := (⟨raw⟩ : TSyntax `articleIndentedLine) |
+      throwError "condition-coordinator control must have a direct parent"
+    let some marker := children.find? (fun c => c.raw[1].getId == `CCONJ) |
+      throwError "condition-coordinator control lacks a marker"
+    unless directConditionCoordinator raw marker.raw == expected do
+      throwError "unexpected condition-coordinator source marker coverage"
+
+run_cmd checkConditionCoordinatorCoverage
+
 -- An authored spelling and POS alone is not a semantic binding.
 -- This is a finding list, not a proof of coverage or of rule consumption.
 private partial def bareLeaves (f : FileMap) (s : Syntax)
@@ -93,7 +115,8 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     -- An unresolved collection must never fall back to grammar-only coverage.
     let collected := s[1].getId == `CCONJ && parent.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
       parent[4].getArgs.any (fun spec => spec[0].getAtomVal == "as")
-    let covered := if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
+    let covered := if directConditionCoordinator parent s then true
+      else if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
       else (s[3].getArgs.isEmpty &&
         (if s[1].getId == `CCONJ then directCoordinationMarker parent s
          else directGrammarMarker parent s[1].getId)) || directCaseMarker parent s || directRelativeMarker grandparent parent s || directCopulaMarker parent s
