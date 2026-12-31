@@ -35,7 +35,7 @@ class ForkIsolationTests(unittest.TestCase):
     def test_independent_history_advisory_is_exact_manual_read_only_runner(self):
         advisory = (WORKFLOWS / "semantics-inventory.yml").read_text(encoding="utf8")
         header, jobs = split_jobs(advisory)
-        self.assertEqual(set(jobs), {"inventory", "history_qualification"})
+        self.assertEqual(set(jobs), {"inventory", "history_qualification", "semantic_qualification"})
         self.assertIn('cron: "23 19 * * *"', header)
         self.assertIn("history_audit_sha:", header)
         self.assertEqual(workflow_permissions(header), ["permissions:\n  contents: read"])
@@ -53,6 +53,23 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertNotRegex(actual, r"(?i)\bsecrets\b|github\s*(?:\.\s*token|\[)|pull_request_target")
         self.assertNotIn("continue-on-error", actual)
         self.assertNotRegex(actual, r"(?m)^    (needs|environment):")
+        self.assertIn("semantic_audit_sha:", header)
+        self.assertIn("semantic_audit_tags:", header)
+        semantic = jobs["semantic_qualification"].strip()
+        # Same strict gate/setup, with tag input confined to an environment value.
+        expected_semantic = actual.replace(
+            "Independent native constitution history qualification",
+            "Independent registered Lean audit qualification").replace(
+            "inputs.history_audit_sha", "inputs.semantic_audit_sha").replace(
+            "APPROVED_HISTORY_SHA", "APPROVED_SEMANTIC_SHA").replace(
+            "    steps:", "      REGISTERED_SEMANTIC_TAGS: ${{ inputs.semantic_audit_tags }}\n"
+            "      LEAN_NUM_THREADS: 2\n    steps:").replace(
+            "Build actual history dependency scope and run unchanged corpus audit",
+            "Run original selected registered Lean audits").replace(
+            "scripts/verification/history_qualification.py",
+            "scripts/verification/registered_qualification.py")
+        self.assertEqual(semantic, expected_semantic)
+
 
     def check_ci(self, text):
         header, jobs = split_jobs(text)

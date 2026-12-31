@@ -11,6 +11,17 @@ on:
         default: ""
         type: string
 
+      semantic_audit_sha:
+        description: "Reviewed exact commit SHA for registered Lean audit qualification (optional)"
+        required: false
+        default: ""
+        type: string
+      semantic_audit_tags:
+        description: "Comma-separated registered Lean audit tags (no external scripts)"
+        required: false
+        default: ""
+        type: string
+
 permissions:
   contents: read
 
@@ -105,3 +116,38 @@ jobs:
           "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
       - name: Build actual history dependency scope and run unchanged corpus audit
         run: python3 scripts/verification/history_qualification.py
+
+  semantic_qualification:
+    name: Independent registered Lean audit qualification
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'lean-cn-law/lean-cn-law' && inputs.semantic_audit_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      APPROVED_SEMANTIC_SHA: ${{ inputs.semantic_audit_sha }}
+      REGISTERED_SEMANTIC_TAGS: ${{ inputs.semantic_audit_tags }}
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify reviewed source and pinned toolchain
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_SEMANTIC_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Run original selected registered Lean audits
+        run: python3 scripts/verification/registered_qualification.py

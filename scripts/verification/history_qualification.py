@@ -13,16 +13,19 @@ from verification.verify import verify_constitution_history
 from verification.run_registered_audits import registered_audits, run_audits
 
 
-def main() -> None:
-    sha = os.environ["APPROVED_HISTORY_SHA"]
+def require_reviewed_source(sha: str, *, root: Path = ROOT) -> None:
     if (not re.fullmatch(r"[0-9a-f]{40}", sha) or
             os.environ.get("GITHUB_REPOSITORY") != "lean-cn-law/lean-cn-law" or
             os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or
             sha != os.environ.get("GITHUB_SHA") or
-            subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip() != sha or
+            subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip() != sha or
             subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"],
-                                    cwd=ROOT, text=True).strip()):
-        raise ValueError("history qualification requires the reviewed current official Git commit")
+                                    cwd=root, text=True).strip()):
+        raise ValueError("qualification requires the reviewed current official Git commit")
+
+
+def main() -> None:
+    require_reviewed_source(os.environ["APPROVED_HISTORY_SHA"], root=ROOT)
     subprocess.run([sys.executable, "scripts/verification/generate_constitution_historical_corpus.py"], cwd=ROOT, check=True)
     targets = build_targets(ROOT)
     resolve_packages()
