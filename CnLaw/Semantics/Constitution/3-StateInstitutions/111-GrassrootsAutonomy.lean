@@ -124,7 +124,10 @@ formalized_article article111
         | VERB
           | VERB "反映" => model convey : ObjectId := ⟨"cn.constitution.art111.convey"⟩ => { explanation := "反映意见要求。" }
           | NOUN .obj
-            | NOUN "群众的" .nmod
+            | NOUN .adjunction .nmod
+              | NOUN "群众" => model communityPublic : ObjectId := ⟨"cn.subject.communityPublic"⟩
+              | PART "的" .case
+              , { adjunctDistribution := .distributive }
             | NOUN
               | NOUN "意见" => model opinions := CnLaw.Semantics.Constitution.PublicService.serveAndAnswer.opinions
               | PUNCT "、"
@@ -227,4 +230,31 @@ private def nominalCharacter111 (e : Edition) : Option Bool := do
     c.meaning == .lexicalModifier .selfGovernanceCharacter && d.marker.id == c.marker.id &&
     [a,b,c].all (fun x => x.marker.objectReference.toOption.isNone && x.marker.modality.isNone)
 #guard supportedEditions.all fun e => nominalCharacter111 e == some true
+-- The common possessive qualifies opinions and requests, not proposals.
+private def communityScope111 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article111]).toOption
+  let s ← (db.atEdition (article111.key `committeeWork) e).toOption
+  let publicSource ← (query s `committeeWork.communityPublic).toOption
+  let opinions ← (query s `committeeWork.opinions).toOption
+  let requests ← (query s `committeeWork.requests).toOption
+  let convey ← (query s `committeeWork.convey).toOption
+  let propose ← (query s `committeeWork.propose).toOption
+  let frame ← (convey.cursor.predicateContentFor none).toOption
+  let other ← (propose.cursor.predicateContentFor none).toOption
+  let object ← frame.object
+  let otherObject ← other.object
+  let [a,b] ← object.nominalSelections.toOption | none
+  let [unrelated] ← otherObject.nominalSelections.toOption | none
+  let attachment ← publicSource.cursor.parent?
+  let [noun,suffix] ← attachment.children | none
+  return a.head.id == opinions.id && b.head.id == requests.id &&
+    !a.collective && !b.collective &&
+    a.shared.map Cursor.id == [attachment.id] && b.shared.map Cursor.id == [attachment.id] &&
+    !unrelated.shared.any (·.id == attachment.id) &&
+    !unrelated.dependents.any (·.id == attachment.id) &&
+    noun.id == publicSource.id && noun.spelling == "群众" &&
+    suffix.spelling == "的" && suffix.node.row.grammar.dependency == some .case &&
+    publicSource.cursor.objectId.toOption == some ⟨"cn.subject.communityPublic"⟩ &&
+    publicSource.cursor.modality.isNone && suffix.objectReference.toOption.isNone
+#guard supportedEditions.all fun e => communityScope111 e == some true
 CNLAW-END-TESTS -/

@@ -107,11 +107,10 @@ formalized_article article8
               model communes : ObjectId := ⟨"cn.constitution.art8.ruralPeopleCommunes"⟩ =>
                 { explanation := "只在早期原文列入；不把它回填到改文后的经营体制。" }
         | PUNCT "、"
-        | NOUN "农业生产合作社" export_term agriculturalCooperativeTerm =>
+        | NOUN "农业生产合作社" .conj export_term agriculturalCooperativeTerm =>
             model cooperatives : ObjectId := ⟨"cn.constitution.art8.agriculturalProductionCooperatives"⟩ =>
               { explanation := "早期原文明确列举的组织形态。" }
-        | CCONJ "和" as earlyCoordination,
-                { explanation := "连接人民公社、农业生产合作社与其后的合作经济。" }
+      | CCONJ "和" through .amended1988 as earlyCoordination
       | NOUN retained_from .amended1993 through .amended1993 as householdForm
         | NOUN export_term contractedResponsibilityTerm
           | VERB .adjunction
@@ -134,9 +133,8 @@ formalized_article article8
           | NOUN "责任制" =>
               model responsibility : ObjectId := ⟨"cn.constitution.art8.householdContractResponsibility"⟩ =>
                 { explanation := "只在 1993 年原句作为并列成分，不替代 1999 年的双层体制。" }
-        | CCONJ "和" as historicCoordination,
-                { explanation := "连接家庭联产承包责任制与其后的合作经济。" }
-      | NOUN
+      | CCONJ "和" retained_from .amended1993 through .amended1993 as historicCoordination
+      | NOUN category NOUN .conj through .amended1993
         | DET "其他" through .amended1988 =>
                 { explanation := "在早期条文中指此前两项以外的合作经济形式。" }
         | NOUN .adjunction
@@ -689,6 +687,25 @@ private def historicalFeatures8 (e : Edition) : Bool := (show Option Bool from d
     guard ((query c (`ruralCooperatives ++ name)).toOption.isSome == early)
   for name in [`historicHousehold,`outputLink,`historicContracting,`priority,`responsibility,`historicCoordination] do
     guard ((query c (`ruralCooperatives ++ name)).toOption.isSome == transitional)
+  let subject ← (query c `ruralCooperatives.subjectRange).toOption
+  let common ← (query c `ruralCooperatives.forms).toOption
+  if early || transitional then
+    let members ← subject.cursor.coordination
+    let [left,right] := members.members | none
+    let connector ← (query c (if early then `ruralCooperatives.earlyCoordination else
+      `ruralCooperatives.historicCoordination)).toOption
+    let original ← (query c (if early then `ruralCooperatives.earlyForms else
+      `ruralCooperatives.householdForm)).toOption
+    guard (left.id == original.id && right.node.start ≤ common.id && common.id ≤ right.id &&
+      connector.cursor.parent?.map Cursor.id == some subject.id &&
+      left.id < connector.id && connector.id < right.node.start &&
+      right.node.row.grammar.dependency == some .conj)
+    if early then
+      let inner ← left.coordination
+      guard (inner.members.length == 2)
+  else
+    guard (subject.cursor.coordination.isNone &&
+      !(subject.cursor.children.getD []).any (fun node => node.node.row.grammar.category == .lex .CCONJ))
   let geometry ← Geometry.ofIndex c.record.tree.index
   let exports := c.record.tree.index.nodes.toList.zipIdx.filterMap fun (node,i) =>
     if node.row.exports.isEmpty then none else (geometry.positions[i]?).map geometry.text

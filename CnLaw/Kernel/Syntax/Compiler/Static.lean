@@ -568,6 +568,22 @@ private def observedChild (parent : Name) (child : TSyntax `articleIndentedLine)
   else
     (conditionChildMarks child).all (fun role => [`conj,`amod,`advmod].contains role)
 
+/-- Validate actual ordinal coverage once, without selecting each edition.
+The final member is a conjunct precisely while one historical first
+member exists. Overlap, missing coverage and source-order drift reject. -/
+private def checkRetainedNominalLinks (domain : Domain) (source : Syntax) : Result Unit := do
+  let some links := retainedNominalLinks? source | return ()
+  let intervals ← links.branches.mapM (nodeWindow domain)
+  let final ← nodeWindow domain links.finalWindow
+  let first :: rest := intervals | bad source "missing retained nominal branch"
+  unless first.first == final.first do bad source "retained nominal link window mismatch"
+  let mut previous := first
+  for current in rest do
+    unless current.first == previous.last + 1 do
+      bad source "retained nominal link windows overlap or leave a gap"
+    previous := current
+  unless previous.last == final.last do bad source "retained nominal link window mismatch"
+
 private partial def emit (domain : Domain) (owner : Name) (raw : TSyntax `articleIndentedLine)
     (out : Array PreparedCell) (observe : Bool) (namedParent := false) : Result (Array PreparedCell) := do
   let line : TSyntax `articleIndentedLine := ⟨inferCollectedDependencies raw.raw⟩
@@ -615,6 +631,7 @@ private partial def emit (domain : Domain) (owner : Name) (raw : TSyntax `articl
       | _ => bad body "expected a single typed condition predicate"
     leaf tag text d (← payload domain owner { exports := id.toArray.map (fun n => exportName owner n.getId) } body)
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $specs:articlePhraseExport* $children:articleIndentedLine* $[, $note:term]?) =>
+    checkRetainedNominalLinks domain line.raw
     let mut f ← specs.foldlM (fun acc spec => specField domain owner acc spec) {}
     if let some n := note then f ← annotations domain owner f n
     let groups := children.filterMap conditionLink?

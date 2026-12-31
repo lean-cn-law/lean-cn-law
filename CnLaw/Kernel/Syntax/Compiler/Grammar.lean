@@ -732,6 +732,53 @@ def windowedConditionCoordinator (children : Array (TSyntax `articleIndentedLine
   return (leftWindow || rightWindow) &&
     (leftWindow || hasStablePrinting left) && (rightWindow || hasStablePrinting right)
 
+/-- Historical alternatives can each supply the first actual nominal
+member and its following lexical coordinator. The final common member
+has a separately declared conjunct window. The compiler checks that
+these actual registered windows have exactly the same coverage. No
+edition names, lexical spellings, or law-specific choices enter here. -/
+structure RetainedNominalLinks where
+  branches : List (TSyntax `articleNodeWindow)
+  markers : List Syntax
+  finalWindow : TSyntax `articleNodeWindow
+
+def retainedNominalLinks? (owner : Syntax) : Option RetainedNominalLinks := do
+  let `(articleIndentedLine| | $tag:ident $[. $_:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) :=
+    (⟨owner⟩ : TSyntax `articleIndentedLine) | none
+  guard (tag.getId == `NOUN)
+  let parts := (children.toList.dropWhile (fun part => (directMarks part).contains `adjunction)).toArray
+  guard (parts.size ≥ 3 && parts.size % 2 == 1)
+  let final ← parts.back?
+  let `(articleIndentedLine| | $finalTag:ident $[. $finalRoles:ident]* $[$finalWindow:articleNodeWindow]?
+      $specs:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) := final | none
+  guard (finalTag.getId == `NOUN && finalRoles.isEmpty && finalWindow.isNone)
+  let windows := specs.filterMap fun spec =>
+    match spec with
+    | `(articlePhraseExport| category $cat:ident . $role:ident $w:articleNodeWindow) =>
+      if cat.getId == `NOUN && role.getId == `conj then some w else none
+    | _ => none
+  let #[window] := windows | none
+  guard ((specs.filter (fun spec => spec.raw[0].getAtomVal == "category")).size == 1)
+  let mut branches := []
+  let mut markers := []
+  for i in [:parts.size / 2] do
+    let branch := parts[2*i]!
+    let marker := parts[2*i+1]!
+    let `(articleIndentedLine| | $branchTag:ident $[. $roles:ident]* $w:articleNodeWindow
+        $_:articlePhraseExport* $body:articleIndentedLine* $[, $_:term]?) := branch | none
+    guard (branchTag.getId == `NOUN && roles.isEmpty &&
+      body.any (fun member => [`NOUN,`PROPN,`PRON].contains member.raw[1].getId))
+    let `(articleIndentedLine| | $cc:ident $_:str $markerWindow:articleNodeWindow as $name:ident) := marker | none
+    guard (cc.getId == `CCONJ && !name.getId.isAnonymous && w.raw == markerWindow.raw)
+    branches := w :: branches
+    markers := marker.raw :: markers
+  return ⟨branches.reverse,markers.reverse,window⟩
+
+def directRetainedNominalCoordinator (owner marker : Syntax) : Bool :=
+  (retainedNominalLinks? owner).any (fun links =>
+    links.markers.any (fun actual => syntaxSameOccurrence ⟨actual⟩ ⟨marker⟩))
+
 def coordinationSeparator (line : TSyntax `articleIndentedLine) : Bool :=
   match line with
   | `(articleIndentedLine| | $tag:ident $_text:str $[. $_relation:ident]?)

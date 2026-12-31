@@ -161,4 +161,20 @@ private def checks : Bool := Id.run do
     !(Packet.fromArticles "other" articleOrdinals (some ∘ reference) [demo]).isOk
 
 #guard checks
+
+/-- retained nominal link windows overlap or leave a gap -/
+#guard_msgs (error, substring := true) in
+formalized_article overlappingNominalLinks retained_from false where
+  | S passage source 1 "2"
+    | NOUN .nsubj as group
+      | NOUN through false as first
+        | NOUN "A"
+      | CCONJ "and" through false as connector1
+      | NOUN through false as second
+        | NOUN "B"
+      | CCONJ "and" through false as connector2
+      | NOUN category NOUN .conj through false
+        | NOUN "C"
+    | VERB "acts"
+
 end StaticArtifactFixture

@@ -17,6 +17,7 @@ formalized_article article115
         | PUNCT "、"
         | NOUN "自治县" .conj => use_term divisionOutline.autonomousCountyTerm as countyKind
         | PART "的"
+        , { syntaxRef := some `agencyArea }
       | NOUN "自治机关" => model agency := autonomousComposition.autonomyOrganRole
     | VERB model ordinaryKind : NKind := .power
       | VERB "行使" => model exerciseOrdinary : ObjectId := ⟨"cn.constitution.art115.exerciseLocalPowers"⟩
@@ -56,7 +57,9 @@ formalized_article article115
     | VERB .conj model implementationKind : NKind := .duty
       | ADP .adjunction .obl
         | ADP "根据"
-        | NOUN "本地方实际情况" .obl
+        | NOUN .obl
+          | NOUN "本地方" .nmod => model ownArea : ReferentConstraint := (.sameFromSource `agencyArea)
+          | NOUN "实际情况" => model actualCircumstances : ObjectId := ⟨"cn.subject.actualCircumstances"⟩
       | VERB "贯彻执行" => model implement : ObjectId := ⟨"cn.constitution.art115.implementStateRules"⟩
       | NOUN .obj
         | NOUN .adjunction .nmod
@@ -74,6 +77,7 @@ end CnLaw.Semantics.Constitution.StateInstitution
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«115-AutonomousPowers»
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Attachments
 import CnLawNational.S.Constitutional.S009
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
@@ -205,4 +209,37 @@ private def policySource115 (e : Edition) : Option Bool := do
     obj.node.start ≤ nation.id && nation.id ≤ obj.id &&
     obj.node.start ≤ policy.id && policy.id ≤ obj.id
 #guard supportedEditions.all fun e => policySource115 e == some true
+-- Local circumstances qualify implementation, not the other branches.
+private def implementationBasis115 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article115]).toOption
+  let s ← (db.atEdition (article115.key `autonomyPowers) e).toOption
+  let area ← (query s `autonomyPowers.ownArea).toOption
+  let circumstance ← (query s `autonomyPowers.actualCircumstances).toOption
+  let subjectArea ← (s.syntaxEndpoint `agencyArea).toOption
+  let region ← (query s `autonomyPowers.regionKind).toOption
+  let prefecture ← (query s `autonomyPowers.prefectureKind).toOption
+  let county ← (query s `autonomyPowers.countyKind).toOption
+  let act ← (query s `autonomyPowers.implement).toOption
+  let other ← (query s `autonomyPowers.exerciseAutonomy).toOption
+  let frame ← (act.cursor.predicateContentFor none).toOption
+  let otherFrame ← (other.cursor.predicateContentFor none).toOption
+  let subject ← frame.subject
+  let [scope] := frame.obliques | none
+  let (marker,body) ← scope.adposition .obl
+  let (head,[qualification]) ← body.nominalStructure.toOption | none
+  let payload ← area.cursor.bound.toOption
+  return subject.node.start ≤ subjectArea.id && subjectArea.id ≤ subject.id &&
+    [region.id,prefecture.id,county.id].all (fun id =>
+      subjectArea.node.start ≤ id && id ≤ subjectArea.id) &&
+    area.cursor.spelling == "本地方" && payload.meaning ==
+      some (.referentConstraint (.sameFromSource `agencyArea)) &&
+    payload.identity.isNone && payload.referent.isNone &&
+    subjectArea.id != area.id && qualification.id == area.id &&
+    marker.spelling == "根据" && head.id == circumstance.id &&
+    circumstance.cursor.spelling == "实际情况" &&
+    circumstance.cursor.objectId.toOption == some ⟨"cn.subject.actualCircumstances"⟩ &&
+    circumstance.cursor.modality.isNone && area.cursor.modality.isNone &&
+    !otherFrame.obliques.any (·.id == scope.id) &&
+    (s.syntaxEndpoint `ordinaryAuthority).toOption.isNone
+#guard supportedEditions.all fun e => implementationBasis115 e == some true
 CNLAW-END-TESTS -/

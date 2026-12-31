@@ -438,6 +438,21 @@ private def checkNominalGeometryCoverage : CommandElabM Unit := do
     unless !directClausalNominalSuffix root owner relation do
       throwError "an independent adposition must not inherit suffix coverage"
 
+private def checkRetainedNominalCoverage : CommandElabM Unit := do
+  let env ← getEnv
+  let source := "| NOUN .nsubj as scope\n  | NOUN through .old as first\n    | NOUN \"A\"\n  | CCONJ \"and\" through .old as link1\n  | NOUN retained_from .middle through .middle as second\n    | NOUN \"B\"\n  | CCONJ \"and\" retained_from .middle through .middle as link2\n  | NOUN category NOUN .conj through .middle\n    | NOUN \"C\""
+  let cases : List (String × Bool) := [(source,true),
+    (source.replace "CCONJ \"and\" through .old" "CCONJ \"and\" through .wrong",false),
+    (source.replace "category NOUN .conj" "category NOUN .nmod",false),
+    (source.replace "CCONJ \"and\" retained_from" "ADV \"and\" retained_from",false),
+    (source ++ "\n  | NOUN \"extra\"",false)]
+  for (text,expected) in cases do
+    let .ok raw := Parser.runParserCategory env `articleIndentedLine text |
+      throwError "malformed retained nominal coordination control"
+    let some marker := raw[6].getArgs[1]? | throwError "missing retained connector"
+    unless directRetainedNominalCoordinator raw marker == expected do
+      throwError "unexpected retained nominal coordination coverage"
+
 /-- Keep the actual parser controls at the same production compile gate.
 The inventory recognizes this one exact command, not arbitrary run_cmd.
 Each independent positive/negative control still runs in its original order. -/
@@ -450,6 +465,7 @@ private def checkArticleLayerParserControls : CommandElabM Unit := do
   checkCaseGeometryCoverage
   checkScopedDelimiterCoverage
   checkNominalGeometryCoverage
+  checkRetainedNominalCoverage
 
 run_cmd checkArticleLayerParserControls
 
@@ -483,7 +499,8 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     if covered then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleNamedLeaf then
-    if explicitNamedTermReference s || explicitNamedCollective parent s || explicitNamedReferents s then [] else
+    if explicitNamedTermReference s || explicitNamedCollective parent s || explicitNamedReferents s ||
+      directRetainedNominalCoordinator parent s then [] else
       finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleWindowedLeaf then
     match (⟨s⟩ : TSyntax `articleIndentedLine) with
