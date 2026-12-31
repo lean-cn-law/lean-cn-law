@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_051",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.TonnageTax.ExemptionCertificateRequirements",
+    "theorem": "CnLaw.Semantics.Economic.TonnageTax.ExemptionCertificateRequirements.art11_exemption_certificate_iff"
+  }
+]
