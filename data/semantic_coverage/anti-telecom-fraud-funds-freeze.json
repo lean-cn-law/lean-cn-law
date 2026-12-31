@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "20",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.FundsFreeze",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.FundsFreeze.art20_funds_measures_system_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "20",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.FundsFreeze",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.FundsFreeze.art20_cooperation_iff"
+  }
+]
