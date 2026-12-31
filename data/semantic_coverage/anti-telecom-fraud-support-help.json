@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.SupportHelp",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.SupportHelp.art25_prohibited_support_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.SupportHelp",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.SupportHelp.art25_support_categories_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.SupportHelp",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.SupportHelp.art25_reasonable_care_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.SupportHelp",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.SupportHelp.art25_covered_business_categories_iff"
+  }
+]
