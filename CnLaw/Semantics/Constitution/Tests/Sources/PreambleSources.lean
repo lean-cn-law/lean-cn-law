@@ -820,7 +820,7 @@ private def firstTermSourcesAt (e : Edition) : Option Bool := do
   let origin := Paragraph05.preamble
   let ref := articlePreparedWindows.referenceFor?
   let owner := `paragraph5sentence1_1982
-  let name := owner ++ `cpcTerm
+  let exportKey := owner ++ `cpcTerm
   let direct := fun (a : Article Edition Label Bindings) => a.directExportIdentityAt ref .amended2018 owner
     .body (.sentence "5" 1 []) `cpcTerm
   guard (direct origin == some ⟨"cn-cpc"⟩ &&
@@ -830,11 +830,16 @@ private def firstTermSourcesAt (e : Edition) : Option Bool := do
     (origin.directExportIdentityAt ref .enacted1975 owner .body (.sentence "5" 1 []) `cpcTerm).isNone)
   let [sentence] := origin.sentences.filter (·.owner == owner) | none
   guard ((direct {origin with sentences := sentence :: origin.sentences}).isNone)
-  let changed := fun (alter : Row Label Bindings → Row Label Bindings) => {origin with sentences := origin.sentences.map fun s =>
-    if s.owner == owner then {s with rows := s.rows.map fun entry =>
-      if entry.row.exports.contains name then {entry with row := alter entry.row} else entry}
-    else s}
-  guard ((direct (changed fun row => {row with exports := name :: row.exports})).isNone &&
+  let changed := fun (alter : Row Label Bindings → Row Label Bindings) =>
+    let sentences := origin.sentences.map fun s =>
+      if s.owner == owner then
+        let rows := s.rows.map fun entry =>
+          let isTarget := entry.row.exports.contains exportKey
+          if isTarget then {entry with row := alter entry.row} else entry
+        {s with rows}
+      else s
+    {origin with sentences}
+  guard ((direct (changed fun row => {row with exports := exportKey :: row.exports})).isNone &&
     (direct (changed fun row => {row with value := row.value.map (fun values => values ++ values)})).isNone &&
     (direct (changed fun row => {row with grammar := {row.grammar with
       references := .exported `paragraph5sentence1_1982.prcTerm :: row.grammar.references}})).isNone)
