@@ -1,4 +1,5 @@
 -- @audit-tag item-addresses
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers
