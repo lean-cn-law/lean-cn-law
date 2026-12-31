@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_052",
+    "article": "19",
+    "module": "CnLaw.Semantics.Constitutional.Immunity.ForeignMinistryStatements",
+    "theorem": "CnLaw.Semantics.Constitutional.Immunity.ForeignMinistryStatements.art19_mfa_certificate_iff"
+  }
+]
