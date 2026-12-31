@@ -96,6 +96,47 @@ identities remain ambiguous. -/
 def Cursor.actionIdentity (c : Cursor s) : Except Failure ObjectId := do
   let .object id ← c.objectReferenceUsing (fun value => value.meaning.isNone) | throw .wrongSource
   return id
+/-- Bare grammatical verbs have no modeled action. Actual term citations,
+including anonymous citations, use the ordinary checked reference reader.
+An explicitly modeled but unresolved, empty or contradictory value is an error. -/
+private def Cursor.optionalActionIdentity (c : Cursor s) : Except Failure (Option ObjectId) := do
+  if c.node.row.grammar.references.any (fun link => match link with
+      | .exported _ => true | _ => false) then
+    return some (← c.actionIdentity)
+  -- On a terminal, head detects actual semantic models and aliases, and
+  -- cannot borrow a value from another node.
+  if c.head.isNone then return none
+  let values ← c.semanticPayloads
+  unless !values.isEmpty && values.all (fun v =>
+      v.identity.isSome || v.referent.isSome || v.meaning.isSome) do throw .missingEvidence
+  match values.filter (fun v => v.meaning.isNone && (v.identity.isSome || v.referent.isSome)) with
+  | [] => return none
+  | [value] =>
+    let .object id ← payloadReference value | throw .wrongSource
+    return some id
+  | _ => throw .conflict
+
+/-- Read typed lexical action occurrences in the chosen actual source
+region, in occurrence order; this projection assigns no legal effect. -/
+def Cursor.actionOccurrencesMatching {α : Type} (root : Cursor s)
+    (project : ObjectId → Option α) : Except Failure (List (α × Cursor s)) := do
+  let mut result := []
+  for i in [root.node.start:root.id+1] do
+    let some node := Cursor.at? s i | throw .invalidTree
+    unless node.node.children.isEmpty && node.node.row.grammar.category == .lex .VERB do continue
+    if let some identity ← node.optionalActionIdentity then
+      if let some selected := project identity then
+        result := (selected,node) :: result
+  return result.reverse
+
+/-- An application of the ordinary selected action projection to a verified
+numbered member. The existing action reader, not enumeration, decides its
+actual governing spine and conditions. A matching wrong-spine action fails. -/
+def PowerItem.exercisesMatching {α : Type} (p : PowerItem s)
+    (project : ObjectId → Option α) : Except Failure (List (α × Exercise s)) := do
+  let members ← p.item.actionOccurrencesMatching project
+  members.mapM fun (identity,node) => do return (identity, ← p.actionAt node)
+
 /-- Category keys are used in class-to-class relationships. They do not
 supply a concrete object or establish membership. The requested system is
 part of this read, not a default reconstructed from the key spelling. -/

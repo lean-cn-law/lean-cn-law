@@ -55,4 +55,43 @@ def Locations.source? (index : Locations s) (address : ArticlePosition) : Option
   let cursor ← index.cursor? address
   return SourceText.inEdition s.ref s.record.site.position.article address.key cursor.spelling
 
+/-- A printed item address belongs to the same selected paragraph and
+has a genuine positive numbered path. This is independent of its meaning. -/
+private def Cursor.checkNumberedAddress (list : Cursor s) (address : ArticlePosition) :
+    Except Failure Unit := do
+  let .sentence paragraph _ path := address | throw .wrongSource
+  if path.isEmpty || path.any (· == 0) then throw .wrongSource
+  if let .paragraph declared := s.record.site.address then
+    if declared != paragraph then throw .wrongSource
+  return ()
+
+/-- Single numbered member lookup retains its original exact address behavior. -/
+def Cursor.numberedItem (list : Cursor s) (address : ArticlePosition) :
+    Except Failure (Cursor s) := do
+  list.checkNumberedAddress address
+  let some items := list.children | throw .invalidTree
+  match items.filter (·.node.row.grammar.address == some address) with
+  | [] => throw .missingField
+  | [item] => return item
+  | _ => throw .conflict
+
+/-- An ordered numbered enumeration of actual selected source members.
+This carries addresses and geometry only, not a closed-world or legal effect.
+A repeated or missing numbered address cannot establish enumeration membership. -/
+def Cursor.numberedMembers (list : Cursor s) : Except Failure (List (ArticlePosition × Cursor s)) := do
+  let index ← s.locations
+  let some children := list.children | throw .invalidTree
+  let mut result := []
+  for child in children do
+    if let some address := child.node.row.grammar.address then
+      list.checkNumberedAddress address
+      let some exact := index.cursor? address | throw .wrongSource
+      unless exact.id == child.id do throw .wrongSource
+      result := (address,child) :: result
+    else
+      unless child.node.row.grammar.category == .lex .PUNCT || child.node.row.grammar.category == .lex .CCONJ do
+        throw .missingField
+  unless (result.map (·.1)).Nodup do throw .conflict
+  return result.reverse
+
 end CnLaw.Syntax.Static

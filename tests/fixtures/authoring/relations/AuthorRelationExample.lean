@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Enumeration
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Entity.Organization
 import CnLaw.Kernel.Entity.RelationEvidence
@@ -81,7 +82,7 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
               | VERB "perform" .compound
                 , { explanation := "Grammatical support without an independent action." }
               | VERB
-                | VERB "approve" => model approveFirst : ObjectId := ⟨"example.approve"⟩ => { explanation := "" }
+                | VERB "approve" export_term approvalTerm => model approveFirst : ObjectId := ⟨"example.approve"⟩ => { explanation := "" }
               | NOUN .obj
                 | NOUN "first" => model targetFirst : ObjectId := ⟨"example.first"⟩ => { explanation := "" }
                 | CCONJ "and"
@@ -96,7 +97,7 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
           | CCONJ "and"
           | VERB .conj
             | NOUN "second" .obj => model targetSecond : ObjectId := ⟨"example.second"⟩ => { explanation := "" }
-            | VERB "approve" => model approveSecond : ObjectId := ⟨"example.approve"⟩ => { explanation := "" }
+            | VERB "approve" => model approveSecond := nativeAuthority.approveFirst => { explanation := "" }
           | CCONJ "and"
           | VERB .conj
             | ADP .adjunction .obl
@@ -110,6 +111,20 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
                 model enumeration : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive => { explanation := "" }
             | NOUN "powers" => model remainder : ObjectId := ⟨"example.remainder"⟩ => { explanation := "" }
 
+formalized_article anonymousAuthorityArticle retained_from .enacted2020 source 5 where
+  | S anonymousAuthority source "1"
+    | PROPN "council" .nsubj => model council : ObjectId := ⟨"example.council"⟩
+    | VERB
+      | VERB "exercise"
+      | NOUN "powers" => model modality : NKind := .power
+      | PUNCT ":"
+      | VERB as items
+        | VERB source "1[1].1"
+          | PUNCT "a)"
+          | VERB
+            | VERB "approve" => use_term nativeAuthority.approvalTerm
+            | NOUN "request" .obj => model request : ObjectId := ⟨"example.request"⟩
+
 private def office : ObjectId := ⟨"example.office"⟩
 private def process : ObjectId := ⟨"example.process"⟩
 private def application : ObjectId := ⟨"example.application"⟩
@@ -122,6 +137,8 @@ private def pin (key : ProvisionId) (e : Edition) : Option Site := do
     else if key == heterogeneousNumberedArticle.key `mixedNumbered then some (3,"acttargetotheritems")
     else if key == nativeAuthorityArticle.key `nativeAuthority then
       some (4,"councilexercisepowers:a)performapprovefirstandadditional,butmust notviolateprincipleandsecondapproveandconcerninglawamendb)otherpowers")
+    else if key == anonymousAuthorityArticle.key `anonymousAuthority then
+      some (5,"councilexercisepowers:a)approverequest")
     else none
   return ⟨key,⟨"fixture","author-relation-example",number,[1]⟩,.paragraph "1",
     LawSource.SourceText.inEdition ref number "1" text⟩
@@ -129,7 +146,7 @@ private def pin (key : ProvisionId) (e : Edition) : Option Site := do
 private def database := (registry editionFamily.reference? (fun key ref => do
   let actual ← editionFamily.reference? .enacted2020
   guard (actual == ref)
-  pin key .enacted2020) pin [exampleArticle,numberedArticle,heterogeneousNumberedArticle,nativeAuthorityArticle]).toOption
+  pin key .enacted2020) pin [exampleArticle,numberedArticle,heterogeneousNumberedArticle,nativeAuthorityArticle,anonymousAuthorityArticle]).toOption
 
 private def selectedAcceptance (db : Registry Edition) (inside : Bool) :=
   select db (exampleArticle.key `acceptApplication)
@@ -219,9 +236,16 @@ private def itemRows {db : Registry Edition} {key : ProvisionId} {s : Selected d
     (list : Cursor s) : Option (List (String × List SourcePayloadBinding)) := do
   let items ← list.children
   guard (items.length == 2)
-  [1,2].mapM fun n => do
+  let prior ← [1,2].mapM fun n => do
     let item ← (list.numberedItem (.sentence "1" 1 [n])).toOption
     return (← printedLabel item,← actualPayloads item)
+  let members ← list.numberedMembers.toOption
+  guard (members.map Prod.fst == [.sentence "1" 1 [1], .sentence "1" 1 [2]])
+  guard (members.map (fun (_, member) => member.id) == items.map (·.id))
+  let common ← members.mapM fun (_, item) => do
+    return (← printedLabel item,← actualPayloads item)
+  guard (common == prior)
+  return prior
 
 #guard (show Option Bool from do
   let db ← database
@@ -272,11 +296,29 @@ private def nativeTargets {db : Registry Edition} {key : ProvisionId} {s : Selec
 private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
     (s : Selected db key) : Option Bool := do
   let list ← field s `nativeAuthority.items
+  let numbered ← list.numberedMembers.toOption
+  let [(firstAddress,firstMember),(secondAddress,secondMember)] := numbered | none
+  guard (firstAddress == .sentence "1" 1 [1] && secondAddress == .sentence "1" 1 [2] &&
+    firstMember.id != secondMember.id)
   let firstItem ← (list.powerItem (.sentence "1" 1 [1])).toOption
   let secondItem ← (list.powerItem (.sentence "1" 1 [2])).toOption
+  guard (firstItem.item.id == firstMember.id && secondItem.item.id == secondMember.id)
   let first ← (firstItem.action `nativeAuthority.approveFirst).toOption
   let second ← (firstItem.action `nativeAuthority.approveSecond).toOption
   let third ← (firstItem.action `nativeAuthority.amendLaw).toOption
+  let approveOnly := fun (id : ObjectId) => if id == ⟨"example.approve"⟩ then some id else none
+  let allApprovals ← (firstItem.exercisesMatching approveOnly).toOption
+  let [(firstId,firstExercise),(secondId,secondExercise)] := allApprovals | none
+  guard (firstId == secondId && firstExercise.action.id == first.action.id &&
+    secondExercise.action.id == second.action.id &&
+    firstExercise.arguments.map (·.id) == first.arguments.map (·.id) &&
+    secondExercise.arguments.map (·.id) == second.arguments.map (·.id) &&
+    firstExercise.prohibitions.map (·.id) == first.prohibitions.map (·.id) &&
+    secondExercise.prohibitions.map (·.id) == second.prohibitions.map (·.id))
+  let negative := fun (id : ObjectId) => if id == ⟨"example.violate"⟩ then some id else none
+  let .error .wrongSource := firstItem.exercisesMatching negative | none
+  let noneHere ← (secondItem.exercisesMatching approveOnly).toOption
+  guard noneHere.isEmpty
   let firstTargets ← nativeTargets first
   let secondTargets ← nativeTargets second
   let thirdTargets ← nativeTargets third
@@ -286,6 +328,41 @@ private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
   let [restrictionModal] := (restriction.children.getD []).filter (·.modality == some .prohibition) | none
   let basis ← field s `nativeAuthority.remainder
   let extent ← field s `nativeAuthority.enumeration
+  let window ← articlePreparedWindows.windowForReference? s.ref
+  let actor ← (← firstItem.subject).objectId.toOption
+  let action ← first.action.objectId.toOption
+  let target ← firstTargets.head?
+  let reading : ConceptReading := { source := s.record.site.source, methods := [.literal],
+    conclusion := "Independent synthetic relation observation", scopeNote := "Not an inferred grant." }
+  let clock : TemporalValidity.EditionClock Nat := { legalDay := id }
+  let relation := TemporalRelation.during window clock reading actor action target
+  let agrees := fun (r : ConceptReading) (_ : Nat) => r.source == s.record.site.source
+  let ask := fun facts day => TemporalRelation.uniqueTruthAt facts agrees actor action target day
+  let contrary := {relation with affirmed := false}
+  guard (ask [relation] 20191231 == none && ask [relation] 20200101 == some true &&
+    ask [] 20200101 == none && ask [contrary] 20200101 == some false &&
+    ask [relation,contrary] 20200101 == none &&
+    TemporalRelation.uniqueTruthAt [relation] (fun _ _ => false) actor action target 20200101 == none &&
+    TemporalRelation.uniqueTruthAt [relation] agrees actor action ⟨"example.unlisted"⟩ 20200101 == none)
+  for facts in [[relation],[contrary],[],[relation,contrary]] do
+    let status := ((ask facts 20200101).map FactStatus.ofBool).getD .undetermined
+    let observed := fun c : Cursor s => if c.id == restriction.id then .negated else .established
+    guard ((first.evaluate status observed).toOption == some status)
+  let some (.enumerationExtent extentKind) := extent.binding.bind (·.meaning) | none
+  let unlisted := fun (id : ObjectId) =>
+    if id == ⟨"example.unlisted"⟩ then some id else none
+  let absentFirst ← (firstItem.exercisesMatching unlisted).toOption
+  let absentSecond ← (secondItem.exercisesMatching unlisted).toOption
+  let absent := enumerationDispositionFromPresence extentKind
+    (!(absentFirst ++ absentSecond).isEmpty)
+  guard (absent == .observe &&
+    absent.assess (fun _ => .undetermined) == .undetermined)
+  let listed := enumerationDispositionFromPresence extentKind (!allApprovals.isEmpty)
+  let within := listed.assess (fun _ => .undetermined)
+  guard (within == .established)
+  for exception in [FactStatus.established,.negated,.undetermined] do
+    let observed := fun c : Cursor s => if c.id == restriction.id then exception else .established
+    guard ((first.evaluate within observed).toOption == some exception.not)
   let actualPayloads ← actualPayloads firstItem.item
   let firstLabel ← printedLabel firstItem.item
   let secondLabel ← printedLabel secondItem.item
@@ -312,6 +389,52 @@ private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
   let db ← database
   let s ← (db.atEdition (nativeAuthorityArticle.key `nativeAuthority) .enacted2020).toOption
   return authorityGeometry s == some true).getD false
+
+-- The selected whole quotation is unchanged when an independently stored
+-- alias/citation resolver loses or duplicates the exact registered model.
+#guard (show Option Bool from do
+  let db ← database
+  let key := nativeAuthorityArticle.key `nativeAuthority
+  let e := Edition.enacted2020
+  let s ← (db.atEdition key e).toOption
+  let second ← field s `nativeAuthority.approveSecond
+  let [name] := second.node.row.grammar.references.filterMap (fun link =>
+    match link with | .alias localKey .. => some localKey | _ => none) | none
+  let project := fun (id : ObjectId) => if id == ⟨"example.approve"⟩ then some id else none
+  for duplicate in [false,true] do
+    let altered : Registry Edition := {db with model := fun k edition n => do
+      if k == key && edition == e && n == name then
+        if duplicate then
+          let payload ← db.model k edition n
+          return payload ++ payload
+        else throw .missingEvidence
+      else db.model k edition n}
+    let selected ← (altered.atEdition key e).toOption
+    let list ← field selected `nativeAuthority.items
+    let item ← (list.powerItem (.sentence "1" 1 [1])).toOption
+    guard (match item.exercisesMatching project with
+      | .error .conflict => duplicate
+      | .error .missingEvidence => !duplicate
+      | _ => false)
+  let anonymousKey := anonymousAuthorityArticle.key `anonymousAuthority
+  let selected ← (db.atEdition anonymousKey e).toOption
+  let list ← field selected `anonymousAuthority.items
+  let item ← (list.powerItem (.sentence "1" 1 [1])).toOption
+  let [(_,exercise)] ← (item.exercisesMatching project).toOption | none
+  guard (exercise.action.node.row.names.isEmpty && exercise.action.spelling == "approve")
+  for duplicate in [false,true] do
+    let altered : Registry Edition := {db with targets := fun k edition n =>
+      if k == anonymousKey && edition == e then
+        if duplicate then db.targets k edition n ++ db.targets k edition n else []
+      else db.targets k edition n}
+    let chosen ← (altered.atEdition anonymousKey e).toOption
+    let list ← field chosen `anonymousAuthority.items
+    let item ← (list.powerItem (.sentence "1" 1 [1])).toOption
+    guard (match item.exercisesMatching project with
+      | .error .conflict => duplicate
+      | .error .missingEvidence => !duplicate
+      | _ => false)
+  return true).getD false
 
 private def alteredAuthority {db : Registry Edition} {key : ProvisionId} (s : Selected db key)
     (rows : Program Label Bindings) : Option Bool := do

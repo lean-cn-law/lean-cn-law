@@ -1,22 +1,10 @@
-import CnLaw.Kernel.Syntax.Tree.Static
+import CnLaw.Kernel.Syntax.Tree.Locations
 
 /-! Authority is read from a numbered source list. A subordinate verb
 or a predicate in a restriction does not become a listed power. -/
 namespace CnLaw.Syntax.Static
 open CnLaw.Organization
 variable {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
-
-def Cursor.numberedItem (list : Cursor s) (address : LawSource.ArticlePosition) :
-    Except Failure (Cursor s) := do
-  let .sentence paragraph _ path := address | throw .wrongSource
-  if path.isEmpty || path.any (· == 0) then throw .wrongSource
-  if let .paragraph declared := s.record.site.address then
-    if declared != paragraph then throw .wrongSource
-  let some items := list.children | throw .invalidTree
-  match items.filter (·.node.row.grammar.address == some address) with
-  | [] => throw .missingField
-  | [item] => return item
-  | _ => throw .conflict
 
 structure PowerItem (s : Selected db key) where
   private mk ::
@@ -60,11 +48,9 @@ private def Cursor.directProhibition (c : Cursor s) : Bool :=
 
 /-- Follow only the verbal spine leading to the named action. Conditions,
 arguments, and any contrasting prohibition remain separate evidence sites. -/
-def PowerItem.action (p : PowerItem s) (name : Lean.Name) : Except Failure (Exercise s) := do
-  let h ← query s name
-  let action := h.cursor
+def PowerItem.actionAt (p : PowerItem s) (action : Cursor s) : Except Failure (Exercise s) := do
   unless action.node.children.isEmpty && action.node.row.grammar.category == .lex .VERB &&
-      p.item.node.start ≤ h.id && h.id < p.item.id do throw .wrongSource
+      p.item.node.start ≤ action.id && action.id < p.item.id do throw .wrongSource
   let mut branch := p.item
   let mut args := []
   let mut premises := []
@@ -75,7 +61,7 @@ def PowerItem.action (p : PowerItem s) (name : Lean.Name) : Except Failure (Exer
       return ⟨p,action,args.reverse,premises.reverse,qualifiers.reverse,exclusions.reverse⟩
     if branch.directProhibition then throw .wrongSource
     let some children := branch.children | throw .invalidTree
-    let [next] := children.filter (fun c => c.node.start ≤ h.id && h.id ≤ c.id) | throw .wrongSource
+    let [next] := children.filter (fun c => c.node.start ≤ action.id && action.id ≤ c.id) | throw .wrongSource
     let grammar := next.node.row.grammar
     unless grammar.category == .lex .VERB && !grammar.adjunction &&
         [none,some UD.DepRel.conj].contains grammar.dependency &&
@@ -96,6 +82,10 @@ def PowerItem.action (p : PowerItem s) (name : Lean.Name) : Except Failure (Exer
         args := child :: args
     branch := next
   throw .invalidTree
+
+/-- A named query is merely a projection of the same checked source occurrence. -/
+def PowerItem.action (p : PowerItem s) (name : Lean.Name) : Except Failure (Exercise s) := do
+  p.actionAt (← query s name).cursor
 
 /-- The caller supplies evidence about the whole bound subject, action
 and arguments. A missing actor never silently establishes competence.

@@ -563,7 +563,23 @@ private def check (e : Edition) : Bool := Id.run do
       match list.cursor.powerItem (.sentence "1" 1 [i+1]) with
       | .ok item => item.subject.any (·.id == actor.id) && item.modality.modality == some .power
       | .error _ => false) then return false
+  let .ok numbered := list.cursor.numberedMembers | return false
+  unless numbered.map (·.1) == (List.range total).map (fun i => .sentence "1" 1 [i+1]) do return false
   let witnesses := expected e
+  let project := fun (id : ObjectId) =>
+    if witnesses.any (fun witness => witness.effect == id) then some id else none
+  for i in List.range total do
+    let .ok item := list.cursor.powerItem (.sentence "1" 1 [i+1]) | return false
+    let .ok exercises := item.exercisesMatching project | return false
+    let expectedHere := witnesses.filter (fun witness => witness.item == i+1)
+    let expectedRows := expectedHere.mapM fun witness => do
+      let exercise ← item.action witness.action
+      return (witness.effect, exercise.action.id)
+    let .ok expectedRows := expectedRows | return false
+    unless exercises.map (fun (identity,exercise) => (identity,exercise.action.id)) == expectedRows do return false
+  let .ok openMember := list.cursor.powerItem (.sentence "1" 1 [total]) | return false
+  let .ok explicit := openMember.exercisesMatching project | return false
+  unless explicit.isEmpty do return false
   return witnesses.all fun witness => Id.run do
     let .ok item := list.cursor.powerItem (.sentence "1" 1 [witness.item]) | return false
     let .ok exercise := item.action witness.action | return false
