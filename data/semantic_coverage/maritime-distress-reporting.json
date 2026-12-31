@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_005",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressReportingDuties",
+    "theorem": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressReportingDuties.art72_distress_immediate_report_iff"
+  }
+]
