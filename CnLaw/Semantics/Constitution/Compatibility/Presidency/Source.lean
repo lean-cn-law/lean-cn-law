@@ -74,8 +74,7 @@ structure TermSelection where
 /-- Distinguish a genuine selected source with no express ceiling from a
 missing/invalid source. A name omission cannot make a restrictive clause
 disappear: the actual conjunct structure is checked first. -/
-def termAt? (e : Edition) : Option TermSelection := do
-  let db ← registry
+private def termIn? (db : Registry Edition) (e : Edition) : Option TermSelection := do
   let s ← (db.atEdition (article79.key `term) e).toOption
   let equal ← (query s `term.equality).toOption
   let comparisonFrame ← equal.cursor.parent?
@@ -106,6 +105,8 @@ def termAt? (e : Edition) : Option TermSelection := do
     | _ => none
   return ⟨s.record.site.source,ceiling,offices,⟨first.referenceOwner.key⟩⟩
 
+def termAt? (e : Edition) : Option TermSelection := registry.bind (fun db => termIn? db e)
+
 structure Output where
   headOfState : Office
   congress : OrgId
@@ -125,8 +126,17 @@ structure Output where
   domesticOrigin : LawSource.SourceText
   deriving DecidableEq
 
-def atEdition? (e : Edition) : Option Output := do
-  let db ← registry
+/-- A complete selected domestic authority description; its originating
+source is independent of the election, eligibility and tenure sources. -/
+structure DomesticSelection where
+  headOfState : Office
+  congress : OrgId
+  committee : OrgId
+  appointments : List Office
+  origin : LawSource.SourceText
+  deriving DecidableEq
+
+private def domesticIn? (db : Registry Edition) (e : Edition) : Option DomesticSelection := do
   let s ← (db.atEdition (article80.key `domestic) e).toOption
   let role ← (← (query s `domestic.headOfState).toOption).cursor.objectId.toOption
   let congress ← (← (query s `domestic.congressDecisionBody).toOption).cursor.objectId.toOption
@@ -138,10 +148,29 @@ def atEdition? (e : Edition) : Option Output := do
   let appointments ← (← appointment.targets.toOption).mapM fun t => do
     Office.ofObjectId (← (← t.member.nominalHead.toOption).objectId.toOption)
   guard (!appointments.isEmpty && decide appointments.Nodup)
+  return ⟨← Office.ofObjectId role,⟨congress.key⟩,⟨committee.key⟩,appointments,s.record.site.source⟩
+
+structure ElectionSelection where
+  elector : OrgId
+  offices : List Office
+  origin : LawSource.SourceText
+  deriving DecidableEq
+
+private def electionIn? (db : Registry Edition) (e : Edition) : Option ElectionSelection := do
   let election ← (db.atEdition (article79.key `election) e).toOption
   let plan ← (← (query election `election.electAction).toOption).cursor.agentivePassive.toOption
   let elector ← plan.actor.objectId.toOption
   let electionOffices ← plan.targets.mapM fun c => do Office.ofObjectId (← c.objectId.toOption)
+  return ⟨⟨elector.key⟩,electionOffices,election.record.site.source⟩
+
+structure EligibilitySelection where
+  offices : List Office
+  minimumAge : Nat
+  ageComparison : CnLaw.Semantics.ComparisonConditions.Comparison
+  origin : LawSource.SourceText
+  deriving DecidableEq
+
+private def eligibilityIn? (db : Registry Edition) (e : Edition) : Option EligibilitySelection := do
   let eligibility ← (db.atEdition (article79.key `eligibility) e).toOption
   let checked ← checkedEligibility eligibility
   let q := checked.permission
@@ -150,22 +179,55 @@ def atEdition? (e : Edition) : Option Output := do
     else if age.operation == .gt then some .gt else if age.operation == .le then some .le
     else if age.operation == .lt then some .lt else none
   let eligibleOffices ← q.targets.mapM fun t => Office.ofObjectId t.target.identity
-  let tenure ← termAt? e
-  return {
-    headOfState := ← Office.ofObjectId role
-    congress := ⟨congress.key⟩
-    committee := ⟨committee.key⟩
-    elector := ⟨elector.key⟩
-    appointments, electionOffices, eligibleOffices
+  return ⟨eligibleOffices,age.limit,comparison,eligibility.record.site.source⟩
+
+def domesticAt? (e : Edition) : Option DomesticSelection := registry.bind (fun db => domesticIn? db e)
+def electionAt? (e : Edition) : Option ElectionSelection := registry.bind (fun db => electionIn? db e)
+def eligibilityAt? (e : Edition) : Option EligibilitySelection := registry.bind (fun db => eligibilityIn? db e)
+
+/-- The constructor contains no second legal model. Each field is already an
+authenticated result from the corresponding source. -/
+def combine (domestic : DomesticSelection) (election : ElectionSelection)
+    (eligibility : EligibilitySelection) (tenure : TermSelection) : Output :=
+  {
+    headOfState := domestic.headOfState
+    congress := domestic.congress
+    committee := domestic.committee
+    elector := election.elector
+    appointments := domestic.appointments
+    electionOffices := election.offices
+    eligibleOffices := eligibility.offices
     termOffices := tenure.offices
     termReference := tenure.reference
-    minimumAge := age.limit
-    ageComparison := comparison
+    minimumAge := eligibility.minimumAge
+    ageComparison := eligibility.ageComparison
     termCeiling := tenure.ceiling
-    electionOrigin := election.record.site.source
-    eligibilityOrigin := eligibility.record.site.source
+    electionOrigin := election.origin
+    eligibilityOrigin := eligibility.origin
     termOrigin := tenure.origin
-    domesticOrigin := s.record.site.source }
+    domesticOrigin := domestic.origin }
+
+/-- Reuse the same registry in all four source selections. The certificate
+below composes independently checked projections under this single
+registry; production does not rebuild the registry four times. -/
+def atEdition? (e : Edition) : Option Output := do
+  let db ← registry
+  let domestic ← domesticIn? db e
+  let election ← electionIn? db e
+  let eligibility ← eligibilityIn? db e
+  let tenure ← termIn? db e
+  return combine domestic election eligibility tenure
+
+theorem atEdition?_eq_of_parts {e : Edition} {d : DomesticSelection} {n : ElectionSelection}
+    {q : EligibilitySelection} {t : TermSelection}
+    (hd : domesticAt? e = some d) (hn : electionAt? e = some n)
+    (hq : eligibilityAt? e = some q) (ht : termAt? e = some t) :
+    atEdition? e = some (combine d n q t) := by
+  cases h : registry with
+  | none => simp [domesticAt?, h] at hd
+  | some db =>
+    simp [domesticAt?, electionAt?, eligibilityAt?, termAt?, h] at hd hn hq ht
+    simp [atEdition?, h, hd, hn, hq, ht]
 
 def selected? := atEdition? .amended2018
 

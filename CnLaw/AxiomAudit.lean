@@ -23487,6 +23487,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.TrustEnforcement.priority_only
 
 -- === CnLaw.Semantics.Constitution ===
+-- CnLaw.Semantics.Constitution.Compatibility.Presidency.Source
+#print axioms CnLaw.Semantics.Constitution.Presidency.StableDataSource.atEdition?_eq_of_parts
 -- CnLaw.Semantics.Constitution.History
 #print axioms CnLaw.Semantics.Constitution.History.memOwnerEntries
 #print axioms CnLaw.Semantics.Constitution.History.registryOwnerPin

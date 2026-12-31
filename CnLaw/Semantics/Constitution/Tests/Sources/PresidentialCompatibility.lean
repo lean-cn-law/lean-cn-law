@@ -22,8 +22,35 @@ private def expected : StableDataSource.Output := {
   termOrigin := StableData.termOrigin
   domesticOrigin := StableData.domesticOrigin }
 
+private theorem domestic_selected :
+    StableDataSource.domesticAt? .amended2018 = some
+      { headOfState := StableData.headOfState, congress := StableData.congress,
+        committee := StableData.committee, appointments := StableData.appointments,
+        origin := StableData.domesticOrigin } := by decide +kernel
+
+private theorem election_selected :
+    StableDataSource.electionAt? .amended2018 = some
+      { elector := StableData.elector, offices := StableData.electionOffices,
+        origin := StableData.electionOrigin } := by decide +kernel
+
+private theorem eligibility_selected :
+    StableDataSource.eligibilityAt? .amended2018 = some
+      { offices := StableData.eligibleOffices, minimumAge := StableData.minimumAge,
+        ageComparison := StableData.ageComparison, origin := StableData.eligibilityOrigin } := by decide +kernel
+
+private theorem tenure_selected :
+    StableDataSource.termAt? .amended2018 = some
+      { origin := StableData.termOrigin, ceiling := StableData.termCeiling,
+        offices := StableData.termOffices, reference := StableData.termReference } := by decide +kernel
+
+/-- The full generated record is exactly the composition of the four
+kernel-checked selected source projections; no native evaluation, weaker
+proposition or extra reduction budget is used. -/
 theorem stableData_agrees_with_selected :
-    StableDataSource.selected? = some expected := by decide +kernel
+    StableDataSource.selected? = some expected := by
+  unfold StableDataSource.selected?
+  exact StableDataSource.atEdition?_eq_of_parts domestic_selected election_selected
+    eligibility_selected tenure_selected
 
 -- Current legacy surfaces remain tied to their exact selected sources,
 -- while historical ceilings use the selected version independently.
