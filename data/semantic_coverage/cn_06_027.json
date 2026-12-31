@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_06_027",
+    "article": "49",
+    "module": "CnLaw.Semantics.Social.LegalAid.AidReview",
+    "theorem": "CnLaw.Semantics.AidReview.art49p3ChannelsMapping_decode_pinned"
+  }
+]
