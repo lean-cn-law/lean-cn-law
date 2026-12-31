@@ -374,6 +374,26 @@ def install_packages(stage,rec):
         raise ValueError('incomplete package module bundle')
     count=pkg.restore_snapshot(ROOT,snapshot)
     if count!=len(receipt['files']):raise ValueError('incomplete locked package restore')
+def verify_restored_projects(rec):
+    """All transported project pieces must remain the exact producer bytes."""
+    shared=project_rows(rec['plan']['groups'][rec['phase']])
+    expected={q:v['sha'] for q,v in rec['files'].items() if q.startswith('project/')}
+    if {q:digest(p) for q,p in shared.items()}!=expected:
+        raise ValueError(rec['phase']+' build output changed')
+
+def complete_restored_targets(modules,receipts):
+    """Complete omitted local native dependencies, never import native objects.
+
+    Call only after exact same-run source/runtime/ABI/plan and pinned package
+    receipts are verified and installed. The stock rehash probe can return
+    the official stale status 3, in which case ordinary Lake completes the
+    exact requested targets (including their local native dependencies).
+    Final stock cannot return stale; no transported project piece may change.
+    """
+    build(modules,label='restored-local',maximum_threads=1,limit=2000,resume=True)
+    build(modules,stock=True,label='restored-final')
+    for rec in receipts:verify_restored_projects(rec)
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('phase',choices=('common','left','right','assemble'))
     p.add_argument('paths',nargs='+',type=P);a=p.parse_args();ident=identity();resolve_packages()
@@ -405,13 +425,10 @@ def main():
     elif a.phase in ('left','right'):
         incoming,out=a.paths;rec=read_packet(incoming,ident,'common',stage);plan=rec['plan']
         install_packages(stage,rec);install_projects(stage,rec)
-        build(sorted(set(package_targets(plan))|set(plan['groups']['common'])),stock=True)
+        complete_restored_targets(sorted(set(package_targets(plan))|set(plan['groups']['common'])),[rec])
         build(ordered_modules(plan['groups'][a.phase],plan),label=a.phase+'-project',maximum_threads=2,limit=48);build(plan['groups'][a.phase],stock=True,label=a.phase)
         # A shared artifact may not be rebuilt or changed after validation.
-        shared=project_rows(plan['groups']['common'])
-        expected={q:v['sha'] for q,v in rec['files'].items() if q.startswith('project/')}
-        if {q:digest(p) for q,p in shared.items()}!=expected:
-            raise ValueError('common build output changed')
+        verify_restored_projects(rec)
         packet(out,ident,a.phase,plan,project_rows(plan['groups'][a.phase]),digest(incoming))
     else:
         common,left,right=a.paths
@@ -422,7 +439,7 @@ def main():
             parts.append((sr,part))
         install_packages(stage/'common',rec);install_projects(stage/'common',rec)
         for sr,part in parts:install_projects(sr,part)
-        build(sorted(set(package_targets(plan))|set(plan['groups']['common'])|set(plan['groups']['left'])|set(plan['groups']['right'])),stock=True)
+        complete_restored_targets(sorted(set(package_targets(plan))|set(plan['groups']['common'])|set(plan['groups']['left'])|set(plan['groups']['right'])),[rec,*[part for _,part in parts]])
         print('PARTITION SEED VERIFIED; ordinary full core verification must still run',flush=True)
     if identity()!=ident:raise ValueError('source runtime changed')
 if __name__=='__main__':main()

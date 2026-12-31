@@ -514,8 +514,14 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("${{ " + guard + "\n      && format('Inactive PR #{0}', github.event.number)", ci)
         for name in ("verify", "verify-national"):
             header = ci.split("\n  " + name + ":\n")[1].split("    runs-on:")[0]
-            self.assertIn("if: ${{ !(" + guard + ") }}", header)
+            # The Core lane must run after optional dependencies even when
+            # they fail or are skipped, but canceled/inactive PRs never claim
+            # the required name. National has no optional dependency wait.
+            prefix = "always() && !cancelled() && " if name == "verify" else ""
+            self.assertIn("if: ${{ " + prefix + "!(" + guard + ") }}", header)
             self.assertIn("name: ${{ " + guard + " && 'inactive-" + name + "' || '" + name + "' }}", header)
+            if name == "verify":
+                self.assertIn("needs: [partition_producer, partition_left, partition_right]", header)
         labels = (workflows / "triage-and-label.yml").read_text()
         self.assertNotIn("workflow_run:", labels)
         governance = (workflows / "pr-governance.yml").read_text()

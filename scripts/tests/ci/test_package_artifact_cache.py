@@ -121,16 +121,22 @@ class PackageArtifactCacheTest(unittest.TestCase):
         # proof; the actual stock command is asserted below, never bypassed.
         graph = {"CnLaw.Common": [], "CnLaw.Left": ["CnLaw.Common"],
                  "CnLaw.Right": ["CnLaw.Common"], "CnLaw": ["CnLaw.Left", "CnLaw.Right"],
-                 "Main": ["CnLaw"]}
+                 "Main": ["CnLaw"], "CnLawNormVerify.Discovery": []}
         for r in (self.root, self.dest):
-            (r / "CnLaw").mkdir()
+            # Even this transport fixture must satisfy the production plan
+            # validator's real source-based registration and discovery scope.
+            (r / "scripts").mkdir()
+            (r / "scripts/norm_verify_registrations.json").write_text(
+                json.dumps({"sources": [], "groups": []}), encoding="utf-8")
             for m in graph:
-                source = r / (m.replace(".", "/") + ".lean")
+                source = r / trial.source_path_for_module(m)
+                source.parent.mkdir(parents=True, exist_ok=True)
                 source.write_text("-- fixture source\n", encoding="utf-8")
         targets = sorted(graph)
         plan = dict(targets=targets, graph=graph, external=["Demo.Known"],
                     groups={"common": ["CnLaw.Common"], "left": ["CnLaw.Left"],
-                            "right": ["CnLaw.Right"], "aggregate": ["CnLaw", "Main"]})
+                            "right": ["CnLaw.Right", "CnLawNormVerify.Discovery"],
+                            "aggregate": ["CnLaw", "Main"]})
         snapshot = self.root / cache.SNAPSHOT
         self.assertEqual(cache.save_snapshot(self.root, snapshot, {"Demo/Known"}), 3)
         for suffix in (".olean", ".olean.hash", ".trace"):
@@ -146,6 +152,9 @@ class PackageArtifactCacheTest(unittest.TestCase):
         archive = self.root / "packet.zip"
         with patch.dict(trial.os.environ, {"ImageOS": "fixture", "ImageVersion": "one"}):
             trial.packet(archive, ident, "common", plan, files)
+            omitted = self.root / "missing-discovery.zip"
+            missing = dict(plan, targets=[m for m in targets if m != "CnLawNormVerify.Discovery"])
+            trial.packet(omitted, ident, "common", missing, files)
         stage = self.dest / ".lake/stage"
         with patch.object(trial, "ROOT", self.dest), patch.object(trial.verify, "ROOT", self.dest), \
              patch.dict(trial.os.environ, {"ImageOS": "fixture", "ImageVersion": "two"}):
@@ -153,6 +162,11 @@ class PackageArtifactCacheTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "cross-run/source/runtime receipt"):
                 trial.read_packet(archive, dict(ident, tree="wrong"), "common", stage / "wrong")
             self.assertFalse((stage / "wrong").exists())
+            # Enforce the actual registered support as part of the exact plan.
+            # No extraction is permitted for an omitted original target.
+            with self.assertRaisesRegex(ValueError, "original core target inventory changed"):
+                trial.read_packet(omitted, ident, "common", stage / "missing")
+            self.assertFalse((stage / "missing").exists())
             rec = trial.read_packet(archive, ident, "common", stage)
             # Removing a locked module trace, consistently from both packet
             # inventories, may not be treated as a usable partial module.

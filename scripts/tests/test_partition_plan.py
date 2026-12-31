@@ -5,6 +5,36 @@ from unittest.mock import patch
 from scripts.verification import partition_plan as p, partition_wait as wait, partition_trial as trial, national_trial as national
 from verification import ci_build_resources as resources
 class PartitionTests(unittest.TestCase):
+ def test_restored_native_dependencies_require_ordinary_local_completion_and_final_stock(self):
+  modules=['Package.Module','Shared.Module'];receipts=[{'phase':'common'},{'phase':'left'}]
+  probe=['lake','--no-build','--no-cache','--rehash','build','+Package.Module:olean','+Shared.Module:olean']
+  ordinary=['lake','--no-cache','build','+Package.Module:olean','+Shared.Module:olean']
+  final=['lake','--no-build','--no-cache','build','+Package.Module:olean','+Shared.Module:olean']
+  with patch.object(resources,'wait_admission'),patch.object(trial,'wait_admission'),patch.object(trial,'verify_restored_projects') as check,patch.object(trial,'run',side_effect=[3,0,0]) as run:
+   trial.complete_restored_targets(modules,receipts)
+   self.assertEqual([c.args[0] for c in run.call_args_list],[probe,ordinary,final])
+   self.assertEqual([c.kwargs['threads'] for c in run.call_args_list],[1,1,1])
+   self.assertEqual([c.kwargs.get('allow_stale',False) for c in run.call_args_list],[True,False,False])
+   self.assertEqual([c.args[0] for c in check.call_args_list],receipts)
+  with patch.object(resources,'wait_admission'),patch.object(trial,'wait_admission'),patch.object(trial,'verify_restored_projects') as check,patch.object(trial,'run',side_effect=[0,0]) as run:
+   trial.complete_restored_targets(modules,receipts)
+   self.assertEqual([c.args[0] for c in run.call_args_list],[probe,final])
+   self.assertEqual(check.call_count,2)
+  for statuses in ([1],[3,RuntimeError('actual proof failure')],[3,0,3]):
+   with patch.object(resources,'wait_admission'),patch.object(trial,'wait_admission'),patch.object(trial,'verify_restored_projects') as check,patch.object(trial,'run',side_effect=statuses) as run:
+    with self.assertRaises(RuntimeError):trial.complete_restored_targets(modules,receipts)
+    self.assertEqual(run.call_count,len(statuses))
+    check.assert_not_called()
+ def test_restored_project_artifacts_cannot_change_during_local_completion(self):
+  with tempfile.TemporaryDirectory() as td:
+   file=P(td)/'real-producer.olean';file.write_bytes(b'producer')
+   name='project/lib/lean/Shared.olean'
+   rec={'phase':'common','plan':{'groups':{'common':['Shared']}},'files':{name:{'sha':trial.digest(file)}}}
+   with patch.object(trial,'project_rows',return_value={name:file}) as rows:
+    trial.verify_restored_projects(rec)
+    rows.assert_called_once_with(['Shared'])
+    file.write_bytes(b'changed')
+    with self.assertRaisesRegex(ValueError,'common build output changed'):trial.verify_restored_projects(rec)
  def test_primary_stage_routes_preserve_all_original_checks(self):
   commands={"national":["python3 scripts/verify_all.py --stage national",
                         "python3 scripts/verify_coverage.py --audit-independent --layer national --no-base"],
