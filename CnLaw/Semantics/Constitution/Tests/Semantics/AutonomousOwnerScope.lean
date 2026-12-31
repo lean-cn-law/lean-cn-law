@@ -157,6 +157,21 @@ private def languageScope (e : Edition) : Option Bool := do
 
 -- Reuse the actual general ethnic community and local congress deputy
 -- terms, without equating all communities or deriving factual membership.
+private def ethnicGenitive {db : Registry Edition} {key : ProvisionId}
+    {s : Selected db key} (ethnic : Cursor s) : Option Bool := do
+  let group ← ethnic.parent?
+  let [relative,head,caseMarker] ← group.children | none
+  let marks ← relative.children
+  let marker ← marks.getLast?
+  let host ← group.parent?
+  let [qualifier,person] ← host.children | none
+  return group.node.row.grammar.adjunction && group.node.row.grammar.dependency == some .nmod &&
+    relative.node.row.grammar.adjunction && relative.node.row.grammar.dependency == some .acl &&
+    marker.node.row.grammar.dependency == some .mark && marker.spelling == "的" &&
+    head.id == ethnic.id && caseMarker.node.row.grammar.dependency == some .case &&
+    caseMarker.spelling == "的" && qualifier.id == group.id &&
+    ["代表","公民"].contains person.spelling
+
 private def referenceOrigins (e : Edition) : Option Bool := do
   let db ← database
   let ethnicKey := EthnicRelations.article4.key `ethnicEquality
@@ -171,6 +186,7 @@ private def referenceOrigins (e : Edition) : Option Bool := do
   let ae ← field a `representation.autonomousEthnicCommunity
   let be ← field b `standingRepresentation.autonomousEthnicCommunity
   let ce ← field c `executiveOffice.autonomousEthnicCommunity
+  guard (ethnicGenitive ae == some true && ethnicGenitive be == some true && ethnicGenitive ce == some true)
   let one ← field a `representation.autonomousDeputy
   let two ← field a `representation.otherDeputy
   let ar ← (ae.resolve `ethnicEquality.communityTerm).toOption

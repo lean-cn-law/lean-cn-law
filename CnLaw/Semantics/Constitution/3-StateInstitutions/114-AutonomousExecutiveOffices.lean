@@ -25,12 +25,13 @@ formalized_article article114
       | ADP .adjunction .obl
         | ADP "由" => model role : ArgumentStructure.ThetaRole := .agent
         | NOUN .obl
-          | S .adjunction .acl
-            | VERB "实行" => model regionalImplement := regionalAutonomy.implement
-            | NOUN "区域自治" .obj => model regionalSystem := regionalAutonomy.autonomy
-            | PART "的"
-          | NOUN "民族" => use_term ethnicEquality.communityTerm as autonomousEthnicCommunity
-          | PART "的"
+          | NOUN .adjunction .nmod
+            | S .adjunction .acl
+              | VERB "实行" => model regionalImplement := regionalAutonomy.implement
+              | NOUN "区域自治" .obj => model regionalSystem := regionalAutonomy.autonomy
+              | PART "的" .mark
+            | NOUN "民族" => use_term ethnicEquality.communityTerm as autonomousEthnicCommunity
+            | PART "的" .case
           | NOUN "公民" => use_term protectListedOwnership.citizenTerm as citizen
       | VERB "担任" => model hold : ObjectId := ⟨"cn.constitution.art113.holdOffice"⟩ => { explanation := "各地对应的职位资格，不确认特定公民已经任职。" }
     | PUNCT "。"

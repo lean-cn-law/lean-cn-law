@@ -17,8 +17,8 @@ formalized_article article118
     | ADP .adjunction .obl
       | ADP "在"
       | NOUN .obl
-        | NOUN "国家计划" => model plan : ObjectId := ⟨"cn.constitution.art118.statePlan"⟩
-        | PART "的"
+        | NOUN "国家计划" .nmod => model plan : ObjectId := ⟨"cn.constitution.art118.statePlan"⟩
+        | PART "的" .case
         | NOUN "指导下"
     | PUNCT "，"
     | VERB model mode : NKind := .power
@@ -66,4 +66,15 @@ open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Cons
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article118] article118).any fun rows => rows.length == 12 &&
   (rows.map (·.source.provision.edition)).eraseDups.length == 6
+
+private def planGeometry118 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article118]).toOption
+  let selected ← (db.atEdition (article118.key `economicAutonomy) e).toOption
+  let hit ← (query selected `economicAutonomy.plan).toOption
+  let owner ← hit.cursor.parent?
+  let [modifier,marker,head] ← owner.children | none
+  return modifier.id == hit.id && modifier.node.row.grammar.dependency == some .nmod &&
+    marker.node.row.grammar.dependency == some .case && marker.spelling == "的" &&
+    head.spelling == "指导下" && head.node.row.grammar.dependency.isNone
+#guard supportedEditions.all fun e => planGeometry118 e == some true
 CNLAW-END-TESTS -/

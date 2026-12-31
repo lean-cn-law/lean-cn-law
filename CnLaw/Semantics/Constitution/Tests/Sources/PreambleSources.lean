@@ -753,6 +753,27 @@ private def eventAspectMarkersAt (e : Edition) : Option Nat := do
 -- Lexical descriptions are source-bound, not inferred factual outcomes.
 -- Discourse particles belong to the actual copular assertion or its
 -- complete clausal/verbal complement, not an independent event or norm.
+private def caseGeometryAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  let history ← (db.atEdition (bodyKey `paragraph6.sentence1) e).toOption
+  let transition ← (query history `paragraph6.sentence1.transition).toOption
+  let [origin,target,particle,head] ← transition.cursor.children | none
+  guard ([origin,target].all (fun c => c.node.row.grammar.category == .lex .ADP &&
+    c.node.row.grammar.dependency == some .nmod && (c.adposition .obl).isSome) &&
+    particle.spelling == "的" && particle.node.row.grammar.dependency == some .case &&
+    head.spelling == "过渡")
+  let unity ← (db.atEdition (bodyKey `unityDuty) e).toOption
+  let included ← (query unity `unityDuty.includeCompatriots).toOption
+  let acl ← included.cursor.parent?
+  let [verb,object,within,relative] ← acl.children | none
+  guard (verb.id == included.id && object.spelling == "台湾同胞" &&
+    object.node.row.grammar.dependency == some .obj &&
+    within.spelling == "在内" && within.node.row.grammar.dependency == some .case &&
+    relative.spelling == "的" && relative.node.row.grammar.dependency == some .mark &&
+    acl.node.row.grammar.dependency == some .acl)
+  return true
+#guard supportedEditions.all fun e => caseGeometryAt e == some true
+
 private def copularDiscourseAt (e : Edition) : Option Bool := do
   let db ← registry.toOption
   for (name,nested) in [(`paragraph12.sentence1,false),(`paragraph12.sentence2,true)] ++

@@ -83,6 +83,12 @@ private def actualBindings : Option Bool := do
   for e in supportedEditions do
     let s0 ← (db.atEdition (article140.key `criminalCoordination) e).toOption
     let h0 ← (query s0 `criminalCoordination.cooperate).toOption
+    let execution ← (query s0 `criminalCoordination.execute).toOption
+    let owner ← execution.cursor.parent?
+    let [accurate,effective,suffix,head,_] ← owner.children | none
+    guard (head.id == execution.id && accurate.spelling == "准确" && effective.spelling == "有效" &&
+      [accurate,effective].all (fun c => c.node.row.grammar.dependency == some .advmod) &&
+      suffix.spelling == "地" && suffix.node.row.grammar.dependency == some .case)
     guard (h0.cursor.identity == some ⟨"cn.action.cooperate"⟩)
     guard ((query s0 `criminalCoordination.notDeclared).toOption.isNone)
     let s1 ← (db.atEdition (article140.key `criminalCoordination) e).toOption

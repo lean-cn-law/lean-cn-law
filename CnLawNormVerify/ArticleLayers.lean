@@ -206,6 +206,27 @@ private def checkExplicitGeometryCoverage : CommandElabM Unit := do
 
 run_cmd checkExplicitGeometryCoverage
 
+
+private def checkCaseGeometryCoverage : CommandElabM Unit := do
+  let env ← getEnv
+  let cases : List (String × Bool) := [
+    ("| NOUN\n  | ADP .adjunction .nmod\n    | ADP \"toward\"\n    | NOUN \"target\" .obl\n  | PART \"suffix\" .case\n  | NOUN \"transition\"",true),
+    ("| NOUN\n  | ADP .adjunction .nmod\n    | ADP \"toward\"\n    | NOUN \"target\" .obj\n  | PART \"suffix\" .case\n  | NOUN \"transition\"",false),
+    ("| NOUN\n  | ADP .adjunction .nmod\n    | ADP \"toward\"\n    | ADP \"from\"\n    | NOUN \"target\" .obl\n  | PART \"suffix\" .case\n  | NOUN \"transition\"",false),
+    ("| S .xcomp\n  | ADJ \"precise\" .advmod\n  | ADJ \"effective\" .advmod\n  | PART \"suffix\" .case\n  | VERB \"execute\"\n  | NOUN \"law\" .obj",true),
+    ("| S .xcomp\n  | ADJ \"precise\" .amod\n  | PART \"suffix\" .case\n  | VERB \"execute\"",false),
+    ("| S .xcomp\n  | ADJ \"precise\" .advmod\n  | PART \"suffix\" .case\n  | VERB \"execute\"\n  | VERB \"compete\"",false),
+    ("| S .xcomp\n  | VERB \"execute\"\n  | ADJ \"precise\" .advmod\n  | PART \"suffix\" .case",false)]
+  for (source,expected) in cases do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed case geometry control"
+    let some marker := root[6].getArgs.find? (fun c => c[1].getId == `PART) |
+      throwError "case geometry control lacks actual suffix"
+    unless directCaseMarker root marker == expected do
+      throwError "unexpected case geometry coverage"
+
+run_cmd checkCaseGeometryCoverage
+
 -- An authored spelling and POS alone is not a semantic binding.
 -- This is a finding list, not a proof of coverage or of rule consumption.
 private partial def bareLeaves (f : FileMap) (s : Syntax)

@@ -2,6 +2,7 @@ import Lean.Parser.Command
 import CnLaw.Kernel.Normative.Conditions
 import CnLaw.Kernel.Syntax.Tree.Coordination.Basic
 import CnLaw.Kernel.Syntax.Tree.Predication.Basic
+import CnLaw.Kernel.Syntax.Tree.Adposition
 
 /-! The shared article parser and pure source-structure helpers. Both
 the authored-structure checker and the compiler use the same syntax and
@@ -436,6 +437,15 @@ def directCollectiveModifier (owner child : Syntax) : Bool := Id.run do
   let some subjectIndex := children.findIdx? (syntaxSameOccurrence subject) | return false
   return subjectIndex < index && index < headIndex
 
+private def directAdpositionalModifier (phrase : TSyntax `articleIndentedLine) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) := phrase | return false
+  unless tag.getId == `ADP && marks.any (·.getId == `adjunction) &&
+      marks.any (·.getId == `nmod) && !containsVersionedNode phrase.raw do return false
+  let category := fun (c : TSyntax `articleIndentedLine) => nativeCategory? c.raw[1].getId
+  let dependency := fun c => (directMarks c).toList.findSome? nativeDependency?
+  return (AdpositionalProjection.fromCategories? category dependency phrase children.toList .obl).isSome
+
 /-- A declared case edge is grammar information, not an independent legal
 meaning. Only the actual direct lexical marker in a unique qualifying
 adjunction or an explicit direct nominal-modifier geometry can use this coverage. Competing, detached or nested markers
@@ -502,6 +512,17 @@ private def directAttachmentMarker (owner child : Syntax)
   if tag.getId == `ADJ && marks.any (·.getId == `amod) then
     return children.size == 2 && index == 1 && children[0]!.raw[1].getId == `ADJ &&
       (directMarks children[0]!).isEmpty && !containsVersionedNode children[0]!.raw
+  if [`S,`VERB].contains tag.getId && index > 0 then
+    -- The suffix attaches to an actual immediately preceding manner
+    -- modifier and occurs before the unique direct governing predicate.
+    -- It is not itself an independent predicate or event qualification.
+    let modifier := children[index - 1]!
+    let heads := children.zipIdx.filter fun (c,_) =>
+      [`VERB,`ADJ].contains c.raw[1].getId && (directMarks c).isEmpty &&
+        !containsVersionedNode c.raw
+    let #[(_,headIndex)] := heads | return false
+    return index < headIndex && [`ADJ,`ADV].contains modifier.raw[1].getId &&
+      (directMarks modifier).contains `advmod && !containsVersionedNode owner
   unless [`NOUN,`PROPN,`PRON].contains tag.getId && index > 0 do return false
   let heads := children.zipIdx.filter fun (c,_) =>
     [`NOUN,`PROPN,`PRON].contains c.raw[1].getId && (directMarks c).isEmpty &&
@@ -514,7 +535,8 @@ private def directAttachmentMarker (owner child : Syntax)
   return !containsVersionedNode qualifier.raw &&
     ((category == `ADJ && relations.contains `amod) ||
       ([`NOUN,`PROPN,`PRON].contains category && relations.contains `nmod) ||
-      ([`S,`VERB,`ADJ].contains category && relations.contains `acl))
+      ([`S,`VERB,`ADJ].contains category && relations.contains `acl) ||
+      directAdpositionalModifier qualifier)
 
 /-- The original direct case-marker check is unchanged. -/
 def directCaseMarker (owner child : Syntax) : Bool :=

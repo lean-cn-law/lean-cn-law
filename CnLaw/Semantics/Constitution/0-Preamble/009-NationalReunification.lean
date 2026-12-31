@@ -34,7 +34,7 @@ formalized_article preamble
           | VERB "包括" => model includeCompatriots : ObjectId := ⟨"cn.preamble.includeTaiwanCompatriots"⟩
           | NOUN "台湾同胞" .obj => model taiwanCompatriots : ObjectId := ⟨"cn.preamble.taiwanCompatriots"⟩
           | ADP "在内" .case
-          | PART "的" .case
+          | PART "的" .mark
         | NOUN "全中国人民" => model allChinesePeople : ObjectId := ⟨"cn.preamble.allChinesePeople"⟩
         | PART "的" .case
       | ADJ "神圣" .amod

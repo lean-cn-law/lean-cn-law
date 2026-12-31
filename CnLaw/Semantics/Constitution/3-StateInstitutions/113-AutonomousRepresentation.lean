@@ -24,12 +24,13 @@ formalized_article article113
     | ADP .adjunction .obl
       | ADP "除"
       | NOUN .obj
-        | S .adjunction .acl
-          | VERB "实行" => model regionalImplement := regionalAutonomy.implement
-          | NOUN "区域自治" .obj => model regionalSystem := regionalAutonomy.autonomy
-          | PART "的"
-        | NOUN "民族" => use_term ethnicEquality.communityTerm as autonomousEthnicCommunity
-        | PART "的"
+        | NOUN .adjunction .nmod
+          | S .adjunction .acl
+            | VERB "实行" => model regionalImplement := regionalAutonomy.implement
+            | NOUN "区域自治" .obj => model regionalSystem := regionalAutonomy.autonomy
+            | PART "的" .mark
+          | NOUN "民族" => use_term ethnicEquality.communityTerm as autonomousEthnicCommunity
+          | PART "的" .case
         | NOUN "代表" => use_term localElection.localDeputyTerm as autonomousDeputy
       | ADP "外"
       , { description := "除……外……也增加其他民族代表保障，不排除实行区域自治民族的代表。" }
@@ -69,12 +70,13 @@ formalized_article article113
       | VERB "有"
       | S .ccomp
         | NOUN .nsubj
-          | S .adjunction .acl
-            | VERB "实行" => model regionalImplement := regionalAutonomy.implement
-            | NOUN "区域自治" .obj => model regionalSystem := regionalAutonomy.autonomy
-            | PART "的"
-          | NOUN "民族" => use_term ethnicEquality.communityTerm as autonomousEthnicCommunity
-          | PART "的"
+          | NOUN .adjunction .nmod
+            | S .adjunction .acl
+              | VERB "实行" => model regionalImplement := regionalAutonomy.implement
+              | NOUN "区域自治" .obj => model regionalSystem := regionalAutonomy.autonomy
+              | PART "的" .mark
+            | NOUN "民族" => use_term ethnicEquality.communityTerm as autonomousEthnicCommunity
+            | PART "的" .case
           | NOUN "公民" => use_term protectListedOwnership.citizenTerm as citizen
         | VERB "担任" => model hold : ObjectId := ⟨"cn.constitution.art113.holdOffice"⟩ => { explanation := "实际担任须核实。" }
         | NOUN .obj .any
