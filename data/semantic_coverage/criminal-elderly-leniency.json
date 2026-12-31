@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "17_1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ElderlyLeniencyCrime",
+    "theorem": "CnLaw.Semantics.CriminalElderlyLeniency.art17_1_intentional_crime_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "17_1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ElderlyLeniencyCrime",
+    "theorem": "CnLaw.Semantics.CriminalElderlyLeniency.art17_1_negligent_crime_iff"
+  }
+]
