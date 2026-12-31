@@ -1,0 +1,20 @@
+{
+  "id": "household_auto_repair_replace_return_rules",
+  "department": "CivilCommercial",
+  "local_file": "corpus/household_auto_repair_replace_return_rules.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.moj.gov.cn/pub/sfbgw/flfggz/flfggzbmgz/202112/t20211202_442978.html",
+  "title_zh": "家用汽车产品修理更换退货责任规定",
+  "title_en": "Regulations on Repair, Replacement and Return Liability for Household Automobile Products",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2021-07-22",
+  "amended_date": "2021-07-22",
+  "effective_date": "2022-01-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "ae4268c0c77fe98997f5d92901d9a834752c63e093afa5bd951ad27250a1fa75",
+  "bytes": 15205,
+  "lines": 211,
+  "document_number": "国家市场监督管理总局令第43号"
+}
