@@ -29,7 +29,7 @@ private structure RegionRead where
   prescription : Hit second `prescribeSpecialRegionSystem
 
 private def readRegion : Option RegionRead := do
-  let db ← (CnLaw.Semantics.Constitution.HistoricalCorpus.registryFor regionInputs).toOption
+  let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor regionInputs).toOption
   let first ← (db.atEdition (article31.key `establishSpecialRegion) .amended2018).toOption
   let second ← (db.atEdition (article31.key `prescribeSpecialRegionSystem) .amended2018).toOption
   let establishment ← (query first `establishSpecialRegion).toOption

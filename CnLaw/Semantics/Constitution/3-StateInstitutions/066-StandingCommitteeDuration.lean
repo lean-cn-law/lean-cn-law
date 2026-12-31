@@ -206,12 +206,12 @@ private def windows66 := articlePreparedWindows.windowIndex article66.domain.edi
 
 
 private def compareIdentity66 (field : Lean.Name) : Option ObjectId := do
-  let db ← (CnLaw.Semantics.Constitution.HistoricalCorpus.registryFor [GeneralPrinciple.article2,article66]).toOption
+  let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [GeneralPrinciple.article2,article66]).toOption
   let s ← (db.atEdition (article66.key `duration) .amended2018).toOption
   let h ← (query s field).toOption
   h.cursor.objectId.toOption
 private def originCongress66 : Option ObjectId := do
-  let db ← (CnLaw.Semantics.Constitution.HistoricalCorpus.registryFor [GeneralPrinciple.article2]).toOption
+  let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [GeneralPrinciple.article2]).toOption
   let s ← (db.atEdition (GeneralPrinciple.article2.key `powerOrgans) .amended2018).toOption
   let h ← (query s `powerOrgans.npc).toOption
   h.cursor.objectId.toOption
