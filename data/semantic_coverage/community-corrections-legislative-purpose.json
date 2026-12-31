@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "1",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.LegislativePurpose",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.LegislativePurpose.art1_legislative_purpose_iff"
+  }
+]
