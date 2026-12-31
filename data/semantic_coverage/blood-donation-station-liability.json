@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_032",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability.art21_correction_order_iff"
+  }
+]
