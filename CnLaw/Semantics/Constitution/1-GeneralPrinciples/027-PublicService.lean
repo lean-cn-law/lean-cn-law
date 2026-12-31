@@ -269,6 +269,8 @@ formalized_article article27
 end CnLaw.Semantics.Constitution.PublicService
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
@@ -307,7 +309,8 @@ open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnL
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.Tests
 open CnLaw.Semantics.Constitution.PublicService
-private def articles27 := [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]
+private def articles27 := [Preamble.Paragraph13.preamble,Preamble.Paragraph05.preamble,
+  GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]
 private def sites27 := (HistoricalCorpus.checkedSites articles27 article27).getD []
 #guard sites27.length == 13
 #guard (sites27.map (·.source.provision.edition)).eraseDups.length == 6
@@ -359,7 +362,7 @@ private def state27 : List FactStatus := [.established,.negated,.undetermined]
 private def oath27 (edition : Edition) (actor event observationEvent : ObjectId)
     (force worker office source route performance publicity : FactStatus) :
     Option (FactStatus × FactStatus × FactStatus) := do
-  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key `constitutionalOath) edition).toOption
   let field := fun name => (query s name).toOption.map (·.cursor)
   let root ← (query s `constitutionalOath).toOption
@@ -444,7 +447,7 @@ private def serviceRowsNative27 (edition : Edition) (scope : FactStatus) (actor 
     (conduct : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
     (qualifies : ObjectId → ObjectId → ObjectId → FactStatus) :
     Option (List (ObjectId × ObjectId × FactStatus)) := do
-  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key `serveAndAnswer) edition).toOption
   let region ← (query s `serveAndAnswer.coveredPersons).toOption
   let (plan,inputs) ← region.conditionInputs.toOption
@@ -522,7 +525,7 @@ private def adminRowsNative27 (e : Edition) (scope : FactStatus) (actor : Object
     (classify : ObjectId → ObjectId → ObjectId → FactStatus)
     (conduct qualifies : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
     Option (List (NKind × ObjectId × ObjectId × FactStatus)) := do
-  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key `accountableAdministration) e).toOption
   let field := fun name => (query s (`accountableAdministration ++ name)).toOption.map (·.cursor)
   let mut rows := []

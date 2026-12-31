@@ -132,6 +132,7 @@ formalized_article article71
 end CnLaw.Semantics.Constitution.InvestigationCommittees
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -151,6 +152,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 open InstitutionEvidence InvestigationCommittees
 private def inputs := [
+  Preamble.Paragraph13.preamble,
   GeneralPrinciple.article1,
   GeneralPrinciple.article2,
   EthnicRelations.article4,
