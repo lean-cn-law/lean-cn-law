@@ -76,10 +76,11 @@ formalized_article article116
       | VERB "报" => model submit := regionApproval.submit
       | NOUN .obl
         | NOUN .adjunction .nmod
-          | NOUN "省" => model province := divisionOutline.kindProvince
-          | CCONJ "或者"
-          | NOUN "自治区" .conj => use_term divisionOutline.autonomousRegionTerm as regionKind
-          | PART "的"
+          | NOUN .any
+            | NOUN "省" => model province := divisionOutline.kindProvince
+            | CCONJ "或者" .any
+            | NOUN "自治区" .conj => use_term divisionOutline.autonomousRegionTerm as regionKind
+          | PART "的" .case
         | NOUN "人民代表大会常务委员会" => use_term localStanding.localCommitteeTerm as committee
       | VERB "批准" => model approve := regionApproval.approve
       | ADP "后" => model order := regionApproval.order
@@ -168,4 +169,19 @@ private def localEthnicity116 (e : Edition) : Option Bool := do
   let unresolved ← (query without `legislativeAuthority.localEthnicCommunity).toOption
   return (unresolved.cursor.resolve `ethnicEquality.communityTerm).toOption.isNone
 #guard supportedEditions.all fun e => localEthnicity116 e == some true
+private def territorialAlternative116 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article116]).toOption
+  let selected ← (db.atEdition (article116.key `lowerApproval) e).toOption
+  let province ← (query selected `lowerApproval.province).toOption
+  let region ← (query selected `lowerApproval.regionKind).toOption
+  let group ← province.cursor.parent?
+  let [first,second] ← group.nominalSelections.toOption | none
+  let host ← group.parent?
+  let [body,suffix] ← host.children | none
+  return first.head.id == province.id && second.head.id == region.id &&
+    first.head.id != second.head.id && body.id == group.id &&
+    group.node.row.group == some .any && suffix.spelling == "的" &&
+    suffix.node.row.grammar.dependency == some .case &&
+    group.children.any (fun children => children.any (·.spelling == "或者"))
+#guard supportedEditions.all fun e => territorialAlternative116 e == some true
 CNLAW-END-TESTS -/

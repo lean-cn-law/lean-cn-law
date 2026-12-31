@@ -1163,4 +1163,33 @@ private def propositionFocusAt (e : Edition) : Option Bool := do
   return true
 #guard supportedEditions.all fun e => propositionFocusAt e == some true
 
+-- The paired prefix marks the reference clause, not a factual date or
+-- its otherwise unresolved matrix actor. The two coordinated predicates
+-- of the later relative share only their actual syntactic object.
+private def scopedMarkersAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  let history ← (db.atEdition (bodyKey `paragraph5.sentence1) e).toOption
+  let timing ← (query history `paragraph5.sentence1.afterExperience).toOption
+  let scope ← timing.cursor.parent?
+  let children ← scope.children
+  let opening ← children.head?
+  let [prior] ← scope.adverbialPredications.toOption | none
+  guard (opening.spelling == "在" && opening.node.row.grammar.dependency == some .mark &&
+    timing.cursor.spelling == "以后" && timing.cursor.binding.bind (·.meaning) == some (.eventTimeRelation .after) &&
+    prior.predicate.spelling == "经历" && prior.subject.isNone &&
+    prior.object.any (·.spelling == "长期的艰难曲折的武装斗争和其他形式的斗争"))
+  let selected ← (db.atEdition (bodyKey `literalStruggleDuty) e).toOption
+  let hostility ← (query selected `literalStruggleDuty.hostility).toOption
+  let disruption ← (query selected `literalStruggleDuty.disrupt).toOption
+  let target ← (query selected `literalStruggleDuty.socialistSystem).toOption
+  let group ← hostility.cursor.parent?
+  let clause ← group.parent?
+  let [first,second] ← clause.relativePredications.toOption | none
+  guard (first.predicate.id == hostility.id && second.predicate.id == disruption.id &&
+    first.object.map Cursor.id == some target.id && second.object.map Cursor.id == some target.id &&
+    first.subject.isNone && second.subject.isNone &&
+    (group.children.getD []).any (fun c => c.spelling == "和"))
+  return true
+#guard supportedEditions.all fun e => scopedMarkersAt e == some true
+
 end CheckPreamble

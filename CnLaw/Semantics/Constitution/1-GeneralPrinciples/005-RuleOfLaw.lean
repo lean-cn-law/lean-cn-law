@@ -224,7 +224,7 @@ formalized_article article5
           | NOUN "宪法" =>
               use_term constitutionalSupremacy.constitutionTerm as constitution =>
                 { explanation := "违反所涉法源之一。" }
-          | CCONJ "和" as violationSources,
+          | CCONJ "和" .any,
                   { explanation := "并列两项守法依据，任一违反事实须落在同一行为上。" }
           | NOUN "法律" .conj =>
               model laws := complianceDuty.laws =>

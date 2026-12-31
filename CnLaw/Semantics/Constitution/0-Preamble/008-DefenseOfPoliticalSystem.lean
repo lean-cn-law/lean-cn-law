@@ -42,9 +42,10 @@ formalized_article preamble
       | ADP "对"
       | NOUN .obl
         | VERB .adjunction .acl
-          | VERB "敌视" => model hostility : ObjectId := ⟨"cn.preamble.hostilityTowardSocialistSystem"⟩
-          | CCONJ "和"
-          | VERB "破坏" .conj => model disrupt : ObjectId := ⟨"cn.preamble.disruptSocialistSystem"⟩
+          | VERB
+            | VERB "敌视" => model hostility : ObjectId := ⟨"cn.preamble.hostilityTowardSocialistSystem"⟩
+            | CCONJ "和"
+            | VERB "破坏" .conj => model disrupt : ObjectId := ⟨"cn.preamble.disruptSocialistSystem"⟩
           | NOUN "我国社会主义制度" .obj => use_term preamble.paragraph6.sentence2.socialistSystemTerm as socialistSystem
           | PART "的" .case
         | NOUN "国内外的敌对势力" => model hostileForces : ObjectId := ⟨"cn.preamble.hostileForces"⟩

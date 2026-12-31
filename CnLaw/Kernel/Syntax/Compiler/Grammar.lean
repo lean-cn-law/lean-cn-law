@@ -547,6 +547,44 @@ relative clause attached to the actual nominal head. -/
 def directRelativeMarker (host owner child : Syntax) : Bool :=
   directAttachmentMarker owner child `mark host
 
+/-- A structural paired delimiter belongs to one actual marked clause.
+A temporal delimiter has one checked lexical relation declaration at its
+other edge; an exception delimiter encloses an explicitly observed
+operand. This only recognizes grammar, not the truth or applicability of
+the reference situation. The normal compiler still checks the model and
+the existing condition interpreter is the only source of exception scope. -/
+def directScopedDelimiter (owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $[. $roles:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) :=
+    (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
+  unless tag.getId == `S && children.size ≥ 3 && !containsVersionedNode owner do return false
+  let some opening := (children[0]? : Option (TSyntax `articleIndentedLine)) | return false
+  let some closing := (children.back? : Option (TSyntax `articleIndentedLine)) | return false
+  let `(articleIndentedLine| | $start:ident $_:str . $startRole:ident) := opening | return false
+  unless startRole.getId == `mark do return false
+  let marks := roles.map (·.getId)
+  if marks == #[`exception] then
+    unless children.size == 3 && [`ADP,`SCONJ].contains start.getId do return false
+    let `(articleIndentedLine| | $endTag:ident $_:str . $endRole:ident) := closing | return false
+    unless [`ADP,`PART].contains endTag.getId && endRole.getId == `case do return false
+    let some operand := (children[1]? : Option (TSyntax `articleIndentedLine)) | return false
+    let `(articleIndentedLine| | $operandTag:ident $[. $_:ident]* $[$_:articleNodeWindow]?
+        $specs:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) := operand | return false
+    unless ![`PUNCT,`ADP,`PART,`CCONJ,`SCONJ,`DET,`AUX].contains operandTag.getId &&
+      (specs.filter (fun spec => spec.raw[0].getAtomVal == "condition")).size == 1 do return false
+    return syntaxSameOccurrence opening ⟨child⟩ || syntaxSameOccurrence closing ⟨child⟩
+  unless marks.contains `adjunction && marks.contains `advcl &&
+      marks.size == 2 && [`SCONJ,`PART].contains start.getId do return false
+  let `(articleIndentedLine| | $endTag:ident $_:str . $endRole:ident => $annotation:term) := closing
+    | return false
+  unless [`SCONJ,`PART].contains endTag.getId && endRole.getId == `mark do return false
+  let `(model $_:ident : $ty:term := $_:term) := annotation | return false
+  unless ty.raw.isIdent && ty.raw.getId == `Tense.Connective.Relation do return false
+  let markers := children.filter (fun c => (directMarks c).contains `mark)
+  let heads := children.filter (fun c => [`VERB,`ADJ].contains c.raw[1].getId &&
+    (directMarks c).isEmpty)
+  return markers.size == 2 && heads.size == 1 && syntaxSameOccurrence opening ⟨child⟩
+
 /-- A coordinator contributes its linguistic role only to the immediate
 condition group. Ordinary coordination has no implication for evidence. -/
 def conditionLink? (line : TSyntax `articleIndentedLine) :

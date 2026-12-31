@@ -17,7 +17,7 @@ formalized_article article130
         | NOUN "案件" .obj => model caseType : ObjectId := ⟨"cn.category.case"⟩
       | PUNCT "，"
       | S .exception
-        | ADP "除"
+        | ADP "除" .mark
         | NOUN condition circumstances
           | S .adjunction .acl
             | NOUN "法律" .nsubj => use_term constitutionalSupremacy.nationalLawTerm as statute
@@ -89,6 +89,13 @@ private def statutoryExceptionControls : Option Bool := do
   let root ← (query selected `publicTrial.hearing).toOption
   let conduct ← (query selected `publicTrial.conduct).toOption
   let frame ← (conduct.cursor.predicateContentFor none).toOption
+  let [exception] := (root.cursor.children.getD []).filter (·.node.row.use == .exception) | none
+  let [opening,operand,closing] ← exception.children | none
+  let circumstances ← (query selected `publicTrial.circumstances).toOption
+  guard (opening.spelling == "除" && opening.node.row.grammar.dependency == some .mark &&
+    closing.spelling == "外" && closing.node.row.grammar.dependency == some .case &&
+    operand.node.start ≤ circumstances.id && circumstances.id ≤ operand.id &&
+    operand.node.row.input.isSome)
   let day : Nat := 20201201
   let event : DatedOccurrenceKey Nat := ⟨⟨"fixture.hearingCase"⟩,day⟩
   let court : ObjectId := ⟨"fixture.court"⟩
@@ -105,8 +112,12 @@ private def statutoryExceptionControls : Option Bool := do
   let unrelated ← (demand.citation other).toOption
   guard (citation.authority != unrelated.authority && citation.applicability != unrelated.applicability &&
     (demand.citation {cited with law := .pending "fixture-procedure-law" "test"}).toOption.isNone)
-  let reading : CnLaw.LegalModel.ConceptReading := {source := selected.record.site.source,
-    methods := [.literal],conclusion := "synthetic classification evidence",scopeNote := "test only"}
+  let reading : CnLaw.LegalModel.ConceptReading := {
+    source := selected.record.site.source
+    methods := [.literal]
+    conclusion := "synthetic classification evidence"
+    scopeNote := "test only"
+  }
   let life := CnLaw.Objects.RelationClaims.existenceRecord ⟨"fixture.life"⟩ court
     ⟨fun (_ : Nat) => true⟩ (.recorded reading.source) true
   let member := CnLaw.Objects.RelationClaims.classificationRecord ⟨"fixture.membership"⟩

@@ -227,6 +227,29 @@ private def checkCaseGeometryCoverage : CommandElabM Unit := do
 
 run_cmd checkCaseGeometryCoverage
 
+private def checkScopedDelimiterCoverage : CommandElabM Unit := do
+  let env ← getEnv
+  let cases : List (String × Bool × Bool) := [
+    ("| S .adjunction .advcl\n  | SCONJ \"from\" .mark\n  | VERB \"happens\"\n  | PART \"after\" .mark => model timing : Tense.Connective.Relation := .after",true,false),
+    ("| S .adjunction .advcl\n  | SCONJ \"from\" .mark\n  | VERB \"happens\"\n  | PART \"after\" .mark",false,false),
+    ("| S .adjunction .advcl\n  | SCONJ \"from\" .mark\n  | VERB \"happens\"\n  | VERB \"competes\"\n  | PART \"after\" .mark => model timing : Tense.Connective.Relation := .after",false,false),
+    ("| S .adjunction .acl\n  | SCONJ \"from\" .mark\n  | VERB \"happens\"\n  | PART \"after\" .mark => model timing : Tense.Connective.Relation := .after",false,false),
+    ("| S .exception\n  | ADP \"except\" .mark\n  | NOUN condition evidence\n    | NOUN \"case\"\n  | ADP \"outside\" .case",true,true),
+    ("| S .exception\n  | ADP \"except\" .mark\n  | NOUN\n    | NOUN \"case\"\n  | ADP \"outside\" .case",false,false),
+    ("| S\n  | ADP \"except\" .mark\n  | NOUN condition evidence\n    | NOUN \"case\"\n  | ADP \"outside\" .case",false,false),
+    ("| S .exception\n  | ADP \"except\" .mark\n  | NOUN condition evidence\n    | NOUN \"case\"\n  | ADP \"outside\" .obj",false,false)]
+  for (source,first,last) in cases do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed scoped delimiter control"
+    unless root.isOfKind `CnLaw.Syntax.articleIndentedPhrase do
+      throwError "scoped delimiter lacks direct parent"
+    let children := root[6].getArgs
+    unless (children[0]?.any (fun c => directScopedDelimiter root c)) == first &&
+      (children.back?.any (fun c => directScopedDelimiter root c)) == last do
+      throwError "unexpected scoped delimiter coverage"
+
+run_cmd checkScopedDelimiterCoverage
+
 -- An authored spelling and POS alone is not a semantic binding.
 -- This is a finding list, not a proof of coverage or of rule consumption.
 private partial def bareLeaves (f : FileMap) (s : Syntax)
@@ -250,7 +273,7 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
       else if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
       else (s[3].getArgs.isEmpty &&
         (if s[1].getId == `CCONJ then directCoordinationMarker parent s
-         else directGrammarMarker parent s[1].getId)) || directCaseMarker parent s || directRelativeMarker grandparent parent s || directCopulaMarker parent s || directCopularDiscourse grandparent parent s
+         else directGrammarMarker parent s[1].getId)) || directScopedDelimiter parent s || directCaseMarker parent s || directRelativeMarker grandparent parent s || directCopulaMarker parent s || directCopularDiscourse grandparent parent s
     if covered then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleNamedLeaf then
