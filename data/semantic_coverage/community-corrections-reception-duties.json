@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.ReceptionDuties",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.ReceptionDuties.art22_reception_duties_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.ReceptionDuties",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.ReceptionDuties.art22_announcement_content_iff"
+  }
+]
