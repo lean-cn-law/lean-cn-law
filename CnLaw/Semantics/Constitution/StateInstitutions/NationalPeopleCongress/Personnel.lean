@@ -87,8 +87,10 @@ def current : CnLaw.LegalModel
 private theorem currentChecks :
     Personnel.Action.remove = current.expected.2.2.1 ∧
     Personnel.officeUniverse.all (fun office =>
-      (current.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true :=
-  currentCertificate.2 currentCertificate.1
+      (current.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true := by
+  -- Reveal just the alias; do not normalize the corpus to discover defeq.
+  delta current
+  exact currentCertificate.2 currentCertificate.1
 
 theorem currentAction : Personnel.Action.remove = current.expected.2.2.1 :=
   currentChecks.1

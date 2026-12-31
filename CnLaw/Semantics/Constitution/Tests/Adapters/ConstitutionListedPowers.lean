@@ -1,9 +1,12 @@
 -- @audit-support
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers
 import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 import CnLaw.Kernel.Source.EnumerationProjection
 
@@ -16,8 +19,7 @@ open CnLaw CnLaw.Syntax.Static CnLawNormVerify CnLawNormVerify.ArticleAlignment
 open CnLaw.Semantics.Constitution ListedPowers StateInstitution GeneralPrinciple
 open CnLaw.Organization
 
-private def inputs := [article1,article2,EthnicRelations.article4,RuleOfLaw.article5,
-  article31,CongressStatus.article57,article62,Preamble.Paragraph13.preamble]
+private def inputs : List Author := registered_articles%
 
 private def item10Pairs : List (Action × Subject) := [(.examine,.developmentPlan),(.approve,.developmentPlan),(.examine,.planExecutionReport),(.approve,.planExecutionReport)]
 private def item11Pairs : List (Action × Subject) := [(.examine,.stateBudget),(.approve,.stateBudget),(.examine,.budgetExecutionReport),(.approve,.budgetExecutionReport)]
