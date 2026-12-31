@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Temporal.Edition.Index
 import CnLaw.Kernel.Syntax.Source.ScopeIndex
+import CnLaw.Kernel.Syntax.Source.ScopedRows.Proofs
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.SentenceAddress
@@ -310,3 +311,35 @@ private def overlapRows : List (Interval × Nat) :=
 #guard (SourceScopeIndex.prepare 10 ([(⟨0,10⟩,1)] : List (Interval × Nat))).isNone
 
 end SourceScopeSweepFixture
+
+namespace ScopedRosterFixture
+open CnLaw.Syntax.Static CnLaw.Edition
+private structure ExampleRow where
+  domain : EditionOrdinals Nat
+  window : Interval
+  value : Nat
+private def ascending := EditionOrdinals.from ([3,7,9] : List Nat)
+private def descending := EditionOrdinals.from ([9,7,3] : List Nat)
+private def values (rows : List ExampleRow) (edition : Nat) : List Nat :=
+  (prepareScopedRows rows ExampleRow.domain ExampleRow.window edition).map ExampleRow.value
+private def uniform : List ExampleRow :=
+  [⟨ascending,⟨1,2⟩,7⟩,⟨ascending,⟨0,1⟩,9⟩,⟨ascending,⟨1,1⟩,7⟩]
+#guard values uniform 3 == [9]
+#guard values uniform 7 == [7,9,7]
+#guard values uniform 9 == [7]
+#guard values uniform 5 == []
+private def mixed : List ExampleRow :=
+  [⟨ascending,⟨0,0⟩,1⟩,⟨descending,⟨0,0⟩,2⟩,⟨ascending,⟨0,1⟩,3⟩]
+#guard values mixed 3 == [1,3]
+#guard values mixed 9 == [2]
+#guard values mixed 7 == [3]
+#guard values mixed 0 == []
+#guard values [⟨ascending,⟨1,0⟩,1⟩,⟨ascending,⟨0,9⟩,2⟩] 9 == [2]
+private def table : Std.TreeMap Nat (List ExampleRow) := (∅ : Std.TreeMap Nat (List ExampleRow))
+  |>.insert 10 uniform |>.insert 20 mixed
+private def read := prepareScopedTable table ExampleRow.domain ExampleRow.window
+#guard (read 10 7).map ExampleRow.value == [7,9,7]
+#guard (read 20 9).map ExampleRow.value == [2]
+#guard (read 0 7).isEmpty
+
+end ScopedRosterFixture

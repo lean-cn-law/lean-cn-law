@@ -447,6 +447,11 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Interval.contains_eq_of_no_cut
 #print axioms CnLaw.Syntax.Static.SourceScopeIndex.prepare_activeAt
 #print axioms CnLaw.Syntax.Static.scopeRows_eq_of_no_cut
+-- CnLaw.Kernel.Syntax.Source.ScopedRows.Proofs
+#print axioms CnLaw.Edition.EditionOrdinals.ordinal_eq_of_editions_eq
+#print axioms CnLaw.Edition.EditionOrdinals.ordinal_lt_size
+#print axioms CnLaw.Syntax.Static.prepareScopedRows_exact
+#print axioms CnLaw.Syntax.Static.prepareScopedTable_exact
 -- CnLaw.Kernel.Syntax.Static
 #print axioms CnLaw.Syntax.Static.Selected.corpus_exact
 #print axioms CnLaw.Syntax.Static.evaluate_of_plan
@@ -551,6 +556,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.modelFromDeclarations_fromProjectedAliasAtom
 #print axioms CnLaw.Syntax.Static.modelFromDeclarations_fromProjectedDirect
 #print axioms CnLaw.Syntax.Static.projectedTargets_exact
+#print axioms CnLaw.Syntax.Static.registry_compiled
 #print axioms CnLaw.Syntax.Static.registry_modelWithOrigin_projection
 #print axioms CnLaw.Syntax.Static.registry_model_fromComponents
 #print axioms CnLaw.Syntax.Static.registry_model_usesDeclarations

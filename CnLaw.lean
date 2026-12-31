@@ -132,6 +132,8 @@ import CnLaw.Kernel.Syntax.Source.Query
 import CnLaw.Kernel.Syntax.Source.Query.Validation
 import CnLaw.Kernel.Syntax.Source.ScopeIndex
 import CnLaw.Kernel.Syntax.Source.ScopeIndex.Proofs
+import CnLaw.Kernel.Syntax.Source.ScopedRows
+import CnLaw.Kernel.Syntax.Source.ScopedRows.Proofs
 import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Kernel.Syntax.Static
 import CnLaw.Kernel.Syntax.Tree.Adposition
