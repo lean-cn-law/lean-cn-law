@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Sports.DopingList",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.DopingList.art56_doping_list_iff"
+  }
+]
