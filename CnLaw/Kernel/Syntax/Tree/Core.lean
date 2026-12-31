@@ -774,7 +774,7 @@ def ClauseTree.layout (node : ClauseTree Component) : Layout :=
   let coordinationGaps := Thunk.mk fun _ => candidateCoordinationGaps node
   let resolve := fun (name : Lean.Name) => do
     let (path, _) ← resolveSourceEndpoint? occurrences.get name
-    let part : ClauseTree Component ← node.subtreeAt path
+    let some (part : ClauseTree Component) := node.subtreeAt path | none
     return String.join (PhraseStructure.Tree.yield part |>.map SourceComponent.text)
   (node.fold fun (label : PhraseStructure.Tree.Label (ClauseCategory Component) (SourceComponent Component))
       (children : List (Layout × Bool × List (SourceComponent Component))) =>
