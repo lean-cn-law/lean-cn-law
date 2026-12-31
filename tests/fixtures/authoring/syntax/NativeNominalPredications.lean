@@ -706,7 +706,7 @@ private def read (parts : List Part) : Except CopularLayoutFailure (CopularLayou
     (fun a b => a.id == b.id) parts
 private def check (parts : List Part) : Nat :=
   match read parts with
-  | .ok layout => if layout.copula.id == 1 && layout.nominal.id == 2 then
+  | .ok layout => if layout.copula.id == 1 && layout.complement.id == 2 then
       if layout.subject.any (·.id == 0) then 1 else if layout.subject.isNone then 2 else 99
     else 99
   | .error .conflict => 3
@@ -723,4 +723,31 @@ private def check (parts : List Part) : Nat :=
 #guard check [subject,marker,{nominal with cat := .lex .ADJ}] == 5
 #guard check [subject,marker,nominal,{nominal with id := 4}] == 5
 #guard check [subject,marker,nominal,⟨4,.lex .ADV,some .advmod,false,true⟩] == 5
+private def extended (parts : List Part) : Except CopularLayoutFailure (CopularLayout Part) :=
+  CopularLayout.fromChildren (fun p => some p.cat) (·.dep) (·.adjunct) (·.terminal)
+    (fun a b => a.id == b.id) parts true
+
+private def clause : Part := ⟨2,.S,none,false,false⟩
+private def adjective : Part := ⟨2,.lex .ADJ,none,false,true⟩
+private def verb : Part := ⟨2,.lex .VERB,none,false,false⟩
+private def degree : Part := ⟨4,.lex .ADV,some .advmod,false,true⟩
+private def oblique : Part := ⟨5,.lex .ADP,some .obl,true,false⟩
+private def particle : Part := ⟨6,.lex .PART,some .discourse,false,true⟩
+#guard (extended [subject,degree,marker,clause]).toOption.any fun l =>
+  l.kind == .clausal && l.complement.id == 2 && l.modifiers.map (·.id) == [4]
+#guard (extended [subject,marker,oblique,adjective,particle]).toOption.any fun l =>
+  l.kind == .adjectival && l.modifiers.map (·.id) == [5,6]
+#guard (extended [subject,marker,oblique,verb]).toOption.any fun l =>
+  l.kind == .verbal && l.modifiers.map (·.id) == [5]
+#guard (extended [marker,nominal]).toOption.any fun l =>
+  l.subject.isNone && l.kind == .nominal
+#guard (extended [subject,marker,degree,nominal]).toOption.any fun l =>
+  l.kind == .nominal && l.modifiers.map (·.id) == [4]
+#guard (extended [subject,marker,clause,oblique]).toOption.isNone
+#guard (extended [subject,marker,adjective,{adjective with id := 7}]).toOption.isNone
+#guard (extended [subject,marker,{adjective with dep := some .amod}]).toOption.isNone
+#guard (extended [subject,marker,{clause with terminal := true}]).toOption.isNone
+#guard (extended [subject,marker,particle,adjective]).toOption.isNone
+#guard (extended [subject,marker,adjective,{particle with dep := none}]).toOption.isNone
+#guard (extended [subject,marker,adjective,{degree with dep := some .obj}]).toOption.isNone
 end NativeCopularLayout

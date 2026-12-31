@@ -496,25 +496,31 @@ private def copularSubject (parts : List (Cursor s)) :
   | .ok subject => .ok subject
   | .error error => .error (copularFailure error)
 
+/-- One selected copular constituent. Its complement and modifiers are
+actual source occurrences; an absent subject remains absent. -/
+structure CopularContent (s : Selected db key) where
+  private mk ::
+  clause : Cursor s
+  layout : CopularLayout (Cursor s)
+
 private def copularAt (clause : Cursor s) (inherited : Option (Cursor s)) :
-    Except Failure (CopularPredication s) := do
-  unless clause.node.row.grammar.category == .S do throw .wrongSource
+    Except Failure (CopularContent s) := do
+  unless [.S,.lex .VERB].contains clause.node.row.grammar.category do throw .wrongSource
   let some parts := clause.children | throw .invalidTree
   let layout ← match CopularLayout.fromChildren (fun c => some c.node.row.grammar.category)
       (·.node.row.grammar.dependency) (·.node.row.grammar.adjunction)
-      (·.node.children.isEmpty) (fun a b => a.id == b.id) parts with
+      (·.node.children.isEmpty) (fun a b => a.id == b.id) parts true with
     | .ok layout => pure layout
     | .error error => throw (copularFailure error)
-  let head ← layout.nominal.nominalHead
-  return ⟨clause,layout.subject.orElse (fun _ => inherited),layout.copula,layout.nominal,head⟩
+  return ⟨clause,{layout with subject := layout.subject.orElse (fun _ => inherited)}⟩
 
 /-- One actual copular scope. A parent subject is shared only through a
 single explicit group of clauses; a member's own overt subject overrides
 it. Direct selection of a clause does not infer an ancestor's actor. -/
-def Cursor.copularPredications (scope : Cursor s) :
-    Except Failure (List (CopularPredication s)) := do
-  unless scope.node.row.grammar.category == .S do throw .wrongSource
+def Cursor.copularContents (scope : Cursor s) :
+    Except Failure (List (CopularContent s)) := do
   if (scope.role .cop).isSome then return [← copularAt scope none]
+  unless scope.node.row.grammar.category == .S do throw .wrongSource
   let some parts := scope.children | throw .invalidTree
   let shared ← copularSubject parts
   let [host] := parts.filter (fun c => c.node.row.grammar.category == .S &&
@@ -524,6 +530,32 @@ def Cursor.copularPredications (scope : Cursor s) :
   let some group := host.coordination | throw .wrongSource
   unless group.modifiers.isEmpty && group.members.all (fun c => c.node.row.grammar.category == .S) do throw .wrongSource
   group.members.mapM (fun member => copularAt member shared)
+
+/-- The previous class-oriented projection is deliberately nominal and
+unmodified. A clausal/verbal/adjectival or qualified complement cannot
+silently become a class endpoint. -/
+def Cursor.copularPredications (scope : Cursor s) :
+    Except Failure (List (CopularPredication s)) := do
+  unless scope.node.row.grammar.category == .S do throw .wrongSource
+  let contents ← scope.copularContents
+  contents.mapM fun c => do
+    let layout := c.layout
+    unless layout.kind == .nominal && layout.modifiers.isEmpty do throw .wrongSource
+    let head ← layout.complement.nominalHead
+    return ⟨c.clause,layout.subject,layout.copula,layout.complement,head⟩
+
+/-- The clausal complement retains its own predicate and subject.
+For a verbal or adjectival complement, read the same actual owning
+predicate of the copular clause rather than building a new frame.
+Unsupported composed or ambiguous heads fail closed. -/
+def CopularContent.predicateContent (c : CopularContent s) :
+    Except Failure (PredicateContent s) := do
+  match c.layout.kind with
+  | .nominal => throw .wrongSource
+  | .clausal => c.layout.complement.owningPredicateContent
+  | .verbal | .adjectival =>
+    unless c.clause.node.row.grammar.category == .S do throw .wrongSource
+    c.clause.owningPredicateContent
 
 /-- Convert an already-read transitive content to its stricter view;
 no second predicate path is required by downstream evidence readers. -/

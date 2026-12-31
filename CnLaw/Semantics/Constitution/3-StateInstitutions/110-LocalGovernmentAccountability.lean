@@ -76,7 +76,7 @@ formalized_article article110
       | NOUN "全国" .nmod
       | NOUN "地方各级人民政府" => use_term localOrganization.localGovernmentTerm as government => { explanation := "全国各地政府。" }
     | VERB model mode : NKind := .definition
-      | ADV "都" => model all : ScopeQuantifier := .universal => { explanation := "覆盖全部相关政府。" }
+      | ADV "都" .advmod => model all : ScopeQuantifier := .universal => { explanation := "覆盖全部相关政府。" }
       | AUX "是" .cop
       | NOUN
         | S .adjunction .acl

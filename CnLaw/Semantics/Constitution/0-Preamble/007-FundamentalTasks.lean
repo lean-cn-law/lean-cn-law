@@ -507,9 +507,35 @@ end CnLaw.Semantics.Constitution.Preamble.Paragraph07
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage
+import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Semantics.Constitution.«0-Preamble».«007-FundamentalTasks»
 
 open CnLaw CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage in
 #guard checks Preamble.Paragraph07.preamble (.ordinary 0) 7
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+-- The achievement clauses and actual task clauses are clausal copular
+-- complements, not nominal class assertions. No independent action is
+-- inferred for the entire coordinated historical narrative.
+#guard (show Option Bool from do
+  let article := Preamble.Paragraph07.preamble
+  let db ← (registryFor [article]).toOption
+  for e in supportedEditions do
+    let task := if [.enacted1982,.amended1988].contains e then `paragraph7.sentence2
+      else `paragraph7.sentence3
+    for name in [`paragraph7.sentence1,task] do
+      let selected ← (db.atEdition (article.key name) e).toOption
+      let root ← Cursor.at? selected (selected.record.tree.index.nodes.size - 1)
+      let [content] ← root.copularContents.toOption | none
+      let layout := content.layout
+      let subject ← layout.subject
+      guard (layout.kind == .clausal && layout.complement.node.row.grammar.category == .S &&
+        layout.copula.spelling == "是" && layout.copula.modality.isNone &&
+        subject.id != layout.complement.id && root.copularPredications.toOption.isNone)
+      if name == `paragraph7.sentence1 then
+        let inner ← layout.complement.role .nsubj
+        guard (inner.id != subject.id && inner.spelling == "中国共产党")
+  return true).getD false
 CNLAW-END-TESTS -/

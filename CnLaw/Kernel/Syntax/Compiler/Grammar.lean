@@ -340,9 +340,9 @@ def directCoordinationMarker (owner child : Syntax) : Bool := Id.run do
     | return false
   return layout.members.any (· < markerIndex) && layout.members.any (markerIndex < ·)
 
-/-- A bare copula is covered by an actual direct nominal predication,
-not a lexical model or a typed legal modality. The source auditor is
-conservative for versioned and absent-subject clauses. -/
+/-- A bare copula is covered by an actual direct predication, not a
+lexical model or a typed legal modality. The shared layout may retain
+an absent subject without inferring one; versioned children fail closed. -/
 def directCopulaMarker (owner child : Syntax) : Bool := Id.run do
   let possible : Option (Array (TSyntax `articleIndentedLine)) :=
     if [`CnLaw.Syntax.articleSourceAddressInForce,`CnLaw.Syntax.articleInheritedSourceAddress,
@@ -353,7 +353,7 @@ def directCopulaMarker (owner child : Syntax) : Bool := Id.run do
       match (⟨owner⟩ : TSyntax `articleIndentedLine) with
       | `(articleIndentedLine| | $tag:ident $[. $_:ident]* $[$_:articleNodeWindow]?
           $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) =>
-        if tag.getId == `S then some children else none
+        if [`S,`VERB].contains tag.getId then some children else none
       | _ => none
   let some children := possible | return false
   let `(articleIndentedLine| | $tag:ident $_:str . $role:ident) :=
@@ -366,9 +366,9 @@ def directCopulaMarker (owner child : Syntax) : Bool := Id.run do
   let terminal := fun (c : TSyntax `articleIndentedLine) => c.raw[2].isStrLit?.isSome
   let same := fun (a b : TSyntax `articleIndentedLine) =>
     a.raw.getPos? == b.raw.getPos? && a.raw.getTailPos? == b.raw.getTailPos?
-  let .ok layout := CopularLayout.fromChildren category dependency adjunct terminal same children.toList
+  let .ok layout := CopularLayout.fromChildren category dependency adjunct terminal same children.toList true
     | return false
-  return child.getPos?.isSome && same layout.copula ⟨child⟩ && layout.subject.isSome
+  return child.getPos?.isSome && same layout.copula ⟨child⟩
 
 /-- A declared case edge is grammar information, not an independent legal
 meaning. Only the actual direct lexical marker in a unique qualifying

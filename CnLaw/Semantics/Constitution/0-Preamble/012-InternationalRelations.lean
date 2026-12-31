@@ -19,7 +19,7 @@ formalized_article preamble
           | PART "的" .case
         | NOUN "支持" => model worldSupport : ObjectId := ⟨"cn.preamble.supportFromWorldPeople"⟩
     | ADJ "分不开" => model inseparable : ObjectId := ⟨"cn.preamble.inseparableFromWorldSupport"⟩
-    | PART "的"
+    | PART "的" .discourse
     | PUNCT "。"
 
   | S paragraph12.sentence1 source "12[1]" retained_from .amended2018
@@ -33,7 +33,7 @@ formalized_article preamble
           | PART "的" .case
         | NOUN "支持" => model worldSupport : ObjectId := ⟨"cn.preamble.supportFromWorldPeople"⟩
     | ADJ "分不开" => model inseparable : ObjectId := ⟨"cn.preamble.inseparableFromWorldSupport"⟩
-    | PART "的"
+    | PART "的" .discourse
     | PUNCT "。"
 
   | S paragraph12.sentence2 source "12[2]"
@@ -54,7 +54,7 @@ formalized_article preamble
       | ADV "紧密地" .advmod
       | VERB "联系" => model connectFutures : ObjectId := ⟨"cn.preamble.connectChinaWorldFutures"⟩
       | NOUN "在一起" .obl
-      | PART "的"
+      | PART "的" .discourse
     | PUNCT "。"
 
   | S paragraph12.sentence3 source "12[3]" retained_from .enacted1982 through .amended2004
@@ -141,9 +141,38 @@ end CnLaw.Semantics.Constitution.Preamble.Paragraph12
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage
+import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Semantics.Constitution.«0-Preamble».«012-InternationalRelations»
 
 open CnLaw CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage in
 #guard checks Preamble.Paragraph12.preamble (.ordinary 0) 12
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+-- The same source geometry keeps the actual oblique with either adjective
+-- or verbal complement. It is not an object or a nominal class edge.
+#guard (show Option Bool from do
+  let article := Preamble.Paragraph12.preamble
+  let db ← (registryFor [article]).toOption
+  for e in supportedEditions do
+    for name in [`paragraph12.sentence1,`paragraph12.sentence2] do
+      let selected ← (db.atEdition (article.key name) e).toOption
+      let root ← Cursor.at? selected (selected.record.tree.index.nodes.size - 1)
+      let [content] ← root.copularContents.toOption | none
+      let layout := content.layout
+      let subject ← layout.subject
+      let [oblique] := layout.modifiers.filter (·.node.row.grammar.dependency == some .obl) | none
+      let (head,target) ← oblique.adposition .obl
+      guard (layout.copula.spelling == "是" && layout.copula.modality.isNone &&
+        head.spelling == "同" && target.id != subject.id && root.copularPredications.toOption.isNone)
+      if name == `paragraph12.sentence1 then
+        guard (layout.kind == .adjectival && layout.complement.spelling == "分不开" &&
+          target.spelling == "世界人民的支持")
+      else
+        guard (layout.kind == .verbal && target.spelling == "世界的前途")
+      let predicate ← content.predicateContent.toOption
+      guard (predicate.subject.any (·.id == subject.id) && predicate.object.isNone &&
+        predicate.obliques.any (·.id == oblique.id) && predicate.modal.isNone)
+  return true).getD false
 CNLAW-END-TESTS -/
