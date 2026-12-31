@@ -1354,10 +1354,10 @@ private def participationExistenceAt (e : Edition) : Option Bool := do
 -- of an independently enforceable duty.
 private def linguisticModalSourcesAt (e : Edition) : Option Bool := do
   let db ← registry.toOption
-  let united ← (db.atEdition (bodyKey `paragraph10.sentence1) e).toOption
-  let force ← (query united `paragraph10.sentence1.capabilityForce).toOption
-  let flavor ← (query united `paragraph10.sentence1.capabilityFlavor).toOption
-  let action ← (query united `paragraph10.sentence1.unite).toOption
+  let united ← (db.atEdition (bodyKey `constructionDuty) e).toOption
+  let force ← (query united `constructionDuty.capabilityForce).toOption
+  let flavor ← (query united `constructionDuty.capabilityFlavor).toOption
+  let action ← (query united `constructionDuty.unite).toOption
   let scope ← force.cursor.parent?
   let [frame] ← scope.relativePredications.toOption | none
   let [actual] ← frame.linguisticModals.toOption | none
