@@ -57,7 +57,10 @@ theorem actualSelectedRecord :
       intro entry member
       have good := List.all_eq_true.mp shape.2 entry member
       simpa using good
-    obtain ⟨template,member,sameKey⟩ := List.mem_map.mp (of_decide_eq_true parts.2)
+    have memberDecision : decide (key ∈ templates.flatten.map (·.identity)) = true :=
+      of_decide_eq_true parts.2
+    have keyMember : key ∈ templates.flatten.map (·.identity) := of_decide_eq_true memberDecision
+    obtain ⟨template,member,sameKey⟩ := List.mem_map.mp keyMember
     obtain ⟨owners,db,indexed,_,built,ref,_,records⟩ := Corpus.registryFor_templates_complete
       HistoricalCorpus.archive articlePreparedWindows.referenceFor? article3 [article37]
       templates ownerRoster instruments geometry h unique nonempty

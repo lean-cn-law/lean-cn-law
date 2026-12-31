@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Enumeration
+import CnLaw.Kernel.Syntax.Tree.Operations
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Entity.Organization
 import CnLaw.Kernel.Entity.RelationEvidence
@@ -477,8 +478,8 @@ private def authorityGeometryChecked {db : Registry Edition} {key : ProvisionId}
     (!(absentFirst ++ absentSecond).isEmpty)
   geometryGuard "guard 64" (absent == .observe &&
     absent.assess (fun _ => .undetermined) == .undetermined)
-  let listed := CnLaw.Interpretation.EnumerationExtent.disposition extentKind (!allApprovals.isEmpty)
-  let within := listed.assess (fun _ => .undetermined)
+  let listedDisposition := CnLaw.Interpretation.EnumerationExtent.disposition extentKind (!allApprovals.isEmpty)
+  let within := listedDisposition.assess (fun _ => .undetermined)
   geometryGuard "guard 68" (within == .established)
   for exception in [FactStatus.established,.negated,.undetermined] do
     let observed := fun c : Cursor s => if c.id == restriction.id then exception else .established
