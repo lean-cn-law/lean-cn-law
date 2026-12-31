@@ -215,6 +215,53 @@ theorem registryFor_record_complete [DecidableEq E] (archive : CorpusData E)
     (fun _ _ _ => []) entries instrument geometry sourceEntries unique nonempty
   exact ⟨db, by simp [registryFor, indexed, bind, Except.bind, built], ref,pinned,records⟩
 
+/-- Compose the proved owner roster with closed source templates. The
+source-bound entry readers are attached to the actual owner map, and each
+returned record is the corresponding local Entry.read. -/
+theorem registryFor_templates_complete [DecidableEq E] (archive : CorpusData E)
+    (reference : E → Option Edition.Reference) (first : Input E) (rest : List (Input E))
+    (templates : List (List (EntryTemplate E Label Bindings)))
+    (uniqueOwners : ((ownerEntries (first :: rest)).map (·.1.key)).Nodup)
+    (instrument : (first :: rest).all (·.instrument == first.instrument) = true)
+    (geometry : declarationGeometryValid (first :: rest) = true)
+    (sourceTemplates : (first :: rest).mapM Article.entryTemplates = .ok templates)
+    (unique : (templates.flatten.map (·.identity.key)).Nodup)
+    (nonempty : ∀ entry ∈ templates.flatten, ¬ entry.identity.key.isEmpty) :
+    ∃ owners db, ownerIndex (first :: rest) = .ok owners ∧
+      (∀ row ∈ ownerEntries (first :: rest), owners[row.1.key]? = some row) ∧
+      registryFor archive reference (first :: rest) = .ok db ∧
+      db.reference = reference ∧ db.corpus = readCorpus archive (ownerPin archive owners) ∧
+      (∀ template ∈ templates.flatten, ∀ edition,
+        db.record template.identity edition = (template.bindPin (ownerPin archive owners)).read edition) := by
+  obtain ⟨owners,indexed,found⟩ := ownerIndex_complete (first :: rest) uniqueOwners
+  let attach := fun (entry : EntryTemplate E Label Bindings) => entry.bindPin (ownerPin archive owners)
+  let entries := templates.map (List.map attach)
+  have sourceEntries : (first :: rest).mapM (·.entries (ownerPin archive owners)) = .ok entries := by
+    rw [Article.roster_entries_bindPin, sourceTemplates]
+    rfl
+  have flat : entries.flatten = templates.flatten.map attach := by
+    unfold entries
+    induction templates with
+    | nil => rfl
+    | cons group rest ih => simp [List.flatten_cons, List.map_append, ih]
+  have keys : entries.flatten.map (·.identity.key) = templates.flatten.map (·.identity.key) := by
+    rw [flat, List.map_map]
+    rfl
+  have present : ∀ entry ∈ entries.flatten, ¬ entry.identity.key.isEmpty := by
+    intro entry member
+    rw [flat] at member
+    obtain ⟨template,mem,same⟩ := List.mem_map.mp member
+    subst entry
+    exact nonempty template mem
+  obtain ⟨db,built,ref,pinned,records⟩ := registryFor_record_complete archive reference first rest
+    owners indexed entries instrument geometry sourceEntries (keys.symm ▸ unique) present
+  refine ⟨owners,db,indexed,found,built,ref,pinned,?_⟩
+  intro template member edition
+  have bound : attach template ∈ entries.flatten := by
+    rw [flat]
+    exact List.mem_map.mpr ⟨template,member,rfl⟩
+  exact records (attach template) bound edition
+
 /-- The precise owner-index read used by registryFor agrees with the independently
 pinned corpus entry whenever the actual legal identity has its unique owner.
 This statement does not claim that the subsequent term registry has succeeded. -/

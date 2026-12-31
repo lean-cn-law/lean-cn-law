@@ -605,7 +605,7 @@ def declarationGeometryValid (articles : List (Article E Label Bindings)) : Bool
 -- Actual name-specific proof projection. The complete runtime maps are not
 -- normalized; only matching definition/export facts and the caller scope
 -- survive in the proof expression.
-private theorem declarations_projection (articles : List (Article E Label Bindings))
+theorem declarations_projection (articles : List (Article E Label Bindings))
     (needle : Lean.Name) (caller : ProvisionId) :
     (declarations articles).map (declarationProject needle caller) =
       declarationTraverse (declarationStartProjected caller) (declarationVisitProjected needle)
@@ -615,7 +615,7 @@ private theorem declarations_projection (articles : List (Article E Label Bindin
     (declarationStart_projection needle caller) (declarationVisit_projection needle caller)
     ({},{},{}) articles
 
-private theorem declarations_complete (articles : List (Article E Label Bindings))
+theorem declarations_complete (articles : List (Article E Label Bindings))
     (valid : declarationGeometryValid articles = true) :
     ∃ tables, declarations articles = .ok tables := by
   have projected := declarationTraverse_project declarationStart declarationVisit
@@ -1276,7 +1276,7 @@ private def resolveAtom [DecidableEq E] (db : Registry E) (e : E) (scopes : Scop
 -- These are local proof steps of the existing interpreter, not a second
 -- evaluator. They do not prove that the declaration table was populated:
 -- that remains the scoped declaration-index correctness obligation.
-private theorem resolveAtom_fromDirect {E : Type} [DecidableEq E]
+theorem resolveAtom_fromDirect {E : Type} [DecidableEq E]
     (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions E)
     (caller owner : ProvisionId) (name resolvedName : Lean.Name)
     (visited : Std.TreeSet Lean.Name Lean.Name.cmp) (fuel : Nat) (value : SourcePayloadBinding)
@@ -1286,7 +1286,7 @@ private theorem resolveAtom_fromDirect {E : Type} [DecidableEq E]
     resolveAtom db e scopes table caller name visited (fuel+1) = .ok value := by
   simp [resolveAtom, resolveAtomCore, scopeExact, fresh, found, Except.map]; rfl
 
-private theorem resolveAtom_fromUnchangedAlias {E : Type} [DecidableEq E]
+theorem resolveAtom_fromUnchangedAlias {E : Type} [DecidableEq E]
     (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions E)
     (caller owner : ProvisionId) (name resolvedName localKey target : Lean.Name)
     (visited : Std.TreeSet Lean.Name Lean.Name.cmp) (fuel : Nat) (value : SourcePayloadBinding)
@@ -1305,7 +1305,7 @@ private theorem resolveAtom_fromUnchangedAlias {E : Type} [DecidableEq E]
     change Except.ok result.value = Except.ok value
     exact congrArg Except.ok next
 
-private theorem resolveAtom_fromDirectCitation {E : Type} [DecidableEq E]
+theorem resolveAtom_fromDirectCitation {E : Type} [DecidableEq E]
     (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions E)
     (caller owner : ProvisionId) (name resolvedName localName term : Lean.Name)
     (visited : Std.TreeSet Lean.Name Lean.Name.cmp) (fuel : Nat)
@@ -1407,6 +1407,41 @@ theorem registry_modelWithOrigin_projection (reference : E → Option Edition.Re
             intro owner e name
             exact @resolveDefinitionWithOrigin_projects E first.domain.equal base scopes table owner e name
     · simp [registry,instrument,bind,Except.bind] at built
+
+/-- The actual model callback is the same checked resolver over the registered
+source base and actual declarations. A record certificate cannot be mistaken
+for a proof that an arbitrary role binding resolved. -/
+theorem registry_model_fromComponents {E : Type}
+    (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (pin : ProvisionId → E → Option Site) (first : Article E Label Bindings)
+    (rest : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (table : Definitions E) (exports : Exports E) (scopes : Scopes)
+    (entries : List (List (Entry E Label Bindings))) (base db : Registry E)
+    (instrument : (first :: rest).all (·.instrument == first.instrument) = true)
+    (declared : declarations (first :: rest) = .ok (table,exports,scopes))
+    (sourceEntries : (first :: rest).mapM (·.entries pin) = .ok entries)
+    (registered : register reference corpus entries.flatten (registryTargets exports scopes targets) = .ok base)
+    (built : registry reference corpus pin (first :: rest) targets = .ok db) :
+    db.model = @resolveDefinition E first.domain.equal base scopes table := by
+  simp [registry,instrument,declared,sourceEntries,registered,bind,Except.bind] at built
+  change Except.ok { base with
+    model := @resolveDefinition E first.domain.equal base scopes table
+    modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal base scopes table)
+    sourceOwners := addressOwnerLookup (first :: rest) } = Except.ok db at built
+  have exactDb := Except.ok.inj built
+  subst db
+  rfl
+
+/-- One checked atomic resolution lifts to the same top-level model payload.
+The actual fuel and visited set are unchanged. -/
+theorem resolveDefinition_fromAtom [DecidableEq E] (db : Registry E)
+    (scopes : Scopes) (table : Definitions E) (caller : ProvisionId) (edition : E)
+    (name : Lean.Name) (value : SourcePayloadBinding)
+    (resolved : resolveAtom db edition scopes table caller name {} (table.size + 1) = .ok value) :
+    resolveDefinition db scopes table caller edition name = .ok [value] := by
+  simp [resolveDefinition, resolved, bind, Except.bind] <;> rfl
 
 -- Generic actual registry construction, using register_lookup and preserving
 -- the declaration and term target state of the production interpreter.

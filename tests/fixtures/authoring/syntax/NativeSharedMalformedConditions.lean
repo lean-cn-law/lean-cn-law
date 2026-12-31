@@ -180,6 +180,20 @@ formalized_article focalConditionControls retained_from .enacted2020 where
       | VERB model secondForce : NKind := .prohibition
         | VERB "decide" => model decideCase : ObjectId := ⟨"fixture.decide"⟩ => { explanation := "Competing focal action." }
 
+-- A proof client in a different module can express every checked stage
+-- with its actual selected-source type, and consumes the canonical reader.
+private theorem composeProcedureStages {E : Type} [DecidableEq E] {db : Registry E}
+    {key : ProvisionId} {s : Selected db key} {name : Lean.Name} (root : Hit s name)
+    (g : ProcedureGeometry s) (located : LocatedConditionPlan s)
+    (steps : List (ProcedureStep s)) (source : SourceConditionPlan) (action : ObjectId)
+    (geometry : root.procedureGeometry = .ok g)
+    (condition : root.conditionPlan = .ok located)
+    (needed : g.readSteps located = .ok steps)
+    (certified : located.certify (steps.map (·.predicate)) = .ok source)
+    (actual : g.act.objectId = .ok action) :
+    ∃ p, root.procedure = .ok p ∧ p.plan = located.plan :=
+  root.procedure_fromChecks g located steps source action geometry condition needed certified actual
+
 private def focusCheck : Bool := (show Option Bool from do
   let one := focalConditionControls.key `oneFocus
   let two := focalConditionControls.key `twoFocus
@@ -190,12 +204,22 @@ private def focusCheck : Bool := (show Option Bool from do
   let root ← (query s `oneFocus).toOption
   let p ← root.procedure.toOption
   guard (p.action == ⟨"fixture.execute"⟩ && p.plan.inputs == [`oneFocus.approve])
+  let geometry ← root.procedureGeometry.toOption
+  let located ← root.conditionPlan.toOption
+  let steps ← (geometry.readSteps located).toOption
+  let [step] := steps | none
+  let certified ← (located.certify (steps.map (·.predicate))).toOption
+  guard (step.input == `oneFocus.approve && step.action == ⟨"fixture.approve"⟩ &&
+    step.actor == .object ⟨"fixture.authority"⟩ && certified.site == s.record.site &&
+    certified.anchors == [(`oneFocus.approve,step.predicate.id)] &&
+    geometry.act.objectId.toOption == some p.action)
   let (prepared,_) ← (interpretLocated root).toOption
   guard (prepared.inputs == p.plan.inputs &&
     [FactStatus.established,.negated,.undetermined].all (fun value =>
       prepared.evaluate (fun _ => value) == p.plan.evaluate (fun _ => value)))
   let t ← (db.atEdition two .enacted2020).toOption
   let bad ← (query t `twoFocus).toOption
+  let .error .wrongSource := bad.procedureGeometry | none
   let .error .wrongSource := bad.procedure | none
   return true).getD false
 #guard focusCheck

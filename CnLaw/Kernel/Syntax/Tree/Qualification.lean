@@ -533,13 +533,20 @@ structure Procedure (s : Selected db key) where
 
 def Procedure.plan (p : Procedure s) := p.sourcePlan.plan
 
-private structure ProcedureGeometry (s : Selected db key) where
+/-- The checked syntactic endpoints of a conditional normative procedure.
+Proof clients may retain this selected-source geometry and separately prove
+its actual operand/role resolution. It is not itself a legal procedure. -/
+structure ProcedureGeometry (s : Selected db key) where
+  private mk ::
   subject : Cursor s
   condition : Cursor s
   act : Cursor s
   kind : NKind
 
-private def Hit.procedureGeometry {name : Lean.Name} (root : Hit s name) :
+/-- Check the source root, condition and unique normative focus before any
+actor or action reference is resolved. This is also the first stage of
+the ordinary procedure reader, not a duplicate structural query. -/
+def Hit.procedureGeometry {name : Lean.Name} (root : Hit s name) :
     Except Failure (ProcedureGeometry s) := do
   unless root.node.row.grammar.category == .S do throw .wrongSource
   let some subject := root.cursor.role .nsubj | throw .missingEvidence
@@ -559,7 +566,10 @@ private def Hit.procedureGeometry {name : Lean.Name} (root : Hit s name) :
   unless act.node.children.isEmpty && act.node.row.grammar.dependency.isNone do throw .wrongSource
   return ⟨subject,condition,act,kind⟩
 
-private def ProcedureGeometry.readSteps (g : ProcedureGeometry s)
+/-- Resolve the actual ordered operand occurrences and their actor/action
+references within the checked geometry. A successful geometry alone never
+authorizes a procedure; all source conditions and bindings are still checked. -/
+def ProcedureGeometry.readSteps (g : ProcedureGeometry s)
     (located : LocatedConditionPlan s) : Except Failure (List (ProcedureStep s)) := do
   let plan := located.plan
   if plan.inputs.isEmpty then throw .missingEvidence
@@ -605,6 +615,23 @@ def Hit.procedure {name : Lean.Name} (root : Hit s name) : Except Failure (Proce
   let geometry ← root.procedureGeometry
   let .ok located := root.conditionPlan | throw .wrongSource
   geometry.fromPlan located
+
+/-- Exact success of each existing local procedure check composes to
+the actual procedure. A source-selection witness alone cannot establish
+the action, modality, condition operands or their actors. -/
+theorem Hit.procedure_fromChecks {name : Lean.Name} (root : Hit s name)
+    (g : ProcedureGeometry s) (located : LocatedConditionPlan s)
+    (steps : List (ProcedureStep s)) (source : SourceConditionPlan) (action : ObjectId)
+    (geometry : root.procedureGeometry = .ok g)
+    (condition : root.conditionPlan = .ok located)
+    (needed : g.readSteps located = .ok steps)
+    (certified : located.certify (steps.map (·.predicate)) = .ok source)
+    (actual : g.act.objectId = .ok action) :
+    ∃ p, root.procedure = .ok p ∧ p.plan = located.plan := by
+  refine ⟨⟨g.subject,g.act,g.kind,action,steps,source⟩,?_,?_⟩
+  · simp [Hit.procedure,geometry,condition,ProcedureGeometry.fromPlan,needed,
+      certified,actual,bind,Except.bind] <;> rfl
+  · exact located.certify_plan _ source certified
 
 /-- A successful procedure preserves the original selected source condition.
 This projection is proof-only: no alternative procedure or legal judgment

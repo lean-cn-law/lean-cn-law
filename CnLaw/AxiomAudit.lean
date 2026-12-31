@@ -411,7 +411,10 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.RetainedSource.namedQuery_reusesRoot
 -- CnLaw.Kernel.Syntax.Source.Changes
 #print axioms CnLaw.Syntax.Static.Archive.atEdition_fromRecord
+#print axioms CnLaw.Syntax.Static.Article.entries_bindPin
 #print axioms CnLaw.Syntax.Static.Article.key_nonempty
+#print axioms CnLaw.Syntax.Static.Article.roster_entries_bindPin
+#print axioms CnLaw.Syntax.Static.EntryTemplate.bindPin_congr
 #print axioms CnLaw.Syntax.Static.checkedIndexGroups_flatMap
 #print axioms CnLaw.Syntax.Static.checkedIndex_append
 #print axioms CnLaw.Syntax.Static.checkedIndex_complete
@@ -465,6 +468,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Corpus.ownerIndex_complete
 #print axioms CnLaw.Syntax.Static.Corpus.ownerPin_exact
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_record_complete
+#print axioms CnLaw.Syntax.Static.Corpus.registryFor_templates_complete
 #print axioms CnLaw.Syntax.Static.Corpus.registryOwnerPin
 #print axioms CnLaw.Syntax.Static.Corpus.uniqueOwnerOfCardinality
 -- CnLaw.Kernel.Syntax.Tree.Decision
@@ -483,6 +487,7 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Qualification
 #print axioms CnLaw.Syntax.Static.AscribedAction.conclusion_status
 #print axioms CnLaw.Syntax.Static.AscribedStatutoryConduct.fulfilled_iff
+#print axioms CnLaw.Syntax.Static.Hit.procedure_fromChecks
 #print axioms CnLaw.Syntax.Static.Hit.procedure_plan_projection
 #print axioms CnLaw.Syntax.Static.PositionScope.incident_iff
 #print axioms CnLaw.Syntax.Static.Procedure.active
@@ -521,8 +526,15 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Reference.exact
 #print axioms CnLaw.Syntax.Static.Selected.term_fromContiguousOccurrence
 #print axioms CnLaw.Syntax.Static.Selected.term_fromOccurrence
+#print axioms CnLaw.Syntax.Static.declarations_complete
+#print axioms CnLaw.Syntax.Static.declarations_projection
 #print axioms CnLaw.Syntax.Static.registry_modelWithOrigin_projection
+#print axioms CnLaw.Syntax.Static.registry_model_fromComponents
 #print axioms CnLaw.Syntax.Static.registry_record_complete
+#print axioms CnLaw.Syntax.Static.resolveAtom_fromDirect
+#print axioms CnLaw.Syntax.Static.resolveAtom_fromDirectCitation
+#print axioms CnLaw.Syntax.Static.resolveAtom_fromUnchangedAlias
+#print axioms CnLaw.Syntax.Static.resolveDefinition_fromAtom
 -- CnLaw.Kernel.Syntax.Tree.Threshold
 #print axioms CnLaw.Syntax.Static.Threshold.evaluate_known
 -- CnLaw.Kernel.Temporal.Clock.Proofs
@@ -23508,6 +23520,8 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Semantics.Constitution.Tests.Sources.NativeRegistryLookup
 #print axioms Native106RegistryProof.historicalEntryBridge
 #print axioms Native106RegistryProof.historicalSelected
+-- CnLaw.Semantics.Constitution.Tests.Sources.PersonalFreedomRecordCertificate
+#print axioms PersonalFreedomRecordCertificate.actualSelectedRecord
 -- CnLaw.Semantics.Constitution.Tests.Sources.StableDataCertificate
 #print axioms CnLaw.Semantics.Constitution.StateCouncil.stableData_agrees_with_selected_source
 

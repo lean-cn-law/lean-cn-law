@@ -508,19 +508,40 @@ private def Article.variantChanges (a : Article E G V)
 
 /-- The independent position witness is keyed by stable sentence and
 edition. Neither the text nor the source digest comes from the tree. -/
-private def Article.declaredVariant (a : Article E G V) (pin : ProvisionId → E → Option Site)
+private def Article.declaredVariant (a : Article E G V) (pin : E → Option Site)
     (key : ProvisionId) (s : Sentence G V) (e : E) : Except Failure Site := do
   let some i := a.domain.ordinal? e | throw Failure.missingEvidence
   if !(a.scope.contains i && s.scope.contains i) then throw Failure.absent
   let number ← choose s.numbers i
   let path ← choose s.addresses i
-  let some site := pin key e | throw Failure.missingEvidence
+  let some site := pin e | throw Failure.missingEvidence
   if site.source.provision.law != .registered a.instrument then throw Failure.wrongSource
   if site.identity != key || site.position.article != number || site.address != path then throw Failure.wrongSource
   return site
 
-def Article.entries (a : Article E G V) (pin : ProvisionId → E → Option Site) :
-    Except Failure (List (Entry E G V)) := do
+/-- One actual logical source entry before attaching the independent corpus.
+Only its own identity may be used to obtain a printed source. The existing
+lazy change plan and declaration checks remain the runtime Entry fields. -/
+structure EntryTemplate (E G V : Type) where
+  identity : ProvisionId
+  plan : Thunk (Except Failure (Changes E G V))
+  declared : (E → Option Site) → E → Except Failure Site
+
+def EntryTemplate.bindPin (entry : EntryTemplate E G V)
+    (pin : ProvisionId → E → Option Site) : Entry E G V :=
+  ⟨entry.identity,entry.plan,entry.declared (pin entry.identity)⟩
+
+/-- Unrelated source owners cannot affect this entry. This is an
+equality of the actual reader, not equality of its spelling or digest. -/
+theorem EntryTemplate.bindPin_congr (entry : EntryTemplate E G V)
+    (left right : ProvisionId → E → Option Site)
+    (same : ∀ e, left entry.identity e = right entry.identity e) :
+    entry.bindPin left = entry.bindPin right := by
+  have agreed := funext same
+  simp only [EntryTemplate.bindPin, agreed]
+
+private def Article.entryVariants (a : Article E G V) :
+    Except Failure (Std.TreeMap String (List (Sentence G V))) := do
   let valid := fun (w : Interval) => w.first ≤ w.last && w.last < a.domain.size
   if a.instrument.toList.all Char.isWhitespace || a.name.isAnonymous then throw .wrongSource
   if !valid a.scope || a.sentences.isEmpty then throw .invalidTree
@@ -530,24 +551,76 @@ def Article.entries (a : Article E G V) (pin : ProvisionId → E → Option Site
         !s.numbers.all (valid ·.1) || !s.addresses.all (valid ·.1) then throw .invalidTree
     let key := a.key s.owner
     variants := variants.insert key.key (s :: variants.getD key.key [])
-  let mut entries : List (Entry E G V) := []
-  for owner in a.owners do
-    let key := a.key owner
-    let members := variants.getD key.key []
-    -- Do not conflate different Name structures with an equal serialized key.
-    unless members.all (·.owner == owner) do throw .conflict
-    match members with
-    | [] => throw .invalidTree
-    | [s] =>
-      entries := ⟨key,Thunk.mk fun _ => a.plan s,a.declaredVariant pin key s⟩ :: entries
-    | _ =>
-      let schedule ← a.variantSchedule members
-      let declared := fun e => do
-        let some i := a.domain.ordinal? e | throw Failure.missingEvidence
-        let some (_,scope,s) := schedule.getEntryLE? i | throw Failure.absent
-        unless scope.contains i do throw Failure.absent
-        a.declaredVariant pin key s e
-      entries := ⟨key,Thunk.mk fun _ => a.variantChanges schedule,declared⟩ :: entries
-  return entries.reverse
+  return variants
+
+private def Article.entryTemplate (a : Article E G V)
+    (variants : Std.TreeMap String (List (Sentence G V))) (owner : Lean.Name) :
+    Except Failure (EntryTemplate E G V) := do
+  let key := a.key owner
+  let members := variants.getD key.key []
+  -- Do not conflate different Name structures with an equal serialized key.
+  unless members.all (·.owner == owner) do throw .conflict
+  match members with
+  | [] => throw .invalidTree
+  | [s] => return ⟨key,Thunk.mk fun _ => a.plan s,fun pin => a.declaredVariant pin key s⟩
+  | _ =>
+    let schedule ← a.variantSchedule members
+    let declared := fun pin e => do
+      let some i := a.domain.ordinal? e | throw Failure.missingEvidence
+      let some (_,scope,s) := schedule.getEntryLE? i | throw Failure.absent
+      unless scope.contains i do throw Failure.absent
+      a.declaredVariant pin key s e
+    return ⟨key,Thunk.mk fun _ => a.variantChanges schedule,declared⟩
+
+/-- The same source construction, before selecting an independent pin.
+This projection is useful in proofs that keep the owner map abstract. -/
+def Article.entryTemplates (a : Article E G V) :
+    Except Failure (List (EntryTemplate E G V)) := do
+  let variants ← a.entryVariants
+  a.owners.mapM (a.entryTemplate variants)
+
+def Article.entries (a : Article E G V) (pin : ProvisionId → E → Option Site) :
+    Except Failure (List (Entry E G V)) := do
+  let variants ← a.entryVariants
+  -- Attach the pin as each owner is constructed; no intermediate roster
+  -- of templates or full version trees is materialized at runtime.
+  a.owners.mapM fun owner => (a.entryTemplate variants owner).map (·.bindPin pin)
+
+private theorem mapM_except_map {A B C : Type} (items : List A)
+    (read : A → Except Failure B) (project : B → C) :
+    items.mapM (fun item => (read item).map project) =
+      (items.mapM read).map (List.map project) := by
+  induction items with
+  | nil => rfl
+  | cons item rest ih =>
+    cases found : read item with
+    | error issue => simp [List.mapM_cons, found, Except.map, bind, Except.bind]
+    | ok value =>
+      cases tail : rest.mapM read with
+      | error issue => simp [List.mapM_cons, found, ih, tail, Except.map, bind, Except.bind]
+      | ok values => simp [List.mapM_cons, found, ih, tail, Except.map, bind, Except.bind] <;> rfl
+
+/-- Bind a source proof without rerunning the actual list of logical entries.
+Both sides use the same variant checks, order, errors and deferred plans. -/
+theorem Article.entries_bindPin (a : Article E G V) (pin : ProvisionId → E → Option Site) :
+    a.entries pin = a.entryTemplates.map (List.map (·.bindPin pin)) := by
+  unfold Article.entries Article.entryTemplates
+  cases found : a.entryVariants with
+  | error issue => simp [found, Except.map, bind, Except.bind]
+  | ok variants =>
+    simp only [found, bind, Except.bind]
+    exact mapM_except_map a.owners (a.entryTemplate variants) (·.bindPin pin)
+
+/-- Roster construction factors through the same entry-local proof projection.
+The runtime still uses the fused per-owner construction in Article.entries. -/
+theorem Article.roster_entries_bindPin (articles : List (Article E G V))
+    (pin : ProvisionId → E → Option Site) :
+    articles.mapM (·.entries pin) =
+      (articles.mapM Article.entryTemplates).map (List.map (List.map (·.bindPin pin))) := by
+  have same : (fun a : Article E G V => a.entries pin) =
+      (fun a => a.entryTemplates.map (List.map (·.bindPin pin))) :=
+    funext fun a => a.entries_bindPin pin
+  rw [same]
+  exact mapM_except_map articles Article.entryTemplates (List.map (·.bindPin pin))
 
 end CnLaw.Syntax.Static
