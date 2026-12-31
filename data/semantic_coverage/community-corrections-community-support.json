@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "38",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.CommunitySupport",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.CommunitySupport.art38_community_support_iff"
+  }
+]
