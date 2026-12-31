@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "34",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.VictimAssistance",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.VictimAssistance.art34_warning_dissuasion_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "34",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.VictimAssistance",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.VictimAssistance.art34_recovery_and_return_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "34",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.VictimAssistance",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.VictimAssistance.art34_victim_assistance_iff"
+  }
+]
