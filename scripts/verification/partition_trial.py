@@ -16,6 +16,95 @@ sha=lambda b:hashlib.sha256(b).hexdigest()
 def digest(p):
     with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def git(*a):return sp.check_output(['git',*a],cwd=ROOT)
+# A hosted image revision is not an ABI. Only Lean module pieces and
+# generated C are transported (package_artifact_cache.SUFFIXES explicitly
+# excludes native objects/executables/libraries). Verify real runtime bytes
+# and loader dependencies; native compilation/linking remains local.
+def loader_paths(lines):
+    """Resolve only concrete loader entries; addresses are ASLR, not ABI."""
+    result=[]
+    for raw in lines:
+        line=raw.strip()
+        if line=="statically linked":continue
+        if re.fullmatch(r"linux-vdso\.so\.1\s+\(0x[0-9a-f]+\)",line):continue
+        matched=re.fullmatch(r"(?:(\S+)\s+=>\s+)?(/\S+)\s+\(0x[0-9a-f]+\)",line)
+        if not matched:raise ValueError("unresolved runtime loader dependency")
+        result.append(matched.group(2))
+    if not lines:raise ValueError("empty loader report")
+    return result
+
+def canonical_runtime_path(path, roots):
+    p=P(path).resolve(strict=True)
+    for label,base in roots:
+        if p.is_relative_to(base):return label+"/"+p.relative_to(base).as_posix()
+    raise ValueError("unrecognized runtime library location")
+
+def loader_search(roots, env):
+    if any(env.get(k) for k in ("LD_PRELOAD","LD_AUDIT")):
+        raise ValueError("nonstandard runtime loader environment")
+    # setup-python legitimately adds its hosted Python lib directory. The
+    # exact order and canonical location are part of the fingerprint; any
+    # actual resolved dependency from that directory is hashed below.
+    raw=env.get("LD_LIBRARY_PATH","")
+    if not raw:return []
+    rows=[]
+    for item in raw.split(":"):
+        p=P(item)
+        if not item or not p.is_absolute() or not p.is_dir():
+            raise ValueError("invalid runtime loader search directory")
+        rows.append(canonical_runtime_path(p,roots))
+    return rows
+
+def loader_fingerprint(prefix, runtime, roots):
+    result={}
+    base=prefix.resolve(strict=True)
+    for f in runtime:
+        # Only installed, authenticated toolchain ELF files; never run ldd
+        # on a producer artifact or a path obtained from a packet.
+        if not f.resolve(strict=True).is_relative_to(base):
+            raise ValueError("runtime binary escapes installed toolchain")
+        with f.open("rb") as stream:
+            if stream.read(4)!=b"\x7fELF":continue
+        row=sp.check_output(["ldd",str(f)],cwd=ROOT,text=True).splitlines()
+        libs={}
+        for path in loader_paths(row):
+            key=canonical_runtime_path(path,roots);h=digest(P(path))
+            if key in libs and libs[key]!=h:raise ValueError("ambiguous runtime library")
+            libs[key]=h
+        result[f.relative_to(prefix).as_posix()]=libs
+    if not result:raise ValueError("no authenticated ELF runtime")
+    return result
+
+def runtime_abi(prefix, runtime):
+    env=os.environ
+    if platform.system()!="Linux":raise ValueError("unsupported partition platform")
+    roots=[("toolchain",prefix.resolve(strict=True)),
+           ("system",P("/usr/lib").resolve(strict=True))]
+    for label,path in (("system-lib64",P("/usr/lib64")),("system-local",P("/usr/local/lib")),
+                       ("hosted-toolcache",P("/opt/hostedtoolcache"))):
+        if path.is_dir():roots.append((label,path.resolve(strict=True)))
+    search=loader_search(roots,env)
+    # These binaries are local, never transferred. Include actual compiler
+    # and linker bytes when present, without recording runner-local paths.
+    tools={}
+    for name in ("cc","c++","clang","clang++","ld","ar","as","ld.lld","leanc"):
+        p=shutil.which(name)
+        if p:tools[name]=digest(P(p).resolve(strict=True))
+    return {"os":env["ImageOS"],"os_release":digest(P("/etc/os-release")),
+            "system":platform.system(),"machine":platform.machine(),
+            "libc":list(platform.libc_ver()),"loader":loader_fingerprint(prefix,runtime,roots),
+            "loader_search":search,"native_tools":tools,
+            "flags":{k:env.get(k,"") for k in (
+                "CC","CXX","CFLAGS","CXXFLAGS","CPPFLAGS","LDFLAGS","LEAN_CC",
+                "LEAN_CFLAGS","LEAN_LDFLAGS","LEAN_PATH","LEAN_SRC_PATH")}}
+
+def assert_identity(received, expected, received_phase, expected_phase):
+    if received!=expected or received_phase!=expected_phase:
+        keys=set(received)|set(expected)
+        print("Partition mismatched identity fields",
+              sorted(k for k in keys if received.get(k)!=expected.get(k)),flush=True)
+        raise ValueError("cross-run/source/runtime receipt")
+
 def identity():
     env=os.environ
     if env['GITHUB_EVENT_NAME']!='workflow_dispatch' or env['GITHUB_REPOSITORY']!='lean-cn-law/lean-cn-law':
@@ -31,7 +120,7 @@ def identity():
             'commit':commit,'tree':git('rev-parse','HEAD^{tree}').decode().strip(),
             'package_identity':pkg.identity(ROOT),'runtime':{f.relative_to(prefix).as_posix():digest(f) for f in runtime},
             'version':sp.check_output(['lean','--version'],cwd=ROOT).decode().strip(),
-            'image':(env['ImageOS']+'@'+env['ImageVersion']),'machine':platform.machine()}
+            'abi':runtime_abi(prefix,runtime)}
 from verification.ci_build_resources import run_command, recover_batch, wait_admission, verify_stock
 
 def run(args, *, label="build", threads=1, allow_stale=False):
@@ -147,7 +236,8 @@ def project_rows(modules):
 def packet(path,ident,phase,plan,files,producer=None):
     entries={q:{'sha':digest(p),'size':p.stat().st_size} for q,p in files.items()}
     if sum(x['size'] for x in entries.values())>MAX:raise ValueError('artifact budget exceeded')
-    rec={'identity':ident,'phase':phase,'plan':plan,'files':entries,'producer_sha':producer}
+    rec={'identity':ident,'phase':phase,'plan':plan,'files':entries,'producer_sha':producer,
+         'runner_image':os.environ['ImageOS']+'@'+os.environ['ImageVersion']}
     with zipfile.ZipFile(path,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=1) as z:
         z.writestr('receipt.json',json.dumps(rec,sort_keys=True))
         for q,p in sorted(files.items()):z.write(p,q)
@@ -162,7 +252,9 @@ def read_packet(path,ident,phase,stage):
         if sum(i.file_size for i in info)>MAX or z.getinfo('receipt.json').file_size>32*2**20:
             raise ValueError('archive expands beyond budget')
         rec=json.loads(z.read('receipt.json'));plan=rec['plan']
-        if rec['identity']!=ident or rec['phase']!=phase:raise ValueError('cross-run/source/runtime receipt')
+        print('Partition source image',rec['runner_image'],'local image',
+              os.environ['ImageOS']+'@'+os.environ['ImageVersion'],flush=True)
+        assert_identity(rec['identity'],ident,rec['phase'],phase)
         validate_plan(plan)
         admissible=set().union(*(allowed(m) for m in plan['groups'][phase]))
         rows=rec['files']
