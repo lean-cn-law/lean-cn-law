@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "35",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.RegionalMeasures",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.RegionalMeasures.art35_regional_measures_iff"
+  }
+]
