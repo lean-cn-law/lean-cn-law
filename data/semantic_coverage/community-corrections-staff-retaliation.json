@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "60",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.StaffRetaliation",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.StaffRetaliation.art60_criminal_liability_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "60",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.StaffRetaliation",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.StaffRetaliation.art60_public_security_penalty_iff"
+  }
+]
