@@ -1,0 +1,3 @@
+[
+  {"law_id": "cn_08_001", "article": "60", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DebtRepaymentConfiscatedPropertyCrime", "theorem": "CnLaw.Semantics.CriminalDebtRepaymentConfiscatedProperty.art60_debt_repayment_iff"}
+]
