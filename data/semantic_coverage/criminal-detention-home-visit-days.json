@@ -1,0 +1,3 @@
+[
+  {"law_id": "cn_08_001", "article": "43", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DetentionHomeVisitDaysCrime", "theorem": "CnLaw.Semantics.CriminalDetentionHomeVisitDays.art43_home_visit_days_bounds_iff"}
+]
