@@ -468,7 +468,7 @@ end Two
         self.assertEqual(s["raw_channel_counts"]["national_z3_300"], 36)
         self.assertEqual(s["z3_300_proved_raw"], 36)
         self.assertEqual(s["raw_channel_counts"]["national_static_300"], 137)
-        self.assertEqual(s["raw_channel_counts"]["core_deep_audit"], 22)
+        self.assertEqual(s["raw_channel_counts"]["core_deep_audit"], 23)
         self.assertEqual(s["raw_channel_counts"]["admin_regs_z3"], 95)
         self.assertEqual(s["admin_regs_z3_proved_raw"], 95)
         self.assertEqual(s["raw_channel_counts"]["ji_static_audit"], 80)
