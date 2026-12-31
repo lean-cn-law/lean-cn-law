@@ -803,6 +803,31 @@ def Cursor.semanticPayloads (c : Cursor source) : Except Failure (List SourcePay
     let [value] ← registry.model key source.edition name | throw .conflict
     pure value)
 
+/-- A single actual named alias is a proof of the same semantic reader,
+not a replacement value. Its registered model callback and source-head
+geometry must both have been checked. -/
+theorem Cursor.semanticPayloads_fromAlias (c head : Cursor source)
+    (name : Lean.Name) (value : SourcePayloadBinding)
+    (actualHead : c.head = some head)
+    (aliases : (head.node.row.grammar.references.filterMap fun link =>
+      match link with | .alias n _ _ => some n | _ => none) = [name])
+    (noDirect : head.node.row.value.getD [] = [])
+    (named : head.node.row.names.contains name = true)
+    (resolved : registry.model key source.edition name = .ok [value]) :
+    c.semanticPayloads = .ok [value] := by
+  simp [Cursor.semanticPayloads,Cursor.payloadsUsing,actualHead,aliases,noDirect,named,resolved,
+    bind,Except.bind] <;> cases value.declaration <;> rfl
+
+/-- A unique direct source payload is read without a model callback. -/
+theorem Cursor.semanticPayloads_fromDirect (c head : Cursor source) (value : SourcePayloadBinding)
+    (actualHead : c.head = some head)
+    (aliases : (head.node.row.grammar.references.filterMap fun link =>
+      match link with | .alias n _ _ => some n | _ => none) = [])
+    (direct : head.node.row.value = some [value]) :
+    c.semanticPayloads = .ok [value] := by
+  simp [Cursor.semanticPayloads,Cursor.payloadsUsing,actualHead,aliases,direct,bind,Except.bind]
+    <;> cases value.declaration <;> rfl
+
 /-- A review query requests provenance through the same actual selected head
 and alias lookup. A raw archive without trace metadata does not claim one. -/
 def Cursor.semanticPayloadsWithOrigin (c : Cursor source) :
@@ -1442,6 +1467,91 @@ theorem resolveDefinition_fromAtom [DecidableEq E] (db : Registry E)
     (resolved : resolveAtom db edition scopes table caller name {} (table.size + 1) = .ok value) :
     resolveDefinition db scopes table caller edition name = .ok [value] := by
   simp [resolveDefinition, resolved, bind, Except.bind] <;> rfl
+
+/-- Proof-facing projection of the existing declaration resolver. The base
+must be the actual registered source witness before this can certify a model.
+No separate lookup or reference resolution is implemented here. -/
+def modelFromDeclarations {E : Type} (base : Registry E)
+    (first : Article E Label Bindings) (rest : List (Article E Label Bindings))
+    (caller : ProvisionId) (edition : E) (name : Lean.Name) : Except Failure Bindings := do
+  let (table,_,scopes) ← declarations (first :: rest)
+  @resolveDefinition E first.domain.equal base scopes table caller edition name
+
+/-- An actual successful registry uses precisely the same resolver over its
+registered source base. This separates proofs of local declared atoms/aliases
+from normalization of the whole source registry. -/
+theorem registry_model_usesDeclarations {E : Type}
+    (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (pin : ProvisionId → E → Option Site) (first : Article E Label Bindings)
+    (rest : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (db : Registry E) (built : registry reference corpus pin (first :: rest) targets = .ok db) :
+    ∃ base, db.model = modelFromDeclarations base first rest := by
+  by_cases instrument : (first :: rest).all (·.instrument == first.instrument) = true
+  · cases declared : declarations (first :: rest) with
+    | error issue => simp [registry,instrument,declared,bind,Except.bind] at built
+    | ok tables =>
+      rcases tables with ⟨table,exports,scopes⟩
+      cases entries : (first :: rest).mapM (·.entries pin) with
+      | error issue => simp [registry,instrument,declared,entries,bind,Except.bind] at built
+      | ok rows =>
+        cases registered : register reference corpus rows.flatten (registryTargets exports scopes targets) with
+        | error issue => simp [registry,instrument,declared,entries,registered,bind,Except.bind] at built
+        | ok base =>
+          refine ⟨base,?_⟩
+          rw [registry_model_fromComponents reference corpus pin first rest targets table exports scopes
+            rows base db instrument declared entries registered built]
+          funext caller edition name
+          simp [modelFromDeclarations,declared,bind,Except.bind] <;> rfl
+  · simp [registry,instrument,bind,Except.bind] at built
+
+/-- The actual declaration-target projection for proofs. This uses the
+same scoped exported-name lookup as the production registry, and preserves
+failure of the declarations themselves. -/
+def targetsFromDeclarations {E : Type}
+    (first : Article E Label Bindings) (rest : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (caller : ProvisionId) (edition : E) (name : Lean.Name) :
+    Except Failure (List (ProvisionId × Lean.Name)) := do
+  let (_,exports,scopes) ← declarations (first :: rest)
+  return registryTargets exports scopes targets caller edition name
+
+/-- The actual successful registry uses exactly its checked target callback.
+This is source declaration lookup evidence, not a selected target record or
+legal interpretation; those are required separately by Cursor.resolveIn. -/
+theorem registry_targets_usesDeclarations {E : Type}
+    (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (pin : ProvisionId → E → Option Site) (first : Article E Label Bindings)
+    (rest : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (db : Registry E) (built : registry reference corpus pin (first :: rest) targets = .ok db) :
+    ∀ caller edition name, .ok (db.targets caller edition name) =
+      targetsFromDeclarations first rest targets caller edition name := by
+  intro caller edition name
+  by_cases instrument : (first :: rest).all (·.instrument == first.instrument) = true
+  · cases declared : declarations (first :: rest) with
+    | error issue => simp [registry,instrument,declared,bind,Except.bind] at built
+    | ok tables =>
+      rcases tables with ⟨table,exports,scopes⟩
+      cases entries : (first :: rest).mapM (·.entries pin) with
+      | error issue => simp [registry,instrument,declared,entries,bind,Except.bind] at built
+      | ok rows =>
+        cases registered : register reference corpus rows.flatten (registryTargets exports scopes targets) with
+        | error issue => simp [registry,instrument,declared,entries,registered,bind,Except.bind] at built
+        | ok base =>
+          simp [registry,instrument,declared,entries,registered,bind,Except.bind] at built
+          change Except.ok { base with
+            model := @resolveDefinition E first.domain.equal base scopes table
+            modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal base scopes table)
+            sourceOwners := addressOwnerLookup (first :: rest) } = Except.ok db at built
+          have exactDb := Except.ok.inj built
+          subst db
+          have targetEq := register_targets_exact reference corpus rows.flatten
+            (registryTargets exports scopes targets) base registered
+          simp [targetsFromDeclarations,declared,targetEq,bind,Except.bind] <;> rfl
+  · simp [registry,instrument,bind,Except.bind] at built
 
 -- Generic actual registry construction, using register_lookup and preserving
 -- the declaration and term target state of the production interpreter.

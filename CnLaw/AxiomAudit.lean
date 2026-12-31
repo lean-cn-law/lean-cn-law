@@ -423,6 +423,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.checkedIndex_lookupExisting
 #print axioms CnLaw.Syntax.Static.checkedIndex_lookupNew
 #print axioms CnLaw.Syntax.Static.register_lookup
+#print axioms CnLaw.Syntax.Static.register_targets_exact
 -- CnLaw.Kernel.Syntax.Source.DeclaredGeometry
 #print axioms CnLaw.Syntax.ClauseTree.checkedSourceQuotation_eq
 #print axioms CnLaw.Syntax.ClauseTree.components_text_eq_yield
@@ -446,6 +447,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Selected.corpus_exact
 #print axioms CnLaw.Syntax.Static.evaluate_of_plan
 #print axioms CnLaw.Syntax.Static.evidence_exact
+#print axioms CnLaw.Syntax.Static.interpretLocated_index
+#print axioms CnLaw.Syntax.Static.interpret_status_index
 #print axioms CnLaw.Syntax.Static.rule_active
 #print axioms CnLaw.Syntax.Static.select_unique_fromRecord
 #print axioms CnLaw.Syntax.Static.validate_exact
@@ -465,9 +468,13 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.SyntaxCandidateOrigin.ne_of_targetPath_ne
 -- CnLaw.Kernel.Syntax.Tree.Corpus
 #print axioms CnLaw.Syntax.Static.Corpus.memOwnerEntries
+#print axioms CnLaw.Syntax.Static.Corpus.ownerCorpus_key_exact
 #print axioms CnLaw.Syntax.Static.Corpus.ownerIndex_complete
 #print axioms CnLaw.Syntax.Static.Corpus.ownerPin_exact
+#print axioms CnLaw.Syntax.Static.Corpus.registryFor_model_usesDeclarations
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_record_complete
+#print axioms CnLaw.Syntax.Static.Corpus.registryFor_stableTemplate_complete
+#print axioms CnLaw.Syntax.Static.Corpus.registryFor_targets_usesDeclarations
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_templates_complete
 #print axioms CnLaw.Syntax.Static.Corpus.registryOwnerPin
 #print axioms CnLaw.Syntax.Static.Corpus.uniqueOwnerOfCardinality
@@ -479,6 +486,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.LocatedConditionPlan.certify_plan
 #print axioms CnLaw.Syntax.Static.SourceConditionPlan.bind_exact
 #print axioms CnLaw.Syntax.Static.bindConditionObservations_exact
+-- CnLaw.Kernel.Syntax.Tree.Nominal
+#print axioms CnLaw.Syntax.Static.Cursor.objectReference_fromExport
+#print axioms CnLaw.Syntax.Static.Cursor.objectReference_fromPayload
 -- CnLaw.Kernel.Syntax.Tree.Operations
 #print axioms CnLaw.Syntax.Static.DefinitionCase.conclusion_iff
 -- CnLaw.Kernel.Syntax.Tree.Predication
@@ -491,6 +501,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Hit.procedure_plan_projection
 #print axioms CnLaw.Syntax.Static.PositionScope.incident_iff
 #print axioms CnLaw.Syntax.Static.Procedure.active
+#print axioms CnLaw.Syntax.Static.ProcedureGeometry.readStep_fromChecks
+#print axioms CnLaw.Syntax.Static.ProcedureGeometry.readSteps_fromChecks
 #print axioms CnLaw.Syntax.Static.Qualification.excluded
 #print axioms CnLaw.Syntax.Static.ScopedDemand.established_iff
 #print axioms CnLaw.Syntax.Static.StatutoryDemand.established_iff
@@ -523,6 +535,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.ClauseTree.coordinatedClauseSubject_none_of_nonClause
 -- CnLaw.Kernel.Syntax.Tree.Static
 #print axioms CnLaw.Syntax.Static.Cursor.resolveIn_fromOccurrence
+#print axioms CnLaw.Syntax.Static.Cursor.semanticPayloads_fromAlias
+#print axioms CnLaw.Syntax.Static.Cursor.semanticPayloads_fromDirect
 #print axioms CnLaw.Syntax.Static.Reference.exact
 #print axioms CnLaw.Syntax.Static.Selected.term_fromContiguousOccurrence
 #print axioms CnLaw.Syntax.Static.Selected.term_fromOccurrence
@@ -530,7 +544,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.declarations_projection
 #print axioms CnLaw.Syntax.Static.registry_modelWithOrigin_projection
 #print axioms CnLaw.Syntax.Static.registry_model_fromComponents
+#print axioms CnLaw.Syntax.Static.registry_model_usesDeclarations
 #print axioms CnLaw.Syntax.Static.registry_record_complete
+#print axioms CnLaw.Syntax.Static.registry_targets_usesDeclarations
 #print axioms CnLaw.Syntax.Static.resolveAtom_fromDirect
 #print axioms CnLaw.Syntax.Static.resolveAtom_fromDirectCitation
 #print axioms CnLaw.Syntax.Static.resolveAtom_fromUnchangedAlias
@@ -23514,6 +23530,11 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Constitution.SupervisionCommissions.nationalTerm_iff
 -- CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel
 #print axioms CnLaw.Semantics.Constitution.Personnel.selectionOfEntry
+-- CnLaw.Semantics.Constitution.Tests.Sources.CitizenshipRecordCertificate
+#print axioms CitizenshipRecordCertificate.actualCitizenAvailable
+#print axioms CitizenshipRecordCertificate.actualCitizenRecords
+#print axioms CitizenshipRecordCertificate.localCitizenPrepared
+#print axioms CitizenshipRecordCertificate.selectedCitizenPrepared
 -- CnLaw.Semantics.Constitution.Tests.Sources.NativeRegistryDeclarations
 #print axioms Native106DeclarationProof.actualIndexedRecord
 #print axioms Native106DeclarationProof.actualRegistryRecords
@@ -23521,7 +23542,16 @@ DO NOT hand-edit; regenerate with:
 #print axioms Native106RegistryProof.historicalEntryBridge
 #print axioms Native106RegistryProof.historicalSelected
 -- CnLaw.Semantics.Constitution.Tests.Sources.PersonalFreedomRecordCertificate
+#print axioms PersonalFreedomRecordCertificate.actualProcedureAvailable
+#print axioms PersonalFreedomRecordCertificate.actualSelectedAt2018
 #print axioms PersonalFreedomRecordCertificate.actualSelectedRecord
+#print axioms PersonalFreedomRecordCertificate.actualSelectedRecordWithStableKey
+#print axioms PersonalFreedomRecordCertificate.actualStableRecord
+#print axioms PersonalFreedomRecordCertificate.localConditionPrepared
+#print axioms PersonalFreedomRecordCertificate.selectedProcedurePrepared
+-- CnLaw.Semantics.Constitution.Tests.Sources.PersonalFreedomRoleCertificate
+#print axioms PersonalFreedomRoleCertificate.actualAliasActors
+#print axioms PersonalFreedomRoleCertificate.actualAliasPayloads
 -- CnLaw.Semantics.Constitution.Tests.Sources.PresidentialCompatibility
 #print axioms CnLaw.Semantics.Constitution.Presidency.stableData_agrees_with_selected
 -- CnLaw.Semantics.Constitution.Tests.Sources.StableDataCertificate

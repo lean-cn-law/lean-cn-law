@@ -569,19 +569,47 @@ def Hit.procedureGeometry {name : Lean.Name} (root : Hit s name) :
 /-- Resolve the actual ordered operand occurrences and their actor/action
 references within the checked geometry. A successful geometry alone never
 authorizes a procedure; all source conditions and bindings are still checked. -/
+/-- One actual procedure operand and its own source actor. Each step
+retains its exact predicate occurrence and typed reference. -/
+def ProcedureGeometry.readStep (g : ProcedureGeometry s)
+    (input : ConditionInput s) : Except Failure (ProcedureStep s) := do
+  let predicate := input.binding
+  unless includes g.condition predicate && includes g.condition input.owner do throw .wrongSource
+  let actor ← predicate.conditionSubject
+  unless includes g.condition actor do throw .wrongSource
+  let who ← actor.objectReference
+  return ProcedureStep.mk input.name predicate (← predicate.objectId) who
+
+/-- Exact local success of a source operand. Both occurrence containment
+and the actual model callbacks are required; no substitute role is admitted. -/
+theorem ProcedureGeometry.readStep_fromChecks (g : ProcedureGeometry s)
+    (input : ConditionInput s) (actor : Cursor s) (who : ObjectRef) (action : ObjectId)
+    (inside : (includes g.condition input.binding && includes g.condition input.owner) = true)
+    (subject : input.binding.conditionSubject = .ok actor)
+    (actorInside : includes g.condition actor = true)
+    (resolved : actor.objectReference = .ok who)
+    (predicate : input.binding.objectId = .ok action) :
+    g.readStep input = .ok (ProcedureStep.mk input.name input.binding action who) := by
+  simp [ProcedureGeometry.readStep,inside,subject,actorInside,resolved,predicate,bind,Except.bind] <;> rfl
+
 def ProcedureGeometry.readSteps (g : ProcedureGeometry s)
     (located : LocatedConditionPlan s) : Except Failure (List (ProcedureStep s)) := do
   let plan := located.plan
   if plan.inputs.isEmpty then throw .missingEvidence
-  let steps ← located.inputs.mapM fun input => do
-    let predicate := input.binding
-    unless includes g.condition predicate && includes g.condition input.owner do throw .wrongSource
-    let actor ← predicate.conditionSubject
-    unless includes g.condition actor do throw .wrongSource
-    let who ← actor.objectReference
-    return ProcedureStep.mk input.name predicate (← predicate.objectId) who
+  let steps ← located.inputs.mapM g.readStep
   unless plan.inputs == steps.map (·.input) && (steps.map (·.predicate.id)).Nodup do throw .conflict
   return steps
+
+/-- Compose local step reads using the original ordered input roster
+and uniqueness checks; no operand is dropped or replaced by a truth value. -/
+theorem ProcedureGeometry.readSteps_fromChecks (g : ProcedureGeometry s)
+    (located : LocatedConditionPlan s) (steps : List (ProcedureStep s))
+    (nonempty : located.plan.inputs.isEmpty = false)
+    (reads : located.inputs.mapM g.readStep = .ok steps)
+    (ordered : (located.plan.inputs == steps.map (·.input)) = true)
+    (unique : (steps.map (·.predicate.id)).Nodup) :
+    g.readSteps located = .ok steps := by
+  simp [ProcedureGeometry.readSteps,nonempty,reads,ordered,unique,bind,Except.bind] <;> rfl
 
 private def ProcedureGeometry.fromPlan (g : ProcedureGeometry s)
     (located : LocatedConditionPlan s) : Except Failure (Procedure s) := do

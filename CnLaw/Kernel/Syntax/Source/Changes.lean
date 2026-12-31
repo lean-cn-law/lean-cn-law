@@ -296,6 +296,23 @@ def register (reference : E → Option Edition.Reference)
   let table ← checkedIndex (·.identity.key) {} entries
   return archiveFromIndex reference corpus targets table
 
+/-- Successful registration preserves its exact target callback. This
+proof does not infer a target from its spelling or source identity. -/
+theorem register_targets_exact (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (entries : List (Entry E G V)) (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (db : Archive E G V) (built : register reference corpus entries targets = .ok db) :
+    db.targets = targets := by
+  unfold register at built
+  cases indexed : checkedIndex (·.identity.key) {} entries with
+  | error issue => simp [indexed,bind,Except.bind] at built
+  | ok table =>
+    simp [indexed,bind,Except.bind] at built
+    change Except.ok (archiveFromIndex reference corpus targets table) = .ok db at built
+    have same := Except.ok.inj built
+    subst db
+    rfl
+
 /-- Registration succeeds for nonempty distinct entry keys, and its actual
 record reader is exactly the authorized local entry reader. Proofs use this
 lookup theorem rather than repeatedly reducing the complete registry. -/

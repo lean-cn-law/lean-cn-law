@@ -23,7 +23,7 @@ def Cursor.adposition (phrase : Cursor s) (role : UD.DepRel) :
 /-- Select one independently typed identity/reference without discarding
 other semantic kinds on the actual lexical node. Exported references
 keep their verified origin; a competing local identity is not an alias. -/
-private def payloadReference (value : SourcePayloadBinding) : Except Failure ObjectRef := do
+def payloadReference (value : SourcePayloadBinding) : Except Failure ObjectRef := do
   match value.identity, value.referent with
   | some id, none => return .object id
   | none, some (.object id) => return .object id
@@ -80,6 +80,27 @@ private def Cursor.objectReferenceUsing (c : Cursor s)
 
 def Cursor.objectReference (c : Cursor s) : Except Failure ObjectRef :=
   c.objectReferenceUsing (fun _ => true)
+
+/-- The actual exported occurrence and local alias must each resolve to a
+single identity-bearing payload and pass existing reconciliation. This
+proof does not identify objects by equal spelling, or bypass source checks. -/
+theorem Cursor.objectReference_fromExport (c : Cursor s) (term : Lean.Name)
+    (reference : Reference c term) (canonical localValue chosen : SourcePayloadBinding)
+    (terms : (c.node.row.grammar.references.filterMap fun link =>
+      match link with | .exported n => some n | _ => none) = [term])
+    (alias : c.node.row.grammar.references.any (fun link =>
+      match link with | .alias .. => true | _ => false) = true)
+    (localResolved : c.semanticPayloads = .ok [localValue])
+    (sourceResolved : c.resolve term = .ok reference)
+    (canonicalResolved : reference.origin.semanticPayloads = .ok [canonical])
+    (localBearing : (localValue.identity.isSome || localValue.referent.isSome) = true)
+    (canonicalBearing : (canonical.identity.isSome || canonical.referent.isSome) = true)
+    (reconciled : reconcileReferencePayload canonical localValue = .ok chosen)
+    (chosenBearing : (chosen.identity.isSome || chosen.referent.isSome) = true) :
+    c.objectReference = payloadReference chosen := by
+  simp [Cursor.objectReference,Cursor.objectReferenceUsing,terms,alias,localResolved,
+    sourceResolved,canonicalResolved,localBearing,canonicalBearing,reconciled,chosenBearing,
+    bind,Except.bind] <;> rfl
 
 /-- A positive antecedent may be an ordinary cited object or category. Read
 the actual local payload and the verified exported origin exactly once;
@@ -144,6 +165,18 @@ def Cursor.categoryKeyFor (c : Cursor s) (system : ObjectId) : Except Failure Ob
   let ref ← c.objectReference
   let some key := ref.categoryKeyFor? system | throw .wrongSource
   return key
+
+/-- A single verified source payload without an exported-term reference
+has precisely the existing reference projection. No category membership
+or foreign reference is inferred. -/
+theorem Cursor.objectReference_fromPayload (c : Cursor s) (value : SourcePayloadBinding)
+    (noTerms : (c.node.row.grammar.references.filterMap fun link =>
+      match link with | .exported term => some term | _ => none) = [])
+    (resolved : c.semanticPayloads = .ok [value])
+    (bearing : (value.identity.isSome || value.referent.isSome) = true) :
+    c.objectReference = payloadReference value := by
+  simp [Cursor.objectReference,Cursor.objectReferenceUsing,noTerms,resolved,bearing,
+    bind,Except.bind] <;> rfl
 
 def Cursor.objectId (c : Cursor s) : Except Failure ObjectId := do
   let .object id ← c.objectReference | throw .missingEvidence

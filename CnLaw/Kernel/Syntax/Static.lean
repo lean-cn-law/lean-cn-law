@@ -365,11 +365,11 @@ private def ConditionScope.active (plan : ConditionScope Result)
     ⟨fun facts => withException (plan.premise.evaluate facts) (exceptionPlan.evaluate facts),
       plan.premise.inputs ++ exceptionPlan.inputs⟩
 
-private def scopeAtUsingLocated {Result : Type} (atom : Lean.Name → Facts → Result)
+private def scopeAtUsingLocated {Result : Type} (index : Index Grammar Value) (atom : Lean.Name → Facts → Result)
     (group : ConditionGrouping → Result → List Result → Result)
     (withException : Result → Result → Result)
     (id : Nat) (root : Occurrence Grammar Value)
-    (_located : s.record.tree.index.nodes[id]? = some root) (collectLocations : Bool := false)
+    (_located : index.nodes[id]? = some root) (collectLocations : Bool := false)
     (branchId : Option Nat := none) :
     Except ConditionError (Option (ConditionScope Result)) := do
   -- Walk backwards over postorder spans. An independent subtree occupies
@@ -380,7 +380,7 @@ private def scopeAtUsingLocated {Result : Type} (atom : Lean.Name → Facts → 
   for _ in List.range (stop - root.start) do
     if stop <= root.start then break
     let i := stop - 1
-    let some node := s.record.tree.index.nodes[i]? | throw .invalidScope
+    let some node := index.nodes[i]? | throw .invalidScope
     active := (i, node) :: active
     if i != id && node.row.use == .independent then
       excluded := excluded.insert node.start i
@@ -410,7 +410,7 @@ private def scopeAtUsingLocated {Result : Type} (atom : Lean.Name → Facts → 
       let some branch := branchId | throw .invalidScope
       let slots := node.children.reverse.zip childrenForFold
       let containing := slots.filter fun (childId,_) =>
-        (s.record.tree.index.nodes[childId]?).any (fun child => child.start ≤ branch && branch ≤ childId)
+        (index.nodes[childId]?).any (fun child => child.start ≤ branch && branch ≤ childId)
       let [(chosen,(role,plan))] := containing | throw .invalidScope
       unless role == .premise && plan.isSome do throw .invalidScope
       if (slots.filter (fun (_,role,plan) => role == .premise && plan.isSome)).length > 1 then
@@ -434,7 +434,7 @@ private def scopeAtUsingLocated {Result : Type} (atom : Lean.Name → Facts → 
       if branchId.isSome then
         if seenAll.contains input then throw .duplicateInput
         seenAll := seenAll.insert input
-      let some target := s.record.tree.index.named[input]? | throw (.unresolvedInput input)
+      let some target := index.named[input]? | throw (.unresolvedInput input)
       if target < node.start || target > i then throw .invalidScope
       if let some (_, hi) := excluded.getEntryLE? target then
         if target <= hi then throw .invalidScope
@@ -462,7 +462,7 @@ private def scopeAtUsing {Result : Type} (atom : Lean.Name → Facts → Result)
     (group : ConditionGrouping → Result → List Result → Result)
     (withException : Result → Result → Result)
     (hit : Hit s name) : Except ConditionError (ConditionScope Result) := do
-  let some plan ← scopeAtUsingLocated atom group withException hit.id hit.node hit.located |
+  let some plan ← scopeAtUsingLocated s.record.tree.index atom group withException hit.id hit.node hit.located |
     throw .missingRoot
   return plan
 
@@ -471,7 +471,7 @@ condition-free constituent is none; malformed inputs still fail closed. -/
 def interpretAssessmentAt (id : Nat) (node : Occurrence Grammar Value)
     (located : s.record.tree.index.nodes[id]? = some node) :
     Except ConditionError (Option (CompiledCondition Facts ConditionAssessment)) :=
-  (scopeAtUsingLocated (fun input facts => ConditionAssessment.atom input (facts input))
+  (scopeAtUsingLocated s.record.tree.index (fun input facts => ConditionAssessment.atom input (facts input))
     ConditionAssessment.group ConditionAssessment.withException id node located).map
       (Option.map fun plan => plan.active ConditionAssessment.withException)
 
@@ -479,7 +479,7 @@ def interpretAssessmentAt (id : Nat) (node : Occurrence Grammar Value)
 def interpretAssessmentLocatedAt (id : Nat) (node : Occurrence Grammar Value)
     (located : s.record.tree.index.nodes[id]? = some node) :
     Except ConditionError (Option (CompiledCondition Facts ConditionAssessment × List (Lean.Name × Nat))) :=
-  (scopeAtUsingLocated (fun input facts => ConditionAssessment.atom input (facts input))
+  (scopeAtUsingLocated s.record.tree.index (fun input facts => ConditionAssessment.atom input (facts input))
     ConditionAssessment.group ConditionAssessment.withException id node located true).map
       (Option.map fun plan => (plan.active ConditionAssessment.withException,plan.inputLocations))
 
@@ -497,11 +497,16 @@ def interpret (hit : Hit s name) : Except ConditionError (CompiledCondition Fact
 
 /-- The actual input owner locations come from the same condition fold.
 No second traversal or guess from the lexical binding locates an operand. -/
-def interpretScopeLocated (hit : Hit s name) : Except ConditionError (ConditionScope FactStatus) := do
-  let some scope ← scopeAtUsingLocated (fun input facts => facts input) ConditionGrouping.evaluate
-      (fun premise exception => premise.and exception.not) hit.id hit.node hit.located true |
+private def interpretScopeLocatedAt (index : Index Grammar Value) (id : Nat)
+    (node : Occurrence Grammar Value) (located : index.nodes[id]? = some node) :
+    Except ConditionError (ConditionScope FactStatus) := do
+  let some scope ← scopeAtUsingLocated index (fun input facts => facts input) ConditionGrouping.evaluate
+      (fun premise exception => premise.and exception.not) id node located true |
     throw .missingRoot
   return scope
+
+def interpretScopeLocated (hit : Hit s name) : Except ConditionError (ConditionScope FactStatus) :=
+  interpretScopeLocatedAt s.record.tree.index hit.id hit.node hit.located
 
 def ConditionScope.activeStatusPlan (scope : ConditionScope FactStatus) : CompiledCondition Facts :=
   scope.active (fun premise exception => premise.and exception.not)
@@ -510,6 +515,43 @@ def interpretLocated (hit : Hit s name) :
     Except ConditionError (CompiledCondition Facts × List (Lean.Name × Nat)) := do
   let scope ← interpretScopeLocated hit
   return (scope.activeStatusPlan,scope.inputLocations)
+
+/-- Structural compilation on a single local source index. This does not
+establish that the index is the effective law, resolve model references, or
+authorize a legal rule. A selected-source proof uses the equality below. -/
+def compileConditionIndex (index : Index Grammar Value) (name : Lean.Name) :
+    Except ConditionError (CompiledCondition Facts × List (Lean.Name × Nat)) := do
+  let some id := index.named[name]? | throw .missingRoot
+  match located : index.nodes[id]? with
+  | none => throw .invalidScope
+  | some node =>
+    let scope ← interpretScopeLocatedAt index id node located
+    return (scope.activeStatusPlan,scope.inputLocations)
+
+/-- A checked occurrence uses exactly the same structural compiler. This
+equality transports the actual source fold without re-reading an archive. -/
+theorem interpretLocated_index (hit : Hit s name) :
+    interpretLocated hit = compileConditionIndex s.record.tree.index name := by
+  simp [interpretLocated,interpretScopeLocated,compileConditionIndex,hit.bound,hit.located]
+
+/-- Structural status-only fold on one actual index. It uses the same
+operand checks and status algebra as interpret, without collecting locations.
+It is not an effective-source or model-resolution decision. -/
+def compileConditionStatusIndex (index : Index Grammar Value) (name : Lean.Name) :
+    Except ConditionError (CompiledCondition Facts) := do
+  let some id := index.named[name]? | throw .missingRoot
+  match located : index.nodes[id]? with
+  | none => throw .invalidScope
+  | some node =>
+    let some scope ← scopeAtUsingLocated index (fun input facts => facts input) ConditionGrouping.evaluate
+      (fun premise exception => premise.and exception.not) id node located |
+      throw .missingRoot
+    return scope.activeStatusPlan
+
+theorem interpret_status_index (hit : Hit s name) :
+    interpret hit = compileConditionStatusIndex s.record.tree.index name := by
+  simp [interpret,interpretScope,scopeAt,scopeAtUsing,compileConditionStatusIndex,
+    hit.bound,hit.located,ConditionScope.activeStatusPlan,Except.map,bind,Except.bind] <;> rfl
 
 /-- Select one actual positive condition alternative, retaining its common
 ancestors, unrelated alternatives and exceptions. The branch must be a
@@ -520,7 +562,7 @@ private def branchUsing {Result : Type} {branchName : Lean.Name}
     (withException : Result → Result → Result) (root : Hit s name) (branch : Hit s branchName) :
     Except ConditionError (ConditionScope Result) := do
   unless root.node.start ≤ branch.node.start && branch.id < root.id do throw .invalidScope
-  let some scope ← scopeAtUsingLocated atom group withException root.id root.node root.located true (some branch.id) |
+  let some scope ← scopeAtUsingLocated s.record.tree.index atom group withException root.id root.node root.located true (some branch.id) |
     throw .missingRoot
   unless scope.inputLocations.any (fun (input,owner) => input == branchName ||
       (branch.node.start ≤ owner && owner ≤ branch.id)) do throw .invalidScope

@@ -218,6 +218,8 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-Citiz
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.Tests.Sources.PersonalFreedomRecordCertificate
+import CnLaw.Semantics.Constitution.Tests.Sources.CitizenshipRecordCertificate
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
@@ -453,61 +455,25 @@ private theorem each37_true {p : FactStatus → Bool} (h : each37 p = true)
   simp only [each37,Bool.and_eq_true] at h
   cases v <;> simp_all
 
--- The same source selection, followed only by the canonical condition
--- compiler. The verified procedure is still required to succeed.
-private def geometryPicked37 : Option (CompiledCondition Facts) := do
-  let db ← (HistoricalCorpus.registryFor [article3,article37]).toOption
-  let s ← (db.atEdition (article37.key `arrestProtection) .amended2018).toOption
-  let root ← (query s `arrestProtection).toOption
-  let (plan,_) ← (interpretLocated root).toOption
-  return plan
+-- The independently checked source/model/procedure stages certify actual
+-- availability; neither the whole registry nor a separate condition model
+-- is normalized in the symbolic proof.
+private theorem picked37_available : picked37.isSome = true := by
+  obtain ⟨db,selected,root,p,built,selection,rootBuilt,_,procedureBuilt⟩ :=
+    PersonalFreedomRecordCertificate.actualProcedureAvailable
+  simp [picked37,built,selection,rootBuilt,procedureBuilt,Except.toOption,bind,Option.bind] <;> rfl
 
-private theorem picked37_projection (available : picked37.isSome = true) :
-    picked37 = geometryPicked37 := by
-  unfold picked37 at available ⊢
-  unfold geometryPicked37
-  generalize (HistoricalCorpus.registryFor [article3,article37]).toOption = database
-    at available ⊢
-  cases database with
-  | none => simp [bind, Option.bind] at available
-  | some db =>
-    simp only [bind, Option.bind] at available ⊢
-    generalize (db.atEdition (article37.key `arrestProtection) .amended2018).toOption = choice
-      at available ⊢
-    cases choice with
-    | none => simp [bind, Option.bind] at available
-    | some selected =>
-      simp only [bind, Option.bind] at available ⊢
-      generalize (query selected `arrestProtection).toOption = rootChoice
-        at available ⊢
-      cases rootChoice with
-      | none => simp [bind, Option.bind] at available
-      | some root =>
-        simp only [bind, Option.bind] at available ⊢
-        cases accepted : root.procedure with
-        | error issue => simp [accepted, bind, Option.bind, Except.toOption] at available
-        | ok p =>
-          have exactPlan := root.procedure_plan_projection p accepted
-          cases found : interpretLocated root with
-          | error issue => simp [found] at exactPlan
-          | ok pair =>
-            rcases pair with ⟨plan,locations⟩
-            have same : plan = p.plan := by simpa [found, Except.map] using exactPlan
-            simp [accepted, found, same, bind, Option.bind, Except.toOption]
-
--- Closed availability is independently checked by Lean's proof-producing
--- cbv decision tactic. This proves success, not a new interpretation.
-private theorem picked37_available : picked37.isSome = true := by decide_cbv
-
--- Reduce and identify the actual selected source program once with
--- arbitrary observations. The subsequent finite algebra does not repeat
--- source registration, selection or procedure validation for each case.
 private theorem prepared37 (a b c d : FactStatus) :
     (picked37.map fun plan => plan.evaluate (read37 a b c d)) =
       some ((a.or (b.or c)).and d).not := by
-  rw [picked37_projection picked37_available]
-  change some (((a.or b).or c).and d).not = some ((a.or (b.or c)).and d).not
-  cases a <;> cases b <;> cases c <;> cases d <;> rfl
+  obtain ⟨db,selected,root,p,built,selection,rootBuilt,recorded,procedureBuilt⟩ :=
+    PersonalFreedomRecordCertificate.actualProcedureAvailable
+  have evaluation := PersonalFreedomRecordCertificate.selectedProcedurePrepared
+    root p recorded procedureBuilt a b c d
+  have selectedPlan : picked37 = some p.plan := by
+    simp [picked37,built,selection,rootBuilt,procedureBuilt,Except.toOption,bind,Option.bind] <;> rfl
+  rw [selectedPlan]
+  exact congrArg some (by simpa [read37,PersonalFreedomRecordCertificate.procedureFacts] using evaluation)
 
 private theorem verified37 : (each37 fun a => each37 fun b => each37 fun c => each37 fun d =>
     decide ((picked37.map fun plan => plan.evaluate (read37 a b c d)) =
@@ -536,11 +502,15 @@ private def eligibility (person nationality : FactStatus) : Option FactStatus :=
 
 private theorem preparedCitizen37 (person nationality : FactStatus) :
     eligibility person nationality = some (person.and nationality) := by
-  -- The source compiler, not the expected truth table, decides operand order.
-  first
-  | change some (person.and nationality) = some (person.and nationality)
-  | change some (nationality.and person) = some (person.and nationality)
-  cases person <;> cases nationality <;> rfl
+  obtain ⟨db,selected,root,kind,citizen,built,chosen,rootBuilt,kindBuilt,citizenBuilt,
+    recorded,modality,identity⟩ := CitizenshipRecordCertificate.actualCitizenAvailable
+  have planEq : citizenPlan = (interpret root).toOption := by
+    simp [citizenPlan,built,chosen,rootBuilt,kindBuilt,citizenBuilt,modality,identity,
+      Except.toOption,bind,Option.bind] <;> rfl
+  unfold eligibility
+  rw [planEq]
+  simpa [CitizenshipRecordCertificate.citizenFacts] using
+    CitizenshipRecordCertificate.selectedCitizenPrepared root recorded person nationality
 
 private theorem citizen37 (person nationality : FactStatus) :
     eligibility person nationality = some (person.and nationality) := by

@@ -193,6 +193,36 @@ def registryFor [DecidableEq E] (archive : CorpusData E) (reference : E → Opti
   let resolve := ownerPin archive owners
   registry reference (readCorpus archive resolve) resolve articles
 
+/-- The exact successful indexed registry shares its declared model resolver
+with the actual registered source base. No model is inferred from mere
+source ownership or from another registry. -/
+theorem registryFor_model_usesDeclarations [DecidableEq E] (archive : CorpusData E)
+    (reference : E → Option Edition.Reference) (first : Input E) (rest : List (Input E))
+    (owners : Std.TreeMap String (OwnerRow E))
+    (indexed : ownerIndex (first :: rest) = .ok owners)
+    (db : Registry E) (built : registryFor archive reference (first :: rest) = .ok db) :
+    ∃ base, db.model = modelFromDeclarations base first rest := by
+  have actual : registry reference (readCorpus archive (ownerPin archive owners))
+      (ownerPin archive owners) (first :: rest) = .ok db := by
+    simpa [registryFor,indexed,bind,Except.bind] using built
+  exact registry_model_usesDeclarations reference (readCorpus archive (ownerPin archive owners))
+    (ownerPin archive owners) first rest (fun _ _ _ => []) db actual
+
+/-- The exact checked exported-name lookup of the successful owner-index
+registry, before any selected target occurrence is materialized. -/
+theorem registryFor_targets_usesDeclarations [DecidableEq E] (archive : CorpusData E)
+    (reference : E → Option Edition.Reference) (first : Input E) (rest : List (Input E))
+    (owners : Std.TreeMap String (OwnerRow E))
+    (indexed : ownerIndex (first :: rest) = .ok owners)
+    (db : Registry E) (built : registryFor archive reference (first :: rest) = .ok db) :
+    ∀ caller edition name, .ok (db.targets caller edition name) =
+      targetsFromDeclarations first rest (fun _ _ _ => []) caller edition name := by
+  have actual : registry reference (readCorpus archive (ownerPin archive owners))
+      (ownerPin archive owners) (first :: rest) = .ok db := by
+    simpa [registryFor,indexed,bind,Except.bind] using built
+  exact registry_targets_usesDeclarations reference (readCorpus archive (ownerPin archive owners))
+    (ownerPin archive owners) first rest (fun _ _ _ => []) db actual
+
 /-- Compose the exact owner-index decision with the existing registration
 certificate. A proof may keep the owner map and registered records abstract;
 it cannot substitute a different pin or bypass any source/declaration check. -/
@@ -262,6 +292,23 @@ theorem registryFor_templates_complete [DecidableEq E] (archive : CorpusData E)
     exact List.mem_map.mpr ⟨template,member,rfl⟩
   exact records (attach template) bound edition
 
+/-- Pointwise equality of the independent pin for one actual legal identity
+is enough to identify the existing corpus reader for that same identity.
+No other owner, edition, source or model callback is substituted. -/
+theorem ownerCorpus_key_exact [DecidableEq E] (archive : CorpusData E)
+    (articles : List (Input E)) (owners : Std.TreeMap String (OwnerRow E))
+    (key : ProvisionId)
+    (same : ∀ e, ownerPin archive owners key e = pin archive articles key e) :
+    readCorpus archive (ownerPin archive owners) key = corpus archive articles key := by
+  funext ref
+  unfold corpus readCorpus
+  cases h : archive.editions.filter (fun e => (archive.metadata e).map (·.1) == some ref) with
+  | nil => rfl
+  | cons e rest =>
+    cases rest with
+    | nil => exact same e
+    | cons next rest => rfl
+
 /-- The precise owner-index read used by registryFor agrees with the independently
 pinned corpus entry whenever the actual legal identity has its unique owner.
 This statement does not claim that the subsequent term registry has succeeded. -/
@@ -277,5 +324,48 @@ theorem registryOwnerPin [DecidableEq E] (archive : CorpusData E) (articles : Li
   intro e
   exact (ownerPin_exact archive (found (id,article) member)).trans
     (pin_unique_owner archive articles id article e uniqueOwner).symm
+
+/-- A chosen real source template has the same registered record and corpus
+reader under the independent pin. The exact owner occurrence and unique
+source identity are premises; references to other identities remain checked
+separately. This is shared by every law/edition, including multiple source
+keys of one proof. -/
+theorem registryFor_stableTemplate_complete [DecidableEq E] (archive : CorpusData E)
+    (reference : E → Option Edition.Reference) (first : Input E) (rest : List (Input E))
+    (templates : List (List (EntryTemplate E Label Bindings)))
+    (uniqueOwners : ((ownerEntries (first :: rest)).map (·.1.key)).Nodup)
+    (instrument : (first :: rest).all (·.instrument == first.instrument) = true)
+    (geometry : declarationGeometryValid (first :: rest) = true)
+    (sourceTemplates : (first :: rest).mapM Article.entryTemplates = .ok templates)
+    (unique : (templates.flatten.map (·.identity.key)).Nodup)
+    (nonempty : ∀ entry ∈ templates.flatten, ¬ entry.identity.key.isEmpty)
+    (key : ProvisionId) (article : Input E) (template : EntryTemplate E Label Bindings)
+    (found : templates.flatten.find? (fun item => item.identity == key) = some template)
+    (member : (key,article) ∈ ownerEntries (first :: rest))
+    (uniqueOwner : (first :: rest).filter (fun a => a.sentences.any (fun s => a.key s.owner == key)) = [article]) :
+    ∃ db, registryFor archive reference (first :: rest) = .ok db ∧
+      db.reference = reference ∧ db.corpus key = corpus archive (first :: rest) key ∧
+      template.identity = key ∧
+      (∀ e, db.record key e = (template.bindPin (pin archive (first :: rest))).read e) := by
+  have templateMember := List.mem_of_find?_eq_some found
+  have sameKey : template.identity = key := beq_iff_eq.mp (List.find?_some found)
+  obtain ⟨owners,db,indexed,_,built,ref,pinned,records⟩ := registryFor_templates_complete
+    archive reference first rest templates uniqueOwners instrument geometry sourceTemplates unique nonempty
+  obtain ⟨sameOwners,ownerBuilt,localPin⟩ := registryOwnerPin archive (first :: rest)
+    uniqueOwners key article member uniqueOwner
+  have ownerEq : owners = sameOwners := Except.ok.inj (indexed.symm.trans ownerBuilt)
+  have pointPin : ∀ e, ownerPin archive owners key e = pin archive (first :: rest) key e := by
+    rw [ownerEq]
+    exact localPin
+  have pointCorpus : db.corpus key = corpus archive (first :: rest) key := by
+    rw [pinned]
+    exact ownerCorpus_key_exact archive (first :: rest) owners key pointPin
+  refine ⟨db,built,ref,pointCorpus,sameKey,?_⟩
+  intro e
+  have pinEq : ∀ j, ownerPin archive owners template.identity j =
+      pin archive (first :: rest) template.identity j := by
+    rw [sameKey]
+    exact pointPin
+  rw [← sameKey, records template templateMember e, template.bindPin_congr _ _ pinEq]
 
 end CnLaw.Syntax.Static.Corpus
