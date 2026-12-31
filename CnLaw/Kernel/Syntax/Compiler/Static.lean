@@ -413,6 +413,14 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
         (quality && pos == .lex .ADJ && relation.isNone)
     unless lexicalModifiers.size == 1 && aspects.isEmpty && !attachment && correct do
       bad tag "invalid lexical modifier role"
+  let orientations := f.values.filterMap fun payload => match payload.meaning with
+    | some (.orientation value) => some value
+    | _ => none
+  unless orientations.isEmpty do
+    let .token _ := shape | bad tag "invalid relation orientation source"
+    unless orientations.size == 1 && !attachment &&
+        (pos == .lex .ADV || (pos == .lex .NOUN && relation == some .obl)) do
+      bad tag "invalid relation orientation source"
   let degreeRoles := f.values.filterMap fun payload => match payload.meaning with
     | some (.operation value) => if value.isDegreeRole then some value else none
     | _ => none

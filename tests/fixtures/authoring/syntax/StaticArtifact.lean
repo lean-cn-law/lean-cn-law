@@ -423,4 +423,10 @@ formalized_article missingDiscourseTimeRelation retained_from false where
   | S passage source 1 "1"
     | NOUN "from then" .obl => model antecedent : ReferentConstraint := .precedingSentence
 
+/-- invalid relation orientation source -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongOrientationRole retained_from false where
+  | S passage source 1 "1"
+    | NOUN "together" .obj => model orientation : CnLaw.Syntax.RelationClaims.Orientation := .symmetric
+
 end StaticArtifactFixture

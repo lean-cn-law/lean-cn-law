@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
+import CnLaw.Kernel.Syntax.Tree.Relation
 
 namespace NativePredicateEvents
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
@@ -245,3 +246,60 @@ private def relatedCase (reading : Interpretation.Reading LawSource.SourceText)
     some [.established,.established]).getD false
 
 end NativePredicateEvents
+
+namespace IndependentOrientation
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization
+edition_family for registered "fixture.orientation" titled "Synthetic observed association" where
+  enacted ("initial",20260101)
+formalized_article sample retained_from .enactedinitial where
+  | S statement source 27 "9"
+    | NOUN "A" .nsubj => model first : ObjectId := ⟨"fixture.A"⟩
+    | ADP .adjunction .obl
+      | ADP "with"
+      | NOUN "B" .obl => model second : ObjectId := ⟨"fixture.B"⟩
+    | VERB
+      | VERB "agrees" => model action : ObjectId := ⟨"fixture.agreement"⟩
+      | NOUN "jointly" .obl => model orientation : CnLaw.Syntax.RelationClaims.Orientation := .symmetric
+  | S unmarked source 27 "10"
+    | NOUN "A" .nsubj => model first : ObjectId := ⟨"fixture.A"⟩
+    | ADP .adjunction .obl
+      | ADP "with"
+      | NOUN "B" .obl => model second : ObjectId := ⟨"fixture.B"⟩
+    | VERB "agrees" => model action : ObjectId := ⟨"fixture.agreement"⟩
+
+private def pin (k : ProvisionId) (e : Edition) : Option Site := do
+  let ref ← editionFamily.reference? e
+  let (n,text) ← if k == sample.key `statement then some (9,"AwithBagreesjointly")
+    else if k == sample.key `unmarked then some (10,"AwithBagrees") else none
+  return ⟨k,⟨"hypothetical","fixture-digest",27,[n]⟩,.paragraph (toString n),
+    LawSource.SourceText.inEdition ref 27 (toString n) text⟩
+
+private def check : Bool := (show Option Bool from do
+  let db ← (registry editionFamily.reference? (fun k r => do
+    guard (editionFamily.reference? .enactedinitial == some r)
+    pin k .enactedinitial) pin [sample]).toOption
+  let s ← (db.atEdition (sample.key `statement) .enactedinitial).toOption
+  let action ← (query s `statement.action).toOption
+  let frame ← (action.cursor.predicateContentFor none).toOption
+  let actual : OrientedRelation s ← frame.orientedRelation.toOption
+  let a ← (query s `statement.first).toOption
+  let b ← (query s `statement.second).toOption
+  let marker ← (query s `statement.orientation).toOption
+  let otherHead ← actual.complement.nominalHead.toOption
+  guard (actual.subjectSource.id == a.id && otherHead.id == b.id &&
+    actual.marker.id == marker.id && actual.predicate.id == action.id && frame.modal.isNone)
+  let facts (forward reverse : FactStatus) (subject verb target : ObjectId) : FactStatus :=
+    if verb != actual.relation then .undetermined
+    else if subject == actual.subject && target == actual.reference then forward
+    else if subject == actual.reference && target == actual.subject then reverse
+    else .undetermined
+  guard (actual.assess (facts .established .undetermined) == .established &&
+    actual.assess (facts .undetermined .established) == .established &&
+    actual.assess (facts .established .negated) == .undetermined &&
+    actual.assess (facts .undetermined .undetermined) == .undetermined)
+  let negative ← (db.atEdition (sample.key `unmarked) .enactedinitial).toOption
+  let verb ← (query negative `unmarked.action).toOption
+  let p ← (verb.cursor.predicateContentFor none).toOption
+  return p.orientedRelation.toOption.isNone).getD false
+#guard check
+end IndependentOrientation

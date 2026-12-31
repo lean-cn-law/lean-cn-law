@@ -262,9 +262,11 @@ def ReciprocalDuty.assess [DecidableEq E] [Hashable E] [DecidableEq T] [LT T]
   let b := demands.reverse.read facts
   return ⟨due,a,b,RelationClaims.Direction.fulfillment .mutual due a b⟩
 
-/-- A relative clause sets a standard for the object of performance.
-The obligation to act does not depend on already meeting that standard. -/
-structure ObjectStandard (s : Selected db key) where
+/-- One actual oriented relation between named source endpoints.
+An object standard is one application; a descriptive assertion of
+connectedness is another. Neither constitutes an observed relation,
+reciprocal fulfillment or an identification of the endpoints. -/
+structure OrientedRelation (s : Selected db key) where
   private mk ::
   subject : ObjectId
   relation : ObjectId
@@ -272,8 +274,20 @@ structure ObjectStandard (s : Selected db key) where
   orientation : CnLaw.Syntax.RelationClaims.Orientation
   predicate : Cursor s
   complement : Cursor s
+  subjectSource : Cursor s
+  marker : Cursor s
 
-def Cursor.objectStandard [DecidableEq E] (object : Cursor s) : Except Failure (ObjectStandard s) := do
+private def orientedRelationFrom [DecidableEq E]
+    (subject verb other marker : Cursor s)
+    (orientation : CnLaw.Syntax.RelationClaims.Orientation) :
+    Except Failure (OrientedRelation s) := do
+  let first ← subject.nominalHead
+  let second ← other.nominalHead
+  return ⟨← first.objectId,← verb.objectId,← second.objectId,
+    orientation,verb,other,first,marker⟩
+
+/-- Select an oriented relation expressed by the actual relative qualifier of a nominal. -/
+def Cursor.relativeOrientedRelation [DecidableEq E] (object : Cursor s) : Except Failure (OrientedRelation s) := do
   let some acl ← object.nominalModifier .acl | throw .missingEvidence
   let label := acl.node.row.grammar
   unless label.category == .lex .VERB && label.adjunction do throw .wrongSource
@@ -290,11 +304,36 @@ def Cursor.objectStandard [DecidableEq E] (object : Cursor s) : Except Failure (
   unless marker.node.row.grammar.category == .lex .ADV &&
       !parts.any (fun c => [some UD.DepRel.obj,some .nsubj,some .ccomp].contains
         c.node.row.grammar.dependency) do throw .wrongSource
-  return ⟨← (← object.nominalHead).objectId,← verb.objectId,← (← other.nominalHead).objectId,
-    direction,verb,other⟩
+  orientedRelationFrom object verb other marker direction
 
-/-- Observe the standard at its actual source-defined endpoints. -/
-def ObjectStandard.assess (r : ObjectStandard s)
+/-- Read a descriptive relation with an expressly interpreted oblique
+orientation marker and its one actual reference argument. Reuse the
+existing oriented-relation observation (including time and conflict
+handling); do not treat a grammatical companion as a second duty. -/
+def PredicateContent.orientedRelation [DecidableEq E] (frame : PredicateContent s) :
+    Except Failure (OrientedRelation s) := do
+  let some subject := frame.subject | throw .missingField
+  unless frame.object.isNone do throw .wrongSource
+  let markers := frame.obliques.filterMap fun candidate => do
+    let .orientation orientation ← candidate.binding.bind (·.meaning) | none
+    return (candidate,orientation)
+  let [(marker,direction)] := markers | throw .missingEvidence
+  let g := marker.node.row.grammar
+  unless g.category == .lex .NOUN && g.dependency == some .obl &&
+      !g.adjunction && marker.node.children.isEmpty do throw .wrongSource
+  let [payload] ← marker.semanticPayloads | throw .conflict
+  unless payload.identity.isNone && payload.referent.isNone &&
+      payload.meaning == some (.orientation direction) do throw .wrongSource
+  let [phrase] := frame.obliques.filter (·.id != marker.id) | throw .conflict
+  unless phrase.node.row.grammar.adjunction &&
+      phrase.node.row.grammar.dependency == some .obl do throw .wrongSource
+  let some (_,other) := phrase.adposition .obl | throw .wrongSource
+  let actual ← orientedRelationFrom subject frame.predicate other marker direction
+  unless actual.subjectSource.id != (← other.nominalHead).id do throw .wrongSource
+  return actual
+
+/-- Observe the relation at its actual source-defined endpoints. -/
+def OrientedRelation.assess (r : OrientedRelation s)
     (observe : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
   r.orientation.observation (observe r.subject r.relation r.reference)
     (observe r.reference r.relation r.subject)
@@ -314,7 +353,7 @@ def Predication.standardPerformance [DecidableEq E] (p : Predication s)
     (observe : ObjectId → ObjectId → ObjectId → FactStatus) :
     Except Failure StandardPerformance := do
   unless p.modality == some .duty do throw .wrongSource
-  let r ← p.object.objectStandard
+  let r ← p.object.relativeOrientedRelation
   let [subject] ← p.subjectMembers | throw .conflict
   let owner ← (← subject.nominalHead).objectId
   let action ← p.predicate.objectId
@@ -325,7 +364,7 @@ def Predication.standardPerformance [DecidableEq E] (p : Predication s)
 
 /-- Pool both directions *before* checking agreement. An affirmative
 reverse observation must not mask conflicting direct observations. -/
-def ObjectStandard.assessAt (r : ObjectStandard s)
+def OrientedRelation.assessAt (r : OrientedRelation s)
     (evidence : CnLaw.Syntax.RelationClaims.EvidenceAt T) : FactStatus :=
   let roles := fun (a b : ObjectId) => [((⟨"role.subject"⟩ : ObjectId),a),(⟨"role.reference"⟩,b)]
   let direct := roles r.subject r.reference
@@ -333,6 +372,43 @@ def ObjectStandard.assessAt (r : ObjectStandard s)
   let relevant := evidence.records.filter fun row =>
     row.matchesRoles direct || (r.orientation == .symmetric && row.matchesRoles reverse)
   (({evidence with records := relevant}.answer r.relation []).map FactStatus.ofBool).getD .undetermined
+
+/-- Compatibility names only; both relative standards and descriptive
+connections use the same selected oriented relation. -/
+@[deprecated OrientedRelation (since := "2027-01-01")]
+abbrev ObjectStandard (selected : Selected db key) := OrientedRelation selected
+
+@[deprecated Cursor.relativeOrientedRelation (since := "2027-01-01")]
+abbrev Cursor.objectStandard [DecidableEq E] (object : Cursor s) :=
+  Cursor.relativeOrientedRelation object
+
+@[deprecated OrientedRelation.assess (since := "2027-01-01")]
+abbrev ObjectStandard.assess (r : OrientedRelation s)
+    (observe : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  OrientedRelation.assess r observe
+
+@[deprecated OrientedRelation.assessAt (since := "2027-01-01")]
+abbrev ObjectStandard.assessAt (r : OrientedRelation s)
+    (evidence : CnLaw.Syntax.RelationClaims.EvidenceAt T) : FactStatus :=
+  OrientedRelation.assessAt r evidence
+
+@[deprecated OrientedRelation.subject (since := "2027-01-01")]
+abbrev ObjectStandard.subject (r : OrientedRelation s) := OrientedRelation.subject r
+
+@[deprecated OrientedRelation.relation (since := "2027-01-01")]
+abbrev ObjectStandard.relation (r : OrientedRelation s) := OrientedRelation.relation r
+
+@[deprecated OrientedRelation.reference (since := "2027-01-01")]
+abbrev ObjectStandard.reference (r : OrientedRelation s) := OrientedRelation.reference r
+
+@[deprecated OrientedRelation.orientation (since := "2027-01-01")]
+abbrev ObjectStandard.orientation (r : OrientedRelation s) := OrientedRelation.orientation r
+
+@[deprecated OrientedRelation.predicate (since := "2027-01-01")]
+abbrev ObjectStandard.predicate (r : OrientedRelation s) := OrientedRelation.predicate r
+
+@[deprecated OrientedRelation.complement (since := "2027-01-01")]
+abbrev ObjectStandard.complement (r : OrientedRelation s) := OrientedRelation.complement r
 
 /-- The selected qualifier keeps both the condition and the nominal
 under which it is observed. A compound and a coordinate pair name

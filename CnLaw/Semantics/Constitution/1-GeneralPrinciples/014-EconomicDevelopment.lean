@@ -640,8 +640,8 @@ private def security14 (e : Edition) : Bool := (show Option Bool from do
   let get := field14 s
   let a ← (← get `establishSocialSecurity.establish).predication.toOption
   let b ← (← get `establishSocialSecurity.improveSystem).predication.toOption
-  let standard ← a.object.objectStandard.toOption
-  let standard2 ← b.object.objectStandard.toOption
+  let standard ← a.object.relativeOrientedRelation.toOption
+  let standard2 ← b.object.relativeOrientedRelation.toOption
   let subject ← a.subject.nominalHead.toOption
   guard (a.modality == some .duty && b.modality == some .duty &&
     subject.objectId.toOption == some state14 && a.subject.id == b.subject.id &&
@@ -729,7 +729,7 @@ private def security14 (e : Edition) : Bool := (show Option Bool from do
   let wrongVerb ← field14 wrong `establishSocialSecurity.establish
   let wrongFrame ← wrongVerb.predication.toOption
   guard (wrong.record.tree.index.text == s.record.tree.index.text &&
-    wrongFrame.object.objectStandard.toOption.isNone)
+    wrongFrame.object.relativeOrientedRelation.toOption.isNone)
   return true).getD false
 
 #guard HistoricalCorpus.supportedEditions.all security14
