@@ -39,6 +39,38 @@ class RegisteredQualificationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid selected"):
                 runner.select_audits("source-proof", root=root)
 
+    def test_exact_registered_module_selects_one_without_changing_tag_roster(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            paths = ["CnLaw/Semantics/Example/Tests/Actual.lean",
+                     "CnLaw/Semantics/Example/Tests/Other.lean"]
+            support = "CnLaw/Semantics/Example/Tests/Support.lean"
+            for name in paths + [support]:
+                file = root / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                header = "-- @audit-support" if name == support else "-- @audit-tag shared-proof"
+                file.write_text(header + "\n#guard true\n", encoding="utf-8")
+            registry = root / "scripts/verification/audit_cases.json"
+            registry.parent.mkdir(parents=True)
+            registry.write_text('{"standalone": []}', encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", "--", "CnLaw", "scripts"], cwd=root, check=True)
+            full = runner.select_audits("shared-proof", root=root)
+            self.assertEqual([a.file for a in full], [root / p for p in paths])
+            self.assertEqual(runner.select_audits("", sources=paths[0], root=root), [full[0]])
+            for bad in (support, "./" + paths[0], paths[0] + ";echo bad", paths[0] + "," + paths[0]):
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    runner.select_audits("", sources=bad, root=root)
+            with self.assertRaises(ValueError):
+                runner.select_audits("shared-proof", sources=paths[0], root=root)
+            registry.write_text('{"external": {"shared-proof": [{"build": ["CnLaw.Semantics.Example.Tests.Actual"]}]}}', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                runner.select_audits("", sources=paths[0], root=root)
+            registry.write_text('{"standalone": []}', encoding="utf-8")
+            subprocess.run(["git", "rm", "--cached", "-f", "--", paths[0]], cwd=root, check=True, capture_output=True)
+            with self.assertRaises(ValueError):
+                runner.select_audits("", sources=paths[0], root=root)
+
     def test_untagged_embedded_article_exact_source_and_controls(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()

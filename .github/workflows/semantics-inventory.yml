@@ -23,7 +23,7 @@ on:
         type: string
 
       semantic_audit_sources:
-        description: "Comma-separated exact tracked native article paths with valid EOF tests (optional)"
+        description: "Comma-separated exact tracked native EOF test or registered law-test module paths (optional)"
         required: false
         default: ""
         type: string
