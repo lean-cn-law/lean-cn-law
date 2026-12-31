@@ -4,7 +4,7 @@ import CnLaw.Kernel.Basic
 # CnLaw.Generated.TobaccoMonopolyImplementationRegulation — 中华人民共和国烟草专卖法实施条例（自动生成结构骨架）
 
 来源：`corpus/tobacco_monopoly_implementation_regulation.md`
-共 66 条，78 款，30 项。
+共 66 条，77 款，30 项。
 请勿手工修改本文件；更新请运行 `python scripts/build_skeleton.py`。
 -/
 
@@ -361,7 +361,7 @@ def sec_35 : Sec :=
     lawId := "tobacco_monopoly_implementation_regulation"
     articleNo := 35
     status := Status.inForce
-    subs := [("1", Status.inForce), ("2", Status.inForce)]
+    subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/tobacco_monopoly_implementation_regulation.md"
     lineNo := 140 }
