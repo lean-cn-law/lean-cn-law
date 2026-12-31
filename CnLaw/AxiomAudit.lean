@@ -462,6 +462,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.SyntaxCandidateOrigin.ne_of_targetPath_ne
 -- CnLaw.Kernel.Syntax.Tree.Corpus
 #print axioms CnLaw.Syntax.Static.Corpus.memOwnerEntries
+#print axioms CnLaw.Syntax.Static.Corpus.ownerIndex_complete
+#print axioms CnLaw.Syntax.Static.Corpus.ownerPin_exact
+#print axioms CnLaw.Syntax.Static.Corpus.registryFor_record_complete
 #print axioms CnLaw.Syntax.Static.Corpus.registryOwnerPin
 #print axioms CnLaw.Syntax.Static.Corpus.uniqueOwnerOfCardinality
 -- CnLaw.Kernel.Syntax.Tree.Decision
@@ -23500,6 +23503,7 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel
 #print axioms CnLaw.Semantics.Constitution.Personnel.selectionOfEntry
 -- CnLaw.Semantics.Constitution.Tests.Sources.NativeRegistryDeclarations
+#print axioms Native106DeclarationProof.actualIndexedRecord
 #print axioms Native106DeclarationProof.actualRegistryRecords
 -- CnLaw.Semantics.Constitution.Tests.Sources.NativeRegistryLookup
 #print axioms Native106RegistryProof.historicalEntryBridge

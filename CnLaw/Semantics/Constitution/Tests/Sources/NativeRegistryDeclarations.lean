@@ -64,4 +64,39 @@ theorem actualRegistryRecords :
       corpus pin first rest noTargets entries instrument geometry h unique nonempty
     exact ⟨db,built,ref,pinned⟩
 
+-- Exercise the generic theorem with a real one-article source roster. Each
+-- supplied premise is an exact source-registration equation, not a legal
+-- assertion. Closing these premises for the larger procedure is a separate proof.
+theorem actualIndexedRecord
+    (owners : Std.TreeMap String (ProvisionId × Article Edition Label Bindings))
+    (indexed : Corpus.ownerIndex [first] = .ok owners)
+    (entries : List (List (Entry Edition Label Bindings)))
+    (instrument : [first].all (·.instrument == first.instrument) = true)
+    (geometry : declarationGeometryValid [first] = true)
+    (sourceEntries : [first].mapM (·.entries (Corpus.ownerPin HistoricalCorpus.archive owners)) = .ok entries)
+    (unique : (entries.flatten.map (·.identity.key)).Nodup)
+    (nonempty : ∀ entry ∈ entries.flatten, ¬ entry.identity.key.isEmpty) :
+    ∃ db, HistoricalCorpus.registryFor [first] = .ok db ∧
+      db.reference = articlePreparedWindows.referenceFor? ∧
+      (∀ entry ∈ entries.flatten, ∀ edition,
+        db.record entry.identity edition = entry.read edition) := by
+  obtain ⟨db,built,ref,_,records⟩ := Corpus.registryFor_record_complete
+    HistoricalCorpus.archive articlePreparedWindows.referenceFor? first [] owners indexed
+    entries instrument geometry sourceEntries unique nonempty
+  exact ⟨db,built,ref,records⟩
+
+private def realIndexedSource : Bool := (do
+  let owners ← (Corpus.ownerIndex [first]).toOption
+  let db ← (HistoricalCorpus.registryFor [first]).toOption
+  let key := first.key `stateNature
+  let actual ← (db.record key .amended2018).toOption
+  let pinned ← Corpus.ownerPin HistoricalCorpus.archive owners key .amended2018
+  let independent ← HistoricalCorpus.pin [first] key .amended2018
+  return actual.site == pinned && pinned == independent).getD false
+
+#guard realIndexedSource
+#guard match HistoricalCorpus.registryFor [first,first] with
+  | .error .conflict => true
+  | _ => false
+
 end Native106DeclarationProof

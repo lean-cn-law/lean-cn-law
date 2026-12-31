@@ -139,7 +139,7 @@ private theorem ownerRow_nonempty (articles : List (Input E)) (row : (OwnerRow E
   rw [← eqRow]
   exact article.key_nonempty owner
 
-private theorem ownerIndex_complete (articles : List (Input E))
+theorem ownerIndex_complete (articles : List (Input E))
     (unique : ((ownerEntries articles).map (·.1.key)).Nodup) :
     ∃ owners, ownerIndex articles = .ok owners ∧
       ∀ row ∈ (ownerEntries articles), owners[row.1.key]? = some row := by
@@ -157,7 +157,7 @@ def ownerPin [DecidableEq E] (archive : CorpusData E) (owners : Std.TreeMap Stri
   let (_, article) ← owners[id.key]?
   lookupSite archive article id e
 
-private theorem ownerPin_exact [DecidableEq E] (archive : CorpusData E) {owners : Std.TreeMap String (OwnerRow E)}
+theorem ownerPin_exact [DecidableEq E] (archive : CorpusData E) {owners : Std.TreeMap String (OwnerRow E)}
     {id : ProvisionId} {article : (Input E)} {e : E}
     (found : owners[id.key]? = some (id,article)) :
     ownerPin archive owners id e = lookupSite archive article id e := by
@@ -192,6 +192,28 @@ def registryFor [DecidableEq E] (archive : CorpusData E) (reference : E → Opti
   let owners ← ownerIndex articles
   let resolve := ownerPin archive owners
   registry reference (readCorpus archive resolve) resolve articles
+
+/-- Compose the exact owner-index decision with the existing registration
+certificate. A proof may keep the owner map and registered records abstract;
+it cannot substitute a different pin or bypass any source/declaration check. -/
+theorem registryFor_record_complete [DecidableEq E] (archive : CorpusData E)
+    (reference : E → Option Edition.Reference) (first : Input E)
+    (rest : List (Input E)) (owners : Std.TreeMap String (OwnerRow E))
+    (indexed : ownerIndex (first :: rest) = .ok owners)
+    (entries : List (List (Entry E Label Bindings)))
+    (instrument : (first :: rest).all (·.instrument == first.instrument) = true)
+    (geometry : declarationGeometryValid (first :: rest) = true)
+    (sourceEntries : (first :: rest).mapM (·.entries (ownerPin archive owners)) = .ok entries)
+    (unique : (entries.flatten.map (·.identity.key)).Nodup)
+    (nonempty : ∀ entry ∈ entries.flatten, ¬ entry.identity.key.isEmpty) :
+    ∃ db, registryFor archive reference (first :: rest) = .ok db ∧
+      db.reference = reference ∧ db.corpus = readCorpus archive (ownerPin archive owners) ∧
+      (∀ entry ∈ entries.flatten, ∀ edition,
+        db.record entry.identity edition = entry.read edition) := by
+  obtain ⟨db,built,ref,pinned,records⟩ := registry_record_complete reference
+    (readCorpus archive (ownerPin archive owners)) (ownerPin archive owners) first rest
+    (fun _ _ _ => []) entries instrument geometry sourceEntries unique nonempty
+  exact ⟨db, by simp [registryFor, indexed, bind, Except.bind, built], ref,pinned,records⟩
 
 /-- The precise owner-index read used by registryFor agrees with the independently
 pinned corpus entry whenever the actual legal identity has its unique owner.
