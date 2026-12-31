@@ -471,38 +471,46 @@ private def modalRead (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) (wr
     groups.all (fun group => group.restrictions.isEmpty && group.targetIdentities == [⟨"object"⟩]))
 #guard (modalSelection independentModes |>.bind independentModes.numberedGovernedItems?).isNone
 #guard (modalRead independentModes true).isNone
-#guard (modalRead (sourceGroup [modalItem 1 (modalBranch `ambiguous .power (some .power))])).isNone
+-- A numbered roster requires multiple real siblings. Keep a valid independent
+-- second item so that malformed modality and contrast checks reach the reader.
+private def controlItem := modalItem 2 (modalBranch `control .power)
+#guard (modalRead (sourceGroup [modalItem 1 (modalBranch `ambiguous .power (some .power)), controlItem])).isNone
 
 private def contrastedModes (second : CnLaw.NKind) := sourceGroup [modalItem 1
   (PhraseStructure.Tree.node {
       linguistic := some (.lex .VERB), link := some (.contrast, some 0, some 2)
-    } [modalBranch `first .power, ClauseTree.writtenToken .CCONJ "but", modalBranch `second second])]
+    } [modalBranch `first .power, ClauseTree.writtenToken .CCONJ "but", modalBranch `second second]), controlItem]
 
 -- Structural contrast and independent modal meanings stay intact even when
 -- a specialized grant-plus-prohibition reader can consume the actual link.
 #guard [CnLaw.NKind.prohibition, .duty].all fun mode =>
   (modalRead (contrastedModes mode)).any fun items => match items with
-    | [item] => item.contrasts.map (fun (a,b) => (a.toList,b.toList)) == [([1,0,1,0],[1,0,1,2])] &&
+    | [item, control] => item.contrasts.map (fun (a,b) => (a.toList,b.toList)) == [([1,0,1,0],[1,0,1,2])] &&
       item.groups.any (fun groups => groups.length == 2 && groups.all (·.restrictions.isEmpty) &&
-        groups.flatMap (fun group => group.sourceFrames.map (·.modality?)) == [some .power, some mode])
+        groups.flatMap (fun group => group.sourceFrames.map (·.modality?)) == [some .power, some mode]) &&
+      control.item.toList == [1,1] && control.contrasts.isEmpty &&
+      control.groups.any (fun groups => groups.length == 1 && groups.all (·.restrictions.isEmpty) &&
+        groups.flatMap (fun group => group.sourceFrames.map (·.modality?)) == [some .power])
     | _ => false
 #guard (modalSelection (contrastedModes .prohibition) |>.bind
     (contrastedModes .prohibition).numberedGovernedItems?).any fun items => match items with
-  | [(_, .governed [clause])] => clause.restrictions.length == 1 &&
-    clause.actions == [⟨"first"⟩] && clause.sourceFrames.map (·.modality?) == [some .power, some .prohibition]
+  | [(_, .governed [clause]), (_, .governed [control])] => clause.restrictions.length == 1 &&
+    clause.actions == [⟨"first"⟩] && clause.sourceFrames.map (·.modality?) == [some .power, some .prohibition] &&
+    control.restrictions.isEmpty && control.actions == [⟨"control"⟩] &&
+    control.sourceFrames.map (·.modality?) == [some .power]
   | _ => false
 #guard (modalSelection (contrastedModes .duty) |>.bind
     (contrastedModes .duty).numberedGovernedItems?).isNone
 
 -- A contradictory local modality and a repeated equal local modality both
 -- fail the structural reader; neither is reinterpreted as absence.
-#guard (modalRead (sourceGroup [modalItem 1 (modalBranch `contradictory .power (some .duty))])).isNone
+#guard (modalRead (sourceGroup [modalItem 1 (modalBranch `contradictory .power (some .duty)), controlItem])).isNone
 -- A neighboring item's selected payload cannot certify this item, even
 -- with the original roster labels and matching object spelling.
 #guard (do
-  let selected ← modalSelection independentModes
-  let first ← selected.items[0]?
-  let second ← selected.items[1]?
+  let selected : NumberedSource SourcePayloadBinding ← modalSelection independentModes
+  let first : String × RoseTree (SelectedNode SourcePayloadBinding) ← selected.items[0]?
+  let second : String × RoseTree (SelectedNode SourcePayloadBinding) ← selected.items[1]?
   let swapped := {selected with items := [(first.1,second.2),(second.1,first.2)] ++ selected.items.drop 2}
   independentModes.numberedNormativeGroups? swapped).isNone
 #guard (do
