@@ -540,13 +540,16 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Cursor.resolveIn_fromOccurrence
 #print axioms CnLaw.Syntax.Static.Cursor.semanticPayloads_fromAlias
 #print axioms CnLaw.Syntax.Static.Cursor.semanticPayloads_fromDirect
+#print axioms CnLaw.Syntax.Static.ProjectedAliasWitness.model
 #print axioms CnLaw.Syntax.Static.Reference.exact
 #print axioms CnLaw.Syntax.Static.Selected.term_fromContiguousOccurrence
 #print axioms CnLaw.Syntax.Static.Selected.term_fromOccurrence
+#print axioms CnLaw.Syntax.Static.declarationGeometryValid_cons
 #print axioms CnLaw.Syntax.Static.declarations_complete
 #print axioms CnLaw.Syntax.Static.declarations_projection
 #print axioms CnLaw.Syntax.Static.modelFromDeclarations_fromProjectedAliasAtom
 #print axioms CnLaw.Syntax.Static.modelFromDeclarations_fromProjectedDirect
+#print axioms CnLaw.Syntax.Static.projectedTargets_exact
 #print axioms CnLaw.Syntax.Static.registry_modelWithOrigin_projection
 #print axioms CnLaw.Syntax.Static.registry_model_fromComponents
 #print axioms CnLaw.Syntax.Static.registry_model_usesDeclarations
@@ -23545,6 +23548,7 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Semantics.Constitution.Tests.Sources.NativeRegistryDeclarations
 #print axioms Native106DeclarationProof.actualIndexedRecord
 #print axioms Native106DeclarationProof.actualRegistryRecords
+#print axioms NativeProjectedTargets.actualNPCTargets
 -- CnLaw.Semantics.Constitution.Tests.Sources.NativeRegistryLookup
 #print axioms Native106RegistryProof.historicalEntryBridge
 #print axioms Native106RegistryProof.historicalSelected

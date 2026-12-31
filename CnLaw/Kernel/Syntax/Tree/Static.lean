@@ -327,11 +327,6 @@ private theorem foldl_projection {S T A : Type} (step : S → A → S) (stepP : 
   | cons first rest ih =>
     simp only [List.foldl_cons, ih, commutes]
 
--- For a queried name, only inserts whose comparator declares the same key can
--- affect its old value. This is the exact TreeMap lookup specification.
-private def prependAt {A : Type} (written needle : Lean.Name) (new : A) (old : List A) :=
-  if Lean.Name.cmp written needle = .eq then new :: old else old
-
 -- The actual Name.cmp is a transparent prefix-first lexicographic
 -- comparator. Supply its missing elementary laws locally; no alternative
 -- comparator, mathematical library, or unchecked assumption is introduced.
@@ -434,29 +429,6 @@ local instance : Std.TransCmp Lean.Name.cmp where
   eq_swap := nameCmp_swap _ _
   isLE_trans := nameCmp_le_trans _ _ _
 
-private theorem prependAt_insert {A : Type}
-    (table : Std.TreeMap Lean.Name (List A) Lean.Name.cmp)
-    (written needle : Lean.Name) (new : A) :
-    (table.insert written (new :: table.getD written [])).getD needle [] =
-      prependAt written needle new (table.getD needle []) := by
-  rw [Std.TreeMap.getD_insert]
-  by_cases same : Lean.Name.cmp written needle = .eq
-  · have equal : written = needle := Std.LawfulEqCmp.eq_of_compare same
-    subst written
-    simp [prependAt, same]
-  · simp [prependAt, same]
-
-private theorem addDeclaration_projection {A : Type}
-    (table : Std.TreeMap Lean.Name (List A) Lean.Name.cmp)
-    (keys : List Lean.Name) (needle : Lean.Name) (value : A) :
-    (addDeclaration table keys value).getD needle [] =
-      keys.foldl (fun rows key => prependAt key needle value rows) (table.getD needle []) := by
-  unfold addDeclaration
-  exact foldl_projection
-    (fun current key => current.insert key (value :: current.getD key []))
-    (fun rows key => prependAt key needle value rows) (fun current => current.getD needle [])
-    (fun current key => prependAt_insert current key needle value) table keys
-
 private def prependAtOption {A : Type} (written needle : Lean.Name) (new : A)
     (rows : Option (List A)) : Option (List A) :=
   if Lean.Name.cmp written needle = .eq then some (new :: rows.getD []) else rows
@@ -485,11 +457,11 @@ private theorem addDeclaration_projectionOption {A : Type}
     (fun current key => prependAtOption_insert current key needle value) table keys
 
 private abbrev DeclarationProjection (E : Type) :=
-  Option (List (DefinitionAt E)) × List (Export E) × Lean.Name
+  Option (List (DefinitionAt E)) × Option (List (Export E)) × Lean.Name
 
 private def declarationProject (needle : Lean.Name) (caller : ProvisionId)
     (tables : DeclarationTables E) : DeclarationProjection E :=
-  (tables.1[needle]?,tables.2.1.getD needle [],tables.2.2.getD caller.key .anonymous)
+  (tables.1[needle]?,tables.2.1[needle]?,tables.2.2.getD caller.key .anonymous)
 
 private def declarationAddProjected (needle : Lean.Name) (a : Article E Label Bindings)
     (key : ProvisionId) (active : Interval) (value : DeclarationProjection E)
@@ -501,7 +473,7 @@ private def declarationAddProjected (needle : Lean.Name) (a : Article E Label Bi
     (defs,value.2)
   | .export name =>
     let entry : Export E := ⟨key,name,a.domain,active⟩
-    let exports := (declarationNames a name).foldl (fun rows n => prependAt n needle entry rows) value.2.1
+    let exports := (declarationNames a name).foldl (fun rows n => prependAtOption n needle entry rows) value.2.1
     (value.1,exports,value.2.2)
 
 private theorem declarationAdd_projection (needle : Lean.Name) (caller : ProvisionId)
@@ -513,7 +485,7 @@ private theorem declarationAdd_projection (needle : Lean.Name) (caller : Provisi
   | binding name value =>
     simp [declarationProject, declarationAdd, declarationAddProjected, addDeclaration_projectionOption]
   | «export» name =>
-    simp [declarationProject, declarationAdd, declarationAddProjected, addDeclaration_projection]
+    simp [declarationProject, declarationAdd, declarationAddProjected, addDeclaration_projectionOption]
 
 private def declarationVisitProjected (needle : Lean.Name) (a : Article E Label Bindings)
     (key : ProvisionId) (value : DeclarationProjection E) (r : TimedRow Label Bindings) (active : Interval) :
@@ -635,6 +607,18 @@ It is used only by proofs of registration completeness. -/
 def declarationGeometryValid (articles : List (Article E Label Bindings)) : Bool :=
   (declarationTraverse (fun _ _ _ => ()) (fun _ _ _ _ _ => ()) () articles).isOk
 
+/-- Local geometry checks compose exactly over the original unit-state fold. -/
+theorem declarationGeometryValid_cons (first : Article E Label Bindings)
+    (rest : List (Article E Label Bindings)) :
+    declarationGeometryValid (first :: rest) =
+      (declarationGeometryValid [first] && declarationGeometryValid rest) := by
+  unfold declarationGeometryValid declarationTraverse
+  simp only [List.foldlM_cons, List.foldlM_nil]
+  cases h : first.sentences.foldlM (fun current sentence =>
+    declarationSentence (fun _ _ _ => ()) (fun _ _ _ _ _ => ()) current first sentence) () with
+  | error issue => rfl
+  | ok value => cases value; rfl
+
 -- Actual name-specific proof projection. The complete runtime maps are not
 -- normalized; only matching definition/export facts and the caller scope
 -- survive in the proof expression.
@@ -661,10 +645,14 @@ theorem declarations_complete (articles : List (Article E Label Bindings))
   | error issue => simp [h, Except.map, Except.isOk, Except.toBool] at valid
   | ok tables => exact ⟨tables,rfl⟩
 
+private def destinationList (rows : List (Export E)) (edition : E) :
+    List (ProvisionId × Lean.Name) :=
+  (rows.filterMap fun e =>
+    if (e.domain.ordinal? edition).any e.scope.contains then some (e.key,e.name) else none).eraseDups
+
 private def destinations (exports : Exports E) (edition : E) (name : Lean.Name) :
     List (ProvisionId × Lean.Name) :=
-  ((exports.getD name []).filterMap fun e =>
-    if (e.domain.ordinal? edition).any e.scope.contains then some (e.key,e.name) else none).eraseDups
+  destinationList (exports.getD name []) edition
 
 /-- Postorder makes the selected subtree contiguous. Visit its tokens only,
 without allocating a character list for the entire sentence per field. -/
@@ -1470,15 +1458,18 @@ private theorem resolveDefinitionWithOrigin_projects [DecidableEq E] (db : Regis
   | error issue => rfl
   | ok result => rfl
 
+private def mergeTargets (localTargets explicit : List (ProvisionId × Lean.Name)) :
+    List (ProvisionId × Lean.Name) :=
+  if explicit.isEmpty then localTargets
+  else if localTargets.isEmpty || explicit == localTargets then explicit
+  else localTargets ++ explicit
+
 private def registryTargets (exports : Exports E) (scopes : Scopes)
     (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
     (key : ProvisionId) (edition : E) (name : Lean.Name) :
     List (ProvisionId × Lean.Name) :=
-  let localTargets := destinations exports edition (lookupScopedName scopes key name exports.contains)
-  let explicit := targets key edition name
-  if explicit.isEmpty then localTargets
-  else if localTargets.isEmpty || explicit == localTargets then explicit
-  else localTargets ++ explicit
+  mergeTargets (destinations exports edition (lookupScopedName scopes key name exports.contains))
+    (targets key edition name)
 
 def registry (reference : E → Option Edition.Reference)
     (corpus : ProvisionId → Edition.Reference → Option Site)
@@ -1615,6 +1606,53 @@ def targetsFromDeclarations {E : Type}
   let (_,exports,scopes) ← declarations (first :: rest)
   return registryTargets exports scopes targets caller edition name
 
+private def projectedExportContains (articles : List (Article E Label Bindings))
+    (caller : ProvisionId) (needle : Lean.Name) : Bool :=
+  (declarationProjectionAt articles needle caller).toOption.any (fun row => row.2.1.isSome)
+
+/-- Proof-facing target lookup uses the same single-name declaration fold,
+scope resolution, active windows and explicit-target merge as the registry.
+The presence of an export key is distinct from its effective destination list. -/
+def projectedTargets (articles : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (caller : ProvisionId) (edition : E) (written : Lean.Name) :
+    Except Failure (List (ProvisionId × Lean.Name)) := do
+  let initial ← declarationProjectionAt articles written caller
+  let resolved := lookupScopedNameAt initial.2.2 written (projectedExportContains articles caller)
+  let projection ← declarationProjectionAt articles resolved caller
+  return mergeTargets (destinationList (projection.2.1.getD []) edition) (targets caller edition written)
+
+/-- The projected lookup is exactly the existing checked declaration reader,
+not a second target resolver. An actual registry's selected records and
+contiguous cited occurrence must still be independently authenticated. -/
+theorem projectedTargets_exact {E : Type} (first : Article E Label Bindings)
+    (rest : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (caller : ProvisionId) (edition : E) (written : Lean.Name)
+    (geometry : declarationGeometryValid (first :: rest) = true) :
+    projectedTargets (first :: rest) targets caller edition written =
+      targetsFromDeclarations first rest targets caller edition written := by
+  obtain ⟨⟨table,exports,scopes⟩,declared⟩ := declarations_complete (first :: rest) geometry
+  have lookupEq : projectedExportContains (first :: rest) caller = exports.contains := by
+    funext needle
+    unfold projectedExportContains
+    rw [declarationProjectionAt_exact _ _ declared needle caller]
+    change exports[needle]?.isSome = exports.contains needle
+    exact (Std.TreeMap.contains_eq_isSome_getElem?).symm
+  unfold projectedTargets
+  rw [declarationProjectionAt_exact _ _ declared written caller]
+  change (do
+    let projection ← declarationProjectionAt (first :: rest)
+      (lookupScopedNameAt (scopes.getD caller.key .anonymous) written
+        (projectedExportContains (first :: rest) caller)) caller
+    pure (mergeTargets (destinationList (projection.2.1.getD []) edition)
+      (targets caller edition written))) = _
+  rw [lookupEq, declarationProjectionAt_exact _ _ declared]
+  unfold targetsFromDeclarations
+  rw [declared]
+  simp only [registryTargets, destinations, lookupScopedName, Std.TreeMap.getD_eq_getD_getElem?] <;>
+    rfl
+
 /-- The actual successful registry uses exactly its checked target callback.
 This is source declaration lookup evidence, not a selected target record or
 legal interpretation; those are required separately by Cursor.resolveIn. -/
@@ -1720,6 +1758,59 @@ theorem modelFromDeclarations_fromProjectedAliasAtom {E : Type} (base : Registry
     owner written resolved localKey target {} table.size value scopeExact (by rw [Std.TreeSet.contains_emptyc]; decide) found nextExact
   have model := @resolveDefinition_fromAtom E first.domain.equal base scopes table caller edition written value read
   simpa [modelFromDeclarations,declared,bind,Except.bind] using model
+
+/-- A proof-side witness of one actual unchanged alias and its direct atom.
+Every field equality is obtained from the existing selected-name projection;
+no source, resolution or model value is chosen by a second resolver. -/
+structure ProjectedAliasWitness (articles : List (Article E Label Bindings))
+    (caller : ProvisionId) (edition : E) (written : Lean.Name) where
+  owner : ProvisionId
+  targetOwner : ProvisionId
+  resolved : Lean.Name
+  localKey : Lean.Name
+  target : Lean.Name
+  targetResolved : Lean.Name
+  value : SourcePayloadBinding
+  lookup : projectedModelName articles caller written = .ok resolved
+  alias : projectedModelDefinitions articles caller edition resolved =
+    .ok [(owner,.alias localKey target .unchanged)]
+  targetLookup : projectedModelName articles owner target = .ok targetResolved
+  atom : projectedModelDefinitions articles owner edition targetResolved = .ok [(targetOwner,.atom value)]
+  distinct : resolved ≠ targetResolved
+
+/-- One checked proof witness, using the existing projected readers only.
+Incorrect, cyclic, ambiguous, or non-atom endpoints yield no witness.
+The ordinary registry resolver is not replaced or called recursively here. -/
+def projectedAliasWitness (articles : List (Article E Label Bindings))
+    (caller : ProvisionId) (edition : E) (written : Lean.Name) :
+    Option (ProjectedAliasWitness articles caller edition written) :=
+  match h₁ : projectedModelName articles caller written with
+  | .error _ => none
+  | .ok resolved =>
+    match h₂ : projectedModelDefinitions articles caller edition resolved with
+    | .ok [(owner,.alias localKey target .unchanged)] =>
+      match h₃ : projectedModelName articles owner target with
+      | .error _ => none
+      | .ok targetResolved =>
+        match h₄ : projectedModelDefinitions articles owner edition targetResolved with
+        | .ok [(targetOwner,.atom value)] =>
+          if h₅ : resolved ≠ targetResolved then
+            some ⟨owner,targetOwner,resolved,localKey,target,targetResolved,value,h₁,h₂,h₃,h₄,h₅⟩
+          else none
+        | _ => none
+    | _ => none
+
+/-- Existing model reader, with its original bounded source checks,
+certified by one proof witness. No repeated closed lookup proof is needed. -/
+theorem ProjectedAliasWitness.model {E : Type} (base : Registry E)
+    (first : Article E Label Bindings) (rest : List (Article E Label Bindings))
+    (caller : ProvisionId) (edition : E) (written : Lean.Name)
+    (geometry : declarationGeometryValid (first :: rest) = true)
+    (w : ProjectedAliasWitness (first :: rest) caller edition written) :
+    modelFromDeclarations base first rest caller edition written = .ok [w.value] :=
+  modelFromDeclarations_fromProjectedAliasAtom base first rest caller w.owner w.targetOwner
+    edition written w.resolved w.localKey w.target w.targetResolved w.value
+    geometry w.lookup w.alias w.targetLookup w.atom w.distinct
 
 -- Generic actual registry construction, using register_lookup and preserving
 -- the declaration and term target state of the production interpreter.

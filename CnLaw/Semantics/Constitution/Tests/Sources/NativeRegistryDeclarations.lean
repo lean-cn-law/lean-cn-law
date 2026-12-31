@@ -100,3 +100,42 @@ private def realIndexedSource : Bool := (do
   | _ => false
 
 end Native106DeclarationProof
+
+namespace NativeProjectedTargets
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+private def article := GeneralPrinciple.article2
+private def caller := article.key `publicManagement
+private def owner := article.key `powerOrgans
+private def term := `powerOrgans.npcTerm
+private def expected := [(owner,term)]
+private def absentTerm := `powerOrgans.nonexistentTerm
+private def noTargets (_ : ProvisionId) (_ : Edition) (_ : Lean.Name) :
+    List (ProvisionId × Lean.Name) := []
+private def conflictingTargets (_ : ProvisionId) (_ : Edition) (_ : Lean.Name) :
+    List (ProvisionId × Lean.Name) := [(caller,term)]
+
+-- Real source: the NPC export occurs under Article 2's powerOrgans,
+-- not the caller's publicManagement. All six active versions retain it.
+#guard HistoricalCorpus.supportedEditions.all fun e =>
+  (projectedTargets [article] noTargets caller e term).toOption == some expected
+#guard HistoricalCorpus.supportedEditions.all fun e =>
+  (projectedTargets [article] noTargets caller e absentTerm).toOption == some []
+#guard (projectedTargets [article] conflictingTargets caller .amended2018 term).toOption ==
+  some (expected ++ [(caller,term)])
+
+-- A proof of the genuine registry targets, not just its proof projection.
+private theorem geometry : declarationGeometryValid [article] = true := by decide +kernel
+theorem actualNPCTargets (db : Registry Edition)
+    (built : HistoricalCorpus.registryFor [article] = .ok db) :
+    db.targets caller .amended2018 term = expected := by
+  have roster : ((Corpus.ownerEntries [article]).map (·.1.key)).Nodup := by decide +kernel
+  obtain ⟨owners,indexed,_⟩ := Corpus.ownerIndex_complete [article] roster
+  have actual := Corpus.registryFor_targets_usesDeclarations HistoricalCorpus.archive
+    articlePreparedWindows.referenceFor? article [] owners indexed db built caller .amended2018 term
+  have exactProjection := projectedTargets_exact article [] noTargets caller .amended2018 term geometry
+  have expectedProjection : (projectedTargets [article] noTargets caller .amended2018 term).toOption =
+      some expected := by decide +kernel
+  have result := congrArg Except.toOption (actual.trans exactProjection.symm)
+  exact Option.some.inj (result.trans expectedProjection)
+
+end NativeProjectedTargets
