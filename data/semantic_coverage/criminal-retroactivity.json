@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "12",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.RetroactivityCrime",
+    "theorem": "CnLaw.Semantics.CriminalRetroactivity.art12_old_law_not_crime_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "12",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.RetroactivityCrime",
+    "theorem": "CnLaw.Semantics.CriminalRetroactivity.art12_old_law_crime_tiers_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "12",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.RetroactivityCrime",
+    "theorem": "CnLaw.Semantics.CriminalRetroactivity.art12_effective_judgment_iff"
+  }
+]
