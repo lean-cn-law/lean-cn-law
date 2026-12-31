@@ -330,6 +330,50 @@ reader under the independent pin. The exact owner occurrence and unique
 source identity are premises; references to other identities remain checked
 separately. This is shared by every law/edition, including multiple source
 keys of one proof. -/
+theorem registryFor_stableTemplates_complete [DecidableEq E] (archive : CorpusData E)
+    (reference : E → Option Edition.Reference) (first : Input E) (rest : List (Input E))
+    (templates : List (List (EntryTemplate E Label Bindings)))
+    (uniqueOwners : ((ownerEntries (first :: rest)).map (·.1.key)).Nodup)
+    (instrument : (first :: rest).all (·.instrument == first.instrument) = true)
+    (geometry : declarationGeometryValid (first :: rest) = true)
+    (sourceTemplates : (first :: rest).mapM Article.entryTemplates = .ok templates)
+    (unique : (templates.flatten.map (·.identity.key)).Nodup)
+    (nonempty : ∀ entry ∈ templates.flatten, ¬ entry.identity.key.isEmpty)
+    :
+    ∃ db, registryFor archive reference (first :: rest) = .ok db ∧
+      db.reference = reference ∧
+      ∀ (key : ProvisionId) (article : Input E) (template : EntryTemplate E Label Bindings),
+        templates.flatten.find? (fun item => item.identity == key) = some template →
+        (key,article) ∈ ownerEntries (first :: rest) →
+        (first :: rest).filter (fun a => a.sentences.any (fun s => a.key s.owner == key)) = [article] →
+        db.corpus key = corpus archive (first :: rest) key ∧ template.identity = key ∧
+          (∀ e, db.record key e = (template.bindPin (pin archive (first :: rest))).read e) := by
+  obtain ⟨owners,db,indexed,_,built,ref,pinned,records⟩ := registryFor_templates_complete
+    archive reference first rest templates uniqueOwners instrument geometry sourceTemplates unique nonempty
+  refine ⟨db,built,ref,?_⟩
+  intro key article template found member uniqueOwner
+  have templateMember := List.mem_of_find?_eq_some found
+  have foundMatches := List.find?_some
+    (p := fun item : EntryTemplate E Label Bindings => item.identity == key) found
+  have sameKey : template.identity = key := beq_iff_eq.mp foundMatches
+  obtain ⟨sameOwners,ownerBuilt,localPin⟩ := registryOwnerPin archive (first :: rest)
+    uniqueOwners key article member uniqueOwner
+  have ownerEq : owners = sameOwners := Except.ok.inj (indexed.symm.trans ownerBuilt)
+  have pointPin : ∀ e, ownerPin archive owners key e = pin archive (first :: rest) key e := by
+    rw [ownerEq]
+    exact localPin
+  have pointCorpus : db.corpus key = corpus archive (first :: rest) key := by
+    rw [pinned]
+    exact ownerCorpus_key_exact archive (first :: rest) owners key pointPin
+  refine ⟨pointCorpus,sameKey,?_⟩
+  intro e
+  have pinEq : ∀ j, ownerPin archive owners template.identity j =
+      pin archive (first :: rest) template.identity j := by
+    rw [sameKey]
+    exact pointPin
+  rw [← sameKey, records template templateMember e, template.bindPin_congr _ _ pinEq]
+
+/-- One-point projection of the same checked registry certificate. -/
 theorem registryFor_stableTemplate_complete [DecidableEq E] (archive : CorpusData E)
     (reference : E → Option Edition.Reference) (first : Input E) (rest : List (Input E))
     (templates : List (List (EntryTemplate E Label Bindings)))
@@ -347,27 +391,9 @@ theorem registryFor_stableTemplate_complete [DecidableEq E] (archive : CorpusDat
       db.reference = reference ∧ db.corpus key = corpus archive (first :: rest) key ∧
       template.identity = key ∧
       (∀ e, db.record key e = (template.bindPin (pin archive (first :: rest))).read e) := by
-  have templateMember := List.mem_of_find?_eq_some found
-  have foundMatches := List.find?_some
-    (p := fun item : EntryTemplate E Label Bindings => item.identity == key) found
-  have sameKey : template.identity = key := beq_iff_eq.mp foundMatches
-  obtain ⟨owners,db,indexed,_,built,ref,pinned,records⟩ := registryFor_templates_complete
-    archive reference first rest templates uniqueOwners instrument geometry sourceTemplates unique nonempty
-  obtain ⟨sameOwners,ownerBuilt,localPin⟩ := registryOwnerPin archive (first :: rest)
-    uniqueOwners key article member uniqueOwner
-  have ownerEq : owners = sameOwners := Except.ok.inj (indexed.symm.trans ownerBuilt)
-  have pointPin : ∀ e, ownerPin archive owners key e = pin archive (first :: rest) key e := by
-    rw [ownerEq]
-    exact localPin
-  have pointCorpus : db.corpus key = corpus archive (first :: rest) key := by
-    rw [pinned]
-    exact ownerCorpus_key_exact archive (first :: rest) owners key pointPin
-  refine ⟨db,built,ref,pointCorpus,sameKey,?_⟩
-  intro e
-  have pinEq : ∀ j, ownerPin archive owners template.identity j =
-      pin archive (first :: rest) template.identity j := by
-    rw [sameKey]
-    exact pointPin
-  rw [← sameKey, records template templateMember e, template.bindPin_congr _ _ pinEq]
+  obtain ⟨db,built,ref,points⟩ := registryFor_stableTemplates_complete archive reference first rest
+    templates uniqueOwners instrument geometry sourceTemplates unique nonempty
+  obtain ⟨pointCorpus,sameKey,records⟩ := points key article template found member uniqueOwner
+  exact ⟨db,built,ref,pointCorpus,sameKey,records⟩
 
 end CnLaw.Syntax.Static.Corpus

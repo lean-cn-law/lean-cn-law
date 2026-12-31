@@ -2,6 +2,7 @@ import CnLaw.Kernel.Syntax.Source.Changes
 import CnLaw.Kernel.Syntax.Reference.Competition
 import CnLaw.Kernel.Syntax.Tree.Coordination
 import Std.Data.TreeSet.Lemmas
+import Init.Data.Range.Lemmas
 import CnLaw.Kernel.Syntax.Source.ScopedRows.Proofs
 
 namespace CnLaw.Syntax.Static
@@ -782,6 +783,22 @@ theorem Selected.term_fromContiguousOccurrence (s : Selected db key) (name : Lea
   apply Selected.term_fromOccurrence
   simp [Cursor.segmentParts, noSegments]; rfl
 
+/-- A proof-facing exact contiguous occurrence, using the already checked
+cursor, actual exported name, and absence of segmented source. This is not
+an alternative term reader; its ordinary result is proven below. -/
+def TermOccurrence.checkedContiguous (s : Selected db key) (name : Lean.Name)
+    (c : Cursor s) (unique : s.record.tree.index.terms[name]? = some [c.id])
+    (declared : name ∈ c.node.row.exports)
+    (_noSegments : c.node.row.grammar.segments.filter (·.1 == name) = []) :
+    TermOccurrence s name := ⟨c,[],unique,declared⟩
+
+theorem Selected.term_checkedContiguous (s : Selected db key) (name : Lean.Name)
+    (c : Cursor s) (unique : s.record.tree.index.terms[name]? = some [c.id])
+    (declared : name ∈ c.node.row.exports)
+    (noSegments : c.node.row.grammar.segments.filter (·.1 == name) = []) :
+    s.term name = .ok (TermOccurrence.checkedContiguous s name c unique declared noSegments) :=
+  s.term_fromContiguousOccurrence name c unique declared noSegments
+
 section Legal
 variable {registry : Registry E} {source : Selected registry key}
 
@@ -811,6 +828,27 @@ def Cursor.head (c : Cursor source) : Option (Cursor source) := do
         ![UD.UPOS.PUNCT,.CCONJ,.PART].contains g.pos) | none
     current := head
   none
+
+-- First iteration of the existing head walk stops on its exact declared
+-- local source. The positive fuel is structural; no tree is expanded.
+private theorem Cursor.head_ofLocal (c : Cursor source)
+    (present : (c.node.row.value.isSome || c.node.row.grammar.references.any
+      (fun link => match link with | .alias .. => true | _ => false) ||
+      !(namedCitations c.node.row).isEmpty) = true) : c.head = some c := by
+  have stop := present
+  simp at stop
+  simp [Cursor.head,Std.Legacy.Range.forIn_eq_forIn_range',Std.Legacy.Range.size,
+    List.range'_succ,List.forIn_cons,stop] <;> rfl
+
+theorem Cursor.head_fromDirect (c : Cursor source) (present : c.node.row.value.isSome = true) :
+    c.head = some c :=
+  c.head_ofLocal (by simp [present])
+
+theorem Cursor.head_fromAlias (c : Cursor source)
+    (present : c.node.row.grammar.references.any
+      (fun link => match link with | .alias .. => true | _ => false) = true) :
+    c.head = some c :=
+  c.head_ofLocal (by simp [present])
 
 /-- Resolve only the actual declaration payloads on the selected lexical
 head, including a uniquely named citation when no local model is present.
@@ -972,6 +1010,21 @@ def Cursor.modality (c : Cursor source) : Option NKind := do
   match (← c.binding).meaning with
   | some (.modality kind) | some (.simpleEffect kind) | some (.relationalEffect kind _) => some kind
   | _ => none
+
+/-- Read an explicitly modeled modality from the same actual direct payload.
+The local head and absence of alias evidence are required; no registry
+model, additional candidate, or inferred effect can replace the payload. -/
+theorem Cursor.modality_fromDirectPayload (c : Cursor source) (value : SourcePayloadBinding)
+    (kind : NKind)
+    (aliases : (c.node.row.grammar.references.filterMap fun link =>
+      match link with | .alias n _ _ => some n | _ => none) = [])
+    (direct : c.node.row.value = some [value])
+    (meaning : value.meaning = some (.modality kind)) : c.modality = some kind := by
+  have head := c.head_fromDirect (by rw [direct]; rfl)
+  have payload := c.semanticPayloads_fromDirect c value head aliases direct
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  simp [Cursor.modality,Cursor.binding,Cursor.bound,payload,meaning,Except.toOption,
+    pureOk,bind,Except.bind,Option.bind] <;> rfl
 
 def Cursor.operation (c : Cursor source) : Except Failure SourceOperation := do
   let some (.operation op) := (← c.bound).meaning | throw .missingField

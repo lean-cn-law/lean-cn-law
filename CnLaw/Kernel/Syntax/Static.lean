@@ -330,6 +330,30 @@ def query (s : Selected archive key) (name : Lean.Name) : Except Failure (Hit s 
     | none => .error .invalidTree
     | some node => .ok ⟨id, node, h, found⟩
 
+/-- An exact, proof-carrying hit of the selected index is precisely the
+ordinary query result. The legal selection and both actual map equalities
+are part of the Hit's type; no arbitrary index is trusted. -/
+theorem Hit.query_exact {s : Selected archive key} {name : Lean.Name} (hit : Hit s name) :
+    query s name = .ok hit := by
+  cases hit with
+  | mk id node bound located =>
+    simp only [query]
+    split
+    · rename_i missing
+      rw [bound] at missing
+      contradiction
+    · rename_i actualId actualBound
+      have sameId := Option.some.inj (actualBound.symm.trans bound)
+      subst actualId
+      split
+      · rename_i missing
+        rw [located] at missing
+        contradiction
+      · rename_i actualNode actualLocated
+        have sameNode := Option.some.inj (actualLocated.symm.trans located)
+        subst actualNode
+        rfl
+
 variable {s : Selected archive key} {name : Lean.Name}
 
 def evidence (hit : Hit s name) : Evidence :=
