@@ -99,19 +99,39 @@ run_cmd checkConditionCoordinatorCoverage
 /-- A named leaf with an explicit term link has a source declaration;
 prose, an inheritance request or a different annotation is not that link.
 The compiler and selected registry still verify the actual reference. -/
-private def explicitNamedTermReference (s : Syntax) : Bool := Id.run do
-  let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? $[$_:articleNodeWindow]? as $_:ident , $note:term) := (⟨s⟩ : TSyntax `articleIndentedLine) | return false
-  let `({ $fields:structInstField,* }) := note | return false
+private def explicitNamedFields (s : Syntax) :
+    Option (Array (TSyntax `Lean.Parser.Term.structInstField)) := do
+  let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? $[$_:articleNodeWindow]? as $_:ident , $note:term) :=
+    (⟨s⟩ : TSyntax `articleIndentedLine) | none
+  let `({ $fields:structInstField,* }) := note | none
   let names := fields.getElems.toList.filterMap fun field =>
     match field.raw with
     | `(Lean.Parser.Term.structInstField| $name:ident := $_:term) => some name.getId
     | _ => none
-  unless names.length == fields.getElems.size && names.eraseDups.length == names.length &&
-      names.all (fun name => [`description,`explanation,`value].contains name) do return false
-  return fields.getElems.any fun field =>
+  guard (names.length == fields.getElems.size && names.eraseDups.length == names.length)
+  return fields.getElems
+
+private def explicitNamedTermReference (s : Syntax) : Bool := Id.run do
+  let some fields := explicitNamedFields s | return false
+  return fields.all (fun field => match field.raw with
+    | `(Lean.Parser.Term.structInstField| $name:ident := $_:term) =>
+      [`description,`explanation,`value].contains name.getId
+    | _ => false) && fields.any fun field =>
     match field.raw with
     | `(Lean.Parser.Term.structInstField| $name:ident := .term $target:ident) =>
       name.getId == `value && !target.getId.isAnonymous
+    | _ => false
+
+private def explicitNamedCollective (owner s : Syntax) : Bool := Id.run do
+  unless directCollectiveModifier owner s do return false
+  let some fields := explicitNamedFields s | return false
+  return fields.all (fun field => match field.raw with
+    | `(Lean.Parser.Term.structInstField| $name:ident := $_:term) =>
+      [`description,`explanation,`adjunctDistribution].contains name.getId
+    | _ => false) && fields.any fun field =>
+    match field.raw with
+    | `(Lean.Parser.Term.structInstField| $name:ident := .collective) =>
+      name.getId == `adjunctDistribution
     | _ => false
 
 private def checkExplicitSourceSpellingCoverage : CommandElabM Unit := do
@@ -143,6 +163,49 @@ private def checkExplicitSourceSpellingCoverage : CommandElabM Unit := do
 
 run_cmd checkExplicitSourceSpellingCoverage
 
+
+private def checkExplicitGeometryCoverage : CommandElabM Unit := do
+  let env ← getEnv
+  let discourse : List (String × Bool × Bool) := [
+    ("| S\n  | NOUN \"A\" .nsubj\n  | AUX \"is\" .cop\n  | ADJ \"clear\"\n  | PART \"indeed\" .discourse",true,false),
+    ("| S\n  | NOUN \"A\" .nsubj\n  | AUX \"is\" .cop\n  | VERB\n    | VERB \"acts\"\n    | PART \"indeed\" .discourse",true,true),
+    ("| S\n  | NOUN \"A\" .nsubj\n  | AUX \"is\" .cop\n  | S\n    | NOUN \"B\" .nsubj\n    | VERB \"acts\"\n    | VERB \"results\"\n    | PART \"indeed\" .discourse",true,true),
+    ("| S\n  | NOUN \"A\" .nsubj\n  | AUX \"is\" .cop\n  | PART \"indeed\" .discourse\n  | ADJ \"clear\"",false,false),
+    ("| S\n  | NOUN \"A\" .nsubj\n  | AUX \"is\" .cop\n  | ADJ \"clear\"\n  | PART \"indeed\" .case",false,false),
+    ("| S\n  | NOUN \"A\" .nsubj\n  | VERB\n    | VERB \"acts\"\n    | PART \"indeed\" .discourse",false,true),
+    ("| S\n  | NOUN \"A\" .nsubj\n  | AUX \"is\" .cop\n  | VERB\n    | PART \"indeed\" .discourse\n    | VERB \"acts\"",false,true),
+    ("| S\n  | NOUN \"A\" .nsubj\n  | AUX \"is\" .cop\n  | VERB\n    | VERB \"acts\"\n    | VERB \"competes\"\n    | PART \"indeed\" .discourse",false,true)]
+  for (source,expected,nested) in discourse do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed copular discourse control"
+    unless root.isOfKind `CnLaw.Syntax.articleIndentedPhrase do
+      throwError "copular discourse control lacks clause"
+    let owner ← if nested then do
+      let some part := root[6].getArgs.find? (·.isOfKind `CnLaw.Syntax.articleIndentedPhrase) |
+        throwError "copular discourse control lacks complement"
+      pure part
+    else pure root
+    let some marker := owner[6].getArgs.find? (fun c => c[1].getId == `PART) |
+      throwError "copular discourse control lacks actual particle"
+    unless directCopularDiscourse (if nested then root else .missing) owner marker == expected do
+      throwError "unexpected copular discourse coverage"
+  let collective : List (String × Bool) := [
+    ("| S\n  | NOUN \"groups\" .nsubj\n  | ADV \"jointly\" .advmod as marker, { adjunctDistribution := .collective }\n  | VERB \"develop\"",true),
+    ("| S\n  | NOUN \"groups\" .nsubj\n  | ADV \"jointly\" .advmod as marker, { explanation := \"prose\" }\n  | VERB \"develop\"",false),
+    ("| S\n  | NOUN \"groups\" .nsubj\n  | ADV \"jointly\" .advmod as marker, { adjunctDistribution := .distributive }\n  | VERB \"develop\"",false),
+    ("| S\n  | NOUN \"groups\" .nsubj\n  | ADV \"jointly\" .obj as marker, { adjunctDistribution := .collective }\n  | VERB \"develop\"",false),
+    ("| S\n  | NOUN \"groups\" .nsubj\n  | ADV \"jointly\" .advmod as marker, { adjunctDistribution := .collective }\n  | VERB \"develop\"\n  | VERB \"compete\"",false),
+    ("| S\n  | NOUN \"groups\" .nsubj\n  | ADV \"jointly\" .advmod as marker, { adjunctDistribution := .collective, adjunctDistribution := .distributive }\n  | VERB \"develop\"",false)]
+  for (source,expected) in collective do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed collective control"
+    let some marker := root[6].getArgs.find? (fun c => c[1].getId == `ADV) |
+      throwError "collective control lacks actual adverb"
+    unless explicitNamedCollective root marker == expected do
+      throwError "unexpected collective modifier coverage"
+
+run_cmd checkExplicitGeometryCoverage
+
 -- An authored spelling and POS alone is not a semantic binding.
 -- This is a finding list, not a proof of coverage or of rule consumption.
 private partial def bareLeaves (f : FileMap) (s : Syntax)
@@ -166,11 +229,11 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
       else if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
       else (s[3].getArgs.isEmpty &&
         (if s[1].getId == `CCONJ then directCoordinationMarker parent s
-         else directGrammarMarker parent s[1].getId)) || directCaseMarker parent s || directRelativeMarker grandparent parent s || directCopulaMarker parent s
+         else directGrammarMarker parent s[1].getId)) || directCaseMarker parent s || directRelativeMarker grandparent parent s || directCopulaMarker parent s || directCopularDiscourse grandparent parent s
     if covered then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleNamedLeaf then
-    if explicitNamedTermReference s then [] else
+    if explicitNamedTermReference s || explicitNamedCollective parent s then [] else
       finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleWindowedLeaf then
     match (⟨s⟩ : TSyntax `articleIndentedLine) with

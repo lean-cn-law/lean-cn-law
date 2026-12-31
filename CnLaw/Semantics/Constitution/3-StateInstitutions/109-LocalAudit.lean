@@ -21,7 +21,7 @@ formalized_article article109
     | PUNCT "。"
   | S auditIndependence source "1"
     | NOUN .nsubj
-      | NOUN "地方各级" .nmod
+      | NOUN "地方各级" .nmod => use_term powerOrgans.localLevelsTerm as localLevels
       | NOUN "审计机关" => use_term localAuditEstablishment.auditTerm as audit => { explanation := "本地方审计机关。" }
     | VERB model exerciseKind : NKind := .power
       | ADP "依照法律规定" .obl => model legalBasis : NormativeBasis := .sourceRequired => { explanation := "依法行权，法律内容另须核实。" }
@@ -48,8 +48,32 @@ end CnLaw.Semantics.Constitution.StateInstitution
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«109-LocalAudit»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article109] article109).any fun rows => rows.length == 12 &&
   (rows.map (·.source.provision.edition)).eraseDups.length == 6
+
+private def levels109 (e : Edition) : Option Bool := do
+  let origin := GeneralPrinciple.article2
+  let db ← (registryFor [origin,article109]).toOption
+  let selected ← (db.atEdition (article109.key `auditIndependence) e).toOption
+  let source ← (db.atEdition (origin.key `powerOrgans) e).toOption
+  let hit ← (query selected `auditIndependence.localLevels).toOption
+  let reference ← (hit.cursor.resolve `powerOrgans.localLevelsTerm).toOption
+  let target ← (source.term `powerOrgans.localLevelsTerm).toOption
+  let [locality,levels] ← target.origin.children | none
+  let [quantifier,level] ← levels.children | none
+  guard (hit.cursor.spelling == "地方各级" && target.spelling == hit.cursor.spelling &&
+    reference.targetKey == origin.key `powerOrgans && reference.target.record.site == source.record.site &&
+    reference.origin.id == target.origin.id &&
+    [locality,quantifier,level].map Cursor.spelling == ["地方","各","级"] &&
+    quantifier.binding.bind (·.meaning) == some (.quantifier .universal) &&
+    (hit.cursor.resolve `powerOrgans.localLevelTerm).toOption.isNone)
+  let missing ← (registryFor [article109]).toOption
+  let absent ← (missing.atEdition (article109.key `auditIndependence) e).toOption
+  let unbound ← (query absent `auditIndependence.localLevels).toOption
+  guard (unbound.cursor.resolve `powerOrgans.localLevelsTerm).toOption.isNone
+  return true
+#guard supportedEditions.all fun e => levels109 e == some true
 CNLAW-END-TESTS -/

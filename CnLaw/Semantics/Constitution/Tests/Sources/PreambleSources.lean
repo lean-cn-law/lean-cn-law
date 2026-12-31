@@ -751,6 +751,24 @@ private def eventAspectMarkersAt (e : Edition) : Option Nat := do
 #guard supportedEditions.map eventAspectMarkersAt == [some 35, some 35, some 37, some 37, some 37, some 37]
 
 -- Lexical descriptions are source-bound, not inferred factual outcomes.
+-- Discourse particles belong to the actual copular assertion or its
+-- complete clausal/verbal complement, not an independent event or norm.
+private def copularDiscourseAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  for (name,nested) in [(`paragraph12.sentence1,false),(`paragraph12.sentence2,true)] ++
+      [(`paragraph7.sentence1,true)] do
+    let selected ← (db.atEdition (bodyKey name) e).toOption
+    let root ← (query selected name).toOption
+    let [copular] ← root.cursor.copularContents.toOption | none
+    let particles := if nested then copular.layout.complement.children.getD [] else copular.layout.modifiers
+    let [marker] := particles.filter (fun c => c.node.row.grammar.dependency == some .discourse) | none
+    let host ← marker.parent?
+    guard (marker.spelling == "的" && marker.node.row.grammar.category == .lex .PART &&
+      marker.node.children.isEmpty && marker.modality.isNone &&
+      host.id == (if nested then copular.layout.complement.id else copular.clause.id))
+  return true
+#guard supportedEditions.all fun e => copularDiscourseAt e == some true
+
 private def lexicalMarkersAt (e : Edition) : Option Nat := do
   let db ← registry.toOption
   let rows : List (ExpectedVariant × Lean.Name × String × CnLaw.Syntax.SourceAtomicMeaning) := [

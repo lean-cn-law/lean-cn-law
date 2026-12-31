@@ -357,35 +357,84 @@ def directCitationSpelling (owner child : Syntax) : Bool := Id.run do
     child.getPos?.isSome && child.getPos? == actual.raw.getPos? &&
     child.getTailPos? == actual.raw.getTailPos?
 
-/-- A bare copula is covered by an actual direct predication, not a
-lexical model or a typed legal modality. The shared layout may retain
-an absent subject without inferring one; versioned children fail closed. -/
-def directCopulaMarker (owner child : Syntax) : Bool := Id.run do
-  let possible : Option (Array (TSyntax `articleIndentedLine)) :=
-    if [`CnLaw.Syntax.articleSourceAddressInForce,`CnLaw.Syntax.articleInheritedSourceAddress,
-        `CnLaw.Syntax.articleDeclaredSourceModel,`CnLaw.Syntax.articleInheritedSourceModel].contains
-          owner.getKind then
-      some (owner.getArgs.back!.getArgs.map (fun c => ⟨c⟩))
-    else
-      match (⟨owner⟩ : TSyntax `articleIndentedLine) with
-      | `(articleIndentedLine| | $tag:ident $[. $_:ident]* $[$_:articleNodeWindow]?
-          $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) =>
-        if [`S,`VERB].contains tag.getId then some children else none
-      | _ => none
-  let some children := possible | return false
-  let `(articleIndentedLine| | $tag:ident $_:str . $role:ident) :=
-    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
-  unless tag.getId == `AUX && role.getId == `cop &&
-      !(children.any (fun c => containsVersionedNode c.raw)) do return false
+private def syntaxSameOccurrence (a b : TSyntax `articleIndentedLine) : Bool :=
+  a.raw.getPos?.isSome && a.raw.getPos? == b.raw.getPos? &&
+    a.raw.getTailPos? == b.raw.getTailPos?
+
+private def directPredicateParts (owner : Syntax) : Option (Array (TSyntax `articleIndentedLine)) :=
+  if [`CnLaw.Syntax.articleSourceAddressInForce,`CnLaw.Syntax.articleInheritedSourceAddress,
+      `CnLaw.Syntax.articleDeclaredSourceModel,`CnLaw.Syntax.articleInheritedSourceModel].contains
+        owner.getKind then
+    some (owner.getArgs.back!.getArgs.map (fun c => ⟨c⟩))
+  else
+    match (⟨owner⟩ : TSyntax `articleIndentedLine) with
+    | `(articleIndentedLine| | $tag:ident $[. $_:ident]* $[$_:articleNodeWindow]?
+        $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) =>
+      if [`S,`VERB].contains tag.getId then some children else none
+    | _ => none
+
+private def syntaxCopularLayout? (owner : Syntax) :
+    Option (CopularLayout (TSyntax `articleIndentedLine)) := do
+  let children ← directPredicateParts owner
+  guard (!(children.any (fun c => containsVersionedNode c.raw)))
   let category := fun (c : TSyntax `articleIndentedLine) => nativeCategory? c.raw[1].getId
   let dependency := fun c => (directMarks c).toList.findSome? nativeDependency?
   let adjunct := fun c => (directMarks c).contains `adjunction
   let terminal := fun (c : TSyntax `articleIndentedLine) => c.raw[2].isStrLit?.isSome
-  let same := fun (a b : TSyntax `articleIndentedLine) =>
-    a.raw.getPos? == b.raw.getPos? && a.raw.getTailPos? == b.raw.getTailPos?
-  let .ok layout := CopularLayout.fromChildren category dependency adjunct terminal same children.toList true
-    | return false
-  return child.getPos?.isSome && same layout.copula ⟨child⟩
+  (CopularLayout.fromChildren category dependency adjunct terminal syntaxSameOccurrence
+    children.toList true).toOption
+
+/-- A bare copula is covered by an actual direct predication, not a
+lexical model or a typed legal modality. The shared layout may retain
+an absent subject without inferring one; versioned children fail closed. -/
+def directCopulaMarker (owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $_:str . $role:ident) :=
+    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
+  unless tag.getId == `AUX && role.getId == `cop do return false
+  let some layout := syntaxCopularLayout? owner | return false
+  return syntaxSameOccurrence layout.copula ⟨child⟩
+
+/-- An explicitly marked discourse particle belongs to a checked copular
+assertion or to its actual clause/verb complement. It does not assert an
+independent event, duplicate a model, or license an unmarked particle. -/
+def directCopularDiscourse (outer owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $_:str . $role:ident) :=
+    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
+  unless tag.getId == `PART && role.getId == `discourse do return false
+  if let some layout := syntaxCopularLayout? owner then
+    if layout.modifiers.any (fun part => syntaxSameOccurrence part ⟨child⟩) then return true
+  let some layout := syntaxCopularLayout? outer | return false
+  unless [CopularComplementKind.clausal,.verbal].contains layout.kind &&
+      syntaxSameOccurrence layout.complement ⟨owner⟩ do return false
+  let some children := directPredicateParts owner | return false
+  unless !children.any (fun c => containsVersionedNode c.raw) do return false
+  let content := children.filter (fun c => c.raw[1].getId != `PUNCT)
+  let some tail := content.back? | return false
+  unless syntaxSameOccurrence tail ⟨child⟩ &&
+      (content.filter (fun c => (directMarks c).contains `discourse)).size == 1 do return false
+  let predicates := content.filter (fun c => [`VERB,`ADJ].contains c.raw[1].getId &&
+    (directMarks c).isEmpty)
+  -- A clause may contain multiple genuine predicates; its final particle
+  -- qualifies the entire complement, not a guessed individual event.
+  return if layout.kind == .verbal then predicates.size == 1 else !predicates.isEmpty
+
+/-- A named collective adverb is attached to an actual single subject and
+governing predicate of its direct scope. The caller separately checks its
+explicit typed distribution annotation; no surrounding group may donate it. -/
+def directCollectiveModifier (owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $_:str . $role:ident as $_:ident , $_:term) :=
+    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
+  unless tag.getId == `ADV && role.getId == `advmod do return false
+  let some children := directPredicateParts owner | return false
+  unless !children.any (fun c => containsVersionedNode c.raw) do return false
+  let some index := children.findIdx? (fun c => syntaxSameOccurrence c ⟨child⟩) | return false
+  let dependency := fun c => (directMarks c).toList.findSome? nativeDependency?
+  let .ok (some subject) := CopularLayout.subjectFor dependency children.toList | return false
+  let heads := children.zipIdx.filter fun (c,_) =>
+    [`VERB,`ADJ].contains c.raw[1].getId && (directMarks c).isEmpty
+  let #[(_,headIndex)] := heads | return false
+  let some subjectIndex := children.findIdx? (syntaxSameOccurrence subject) | return false
+  return subjectIndex < index && index < headIndex
 
 /-- A declared case edge is grammar information, not an independent legal
 meaning. Only the actual direct lexical marker in a unique qualifying

@@ -38,7 +38,7 @@ formalized_article preamble
           | NOUN "许多艰难险阻" .obj => model difficulties : ObjectId := ⟨"cn.preamble.historicDifficulties"⟩
       | CCONJ "而"
       | VERB "取得" => model achieve : ObjectId := ⟨"cn.preamble.achieveHistoricVictoryAndResults"⟩
-      | PART "的"
+      | PART "的" .discourse
     | PUNCT "。"
 
   | S paragraph7.sentence1 source "7[1]" retained_from .amended1999
@@ -70,7 +70,7 @@ formalized_article preamble
           | NOUN "许多艰难险阻" .obj => model difficulties : ObjectId := ⟨"cn.preamble.historicDifficulties"⟩
       | CCONJ "而"
       | VERB "取得" => model achieve : ObjectId := ⟨"cn.preamble.achieveHistoricVictoryAndResults"⟩
-      | PART "的"
+      | PART "的" .discourse
     | PUNCT "。"
 
   | S paragraph7.sentence2 source "7[2]" retained_from .enacted1982 through .amended1988
