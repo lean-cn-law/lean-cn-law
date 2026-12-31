@@ -149,9 +149,14 @@ private def listedPowerFor (authority : ListedScope)
       else if route.qualified then impropriety else .undetermined
     | _ => .undetermined
 
+-- The retired point-query interface selects one fixed edition. Reuse the
+-- result of the existing source query rather than preparing the same registry
+-- for each observation; no other edition is prepared or persisted here.
+private def selectedListedScope : Option ListedScope := listedScope .amended2018
+
 @[legal_model] def listedPower (actor : OrgId) (action : Action) (subject : Subject)
     (impropriety : FactStatus) : FactStatus :=
-  match listedScope .amended2018 with
+  match selectedListedScope with
   | some scope => listedPowerFor scope actor action subject impropriety
   | none => .undetermined
 
