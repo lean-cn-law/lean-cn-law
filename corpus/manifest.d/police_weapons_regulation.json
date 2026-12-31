@@ -1,0 +1,20 @@
+{
+  "id": "police_weapons_regulation",
+  "department": "Administrative",
+  "local_file": "corpus/police_weapons_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=456",
+  "title_zh": "中华人民共和国人民警察使用警械和武器条例",
+  "title_en": "Regulations on the Use of Police Equipment and Weapons by People's Police of the People's Republic of China",
+  "norm_level": "adminRegulation",
+  "enacted_date": "1996-01-16",
+  "amended_date": "1996-01-16",
+  "effective_date": "1996-01-16",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "441971a64086f9be0a7bc341ad98675f4cd6429d33e5240bd88e3d10ee39739c",
+  "bytes": 7013,
+  "lines": 122,
+  "document_number": "中华人民共和国国务院令第191号"
+}
