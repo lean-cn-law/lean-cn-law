@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_052",
+    "article": "22",
+    "module": "CnLaw.Semantics.Constitutional.Immunity.TreatyConflictRules",
+    "theorem": "CnLaw.Semantics.Constitutional.Immunity.TreatyConflictRules.art22_treaty_conflict_rules_iff"
+  }
+]
