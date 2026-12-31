@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Tree.Competition
+import CnLaw.Kernel.Syntax.Reference.Competition.Selected
 
 /-! Logical comparison witnesses for the canonical static classification
 programs. The hypothetical objects and observations exist only inside the

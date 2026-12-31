@@ -3,7 +3,7 @@ import CnLaw.Kernel.Syntax.Reference.Selected
 import CnLaw.Kernel.Syntax.Tree.Attachments
 import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Tree.CompetitionProof
+import CnLaw.Kernel.Syntax.Reference.Competition.Proofs
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»

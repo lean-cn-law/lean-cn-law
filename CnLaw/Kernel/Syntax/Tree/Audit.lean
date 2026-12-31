@@ -2,7 +2,7 @@ import CnLaw.Kernel.Syntax.Tree.Corpus
 import CnLaw.Kernel.Syntax.Source.Lineage
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Syntax.Tree.Attachments
-import CnLaw.Kernel.Syntax.Tree.Competition
+import CnLaw.Kernel.Syntax.Reference.Competition.Selected
 
 /-! Exhaustive checks for a supplied article. Point selection never calls
 this module. The roster of interpretations is data, not a legal proof. -/

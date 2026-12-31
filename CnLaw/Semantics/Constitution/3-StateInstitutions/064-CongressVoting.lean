@@ -130,7 +130,7 @@ end CnLaw.Semantics.Constitution.CongressVoting
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Grant
-import CnLaw.Kernel.Syntax.Tree.Competition
+import CnLaw.Kernel.Syntax.Reference.Competition.Selected
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Semantics.Constitution.Editions

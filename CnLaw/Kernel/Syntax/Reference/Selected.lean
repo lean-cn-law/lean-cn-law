@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Tree.Competition
+import CnLaw.Kernel.Syntax.Reference.Competition.Selected
 import CnLaw.Kernel.Syntax.Reference.Terminology
 
 /-! An optional discovery projection. Source selection and term resolution

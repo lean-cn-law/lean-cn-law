@@ -370,6 +370,13 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Reference.Competition
 #print axioms CnLaw.Syntax.NodeCompetition.coverage_certified_getElem
 #print axioms CnLaw.Syntax.NodeCompetition.coverage_certified_size
+-- CnLaw.Kernel.Syntax.Reference.Competition.Selected
+#print axioms CnLaw.Syntax.Static.Readings.candidate_key
+#print axioms CnLaw.Syntax.Static.Readings.candidates_keys
+#print axioms CnLaw.Syntax.Static.Readings.candidates_keys_of_context
+#print axioms CnLaw.Syntax.Static.Readings.candidates_size_of_keys
+#print axioms CnLaw.Syntax.Static.designation_requires_effect
+#print axioms CnLaw.Syntax.Static.recordedRole_exact
 -- CnLaw.Kernel.Syntax.Reference.CompetitionConditions
 #print axioms CnLaw.Syntax.NodeCompetition.Candidate.ofStatus_unknown_not_known
 #print axioms CnLaw.Syntax.NodeCompetition.and_opposite_iff
@@ -442,13 +449,6 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Collective
 #print axioms CnLaw.Syntax.Static.Collective.ballot_known
 #print axioms CnLaw.Syntax.Static.Collective.wrong_action
--- CnLaw.Kernel.Syntax.Tree.Competition
-#print axioms CnLaw.Syntax.Static.Readings.candidate_key
-#print axioms CnLaw.Syntax.Static.Readings.candidates_keys
-#print axioms CnLaw.Syntax.Static.Readings.candidates_keys_of_context
-#print axioms CnLaw.Syntax.Static.Readings.candidates_size_of_keys
-#print axioms CnLaw.Syntax.Static.designation_requires_effect
-#print axioms CnLaw.Syntax.Static.recordedRole_exact
 -- CnLaw.Kernel.Syntax.Tree.Completion
 #print axioms CnLaw.Syntax.Static.Completion.continues_observed
 -- CnLaw.Kernel.Syntax.Tree.ControlledPower

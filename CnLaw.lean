@@ -106,6 +106,8 @@ import CnLaw.Kernel.Syntax.Query.SourceQueries.RelationFrames
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Kernel.Syntax.Reference.AttachmentChoice
 import CnLaw.Kernel.Syntax.Reference.Competition
+import CnLaw.Kernel.Syntax.Reference.Competition.Proofs
+import CnLaw.Kernel.Syntax.Reference.Competition.Selected
 import CnLaw.Kernel.Syntax.Reference.CompetitionConditions
 import CnLaw.Kernel.Syntax.Reference.CompetitionSearch
 import CnLaw.Kernel.Syntax.Reference.Interpretations
@@ -134,8 +136,6 @@ import CnLaw.Kernel.Syntax.Tree.Audit
 import CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
 import CnLaw.Kernel.Syntax.Tree.Collective
 import CnLaw.Kernel.Syntax.Tree.Comparison
-import CnLaw.Kernel.Syntax.Tree.Competition
-import CnLaw.Kernel.Syntax.Tree.CompetitionProof
 import CnLaw.Kernel.Syntax.Tree.Completion
 import CnLaw.Kernel.Syntax.Tree.Continuity
 import CnLaw.Kernel.Syntax.Tree.ControlledPower
