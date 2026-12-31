@@ -332,8 +332,11 @@ private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
   let actor ← (← firstItem.subject).objectId.toOption
   let action ← first.action.objectId.toOption
   let target ← firstTargets.head?
-  let reading : ConceptReading := { source := s.record.site.source, methods := [.literal],
-    conclusion := "Independent synthetic relation observation", scopeNote := "Not an inferred grant." }
+  let reading : ConceptReading := {
+    source := s.record.site.source
+    methods := [.literal]
+    conclusion := "Independent synthetic relation observation"
+    scopeNote := "Not an inferred grant." }
   let clock : TemporalValidity.EditionClock Nat := { legalDay := id }
   let relation := TemporalRelation.during window clock reading actor action target
   let agrees := fun (r : ConceptReading) (_ : Nat) => r.source == s.record.site.source
@@ -423,10 +426,12 @@ private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
   let [(_,exercise)] ← (item.exercisesMatching project).toOption | none
   guard (exercise.action.node.row.names.isEmpty && exercise.action.spelling == "approve")
   for duplicate in [false,true] do
-    let altered : Registry Edition := {db with targets := fun k edition n =>
+    let changedTargets := fun (k : ProvisionId) (edition : Edition) (n : Lean.Name) =>
+      let original := db.targets k edition n
       if k == anonymousKey && edition == e then
-        if duplicate then db.targets k edition n ++ db.targets k edition n else []
-      else db.targets k edition n}
+        if duplicate then (original ++ original) else []
+      else original
+    let altered : Registry Edition := { db with targets := changedTargets }
     let chosen ← (altered.atEdition anonymousKey e).toOption
     let list ← field chosen `anonymousAuthority.items
     let item ← (list.powerItem (.sentence "1" 1 [1])).toOption
