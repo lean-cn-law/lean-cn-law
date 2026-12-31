@@ -282,6 +282,7 @@ formalized_article article6
 end CnLaw.Semantics.Constitution.EconomicSystem
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
@@ -295,7 +296,7 @@ namespace CnLaw.ConstitutionArticle6Checks
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.EconomicSystem
 open CnLaw.Semantics.Constitution.Tests.Sources
-private def inputs6 := [article1,article4,article6]
+private def inputs6 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article4,article6]
 private def old6 (e : Edition) : Bool := [.enacted1982,.amended1988,.amended1993].contains e
 private def id6 (key : String) : ObjectId := ⟨"cn.constitution.art6." ++ key⟩
 private def states6 : List FactStatus := [.established,.negated,.undetermined]

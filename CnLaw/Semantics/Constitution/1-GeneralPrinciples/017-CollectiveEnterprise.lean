@@ -211,6 +211,7 @@ end CnLaw.Semantics.Constitution.CollectiveEnterprise
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnterprise»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
@@ -225,7 +226,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.
 open CnLaw.Semantics.Constitution.EconomicSystem CnLaw.Semantics.Constitution.StateOwnershipEconomy
 
 open CnLaw.Semantics.Constitution.CollectiveEnterprise CnLaw.Semantics.Constitution.StateEnterprise
-private def inputs := [article1,article4,article6,article16,article17]
+private def inputs := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article4,article6,article16,article17]
 private def newer (e : Edition) := ![Edition.enacted1982,.amended1988].contains e
 private def source17 := (HistoricalCorpus.checkedSites inputs article17).getD []
 #guard source17.length == 12

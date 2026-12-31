@@ -248,6 +248,7 @@ end CnLaw.Semantics.Constitution.ForeignInvestment
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
@@ -382,7 +383,7 @@ open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.Tests
 open CnLaw.Semantics.Constitution.ForeignInvestment
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.EconomicSystem
-private def articles18 := [article1,article6,article18]
+private def articles18 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article6,article18]
 private def sites18 := (HistoricalCorpus.checkedSites articles18 article18).getD []
 #guard sites18.length == 18
 #guard (sites18.map (·.source.provision.edition)).eraseDups.length == 6

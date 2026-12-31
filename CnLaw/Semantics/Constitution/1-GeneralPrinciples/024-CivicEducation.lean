@@ -298,6 +298,8 @@ formalized_article article24
 end CnLaw.Semantics.Constitution.CivicEducation
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -311,7 +313,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.CivicEducation
-private def articles24 := [GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,EconomicSystem.article6,article24]
+private def articles24 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble, CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble,GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,EconomicSystem.article6,article24]
 private def sites24 := (HistoricalCorpus.checkedSites articles24 article24).getD []
 #guard sites24.length == 12
 #guard (sites24.map (·.source.provision.edition)).eraseDups.length == 6

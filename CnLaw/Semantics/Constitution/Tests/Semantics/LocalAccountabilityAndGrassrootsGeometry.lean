@@ -219,8 +219,8 @@ private def readEdges {db : Registry Edition} {key : ProvisionId} (s : Selected 
 -- would not actually change the classification system seen by this query.
 private def wrongSystem : ObjectId := ⟨"cn.constitution.art111.residentialArea"⟩
 private def wrongMember := { StateInstitution.article111 with
-  sentences := StateInstitution.article111.sentences.map fun sentence =>
-    { sentence with rows := sentence.rows.map fun timed =>
+  sentences := StateInstitution.article111.sentences.map fun (sentence : Sentence Label Bindings) =>
+    { sentence with rows := sentence.rows.map fun (timed : TimedRow Label Bindings) =>
       if timed.row.names.contains `grassrootsStatus.villagers then
         { timed with row := { timed.row with grammar := { timed.row.grammar with
           references := timed.row.grammar.references.map fun r =>

@@ -110,6 +110,7 @@ formalized_article article7
 end CnLaw.Semantics.Constitution.StateOwnershipEconomy
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
@@ -122,7 +123,7 @@ import CnLaw.Kernel.Syntax.Tree.Nominal
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.EconomicSystem CnLaw.Semantics.Constitution.StateOwnershipEconomy
 open CnLaw.Semantics.Constitution.Tests.Sources
-private def inputs7 := [article1,article4,article6,article7]
+private def inputs7 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article4,article6,article7]
 private def old7 (e : Edition) : Bool := [.enacted1982,.amended1988].contains e
 private def id7 (s : String) : ObjectId := ⟨"cn.constitution.art7." ++ s⟩
 private def states7 : List FactStatus := [.established,.negated,.undetermined]

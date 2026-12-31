@@ -316,6 +316,8 @@ end CnLaw.Semantics.Constitution.LaborAndEmployment
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
+import CnLawNormVerify.ReviewSyntaxFacts
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
@@ -345,7 +347,34 @@ private def exactCountrySourceMissing (e : CnLaw.Semantics.Constitution.Edition)
 
 #guard HistoricalCorpus.supportedEditions.all fun e => exactCountrySourceMissing e == some true
 
-private def registry42 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,StateEnterprise.article16,LaborAndEmployment.article42]).toOption
+private def inputs42WithoutSocialism := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,
+  GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,
+  StateEnterprise.article16,LaborAndEmployment.article42]
+private def registry42 := (HistoricalCorpus.registryFor
+  (CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble :: inputs42WithoutSocialism)).toOption
+
+private def exactSocialismSource42 (e : Edition) : Option Bool := do
+  let missing ← (HistoricalCorpus.registryFor inputs42WithoutSocialism).toOption
+  let nature ← (missing.atEdition (GeneralPrinciple.article1.key `stateNature) e).toOption
+  let ideology := (← (query nature `stateNature.ideology).toOption).cursor
+  let .error .missingEvidence := ideology.resolve `paragraph6sentence1_1982.socialismTerm | none
+  guard (ideology.objectId.toOption.isNone)
+  let selected ← (missing.atEdition (article42.key `promoteAndReward) e).toOption
+  let actual := (← (query selected `promoteAndReward.socialism).toOption).cursor
+  guard (actual.objectId.toOption.isNone)
+  let db ← registry42
+  let nature ← (db.atEdition (GeneralPrinciple.article1.key `stateNature) e).toOption
+  let ideology := (← (query nature `stateNature.ideology).toOption).cursor
+  let original ← (ideology.resolve `paragraph6sentence1_1982.socialismTerm).toOption
+  let first ← (db.atEdition (Preamble.Paragraph06.preamble.key `paragraph6sentence1_1982) e).toOption
+  let term ← (first.term `paragraph6sentence1_1982.socialismTerm).toOption
+  let selected ← (db.atEdition (article42.key `promoteAndReward) e).toOption
+  let actual := (← (query selected `promoteAndReward.socialism).toOption).cursor
+  return original.targetKey == first.record.site.identity && original.target.record.site == first.record.site &&
+    original.origin.id == term.origin.id && original.target.ref == nature.ref &&
+    term.spelling == "社会主义" && actual.objectId.toOption == some ⟨"cn.constitution.socialism"⟩
+
+#guard HistoricalCorpus.supportedEditions.all fun e => exactSocialismSource42 e == some true
 namespace SelectedScope42
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open LaborAndEmployment
@@ -773,12 +802,65 @@ private def linksAt (e : Edition) : Option (List String) := do
   return [term.spelling,labor.spelling,job.spelling]
 #guard HistoricalCorpus.supportedEditions.all fun e => (linksAt e).bind List.head? == some "劳动"
 #guard HistoricalCorpus.supportedEditions.all fun e => (linksAt e).any fun xs => xs[1]? == some "劳动"
--- Editorial text stays outside the runtime tree. Check it on the source declaration.
-run_cmd do
-  let source ← IO.FS.readFile "CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/042-LaborAndEmployment.lean"
-  let body := (source.splitOn ("CNLAW-" ++ "EMBEDDED-TESTS")).headD ""
-  unless (body.splitOn "\n").any (fun line => line.trimAscii.toString == "| NOUN \"劳动\" .nmod => use_term laborRights.laborTerm => { explanation := \"复用本条劳动概念。\" }") do
-    throwError "missing explanation on the labor reference"
+-- The redundant literal explanation was removed from the author source.
+-- Check the actual generated review of the same typed labor reference instead.
+private def laborReuseFacts42 {db : Registry Edition} {key : ProvisionId}
+    (s : Selected db key) (labor : Nat) : Option (List Lean.Json) := do
+  let row ← (CnLawNormVerify.ReviewSyntaxFacts.reviewRow s).toOption
+  let source ← (row.getObjVal? "source").toOption
+  guard ((source.getObjValAs? String "identity").toOption == some s.record.site.identity.key &&
+    (source.getObjValAs? String "edition").toOption == some s.ref.key &&
+    (source.getObjValAs? String "quotation").toOption == some s.record.site.source.quotation)
+  let bundle ← (row.getObjVal? "grammarReview").toOption
+  let facts ← (bundle.getObjVal? "facts").toOption
+  let rows ← facts.getArr?.toOption
+  return rows.toList.filter fun fact =>
+    (fact.getObjValAs? String "kind").toOption == some "termReuse" &&
+    (fact.getObjValAs? Nat "nodeId").toOption == some labor
+
+private def laborReview42 (e : Edition) : Option Bool := do
+  let db ← registry42
+  let sourceKey := article42.key `laborRights
+  let citingKey := article42.key `employmentMeasures
+  let s ← (db.atEdition sourceKey e).toOption
+  let term ← (s.term `laborRights.laborTerm).toOption
+  let employment ← (db.atEdition citingKey e).toOption
+  let create ← (← loc employment `employmentMeasures.create).predication.toOption
+  let [labor,_,_] ← create.object.children | none
+  let copied ← (labor.resolve `laborRights.laborTerm).toOption
+  let [fact] ← laborReuseFacts42 employment labor.id | none
+  let reuse ← (fact.getObjVal? "reuse").toOption
+  let span ← (reuse.getObjVal? "originSpan").toOption
+  let registered ← s.record.site.source.provision.registeredKey?
+  guard (labor.spelling == "劳动" && labor.node.row.grammar.dependency == some .nmod &&
+    labor.node.start ≥ create.object.node.start && labor.id ≤ create.object.id &&
+    (reuse.getObjValAs? String "termId").toOption == some "laborRights.laborTerm" &&
+    (reuse.getObjValAs? String "term").toOption == some term.spelling &&
+    (reuse.getObjValAs? String "registeredSource").toOption == some registered &&
+    (reuse.getObjValAs? String "identity").toOption == some sourceKey.key &&
+    (reuse.getObjValAs? String "quotation").toOption == some s.record.site.source.quotation &&
+    (reuse.getObjValAs? Nat "originNode").toOption == some term.origin.id &&
+    (span.getObjValAs? Nat "first").toOption == some term.origin.node.first &&
+    (span.getObjValAs? Nat "stop").toOption == some term.origin.node.stop &&
+    copied.origin.id == term.origin.id && copied.target.record.site == s.record.site &&
+    copied.target.ref == employment.ref)
+  -- Retain the genuine citing tree but remove the registered term target,
+  -- or redirect it to a different real sentence without that term.
+  let missing : Registry Edition := {db with targets := fun key edition name =>
+    if key == citingKey && name == `laborRights.laborTerm then [] else db.targets key edition name}
+  let wrong : Registry Edition := {db with targets := fun key edition name =>
+    if key == citingKey && name == `laborRights.laborTerm then
+      [(article42.key `preEmploymentTraining,`laborRights.laborTerm)]
+    else db.targets key edition name}
+  for altered in [missing,wrong] do
+    let selected ← (altered.atEdition citingKey e).toOption
+    let leaf ← Cursor.at? selected labor.id
+    guard (selected.record.site == employment.record.site && leaf.spelling == labor.spelling &&
+      !(leaf.resolve `laborRights.laborTerm).isOk)
+    let facts ← laborReuseFacts42 selected leaf.id
+    guard facts.isEmpty
+  return true
+#guard HistoricalCorpus.supportedEditions.all fun e => laborReview42 e == some true
 #guard HistoricalCorpus.supportedEditions.all fun e => linksAt e == some ["劳动","劳动","就业"]
 #guard HistoricalCorpus.supportedEditions.all fun e => (linksAt e).bind List.getLast? == some "就业"
 

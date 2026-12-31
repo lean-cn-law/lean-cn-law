@@ -15,7 +15,7 @@ namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
 open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
 open CnLaw.Objects CnLaw.Organization GeneralPrinciple EthnicRelations RuleOfLaw
 
-def inputs := [article1,article4,article5]
+def inputs := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble, CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble, CnLaw.Semantics.Constitution.Preamble.Paragraph13.preamble,article1,article4,article5]
 private def id5 (name : String) : ObjectId := ⟨"cn.constitution.art5." ++ name⟩
 
 variable {db : Registry Edition} {key : ProvisionId} {s : Selected db key}

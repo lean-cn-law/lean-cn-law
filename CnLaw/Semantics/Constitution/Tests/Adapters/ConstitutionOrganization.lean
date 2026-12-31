@@ -35,7 +35,7 @@ private def representativeActors : List ObjectRef :=
 
 variable {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
 
-def inputs := [article1,article2,article3]
+def inputs := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article2,article3]
 
 private def principal (root : Cursor s) (kind : NKind) : Option Norm := do
   let [subject,predicate,_] ← root.children | none

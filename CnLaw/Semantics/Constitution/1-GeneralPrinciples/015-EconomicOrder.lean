@@ -222,6 +222,8 @@ end CnLaw.Semantics.Constitution.EconomicOrder
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«015-EconomicOrder»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
@@ -237,7 +239,18 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.
 open CnLaw.Semantics.Constitution.EconomicSystem CnLaw.Semantics.Constitution.StateOwnershipEconomy
 
 open CnLaw.Semantics.Constitution.EconomicOrder CnLaw.Semantics.Constitution.NonPublicEconomy
-private def inputs15 := [article1,article4,article6,article7,article11,article15]
+private def inputs15 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble, CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble,article1,article4,article6,article7,article11,article15]
+
+private def socialismFirstSourceMissing15 (e : Edition) : Option Bool := do
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,
+    article1,article4,article6,article7,article11,article15]).toOption
+  let nature ← (db.atEdition (article1.key `stateNature) e).toOption
+  let ideology := (← (query nature `stateNature.ideology).toOption).cursor
+  let .error .missingEvidence := ideology.resolve `paragraph6sentence1_1982.socialismTerm | none
+  return ideology.objectId.toOption.isNone
+
+#guard HistoricalCorpus.supportedEditions.all fun e => socialismFirstSourceMissing15 e == some true
+
 private def id15 (s : String) : ObjectId := ⟨"cn.constitution.art15." ++ s⟩
 private def economy15 : ObjectId := ⟨"cn.constitution.art6.economicDomain"⟩
 private def states15 : List FactStatus := [.established,.negated,.undetermined]
