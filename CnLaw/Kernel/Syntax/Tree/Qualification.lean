@@ -594,6 +594,9 @@ theorem active (p : Procedure s) [DecidableEq T] (event : T) (person : ObjectId)
       scope.and (eligible.and (occurrence.and (p.plan.evaluate fun field =>
         (((p.demands event person).lookup field).map (·.readCondition facts)).getD .undetermined))) := by
   simp [Procedure.rule,checked] at built
+  change Except.ok (bound.toRule (p.kind,p.action) (fun _ => [scope,eligible,occurrence])) =
+    Except.ok rule at built
+  have rule_eq := Except.ok.inj built
   subst rule
   rw [bindConditionObservations_exact p.plan (p.demands event person) bound
     (p.sourcePlan.bind_exact (p.demands event person) bound checked)]
