@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_052",
+    "article": "1",
+    "module": "CnLaw.Semantics.Constitutional.Immunity.Purpose",
+    "theorem": "CnLaw.Semantics.Constitutional.Immunity.Purpose.art1_purpose_iff"
+  }
+]
