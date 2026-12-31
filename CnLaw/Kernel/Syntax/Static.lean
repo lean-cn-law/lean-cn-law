@@ -532,7 +532,14 @@ def compileConditionIndex (index : Index Grammar Value) (name : Lean.Name) :
 equality transports the actual source fold without re-reading an archive. -/
 theorem interpretLocated_index (hit : Hit s name) :
     interpretLocated hit = compileConditionIndex s.record.tree.index name := by
-  simp [interpretLocated,interpretScopeLocated,compileConditionIndex,hit.bound,hit.located]
+  symm
+  simp [interpretLocated,interpretScopeLocated,compileConditionIndex,hit.bound]
+  split
+  · simp_all
+  · rename_i node found
+    have sameNode := Option.some.inj (found.symm.trans hit.located)
+    subst node
+    rfl
 
 /-- Structural status-only fold on one actual index. It uses the same
 operand checks and status algebra as interpret, without collecting locations.
@@ -550,8 +557,19 @@ def compileConditionStatusIndex (index : Index Grammar Value) (name : Lean.Name)
 
 theorem interpret_status_index (hit : Hit s name) :
     interpret hit = compileConditionStatusIndex s.record.tree.index name := by
+  symm
   simp [interpret,interpretScope,scopeAt,scopeAtUsing,compileConditionStatusIndex,
-    hit.bound,hit.located,ConditionScope.activeStatusPlan,Except.map,bind,Except.bind] <;> rfl
+    hit.bound,ConditionScope.activeStatusPlan,Except.map,bind,Except.bind]
+  split
+  · simp_all
+  · rename_i node found
+    have sameNode := Option.some.inj (found.symm.trans hit.located)
+    subst node
+    cases folded : scopeAtUsingLocated s.record.tree.index (fun input facts => facts input)
+        ConditionGrouping.evaluate (fun premise exception => premise.and exception.not)
+        hit.id hit.node hit.located with
+    | error issue => rfl
+    | ok scope => cases scope <;> rfl
 
 /-- Select one actual positive condition alternative, retaining its common
 ancestors, unrelated alternatives and exceptions. The branch must be a
