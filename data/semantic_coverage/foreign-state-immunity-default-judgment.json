@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_052",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Immunity.DefaultJudgmentAndAppeal",
+    "theorem": "CnLaw.Semantics.Constitutional.Immunity.DefaultJudgmentAndAppeal.art18_default_judgment_iff"
+  }
+]
