@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_005",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.PublicOffice.NationalityTransitionalValidity",
+    "theorem": "CnLaw.Semantics.Constitutional.PublicOffice.NationalityTransitionalValidity.art17_transitional_validity_iff"
+  }
+]
