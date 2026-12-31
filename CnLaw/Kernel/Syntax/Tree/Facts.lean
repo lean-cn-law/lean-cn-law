@@ -275,6 +275,17 @@ structure SourceRatioObservation where
   baseMarker : Option (Nat × SourceAtomicMeaning)
   deriving DecidableEq
 
+/-- An explicit source-bound restriction can have no declared scope
+identity. Preserve the actual predicate, subject, attachment and domain
+occurrences in the same within-scope observation. The external candidate
+identity remains a case key, not a fabricated source declaration. -/
+structure ScopeOccurrence where
+  predicate : Nat
+  subject : Nat
+  attachment : Nat
+  domain : Nat
+  deriving DecidableEq
+
 inductive FactRole where
   | ratioObservation (evidence : SourceRatioObservation)
   | instrumentalControl (evidence : InstrumentalControlEvidence)
@@ -286,6 +297,7 @@ inductive FactRole where
   | applicability (law : ObjectId) (provision : Option StatutoryReference) (operation holder item : ObjectId)
   | qualifiedRelation (subject predicate qualifier target : ObjectId)
   | withinScope (scope action member : ObjectId)
+      (source : Option ScopeOccurrence := none)
   | action (actor verb person target owner : ObjectId)
   | contextualAction (actor verb : ObjectId) (contexts : List TemporalContextOccurrence)
       (target owner : ObjectId)

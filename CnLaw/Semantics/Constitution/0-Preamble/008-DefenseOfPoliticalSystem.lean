@@ -30,7 +30,7 @@ formalized_article preamble
         | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
         | ADP .adjunction .obl
           | ADP "在"
-          | NOUN "一定范围" .obl
+          | NOUN "一定范围" .obl => model restrictedDomain : SourceOperation := .unspecifiedDomain
           | ADP "内" .case
         | ADV "长期" .advmod => model extendedDuration : LexicalPredicateModifier := .extendedDuration
         | VERB "存在" => model persistClassStruggle : ObjectId := ⟨"cn.preamble.persistClassStruggle"⟩
@@ -63,8 +63,44 @@ end CnLaw.Semantics.Constitution.Preamble.Paragraph08
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage
 import CnLaw.Semantics.Constitution.«0-Preamble».«008-DefenseOfPoliticalSystem»
+import CnLaw.Kernel.Syntax.Tree.Qualification
 
 open CnLaw CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage in
 #guard checks Preamble.Paragraph08.preamble (.ordinary 0) 8
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+private def unknownScope8 (e : Edition) : Option Bool := do
+  let a := Preamble.Paragraph08.preamble
+  let db ← (registryFor [a]).toOption
+  let s ← (db.atEdition (a.key `paragraph8.sentence1) e).toOption
+  let scope ← (query s `paragraph8.sentence1.restrictedDomain).toOption
+  let action ← (query s `paragraph8.sentence1.persistClassStruggle).toOption
+  let subject ← (query s `paragraph8.sentence1.classStruggle).toOption
+  let unrelated ← (query s `paragraph8.sentence1.eliminateClass).toOption
+  let frame ← (action.cursor.predicateContentFor none).toOption
+  let other ← (unrelated.cursor.predicateContentFor none).toOption
+  let domain : CnLaw.Objects.ObjectId := ⟨"fixture.observed-domain"⟩
+  let key ← (frame.unspecifiedDomainDemand domain (1 : Nat)).toOption
+  let .withinScope observed actionId member (some source) := key.role | none
+  let parent ← scope.cursor.parent?
+  guard (scope.cursor.spelling == "一定范围" && scope.cursor.objectReference.toOption.isNone &&
+    scope.cursor.binding.bind (·.meaning) == some (.operation .unspecifiedDomain) &&
+    scope.cursor.modality.isNone && frame.modal.isNone &&
+    key.site == s.record.site && key.occurrence == scope.id && observed == domain &&
+    source.predicate == action.id && source.subject == subject.id &&
+    source.domain == scope.id && source.attachment == parent.id &&
+    actionId == ⟨"cn.preamble.persistClassStruggle"⟩ && member == ⟨"cn.preamble.classStruggle"⟩)
+  let wrongDomain ← (frame.unspecifiedDomainDemand ⟨"fixture.different-domain"⟩ (1 : Nat)).toOption
+  let wrongSource : FactKey Nat := {
+    key with
+    role := .withinScope observed actionId member (some { source with predicate := unrelated.id }) }
+  return key.read [] == .undetermined &&
+    key.read [(key,.established)] == .established && key.read [(key,.negated)] == .negated &&
+    key.read [(wrongDomain,.established)] == .undetermined &&
+    key.read [(wrongSource,.established)] == .undetermined &&
+    key.read [({key with instanceId := 2},.established)] == .undetermined &&
+    key.read [(key,.established),(key,.negated)] == .undetermined &&
+    (other.unspecifiedDomainDemand domain (1 : Nat)).toOption.isNone
+#guard supportedEditions.all fun e => unknownScope8 e == some true
 CNLAW-END-TESTS -/

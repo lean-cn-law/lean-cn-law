@@ -169,6 +169,7 @@ VALUE_LABELS = {
     "comparisonDomain": ("比较范围", "comparison domain", "domaine de comparaison"),
     "comparisonScale": ("比较尺度", "comparison scale", "échelle de comparaison"),
     "cohortMember": ("群组成员选择", "cohort member selection", "sélection d’un membre de cohorte"),
+    "unspecifiedDomain": ("范围受限但边界未明确", "restricted domain with unspecified bounds", "domaine restreint aux limites non précisées"),
     "partitivePortion": ("整体中的部分", "portion of a whole", "partie d’un tout"),
     "oneWay": ("单向", "one-way", "unidirectionnel"), "mutual": ("相互", "mutual", "mutuel"),
     "imperfective": ("未完成体", "imperfective", "imperfectif"), "perfective": ("完整体", "perfective", "perfectif"), "perfect": ("完成体", "perfect", "parfait"), "prospective": ("将然体", "prospective", "prospectif"),

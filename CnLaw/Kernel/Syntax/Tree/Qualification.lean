@@ -172,6 +172,39 @@ def BoundTarget.scopedDemand (t : BoundTarget s) (event : T) : Except Failure (S
     ⟨site,prescribes.id,event,.relation (← law.objectId) (← prescribes.objectId) limit⟩,
     ⟨site,t.member.id,event,.withinScope limit (← t.frame.predicate.objectId) member⟩⟩
 
+/-- Ask the existing within-scope observation about an externally
+identified candidate domain at the actual source restriction. A source
+with no identified boundary supplies no conclusion by itself. The
+question is bound to the actual predicate, subject and oblique, not a
+caller-supplied source identity or any nearby predicate. -/
+def PredicateContent.unspecifiedDomainDemand (frame : PredicateContent s)
+    (candidate : ObjectId) (event : T) : Except Failure (FactKey T) := do
+  unless !candidate.key.trimAscii.isEmpty do throw .missingEvidence
+  let some subject := frame.subject | throw .missingField
+  let (head,qualifications) ← subject.nominalStructure
+  unless qualifications.isEmpty && subject.projectedGroup.isNone do throw .wrongSource
+  let member ← head.objectId
+  let action ← frame.predicate.actionIdentity
+  let mut restrictedSources : List (Cursor s × Cursor s) := []
+  for attachment in frame.obliques do
+    let g := attachment.node.row.grammar
+    unless g.dependency == some .obl do throw .wrongSource
+    let body ← if g.adjunction then do
+      let some (_,body) := attachment.adposition .obl | throw .wrongSource
+      pure body
+    else pure attachment
+    if body.operation.toOption == some .unspecifiedDomain then
+      let label := body.node.row.grammar
+      unless body.node.children.isEmpty && !label.adjunction &&
+          label.category == .lex .NOUN && label.dependency == some .obl do throw .wrongSource
+      let [payload] ← body.semanticPayloads | throw .conflict
+      unless payload.identity.isNone && payload.referent.isNone &&
+        payload.meaning == some (.operation .unspecifiedDomain) do throw .wrongSource
+      restrictedSources := (attachment,body) :: restrictedSources
+  let [(attachment,domain)] := restrictedSources | throw (if restrictedSources.isEmpty then .missingEvidence else .conflict)
+  let source : ScopeOccurrence := ⟨frame.predicate.id,head.id,attachment.id,domain.id⟩
+  return ⟨s.record.site,domain.id,event,.withinScope candidate action member (some source)⟩
+
 /-- A category is not a particular actor. An explicitly conditioned
 qualifier narrows the class, including through an edition-bound term. -/
 private def declaredClass (n : Cursor s) : Except Failure (ObjectId × ObjectId) := do

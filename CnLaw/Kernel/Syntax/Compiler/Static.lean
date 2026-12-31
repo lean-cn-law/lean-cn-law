@@ -437,6 +437,13 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
     let .token _ := shape | bad tag "linguistic modality requires an actual lexical occurrence"
     unless linguisticForces.size == 1 && linguisticFlavors.size == 1 && !attachment &&
       pos == .lex .AUX && relation == some .aux do bad tag "invalid linguistic modality source"
+  let domains := f.values.filter (fun payload => payload.meaning == some (.operation .unspecifiedDomain))
+  unless domains.isEmpty do
+    let .token _ := shape | bad tag "invalid unspecified domain source"
+    let #[domain] := domains | bad tag "invalid unspecified domain source"
+    unless f.values.size == 1 && !attachment &&
+      pos == .lex .NOUN && relation == some .obl do bad tag "invalid unspecified domain source"
+    unless domain.identity.isNone && domain.referent.isNone do bad tag "invalid unspecified domain source"
   let eventTimes := f.values.filter fun payload => payload.meaning.any SourceAtomicMeaning.isEventTimeRelation
   unless eventTimes.isEmpty do
     let .token _ := shape | bad tag "relative event time requires an actual lexical connective"

@@ -255,6 +255,7 @@ private def scalar (k t : Name) (arg : Lean.Syntax) : Option Field := do
   | `CnLaw.Syntax.SourceOperation, `comparisonScale => some (valueOf k (.comparisonScale : CnLaw.Syntax.SourceOperation))
   | `CnLaw.Syntax.SourceOperation, `cohortMember => some (valueOf k (.cohortMember : CnLaw.Syntax.SourceOperation))
   | `CnLaw.Syntax.SourceOperation, `partitivePortion => some (valueOf k (.partitivePortion : CnLaw.Syntax.SourceOperation))
+  | `CnLaw.Syntax.SourceOperation, `unspecifiedDomain => some (valueOf k (.unspecifiedDomain : CnLaw.Syntax.SourceOperation))
   | `CnLaw.VotingThreshold.DenominatorBase, `totalEligible => some (valueOf k (.totalEligible : CnLaw.VotingThreshold.DenominatorBase))
   | `CnLaw.VotingThreshold.RatioTokenRole, `division => some (valueOf k (.division : CnLaw.VotingThreshold.RatioTokenRole))
   | `CnLaw.VotingThreshold.RatioTokenRole, `proportionHead => some (valueOf k (.proportionHead : CnLaw.VotingThreshold.RatioTokenRole))

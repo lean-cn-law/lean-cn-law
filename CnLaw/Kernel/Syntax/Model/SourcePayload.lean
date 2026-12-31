@@ -58,6 +58,10 @@ inductive SourceOperation where
   | upperExtremum | lowerExtremum | comparisonDomain | comparisonScale
   -- A member of a cohort is not a proportional portion of a whole.
   | cohortMember | partitivePortion
+  /-- A source restricts the assertion to a domain whose actual identity
+  or boundary it does not supply. Not numerical extent, universal scope,
+  or an observation that the restriction is satisfied. -/
+  | unspecifiedDomain
   deriving DecidableEq, BEq
 
 def SourceOperation.isExtremum : SourceOperation → Bool

@@ -237,4 +237,17 @@ formalized_article overlappingNominalLinks retained_from false where
         | NOUN "C"
     | VERB "acts"
 
+/-- invalid unspecified domain source -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongScopeRole retained_from false where
+  | S passage source 1 "1"
+    | NOUN "scope" .obj => model extent : SourceOperation := .unspecifiedDomain
+
+/-- invalid unspecified domain source -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongScopePhrase retained_from false where
+  | S passage source 1 "1"
+    | NOUN .obl model extent : SourceOperation := .unspecifiedDomain
+      | NOUN "scope"
+
 end StaticArtifactFixture
