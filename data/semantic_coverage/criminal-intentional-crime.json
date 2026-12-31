@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "14",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IntentionalCrime",
+    "theorem": "CnLaw.Semantics.CriminalIntentionalCrime.art14_intentional_crime_definition_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "14",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IntentionalCrime",
+    "theorem": "CnLaw.Semantics.CriminalIntentionalCrime.art14_intentional_crime_liability_iff"
+  }
+]
