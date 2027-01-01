@@ -1,0 +1,32 @@
+[
+  {
+    "law_id": "cn_06_023",
+    "article": "35",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.LiabilityAndSupplementary",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.LiabilityAndSupplementary.art35_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.LiabilityAndSupplementary",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.LiabilityAndSupplementary.art36_discipline_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.LiabilityAndSupplementary",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.LiabilityAndSupplementary.art36_criminal_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.LiabilityAndSupplementary",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.LiabilityAndSupplementary.art37_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.LiabilityAndSupplementary",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.LiabilityAndSupplementary.art38_effective_iff"
+  }
+]
