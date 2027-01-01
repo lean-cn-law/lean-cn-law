@@ -1,0 +1,20 @@
+{
+  "id": "savings_administration_regulation",
+  "department": "Economic",
+  "local_file": "corpus/savings_administration_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1449",
+  "title_zh": "储蓄管理条例",
+  "title_en": "Savings Deposit Administration Regulation",
+  "norm_level": "adminRegulation",
+  "enacted_date": "1992-12-11",
+  "amended_date": "2011-01-08",
+  "effective_date": "1993-03-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "b01ef46731b489b71470e1ee414ae1c8ff04db39ef5ce4138a54857808c09a5e",
+  "bytes": 9037,
+  "lines": 167,
+  "document_number": "中华人民共和国国务院令第107号"
+}

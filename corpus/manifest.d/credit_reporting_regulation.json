@@ -1,0 +1,20 @@
+{
+  "id": "credit_reporting_regulation",
+  "department": "Economic",
+  "local_file": "corpus/credit_reporting_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=362",
+  "title_zh": "征信业管理条例",
+  "title_en": "Regulations on the Administration of the Credit Reporting Industry",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2013-01-21",
+  "amended_date": "2013-01-21",
+  "effective_date": "2013-03-15",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "cb35bc1d141ff68e75a2044857a1f9190c9739c0d8e8a821b55b8d2fe8a36245",
+  "bytes": 18962,
+  "lines": 244,
+  "document_number": "中华人民共和国国务院令第631号"
+}

@@ -339,6 +339,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.TemporalValidity.unique_sound
 -- CnLaw.Kernel.TextPosition
 #print axioms CnLaw.PinnedRef.validIn_sound
+#print axioms CnLaw.TextPosition.existsInStatutes_eq_any
 #print axioms CnLaw.TextPosition.ofLoc_hasPath
 #print axioms CnLaw.TextPosition.ofPath_hasPath
 #print axioms CnLaw.TextPosition.other_snapshot_not_resolved
@@ -530,6 +531,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.bride_price_rules_numbering_ok
 #print axioms CnLaw.Generated.cac_cross_border_flows_2024_increasing_ok
 #print axioms CnLaw.Generated.cac_cross_border_flows_2024_numbering_ok
+#print axioms CnLaw.Generated.certified_public_accountants_law_2027_increasing_ok
+#print axioms CnLaw.Generated.certified_public_accountants_law_2027_numbering_ok
 #print axioms CnLaw.Generated.child_labor_prohibition_increasing_ok
 #print axioms CnLaw.Generated.child_labor_prohibition_numbering_ok
 #print axioms CnLaw.Generated.civil_code_contract_general_interp_increasing_ok
@@ -588,12 +591,16 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.consumer_protection_impl_numbering_ok
 #print axioms CnLaw.Generated.consumer_protection_law_increasing_ok
 #print axioms CnLaw.Generated.consumer_protection_law_numbering_ok
+#print axioms CnLaw.Generated.credit_reporting_regulation_increasing_ok
+#print axioms CnLaw.Generated.credit_reporting_regulation_numbering_ok
 #print axioms CnLaw.Generated.criminal_law_general_increasing_ok
 #print axioms CnLaw.Generated.criminal_law_general_numbering_ok
 #print axioms CnLaw.Generated.detention_center_regulation_increasing_ok
 #print axioms CnLaw.Generated.detention_center_regulation_numbering_ok
 #print axioms CnLaw.Generated.disability_allowance_measures_increasing_ok
 #print axioms CnLaw.Generated.disability_allowance_measures_numbering_ok
+#print axioms CnLaw.Generated.drug_medical_food_ad_review_measures_increasing_ok
+#print axioms CnLaw.Generated.drug_medical_food_ad_review_measures_numbering_ok
 #print axioms CnLaw.Generated.earthquake_forecast_administration_regulation_increasing_ok
 #print axioms CnLaw.Generated.earthquake_forecast_administration_regulation_numbering_ok
 #print axioms CnLaw.Generated.ecological_punitive_interp_increasing_ok
@@ -618,6 +625,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.foreign_related_civil_law_numbering_ok
 #print axioms CnLaw.Generated.foreign_worker_insurance_increasing_ok
 #print axioms CnLaw.Generated.foreign_worker_insurance_numbering_ok
+#print axioms CnLaw.Generated.generative_ai_service_interim_measures_increasing_ok
+#print axioms CnLaw.Generated.generative_ai_service_interim_measures_numbering_ok
 #print axioms CnLaw.Generated.gov_procurement_non_tender_measures_increasing_ok
 #print axioms CnLaw.Generated.gov_procurement_non_tender_measures_numbering_ok
 #print axioms CnLaw.Generated.government_procurement_agency_measures_increasing_ok
@@ -640,6 +649,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.gradual_retirement_decision_numbering_ok
 #print axioms CnLaw.Generated.heat_prevention_measures_increasing_ok
 #print axioms CnLaw.Generated.heat_prevention_measures_numbering_ok
+#print axioms CnLaw.Generated.highway_safety_protection_regulation_increasing_ok
+#print axioms CnLaw.Generated.highway_safety_protection_regulation_numbering_ok
 #print axioms CnLaw.Generated.iit_transition_notice_increasing_ok
 #print axioms CnLaw.Generated.iit_transition_notice_numbering_ok
 #print axioms CnLaw.Generated.illegal_employment_compensation_increasing_ok
@@ -695,6 +706,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.migrant_worker_wage_payment_regulation_numbering_ok
 #print axioms CnLaw.Generated.mineral_resources_interp_increasing_ok
 #print axioms CnLaw.Generated.mineral_resources_interp_numbering_ok
+#print axioms CnLaw.Generated.minor_online_protection_regulation_increasing_ok
+#print axioms CnLaw.Generated.minor_online_protection_regulation_numbering_ok
 #print axioms CnLaw.Generated.museum_regulation_increasing_ok
 #print axioms CnLaw.Generated.museum_regulation_numbering_ok
 #print axioms CnLaw.Generated.network_data_security_regulation_increasing_ok
@@ -759,6 +772,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.road_traffic_safety_law_numbering_ok
 #print axioms CnLaw.Generated.sale_contract_interp_increasing_ok
 #print axioms CnLaw.Generated.sale_contract_interp_numbering_ok
+#print axioms CnLaw.Generated.savings_administration_regulation_increasing_ok
+#print axioms CnLaw.Generated.savings_administration_regulation_numbering_ok
 #print axioms CnLaw.Generated.securities_futures_investment_consulting_increasing_ok
 #print axioms CnLaw.Generated.securities_futures_investment_consulting_numbering_ok
 #print axioms CnLaw.Generated.shanghai_enterprise_pension_notice_increasing_ok
@@ -803,6 +818,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.tax_hierarchy_ok
 #print axioms CnLaw.Generated.tender_bidding_law_increasing_ok
 #print axioms CnLaw.Generated.tender_bidding_law_numbering_ok
+#print axioms CnLaw.Generated.tobacco_monopoly_implementation_regulation_increasing_ok
+#print axioms CnLaw.Generated.tobacco_monopoly_implementation_regulation_numbering_ok
 #print axioms CnLaw.Generated.trade_union_law_interp_increasing_ok
 #print axioms CnLaw.Generated.trade_union_law_interp_numbering_ok
 #print axioms CnLaw.Generated.traffic_accident_interp1_increasing_ok
@@ -813,6 +830,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.unemployment_benefit_measures_numbering_ok
 #print axioms CnLaw.Generated.unemployment_insurance_regulation_increasing_ok
 #print axioms CnLaw.Generated.unemployment_insurance_regulation_numbering_ok
+#print axioms CnLaw.Generated.veterans_resettlement_regulation_2024_increasing_ok
+#print axioms CnLaw.Generated.veterans_resettlement_regulation_2024_numbering_ok
 #print axioms CnLaw.Generated.wage_payment_increasing_ok
 #print axioms CnLaw.Generated.wage_payment_numbering_ok
 #print axioms CnLaw.Generated.women_workers_protection_increasing_ok
