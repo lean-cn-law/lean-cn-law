@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "15",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.NegligentCrime",
+    "theorem": "CnLaw.Semantics.CriminalNegligentCrime.art15_negligent_crime_definition_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "15",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.NegligentCrime",
+    "theorem": "CnLaw.Semantics.CriminalNegligentCrime.art15_negligent_crime_liability_iff"
+  }
+]
