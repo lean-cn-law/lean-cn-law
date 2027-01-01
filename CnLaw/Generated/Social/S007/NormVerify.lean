@@ -3,6 +3,7 @@
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Social.WomenAtWork.EqualityAndExpiry
 import CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights
+import CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations
 import CnLaw.Semantics.Social.WomenRightsProtection.Safeguards
 import CnLaw.Semantics.Social.WomenRightsRemedies.RemedyChannels
 import CnLawNational.N.Social.S007
@@ -50,6 +51,16 @@ def NormSemanticsPilot.snapshot_cn_06_007 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",29,0,"1","禁止以恋爱、交友为由或者在终止恋爱关系、离婚之后，纠缠、骚扰妇女，泄露、传播妇女隐私和个人信息。"],"owners":["CnLaw.Semantics.Social.WomenRightsProtection.Safeguards"],"spans":[[0,47]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",29,0,"2","妇女遭受上述侵害或者面临上述侵害现实危险的，可以向人民法院申请人身安全保护令。"],"owners":["CnLaw.Semantics.Social.WomenRightsProtection.Safeguards"],"spans":[[0,38]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",30,0,"1","国家建立健全妇女健康服务体系，保障妇女享有基本医疗卫生服务，开展妇女常见病、多发病的预防、筛查和诊疗，提高妇女健康水平。"],"owners":["CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations"],"spans":[[0,59]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",30,0,"2","国家采取必要措施，开展经期、孕期、产期、哺乳期和更年期的健康知识普及、卫生保健和疾病防治，保障妇女特殊生理时期的健康需求，为有需要的妇女提供心理健康服务支持。"],"owners":["CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations"],"spans":[[0,78]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",31,0,"1","县级以上地方人民政府应当设立妇幼保健机构，为妇女提供保健以及常见病防治服务。"],"owners":["CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations"],"spans":[[0,37]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",31,0,"2","国家鼓励和支持社会力量通过依法捐赠、资助或者提供志愿服务等方式，参与妇女卫生健康事业，提供安全的生理健康用品或者服务，满足妇女多样化、差异化的健康需求。"],"owners":["CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations"],"spans":[[0,75]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",31,0,"3","用人单位应当定期为女职工安排妇科疾病、乳腺疾病检查以及妇女特殊需要的其他健康检查。"],"owners":["CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations"],"spans":[[0,40]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_007","2022-10-30",35,0,"1","国家保障妇女享有与男子平等的文化教育权利。"],"owners":["CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights"],"spans":[[0,20]],"unmappedClauses":[]}
 
@@ -189,6 +200,46 @@ def NormSemanticsPilot.snapshot_cn_06_007 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.literacyClause
     CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights.literacyProjection
+    NormSemanticsPilot.snapshot_cn_06_007)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations","key":["cn_06_007","2022-10-30",31,0,"3","用人单位应当定期为女职工安排妇科疾病、乳腺疾病检查以及妇女特殊需要的其他健康检查。","List CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.HealthRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.employerClause
+    CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.employerProjection
+    NormSemanticsPilot.snapshot_cn_06_007)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations","key":["cn_06_007","2022-10-30",30,0,"1","国家建立健全妇女健康服务体系，保障妇女享有基本医疗卫生服务，开展妇女常见病、多发病的预防、筛查和诊疗，提高妇女健康水平。","List CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.HealthRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.systemClause
+    CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.systemProjection
+    NormSemanticsPilot.snapshot_cn_06_007)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations","key":["cn_06_007","2022-10-30",31,0,"2","国家鼓励和支持社会力量通过依法捐赠、资助或者提供志愿服务等方式，参与妇女卫生健康事业，提供安全的生理健康用品或者服务，满足妇女多样化、差异化的健康需求。","List CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.HealthRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.participationClause
+    CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.participationProjection
+    NormSemanticsPilot.snapshot_cn_06_007)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations","key":["cn_06_007","2022-10-30",31,0,"1","县级以上地方人民政府应当设立妇幼保健机构，为妇女提供保健以及常见病防治服务。","List CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.HealthRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.localClause
+    CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.localProjection
+    NormSemanticsPilot.snapshot_cn_06_007)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations","key":["cn_06_007","2022-10-30",30,0,"2","国家采取必要措施，开展经期、孕期、产期、哺乳期和更年期的健康知识普及、卫生保健和疾病防治，保障妇女特殊生理时期的健康需求，为有需要的妇女提供心理健康服务支持。","List CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.HealthRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.specificClause
+    CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.specificProjection
     NormSemanticsPilot.snapshot_cn_06_007)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.WomenRightsProtection.Safeguards","key":["cn_06_007","2022-10-30",21,0,"1","禁止虐待、遗弃、残害、买卖以及其他侵害女性生命健康权益的行为。","List CnLaw.Semantics.Social.WomenRightsProtection.Safeguards.SafeguardsClause","enumeration"]}
