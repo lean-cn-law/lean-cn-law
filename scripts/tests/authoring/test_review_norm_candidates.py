@@ -46,4 +46,51 @@ class ReviewNormCandidateTests(unittest.TestCase):
                        {**d,"edition":"2021-01-01"},{**d,"items":"Other.items"}):
             with self.assertRaises(ValueError):
                 validate_workbench_norm(ROOT,{"normSelection":forged},p.law,p.edition,forged)
+    def test_actual_identical_quotation_different_law_provider(self):
+        # These independent archive locations have literally identical text AND
+        # identical Norm payloads. Only exact law/edition/provision and provider
+        # custody distinguish them. No native model for the second law is implied.
+        from verification.norm_verify_generation import ROOT
+        from verification.generate_national_corpus_shards import _rows
+        from normverify_scaffold import resolve_official_articles, load_national_norms, parse_article_specs
+        pairs=[]
+        for law,edition,article in (("cn_01_001","2018-03-11","120"),
+                                    ("cn_02_009","2001-02-28","24")):
+            provider=select_provider(ROOT,law,edition)
+            self.assertIsNotNone(provider)
+            archive=resolve_official_articles(law,[],edition=edition,root=ROOT)
+            self.assertTrue(archive.pinned and archive.registered_complete_text)
+            [(paragraph,sentence,quotation)]=list(_rows(archive.articles[article]))
+            [record]=load_national_norms(law,parse_article_specs([article]),root=ROOT)[article]
+            self.assertEqual(record.quote,quotation)
+            self.assertEqual(record.paragraph_path,str(paragraph))
+            self.assertEqual(record.refs,())
+            # Validator-only envelope from actual independent facts, not a native
+            # source identity or a publicly approved producer artifact.
+            src={"law":law,"edition":edition,"registration":"registered",
+                 "articleKey":article,"quotation":quotation,"position":{"articleKey":article,"path":[paragraph,sentence]}}
+            norm={"kind":record.kind,"who":record.who,"what":record.what,
+                  "conditions":list(record.cond),"exceptions":list(record.exc),
+                  "when":record.when,"amount":record.amt,"scope":record.scope,"quote":record.quote,"refs":[]}
+            row={"source":src,"normSourceCandidates":{"source":deepcopy(src),"status":"exact-source-candidates",
+                 "nationalSourceDigest":provider.sha256,"effective":provider.effective,"records":[norm]}}
+            self.assertEqual(validate_norm_rows([row],provider),1)
+            pairs.append((provider,row))
+        (a,ra),(b,rb)=pairs
+        self.assertEqual(ra["source"]["quotation"],rb["source"]["quotation"])
+        self.assertEqual(ra["normSourceCandidates"]["records"],rb["normSourceCandidates"]["records"])
+        self.assertNotEqual(a.sha256,b.sha256)
+        for good,own,foreign,other in ((a,ra,b,rb),(b,rb,a,ra)):
+            with self.assertRaises(ValueError):validate_norm_rows([own],foreign)
+            forged=deepcopy(own)
+            forged["normSourceCandidates"]=deepcopy(other["normSourceCandidates"])
+            with self.assertRaises(ValueError):validate_norm_rows([forged],good)
+            # Even if a foreign record envelope is relabelled with the local
+            # coordinates, its actual foreign custody digest is rejected.
+            forged["normSourceCandidates"]["source"]=deepcopy(own["source"])
+            with self.assertRaises(ValueError):validate_norm_rows([forged],good)
+            with self.assertRaises(ValueError):
+                validate_workbench_norm(ROOT,{"normSelection":descriptor(foreign),"groups":[]},
+                                        good.law,good.edition,descriptor(foreign))
+
 if __name__=="__main__":unittest.main()
