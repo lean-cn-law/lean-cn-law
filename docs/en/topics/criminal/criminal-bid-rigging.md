@@ -22,7 +22,14 @@ Article 223 of the Criminal Law provides: where bidders collude with each other 
 
 - Paragraph 1: [bidder established, collusion on quotations established, harm established, circumstances serious established] → established; bidder negated → negated; collusion negated → negated; harm to the tenderer or other bidders negated → negated; circumstances serious negated → negated; bidder undetermined with the rest established → undetermined; circumstances serious undetermined with the rest established → undetermined.
 - Paragraph 2: [bidder established, collusion with the tenderer established, harm to the lawful interests of the State, the collective or citizens established] → established; bidder negated → negated; collusion with the tenderer negated → negated; harm negated → negated; bidder undetermined with the rest established → undetermined; harm undetermined with the rest established → undetermined.
-- Penalty application: [para 1 established, para 2 negated] → applicable; [para 1 negated, para 2 established] → applicable; [both established] → applicable; [both negated] → not applicable; [para 1 established, para 2 undetermined] → applicable; [para 1 undetermined, para 2 established] → applicable; [para 1 undetermined, para 2 negated] → undetermined; [both undetermined] → undetermined.
+- Penalty application depends on the findings under both paragraphs. All nine combinations follow.
+
+| Paragraph 1 and paragraph 2 | Para. 2 established | Para. 2 negated | Para. 2 undetermined |
+| --- | --- | --- | --- |
+| Para. 1 established | Applies | Applies | Applies |
+| Para. 1 negated | Applies | Does not apply | Undetermined |
+| Para. 1 undetermined | Applies | Undetermined | Undetermined |
+
 - Month bounds: 5 negated / 6 and 36 established / 37 negated.
 
 ## Questions for legal review

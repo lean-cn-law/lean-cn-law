@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 第二百二十三条第一款（构成要件） | 投标人 ∧ 相互串通投标报价 ∧ 损害招标人或者其他投标人利益 ∧ 情节严重 → 构成要件成立；投标人主体、相互串通投标报价、损害招标人或者其他投标人利益或情节严重任一要件不成立的不成立。 | `art223_para1_elements_iff`, `art223_para1_elements_negated_iff`, `art223_para1_elements_edges` |
 | 第二百二十三条第二款（构成要件） | 投标人 ∧ 与招标人串通投标 ∧ 损害国家、集体、公民的合法利益 → 情形成立；第2款条文未写明“情节严重”，不擅自添加该前提；任一要件不成立的不成立。 | `art223_para2_elements_iff`, `art223_para2_elements_negated_iff`, `art223_para2_elements_edges` |
-| 第二百二十三条（处罚适用判定） | 第1款构成要件成立 ∨ 第2款构成要件成立（三值强 Kleene 析取）→ 依第1款的规定处罚；两款均不成立的不适用。 | `art223_penalty_application_iff`, `art223_penalty_application_negated_iff`, `art223_penalty_application_edges` |
+| 第二百二十三条（处罚适用判定） | 九组输入中，任一款成立的五组适用，两款均否定的一组不适用。仅第1款否定而第2款未定、仅第2款否定而第1款未定、两款均未定的三组保留未定。 | `art223_penalty_application_iff`, `art223_penalty_application_negated_iff`, `art223_penalty_application_edges` |
 | 有期徒刑幅度 | “处三年以下有期徒刑或者拘役”的有期徒刑部分为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）；拘役、罚金不在本模型。 | `art223_fixed_term_bounds_iff`, `art223_fixed_term_bounds_negated_iff`, `art223_fixed_term_bounds_edges` |
 
 **未纳入本模块。** “投标人”“相互串通投标报价”“损害招标人或者其他投标人利益”“情节严重”“与招标人串通投标”“损害国家、集体、公民的合法利益”的认定，拘役、罚金数额的裁量、自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。

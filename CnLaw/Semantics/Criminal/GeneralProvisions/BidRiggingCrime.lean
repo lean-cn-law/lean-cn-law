@@ -169,6 +169,7 @@ theorem art223_penalty_application_edges :
     art223PenaltyApplication.expected ⟨.negated, .negated⟩ = .negated ∧
     art223PenaltyApplication.expected ⟨.established, .undetermined⟩ = .established ∧
     art223PenaltyApplication.expected ⟨.undetermined, .established⟩ = .established ∧
+    art223PenaltyApplication.expected ⟨.negated, .undetermined⟩ = .undetermined ∧
     art223PenaltyApplication.expected ⟨.undetermined, .negated⟩ = .undetermined ∧
     art223PenaltyApplication.expected ⟨.undetermined, .undetermined⟩ = .undetermined := by
   decide
