@@ -204,6 +204,25 @@ def Archive.exactSource (db : Archive E Grammar Value) (choice : Edition.WindowL
   | [site] => return site
   | _ => throw .conflict
 
+/-- The exact source reader succeeds on a genuinely unique independently
+pinned printed owner. This is a proof of the existing lookup, not another
+source-selection mechanism. -/
+theorem Archive.exactSource_single (db : Archive E Grammar Value)
+    (edition : E) (ref : Edition.Reference) (key : ProvisionId) (site : Site)
+    (identified : db.reference edition = some ref)
+    (law : site.source.provision.law = .registered ref.instrument)
+    (version : site.source.provision.edition = ref.key)
+    (owners : db.sourceOwners edition site.source.provision = .ok [key])
+    (pinned : db.corpus key ref = some site)
+    (siteMatch : site.matches key ref = true) :
+    db.exactSource (.unique edition ref) site.source = .ok site := by
+  have lawSelf : (LawSource.LawIdentity.registered ref.instrument ==
+      LawSource.LawIdentity.registered ref.instrument) = true := by
+    change (ref.instrument == ref.instrument) = true
+    simp
+  simp [Archive.exactSource,identified,law,version,owners,pinned,siteMatch,lawSelf,bind,Except.bind]
+  <;> rfl
+
 /-- Evidence uses the original observation boundary and the existing
 version index. A missing clock, ambiguous version, or quotation mismatch
 never supplies an affirmative source validation. -/
@@ -685,6 +704,43 @@ def interpretGroupReadingFormulaLocated {groupName : Lean.Name} (root : Hit s na
     none (some (target.id,operation))
   let plan := scope.active ConditionFormula.withException
   return (plan.evaluate (fun _ => .undetermined),scope.inputLocations)
+
+/-- Proof-facing compilation of a conditional alternative on a local raw
+index. This is exactly the same structural formula fold as the selected
+query; it confers neither source identity nor legal applicability. -/
+def compileGroupingFormulaIndex (index : Index Grammar Value) (rootName groupName : Lean.Name)
+    (operation : ConditionGrouping) :
+    Except ConditionError (ConditionFormula × List (Lean.Name × Nat)) := do
+  let some root := index.named[rootName]? | throw .missingRoot
+  let some target := index.named[groupName]? | throw .missingRoot
+  match located : index.nodes[root]? with
+  | none => throw .invalidScope
+  | some node =>
+    let some targetNode := index.nodes[target]? | throw .invalidScope
+    unless node.start ≤ targetNode.start && target ≤ root do throw .invalidScope
+    let scope ← formulaScopeAt index root node located true none (some (target,operation))
+    let plan := scope.active ConditionFormula.withException
+    return (plan.evaluate (fun _ => .undetermined),scope.inputLocations)
+
+/-- A real selected query is the compact raw formula of its exact index.
+The query must still carry its registered site and actual named hits. -/
+theorem interpretGroupReadingFormulaLocated_index {groupName : Lean.Name} (root : Hit s name)
+    (target : Hit s groupName) (operation : ConditionGrouping) :
+    interpretGroupReadingFormulaLocated root target operation =
+      compileGroupingFormulaIndex s.record.tree.index name groupName operation := by
+  symm
+  simp [compileGroupingFormulaIndex,interpretGroupReadingFormulaLocated,root.bound,target.bound,target.located]
+  split
+  · rename_i absent
+    have impossible : (none : Option (Occurrence Grammar Value)) = some root.node :=
+      absent.symm.trans root.located
+    cases impossible
+  · rename_i node found
+    have same : node = root.node := Option.some.inj (found.symm.trans root.located)
+    subst node
+    by_cases bounds : root.node.start ≤ target.node.start ∧ target.id ≤ root.id
+    · simp only [if_pos bounds]
+    · simp only [if_neg bounds]
 
 /-- Existing query interface, now evaluated from the same canonical
 first-order source program rather than an opaque per-reading closure. -/

@@ -193,6 +193,21 @@ def registryFor [DecidableEq E] (archive : CorpusData E) (reference : E → Opti
   let resolve := ownerPin archive owners
   registry reference (readCorpus archive resolve) resolve articles
 
+/-- Source-point proofs reuse the actual indexed published-corpus owner's
+reverse address lookup, without normalizing the full registry. -/
+theorem registryFor_sourceOwners_exact [DecidableEq E] (archive : CorpusData E)
+    (reference : E → Option Edition.Reference) (articles : List (Input E))
+    (db : Registry E) (built : registryFor archive reference articles = .ok db) :
+    db.sourceOwners = addressOwnerLookup articles := by
+  cases indexed : ownerIndex articles with
+  | error issue => simp [registryFor,indexed,bind,Except.bind] at built
+  | ok owners =>
+    have actual : registry reference (readCorpus archive (ownerPin archive owners))
+        (ownerPin archive owners) articles = .ok db := by
+      simpa [registryFor,indexed,bind,Except.bind] using built
+    exact registry_sourceOwners_exact reference (readCorpus archive (ownerPin archive owners))
+      (ownerPin archive owners) articles (fun _ _ _ => []) db actual
+
 /-- The exact successful indexed registry shares its declared model resolver
 with the actual registered source base. No model is inferred from mere
 source ownership or from another registry. -/

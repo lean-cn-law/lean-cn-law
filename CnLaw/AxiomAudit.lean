@@ -427,10 +427,12 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.RetainedSource.namedQuery_reusesRoot
 -- CnLaw.Kernel.Syntax.Source.Changes
 #print axioms CnLaw.Syntax.Static.Archive.atEdition_fromRecord
+#print axioms CnLaw.Syntax.Static.Archive.selectedPoint_fromRecord
 #print axioms CnLaw.Syntax.Static.Article.entries_bindPin
 #print axioms CnLaw.Syntax.Static.Article.key_nonempty
 #print axioms CnLaw.Syntax.Static.Article.roster_entries_bindPin
 #print axioms CnLaw.Syntax.Static.EntryTemplate.bindPin_congr
+#print axioms CnLaw.Syntax.Static.addressOwners_single
 #print axioms CnLaw.Syntax.Static.checkedIndexGroups_flatMap
 #print axioms CnLaw.Syntax.Static.checkedIndex_append
 #print axioms CnLaw.Syntax.Static.checkedIndex_complete
@@ -469,10 +471,12 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.prepareScopedRows_exact
 #print axioms CnLaw.Syntax.Static.prepareScopedTable_exact
 -- CnLaw.Kernel.Syntax.Static
+#print axioms CnLaw.Syntax.Static.Archive.exactSource_single
 #print axioms CnLaw.Syntax.Static.Hit.query_exact
 #print axioms CnLaw.Syntax.Static.Selected.corpus_exact
 #print axioms CnLaw.Syntax.Static.evaluate_of_plan
 #print axioms CnLaw.Syntax.Static.evidence_exact
+#print axioms CnLaw.Syntax.Static.interpretGroupReadingFormulaLocated_index
 #print axioms CnLaw.Syntax.Static.interpretLocated_index
 #print axioms CnLaw.Syntax.Static.interpret_status_index
 #print axioms CnLaw.Syntax.Static.rule_active
@@ -501,6 +505,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Corpus.ownerPin_exact
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_model_usesDeclarations
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_record_complete
+#print axioms CnLaw.Syntax.Static.Corpus.registryFor_sourceOwners_exact
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_stableTemplate_complete
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_stableTemplates_complete
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_targets_usesDeclarations
@@ -595,6 +600,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.registry_model_fromComponents
 #print axioms CnLaw.Syntax.Static.registry_model_usesDeclarations
 #print axioms CnLaw.Syntax.Static.registry_record_complete
+#print axioms CnLaw.Syntax.Static.registry_sourceOwners_exact
 #print axioms CnLaw.Syntax.Static.registry_targets_usesDeclarations
 #print axioms CnLaw.Syntax.Static.resolveAtom_fromDirect
 #print axioms CnLaw.Syntax.Static.resolveAtom_fromDirectCitation

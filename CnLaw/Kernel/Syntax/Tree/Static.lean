@@ -1857,6 +1857,42 @@ theorem registry_modelWithOrigin_projection (reference : E → Option Edition.Re
             exact @resolveDefinitionWithOrigin_projects E first.domain.equal base scopes table owner e name
     · simp [registry,registryUsing,instrument,bind,Except.bind] at built
 
+/-- The actual registered printed-address reader is precisely the source
+address index. Point proofs can use the local owner roster instead of
+reducing all registered declaration/model callbacks. -/
+theorem registry_sourceOwners_exact (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (pin : ProvisionId → E → Option Site) (articles : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (db : Registry E) (built : registry reference corpus pin articles targets = .ok db) :
+    db.sourceOwners = addressOwnerLookup articles := by
+  cases articles with
+  | nil => simp [registry,registryUsing] at built
+  | cons first rest =>
+    by_cases instrument : (first :: rest).all (·.instrument == first.instrument) = true
+    · cases declared : declarations (first :: rest) with
+      | error issue => simp [registry,registryUsing,instrument,declared,bind,Except.bind] at built
+      | ok tables =>
+        rcases tables with ⟨table,exports,scopes⟩
+        cases entries : (first :: rest).mapM (·.entries pin) with
+        | error issue => simp [registry,registryUsing,instrument,declared,entries,bind,Except.bind] at built
+        | ok rows =>
+          cases registered : register reference corpus rows.flatten (registryTargets exports scopes targets) with
+          | error issue =>
+            simp [registry,registryUsing,rawDeclarationReaders,instrument,declared,entries,registered,
+              bind,Except.bind] at built
+          | ok base =>
+            simp [registry,registryUsing,rawDeclarationReaders,instrument,declared,entries,registered,
+              bind,Except.bind] at built
+            change Except.ok { base with
+              model := @resolveDefinition E first.domain.equal base scopes table
+              modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal base scopes table)
+              sourceOwners := addressOwnerLookup (first :: rest) } = Except.ok db at built
+            have exactDb := Except.ok.inj built
+            subst db
+            rfl
+    · simp [registry,registryUsing,instrument,bind,Except.bind] at built
+
 /-- The actual model callback is the same checked resolver over the registered
 source base and actual declarations. A record certificate cannot be mistaken
 for a proof that an arbitrary role binding resolved. -/

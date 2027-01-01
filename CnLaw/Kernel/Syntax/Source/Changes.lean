@@ -430,19 +430,37 @@ private def addressRuns (scope : Interval)
         result := (⟨bound,next-1⟩,number,address) :: result
   return result.reverse
 
-/-- Index only intersections of actual declaration intervals. Do not
-materialize any edition tree or enumerate the edition domain. -/
-def addressOwners (articles : List (Article E G V)) :
+/-- The reverse printed-address index depends only on declared address
+geometry, never the sentence's annotated token tree. This first-order
+projection is also the small input for source-point equality proofs. -/
+structure AddressDeclaration (E : Type) where
+  instrument : String
+  owner : ProvisionId
+  domain : Edition.EditionOrdinals E
+  scope : Interval
+  numbers : List (Interval × ArticleId)
+  addresses : List (Interval × LawSource.ArticlePosition)
+
+def addressDeclarations (articles : List (Article E G V)) : List (AddressDeclaration E) :=
+  articles.flatMap fun article => article.sentences.map fun sentence =>
+    ⟨article.instrument,article.key sentence.owner,article.domain,
+      article.scope.intersect sentence.scope,sentence.numbers,sentence.addresses⟩
+
+def AddressDeclaration.runs (declaration : AddressDeclaration E) :
+    Except Failure (List (Interval × ArticleId × LawSource.ArticlePosition)) :=
+  addressRuns declaration.scope declaration.numbers declaration.addresses
+
+/-- The exact reverse index over the compact declared geometry. Its
+lookup retains the original instrument, printed address and ordinal tests. -/
+def addressOwnersFromDeclarations (declarations : List (AddressDeclaration E)) :
     Except Failure (E → LawSource.Provision → List ProvisionId) := do
   let mut index : AddressIndex E := {}
-  for article in articles do
-    for sentence in article.sentences do
-      for (scope,number,address) in
-          ← addressRuns (article.scope.intersect sentence.scope) sentence.numbers sentence.addresses do
-        let entry : AddressEntry E :=
-          ⟨article.instrument,number,address,article.key sentence.owner,article.domain,scope⟩
-        let key := addressKey article.instrument number address
-        index := index.insert key (entry :: index.getD key [])
+  for declaration in declarations do
+    for (scope,number,address) in ← declaration.runs do
+      let entry : AddressEntry E :=
+        ⟨declaration.instrument,number,address,declaration.owner,declaration.domain,scope⟩
+      let key := addressKey declaration.instrument number address
+      index := index.insert key (entry :: index.getD key [])
   return fun edition provision =>
     match provision.law, LawSource.ArticlePosition.parse? provision.paragraph with
     | .registered instrument, some address =>
@@ -453,6 +471,33 @@ def addressOwners (articles : List (Article E G V)) :
           some entry.owner
         else none
     | _, _ => []
+
+/-- Index only intersections of actual declaration intervals. Do not
+materialize any edition tree or enumerate the edition domain. -/
+def addressOwners (articles : List (Article E G V)) :
+    Except Failure (E → LawSource.Provision → List ProvisionId) :=
+  addressOwnersFromDeclarations (addressDeclarations articles)
+
+/-- Explicit singleton run proof for the same compact index, preserving
+every source identity, version and interval check. A missing or competing
+run cannot meet the hypothesis. -/
+theorem addressOwners_single (declaration : AddressDeclaration E)
+    (edition : E) (source : LawSource.Provision) (scope : Interval) (ordinal : Nat)
+    (number : ArticleId) (address : LawSource.ArticlePosition)
+    (run : declaration.runs = .ok [(scope,number,address)])
+    (law : source.law = .registered declaration.instrument)
+    (printed : source.article = number)
+    (parsed : LawSource.ArticlePosition.parse? source.paragraph = some address)
+    (chosen : declaration.domain.ordinal? edition = some ordinal)
+    (active : scope.contains ordinal = true)
+    (sameNumber : (number == number) = true)
+    (sameAddress : (address == address) = true) :
+    (addressOwnersFromDeclarations [declaration]).map (fun lookup => lookup edition source) =
+      .ok [declaration.owner] := by
+  simp [addressOwnersFromDeclarations,run,law,printed,parsed,chosen,active,
+    sameNumber,sameAddress,bind,Except.bind,pure,Except.pure,Except.map,
+    Std.TreeMap.getD_insert_self]
+  <;> rfl
 
 /-- The same reverse index is built on the first authenticated source lookup.
 Registration and ordinary term reads do not need it. An invalid address
@@ -479,6 +524,22 @@ theorem Archive.atEdition_fromRecord (db : Archive E G V) (key : ProvisionId)
       .ok (⟨edition,ref,record,identified,registered,verified⟩ : Selected db key) := by
   simp only [Archive.atEdition, identified]
   exact select_unique_fromRecord db key edition ref record identified registered verified
+
+/-- Package an already verified record with its independently proved exact
+source lookup. Keeping the record abstract avoids concrete archive reduction
+when checking the dependent projection equalities. -/
+theorem Archive.selectedPoint_fromRecord (db : Archive E G V) (key : ProvisionId)
+    (edition : E) (ref : Edition.Reference) (record : Record G V)
+    (identified : db.reference edition = some ref)
+    (registered : db.record key edition = .ok record)
+    (verified : verify db key ref record = true)
+    (exactSource : db.exactSource (.unique edition ref) record.site.source = .ok record.site) :
+    ∃ s : Selected db key, db.atEdition key edition = .ok s ∧
+      s.record = record ∧ s.edition = edition ∧ s.ref = ref ∧
+      db.exactSource (.unique s.edition s.ref) s.record.site.source = .ok s.record.site :=
+  ⟨⟨edition,ref,record,identified,registered,verified⟩,
+    Archive.atEdition_fromRecord db key edition ref record identified registered verified,
+    rfl,rfl,rfl,exactSource⟩
 
 private def choose {α : Type} (values : List (Interval × α)) (i : Nat) : Except Failure α :=
   match values.filter (·.1.contains i) with
