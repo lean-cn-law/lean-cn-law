@@ -1,20 +1,24 @@
 ## Anti-Telecom Fraud Law Art. 18: monitoring of abnormal accounts and suspicious transactions, unified system and information use limits
 
-The [Anti-Telecom and Online Fraud Law of the PRC](https://hunca.miit.gov.cn/zwgk/zcwj/flfg/art/2025/art_df01b37cd979448d8c025ceeb9373920.html) (`cn_08_004`, adopted 2022-09-02, effective 2022-12-01), Article 18: banks and non-bank payment institutions shall strengthen monitoring of accounts and payment services and establish abnormal account/suspicious transaction monitoring mechanisms. The PBOC shall establish a unified cross-institution AML monitoring system and improve suspicious transaction reporting with public security. Financial institutions shall take necessary risk-based preventive measures. Necessary information may be collected under para. 1 but not used for other purposes without customer authorization.
+[Anti-Telecom and Online Fraud Law of the PRC, Article 18](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4d2f14016988480e979f4cd49251e07a.html) (`cn_08_004`, adopted 2022-09-02, effective 2022-12-01).
 
-Module `CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring`, namespace `CnLaw.Semantics.AntiTelecomFraud.BankMonitoring`. Distinct from the existing `AntiTelecomFraud` modules; no duplication.
+Module `CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring` · namespace `CnLaw.Semantics.AntiTelecomFraud.BankMonitoring`
 
-| Provision | Conditions, consequences and limits | Proofs |
+| Provision | Rule and limits | Proofs |
 | --- | --- | --- |
-| Article 18 para. 1 (monitoring mechanism) | Bank/non-bank payment institution ∧ strengthens account/payment monitoring ∧ establishes abnormal/suspicious transaction mechanism → para. 1 satisfied. | `art18_monitoring_system_iff`, `art18_monitoring_system_negated_iff`, `art18_monitoring_system_edges` |
-| Article 18 para. 2 (unified cross-institution system) | PBOC coordinates ∧ establishes unified AML monitoring system ∧ improves suspicious transaction reporting with public security → para. 2 satisfied. | `art18_unified_system_iff`, `art18_unified_system_negated_iff`, `art18_unified_system_edges` |
-| Article 18 para. 3 (risk-based preventive measures) | Bank/non-bank payment institution ∧ identifies abnormal/suspicious transactions ∧ takes necessary measures by risk → para. 3 satisfied. | `art18_preventive_measures_iff`, `art18_preventive_measures_negated_iff`, `art18_preventive_measures_edges` |
-| Article 18 para. 4 (information collection and use limits) | Bank/non-bank payment institution ∧ collects necessary information under para. 1 ∧ no other use without customer authorization → para. 4 satisfied. | `art18_information_use_iff`, `art18_information_use_negated_iff`, `art18_information_use_edges` |
+| Performance under para. 1 | A covered institution strengthens monitoring and sets up and improves the mechanism. | `art18_monitoring_system_iff`, `art18_monitoring_system_negated_iff`, `art18_monitoring_system_edges` |
+| Performance under para. 2 | PBOC coordinates the unified system and improves reporting with the public security department of the State Council. | `art18_unified_system_iff`, `art18_unified_system_negated_iff`, `art18_unified_system_edges` |
+| Performance under para. 3 | Covered institutions identify abnormal accounts or suspicious transactions and take necessary precautions. | `art18_preventive_measures_iff`, `art18_preventive_measures_negated_iff`, `art18_preventive_measures_edges` |
+| Permission | Covered institution, monitoring under paragraph 1 and necessary information of the specified kind. | `art18_collection_permission_iff`, `art18_collection_permission_negated_iff`, `art18_collection_permission_edges` |
+| Collection outside this permission | Actual collection with this permission ruled out. | `art18_collection_beyond_permission_iff`, `art18_collection_beyond_permission_negated_iff`, `art18_collection_beyond_permission_edges` |
+| Prohibition | Covered information, another purpose and no customer authorization. | `art18_use_prohibition_iff`, `art18_use_prohibition_negated_iff`, `art18_use_prohibition_edges` |
+| Violation | The prohibited use actually occurs. | `art18_use_violation_iff`, `art18_use_violation_negated_iff`, `art18_use_violation_edges` |
+| Limits | No collection and no use exclude both adverse findings. Authorization excludes this specific prohibition. | `art18_no_collection_or_use`, `art18_authorized_excludes_this_prohibition` |
 
-**Outside this module.** The assessment of “monitoring mechanism”, “unified AML monitoring system”, “suspicious transaction reporting”, “necessary preventive measures”, “necessary transaction/location information” and “customer authorization” — all determined by external norms or facts.
+The first three paragraphs track the monitoring mechanism, the unified system and reporting arrangements, and risk-based measures. A negative result can reflect an absent prerequisite or missing performance.
 
-**Scope note.** All four paragraphs of Article 18 are three-way conjunctions. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+Paragraph 4 permits banks and other banking financial institutions and non-bank payment institutions to collect necessary transaction and device location information while monitoring under paragraph 1. Actual collection is separate. Collection falls outside this permission only if it occurs and the grounds for permission are ruled out. Other legal grounds remain open.
 
-**Verification.** `lake build CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+For each proposed or actual use, check the origin and type of information, the purpose and customer authorization for that purpose. Using covered information beyond combating telecom and online fraud without authorization is prohibited. A violation additionally requires actual use. Coverage, necessity and valid authorization require independent findings.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_004/articles/第018条.md`; national coverage entries are in [`data/semantic_coverage/anti-telecom-fraud-bank-monitoring.json`](../../../../data/semantic_coverage/anti-telecom-fraud-bank-monitoring.json).

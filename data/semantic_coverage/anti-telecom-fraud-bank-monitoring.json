@@ -21,6 +21,36 @@
     "law_id": "cn_08_004",
     "article": "18",
     "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring",
-    "theorem": "CnLaw.Semantics.AntiTelecomFraud.BankMonitoring.art18_information_use_iff"
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.BankMonitoring.art18_collection_permission_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.BankMonitoring.art18_collection_beyond_permission_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.BankMonitoring.art18_use_prohibition_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.BankMonitoring.art18_use_violation_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.BankMonitoring.art18_no_collection_or_use"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.BankMonitoring.art18_authorized_excludes_this_prohibition"
   }
 ]
