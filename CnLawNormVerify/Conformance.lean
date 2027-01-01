@@ -25,11 +25,11 @@ private def attachedStaticReadings (env : Environment) (entries : Array (Name ×
     MetaM (Std.HashSet Name) := do
   let mut rosters : Array (Name × Expr) := #[]
   for (n,c) in entries do
-    if c.type.isConstOf ``CnLaw.Syntax.Static.Readings then
+    if CnLaw.Syntax.Static.Lower.classificationReadingsType c.type then
       if let .defnInfo _ := c then
         try
           let roster ← CnLaw.Syntax.Static.Lower.importedReadings n
-          rosters := rosters.push (n,toExpr roster)
+          rosters := rosters.push (n,toExpr (CnLaw.Syntax.Static.ReadingDeclaration.classification roster))
         catch _ => pure ()
   if rosters.isEmpty then return {}
   let bodies := entries.filterMap fun (n,c) => do
@@ -1963,7 +1963,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
           strictErrors := strictErrors.push message
           errors := errors.push message
       let readingSpec := attachedReadings.contains n
-      if c.type.isConstOf ``CnLaw.Syntax.Static.Readings then
+      if CnLaw.Syntax.Static.Lower.classificationReadingsType c.type then
         unless readingSpec && !(model || source || staticArticle || auxiliary || projection || versionMetadata) do
           let message := s!"{n}: closed interpretation declaration must be uniquely bound to an actual static alternatives occurrence"
           strictErrors := strictErrors.push message

@@ -24,7 +24,7 @@ structure Domain where
   ordinal : Name → Option Nat
   symbols : Closed.Context
   readings : NameMap Readings := {}
-  inlineAt : Std.HashMap Nat Readings := {}
+  inlineAt : Std.HashMap Nat ReadingDeclaration := {}
 
 private def bad {α : Type} (stx : Lean.Syntax) (msg : String) : Result α :=
   .error s!"at byte {stx.getPos?.map (·.byteIdx)}: {msg}"
@@ -71,8 +71,13 @@ structure InlineReadingContext where
 
 /-- Only author data. These requests do not purport to be legally effective
 until the trusted edition lookup supplies the exact registered windows. -/
+inductive InlineReadingAlternatives where
+  | classification (alternatives : List ReadingAlternative)
+  | conditionGrouping (alternatives : List (ReadingAlternative (SupportedReadingProgram GroupingReadingSpec)))
+  deriving DecidableEq
+
 structure InlineReadingsSpec where
-  alternatives : List ReadingAlternative
+  alternatives : InlineReadingAlternatives
   preferred : Option Name
   window : ReadingWindowRequest
   context : Option InlineReadingContext
@@ -92,22 +97,53 @@ private def literalReadingProgram (s : Term) : Result ClassificationReadingSpec 
       (← Closed.items literalReadingObject concepts)
   | _ => bad s "expected a closed reading program"
 
-private def literalReadingAlternative (s : Term) : Result ReadingAlternative := do
+private def literalReadingAlternativeWith {Program : Type} (readProgram : Term → Result Program)
+    (s : Term) : Result (ReadingAlternative Program) := do
   let `({ $fields:structInstField,* }) := s | bad s "expected a reading record"
   let mut seen : NameSet := {}
   let mut key : Option Name := none
-  let mut program : Option ClassificationReadingSpec := none
+  let mut program : Option Program := none
   for field in fields.getElems do
     let `(Lean.Parser.Term.structInstField| $n:ident := $v:term) := field | bad field "invalid reading field"
     if seen.contains n.getId then bad n "duplicate reading field"
     seen := seen.insert n.getId
     match n.getId with
     | `key => key := some (← Closed.nameLit v)
-    | `program => program := some (← literalReadingProgram v)
+    | `program => program := some (← readProgram v)
     | _ => bad n "unknown reading field"
   let some k := key | bad s "missing reading key"
   let some p := program | bad s "missing reading program"
   return ⟨k,p⟩
+
+private def literalReadingMethod (s : Term) : Result CnLaw.Interpretation.Method :=
+  match s with
+  | `(.literal) => .ok .literal
+  | `(.systematic) => .ok .systematic
+  | `(.purposive) => .ok .purposive
+  | `(.historical) => .ok .historical
+  | `(.constitutional) => .ok .constitutional
+  | `(.custom $label:str) => .ok (.custom label.getString)
+  | _ => bad s "expected a closed interpretation method"
+
+-- The initial source program family carries explicitly hypothetical support.
+-- A later authenticated documentary basis must use the same support type
+-- and its own verification, not an asserted doctrinal title.
+private def literalGroupingProgram (s : Term) :
+    Result (SupportedReadingProgram GroupingReadingSpec) := do
+  let `(.grouping $target:term $op:term $methods:term $title:str $scope:str) := s |
+    bad s "expected a closed grouping reading"
+  let operation ← match op with
+    | `(.all) => pure ConditionGrouping.all
+    | `(.any) => pure ConditionGrouping.any
+    | _ => bad op "expected conjunction or disjunction"
+  return ⟨⟨← Closed.nameLit target,operation⟩,← Closed.items literalReadingMethod methods,
+    { kind := .doctrinalOpinion, sourceTitle := title.getString, scopeNote := scope.getString },.unverified⟩
+
+private def literalInlineAlternatives (s : Term) : Result InlineReadingAlternatives := do
+  match Closed.items (literalReadingAlternativeWith literalReadingProgram) s with
+  | .ok roster => return .classification roster
+  | .error _ =>
+    return .conditionGrouping (← Closed.items (literalReadingAlternativeWith literalGroupingProgram) s)
 
 private def readingWindowRequest (d : Domain) (s : Term) : Result ReadingWindowRequest := do
   match s with
@@ -142,7 +178,7 @@ private def inlineReadingContext (d : Domain) (s : Term) : Result (Option Inline
 def inlineReadingsSpec (d : Domain) (s : Term) : Result InlineReadingsSpec := do
   let `({ $fields:structInstField,* }) := s | bad s "expected inline readings"
   let mut seen : NameSet := {}
-  let mut alternatives : Option (List ReadingAlternative) := none
+  let mut alternatives : Option InlineReadingAlternatives := none
   let mut preferred : Option Name := none
   let mut window : Option ReadingWindowRequest := none
   let mut context : Option InlineReadingContext := none
@@ -151,7 +187,7 @@ def inlineReadingsSpec (d : Domain) (s : Term) : Result InlineReadingsSpec := do
     if seen.contains n.getId then bad n "duplicate readings field"
     seen := seen.insert n.getId
     match n.getId with
-    | `alternatives => alternatives := some (← Closed.items literalReadingAlternative v)
+    | `alternatives => alternatives := some (← literalInlineAlternatives v)
     | `preferred => preferred ← Closed.optName v
     | `window => window := some (← readingWindowRequest d v)
     | `context => context ← inlineReadingContext d v
@@ -175,13 +211,15 @@ value attached to the source node, not a parallel form of interpretation. -/
 def InlineReadingsSpec.materialize (spec : InlineReadingsSpec) (instrument : String)
     (readingWindow : ReadingWindowRequest → Option CnLaw.TemporalValidity.RecordedWindow)
     (editionContext : Nat → Option (CnLaw.Edition.Reference × CnLaw.TemporalValidity.RecordedWindow)) :
-    Result Readings := do
+    Result ReadingDeclaration := do
   let some window := readingWindow spec.window | throw "unverified reading window"
   let context ← spec.context.mapM fun request => do
     let some (ref,window) := editionContext request.edition | throw "unverified reading context"
     unless ref.instrument == instrument do throw "reading context instrument mismatch"
     pure (⟨request.term,ref,window⟩ : ReadingContextSpec)
-  let result : Readings := ⟨spec.alternatives,spec.preferred,window,context⟩
+  let result : ReadingDeclaration := match spec.alternatives with
+    | .classification alternatives => .classification ⟨alternatives,spec.preferred,window,context⟩
+    | .conditionGrouping alternatives => .conditionGrouping ⟨alternatives,spec.preferred,window,context⟩
   unless result.valid do throw "invalid source readings"
   return result
 
@@ -322,7 +360,7 @@ private def annotations (domain : Domain) (owner : Name) (f : Fields) (note : Te
     | `interpretations =>
       let roster ← if v.raw.isIdent then do
           let some r := domain.readings.find? v.raw.getId | bad v "unknown interpretation"
-          pure r
+          pure (ReadingDeclaration.classification r)
         else do
           let some pos := v.raw.getPos? | bad v "missing interpretation source position"
           let some r := domain.inlineAt[pos.byteIdx]? | bad v "unverified inline reading"

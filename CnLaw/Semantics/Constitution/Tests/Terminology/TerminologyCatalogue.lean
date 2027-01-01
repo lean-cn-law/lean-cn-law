@@ -231,7 +231,7 @@ private def forgeAlternative (a : ReadingAlternative) : ReadingAlternative :=
 
 private def forgeLink (link : Link) : Link :=
   match link with
-  | .alternatives r => .alternatives { r with alternatives := r.alternatives.map forgeAlternative }
+  | .alternatives (.classification r) => .alternatives (.classification { r with alternatives := r.alternatives.map forgeAlternative })
   | _ => link
 
 private def forgeRow (timed : TimedRow Label Bindings) : TimedRow Label Bindings :=

@@ -1,6 +1,10 @@
 -- @audit-tag selected-terms
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Reference.Selected
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
+import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«035-PoliticalFreedoms»
@@ -85,8 +89,12 @@ private def verifyCatalogue (e : Edition) : Option Bool := do
 
 #guard HistoricalCorpus.supportedEditions.all fun e => verifyCatalogue e == some true
 
+-- The cited source term may first be declared in a native preamble file.
+-- Use the same actual registered source roster as the terminology catalogue.
+private def selectedTermSourceInputs : List (Article Edition Label Bindings) := registered_articles%
+
 private def checkUse (e : Edition) : Option Bool := do
-  let db ← (HistoricalCorpus.registryFor [article1]).toOption
+  let db ← (HistoricalCorpus.registryFor selectedTermSourceInputs).toOption
   let k := article1.key `fundamentalSystem
   let system ← (db.atEdition k e).toOption
   let ban ← (db.atEdition (article1.key `prohibitUndermine) e).toOption
@@ -101,7 +109,7 @@ private def checkUse (e : Edition) : Option Bool := do
     mention.source != system.record.site.source)
   let anchor ← regime.origin.readingAnchor.toOption
   let [roster] := anchor.node.row.grammar.references.filterMap
-    (fun link => match link with | .alternatives r => some r | _ => none) | none
+    (fun link => match link with | .alternatives (.classification r) => some r | _ => none) | none
   let [word] := (← system.termUses.toOption).filter (·.term == source) | none
   return word.spelling == "社会主义" && word.tokenCount == 1 &&
     word.source == system.record.site.source && !word.declaresTerm &&

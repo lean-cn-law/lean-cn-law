@@ -420,8 +420,9 @@ private def scopeAtUsingLocated {Result : Type} (index : Index Grammar Value) (a
     (withException : Result → Result → Result)
     (id : Nat) (root : Occurrence Grammar Value)
     (_located : index.nodes[id]? = some root) (collectLocations : Bool := false)
-    (branchId : Option Nat := none) :
+    (branchId : Option Nat := none) (groupReading : Option (Nat × ConditionGrouping) := none) :
     Except ConditionError (Option (ConditionScope Result)) := do
+  if branchId.isSome && groupReading.isSome then throw .invalidScope
   -- Walk backwards over postorder spans. An independent subtree occupies
   -- one child slot but its own conditions belong to its own query.
   let mut stop := id + 1
@@ -438,6 +439,7 @@ private def scopeAtUsingLocated {Result : Type} (index : Index Grammar Value) (a
     else stop := i
   let mut stack : List (Use × Option (ConditionScope Result)) := []
   let mut narrowed := false
+  let mut readingFound := false
   let mut seenAll : Std.TreeSet Lean.Name Lean.Name.cmp := {}
   for (i, node) in active do
     let onPath := branchId.any (fun branch => node.start ≤ branch && branch ≤ i)
@@ -488,7 +490,16 @@ private def scopeAtUsingLocated {Result : Type} (index : Index Grammar Value) (a
       if target < node.start || target > i then throw .invalidScope
       if let some (_, hi) := excluded.getEntryLE? target then
         if target <= hi then throw .invalidScope
-    let plan ← combine atom group node.row parts
+    let mut row := node.row
+    if let some (target, operation) := groupReading then
+      if target == i then
+        unless [some ConditionGrouping.all, some .any].contains node.row.group &&
+            [ConditionGrouping.all, .any].contains operation &&
+            parts.length ≥ 2 && node.row.input.isNone &&
+            node.row.use == .premise && exceptionPlan.isNone do throw .invalidScope
+        readingFound := true
+        row := { node.row with group := some operation }
+    let plan ← combine atom group row parts
     if plan.isNone && exceptionPlan.isSome then throw .missingOperand
     let locations := if !collectLocations then [] else match node.row.input with
       | some input => [(input,i)]
@@ -498,6 +509,7 @@ private def scopeAtUsingLocated {Result : Type} (index : Index Grammar Value) (a
     stack := (node.row.use, scope) :: stack.drop n
   let [(_, result)] := stack | throw .invalidScope
   if branchId.isSome && !narrowed then throw .invalidScope
+  if groupReading.isSome && !readingFound then throw .invalidScope
   let some result := result | return none
   let activePlan := result.active withException
   unless !collectLocations || activePlan.inputs == result.inputLocations.map Prod.fst do throw .invalidScope
@@ -648,6 +660,19 @@ def interpretBranchLocated {branchName : Lean.Name} (root : Hit s name) (branch 
     Except ConditionError (CompiledCondition Facts × List (Lean.Name × Nat)) := do
   let scope ← branchUsing (fun input facts => facts input) ConditionGrouping.evaluate
     (fun premise exception => premise.and exception.not) root branch
+  return (scope.active (fun premise exception => premise.and exception.not),scope.inputLocations)
+
+/-- Hypothetical grouping reading at one actual selected occurrence. This
+does not authenticate a reading declaration or confer a legal judgment.
+The common fold supplies the original source operands and exact locations. -/
+def interpretGroupReadingLocated {groupName : Lean.Name} (root : Hit s name)
+    (target : Hit s groupName) (operation : ConditionGrouping) :
+    Except ConditionError (CompiledCondition Facts × List (Lean.Name × Nat)) := do
+  unless root.node.start ≤ target.node.start && target.id ≤ root.id do throw .invalidScope
+  let some scope ← scopeAtUsingLocated s.record.tree.index (fun input facts => facts input)
+    ConditionGrouping.evaluate (fun premise exception => premise.and exception.not)
+    root.id root.node root.located true none (some (target.id,operation)) |
+    throw .missingRoot
   return (scope.active (fun premise exception => premise.and exception.not),scope.inputLocations)
 
 def interpretBranch {branchName : Lean.Name} (root : Hit s name) (branch : Hit s branchName) :

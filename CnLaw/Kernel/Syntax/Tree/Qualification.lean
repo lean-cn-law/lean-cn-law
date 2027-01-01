@@ -1896,10 +1896,10 @@ private def BoundTarget.participationUsing {Frame : Type} [TargetFrame s Frame] 
 /-- The ordinary conditional matrix owns one actual grammatical actor
 and a single marked subordinate condition. Do not infer control from any
 other nearby subject or another independent clause. -/
-private def Hit.directConditionalScope {name : Lean.Name} (root : Hit s name) :
+private def Cursor.directConditionalScope (root : Cursor s) :
     Option (Cursor s × Cursor s × Cursor s) := do
   guard (root.node.row.grammar.category == .S)
-  let parts ← root.cursor.children
+  let parts ← root.children
   let [actor] := parts.filter (·.node.row.grammar.dependency == some .nsubj) | none
   let [body] := parts.filter (fun p => p.node.row.grammar.category == .lex .VERB &&
     p.node.row.grammar.dependency.isNone && !p.node.row.grammar.adjunction) | none
@@ -1947,10 +1947,11 @@ private def ConditionInput.directParticipation (input : ConditionInput s)
 Ordinary direct verbal members of an explicitly conditional clause share
 only its actual matrix actor. Other existing independent source readers
 retain their original binding and failure behaviour. -/
-def Hit.locatedConditionDemands {name : Lean.Name} (root : Hit s name)
+def LocatedConditionPlan.conditionDemands (located : LocatedConditionPlan s) (root : Cursor s)
     (event : T) (person : ObjectId) : Except Failure (ConditionDemands T) := do
-  let .ok located := root.conditionPlan | throw .invalidTree
   let inputs := located.inputs
+  unless inputs.all (fun input => root.node.start ≤ input.owner.node.start &&
+      input.owner.id ≤ root.id) do throw .wrongSource
   let demands ← inputs.mapM fun input => do
     if let some (actor,_,condition) := root.directConditionalScope then
       let some parts := condition.children | throw .invalidTree
@@ -1968,12 +1969,17 @@ def Hit.locatedConditionDemands {name : Lean.Name} (root : Hit s name)
   checkLocatedConditionBindings located.plan inputs (inputs.map (·.owner)) demands
   return ⟨source,demands⟩
 
+def Hit.locatedConditionDemands {name : Lean.Name} (root : Hit s name)
+    (event : T) (person : ObjectId) : Except Failure (ConditionDemands T) := do
+  let .ok located := root.conditionPlan | throw .invalidTree
+  located.conditionDemands root.cursor event person
+
 /-- Select the actual matrix predicate, modality, actors and affected
 objects. The verb cannot borrow the condition or operator of another
 clause. Every named operand must belong to the marked condition. -/
 def Hit.conditionalPredicateFrame {name : Lean.Name} (root : Hit s name)
     (verb : Cursor s) : Except Failure (PredicateContent s) := do
-  let some (actor,body,condition) := root.directConditionalScope | throw .wrongSource
+  let some (actor,body,condition) := root.cursor.directConditionalScope | throw .wrongSource
   let some parent := verb.parent? | throw .wrongSource
   unless parent.id == body.id do throw .wrongSource
   let frame ← verb.predicateContentFor none

@@ -9,7 +9,7 @@ variable {E F T A : Type} {db : Registry E} {key : ProvisionId} {s : Selected db
 
 /-- Walk strictly down the selected tree. A clause cannot acquire the
 interpretation of an identically spelled sibling, or override its source. -/
-def Cursor.readingDeclaration (c : Cursor s) : Except Failure (Cursor s × Readings) := do
+def Cursor.selectedReadingDeclaration (c : Cursor s) : Except Failure (Cursor s × ReadingDeclaration) := do
   let mut current := c
   for _ in [:c.id - c.node.start + 1] do
     let refs := current.node.row.grammar.references
@@ -22,6 +22,16 @@ def Cursor.readingDeclaration (c : Cursor s) : Except Failure (Cursor s × Readi
     match parents, localChoices with
     | [], [choices] =>
       unless choices.valid do throw .conflict
+      -- Source history audit uses this same reader. A malformed grouped
+      -- reading cannot be accepted merely because the closed record parses.
+      match choices with
+      | .classification _ => pure ()
+      | .conditionGrouping roster =>
+        for alternative in roster.alternatives do
+          let spec := alternative.program.program
+          let hit ← query s spec.target
+          unless hit.id == current.id do throw .wrongSource
+          unless (interpretGroupReadingLocated hit hit spec.operation).isOk do throw .invalidTree
       return (current,choices)
     | [name], [] =>
       let hit ← query s name
@@ -31,8 +41,21 @@ def Cursor.readingDeclaration (c : Cursor s) : Except Failure (Cursor s × Readi
     | _, _ => throw .conflict
   throw .invalidTree
 
+def Cursor.readingDeclaration (c : Cursor s) : Except Failure (Cursor s × Readings) := do
+  let (anchor,declaration) ← c.selectedReadingDeclaration
+  match declaration with
+  | .classification roster => return (anchor,roster)
+  | _ => throw .wrongSource
+
 def Cursor.readingAnchor (c : Cursor s) : Except Failure (Cursor s) :=
-  Prod.fst <$> c.readingDeclaration
+  Prod.fst <$> c.selectedReadingDeclaration
+
+def Cursor.authenticateReadingDeclaration [DecidableEq E] (origin : Cursor s)
+    (expected : ReadingDeclaration) : Except Failure Unit := do
+  let (anchor,actual) ← origin.selectedReadingDeclaration
+  unless anchor.id == origin.id && actual == expected do throw .wrongSource
+  let site ← db.exactSource (.unique s.edition s.ref) s.record.site.source
+  unless site == s.record.site do throw .wrongSource
 
 /-- Closed input for the proof checker only. Never selects a legal edition.
 Ambiguous, variant or inherited declarations require a selected cursor.
@@ -48,7 +71,9 @@ def Article.proofReadings? (a : Article E Label Bindings) (owner field : Lean.Na
   let [declared] := row.row.grammar.references.filterMap
     (fun link => match link with | .alternatives r => some r | _ => none) | none
   guard declared.valid
-  return declared
+  match declared with
+  | .classification roster => return roster
+  | _ => none
 
 /-- Use the actual interpretation, including its required context, for
 both the comparison and arbitrary later facts. -/
@@ -196,7 +221,7 @@ structure Competition (c : Cursor s) (t : Type) where
   roster : Readings
   context : Option LawSource.SourceText
   declared : c.node.row.grammar.references.filterMap
-    (fun link => match link with | .alternatives r => some r | _ => none) = [roster]
+    (fun link => match link with | .alternatives r => some r | _ => none) = [.classification roster]
   proof : Comparisons c roster context t
 
 structure Competition.Choice {c : Cursor s} (contest : Competition c T) where
@@ -296,14 +321,13 @@ def Readings.authenticate [DecidableEq E] (roster : Readings) (origin : Cursor s
 def Comparisons.bind [DecidableEq E] {roster : Readings} {origin : Cursor s}
     {context : Option LawSource.SourceText} (bundle : Comparisons origin roster context T)
     (contextEdition : E) : Except Failure (Competition origin T) := do
-  let anchor ← origin.readingAnchor
-  unless anchor.id == origin.id do throw .wrongSource
+  origin.authenticateReadingDeclaration (.classification roster)
   unless (← roster.contextSource origin contextEdition) == context do throw .wrongSource
   roster.authenticate origin contextEdition
   unless (NodeCompetition.coverage (roster.candidates context T)
       bundle.certificates).certified.toList.Nodup do throw .conflict
   if h : origin.node.row.grammar.references.filterMap
-      (fun link => match link with | .alternatives r => some r | _ => none) = [roster] then
+      (fun link => match link with | .alternatives r => some r | _ => none) = [.classification roster] then
     return ⟨roster,context,h,bundle⟩
   else throw .wrongSource
 

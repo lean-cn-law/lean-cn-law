@@ -199,6 +199,27 @@ structure CertifiedCase (candidates : Array (Candidate Facts Instant Bool)) wher
   instant : Instant
   judgments : List (CaseJudgment (candidates := candidates) facts instant)
 
+/-- Generate the existing partial proof row from executable decisions for
+the actual candidate array. This is shared by all typed interpretation
+families: unknown or inapplicable yields no known answer. -/
+def certifyCaseFromDecisions (candidates : Array (Candidate Facts Instant Bool))
+    (facts : Facts) (instant : Instant)
+    (applies : ∀ i : Fin candidates.size, Decidable (candidates[i].applies facts instant))
+    (known : ∀ (i : Fin candidates.size) answer, Decidable (candidates[i].known facts instant answer)) :
+    CertifiedCase candidates :=
+  ⟨facts,instant,(List.finRange candidates.size).filterMap fun i =>
+    letI := applies i
+    if ha : candidates[i].applies facts instant then
+      letI := known i true
+      if yes : candidates[i].known facts instant true then
+        some ⟨i,true,ha,yes⟩
+      else
+        letI := known i false
+        if no : candidates[i].known facts instant false then
+          some ⟨i,false,ha,no⟩
+        else none
+    else none⟩
+
 /-- Locate a candidate by its actual roster key, not an author's numbered
 pair. The returned index is bounded by the very same candidate array. -/
 def candidateIndex? (candidates : Array (Candidate Facts Instant Bool)) (key : Lean.Name) :

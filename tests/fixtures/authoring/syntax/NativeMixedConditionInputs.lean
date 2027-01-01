@@ -2,6 +2,8 @@ import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Facts
+import CnLaw.Kernel.Syntax.Reference.Competition.Grouping
+import CnLaw.Kernel.Syntax.Artifact.Codec
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 namespace NativeMixedConditionInputs
@@ -25,7 +27,12 @@ formalized_article fixture retained_from .enactedinitial where
     | PUNCT "."
   | S multiple source 1 "2"
     | NOUN .nsubj
-      | NOUN .any as holders condition
+      | NOUN .any as holders condition,
+          { interpretations :=
+              { alternatives :=
+                  [{ key := `both, program := .grouping `multiple.holders .all [.literal] "Joint hypothesis" "Synthetic facts only" },
+                   { key := `either, program := .grouping `multiple.holders .any [.systematic] "Separate hypothesis" "Synthetic facts only" }]
+                window := .retainedFrom .enactedinitial } }
         | NOUN "A" => model holderA : ObjectId := ⟨"fixture.mixed.A"⟩ => { explanation := "First subject kind." }
         | CCONJ " or "
         | NOUN "B" .conj => model holderB : ObjectId := ⟨"fixture.mixed.B"⟩ => { explanation := "Second subject kind." }
@@ -62,9 +69,77 @@ private def selectedRegistry (a : Input)
     let e ← articleOrdinals.editions.find? fun e => editionFamily.reference? e == some ref
     pin id e) pin [a]).toOption
 
-private def mixedRegistry := selectedRegistry fixture fun n =>
+private def mixedRegistryFor (article : Input) := selectedRegistry article fun n =>
   if n == `prohibition then some (1,"1","Rules or orders must not conflict with law.")
   else if n == `multiple then some (1,"2","A or Buses A or C in D or E.") else none
+
+private def mixedRegistry := mixedRegistryFor fixture
+
+-- Round-trip the ACTUAL typed grouping roster, not fabricated classification
+-- metadata. Wire decoding alone does not authenticate a source's reading.
+open CnLaw.Syntax.Static.Artifact in
+private def mutateGrouping (packet : Packet) (f : GroupingReadings → GroupingReadings) : Packet :=
+  {packet with articles := packet.articles.map fun article =>
+    {article with sentences := article.sentences.map fun sentence =>
+      {sentence with rows := sentence.rows.map fun row =>
+        {row with row := {row.row with grammar := {row.row.grammar with
+          references := row.row.grammar.references.map fun link =>
+            match link with
+            | .alternatives (.conditionGrouping roster) => .alternatives (.conditionGrouping (f roster))
+            | _ => link}}}}}}
+
+open CnLaw.Syntax.Static.Artifact in
+private def selectedGroupingIn (article : Input) (edition : Edition) : Option GroupingReadings := do
+  let db ← mixedRegistryFor article
+  let s ← (db.atEdition (article.key `multiple) edition).toOption
+  let holder ← (query s `multiple.holders).toOption
+  let (_, .conditionGrouping roster) ← holder.cursor.selectedReadingDeclaration.toOption | none
+  return roster
+
+open CnLaw.Syntax.Static.Artifact in
+private def groupingPacketChecks : Option Bool := do
+  let packet ← (Packet.fromArticles "native-mixed-condition-inputs" articleOrdinals
+    editionFamily.reference? [fixture]).toOption
+  let maxBytes := 64*1024*1024
+  let wire := encode packet
+  let checked ← (verify maxBytes packet wire).toOption
+  guard (agrees checked.decoded packet)
+  let [article] ← (checked.decoded.toArticles "native-mixed-condition-inputs" articleOrdinals
+    editionFamily.reference?).toOption | none
+  let editions := [Edition.enactedinitial,.amendedlater]
+  guard (editions.all fun edition =>
+    (selectedGroupingIn fixture edition).isSome &&
+      selectedGroupingIn fixture edition == selectedGroupingIn article edition)
+  guard ([3,4].all fun schema =>
+    let old := {packet with schema}
+    !(decode maxBytes (encode old)).isOk && !(verify maxBytes packet (encode old)).isOk)
+  let wrongTarget := mutateGrouping packet fun roster =>
+    {roster with alternatives := roster.alternatives.map fun alternative =>
+      {alternative with program := {alternative.program with program :=
+        {alternative.program.program with target := `multiple.targets}}}}
+  let wrongStatus := mutateGrouping packet fun roster =>
+    {roster with alternatives := roster.alternatives.map fun alternative =>
+      {alternative with program := {alternative.program with status := .activeAuthoritative}}}
+  let badKey := mutateGrouping packet fun roster =>
+    {roster with alternatives := roster.alternatives.map fun alternative =>
+      {alternative with key := `both}}
+  let forgedRejected := fun forged => (show Option Bool from do
+    guard (forged != packet)
+    let input := encode forged
+    let decoded ← (decode maxBytes input).toOption
+    guard (agrees decoded forged && !(verify maxBytes packet input).isOk)
+    let [changed] ← (decoded.toArticles "native-mixed-condition-inputs" articleOrdinals
+      editionFamily.reference?).toOption | none
+    -- Ensure the selected source actually exists; failure must be in the
+    -- shared reading declaration, not an empty/unavailable registry.
+    let db ← mixedRegistryFor changed
+    return editions.all fun edition => ((do
+      let s ← (db.atEdition (changed.key `multiple) edition).toOption
+      let holder ← (query s `multiple.holders).toOption
+      return holder.cursor.selectedReadingDeclaration.toOption.isNone) : Option Bool) == some true)
+  return [wrongTarget,wrongStatus,badKey].all fun forged => forgedRejected forged == some true
+
+#guard groupingPacketChecks == some true
 
 private def prohibitionChecks (edition : Edition) : Option Bool := do
   let db ← mixedRegistry
@@ -129,6 +204,81 @@ private def multipleChecks (edition : Edition) : Option Bool := do
     (query s `multiple.wrong).toOption.isNone
 
 #guard [Edition.enactedinitial,.amendedlater].all fun e => multipleChecks e == some true
+
+-- Both hypothetical group readings use the same actual selected source and
+-- ordered source operands. Only the named subject grouping changes.
+private def groupingReadingChecks (edition : Edition) : Option Bool := do
+  let db ← mixedRegistry
+  let s ← (db.atEdition (fixture.key `multiple) edition).toOption
+  let root ← (query s `multiple).toOption
+  let holders ← (query s `multiple.holders).toOption
+  let targets ← (query s `multiple.targets).toOption
+  let holderA ← (query s `multiple.holderA).toOption
+  let (both, bothLocations) ← (interpretGroupReadingLocated root holders .all).toOption
+  let (either, eitherLocations) ← (interpretGroupReadingLocated root holders .any).toOption
+  let (ordinary, ordinaryLocations) ← (interpretLocated root).toOption
+  let keys := [`multiple.holderA,`multiple.holderB,`multiple.targetA,`multiple.targetC,
+    `multiple.contextD,`multiple.contextE]
+  guard (both.inputs == keys && either.inputs == keys && ordinary.inputs == keys &&
+    bothLocations == eitherLocations && bothLocations == ordinaryLocations)
+  guard ((interpretGroupReadingLocated holders targets .all).toOption.isNone &&
+    (interpretGroupReadingLocated root holderA .all).toOption.isNone &&
+    (interpretGroupReadingLocated root holders (.not .all)).toOption.isNone)
+  return states.all fun a => states.all fun b => states.all fun c =>
+    states.all fun d => states.all fun e => states.all fun f =>
+      let facts := fun name => ((keys.zip [a,b,c,d,e,f]).lookup name).getD .undetermined
+      both.evaluate facts == ((a.and b).and (c.or d)).and (e.or f) &&
+        either.evaluate facts == ordinary.evaluate facts &&
+        either.evaluate facts == ((a.or b).and (c.or d)).and (e.or f)
+
+#guard [Edition.enactedinitial,.amendedlater].all fun e => groupingReadingChecks e == some true
+
+-- Actual declared grouping, exact selected source and typed observations.
+-- These admissions are intentionally synthetic, not cases under any real law.
+private def actualGroupingCompetition (edition : Edition) (instant : TemporalValidity.Day) : Option Bool := do
+  let db ← mixedRegistry
+  let s ← (db.atEdition (fixture.key `multiple) edition).toOption
+  let holder ← (query s `multiple.holders).toOption
+  let unrelated ← (query s `multiple.targets).toOption
+  let group ← (holder.declaredGroupingPlans holder).toOption
+  guard ((unrelated.declaredGroupingPlans holder).toOption.isNone &&
+    (holder.declaredGroupingPlans unrelated).toOption.isNone &&
+    group.roster.preferred.isNone &&
+    group.roster.alternatives.all (fun row => row.program.status == .unverified))
+  let event : DatedOccurrenceKey TemporalValidity.Day := ⟨⟨"hypothetical:group-event"⟩,instant⟩
+  let person : ObjectId := ⟨"hypothetical:group-person"⟩
+  let empty ← (group.prepareCase event person []).toOption
+  let [(_,first),(_,second)] := empty.demands | none
+  let opposite ← (group.prepareCase event person [(first,.established),(second,.negated)]).toOption
+  let otherEvent := {event with event := ⟨"hypothetical:other-event"⟩}
+  let wrongOccurrence ← (group.prepareCase otherEvent person [(first,.established),(second,.negated)]).toOption
+  let wrongPerson ← (group.prepareCase event ⟨"hypothetical:other-person"⟩
+      [(first,.established),(second,.negated)]).toOption
+  let conflicting ← (group.prepareCase event person
+      [(first,.established),(first,.negated),(second,.negated)]).toOption
+  let windows := articlePreparedWindows.windowIndex articleOrdinals.editions
+  let clock := TemporalValidity.dateClock
+  let candidates := group.candidates windows clock
+  let certificates := group.certificates windows clock [(opposite,instant)]
+  let admitted ← (group.hypotheticalCases event person 9 (fun _ => true)).toOption
+  let automatic := group.certificates windows clock admitted
+  guard (admitted.length == 9 && automatic.size == 1 &&
+    (group.hypotheticalCases event person 8 (fun _ => true)).toOption.isNone)
+  let rejected ← (group.hypotheticalCases event person 9 (fun _ => false)).toOption
+  guard (rejected.isEmpty && (group.certificates windows clock rejected).isEmpty)
+  let missing := NodeCompetition.missingPairs (NodeCompetition.coverage candidates certificates)
+  let noDifference := fun cases =>
+    !(NodeCompetition.missingPairs (NodeCompetition.coverage candidates
+      (group.certificates windows clock cases))).isEmpty
+  return opposite.statuses == [(`both,.negated),(`either,.established)] &&
+    missing.isEmpty && certificates.size == 1 &&
+    noDifference [(empty,instant),(wrongOccurrence,instant),(wrongPerson,instant),(conflicting,instant)] &&
+    noDifference [(opposite,instant+1)]
+
+#guard actualGroupingCompetition .enactedinitial 20260101 == some true
+#guard actualGroupingCompetition .amendedlater 20270101 == some true
+
+
 
 -- The condition compiler supplies exact ordered operands and typed source
 -- locations. Malformed binding maps are distinct from absent observations.

@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Normative.Conditions
 import CnLaw.Kernel.Syntax.Model.SourcePayload
 import CnLaw.Kernel.Syntax.Tree.Coordination.Basic
 import Linglib.Syntax.Tree.Cat.Basic
@@ -48,9 +49,9 @@ inductive ClassificationReadingSpec where
 
 /-- Legal alternatives are identified independently of any evaluator
 or legal argument offered in support of one of them. -/
-structure ReadingAlternative where
+structure ReadingAlternative (Program : Type := ClassificationReadingSpec) where
   key : Lean.Name
-  program : ClassificationReadingSpec
+  program : Program
   deriving DecidableEq
 
 /-- Exact registered context reference; no source quotation is copied. -/
@@ -60,23 +61,70 @@ structure ReadingContextSpec where
   window : CnLaw.TemporalValidity.RecordedWindow
   deriving DecidableEq
 
-structure Readings where
-  alternatives : List ReadingAlternative
+structure Readings (Program : Type := ClassificationReadingSpec) where
+  alternatives : List (ReadingAlternative Program)
   preferred : Option Lean.Name
   window : CnLaw.TemporalValidity.RecordedWindow
   context : Option ReadingContextSpec := none
   deriving DecidableEq
 
-def Readings.keys (r : Readings) : List Lean.Name :=
+def Readings.keys {Program : Type} (r : Readings Program) : List Lean.Name :=
   r.alternatives.map (·.key)
 
-def Readings.valid (r : Readings) : Bool :=
+def Readings.validWith {Program : Type} (r : Readings Program)
+    (validProgram : Program → Bool) : Bool :=
   r.keys.length ≥ 2 && r.keys.all (!·.isAnonymous) && r.keys.Nodup &&
     r.preferred.all (r.keys.contains ·) && r.window.validInterval &&
     r.context.all (fun context => context.window.validInterval && !context.term.isAnonymous) &&
-    r.alternatives.all (fun a => match a.program with
-      | .designation .. => r.context.isSome
-      | _ => true)
+    r.alternatives.all (fun a => validProgram a.program)
+
+def Readings.valid (r : Readings) : Bool :=
+  r.validWith (fun program => match program with
+    | .designation .. => r.context.isSome
+    | _ => true)
+
+/-- The condition interpretation changes only the operator at one named
+source group. Its actual operands come from the selected source tree. -/
+structure GroupingReadingSpec where
+  target : Lean.Name
+  operation : ConditionGrouping
+  deriving DecidableEq
+
+/-- Interpretive support is independent of the program's result. A document
+description is metadata, never a source authenticity proof. -/
+structure SupportedReadingProgram (Program : Type) where
+  program : Program
+  methods : List CnLaw.Interpretation.Method
+  basis : CnLaw.Interpretation.AuthorityBasis
+  status : CnLaw.Interpretation.CandidateStatus
+  deriving DecidableEq
+
+abbrev GroupingReadings := Readings (SupportedReadingProgram GroupingReadingSpec)
+
+def GroupingReadingSpec.valid (p : GroupingReadingSpec) : Bool :=
+  !p.target.isAnonymous && [ConditionGrouping.all,.any].contains p.operation
+
+/-- This phase admits only doctrinal hypotheses. Neither a declared method
+nor a successful opposition proof makes such a reading current. -/
+def GroupingReadings.valid (r : GroupingReadings) : Bool :=
+  r.preferred.isNone && r.context.isNone &&
+    r.validWith (fun a => a.program.valid && !a.methods.isEmpty && a.methods.Nodup &&
+      a.basis.kind == .doctrinalOpinion && !a.basis.sourceTitle.isEmpty &&
+      a.status == .unverified) &&
+    (r.alternatives.map (·.program.program.target)).eraseDups.length == 1 &&
+    (r.alternatives.map (·.program.program.operation)).Nodup
+
+/-- One source declaration, with one canonical roster of a single typed
+program family. Additional families extend this sum, not the classifier. -/
+inductive ReadingDeclaration where
+  | classification (roster : Readings ClassificationReadingSpec)
+  | conditionGrouping (roster : GroupingReadings)
+  deriving DecidableEq
+
+def ReadingDeclaration.valid : ReadingDeclaration → Bool
+  | .classification r => r.valid
+  | .conditionGrouping r => GroupingReadings.valid r
+
 
 /-- The same identity may be used as a specific referent, or as
 a category within an expressly identified classification system. -/
@@ -90,7 +138,7 @@ inductive AliasView where
 /-- The declared use is retained even when several references happen to
 resolve to the same legal identity. -/
 inductive Link where
-  | alternatives (roster : Readings)
+  | alternatives (roster : ReadingDeclaration)
   | descendant (localKey target : Lean.Name)
   | alias (localKey target : Lean.Name) (view : AliasView := .unchanged)
   | exported (target : Lean.Name)

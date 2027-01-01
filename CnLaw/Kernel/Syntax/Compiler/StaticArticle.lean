@@ -136,8 +136,9 @@ private def readingProgram (e : Expr) : MetaM ClassificationReadingSpec := do
   return .designation (← readingObject a[0]!) (← literalObject a[1]!) (← literalList readingObject a[2]!)
 
 private def readingAlternative (e : Expr) : MetaM ReadingAlternative := do
-  let a ← fieldsOf e ``ReadingAlternative.mk 2
-  return ⟨← literalName a[0]!, ← readingProgram a[1]!⟩
+  let a ← fieldsOf e ``ReadingAlternative.mk 3
+  unless a[0]!.isConstOf ``ClassificationReadingSpec do throwError "wrong reading program family"
+  return ⟨← literalName a[1]!, ← readingProgram a[2]!⟩
 
 private def readingContext (e : Expr) : MetaM ReadingContextSpec := do
   let a ← fieldsOf e ``ReadingContextSpec.mk 3
@@ -145,18 +146,22 @@ private def readingContext (e : Expr) : MetaM ReadingContextSpec := do
   return ⟨← literalName a[0]!, ⟨← literalString ref[0]!, ← literalString ref[1]!⟩, ← literalWindow a[2]!⟩
 
 private def rosterFor (e : Expr) : MetaM Readings := do
-  let a ← fieldsOf e ``Readings.mk 4
-  let r : Readings := ⟨← literalList readingAlternative a[0]!, ← literalOption literalName a[1]!,
-    ← literalWindow a[2]!, ← literalOption readingContext a[3]!⟩
+  let a ← fieldsOf e ``Readings.mk 5
+  unless a[0]!.isConstOf ``ClassificationReadingSpec do throwError "wrong reading roster family"
+  let r : Readings := ⟨← literalList readingAlternative a[1]!, ← literalOption literalName a[2]!,
+    ← literalWindow a[3]!, ← literalOption readingContext a[4]!⟩
   unless r.valid do throwError "invalid source readings"
   unless ← isDefEq e (toExpr r) do throwError "source readings changed during projection"
   return r
+
+def classificationReadingsType (ty : Expr) : Bool :=
+  ty.isAppOfArity ``Readings 1 && ty.appArg!.isConstOf ``ClassificationReadingSpec
 
 /-- A host can prebind a trusted imported constant under an authorized
 source spelling. No evaluation of annotation terms or VM declarations. -/
 def importedReadings (decl : Name) : MetaM Readings := do
   let ci ← getConstInfo decl
-  unless ci.levelParams.isEmpty && ci.type.isConstOf ``Readings do
+  unless ci.levelParams.isEmpty && classificationReadingsType ci.type do
     throwError "expected a typed Readings constant: {decl}"
   rosterFor (mkConst decl)
 
@@ -214,10 +219,10 @@ def moduleContext (cmd : Lean.Syntax) : Term.TermElabM (Closed.Context × NameMa
           LegalModel.modelTag.hasTag env n then
         knownEnums := knownEnums.insert n (← closedEnum n info.ctors)
       continue
-    unless ci.levelParams.isEmpty && ci.type.isConst do continue
-    if ci.type.isConstOf ``Readings then
+    unless ci.levelParams.isEmpty do continue
+    if classificationReadingsType ci.type then
       rosters := rosters.insert id (← importedReadings n)
-    else if (← whnf ci.type).isConstOf ``CnLaw.Objects.ObjectId then
+    else if ci.type.isConst && (← whnf ci.type).isConstOf ``CnLaw.Objects.ObjectId then
       let .lit (.strVal key) ← whnf (mkApp (mkConst ``CnLaw.Objects.ObjectId.key) (mkConst n)) |
         throwErrorAt stx "expected registered literal identity"
       extra := extra.insert n (Objects.ObjectId.ofString key)

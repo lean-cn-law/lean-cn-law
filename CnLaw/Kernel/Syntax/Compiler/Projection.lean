@@ -87,6 +87,14 @@ deriving instance ToExpr for CnLaw.Syntax.Static.ClassificationReadingSpec
 deriving instance ToExpr for CnLaw.Syntax.Static.ReadingAlternative
 deriving instance ToExpr for CnLaw.Syntax.Static.ReadingContextSpec
 deriving instance ToExpr for CnLaw.Syntax.Static.Readings
+deriving instance ToExpr for CnLaw.Interpretation.Method
+deriving instance ToExpr for CnLaw.Interpretation.AuthorityKind
+deriving instance ToExpr for CnLaw.Interpretation.AuthorityBasis
+deriving instance ToExpr for CnLaw.Interpretation.CandidateStatus
+deriving instance ToExpr for CnLaw.Syntax.ConditionGrouping
+deriving instance ToExpr for CnLaw.Syntax.Static.GroupingReadingSpec
+deriving instance ToExpr for CnLaw.Syntax.Static.SupportedReadingProgram
+deriving instance ToExpr for CnLaw.Syntax.Static.ReadingDeclaration
 deriving instance ToExpr for CnLaw.Syntax.Static.AliasView
 deriving instance ToExpr for CnLaw.Syntax.Static.Link
 deriving instance ToExpr for CnLaw.Syntax.Static.ReferentReading
@@ -109,7 +117,6 @@ instance (priority := 1100) compactLabelToExpr : ToExpr Label where
         (toExpr value.adjunction) (toExpr value.distribution)
     else instToExprLabel.toExpr value
 
-deriving instance ToExpr for CnLaw.Syntax.ConditionGrouping
 deriving instance ToExpr for CnLaw.Syntax.Static.Shape
 deriving instance ToExpr for CnLaw.Syntax.Static.Use
 deriving instance ToExpr for CnLaw.Syntax.Static.Interval

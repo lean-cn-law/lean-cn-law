@@ -381,6 +381,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.NodeCompetition.deadline_anchor_opposition
 #print axioms CnLaw.Syntax.NodeCompetition.deadline_missing_anchor_unknown
 #print axioms CnLaw.Syntax.NodeCompetition.same_deadline_anchor_no_competition
+-- CnLaw.Kernel.Syntax.Reference.Competition.Grouping
+#print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.candidates_keys
+#print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.certificates_complete
 -- CnLaw.Kernel.Syntax.Reference.Competition.Selected
 #print axioms CnLaw.Syntax.Static.Readings.candidate_key
 #print axioms CnLaw.Syntax.Static.Readings.candidates_keys

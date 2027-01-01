@@ -67,7 +67,8 @@ structure Packet where
 /-- Version 4 keeps exact structural endpoint names on their actual
 occurrences, in addition to version 3's typed constructor origins.
 Earlier packets cannot establish this distinction and are rejected. -/
-def schemaVersion : Nat := 4
+-- Version 5 carries the typed reading-declaration family in one source link.
+def schemaVersion : Nat := 5
 
 def ArticleData.ofArticle (a : Article E Label Bindings) : ArticleData :=
   ⟨a.instrument,a.name,a.scope,a.sentences,a.symbols⟩

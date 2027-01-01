@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Tree.Static
+import CnLaw.Kernel.Syntax.Reference.Competition.Selected
 
 /-! Evidence is external to the statute. A key names an actual source
 occurrence and the event or instant at which the observation was made. -/
@@ -490,6 +491,45 @@ def Hit.conditionPlan {E : Type} {db : Registry E} {key : ProvisionId}
     Except ConditionError (LocatedConditionPlan s) := do
   let (plan,inputs) ← h.conditionInputs
   return ⟨plan,inputs⟩
+
+/-- A hypothetical grouping roster prepared from one actual selected source.
+Only the actual author declaration can produce this data. It certifies
+source/operand identity, not adoption of a reading or a case fact. -/
+structure PreparedGroupingReadings {E : Type} {db : Registry E} {key : ProvisionId}
+    (s : Selected db key) where
+  private mk ::
+  roster : GroupingReadings
+  anchor : Nat
+  governingScope : Nat
+  plans : List (Lean.Name × LocatedConditionPlan s)
+
+/-- The declared grouping is on the actual source node. A governing source
+scope can include additional common premises but cannot replace the group
+by an identically named or unrelated source occurrence. All alternatives
+must retain the exact ordered input positions of the unaltered source. -/
+def Hit.declaredGroupingPlans {E : Type} [DecidableEq E] {db : Registry E}
+    {key : ProvisionId} {s : Selected db key} {name anchorName : Lean.Name}
+    (root : Hit s name) (anchor : Hit s anchorName) :
+    Except Failure (PreparedGroupingReadings s) := do
+  let (actual,declaration) ← anchor.cursor.selectedReadingDeclaration
+  unless actual.id == anchor.id && root.node.start ≤ anchor.node.start &&
+      anchor.id ≤ root.id do throw .wrongSource
+  let .conditionGrouping roster := declaration | throw .wrongSource
+  anchor.cursor.authenticateReadingDeclaration declaration
+  let .ok baseline := root.conditionPlan | throw .invalidTree
+  let positions := baseline.inputs.map (fun input => (input.name,input.owner.id,input.binding.id))
+  let plans ← roster.alternatives.mapM fun alternative => do
+    let spec := alternative.program.program
+    let target ← query s spec.target
+    unless target.id == anchor.id do throw .wrongSource
+    let .ok located := root.cursor.locatedConditionInputs
+        (interpretGroupReadingLocated root target spec.operation) | throw .invalidTree
+    let (plan,inputs) := located
+    unless plan.inputs == baseline.plan.inputs &&
+        inputs.map (fun input => (input.name,input.owner.id,input.binding.id)) == positions do
+      throw .wrongSource
+    return (alternative.key, (⟨plan,inputs⟩ : LocatedConditionPlan s))
+  return ⟨roster,anchor.id,root.id,plans⟩
 
 /-- Reading the actual operand locations checks their identities and geometry,
 but does not change the compiled condition produced by the existing source fold. -/

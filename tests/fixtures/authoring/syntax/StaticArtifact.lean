@@ -19,6 +19,9 @@ private def examplePacket : Packet := ⟨schemaVersion,"fixture",[],[]⟩
 #guard (match decode 1024 (encode {examplePacket with schema := 3}) with
   | .error msg => msg == "unsupported schema"
   | .ok _ => false)
+#guard (match decode 1024 (encode {examplePacket with schema := 4}) with
+  | .error msg => msg == "unsupported schema"
+  | .ok _ => false)
 #guard !(decode 1 (encode examplePacket)).isOk
 #guard !(decode 1024 ("{\"schema\":" ++ toString schemaVersion ++ ",\"schema\":" ++
   toString schemaVersion ++ ",\"instrument\":\"fixture\",\"editions\":[],\"articles\":[]}")).isOk
@@ -312,7 +315,7 @@ private def withReadings (packet : Packet) (r : Readings) : Packet :=
       {s with rows := s.rows.map fun t =>
         if t.row.names.contains `claim.duty then
           {t with row := {t.row with grammar := {t.row.grammar with
-            references := t.row.grammar.references ++ [.alternatives r]}}}
+            references := t.row.grammar.references ++ [.alternatives (.classification r)]}}}
         else t}}}
 
 private def checks : Bool := Id.run do
@@ -327,7 +330,7 @@ private def checks : Bool := Id.run do
       !(PacketDomain.prepare "fixture" articleOrdinals (fun _ => none)).isOk do
     return false
   let input := encode packet
-  let old := {packet with schema := 3}
+  let old := {packet with schema := 4}
   let oldWire := encode old
   unless (match decode (64*1024*1024) oldWire with
       | .error msg => msg == "unsupported schema"
