@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_09_003",
+    "article": "264",
+    "module": "CnLaw.Semantics.Procedural.CivilProcedure.DoubledEnforcementInterest",
+    "theorem": "CnLaw.Semantics.DoubledEnforcementInterest.interest_eq_some_of_valid"
+  }
+]
