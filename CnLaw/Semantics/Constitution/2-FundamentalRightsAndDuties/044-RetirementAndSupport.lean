@@ -113,6 +113,7 @@ import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -127,8 +128,22 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace VerifiedRight44
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Tests RetirementAndSupport
-private def registry44 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,RuleOfLaw.article5,
-  StateEnterprise.article16,CivicSupervision.article41,RestAndLeave.article43,RetirementAndSupport.article44]).toOption
+private def inputsWithoutFirstSource := [GeneralPrinciple.article1,EthnicRelations.article4,RuleOfLaw.article5,
+  StateEnterprise.article16,CivicSupervision.article41,RestAndLeave.article43,RetirementAndSupport.article44]
+private def registry44 :=
+  (HistoricalCorpus.registryFor (Preamble.Paragraph05.preamble :: inputsWithoutFirstSource)).toOption
+
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let complete ← registry44
+  let missing ← (HistoricalCorpus.registryFor inputsWithoutFirstSource).toOption
+  let available ← (complete.atEdition (article44.key `implementRetirement) e).toOption
+  let absent ← (missing.atEdition (article44.key `implementRetirement) e).toOption
+  let actor ← (query available `implementRetirement.state).toOption
+  let unavailable ← (query absent `implementRetirement.state).toOption
+  return actor.cursor.objectId.toOption == some ⟨"cn-prc"⟩ &&
+    unavailable.cursor.objectId.toOption.isNone &&
+    available.record.site == absent.record.site).getD false
+
 private def national := CnLawNational.N.Constitution.S001.i_104.rules
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44).getD []
 

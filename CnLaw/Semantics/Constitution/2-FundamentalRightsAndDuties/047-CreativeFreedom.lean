@@ -150,6 +150,7 @@ import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -164,7 +165,21 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace VerifiedRight47
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Tests CreativeFreedom
-private def registry47 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,PrivateProperty.article13,Education.article19,ScienceAndTechnology.article20,CultureAndHeritage.article22,CreativeFreedom.article47]).toOption
+private def inputsWithoutFirstSource := [GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,PrivateProperty.article13,Education.article19,ScienceAndTechnology.article20,CultureAndHeritage.article22,CreativeFreedom.article47]
+private def registry47 :=
+  (HistoricalCorpus.registryFor (Preamble.Paragraph05.preamble :: inputsWithoutFirstSource)).toOption
+
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let complete ← registry47
+  let missing ← (HistoricalCorpus.registryFor inputsWithoutFirstSource).toOption
+  let available ← (complete.atEdition (article47.key `encourageCreativeWork) e).toOption
+  let absent ← (missing.atEdition (article47.key `encourageCreativeWork) e).toOption
+  let actor ← (query available `encourageCreativeWork.state).toOption
+  let unavailable ← (query absent `encourageCreativeWork.state).toOption
+  return actor.cursor.objectId.toOption == some ⟨"cn-prc"⟩ &&
+    unavailable.cursor.objectId.toOption.isNone &&
+    available.record.site == absent.record.site).getD false
+
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article47] article47).getD []
 private def national := CnLawNational.N.Constitution.S001.i_110.rules
 

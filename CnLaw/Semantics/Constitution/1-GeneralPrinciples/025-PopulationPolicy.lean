@@ -75,6 +75,7 @@ end CnLaw.Semantics.Constitution.PopulationPolicy
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«025-PopulationPolicy»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
@@ -84,7 +85,21 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CheckScope25
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence PopulationPolicy
-private def registry25 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,EconomicSystem.article6,PopulationPolicy.article25]).toOption
+private def inputsWithoutFirstSource := [GeneralPrinciple.article1,EthnicRelations.article4,EconomicSystem.article6,PopulationPolicy.article25]
+private def registry25 :=
+  (HistoricalCorpus.registryFor (Preamble.Paragraph05.preamble :: inputsWithoutFirstSource)).toOption
+
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let complete ← registry25
+  let missing ← (HistoricalCorpus.registryFor inputsWithoutFirstSource).toOption
+  let available ← (complete.atEdition (article25.key `populationPolicy) e).toOption
+  let absent ← (missing.atEdition (article25.key `populationPolicy) e).toOption
+  let actor ← (query available `populationPolicy.state).toOption
+  let unavailable ← (query absent `populationPolicy.state).toOption
+  return actor.cursor.objectId.toOption == some ⟨"cn-prc"⟩ &&
+    unavailable.cursor.objectId.toOption.isNone &&
+    available.record.site == absent.record.site).getD false
+
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article25] article25).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6

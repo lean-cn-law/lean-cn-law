@@ -205,6 +205,7 @@ end CnLaw.Semantics.Constitution.HealthAndSports
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -226,7 +227,20 @@ private def id19 (s : String) : ObjectId := ⟨"cn.constitution.art19." ++ s⟩
 private def id21 (s : String) : ObjectId := ⟨"cn.constitution.art21." ++ s⟩
 private def subjectPeople : ObjectId := ⟨"cn.constitution.people"⟩
 open CnLaw.Semantics.Constitution.HealthAndSports
-private def inputs := [article1,article2,article4,article6,article8,article17,article19,article21]
+private def inputsWithoutFirstSource := [article1,article2,article4,article6,article8,article17,article19,article21]
+private def inputs := Preamble.Paragraph05.preamble :: inputsWithoutFirstSource
+
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let complete ← (HistoricalCorpus.registryFor inputs).toOption
+  let missing ← (HistoricalCorpus.registryFor inputsWithoutFirstSource).toOption
+  let available ← (complete.atEdition (article21.key `promotePublicHealth) e).toOption
+  let absent ← (missing.atEdition (article21.key `promotePublicHealth) e).toOption
+  let actor ← (query available `promotePublicHealth.state).toOption
+  let unavailable ← (query absent `promotePublicHealth.state).toOption
+  return actor.cursor.objectId.toOption == some ⟨"cn-prc"⟩ &&
+    unavailable.cursor.objectId.toOption.isNone &&
+    available.record.site == absent.record.site).getD false
+
 private def selectedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
     (actions : List Lean.Name) : Option (List (NKind × ObjectId × ObjectId × List ObjectId)) := do
   let db ← (HistoricalCorpus.registryFor inputs).toOption

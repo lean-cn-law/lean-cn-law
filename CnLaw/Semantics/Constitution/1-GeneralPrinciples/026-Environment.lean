@@ -113,6 +113,7 @@ end CnLaw.Semantics.Constitution.Environment
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«026-Environment»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
@@ -121,7 +122,21 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CheckSelected26
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Environment
-private def registry26 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,Environment.article26]).toOption
+private def inputsWithoutFirstSource := [GeneralPrinciple.article1,EthnicRelations.article4,Environment.article26]
+private def registry26 :=
+  (HistoricalCorpus.registryFor (Preamble.Paragraph05.preamble :: inputsWithoutFirstSource)).toOption
+
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let complete ← registry26
+  let missing ← (HistoricalCorpus.registryFor inputsWithoutFirstSource).toOption
+  let available ← (complete.atEdition (article26.key `protectEnvironment) e).toOption
+  let absent ← (missing.atEdition (article26.key `protectEnvironment) e).toOption
+  let actor ← (query available `protectEnvironment.state).toOption
+  let unavailable ← (query absent `protectEnvironment.state).toOption
+  return actor.cursor.objectId.toOption == some ⟨"cn-prc"⟩ &&
+    unavailable.cursor.objectId.toOption.isNone &&
+    available.record.site == absent.record.site).getD false
+
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article26] article26).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
