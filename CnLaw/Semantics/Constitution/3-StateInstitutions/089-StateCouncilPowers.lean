@@ -103,7 +103,7 @@ formalized_article article89
           | PUNCT "，"
           | VERB .conj
             | VERB
-              | ADV "统一" =>
+              | ADV "统一" .advmod =>
                   model unifiedBinding27 : ObjectId := ⟨"cn.qualifier.unified"⟩
               | VERB "领导" =>
                   model leadBinding28 : ObjectId := ⟨"cn.action.lead"⟩
@@ -127,7 +127,7 @@ formalized_article article89
               | VERB .adjunction .acl
                 | VERB "不属于" =>
                     model notWithinBinding36 : ObjectId := ⟨"cn.qualifier.notWithin"⟩
-                | NOUN
+                | NOUN .obj
                   | NOUN "各部" =>
                       use_term departmentResponsibility.ministryTerm as ministry37
                   | CCONJ "和", { explanation := "两类部委共同受本分句限定。" }
@@ -145,14 +145,14 @@ formalized_article article89
           | PUNCT "（四）"
           | VERB
             | VERB
-              | ADV "统一" =>
+              | ADV "统一" .advmod =>
                   model unifiedBinding44 : ObjectId := ⟨"cn.qualifier.unified"⟩
               | VERB "领导" =>
                   model leadBinding45 : ObjectId := ⟨"cn.action.lead"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN
-                  | DET "全国地方各级" =>
+                  | DET "全国地方各级" .det =>
                       model allLocalLevelsBinding46 : ObjectId := ⟨"cn.qualifier.allLocalLevels"⟩
                   | NOUN "国家行政机关" =>
                       model localAdministrativeOrganBinding47 : ObjectId := ⟨"cn.qualifier.localAdministrativeOrgan"⟩
@@ -290,8 +290,8 @@ formalized_article article89
                   | CCONJ "和" through .amended2004 => { explanation := "连接旧版工作范围的并列末项「监察」。" }
                   | NOUN "监察" .conj through .amended2004 =>
                       model historicalAdministrativeSupervisionBinding97 : ObjectId := ⟨"cn.qualifier.historicalAdministrativeSupervision"⟩
-                | PART "等" =>
-                    model nonExhaustiveBinding98 : ObjectId := ⟨"cn.qualifier.nonExhaustive"⟩
+                | PART "等" .det =>
+                    model nonExhaustiveBinding98 : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive
               | NOUN "工作" =>
                   model workBinding99 : ObjectId := ⟨"cn.qualifier.work"⟩
           | PUNCT "；"
@@ -636,7 +636,7 @@ end CnLaw.Semantics.Constitution.StateCouncilPowers
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
-import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Enumeration
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -753,6 +753,16 @@ private def checkScopes (e : Edition) : Bool := Id.run do
   let .ok emergencyAct := sixteen.action `powers.decideBinding184 | return false
   let latest := e == .amended2018
   let modern := e == .amended2004 || latest
+  let [work] := administrative.arguments.filter (·.node.row.grammar.dependency == some .obj) | return false
+  let .ok extent := work.enumeration | return false
+  let .ok marker := query s `powers.nonExhaustiveBinding98 | return false
+  let previous := (⟨"cn.qualifier.historicalAdministrativeSupervision"⟩ : ObjectId)
+  unless extent.extentSource.id == marker.id && extent.extent == .nonExhaustive &&
+      extent.scope.identity == ⟨"cn.qualifier.work"⟩ &&
+      (extent.members.any (·.identity == previous)) == !latest &&
+      [CnLaw.Organization.FactStatus.established,.negated,.undetermined].all (fun observation =>
+        extent.membership previous (fun _ _ => observation) ==
+          (if latest then observation else .established)) do return false
   return cRef.origin.identity == some ⟨"cn.constitution"⟩ &&
     lRef.origin.identity == some ⟨"cn.legal.nationalLaw"⟩ &&
     cRef.target.ref == ref && lRef.target.ref == ref && cRef.targetKey == lRef.targetKey &&

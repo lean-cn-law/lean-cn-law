@@ -103,6 +103,15 @@ formalized_article nestedEnumerationFixture retained_from .enacted2020 where
         | NOUN "life" => model life : ObjectId := ⟨"fixture.nestedLife"⟩ => { explanation := "Inner governed head." }
       | PART "etc" .det => model extent : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive => { explanation := "Open, no automatic membership." }
       | NOUN "aspect" => model aspect : ObjectId := ⟨"fixture.nestedAspect"⟩ => { explanation := "Actual outer category." }
+  | S postfixAspects source 934 "3"
+    | NOUN as range
+      | NOUN .nmod
+        | NOUN
+          | NOUN "politics" => model politics : ObjectId := ⟨"fixture.nestedPolitics"⟩ => { explanation := "Listed." }
+          | CCONJ "and"
+          | NOUN "culture" .conj => model culture : ObjectId := ⟨"fixture.nestedCulture"⟩ => { explanation := "Listed." }
+        | PART "etc" .det => model extent : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive => { explanation := "Attached to the listed modifier." }
+      | NOUN "aspect" => model aspect : ObjectId := ⟨"fixture.nestedAspect"⟩ => { explanation := "Actual outer category." }
 -- Same extent at two genuine occurrences, no duplicate-source alias.
 formalized_article duplicateEnumeration retained_from .enacted2020 where
   | S duplicateExtent source 934 "2"
@@ -119,12 +128,14 @@ private def enumerationCheck : Bool := (show Option Bool from do
   let opened := enumerationFixture.key `aspectsOpen
   let closed := enumerationFixture.key `aspectsClosed
   let nested := nestedEnumerationFixture.key `nestedAspects
+  let trailingKey := nestedEnumerationFixture.key `postfixAspects
   let duplicate := duplicateEnumeration.key `duplicateExtent
   let db ← archive [enumerationFixture,nestedEnumerationFixture,duplicateEnumeration]
     articlePreparedWindows.referenceFor? articleOrdinals.editions
     (fun k _ => if k == opened then some (933,"1","firstandsecondetcaspect")
       else if k == closed then some (933,"2","firstandsecondonlyaspect")
       else if k == nested then some (934,"1","politicsandculturelifeetcaspect")
+      else if k == trailingKey then some (934,"3","politicsandcultureetcaspect")
       else if k == duplicate then some (934,"2","firstandsecondetcetcaspect") else none)
   let s ← (db.atEdition opened .enacted2020).toOption
   let root ← field s `aspectsOpen.range
@@ -153,6 +164,15 @@ private def enumerationCheck : Bool := (show Option Bool from do
     n.membership ⟨"fixture.nestedLife"⟩ (fun _ _ => .undetermined) == .undetermined &&
     n.membership ⟨"fixture.additionalAspect"⟩ (fun scope candidate =>
       if scope == ⟨"fixture.nestedAspect"⟩ && candidate == ⟨"fixture.additionalAspect"⟩ then .established else .undetermined) == .established)
+  let postfixS ← (db.atEdition trailingKey .enacted2020).toOption
+  let post ← (← field postfixS `postfixAspects.range).enumeration.toOption
+  let mark ← field postfixS `postfixAspects.extent
+  guard (post.extentSource.id == mark.id && post.members.map (·.identity) == n.members.map (·.identity) &&
+    post.scope.identity == n.scope.identity && [FactStatus.established,.negated,.undetermined].all (fun fact =>
+      post.membership ⟨"fixture.additionalAspect"⟩ (fun _ _ => fact) == fact))
+  let bad ← selectedEdit postfixS (fun i row => if i == mark.id then {row with grammar.dependency := some .obj} else row)
+  let badS ← (bad.atEdition trailingKey .enacted2020).toOption
+  guard (((← field badS `postfixAspects.range).enumeration.toOption).isNone)
   let d ← (db.atEdition duplicate .enacted2020).toOption
   return ((← field d `duplicateExtent.range).enumeration.toOption).isNone).getD false
 #guard enumerationCheck
