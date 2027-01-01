@@ -1,0 +1,38 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "234_1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.OrganSellingCrime",
+    "theorem": "CnLaw.Semantics.CriminalOrganSelling.art234_1_penalty_tiers_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "234_1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.OrganSellingCrime",
+    "theorem": "CnLaw.Semantics.CriminalOrganSelling.art234_1_basic_fixed_term_bounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "234_1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.OrganSellingCrime",
+    "theorem": "CnLaw.Semantics.CriminalOrganSelling.art234_1_aggravated_fixed_term_bounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "234_1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.OrganSellingCrime",
+    "theorem": "CnLaw.Semantics.CriminalOrganSelling.art234_1_paragraph_two_referral_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "234_1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.OrganSellingCrime",
+    "theorem": "CnLaw.Semantics.CriminalOrganSelling.art234_1_minor_organ_removal_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "234_1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.OrganSellingCrime",
+    "theorem": "CnLaw.Semantics.CriminalOrganSelling.art234_1_paragraph_three_referral_iff"
+  }
+]
