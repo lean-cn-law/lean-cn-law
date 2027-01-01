@@ -1,0 +1,20 @@
+{
+  "id": "ship_dangerous_goods_safety_rules",
+  "department": "Economic",
+  "local_file": "corpus/ship_dangerous_goods_safety_rules.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xxgk.mot.gov.cn/jigou/fgs/202501/t20250120_4162806.html",
+  "title_zh": "船舶载运危险货物安全监督管理规定",
+  "title_en": "Provisions on the Safety Supervision and Administration of Ships Carrying Dangerous Goods",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2024-12-31",
+  "amended_date": "2024-12-31",
+  "effective_date": "2025-03-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "c8eaaa640ccd9480bbe46da165c16e919fe73048fd82ec0f2495c361a239a9df",
+  "bytes": 23764,
+  "lines": 285,
+  "document_number": "中华人民共和国交通运输部令2024年第14号"
+}
