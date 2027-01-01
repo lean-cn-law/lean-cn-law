@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_07_021",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.BlackSoil.FarmlandInfrastructurePenalty",
+    "theorem": "CnLaw.Semantics.BlackSoil.FarmlandInfrastructurePenalty.art30_iff"
+  }
+]
