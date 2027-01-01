@@ -556,5 +556,21 @@
     "previous_types": [
       "List CnLaw.Semantics.Constitution.Personnel.Power"
     ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«063-CongressRemoval»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      63,
+      0
+    ],
+    "paragraph": "1",
+    "quotation": "全国人民代表大会有权罢免下列人员：",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel.removalIntroductionReview",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Shared.ActionVocabulary.Action"
+    ]
   }
 ]

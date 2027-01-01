@@ -47,6 +47,7 @@ private def actualRemoval (office : Personnel.Office) : Option Personnel.Power :
   return power
 
 #guard (selectionReviews ++ removalReviews).all fun review => review.describe.isSome
+#guard removalIntroductionReview.describe.isSome
 
 #guard reviewedSelectionRows.any fun rows =>
   rows[3]? == some [⟨npcOrgId,.elect,.supervisionDirector,none⟩]

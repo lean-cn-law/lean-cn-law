@@ -63,14 +63,25 @@ private def matchesScope (scope : ComparisonScope) (source : LawSource.SourceTex
     guard (target != expected)
     return row
 
--- The lead has no independent extracted child record of its own. Reuse
--- the existing independent parent/first-child agreement, not a second verifier.
+-- Some independent extractions include a separate exact lead record;
+-- others only store the numbered members. In both cases the same
+-- registered source boundary and all actual child records are required.
+-- An explicit lead must independently agree in every Norm field.
 private def compareIntroduction (source : LawSource.SourceText) (expected : Norm)
     (kind : NKind) (snapshot : Snapshot) (rows : List Norm) : Option Bool := do
   guard (!expected.who.isEmpty && !expected.what.isEmpty &&
-    expected == {kind := expected.kind, who := expected.who, what := expected.what, quote := source.quotation} &&
-    expected.who ++ expected.what == source.quotation)
-  introductionRecordAgreement source expected.who kind snapshot rows
+    expected == {kind := expected.kind, who := expected.who, what := expected.what, quote := source.quotation})
+  let leads := rows.filter (·.quote == source.quotation)
+  let children := rows.filter (·.quote != source.quotation)
+  let agreed ← introductionRecordAgreement source expected.who kind snapshot children
+  match leads with
+  | [] =>
+    -- A child-only extraction has no separately reviewed semantic
+    -- lead fields. Accept only the original exact source suffix contract.
+    guard (expected.who ++ expected.what == source.quotation)
+    return agreed
+  | [lead] => return agreed && lead == expected
+  | _ => none
 
 private def introductionRows (source : LawSource.SourceText) (snapshot : Snapshot) : Option (List Norm) := do
   let .found rows := NormSemanticsPilot.lookup source.provision snapshot | none
@@ -111,11 +122,31 @@ def regressions (binding : Binding E)
   if let .enumerationIntroduction _ _ kind := binding.review.scope then
     let compare := fun base edit => introductionRows source base >>= fun rows =>
       compareIntroduction source expected kind base (rows.map edit)
-    return introductionFieldRegressions (compare snapshot) ++ [
+    let base := introductionFieldRegressions (compare snapshot) ++ [
       compare {snapshot with items := []} id == none,
       compare {snapshot with items := snapshot.items ++ snapshot.items} id == none,
       compare {snapshot with edition := ""} id == none,
       compare {snapshot with itemSources := []} id == none]
+    let some rows := introductionRows source snapshot | return base
+    let [lead] := rows.filter (·.quote == source.quotation) | return base
+    let compareRows := compareIntroduction source expected kind snapshot
+    let editLead := fun (change : Norm → Norm) =>
+      rows.map fun r => if r.quote == source.quotation then change r else r
+    -- Direct lead fields cannot borrow agreement from their children.
+    -- If the review uses separately extracted semantic wording rather
+    -- than an exact source suffix, that lead evidence is mandatory.
+    let direct := [
+      compareRows (lead :: rows) == none,
+      compareRows (editLead fun r => {r with what := ""}) == some false,
+      compareRows (editLead fun r => {r with cond := ["synthetic-condition"]}) == some false,
+      compareRows (editLead fun r => {r with exc := ["synthetic-exception"]}) == some false,
+      compareRows (editLead fun r => {r with scope := "synthetic-scope"}) == some false,
+      compareRows (editLead fun r => {r with amt := "synthetic-amount"}) == some false,
+      compareRows (editLead fun r => {r with «when» := "synthetic-time"}) == some false]
+    return base ++ direct ++
+      (if expected.who ++ expected.what != source.quotation then
+        [compareRows (rows.filter (·.quote != source.quotation)) == none]
+       else [])
   let check := fun (base : Snapshot) => (matchesScope binding.review.scope source expected base).isSome
   let itemPath := match NormSemanticsPilot.lookup source.provision snapshot with
     | .foundThroughParent parent _ => parent

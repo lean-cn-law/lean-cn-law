@@ -176,6 +176,20 @@ private def scopedReviewChecks (e : Bool) : Bool := Id.run do
   let current := rosterSnapshot e
   unless [first,second,introduction].all (fun binding =>
       (CheckedSentence.regressions binding current).all id) do return false
+  -- An independent explicit lead may exclude punctuation from its
+  -- semantic wording. This is still the same registered source scope.
+  let directReview : Review Bool := { intro with project := fun cursor kind => do
+    let norm ← reviewIntroduction cursor kind
+    let text ← norm.what.dropSuffix? ":"
+    return {norm with what := text.toString} }
+  let direct : CheckedSentence.Binding Bool := ⟨roster,directReview⟩
+  let directRecord : Norm := {kind := .power,who := "A",what := "may",quote := "Amay:"}
+  let explicit := {current with items := current.items.map fun item =>
+    {item with rules := directRecord :: item.rules} }
+  unless CheckedSentence.verdict direct explicit == .agrees &&
+      (CheckedSentence.regressions direct explicit).all id &&
+      CheckedSentence.verdict direct current == .unavailable &&
+      (CheckedSentence.checkedEvidence direct explicit).isEmpty do return false
   -- Partial matches remain quotation-only; an introduction has no child
   -- record of its own. A wrong selected aspect cannot borrow its sibling.
   let evidence := CheckedSentence.checkedEvidence first current ++ CheckedSentence.checkedEvidence second current ++
