@@ -544,8 +544,13 @@ def presidencyNormRegressions (constitution : CnLawNormVerify.Snapshot)
     guard (e.kind == .procedure && e.what == "选举中华人民共和国主席、副主席" && e.cond.isEmpty &&
       t.kind == .other && t.who == "中华人民共和国主席、副主席" && t.cond.isEmpty &&
       t.what == "每届任期同全国人民代表大会每届任期相同" && t.quote == termCeilingBinding.quotation && termCeilingBinding.expected == none)
-    return e.who == "全国人民代表大会" && [Personnel.Office.president,.vicePresident].all fun o =>
-      (Personnel.selectionForOffice o).actor == npcOrgId && (Personnel.selectionForOffice o).action == .elect
+    let plan ← CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.selectionPlanAt? .amended2018
+    let review := CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel.selectionItem4Review
+    let .enumerationAt address _ _ _ := review.review.scope | none
+    let actual ← plan.atAddress address
+    return e.who == "全国人民代表大会" && actual.length == 2 &&
+      [Personnel.Office.president,.vicePresident].all fun o =>
+        actual.any (fun power => power.office == o && power.actor == npcOrgId && power.action == .elect)
   let continuingText (text sep : String) := Id.run do
     let paths := [(81,"1","第八十一条"),(82,"1","第八十二条"),(82,"2",""),(83,"1","第八十三条"),
       (84,"1","第八十四条"),(84,"2",""),(84,"3","")]
@@ -1340,6 +1345,9 @@ record independently of generated list order. Decode the extracted fields separa
 namespace NormSemanticsPilot.PersonnelFixtures
 open CnLaw CnLaw.Organization CnLawNormVerify CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.Personnel
+open CnLawNormVerify.ArticleAlignment
+open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel
+open CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel
 
 private abbrev constitution : Snapshot :=
   { law := "cn_01_001", edition := "2018-03-11", items := CnLawNational.N.Constitution.S001.items }
@@ -1404,6 +1412,27 @@ private def project (label : String) (office : Office) (rules : List Norm) : Opt
 private def source (article : Nat) :=
   lookup ⟨.registered constitution.law, constitution.edition, ⟨article, 0⟩, "1"⟩ constitution
 
+-- Locate the actual selected roster using the checked source child record,
+-- with no fallback to the retired total office table or fabricated value.
+private def actualItemRows (article : Nat) (label : String) : Option (List Power) := do
+  let (reviews,planResult) ← match article with
+    | 62 => some (selectionReviews,selectionPlanAt? .amended2018)
+    | 63 => some (removalReviews,removalRosterAt? .amended2018)
+    | _ => none
+  let plan ← planResult
+  let [review] := reviews.filter (fun review => review.source.quotation.startsWith label) | none
+  let .enumerationAt address _ _ _ := review.review.scope | none
+  plan.atAddress address
+
+private def actualPersonnelPoint (article : Nat) (label : String) (office : Office) : Option Power := do
+  let actual ← actualItemRows article label
+  let [power] := actual.filter (·.office == office) | none
+  return power
+
+private def agreesPersonnel (article : Nat) (label : String) (office : Office) : Option Bool :=
+  (actualPersonnelPoint article label office).bind (fun expected =>
+    (source article).agreesWith (project label office) expected)
+
 -- The complete lists are checked, so losing or adding any office changes the result.
 private def families : List (String × String × List Office) :=
   [("（四）", "（一）", [.president, .vicePresident]),
@@ -1415,20 +1444,25 @@ private def families : List (String × String × List Office) :=
    ("（九）", "（六）", [.procuratorGeneral])]
 
 #guard families.all fun (pick, dismiss, offices) =>
-  (source 62).agreesWith (powers pick) (offices.map selectionForOffice) == some true &&
-  (source 63).agreesWith (powers dismiss) (offices.map removalForOffice) == some true
+  (actualItemRows 62 pick).any (fun selected =>
+    selected.map (·.office) == offices && (source 62).agreesWith (powers pick) selected == some true) &&
+  (actualItemRows 63 dismiss).any (fun removed =>
+    removed.map (·.office) == offices && (source 63).agreesWith (powers dismiss) removed == some true)
 
-#guard (source 62).agreesWith (project "（五）" .premier) (selectionForOffice .premier) = some true ∧
-    (source 62).agreesWith (project "（七）" .supervisionDirector) (selectionForOffice .supervisionDirector) = some true ∧
-    (source 63).agreesWith (project "（二）" .premier) (removalForOffice .premier) = some true ∧
-    (source 63).agreesWith (project "（四）" .supervisionDirector) (removalForOffice .supervisionDirector) = some true
+#guard agreesPersonnel 62 "（五）" .premier = some true ∧
+    agreesPersonnel 62 "（七）" .supervisionDirector = some true ∧
+    agreesPersonnel 63 "（二）" .premier = some true ∧
+    agreesPersonnel 63 "（四）" .supervisionDirector = some true
 
-#guard (source 62).agreesWith (project "（五）" .premier)
-    {selectionForOffice .premier with nomination := some .premier} = some false ∧
-    (source 62).agreesWith (project "（五）" .premier) {selectionForOffice .premier with action := .elect} = some false ∧
-    (source 63).agreesWith (project "（四）" .supervisionDirector)
-      {removalForOffice .supervisionDirector with actor := npcscOrgId} = some false ∧
-    (source 62).agreesWith (project "（七）" .premier) (selectionForOffice .premier) = none
+#guard (actualPersonnelPoint 62 "（五）" .premier).bind (fun expected =>
+    (source 62).agreesWith (project "（五）" .premier)
+      {expected with nomination := some .premier}) = some false ∧
+    (actualPersonnelPoint 62 "（五）" .premier).bind (fun expected =>
+      (source 62).agreesWith (project "（五）" .premier) {expected with action := .elect}) = some false ∧
+    (actualPersonnelPoint 63 "（四）" .supervisionDirector).bind (fun expected =>
+      (source 63).agreesWith (project "（四）" .supervisionDirector) {expected with actor := npcscOrgId}) = some false ∧
+    (actualPersonnelPoint 62 "（五）" .premier).any (fun expected =>
+      (source 62).agreesWith (project "（七）" .premier) expected == none) = true
 
 -- Item 5 retains the nomination inside what. Its separate condition list is empty.
 #guard (source 62).decode (fun rules => do
@@ -1440,16 +1474,18 @@ private def families : List (String × String × List Office) :=
 private def withDecisionText (text : String) (rules : List Norm) :=
   rules.map (fun r => if r.quote.startsWith "（五）" then { r with what := text } else r)
 
-#guard (source 62).decode (fun rs => project "（五）" .premier
-    (withDecisionText "根据国务院总理的提名，决定国务院总理的人选" rs)) =
-      some {selectionForOffice .premier with nomination := some .premier}
+#guard (actualPersonnelPoint 62 "（五）" .premier).any fun expected =>
+    (source 62).decode (fun rs => project "（五）" .premier
+      (withDecisionText "根据国务院总理的提名，决定国务院总理的人选" rs)) ==
+        some {expected with nomination := some .premier}
 #guard (source 62).decode (fun rs => project "（五）" .premier
     (withDecisionText "决定国务院总理的人选" rs)) = none
 
 private def changedPremierAgrees (edit : Norm → Norm) : Option Bool := do
   let actual ← (source 62).decode fun rules => project "（五）" .premier
     (rules.map fun r => if r.quote.startsWith "（五）" then edit r else r)
-  return decide (actual = selectionForOffice .premier)
+  let expected ← actualPersonnelPoint 62 "（五）" .premier
+  return decide (actual = expected)
 
 #guard changedPremierAgrees id = some true
 #guard changedPremierAgrees (fun r => {r with cond := ["新增前提"]}) = none
@@ -1458,12 +1494,21 @@ private def changedPremierAgrees (edit : Norm → Norm) : Option Bool := do
 
 private def wrongEdition := lookup ⟨.registered constitution.law, "2004-03-14", ⟨62, 0⟩, "1"⟩ constitution
 example : wrongEdition = .unavailableEdition := rfl
-example : wrongEdition.agreesWith (project "（五）" .premier) (selectionForOffice .premier) = none := rfl
+-- An unavailable extraction is independent of the expected source model.
+example (expected : Power) : wrongEdition.agreesWith (project "（五）" .premier) expected = none := rfl
+#guard (actualPersonnelPoint 62 "（五）" .premier).any fun expected =>
+  wrongEdition.agreesWith (project "（五）" .premier) expected == none
+
+-- Preserve the arbitrary-assessment theorem from the actual selected
+-- nomination point. This is one source point, not a total office table.
+private theorem actualPremier :
+    actualPersonnelPoint 62 "（五）" .premier =
+      some ⟨npcOrgId,.decideNominee,.premier,some .president⟩ := by decide +kernel
 
 example (assessment : Nominator → FactStatus) :
-    (selectionForOffice .premier).nominationEvidence assessment = assessment .president := by
-  rw [selectionOfEntry .premier ⟨npcOrgId,.decideNominee,.premier,some .president⟩ (by decide)]
-  rfl
+    (actualPersonnelPoint 62 "（五）" .premier).map (fun p => p.nominationEvidence assessment) =
+      some (assessment .president) := by
+  rw [actualPremier] <;> rfl
 
 #guard (source 62).decode (fun rs => powers "（五）"
     (withDecisionText "根据中华人民共和国主席的提名，决定国务院总理的人选；未解析的另一项职权" rs)) = none
@@ -1487,7 +1532,8 @@ private def quoteTrial (replacement : Option String) : Option (Bool × Bool) := 
     if r.quote.startsWith "（七）" then {r with quote := replacement.getD r.quote} else r
   let [r] := updated.filter (fun n => n.quote.startsWith "（七）") | none
   let p ← project "（七）" .supervisionDirector updated
-  return (decide (p = selectionForOffice .supervisionDirector), r.quote == expected)
+  let actual ← actualPersonnelPoint 62 "（七）" .supervisionDirector
+  return (decide (p = actual), r.quote == expected)
 
 #guard oldLine = some "（七）选举最高人民法院院长；"
 #guard currentLine = some "（七）选举国家监察委员会主任；"
