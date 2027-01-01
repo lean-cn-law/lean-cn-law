@@ -1,0 +1,44 @@
+[
+  {
+    "law_id": "cn_04_005",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties",
+    "theorem": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties.art74_owner_prevent_loss_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties",
+    "theorem": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties.art74_passenger_duty_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties",
+    "theorem": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties.art74_passenger_cooperation_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties",
+    "theorem": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties.art74_passenger_right_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties",
+    "theorem": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties.art74_necessary_information_missing_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties",
+    "theorem": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties.art74_right_independent"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties",
+    "theorem": "CnLaw.Semantics.Administrative.MaritimeTraffic.DistressResponseDuties.art74_captain_abandon_ship_iff"
+  }
+]
