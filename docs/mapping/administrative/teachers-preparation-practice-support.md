@@ -15,4 +15,4 @@
 | 第20条 | 国家机关、企业、事业单位和其他社会组织分别属于本条协助主体。 | `host_scope_iff` |
 | 第20条 | 教师开展社会调查或社会实践，所查主体既须提供方便，也须给予协助。 | `practice_gap_iff`、`practice_gap_excluded` |
 | 第20条 | 企业已为社会调查提供方便，协助情况仍可能待核。社会组织对教师的社会实践也要提供方便。 | `survey_at_enterprise`、`social_practice_boundaries` |
-| 第18条第1款 | 核准师资培养、培训、专业奖学金和实践协助的条款及版本。 | `preparation_practice_sources` |
+| 第18条第1至3款、第20条第1款 | 核准师资培养、培训、专业奖学金和实践协助的条款及版本。 | `preparation_practice_sources` |

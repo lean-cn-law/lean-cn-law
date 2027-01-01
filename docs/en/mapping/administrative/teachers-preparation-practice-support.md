@@ -15,4 +15,4 @@ Module and theorem prefix `CnLaw.Semantics.Administrative.Teachers.TeacherPrepar
 | Art. 20 | State organs, enterprises, public institutions and other social organizations are each covered by this duty. | `host_scope_iff` |
 | Art. 20 | For a teacher’s social survey or practical activity in the community, the entity must both facilitate the activity and provide assistance. | `practice_gap_iff`, `practice_gap_excluded` |
 | Art. 20 | An enterprise may facilitate a survey while assistance remains unresolved. Social organizations must also facilitate teachers’ practical activities in the community. | `survey_at_enterprise`, `social_practice_boundaries` |
-| Art. 18(1) | Pin the provisions and edition on teacher preparation, training, scholarships and assistance with practical activities. | `preparation_practice_sources` |
+| Arts. 18(1)–(3) and 20(1) | Pin the provisions and edition on teacher preparation, training, scholarships and assistance with practical activities. | `preparation_practice_sources` |
