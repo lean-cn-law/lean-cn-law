@@ -342,220 +342,105 @@ private def change5 (quote : String) (alter : CnLaw.Norm → List CnLaw.Norm) : 
 
 end
 
-open CnLaw.Semantics.Constitution.EconomicSystem in
-private def article6Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article6] article6 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
+/-- Audit the same independently extracted national records against an
+actual selected author source. The expected legal fields remain explicit
+test observations; this helper never derives them from the author model. -/
+private def nationalRows (number : Nat) :=
+  source.items.filter fun row =>
+    row.loc.sec.articleId == .ordinary number && row.read && row.loc.valid
 
-private def article6National := source.items.filter fun row =>
-  row.loc.sec.articleId == .ordinary 6 && row.read && row.loc.valid
+private def nationalRecords (number : Nat) : List (String × CnLaw.Norm) :=
+  (nationalRows number).flatMap fun row =>
+    row.rules.map (fun rule => (row.loc.path, rule))
 
-private def article6Records := article6National.flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
+private def authoredSites (article : Article Edition Label Bindings) :=
+  (HistoricalCorpus.checkedSitesAt [article] article .amended2018).getD []
 
-#guard article6National.map (·.loc.path) == ["1", "2"]
-#guard article6Records.map (fun (p, rule) => (p, rule.quote)) == article6Texts
-#guard article6Records.map (·.2.kind) == [.definition, .purpose, .purpose]
-#guard article6Records.map (·.2.cond) == [[], [], ["在社会主义初级阶段"]]
+private def projectionChecks (article : Article Edition Label Bindings) (number : Nat)
+    (additional : List (String × CnLaw.Norm) → List Bool) : Bool :=
+  let records := nationalRecords number
+  records.map (fun (p, rule) => (p, rule.quote)) ==
+    (authoredSites article).map (fun r => (r.source.provision.paragraph, r.source.quotation)) &&
+    (additional records).all id
 
-open CnLaw.Semantics.Constitution.StateOwnershipEconomy in
-private def article7Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article7] article7 .amended2018).getD []).map
-    (·.source.quotation)
+-- Article 7's existing source comparison is quotation-only, not an
+-- additional statement about per-rule paragraph coordinates.
+private def quotationProjectionChecks (article : Article Edition Label Bindings) (number : Nat)
+    (additional : List CnLaw.Norm → List Bool) : Bool :=
+  let records := (nationalRows number).flatMap (·.rules)
+  records.map (·.quote) == (authoredSites article).map (·.source.quotation) &&
+    (additional records).all id
 
-private def article7National := source.items.filter fun row =>
-  row.loc.sec.articleId == .ordinary 7 && row.read && row.loc.valid
 
-#guard article7National.map (·.loc.path) == ["1"]
-#guard (article7National.flatMap (·.rules)).map (·.quote) == article7Texts
-#guard (article7National.flatMap (·.rules)).map (·.kind) == [.definition, .duty]
-#guard (article7National.flatMap (·.rules)).map (·.who) == ["国有经济", "国家"]
+#guard projectionChecks EconomicSystem.article6 6 fun records =>
+  [(nationalRows 6).map (·.loc.path) == ["1", "2"],
+   records.map (·.2.kind) == [.definition, .purpose, .purpose],
+   records.map (·.2.cond) == [[], [], ["在社会主义初级阶段"]]]
 
-open CnLaw.Semantics.Constitution.CollectiveEconomy in
-private def article8Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article8] article8 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
+#guard quotationProjectionChecks StateOwnershipEconomy.article7 7 fun records =>
+  [(nationalRows 7).map (·.loc.path) == ["1"],
+   records.map (·.kind) == [.definition, .duty],
+   records.map (·.who) == ["国有经济", "国家"]]
 
-private def article8National := source.items.filter fun row =>
-  row.loc.sec.articleId == .ordinary 8 && row.read && row.loc.valid
+#guard projectionChecks CollectiveEconomy.article8 8 fun records =>
+  [records.map (·.2.kind) == [.definition, .definition, .right, .definition, .duty],
+   records.map (·.2.cond) == [[], [], ["在法律规定的范围内"], [], []]]
 
-private def article8Records := article8National.flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
+#guard projectionChecks NaturalResources.article9 9 fun records =>
+  [records.map (·.2.kind) == [.definition, .duty, .prohibition],
+   records.all (·.2.cond.isEmpty),
+   (records.find? (·.2.kind == .prohibition)).any
+     (·.2.who == "任何组织或者个人")]
 
-#guard article8Records.map (fun (p, rule) => (p, rule.quote)) == article8Texts
-#guard article8Records.map (·.2.kind) == [.definition, .definition, .right, .definition, .duty]
-#guard article8Records.map (·.2.cond) == [[], [], ["在法律规定的范围内"], [], []]
+#guard projectionChecks Land.article10 10 fun records =>
+  [records.map (·.2.kind) ==
+     [.definition, .definition, .power, .prohibition, .permission, .duty],
+   records.map (·.2.cond) ==
+     [[], [], ["为了公共利益的需要", "依照法律规定"], [], ["依照法律的规定"], []]]
 
-open CnLaw.Semantics.Constitution.NaturalResources in
-private def article9Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article9] article9 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
+#guard projectionChecks NonPublicEconomy.article11 11 fun records =>
+  [records.map (·.2.kind) == [.definition, .duty, .duty],
+   records.map (·.2.cond) == [["在法律规定范围内"], [], []]]
 
-private def article9National := source.items.filter fun row =>
-  row.loc.sec.articleId == .ordinary 9 && row.read && row.loc.valid
+#guard projectionChecks PublicProperty.article12 12 fun records =>
+  [records.map (·.2.kind) == [.purpose, .duty, .prohibition],
+   records.all (·.2.cond.isEmpty),
+   (records.find? (·.2.kind == .prohibition)).any (·.2.who == "任何组织或者个人")]
 
-private def article9Records := article9National.flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article9Records.map (fun (p, rule) => (p, rule.quote)) == article9Texts
-#guard article9Records.map (·.2.kind) == [.definition, .duty, .prohibition]
-#guard article9Records.all (·.2.cond.isEmpty)
-#guard (article9Records.find? (·.2.kind == .prohibition)).any
-  (·.2.who == "任何组织或者个人")
-
-open CnLaw.Semantics.Constitution.Land in
-private def article10Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article10] article10 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article10Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 10 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article10Records.map (fun (p, rule) => (p, rule.quote)) == article10Texts
-#guard article10Records.map (·.2.kind) ==
-  [.definition, .definition, .power, .prohibition, .permission, .duty]
-#guard article10Records.map (·.2.cond) ==
-  [[], [], ["为了公共利益的需要", "依照法律规定"], [], ["依照法律的规定"], []]
-
-open CnLaw.Semantics.Constitution.NonPublicEconomy in
-private def article11Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article11] article11 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article11Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 11 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article11Records.map (fun (p, rule) => (p, rule.quote)) == article11Texts
-#guard article11Records.map (·.2.kind) == [.definition, .duty, .duty]
-#guard article11Records.map (·.2.cond) == [["在法律规定范围内"], [], []]
-
-open CnLaw.Semantics.Constitution.PublicProperty in
-private def article12Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article12] article12 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article12Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 12 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article12Records.map (fun (p, rule) => (p, rule.quote)) == article12Texts
-#guard article12Records.map (·.2.kind) == [.purpose, .duty, .prohibition]
-#guard article12Records.all (·.2.cond.isEmpty)
-#guard (article12Records.find? (·.2.kind == .prohibition)).any (·.2.who == "任何组织或者个人")
-
-open CnLaw.Semantics.Constitution.PrivateProperty in
-private def article13Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article13] article13 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article13Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 13 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article13Records.map (fun (p, rule) => (p, rule.quote)) == article13Texts
-#guard article13Records.map (·.2.kind) == [.right, .duty, .power]
 -- The raw extraction retains the legal-basis words in the quoted duties/power,
 -- but lists only public need as a separate condition. The model checks both.
-#guard article13Records.map (·.2.cond) == [[], [], ["为了公共利益的需要"]]
+#guard projectionChecks PrivateProperty.article13 13 fun records =>
+  [records.map (·.2.kind) == [.right, .duty, .power],
+   records.map (·.2.cond) == [[], [], ["为了公共利益的需要"]]]
 
-open CnLaw.Semantics.Constitution.EconomicDevelopment in
-private def article14Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article14] article14 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
+#guard projectionChecks EconomicDevelopment.article14 14 fun records =>
+  [records.map (·.2.kind) == [.purpose, .purpose, .purpose, .duty],
+   records.all (·.2.cond.isEmpty)]
 
-private def article14Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 14 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
+#guard projectionChecks EconomicOrder.article15 15 fun records =>
+  [records.map (·.2.kind) == [.purpose, .duty, .prohibition],
+   records.all (·.2.cond.isEmpty),
+   (records.find? (·.2.kind == .prohibition)).any (·.2.who == "任何组织或者个人")]
 
-#guard article14Records.map (fun (p, rule) => (p, rule.quote)) == article14Texts
-#guard article14Records.map (·.2.kind) == [.purpose, .purpose, .purpose, .duty]
-#guard article14Records.all (·.2.cond.isEmpty)
+#guard projectionChecks StateEnterprise.article16 16 fun records =>
+  [records.map (·.2.kind) == [.right, .duty],
+   records.map (·.2.cond) == [["在法律规定的范围内"], ["依照法律规定"]],
+   records.all (·.2.who == "国有企业")]
 
-open CnLaw.Semantics.Constitution.EconomicOrder in
-private def article15Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article15] article15 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
+#guard projectionChecks CollectiveEnterprise.article17 17 fun records =>
+  [records.map (·.2.kind) == [.right, .duty],
+   records.map (·.2.cond) == [["在遵守有关法律的前提下"], []],
+   records.all (·.2.who == "集体经济组织")]
 
-private def article15Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 15 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
+#guard projectionChecks ForeignInvestment.article18 18 fun records =>
+  [records.map (·.2.kind) == [.permission, .duty, .right],
+   records.map (·.2.cond) == [["依照中华人民共和国法律的规定"], [], []],
+   (records.find? (·.2.kind == .duty)).map (·.2.who) ==
+     (records.find? (·.2.kind == .right)).map (·.2.who)]
 
-#guard article15Records.map (fun (p, rule) => (p, rule.quote)) == article15Texts
-#guard article15Records.map (·.2.kind) == [.purpose, .duty, .prohibition]
-#guard article15Records.all (·.2.cond.isEmpty)
-#guard (article15Records.find? (·.2.kind == .prohibition)).any (·.2.who == "任何组织或者个人")
-
-open CnLaw.Semantics.Constitution.StateEnterprise in
-private def article16Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article16] article16 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article16Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 16 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article16Records.map (fun (p, rule) => (p, rule.quote)) == article16Texts
-#guard article16Records.map (·.2.kind) == [.right, .duty]
-#guard article16Records.map (·.2.cond) == [["在法律规定的范围内"], ["依照法律规定"]]
-#guard article16Records.all (·.2.who == "国有企业")
-
-open CnLaw.Semantics.Constitution.CollectiveEnterprise in
-private def article17Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article17] article17 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article17Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 17 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article17Records.map (fun (p, rule) => (p, rule.quote)) == article17Texts
-#guard article17Records.map (·.2.kind) == [.right, .duty]
-#guard article17Records.map (·.2.cond) == [["在遵守有关法律的前提下"], []]
-#guard article17Records.all (·.2.who == "集体经济组织")
-
-open CnLaw.Semantics.Constitution.ForeignInvestment in
-private def article18Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article18] article18 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article18Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 18 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article18Records.map (fun (p, rule) => (p, rule.quote)) == article18Texts
-#guard article18Records.map (·.2.kind) == [.permission, .duty, .right]
-#guard article18Records.map (·.2.cond) == [["依照中华人民共和国法律的规定"], [], []]
-#guard (article18Records.find? (·.2.kind == .duty)).map (·.2.who) ==
-  (article18Records.find? (·.2.kind == .right)).map (·.2.who)
-
-open CnLaw.Semantics.Constitution.Education in
-private def article19Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article19] article19 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article19Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 19 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article19Records.map (fun (p, rule) => (p, rule.quote)) == article19Texts
-#guard article19Records.map (·.2.kind) == [.duty, .duty, .duty, .permission, .duty]
-#guard article19Records.map (·.2.cond) == [[], [], [], ["依照法律规定"], []]
+#guard projectionChecks Education.article19 19 fun records =>
+  [records.map (·.2.kind) == [.duty, .duty, .duty, .permission, .duty],
+   records.map (·.2.cond) == [[], [], [], ["依照法律规定"], []]]
 -- Extraction calls the encouragement a permission. The typed model preserves
 -- the state's support and the legal-basis condition without granting a license.
 #guard (show Option Bool from do
@@ -564,131 +449,41 @@ private def article19Records := (source.items.filter fun row =>
   let support := (← (query s `encourageSocialEducation.support).toOption).cursor
   return support.node.row.grammar.dependency == some .ccomp && support.modality == some .purpose).getD false
 
-open CnLaw.Semantics.Constitution.ScienceAndTechnology in
-private def article20Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article20] article20 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
+#guard projectionChecks ScienceAndTechnology.article20 20 fun records =>
+  [records.map (·.2.kind) == [.duty],
+   records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")]
 
-private def article20Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 20 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
+#guard projectionChecks HealthAndSports.article21 21 fun records =>
+  [records.map (·.2.kind) == [.duty, .duty],
+   records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")]
 
-#guard article20Records.map (fun (p, rule) => (p, rule.quote)) == article20Texts
-#guard article20Records.map (·.2.kind) == [.duty]
-#guard article20Records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")
+#guard projectionChecks CultureAndHeritage.article22 22 fun records =>
+  [records.map (·.2.kind) == [.duty, .duty],
+   records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")]
 
-open CnLaw.Semantics.Constitution.HealthAndSports in
-private def article21Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article21] article21 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
+#guard projectionChecks ProfessionalTalent.article23 23 fun records =>
+  [records.map (·.2.kind) == [.duty],
+   records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")]
 
-private def article21Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 21 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
+#guard projectionChecks CivicEducation.article24 24 fun records =>
+  [records.map (·.2.kind) == [.duty, .duty],
+   records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")]
 
-#guard article21Records.map (fun (p, rule) => (p, rule.quote)) == article21Texts
-#guard article21Records.map (·.2.kind) == [.duty, .duty]
-#guard article21Records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")
+#guard projectionChecks PopulationPolicy.article25 25 fun records =>
+  [records.map (·.2.kind) == [.purpose],
+   records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")]
 
-open CnLaw.Semantics.Constitution.CultureAndHeritage in
-private def article22Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article22] article22 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
+#guard projectionChecks Environment.article26 26 fun records =>
+  [records.map (·.2.kind) == [.duty, .duty],
+   records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")]
 
-private def article22Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 22 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
+#guard projectionChecks PublicService.article27 27 fun records =>
+  [records.all (·.2.kind == .duty),
+   records.map (·.2.cond) == [[], [], ["就职时"]]]
 
-#guard article22Records.map (fun (p, rule) => (p, rule.quote)) == article22Texts
-#guard article22Records.map (·.2.kind) == [.duty, .duty]
-#guard article22Records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")
-
-open CnLaw.Semantics.Constitution.ProfessionalTalent in
-private def article23Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article23] article23 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article23Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 23 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article23Records.map (fun (p, rule) => (p, rule.quote)) == article23Texts
-#guard article23Records.map (·.2.kind) == [.duty]
-#guard article23Records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")
-
-open CnLaw.Semantics.Constitution.CivicEducation in
-private def article24Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article24] article24 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article24Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 24 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article24Records.map (fun (p, rule) => (p, rule.quote)) == article24Texts
-#guard article24Records.map (·.2.kind) == [.duty, .duty]
-#guard article24Records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")
-
-open CnLaw.Semantics.Constitution.PopulationPolicy in
-private def article25Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article25] article25 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article25Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 25 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article25Records.map (fun (p, rule) => (p, rule.quote)) == article25Texts
-#guard article25Records.map (·.2.kind) == [.purpose]
-#guard article25Records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")
-
-open CnLaw.Semantics.Constitution.Environment in
-private def article26Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article26] article26 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article26Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 26 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article26Records.map (fun (p, rule) => (p, rule.quote)) == article26Texts
-#guard article26Records.map (·.2.kind) == [.duty, .duty]
-#guard article26Records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")
-
-open CnLaw.Semantics.Constitution.PublicService in
-private def article27Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article27] article27 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article27Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 27 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article27Records.map (fun (p, rule) => (p, rule.quote)) == article27Texts
-#guard article27Records.all (·.2.kind == .duty)
-#guard article27Records.map (·.2.cond) == [[], [], ["就职时"]]
-
-open CnLaw.Semantics.Constitution.PublicOrder in
-private def article28Texts :=
-  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article28] article28 .amended2018).getD []).map
-    (fun r => (r.source.provision.paragraph, r.source.quotation))
-
-private def article28Records := (source.items.filter fun row =>
-    row.loc.sec.articleId == .ordinary 28 && row.read && row.loc.valid).flatMap fun row =>
-  row.rules.map (fun rule => (row.loc.path, rule))
-
-#guard article28Records.map (fun (p, rule) => (p, rule.quote)) == article28Texts
-#guard article28Records.map (·.2.kind) == [.duty]
-#guard article28Records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")
+#guard projectionChecks PublicOrder.article28 28 fun records =>
+  [records.map (·.2.kind) == [.duty],
+   records.all (fun r => r.2.cond.isEmpty && r.2.who == "国家")]
 
 open CnLaw.Semantics.Constitution.NationalDefense in
 private def article29Texts :=
