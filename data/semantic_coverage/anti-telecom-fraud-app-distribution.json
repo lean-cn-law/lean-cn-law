@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "23",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.AppDistribution",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.AppDistribution.art23_app_filing_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "23",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.AppDistribution",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.AppDistribution.art23_app_packaging_distribution_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "23",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.AppDistribution",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.AppDistribution.art23_non_platform_monitoring_iff"
+  }
+]
