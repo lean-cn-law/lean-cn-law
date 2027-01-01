@@ -2,34 +2,21 @@
 
 [中文](../../../topics/criminal/anti-telecom-fraud-scope.md) · [Lean model](../../../../CnLaw/Semantics/Criminal/AntiTelecomFraud/Scope.lean) · [Mapping](../../mapping/criminal/anti-telecom-fraud-scope.md)
 
-Article 3 of the Anti-Telecom and Online Fraud Law provides: 打击治理在中华人民共和国境内实施的电信网络诈骗活动或者中华人民共和国公民在境外实施的电信网络诈骗活动，适用本法。境外的组织、个人针对中华人民共和国境内实施电信网络诈骗活动的，或者为他人针对境内实施电信网络诈骗活动提供产品、服务等帮助的，依照本法有关规定处理和追究责任。
+[Anti-Telecom and Online Fraud Law of the PRC, Article 3](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4d2f14016988480e979f4cd49251e07a.html) (`cn_08_004`, adopted 2022-09-02, effective 2022-12-01).
 
-## Sources and scope
+## Rule and limits
 
-- [《中华人民共和国反电信网络诈骗法》](https://hunca.miit.gov.cn/zwgk/zcwj/flfg/art/2025/art_df01b37cd979448d8c025ceeb9373920.html)（cn_08_004，2022-09-02 通过，2022-12-01 施行）.
-- Distinct from the existing `AntiTelecomFraud` modules; no duplication.
-- Not covered: the assessment of “within PRC territory”, “abroad by PRC citizens”, “foreign organization or individual” and “products, services or other assistance”.
+Paragraph 1 covers telecom or online fraud committed in the PRC and such fraud committed abroad by a PRC citizen. Paragraph 2 addresses organizations or individuals outside the PRC who target the PRC with such fraud or provide products, services or other assistance to others doing so.
 
-## Boundaries proved by the model
+Citizenship, the place of conduct and the location of the party are distinct findings. `isPrcCitizen` concerns citizenship in paragraph 1. `organizationOrIndividualOutsidePrc` concerns location in paragraph 2. For the same incident, either paragraph can establish a route under Article 3. Both must be negative to exclude the article. If neither is positive and one remains undetermined, the overall result is undetermined.
 
-- **Article 3 para. 1**: in PRC territory ∨ PRC citizen abroad → this Law applies.
-- **Article 3 para. 2**: foreign organization/individual ∧ targets PRC or assists targeting PRC.
+The combined result concerns scope only. Paragraph 2 directs the authorities to handle the matter and pursue liability under the relevant provisions. Specific penalties, criminal liability and enforcement require separate findings.
 
 ## Examples and boundaries
 
-- Para. 1 is a disjunction; para. 2 is a two-way conjunction.
+- A PRC citizen outside the PRC only helps another person commit fraud targeting the PRC. On the premise that the helper did not commit the fraud, paragraph 1 is negative for that person. Paragraph 2 and overall scope are positive. Changing citizenship alone leaves paragraph 2 unchanged.
+- Suppose paragraph 1 is excluded and a party outside the PRC did not directly target the PRC. Uncertain assistance leaves Article 3 undetermined. Excluding assistance rules out both routes.
 
-## Questions for legal review
+## Verification
 
-1. **“Committed within PRC territory”**: assessment.
-2. **“PRC citizen abroad”**: scope.
-3. **“Foreign organization or individual”**: identification.
-
-## Scope and verification
-
-- Proofs establish logical consequences of the conditions in Article 3 on given facts; element and fact determination are external, and the model does not replace individual adjudication.
-- `lake build CnLaw.Semantics.Criminal.AntiTelecomFraud.Scope` passes.
-- `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
-- Every model has both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Criminal.AntiTelecomFraud.Scope.lean --check-downstream` generated 12 candidates (12 valid, 0 invalid), killed 12/12 and left 0 survivors.
-- `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+`lake build CnLaw.Semantics.Criminal.AntiTelecomFraud.Scope`
