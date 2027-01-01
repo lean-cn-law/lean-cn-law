@@ -1,19 +1,25 @@
 ## Anti-Telecom Fraud Law Art. 31: prohibition of illegal card/account trading, credit restrictions and appeals
 
-The [Anti-Telecom and Online Fraud Law of the PRC](https://hunca.miit.gov.cn/zwgk/zcwj/flfg/art/2025/art_df01b37cd979448d8c025ceeb9373920.html) (`cn_08_004`, adopted 2022-09-02, effective 2022-12-01), Article 31: no unit or individual may illegally buy, sell, rent or lend phone cards, IoT cards, telecom lines, SMS ports, bank accounts, payment accounts, internet accounts, etc., provide real-name verification help, or impersonate others or fabricate agency relationships to open such cards/accounts. Persons identified by prefecture-level or above public security organs may be recorded in credit records and subject to restrictive measures; objections may be appealed, and departments shall establish appeal channels, credit repair and remedy systems.
+[Anti-Telecom and Online Fraud Law of the PRC, Article 31](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4d2f14016988480e979f4cd49251e07a.html) (`cn_08_004`, adopted 2022-09-02, effective 2022-12-01).
 
-Module `CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions`, namespace `CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions`. Distinct from the existing `AntiTelecomFraud` modules; no duplication.
+Module `CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions` · namespace `CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions`
 
-| Provision | Conditions, consequences and limits | Proofs |
+| Provision | Rule and limits | Proofs |
 | --- | --- | --- |
-| Article 31 para. 1 (prohibited acts) | Any unit/individual ∧ (illegal card/account trading ∨ real-name help ∨ impersonation/fictitious agency) → prohibition satisfied. | `art31_prohibited_card_account_acts_iff`, `art31_prohibited_card_account_acts_negated_iff`, `art31_prohibited_card_account_acts_edges` |
-| Article 31 para. 2 sentence 1 (credit record and restrictive measures) | Identified by prefecture+ public security ∧ committed para. 1 act or punished for fraud-related crime ∧ credit record and restrictions → sentence satisfied. | `art31_credit_record_and_measures_iff`, `art31_credit_record_and_measures_negated_iff`, `art31_credit_record_and_measures_edges` |
-| Article 31 para. 2 sentence 2 (appeal and remedies) | Objection to identification/measures ∧ files appeal ∧ appeal channels, credit repair and remedies established → sentence satisfied. | `art31_appeal_and_remedies_iff`, `art31_appeal_and_remedies_negated_iff`, `art31_appeal_and_remedies_edges` |
+| Paragraph 1 | A covered actor engages in one or more prohibited acts. | `art31_prohibited_card_account_acts_iff`, `art31_prohibited_card_account_acts_negated_iff`, `art31_prohibited_card_account_acts_edges` |
+| Identified parties | A covered actor or organizer has the requisite identification. | `art31_recognized_subject_iff`, `art31_recognized_subject_negated_iff`, `art31_recognized_subject_edges` |
+| Statutory scope | Either ground suffices. | `art31_subject_scope_iff`, `art31_subject_scope_negated_iff`, `art31_subject_scope_edges`, `art31_penalty_sufficient_for_scope` |
+| Review record | Both submission and approval are recorded. | `art31_report_and_approval_iff`, `art31_report_and_approval_negated_iff`, `art31_report_and_approval_edges` |
+| Implementation | A credit entry or a restrictive measure has occurred. | `art31_measures_observed_iff`, `art31_measures_observed_negated_iff`, `art31_measures_observed_edges`, `art31_distinct_grounds_pending_review` |
+| Right to appeal | Either objection suffices, independently of filing and channels. | `art31_appeal_right_iff`, `art31_appeal_right_negated_iff`, `art31_appeal_right_edges`, `art31_appeal_independent` |
+| Institutional performance | Channels, credit repair and remedies are all in place. | `art31_remedy_system_iff`, `art31_remedy_system_negated_iff`, `art31_remedy_system_edges` |
 
-**Outside this module.** The assessment of the listed concepts — all determined by external norms or facts.
+Paragraph 1 checks prohibited conduct involving cards, accounts, lines and similar resources, including real-name verification assistance and opening accounts by impersonation or a fictitious agency relationship. Paragraph 2 preserves two grounds. One covers an actor under paragraph 1 or a related organizer identified as such by a public security organ at or above the level of a city divided into districts. The other covers a person previously subjected to criminal punishment for telecom or online fraud or an associated crime. Either brings the person or entity within the statutory scope, subject to applicable national rules.
 
-**Scope note.** Para. 1 is a three-way disjunctive prohibition; the two sentences of para. 2 are three-way conjunctions. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+The procedural query tracks submission and approval. The implementation query reports whether a credit entry or restrictive measure has occurred. Prior written notice and each measure remain distinct observations. Eligibility cannot dispense with review. These observations do not establish overall legality.
 
-**Verification.** `lake build CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+An objection to either the identification or the measures suffices to appeal. Filing is recorded separately. The authorities must maintain effective channels, credit repair and remedies. Failure to do so cannot remove the right.
+
+[The implementing measures on joint disciplinary action](https://www.miit.gov.cn/zcfg/qtl/art/2025/art_a448c137a4e3435f89362ba62c71346e.html) took effect on 1 December 2024. Articles 9, 11, 13 and 14 inform the scenarios below. The model leaves out their detailed thresholds, tiers, durations, full reporting and notice procedures, appeals for expired measures still in effect, and removal procedures.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_004/articles/第031条.md`; national coverage entries are in [`data/semantic_coverage/anti-telecom-fraud-card-account-restrictions.json`](../../../../data/semantic_coverage/anti-telecom-fraud-card-account-restrictions.json).
