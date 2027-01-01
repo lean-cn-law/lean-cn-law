@@ -1038,6 +1038,11 @@ namespace NormSemanticsPilot.CongressFixtures
 open CnLaw CnLaw.Organization CnLawNormVerify
 open CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.Congress
 
+-- Preserve the former unconditional authority proof with the actual selected
+-- action/office query and explicit present result. Private to reviewed scope.
+private theorem supervisionDirectorElectedByCongress :
+    Function.electSupervisionDirector.holder = some npcOrgId := by decide +kernel
+
 private abbrev constitution : Snapshot :=
   { law := "cn_01_001", edition := "2018-03-11", items := CnLawNational.N.Constitution.S001.items }
 
@@ -1086,17 +1091,17 @@ private def officer (index : Nat) (kind : NKind) (action : String) (rules : List
   | _ => none
 
 example :
-    (source 59 "2").agreesWith (officer 0 .procedure "主持全国人民代表大会代表的选举")
-      Function.presideDeputyElection.holder = some true ∧
-    (source 61 "1").agreesWith (officer 0 .procedure "召集全国人民代表大会会议")
-      Function.conveneSession.holder = some true ∧
-    (source 62 "1").agreesWith (officer 6 .power "选举国家监察委员会主任")
-      Function.electSupervisionDirector.holder = some true ∧
-    (source 62 "1").agreesWith (officer 6 .power "选举国家监察委员会主任")
-      Function.conveneSession.holder = some false := by
+    Function.presideDeputyElection.holder.bind (fun actor =>
+      (source 59 "2").agreesWith (officer 0 .procedure "主持全国人民代表大会代表的选举") actor) = some true ∧
+    Function.conveneSession.holder.bind (fun actor =>
+      (source 61 "1").agreesWith (officer 0 .procedure "召集全国人民代表大会会议") actor) = some true ∧
+    Function.electSupervisionDirector.holder.bind (fun actor =>
+      (source 62 "1").agreesWith (officer 6 .power "选举国家监察委员会主任") actor) = some true ∧
+    Function.conveneSession.holder.bind (fun actor =>
+      (source 62 "1").agreesWith (officer 6 .power "选举国家监察委员会主任") actor) = some false := by
   simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
   refine ⟨rfl, rfl, ?_, rfl⟩
-  rw [CnLaw.Semantics.Constitution.Congress.supervisionDirectorElectedByCongress]
+  rw [supervisionDirectorElectedByCongress]
   rfl
 
 private def termYears : List Norm → Option Nat
@@ -1219,7 +1224,8 @@ private def presidiumSelection (rules : List Norm) : Option CnLaw.Objects.Object
   guard (r.cond == ["全国人民代表大会举行会议的时候"])
   officer 0 .procedure "选举主席团主持会议" [r]
 
-example : (source 61 "2").agreesWith presidiumSelection Function.electSessionPresidium.holder =
+example : Function.electSessionPresidium.holder.bind (fun actor =>
+    (source 61 "2").agreesWith presidiumSelection actor) =
     some true ∧ presidiumMayChair npcOrgId true true ∧
     !presidiumMayChair npcscOrgId true true ∧ !presidiumMayChair npcOrgId true false := by
   simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]

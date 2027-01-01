@@ -23580,7 +23580,6 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 #print axioms CnLaw.Semantics.Constitution.Congress.mayExtendTerm_iff
 #print axioms CnLaw.Semantics.Constitution.Congress.proposalGround_iff
-#print axioms CnLaw.Semantics.Constitution.Congress.supervisionDirectorElectedByCongress
 -- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers
 #print axioms CnLaw.Semantics.Constitution.LegislativePowers.adoptedByVote_matches_threshold
 #print axioms CnLaw.Semantics.Constitution.LegislativePowers.amendmentProposalForCounts_eq

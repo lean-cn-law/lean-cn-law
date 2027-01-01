@@ -75,7 +75,7 @@ private def extracted62 := CnLawNational.N.Constitution.S001.i_134.rules
   (fun source => if source == .premier then .established else .undetermined)) == some .undetermined
 
 -- 保持公开机关接口，并与正式树的当版主体核对。
-#guard Congress.Function.electSupervisionDirector.holder == npcOrgId
+#guard Congress.Function.electSupervisionDirector.holder == some npcOrgId
 -- 保留旧签名和定义等价性，生产调用经新入口读取同一条文模型。
 set_option linter.deprecated false in
 example : Personnel.selection = Personnel.selectionForOffice := rfl

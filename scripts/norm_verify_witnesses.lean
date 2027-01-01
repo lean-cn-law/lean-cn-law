@@ -822,7 +822,8 @@ private def sameCommittee (edit : Norm → Norm) : Option Bool := do
     else none
   let presidingActor ← identify chair.who
   let allocatingActor ← identify (edit alloc).who
-  return presidingActor == Function.presideDeputyElection.holder && allocatingActor == presidingActor
+  let actual ← Function.presideDeputyElection.holder
+  return presidingActor == actual && allocatingActor == presidingActor
 
 #guard sameCommittee id == some true
 #guard sameCommittee (fun r => {r with who := "全国人民代表大会"}) == some false

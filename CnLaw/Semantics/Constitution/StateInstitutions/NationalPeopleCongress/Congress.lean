@@ -1,4 +1,9 @@
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.Metadata.Declarations
@@ -49,12 +54,35 @@ namespace CnLaw.Semantics.Constitution.CongressPowers
 
 open CnLaw.Semantics.Constitution CnLaw.Syntax.Static GeneralPrinciple StateInstitution
 
+private def registeredPowers :=
+  CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
+    articlePreparedWindows.referenceFor? [article1,article2,article62,
+      Preamble.Paragraph05.preamble]
+
 /-- 供既有 2018 年权限入口和独立抽取对照读取的同一棵树。 -/
 @[legal_model, deprecated "Read powers from the Article 62 tree in the requested edition." (since := "2026-12-20")]
 def current :=
-  ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1, article2, article62]).bind fun db => do
+  registeredPowers.bind fun db => do
     let s ← db.atEdition (article62.key `powers) .amended2018
     return s.record
+
+/-- Follow the actual named election action and office in the selected
+authority item. This is the native query, not a lookup in the retired
+total personnel table. Missing or conflicting evidence stays absent. -/
+def supervisionDirectorActor : Option CnLaw.Organization.OrgId := do
+  let db ← registeredPowers.toOption
+  let s ← (db.atEdition (article62.key `powers) .amended2018).toOption
+  let list ← (query s `powers.items).toOption
+  let action ← (query s `powers.electDirector).toOption
+  let office ← (query s `powers.supervisionDirectorOffice).toOption
+  let powers ← list.cursor.governedPowers.toOption
+  let [power] := powers.filter (fun p => p.item.node.start ≤ action.id && action.id ≤ p.item.id) | none
+  let exercise ← (power.actionAt action.cursor).toOption
+  guard (exercise.action.identity == some ⟨"cn.action.elect"⟩ &&
+    office.cursor.identity == some ⟨"cn.office.supervisionDirector"⟩ &&
+    exercise.arguments.any (fun arg => arg.node.start ≤ office.id && office.id ≤ arg.id))
+  let actor ← power.subject
+  actor.objectId.toOption
 
 end CnLaw.Semantics.Constitution.CongressPowers
 
@@ -133,10 +161,10 @@ example : ¬ minorityRepresentationSupported (fun _ : _root_.Unit => .undetermin
 
 
 /-- 将各条明示动作映射至承担机关：代表选举主持与会议召集归常委会，主席团和国家监察委员会主任选举归全国人大。 -/
-@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def Function.holder : Function → OrgId
-  | .presideDeputyElection | .conveneSession => npcscOrgId
-  | .electSessionPresidium => npcOrgId
-  | .electSupervisionDirector => (Personnel.selectionForOffice .supervisionDirector).actor
+@[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def Function.holder : Function → Option OrgId
+  | .presideDeputyElection | .conveneSession => some npcscOrgId
+  | .electSessionPresidium => some npcOrgId
+  | .electSupervisionDirector => CongressPowers.supervisionDirectorActor
 
 
 @[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def institutionFunctionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
@@ -159,11 +187,9 @@ example : ¬ minorityRepresentationSupported (fun _ : _root_.Unit => .undetermin
 /-! ### 模型回归 -/
 
 -- 常委会主持全国人大代表选举这一机关关系。
-example : Function.presideDeputyElection.holder = npcscOrgId := rfl
--- 国家监察委员会主任由全国人大选举，和选举主持权区分。
-theorem supervisionDirectorElectedByCongress :
-    Function.electSupervisionDirector.holder = npcOrgId :=
-  Personnel.selectionForOffice_actor .supervisionDirector
+example : Function.presideDeputyElection.holder = some npcscOrgId := rfl
+-- 国家监察委员会主任的独立选举主体证明在规范核验测试中，
+-- 不为已废弃的全域接口再构造生产闭合证书。
 
 /-! ## 第60条第一款：通常届期 -/
 
@@ -318,7 +344,7 @@ example : ¬ extraordinaryGround false 1 10 := by rw [proposalGround_iff]; decid
 /-- 第61条第二款。主席团须由正在举行会议的全国人大选出，主持本次会议。
 须由全国人大在举行本次会议时选出的主席团主持；三个输入条件均描述具体会议，而非一般主席团身份。 -/
 @[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumMayChair (elector : OrgId) (inSession electedForSession : Bool) : Bool :=
-  elector == Function.electSessionPresidium.holder && inSession && electedForSession
+  some elector == Function.electSessionPresidium.holder && inSession && electedForSession
 
 @[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := (constitutionFamily.source .amended2018 (.ordinary 61) "2" "全国人民代表大会举行会议的时候，选举主席团主持会议。")
@@ -469,7 +495,7 @@ abbrev ReservedElectionMatter.selectionMethod := CnLaw.Semantics.Constitution.Co
 /-- 代表选举主持机关从既有职权模型派生，而不是另造同名机关。
 整句映射绑定主持机关及选举这一具体事项。 -/
 @[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electionPresidingActor : CnLaw.LegalModel (List (OrgId × Action)) :=
-  ⟨institutionFunctionsModelBinding.reading,[(Function.presideDeputyElection.holder,.preside)]⟩
+  ⟨institutionFunctionsModelBinding.reading,(Function.presideDeputyElection.holder.toList.map (fun actor => (actor,.preside)))⟩
 
 @[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def electionPresidingActorMapping : EnumerationMapping electionPresidingActor :=
   { entries := [("全国人民代表大会代表的选举由全国人民代表大会常务委员会主持",[(npcscOrgId,.preside)])] }
@@ -526,7 +552,7 @@ abbrev ReservedElectionMatter.selectionMethod := CnLaw.Semantics.Constitution.Co
   ⟨{ source := constitutionFamily.source .amended2018 (.ordinary 61) "1" "全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集。"
      methods := [.literal], conclusion := "普通全国人大会议每年一次，由常委会召集。"
      scopeNote := "非本款随后规定的临时会议；不预设实际召开日期。" },
-    [(Function.conveneSession.holder,1,.calendarYear)]⟩
+    (Function.conveneSession.holder.toList.map (fun actor => (actor,1,.calendarYear)))⟩
 
 @[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def annualSessionMapping : EnumerationMapping annualSessionRule :=
   { entries := [("全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集",[(npcscOrgId,1,.calendarYear)])] }
@@ -582,7 +608,8 @@ attribute [deprecated "Compatibility declaration. Use the formal source tree for
     decode := fun text => extraordinaryConveningMapping.decode ("可以" ++ text) }
 
 @[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumAppointment : CnLaw.LegalModel (List (OrgId × Action × OrgType)) :=
-  ⟨presidiumModelBinding.reading,[(Function.electSessionPresidium.holder,.elect,presidiumType)]⟩
+  ⟨presidiumModelBinding.reading,Function.electSessionPresidium.holder.toList.map
+    (fun actor => (actor,.elect,presidiumType))⟩
 
 @[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def presidiumAppointmentMapping : EnumerationMapping presidiumAppointment :=
   { entries := [("全国人民代表大会举行会议的时候，选举主席团主持会议",[(npcOrgId,.elect,presidiumType)])] }
