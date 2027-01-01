@@ -1,24 +1,6 @@
 [
   {
     "law_id": "cn_03_001",
-    "article": "153",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.QualificationLending",
-    "theorem": "CnLaw.Semantics.CivilCommercial.Contracts.QualificationLending.both_lending_acts_refuted"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "172",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.QualificationAgency",
-    "theorem": "CnLaw.Semantics.QualificationAgency.art172_independent_of_acceptance"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "194",
-    "module": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.PrescriptionSuspensionWindowExactPeriod",
-    "theorem": "CnLaw.Semantics.PrescriptionSuspensionWindowExactPeriod.art194_exact_period_agrees_with_bridge"
-  },
-  {
-    "law_id": "cn_03_001",
     "article": "200",
     "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod",
     "theorem": "CnLaw.Semantics.ConstructionPricePriority.interp41_calendar_gap"
@@ -26,182 +8,122 @@
   {
     "law_id": "cn_03_001",
     "article": "201",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod",
-    "theorem": "CnLaw.Semantics.ConstructionPricePriority.invalid_pay"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "202",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionAuditAppraisal",
-    "theorem": "CnLaw.Semantics.ConstructionAuditAppraisal.agreed_deadline_controls"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "203",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionAuditAppraisal",
-    "theorem": "CnLaw.Semantics.ConstructionAuditAppraisal.agreed_deadline_independent"
+    "module": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.StatutoryTimePeriod",
+    "theorem": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.StatutoryTimePeriod.civil_art201_vs_art204_start_day_rule"
   },
   {
     "law_id": "cn_03_001",
     "article": "204",
     "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod",
-    "theorem": "CnLaw.Semantics.ConstructionPricePriority.last_day_clock"
+    "theorem": "CnLaw.Semantics.ConstructionPricePriority.no_roll"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "204",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod",
+    "theorem": "CnLaw.Semantics.ConstructionPricePriority.pending_exception"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "204",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod",
+    "theorem": "CnLaw.Semantics.ConstructionPricePriority.ordinary_roll"
   },
   {
     "law_id": "cn_03_001",
     "article": "278",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PropertyOvercharge",
-    "theorem": "CnLaw.Semantics.PropertyOvercharge.both_yes_iff"
+    "module": "CnLaw.Semantics.CivilCommercial.Property.OwnersVoting",
+    "theorem": "CnLaw.Semantics.OwnersVoting.enhanced_matters_iff"
   },
   {
     "law_id": "cn_03_001",
-    "article": "285",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PropertyDelegation",
-    "theorem": "CnLaw.Semantics.PropertyDelegation.both_yes_iff"
+    "article": "278",
+    "module": "CnLaw.Semantics.CivilCommercial.Property.OwnersVoting",
+    "theorem": "CnLaw.Semantics.OwnersVoting.numerical_result_true_iff"
   },
   {
     "law_id": "cn_03_001",
-    "article": "465",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CompensationAgreement",
-    "theorem": "CnLaw.Semantics.CompensationAgreement.actionsEvidence_eq"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "490",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding",
-    "theorem": "CnLaw.Semantics.PropertyBinding.s1_committee_counterexamples"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "502",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding",
-    "theorem": "CnLaw.Semantics.PropertyBinding.s1_developer_counterexamples"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "509",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionAuditAppraisal",
-    "theorem": "CnLaw.Semantics.ConstructionAuditAppraisal.assessment_in_scope"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "533",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.FixedPriceAdjustment",
-    "theorem": "CnLaw.Semantics.FixedPriceAdjustment.absent_trigger_excludes_refusal"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "538",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation",
-    "theorem": "CnLaw.Semantics.CreditorRevocation.art538_gratuitous_no_counterparty_knowledge_needed"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "539",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation",
-    "theorem": "CnLaw.Semantics.CreditorRevocation.art539_onerous_requires_counterparty_knowledge"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "540",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation",
-    "theorem": "CnLaw.Semantics.CreditorRevocation.art540_divisible_revocable_le_claim"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "541",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation",
-    "theorem": "CnLaw.Semantics.CreditorRevocation.art541_five_year_absolute_cap_extinguishes"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "542",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation",
-    "theorem": "CnLaw.Semantics.CreditorRevocation.art542_revoked_act_void_ab_initio"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "543",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.FixedPriceAdjustment",
-    "theorem": "CnLaw.Semantics.FixedPriceAdjustment.adjustment_claim_recognized"
+    "article": "278",
+    "module": "CnLaw.Semantics.CivilCommercial.Property.OwnersVoting",
+    "theorem": "CnLaw.Semantics.OwnersVoting.participation_boundary_examples"
   },
   {
     "law_id": "cn_03_001",
     "article": "560",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SetoffAllocation",
-    "theorem": "CnLaw.Semantics.ContractSetoffAllocation.allocation_direct_sources"
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.DebtAllocation",
+    "theorem": "CnLaw.Semantics.ContractDebtAllocation.designation_overrides_statutory_order"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "560",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.DebtAllocation",
+    "theorem": "CnLaw.Semantics.ContractDebtAllocation.confirmed_statutory_route"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "560",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.DebtAllocation",
+    "theorem": "CnLaw.Semantics.ContractDebtAllocation.less_security_first"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "560",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.DebtAllocation",
+    "theorem": "CnLaw.Semantics.ContractDebtAllocation.heavier_burden_first"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "560",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.DebtAllocation",
+    "theorem": "CnLaw.Semantics.ContractDebtAllocation.earlier_due_first"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "560",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.DebtAllocation",
+    "theorem": "CnLaw.Semantics.ContractDebtAllocation.equal_priority_is_proportional"
   },
   {
     "law_id": "cn_03_001",
     "article": "561",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SetoffAllocation",
-    "theorem": "CnLaw.Semantics.ContractSetoffAllocation.combined_established"
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Payment",
+    "theorem": "CnLaw.Semantics.ContractPayment.statutoryAllocation_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "561",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Payment",
+    "theorem": "CnLaw.Semantics.ContractPayment.fees_before_interest_and_principal"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "561",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Payment",
+    "theorem": "CnLaw.Semantics.ContractPayment.interest_before_principal"
   },
   {
     "law_id": "cn_03_001",
     "article": "565",
-    "module": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.ContractTemporalRemedies",
-    "theorem": "CnLaw.Semantics.CivilCodeTimeEffect.ContractTemporalRemedies.combined_established"
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Termination",
+    "theorem": "CnLaw.Semantics.ContractTermination.art565_notice_cure_and_litigation_concrete"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "565",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Termination",
+    "theorem": "CnLaw.Semantics.ContractTermination.art565_cure_performance_prevents_auto_termination"
   },
   {
     "law_id": "cn_03_001",
     "article": "566",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionHandover",
-    "theorem": "CnLaw.Semantics.ConstructionHandover.before_exit_earlier"
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Termination",
+    "theorem": "CnLaw.Semantics.ContractTermination.art566_not_terminated_yields_none"
   },
   {
     "law_id": "cn_03_001",
-    "article": "567",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionHandover",
-    "theorem": "CnLaw.Semantics.ConstructionHandover.before_exit_later"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "574",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod",
-    "theorem": "CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1RefusalClauses_contrast"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "580",
-    "module": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.ContractTemporalRemedies",
-    "theorem": "CnLaw.Semantics.CivilCodeTimeEffect.ContractTemporalRemedies.combined_negated"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "582",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SaleQualityRemedies",
-    "theorem": "CnLaw.Semantics.SaleQualityRemedies.emergency_preserves_objection"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "620",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SaleInspectionPeriod",
-    "theorem": "CnLaw.Semantics.SaleInspectionPeriod.art621_agreed_period_no_notice_deemed_conforming"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "621",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SaleInspectionPeriod",
-    "theorem": "CnLaw.Semantics.SaleInspectionPeriod.art621_agreed_period_boundary"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "622",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SaleInspectionPeriod",
-    "theorem": "CnLaw.Semantics.SaleInspectionPeriod.art622_art623_short_period_and_receipt_concrete"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "623",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SaleInspectionPeriod",
-    "theorem": "CnLaw.Semantics.SaleInspectionPeriod.art623_contrary_evidence_rebuts_presumption"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "752",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.FinanceLeaseTermination",
-    "theorem": "CnLaw.Semantics.FinanceLeaseTermination.application_quotation_exact"
+    "article": "566",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Termination",
+    "theorem": "CnLaw.Semantics.ContractTermination.art566_breach_and_guarantor_default_rules"
   },
   {
     "law_id": "cn_03_001",
@@ -211,116 +133,38 @@
   },
   {
     "law_id": "cn_03_001",
-    "article": "795",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionAuditAppraisal",
-    "theorem": "CnLaw.Semantics.ConstructionAuditAppraisal.bound_model_is_actual_assessment"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "799",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionAuditAppraisal",
-    "theorem": "CnLaw.Semantics.ConstructionAuditAppraisal.court_ceiling_calendar_year"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "801",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionRepairCosts",
-    "theorem": "CnLaw.Semantics.ConstructionRepairCosts.advance_notice_never_positive"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "806",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.RetentionReturnStart",
-    "theorem": "CnLaw.Semantics.RetentionReturnStart.outside_temporal_scope"
-  },
-  {
-    "law_id": "cn_03_001",
     "article": "807",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PriorityAssignee",
-    "theorem": "CnLaw.Semantics.PriorityAssignee.acceptance_before_effective"
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriority",
+    "theorem": "CnLaw.Semantics.ConstructionPricePriority.art807_unsuitable_project_denied"
   },
   {
     "law_id": "cn_03_001",
     "article": "899",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyClaims",
-    "theorem": "CnLaw.Semantics.CustodyClaims.baseline_witnesses"
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyCollection",
+    "theorem": "CnLaw.Semantics.CustodyCollection.depositor_anytime"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "899",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyCollection",
+    "theorem": "CnLaw.Semantics.CustodyCollection.unbounded_request"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "899",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyCollection",
+    "theorem": "CnLaw.Semantics.CustodyCollection.asymmetry_iff"
   },
   {
     "law_id": "cn_03_001",
     "article": "900",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyClaims",
-    "theorem": "CnLaw.Semantics.CustodyClaims.boundary_witnesses"
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyCollection",
+    "theorem": "CnLaw.Semantics.CustodyCollection.due_iff"
   },
   {
     "law_id": "cn_03_001",
-    "article": "903",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyClaims",
-    "theorem": "CnLaw.Semantics.CustodyClaims.notice_iff"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "912",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.WarehouseUrgency",
-    "theorem": "CnLaw.Semantics.WarehouseUrgency.action_boundary"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "922",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CommissionDisposal",
-    "theorem": "CnLaw.Semantics.CommissionDisposal.andF_yes_iff"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "937",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding",
-    "theorem": "CnLaw.Semantics.PropertyBinding.s2_effect_counterexamples"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "960",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CommissionDisposal",
-    "theorem": "CnLaw.Semantics.CommissionDisposal.candidates_not_current"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "1135",
-    "module": "CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses",
-    "theorem": "CnLaw.Semantics.ScribedWillWitnesses.absent_or_unsigned_witness_rejected"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "1138",
-    "module": "CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency",
-    "theorem": "CnLaw.Semantics.OralWillEmergency.audio_video_capability_invalidates"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "1140",
-    "module": "CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses",
-    "theorem": "CnLaw.Semantics.ScribedWillWitnesses.baseline_passes"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "1154",
-    "module": "CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback",
-    "theorem": "CnLaw.Semantics.WillIntestateFallback.binding_amounts_eq_summarize"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "1199",
-    "module": "CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack",
-    "theorem": "CnLaw.Semantics.SchoolLiabilityDualTrack.art1199_art1200_dual_track_concrete"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "1200",
-    "module": "CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack",
-    "theorem": "CnLaw.Semantics.SchoolLiabilityDualTrack.art1199_art1200_outside_period_not_governed"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "1260",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PropertyTemporal",
-    "theorem": "CnLaw.Semantics.PropertyTemporal.amendment_reset_counterexamples"
+    "article": "900",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyCollection",
+    "theorem": "CnLaw.Semantics.CustodyCollection.separate_accounts"
   }
 ]
