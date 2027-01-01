@@ -123,7 +123,8 @@ class ForkIsolationTests(unittest.TestCase):
         partition_jobs = {"partition_producer", "partition_left", "partition_right"}
         national_jobs = {"national_trial_seed", "national_trial_primary", "national_trial_workers",
                          "national_trial_aggregate", "national_trial_normverify"}
-        self.assertEqual(set(jobs), {"verify", "verify-national", "report-sync-results", "history_qualification"} | partition_jobs | national_jobs)
+        core_jobs = {"core_trial_seed", "core_trial_primary", "core_trial_workers", "core_trial_aggregate"}
+        self.assertEqual(set(jobs), {"verify", "verify-national", "report-sync-results", "history_qualification"} | partition_jobs | national_jobs | core_jobs)
         history = jobs["history_qualification"]
         self.assertEqual(re.findall(r"(?m)^    if: (.+)$", history),
                          ["github.event_name == 'workflow_dispatch' && inputs.history_audit_sha != ''"])
@@ -144,10 +145,11 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertEqual(history.count(prepare), 1)
         self.assertLess(history.index('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"'), history.index(prepare))
         self.assertLess(history.index(prepare), history.index("scripts/verification/history_qualification.py"))
-        for name in sorted(national_jobs):
+        for name in sorted(national_jobs | core_jobs):
             body = jobs[name]
-            gate = "github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != ''"
-            if name == "national_trial_aggregate":
+            lane = "core" if name in core_jobs else "national"
+            gate = f"github.event_name == 'workflow_dispatch' && inputs.{lane}_matrix_ab_sha != ''"
+            if name.endswith("_aggregate"):
                 gate = "always() && " + gate
             if name == "national_trial_normverify":
                 gate = "always() && !cancelled() && " + gate + " && needs.national_trial_seed.result == 'success'"
@@ -169,6 +171,23 @@ class ForkIsolationTests(unittest.TestCase):
                                     step.startswith("Verify official exact disjoint test receipts"))
             sanitized = body.replace("          GH_TOKEN: ${{ github.token }}\n", "")
             self.assertNotRegex(sanitized, r"(?i)\bsecrets\b|pull_request_target|github\s*(?:\.\s*token|\[)")
+        for job in core_jobs:
+            self.assertIn("--lane core", jobs[job])
+            self.assertIn("APPROVED_PARTITION_SHA: ${{ inputs.core_matrix_ab_sha }}", jobs[job])
+            self.assertNotIn("national-trial-", jobs[job])
+        core = jobs["core_trial_primary"]
+        self.assertIn("needs: [core_trial_seed]", core)
+        self.assertIn("--primary-stage core --lane core", core)
+        self.assertNotIn("partition_left", core)
+        aggregate = jobs["core_trial_aggregate"]
+        self.assertIn("needs: [core_trial_seed, core_trial_primary, core_trial_workers]", aggregate)
+        for key in ("SEED_RESULT", "PRIMARY_RESULT", "WORKER_RESULT"):
+            self.assertIn(f'test "${key}" = success', aggregate)
+        self.assertIn("fromJSON(needs.core_trial_seed.outputs.matrix)", jobs["core_trial_workers"])
+        self.assertIn("CORE_PACKET", jobs["core_trial_workers"])
+        # The original required jobs do not depend on or opt into this trial.
+        for gate in ("verify", "verify-national"):
+            self.assertNotRegex(jobs[gate], r"core_trial_|core_matrix_ab_sha")
         worker = jobs["national_trial_workers"]
         self.assertIn("fail-fast: false", worker)
         self.assertIn("fromJSON(needs.national_trial_seed.outputs.matrix)", worker)

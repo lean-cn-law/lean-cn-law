@@ -33,6 +33,12 @@ on:
         default: ""
         type: string
 
+      core_matrix_ab_sha:
+        description: "Reviewed exact SHA for independent Core primary/regression qualification (optional)"
+        required: false
+        default: ""
+        type: string
+
       partition_ab_sha:
         description: "Reviewed exact commit SHA for real full-law same-run partition build (optional)"
         required: false
@@ -400,6 +406,253 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/national-aggregate"
           python3 scripts/verification/national_trial.py aggregate "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-aggregate"
+
+  core_trial_seed:
+    name: Core trial seed
+    if: github.event_name == 'workflow_dispatch' && inputs.core_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.core_matrix_ab_sha }}
+    outputs:
+      matrix: ${{ steps.build.outputs.matrix }}
+      plan_id: ${{ steps.plan.outputs.artifact-id }}
+      plan_digest: ${{ steps.plan.outputs.artifact-digest }}
+      seed_id: ${{ steps.seed.outputs.artifact-id }}
+      seed_digest: ${{ steps.seed.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Build actual shared Core test dependencies
+        id: build
+        run: |
+          mkdir "$RUNNER_TEMP/core-plan" "$RUNNER_TEMP/core-seed"
+          python3 scripts/verification/national_trial.py seed "$RUNNER_TEMP/core-plan/packet.zip" "$RUNNER_TEMP/core-seed/packet.zip" --lane core
+      - name: Upload immutable Core plan
+        id: plan
+        uses: actions/upload-artifact@v6
+        with:
+          name: core-trial-plan-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/core-plan/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+      - name: Upload immutable Core seed
+        id: seed
+        uses: actions/upload-artifact@v6
+        with:
+          name: core-trial-seed-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/core-seed/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+
+  core_trial_primary:
+    name: Core trial primary proofs
+    if: github.event_name == 'workflow_dispatch' && inputs.core_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.core_matrix_ab_sha }}
+    needs: [core_trial_seed]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.core_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.core_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "core-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/core-plan.zip"
+      - name: Download exact same-run seed archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.core_trial_seed.outputs.seed_id }}
+          ARTIFACT_DIGEST: ${{ needs.core_trial_seed.outputs.seed_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "core-trial-seed-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/core-seed.zip"
+      - name: Actual unchanged ordinary Core primary proof and gates
+        run: python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/core-plan.zip" "$RUNNER_TEMP/core-seed.zip" --primary-stage core --lane core
+
+  core_trial_workers:
+    name: Core qualification (${{ matrix.slot }})
+    if: github.event_name == 'workflow_dispatch' && inputs.core_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.core_matrix_ab_sha }}
+    needs: [core_trial_seed]
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        slot: ${{ fromJSON(needs.core_trial_seed.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        if: ${{ !contains(matrix.slot, '-corpus-') }}
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.core_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.core_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "core-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/core-plan.zip"
+      - name: Download exact same-run seed archive
+        if: ${{ !contains(matrix.slot, '-corpus-') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.core_trial_seed.outputs.seed_id }}
+          ARTIFACT_DIGEST: ${{ needs.core_trial_seed.outputs.seed_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "core-trial-seed-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/core-seed.zip"
+      - name: Actual isolated Core regression partition
+        env:
+          SLOT: ${{ matrix.slot }}
+        run: |
+          mkdir "$RUNNER_TEMP/core-receipt"
+          python3 scripts/verification/national_trial.py worker "$RUNNER_TEMP/core-plan.zip" "$RUNNER_TEMP/core-seed.zip" --slot "$SLOT" --receipt "$RUNNER_TEMP/core-receipt/packet.zip" --lane core
+      - name: Upload immutable Core worker receipt
+        id: receipt
+        uses: actions/upload-artifact@v6
+        with:
+          name: core-trial-${{ matrix.slot }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/core-receipt/packet.zip
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 1
+          compression-level: 0
+      - name: Record exact Core worker artifact identity
+        env:
+          SLOT: ${{ matrix.slot }}
+          ARTIFACT_ID: ${{ steps.receipt.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.receipt.outputs.artifact-digest }}
+        run: printf 'CORE_PACKET %s %s %s\n' "$SLOT" "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
+
+  core_trial_aggregate:
+    name: Core trial exhaustive qualification
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.core_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.core_matrix_ab_sha }}
+    needs: [core_trial_seed, core_trial_primary, core_trial_workers]
+    steps:
+      - name: Require all actual trial jobs
+        env:
+          SEED_RESULT: ${{ needs.core_trial_seed.result }}
+          PRIMARY_RESULT: ${{ needs.core_trial_primary.result }}
+          WORKER_RESULT: ${{ needs.core_trial_workers.result }}
+        run: |
+          test "$SEED_RESULT" = success
+          test "$PRIMARY_RESULT" = success
+          test "$WORKER_RESULT" = success
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.core_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.core_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "core-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/core-plan.zip"
+      - name: Verify official exact disjoint test receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/core-aggregate"
+          python3 scripts/verification/national_trial.py aggregate "$RUNNER_TEMP/core-plan.zip" "$RUNNER_TEMP/core-aggregate" --lane core
 
   partition_producer:
     name: Real law partition build (producer)

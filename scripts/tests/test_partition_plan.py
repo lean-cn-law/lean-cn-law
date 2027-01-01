@@ -35,6 +35,59 @@ class PartitionTests(unittest.TestCase):
     rows.assert_called_once_with(['Shared'])
     file.write_bytes(b'changed')
     with self.assertRaisesRegex(ValueError,'common build output changed'):trial.verify_restored_projects(rec)
+ def test_core_primary_script_is_exact_original_gate(self):
+  workflow=(national.ROOT/".github/workflows/ci.yml").read_text(encoding="utf-8")
+  marker="          python3 scripts/verification/run_ci_workers.py core <<'CHECKS'\n"
+  body=workflow.split(marker,1)[1].split("          CHECKS\n",1)[0]
+  expected="\n".join(line[10:] for line in body.splitlines())
+  script=national.core_primary_script(workflow)
+  self.assertEqual(script,expected)
+  for command in ("python3 scripts/verify_all.py --stage core-proofs",'python3 scripts/verification/check_architecture_imports.py --base "$base"','python3 scripts/check_semantics_conformance.py --base "$base"'):
+   self.assertIn(command,script)
+  for invalid in (workflow.replace(marker,"",1),workflow+marker,
+                  workflow.replace("          CHECKS\n\n      - name: Verify independent-layer coverage", "          BROKEN\n\n      - name: Verify independent-layer coverage",1),
+                  workflow.replace("  verify:\n","  wrong:\n",1)):
+   with self.assertRaises(ValueError):national.core_primary_script(invalid)
+  with patch.object(national,"read_plan",return_value={"exact":True}), patch.object(national,"install_seed") as seed, patch.object(national.ci,"primary_env",return_value={}), patch.object(national.trial,"git",return_value=workflow.encode()), patch.object(national.subprocess,"run") as run:
+   national.primary(P("plan"),P("seed"),"core",lane="core")
+   seed.assert_called_once_with({"exact":True},P("seed"),national.ROOT)
+   self.assertEqual(run.call_args.args[0],["bash","-eo","pipefail","-c",expected])
+   self.assertEqual(run.call_args.kwargs["env"],{"NEEDS_BROWSER_TESTS":"true","TRANSITION":""})
+   self.assertTrue(run.call_args.kwargs["check"])
+   run.reset_mock();seed.reset_mock()
+   with patch.object(national.trial,"git",return_value=(workflow+"\n").encode()):
+    with self.assertRaisesRegex(ValueError,"differs from reviewed"):national.primary(P("plan"),P("seed"),"core",lane="core")
+   seed.assert_not_called();run.assert_not_called()
+   for stage,lane in (("core","national"),("national","core"),("norm-verify","core")):
+    with self.assertRaises(ValueError):national.primary(P("plan"),P("seed"),stage,lane=lane)
+   seed.assert_not_called();run.assert_not_called()
+ def test_core_matrix_lane_identity_and_receipts_fail_closed(self):
+  # Real current test discovery is the oracle. No fixed law or fixture count.
+  cases=national.discover()
+  matrix=national.rr.matrix_plan(cases,national.trial_scope("core"),other_parts=3)
+  self.assertEqual(matrix["indices"],[0,2]);self.assertTrue(matrix["slots"])
+  ident={"repo":"1","run":"2","attempt":"3","commit":"a"*40,"tree":"b"*40,"base":"c"*40,"lane":"core"}
+  plan=dict(identity=ident,matrix=matrix,digest=national.rr.matrix_digest(matrix),warm_targets=["Kernel"],groups={"common":["Kernel"]})
+  with tempfile.TemporaryDirectory() as td:
+   path=P(td)/"plan.json";path.write_text(json.dumps(plan))
+   with patch.object(national,"source_identity",return_value=ident):
+    self.assertEqual(national.read_plan(path,"core"),plan)
+    with self.assertRaisesRegex(ValueError,"wrong original regression shard scope"):national.read_plan(path,"national")
+   for wrong in (dict(ident,lane="national"),dict(ident,commit="d"*40),dict(ident,attempt="8")):
+    with patch.object(national,"source_identity",return_value=wrong):
+     with self.assertRaises(ValueError):national.read_plan(path,"core")
+  receipts=[dict(identity=ident,plan=plan["digest"],slot=s,selection=ids,successful=True) for s,ids in matrix["slots"].items()]
+  national.rr.verify_matrix_receipts(cases,matrix,ident,receipts)
+  wrong=[receipts[:-1],receipts+[receipts[0]],copy.deepcopy(receipts),copy.deepcopy(receipts),copy.deepcopy(receipts),copy.deepcopy(receipts)]
+  wrong[2][0]["selection"]=[];wrong[3][0]["identity"]=dict(ident,lane="national");wrong[4][0]["identity"]=dict(ident,commit="f"*40);wrong[5][0]["slot"]="1-other-0"
+  for items in wrong:
+   with self.assertRaises(ValueError):national.rr.verify_matrix_receipts(cases,matrix,ident,items)
+  with self.assertRaises(ValueError) as rejected:trial.assert_identity({"abi":{},"qualification_lane":"national"},{"abi":{},"qualification_lane":"core"},"common","common")
+  self.assertNotIsInstance(rejected.exception,trial.PartitionABIIncompatible)
+  jobs=[dict(name=n,run_id=2,head_sha=ident["commit"],status="completed",conclusion="success") for n in ("Core trial seed","Core trial primary proofs")]
+  national.verify_core_primary_jobs(jobs,ident)
+  for bad in (jobs[:1],jobs+[jobs[0]], [jobs[0],dict(jobs[1],head_sha="f"*40)], [jobs[0],dict(jobs[1],conclusion="failure")], [jobs[0],dict(jobs[1],run_id=8)]):
+   with self.assertRaises(ValueError):national.verify_core_primary_jobs(bad,ident)
  def test_primary_stage_routes_preserve_all_original_checks(self):
   commands={"national":["python3 scripts/verify_all.py --stage national",
                         "python3 scripts/verify_coverage.py --audit-independent --layer national --no-base --reuse-local-package-build"],

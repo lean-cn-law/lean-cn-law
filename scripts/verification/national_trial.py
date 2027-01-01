@@ -1,4 +1,4 @@
-"""Reviewed manual National regression qualification, never the ordinary gate."""
+"""Reviewed manual regression qualification, never the ordinary gate."""
 from __future__ import annotations
 
 import argparse
@@ -18,15 +18,22 @@ from verification import run_regressions as rr
 from verification import package_artifact_cache as pkg
 
 ROOT = trial.ROOT
-SHARD_INDICES = ci.SHARDS["national"]
+SHARD_INDICES = ci.SHARDS["national"]  # Original public trial scope.
 
 
-def source_identity():
+def trial_scope(lane):
+    if lane not in ci.SHARDS:
+        raise ValueError("unknown regression qualification lane")
+    return ci.SHARDS[lane]
+
+
+def source_identity(lane="national"):
+    trial_scope(lane)
     env = os.environ
     if (env.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or
             env.get("GITHUB_REPOSITORY") != "lean-cn-law/lean-cn-law" or
             env.get("GITHUB_SHA") != env.get("APPROVED_PARTITION_SHA")):
-        raise ValueError("not an approved manual National trial")
+        raise ValueError("not an approved manual regression trial")
     head = trial.git("rev-parse", "HEAD").decode().strip()
     base = env.get("CNLAW_CI_TRUSTED_BASE_SHA", "")
     if (head != env["GITHUB_SHA"] or not re.fullmatch(r"[0-9a-f]{40}", base) or
@@ -35,13 +42,21 @@ def source_identity():
     if (trial.git("diff", "--name-only", "HEAD").strip() or
             trial.git("ls-files","--others","--exclude-standard","-z","--","*.lean")):
         raise ValueError("changed source")
-    return dict(repo=env["GITHUB_REPOSITORY_ID"],run=env["GITHUB_RUN_ID"],
-                attempt=env["GITHUB_RUN_ATTEMPT"],commit=head,
-                tree=trial.git("rev-parse","HEAD^{tree}").decode().strip(),base=base)
+    result = dict(repo=env["GITHUB_REPOSITORY_ID"],run=env["GITHUB_RUN_ID"],
+                  attempt=env["GITHUB_RUN_ATTEMPT"],commit=head,
+                  tree=trial.git("rev-parse","HEAD^{tree}").decode().strip(),base=base)
+    # Keep the already qualified National receipt format unchanged. A Core
+    # receipt is additionally bound to its lane and cannot become National.
+    if lane != "national":
+        result["lane"] = lane
+    return result
 
 
-def full_identity():
-    return dict(trial.identity(), baseline=source_identity()["base"])
+def full_identity(lane="national"):
+    result = dict(trial.identity(), baseline=source_identity(lane)["base"])
+    if lane != "national":
+        result["qualification_lane"] = lane
+    return result
 
 
 def discover(root=ROOT):
@@ -53,14 +68,14 @@ def discover(root=ROOT):
     return cases
 
 
-def read_plan(path):
+def read_plan(path, lane="national"):
     data = json.loads(path.read_text(encoding="utf-8"))
-    if set(data) != {"identity","matrix","digest","warm_targets","groups"} or data["identity"] != source_identity():
+    if set(data) != {"identity","matrix","digest","warm_targets","groups"} or data["identity"] != source_identity(lane):
         raise ValueError("cross-run/source National qualification plan")
     if data["digest"] != rr.matrix_digest(data["matrix"]):
         raise ValueError("matrix plan digest mismatch")
-    if data["matrix"]["indices"] != list(SHARD_INDICES) or data["matrix"]["count"] != 4:
-        raise ValueError("wrong original National shard scope")
+    if data["matrix"]["indices"] != list(trial_scope(lane)) or data["matrix"]["count"] != 4:
+        raise ValueError("wrong original regression shard scope")
     return data
 
 
@@ -84,11 +99,11 @@ def validate_seed_plan(plan):
         raise ValueError("aggregate root cannot seed isolated tests")
 
 
-def seed(plan_path, seed_path):
-    ident = full_identity()
-    original = source_identity()
+def seed(plan_path, seed_path, lane="national"):
+    ident = full_identity(lane)
+    original = source_identity(lane)
     discovered = discover()
-    matrix = rr.matrix_plan(discovered, SHARD_INDICES, other_parts=3)
+    matrix = rr.matrix_plan(discovered, trial_scope(lane), other_parts=3)
     trial.resolve_packages()
     targets = list(ci.planned_warm_targets(ROOT))
     ci.prepare_regressions(ROOT, targets)
@@ -113,11 +128,11 @@ def seed(plan_path, seed_path):
                       for q in snapshot.rglob("*") if q.is_file()})
         trial.packet(seed_path,ident,"common",plan,files)
     plan_path.write_text(json.dumps(plan,sort_keys=True),encoding="utf-8")
-    if full_identity()!=ident or source_identity()!=original:
+    if full_identity(lane)!=ident or source_identity(lane)!=original:
         raise ValueError("seed changed during build")
     with Path(os.environ["GITHUB_OUTPUT"]).open("a",encoding="utf-8") as out:
         out.write("matrix="+json.dumps(list(matrix["slots"]),separators=(",",":"))+"\n")
-    print("National qualification discovery",len(discovered),"slots",
+    print(lane.title(),"qualification discovery",len(discovered),"slots",
           {s:len(ids) for s,ids in matrix["slots"].items()},flush=True)
 
 
@@ -149,7 +164,8 @@ def ordinary_seed(plan, work):
 
 
 def install_seed(plan, artifact, work):
-    ident = full_identity()
+    lane = plan.get("identity", {}).get("lane", "national")
+    ident = full_identity(lane)
     before = trial.ROOT
     # One-shot isolated CLI: packet identity is established in the original
     # reviewed checkout, all package/project writes stay in the private tree.
@@ -192,11 +208,11 @@ def install_seed(plan, artifact, work):
         trial.ROOT = before
 
 
-def worker(plan_path, seed_path, slot, result_path):
-    plan=read_plan(plan_path)
+def worker(plan_path, seed_path, slot, result_path, lane="national"):
+    plan=read_plan(plan_path, lane)
     if slot not in plan["matrix"]["slots"]:
         raise ValueError("unknown National trial slot")
-    source=source_identity()
+    source=source_identity(lane)
     with tempfile.TemporaryDirectory(prefix="national-regression-") as folder:
         work=Path(folder)
         ci.checkout(ROOT,work,source["commit"])
@@ -210,9 +226,44 @@ def worker(plan_path, seed_path, slot, result_path):
             "--matrix-receipt",str(result_path)],cwd=work,env=env,check=True)
 
 
-def primary(plan_path, seed_path, stage, partitions=None):
-    plan = read_plan(plan_path)
-    if stage == "national":
+def core_primary_script(workflow):
+    """Use the unchanged ordinary workflow's exact primary CHECKS script.
+
+    A manual trial does not claim PR-only branch or aggregate equivalence.
+    Reject ambiguous, moved, or malformed boundaries rather than selecting
+    a shorter proof list. The reviewed workflow remains the single source.
+    """
+    if not isinstance(workflow, str):
+        raise ValueError("invalid ordinary Core workflow")
+    marker = "          python3 scripts/verification/run_ci_workers.py core <<'CHECKS'\n"
+    end = "          CHECKS\n"
+    if workflow.count(marker) != 1:
+        raise ValueError("missing or ambiguous ordinary Core primary")
+    before, suffix = workflow.split(marker, 1)
+    verify = before.rpartition("\n  verify:\n")[2]
+    if (not verify or re.search(r"(?m)^  [\w-]+:$", verify) or
+            verify.count("      - name: Core proofs, PR gates and regression shards 0 and 2\n") != 1):
+        raise ValueError("ordinary Core script outside its required step")
+    body, delimiter, rest = suffix.partition(end)
+    if (not delimiter or not body.strip() or
+            not rest.startswith("\n      - name: Verify independent-layer coverage, Pairing build & axiom audit (core layer)\n") or
+            any(line and not line.startswith("          ") for line in body.splitlines())):
+        raise ValueError("unexpected ordinary Core script boundary")
+    return "\n".join(line[10:] for line in body.splitlines())
+
+
+def primary(plan_path, seed_path, stage, partitions=None, lane="national"):
+    plan = read_plan(plan_path, lane)
+    if stage == "core" and lane == "core":
+        if partitions is not None:
+            raise ValueError("separate Core regression seed required")
+        workflow = trial.git("show", "HEAD:.github/workflows/ci.yml")
+        if (ROOT / ".github/workflows/ci.yml").read_bytes() != workflow:
+            raise ValueError("ordinary Core workflow differs from reviewed source")
+        commands = (core_primary_script(workflow.decode("utf-8")),)
+    elif lane != "national":
+        raise ValueError("wrong original primary scope")
+    elif stage == "national":
         if partitions is not None:
             raise ValueError("ordinary partition is reserved for NormVerify")
         commands = (
@@ -235,25 +286,45 @@ def primary(plan_path, seed_path, stage, partitions=None):
                         "assemble", *map(str, partitions)], cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory(prefix="national-primary-") as folder:
         env = ci.primary_env(folder, False)
+        if lane == "core":
+            # Ordinary classification explicitly sets true for manual work.
+            # The optional trial only runs workflow_dispatch, not PR-only gates.
+            env.update(NEEDS_BROWSER_TESTS="true", TRANSITION="")
         subprocess.run(["bash", "-eo", "pipefail", "-c", "\n".join(commands)],
                        cwd=ROOT, env=env, check=True)
 
 
-def aggregate(plan_path, directory):
-    plan=read_plan(plan_path)
-    source=source_identity()
+def verify_core_primary_jobs(jobs, source):
+    # Require the actual official job metadata, not just the worker result
+    # archives. Only the Core opt-in aggregate adds this independent check.
+    for name in ("Core trial seed", "Core trial primary proofs"):
+        rows = [job for job in jobs if job["name"] == name]
+        if len(rows) != 1:
+            raise ValueError("missing or duplicate Core primary job")
+        job, = rows
+        if (job["run_id"] != int(source["run"]) or job["head_sha"] != source["commit"] or
+                job["status"] != "completed" or job["conclusion"] != "success"):
+            raise ValueError("unsuccessful or foreign Core primary job")
+
+
+def aggregate(plan_path, directory, lane="national"):
+    plan=read_plan(plan_path, lane)
+    source=source_identity(lane)
     api=f"repos/{os.environ['GITHUB_REPOSITORY']}/actions"
     def get(path):
         return subprocess.check_output(["gh","api",api+"/"+path],timeout=60).decode()
     data=json.loads(get(f"runs/{source['run']}/attempts/{source['attempt']}/jobs?per_page=100"))
     if data["total_count"]!=len(data["jobs"]):
-        raise ValueError("incomplete official National job inventory")
-    jobs={s:f"National qualification ({s})" for s in plan["matrix"]["slots"]}
-    actual_names=[j["name"] for j in data["jobs"] if j["name"].startswith("National qualification (")]
+        raise ValueError("incomplete official qualification job inventory")
+    if lane == "core":
+        verify_core_primary_jobs(data["jobs"], source)
+    prefix = lane.title() + " qualification ("
+    jobs={s:f"{prefix}{s})" for s in plan["matrix"]["slots"]}
+    actual_names=[j["name"] for j in data["jobs"] if j["name"].startswith(prefix)]
     if sorted(actual_names)!=sorted(jobs.values()):
         raise ValueError("extra or missing official National worker")
     from verification.partition_wait import collect_named, read_job_log, receipt_pattern
-    pattern=receipt_pattern("NATIONAL_PACKET", "[0-9]+-(?:corpus|probes|replays|other)-[0-9]+")
+    pattern=receipt_pattern(lane.upper()+"_PACKET", "[0-9]+-(?:corpus|probes|replays|other)-[0-9]+")
     receipts=collect_named(data["jobs"],lambda j:read_job_log(api,j),source["run"],source["commit"],jobs,pattern)
     if receipts is None:
         raise ValueError("missing successful official National worker")
@@ -261,11 +332,11 @@ def aggregate(plan_path, directory):
     for slot,(artifact,digest) in receipts.items():
         out=directory/(slot+".json")
         subprocess.run(["bash","scripts/verification/partition_download.sh",artifact,digest,
-            f"national-trial-{slot}-{source['attempt']}",str(out)],check=True,timeout=600)
+            f"{lane}-trial-{slot}-{source['attempt']}",str(out)],check=True,timeout=600)
         results.append(json.loads(out.read_text(encoding="utf-8")))
     os.environ.pop("GH_TOKEN",None)
     rr.verify_matrix_receipts(discover(),plan["matrix"],source,results)
-    print("NATIONAL QUALIFICATION MATRIX PASSED; ordinary National gate unchanged",flush=True)
+    print(f"{lane.upper()} QUALIFICATION MATRIX PASSED; ordinary {lane} gate unchanged",flush=True)
 
 
 def main():
@@ -275,15 +346,16 @@ def main():
     p.add_argument("other",type=Path)
     p.add_argument("--slot")
     p.add_argument("--receipt",type=Path)
-    p.add_argument("--primary-stage",choices=("national","norm-verify"))
+    p.add_argument("--primary-stage",choices=("national","norm-verify","core"))
+    p.add_argument("--lane",choices=tuple(ci.SHARDS),default="national")
     p.add_argument("--partition",nargs=3,type=Path)
     a=p.parse_args()
-    if a.phase=="seed":seed(a.plan,a.other)
+    if a.phase=="seed":seed(a.plan,a.other,a.lane)
     elif a.phase=="primary":
         if not a.primary_stage:p.error("--primary-stage is required for primary")
-        primary(a.plan,a.other,a.primary_stage,a.partition)
-    elif a.phase=="worker":worker(a.plan,a.other,a.slot,a.receipt)
-    else:aggregate(a.plan,a.other)
+        primary(a.plan,a.other,a.primary_stage,a.partition,a.lane)
+    elif a.phase=="worker":worker(a.plan,a.other,a.slot,a.receipt,a.lane)
+    else:aggregate(a.plan,a.other,a.lane)
 
 
 if __name__=="__main__":
