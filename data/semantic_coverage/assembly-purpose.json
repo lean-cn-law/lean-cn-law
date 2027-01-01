@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_015",
+    "article": "1",
+    "module": "CnLaw.Semantics.Constitutional.Assembly.Purpose",
+    "theorem": "CnLaw.Semantics.Constitutional.Assembly.Purpose.art1_purpose_iff"
+  }
+]
