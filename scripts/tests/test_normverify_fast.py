@@ -363,7 +363,10 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             root=ROOT,
         )
         self.assertEqual(prop_scope["relevant_laws"], ["cn_03_001"])
-        self.assertEqual(prop_scope["direct_edition_owners"], [])
+        # The newly registered same-law owner must remain in the scoped
+        # verification, including when the protected older source does not
+        # yet use the family. No unrelated law owner is admitted.
+        self.assertEqual(prop_scope["direct_edition_owners"], ["CnLaw.Semantics.CivilCommercial.CivilCode.Editions"])
         self.assertEqual(prop_scope["direct_org_owners"], [])
         self.assertTrue({465, 490, 502, 937, 939, 940}.issubset(prop_scope["candidate_article_bases"]))
 
@@ -1436,6 +1439,23 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
         self.assert_checked_legacy_import_review(report,
             "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding",
             "CnLaw.Kernel.LegalModel.Attributes")
+        # Retain all original semantic and coverage assertions. Where a
+        # verified transition is actually active, require exact base/blob
+        # evidence for each old standalone source, not silent exemption.
+        from legacy_import_baseline import ENV, decode_context, git
+        context = decode_context(os.environ.get(ENV))
+        if context is not None:
+            module = "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding"
+            owner_path = module.replace(".", "/") + ".lean"
+            family_path = "CnLaw/Semantics/CivilCommercial/CivilCode/Editions.lean"
+            base = context["base"]
+            git_root = Path(context["gitRoot"])
+            blob = git(git_root, "rev-parse", f"{base}:{owner_path}")
+            if blob is not None and git(git_root, "rev-parse", f"{base}:{family_path}") is None:
+                for name in ("source939", "source937p2", "source502p1", "source465p2", "source490p2", "source940"):
+                    self.assertIn(f"legacy literal source identity: CnLaw.Semantics.PropertyBinding.{name}: "
+                                  "use the centralized edition family instead of a literal source identity (cn_03_001); "
+                                  f"base={base}; sourceBlob={blob}", report["conformanceReviews"])
         art939 = report["articles"][0]
         self.assertEqual((art939["law"], art939["article"]), ("cn_03_001", 939))
         self.assertEqual(art939["mapped"], 9)

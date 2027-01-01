@@ -18,6 +18,7 @@ class LegacyImportProof(unittest.TestCase):
                 "CnLaw/Kernel/X.lean":"import Lean\n",
                 "CnLaw/Kernel/Y.lean":"deprecated_module \"already deprecated\"\n",
                 "CnLaw/Kernel/Z.lean":"import Lean\n",
+                "CnLaw/Semantics/ExistingFamily.lean":"import Lean\n",
             }.items():
                 file=root/path;file.parent.mkdir(parents=True,exist_ok=True);file.write_bytes(text.encode())
             git("add",".");git("commit","-qm","base")
@@ -27,6 +28,7 @@ class LegacyImportProof(unittest.TestCase):
             (root/"CnLaw/Kernel/X.lean").write_bytes(b'deprecated_module "new transition"\n')
             (root/"CnLaw/Semantics/New.lean").write_bytes(b'import CnLaw.Kernel.X\n')
             (root/"CnLaw/Semantics/Changed.lean").write_bytes(b'import CnLaw.Kernel.X\n-- changed commit\n')
+            (root/"CnLaw/Semantics/NewFamily.lean").write_bytes(b'import Lean\n')
             git("add",".");git("commit","-qm","candidate")
             # Even restoring the old bytes in a regression checkout must not
             # hide the committed candidate's modified importer.
@@ -49,8 +51,23 @@ def baselineTest : LegacyImportBaseline := {{ {fields} }}
   check baselineTest `CnLaw.Semantics.Changed `CnLaw.Kernel.X false
   check {{ baselineTest with base := baselineTest.candidate }} `CnLaw.Semantics.Old `CnLaw.Kernel.X false
   check {{ baselineTest with base := {q("0"*40)} }} `CnLaw.Semantics.Old `CnLaw.Kernel.X false
+  let checkSource (b : LegacyImportBaseline) (owner family : Lean.Name) (expected : Bool) := do
+    let r ← b.verifiedPreFamilySource source owner family
+    unless r.isSome == expected do throw (IO.userError s!"unexpected source transition: {{owner}} / {{family}} expected {{expected}}, got {{r}}")
+  checkSource baselineTest `CnLaw.Semantics.Old `CnLaw.Semantics.NewFamily true
+  checkSource baselineTest `CnLaw.Semantics.Old `CnLaw.Semantics.ExistingFamily false
+  checkSource baselineTest `CnLaw.Semantics.Old `CnLaw.Semantics.MissingFamily false
+  checkSource baselineTest `CnLaw.Semantics.Old `CnLaw.Semantics.Old false
+  checkSource baselineTest `CnLaw.Semantics.New `CnLaw.Semantics.NewFamily false
+  checkSource baselineTest `CnLaw.Semantics.Changed `CnLaw.Semantics.NewFamily false
+  checkSource {{ baselineTest with base := baselineTest.candidate }} `CnLaw.Semantics.Old `CnLaw.Semantics.NewFamily false
+  checkSource {{ baselineTest with base := {q("0"*40)} }} `CnLaw.Semantics.Old `CnLaw.Semantics.NewFamily false
+  IO.FS.writeFile (System.FilePath.mk source / "CnLaw/Semantics/NewFamily.lean") "-- changed\\n"
+  checkSource baselineTest `CnLaw.Semantics.Old `CnLaw.Semantics.NewFamily false
+  IO.FS.writeFile (System.FilePath.mk source / "CnLaw/Semantics/NewFamily.lean") "import Lean\\n"
   IO.FS.writeFile (System.FilePath.mk source / "CnLaw/Semantics/Old.lean") "import CnLaw.Kernel.X\\n-- modified\\n"
   check baselineTest `CnLaw.Semantics.Old `CnLaw.Kernel.X false
+  checkSource baselineTest `CnLaw.Semantics.Old `CnLaw.Semantics.NewFamily false
 """
             # The local Git fixture exercises the actual CI pin checks too.
             # No real production environment values are modified.

@@ -977,13 +977,11 @@ structure LegacyImportBaseline where
 private def sha40 (raw : String) : Bool :=
   raw.length == 40 && raw.toList.all (fun c => "0123456789abcdef".contains c)
 
-/-- Recheck local Git objects and the actual source consumed by the audit.
-Only the exact pre-transition importer may retain this direct import.
-Missing objects, changed bytes, already-deprecated baseline targets,
-unverified repository configuration, and unparsed imports fail closed. -/
-def LegacyImportBaseline.verifiedImport
+/-- Authenticate the actual source consumed by a transition audit against
+both the protected common base and the candidate Git objects. -/
+private def LegacyImportBaseline.verifiedSource
     (baseline : LegacyImportBaseline) (sourceRoot : String)
-    (owner dependency : Name) : IO (Option String) := do
+    (owner : Name) : IO (Option (String × String)) := do
   try
     if !sha40 baseline.base || !sha40 baseline.candidate ||
         baseline.base == baseline.candidate then return none
@@ -1027,21 +1025,65 @@ def LegacyImportBaseline.verifiedImport
     let merge ← git #["merge-base", "--all", baseline.trustedRef, baseline.candidate]
     if merge.exitCode != 0 || merge.stdout.trimAscii.toString != baseline.base then return none
     let ownerPath := ((Lean.modToFilePath ⟨"."⟩ owner "lean").toString.replace "\\" "/").drop 2 |>.toString
-    let depPath := ((Lean.modToFilePath ⟨"."⟩ dependency "lean").toString.replace "\\" "/").drop 2 |>.toString
     let importer ← git #["show", baseline.base ++ ":" ++ ownerPath]
     let candidateImporter ← git #["show", baseline.candidate ++ ":" ++ ownerPath]
-    let oldTarget ← git #["show", baseline.base ++ ":" ++ depPath]
-    if importer.exitCode != 0 || candidateImporter.exitCode != 0 || oldTarget.exitCode != 0 ||
-        oldTarget.stdout.contains "deprecated_module" then return none
+    if importer.exitCode != 0 || candidateImporter.exitCode != 0 then return none
     let actual ← IO.FS.readFile (Lean.modToFilePath ⟨sourceRoot⟩ owner "lean")
     let normalize (s : String) := s.replace "\r\n" "\n"
     if normalize actual != normalize importer.stdout ||
         normalize candidateImporter.stdout != normalize importer.stdout then return none
-    let (imports, _, _) ← Lean.Elab.parseImports (normalize importer.stdout) (some ownerPath)
-    if !imports.any (fun imp => imp.module == dependency) then return none
     let blob ← git #["rev-parse", baseline.base ++ ":" ++ ownerPath]
     if blob.exitCode != 0 then return none
-    return some blob.stdout.trimAscii.toString
+    return some (blob.stdout.trimAscii.toString, importer.stdout)
+  catch _ =>
+    return none
+
+/-- Recheck local Git objects and the actual source consumed by the audit.
+Only the exact pre-transition importer may retain this direct import.
+Missing objects, changed bytes, already-deprecated baseline targets,
+unverified repository configuration, and unparsed imports fail closed. -/
+def LegacyImportBaseline.verifiedImport
+    (baseline : LegacyImportBaseline) (sourceRoot : String)
+    (owner dependency : Name) : IO (Option String) := do
+  try
+    let some (blob, importer) ← baseline.verifiedSource sourceRoot owner | return none
+    let ownerPath := ((Lean.modToFilePath ⟨"."⟩ owner "lean").toString.replace "\\" "/").drop 2 |>.toString
+    let depPath := ((Lean.modToFilePath ⟨"."⟩ dependency "lean").toString.replace "\\" "/").drop 2 |>.toString
+    let oldTarget ← IO.Process.output { cmd := "git", args := #["-C", baseline.gitRoot,
+      "show", baseline.base ++ ":" ++ depPath] }
+    if oldTarget.exitCode != 0 || oldTarget.stdout.contains "deprecated_module" then return none
+    let (imports, _, _) ← Lean.Elab.parseImports (importer.replace "\r\n" "\n") (some ownerPath)
+    if !imports.any (fun imp => imp.module == dependency) then return none
+    return some blob
+  catch _ =>
+    return none
+
+/-- A newly created centralized family does not retroactively rewrite an
+unchanged, protected legacy source declaration. This authenticates only the
+source-file boundary; the audit separately verifies compiled family ownership,
+import affiliation, edition, anchor and source quotation. The ordinary API
+without a verified base remains strict. -/
+def LegacyImportBaseline.verifiedPreFamilySource
+    (baseline : LegacyImportBaseline) (sourceRoot : String)
+    (owner family : Name) : IO (Option String) := do
+  try
+    if owner == family then return none
+    let some (blob, oldSource) ← baseline.verifiedSource sourceRoot owner | return none
+    if (← IO.FS.readFile (Lean.modToFilePath ⟨sourceRoot⟩ owner "lean")) != oldSource then return none
+    let familyPath := ((Lean.modToFilePath ⟨"."⟩ family "lean").toString.replace "\\" "/").drop 2 |>.toString
+    let git (args : Array String) := IO.Process.output {
+      cmd := "git", args := #["-C", baseline.gitRoot] ++ args }
+    -- Exact committed source blob (including line endings), not just the
+    -- older import checker’s normalized parser input.
+    let ownerPath := ((Lean.modToFilePath ⟨"."⟩ owner "lean").toString.replace "\\" "/").drop 2 |>.toString
+    let candidateBlob ← git #["rev-parse", baseline.candidate ++ ":" ++ ownerPath]
+    if candidateBlob.exitCode != 0 || candidateBlob.stdout.trimAscii.toString != blob then return none
+    let oldFamily ← git #["ls-tree", "--name-only", baseline.base, "--", familyPath]
+    if oldFamily.exitCode != 0 || !oldFamily.stdout.trimAscii.isEmpty then return none
+    let newFamily ← git #["show", baseline.candidate ++ ":" ++ familyPath]
+    if newFamily.exitCode != 0 || (← IO.FS.readFile
+        (Lean.modToFilePath ⟨sourceRoot⟩ family "lean")) != newFamily.stdout then return none
+    return some blob
   catch _ =>
     return none
 
@@ -1796,6 +1838,9 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       !(src.contains "formalized_article")
     let localEntries := byModule.getD m #[]
     let attachedReadings ← attachedStaticReadings env localEntries
+    let legacySourceModule := !localEntries.any (fun (n, _) =>
+      CnLaw.Syntax.Static.Lower.staticArticleTag.hasTag env n)
+    let mut preFamilySources : Std.HashMap String (Option String) := {}
     for (n, c) in localEntries do
       unless (match c with | .defnInfo _ | .inductInfo _ | .opaqueInfo _ | .thmInfo _ => true | _ => false) do continue
       if env.isProjectionFn n then continue
@@ -1942,8 +1987,30 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
           if families.any (·.instrument == law) &&
               !(isDirectMetadata && families.any (fun f => f.instrument == law && f.moduleName == m)) then
             let message := s!"{n}: use the centralized edition family instead of a literal source identity ({law})"
-            strictErrors := strictErrors.push message
-            errors := errors.push message
+            -- Scope is a compiled per-owner import DAG, never the union of
+            -- modules imported by this audit driver. Only an exact old
+            -- standalone SourceText, not a new model or static author, may
+            -- receive a transition review. All edition/quotation checks
+            -- below still execute against the actual loaded family.
+            let mut incumbent : Option String := none
+            if source && c.type.isConstOf ``SourceText && legacySourceModule then
+              if let #[family] := families.filter (·.instrument == law) then
+                if let some idx := env.getModuleIdxFor? family.declaration then
+                  let familyModule := env.header.moduleNames[idx]!
+                  if familyModule != ownerModule && !visited.contains familyModule then
+                    match preFamilySources[law]? with
+                    | some prior => incumbent := prior
+                    | none =>
+                      incumbent ← match legacyImportBaseline with
+                        | some baseline => baseline.verifiedPreFamilySource sourceRoot ownerModule familyModule
+                        | none => pure none
+                      preFamilySources := preFamilySources.insert law incumbent
+            match incumbent, legacyImportBaseline with
+            | some blob, some baseline =>
+              IO.println s!"REVIEW legacy literal source identity: {message}; base={baseline.base}; sourceBlob={blob}"
+            | _, _ =>
+              strictErrors := strictErrors.push message
+              errors := errors.push message
       -- Check direct typed sources independently of old classification debt.
       let directType ← Meta.whnf c.type
       if staticArticle then
