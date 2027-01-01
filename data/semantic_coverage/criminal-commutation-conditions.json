@@ -1,0 +1,9 @@
+[
+  {"law_id": "cn_08_001", "article": "78", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommutationConditionsCrime", "theorem": "CnLaw.Semantics.CriminalCommutationConditions.art78_may_commute_iff"},
+  {"law_id": "cn_08_001", "article": "78", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommutationConditionsCrime", "theorem": "CnLaw.Semantics.CriminalCommutationConditions.art78_shall_commute_iff"},
+  {"law_id": "cn_08_001", "article": "78", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommutationConditionsCrime", "theorem": "CnLaw.Semantics.CriminalCommutationConditions.art78_major_merit_definition_iff"},
+  {"law_id": "cn_08_001", "article": "78", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommutationConditionsCrime", "theorem": "CnLaw.Semantics.CriminalCommutationConditions.art78_half_term_floor_iff"},
+  {"law_id": "cn_08_001", "article": "78", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommutationConditionsCrime", "theorem": "CnLaw.Semantics.CriminalCommutationConditions.art78_life_imprisonment_floor_iff"},
+  {"law_id": "cn_08_001", "article": "78", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommutationConditionsCrime", "theorem": "CnLaw.Semantics.CriminalCommutationConditions.art78_restricted_life_reduction_floor_iff"},
+  {"law_id": "cn_08_001", "article": "78", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommutationConditionsCrime", "theorem": "CnLaw.Semantics.CriminalCommutationConditions.art78_restricted_twenty_five_year_reduction_floor_iff"}
+]
