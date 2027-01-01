@@ -12,23 +12,26 @@ import tempfile
 
 from project_review_node_interpretations import project
 from review_source_explanations import LANGUAGES
-from verify_static_batch import ROOT, CAP, catalog, generate, snapshot, require
+from verify_static_batch import ROOT, CAP, archive_signature, catalog, generate, snapshot, require
 
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def checked_packet(directory, source, artifact, current):
-    """Both approvals must come from a prior trusted static-verification result."""
+def checked_packet(directory, source, artifact, current, archive):
+    """Trusted verification approvals must also bind the current independent archive."""
     require(re.fullmatch(r"[0-9a-f]{64}", source) and re.fullmatch(r"[0-9a-f]{64}", artifact), "invalid approved digests")
     require(source == current, "stale source approval")
+    require(re.fullmatch(r"[0-9a-f]{64}", archive), "invalid current archive digest")
     receipt, packet = directory / "receipt.json", directory / "law.bin"
     require(directory.is_dir() and not directory.is_symlink() and receipt.is_file() and not receipt.is_symlink() and packet.is_file() and not packet.is_symlink(), "invalid packet directory")
     require(receipt.stat().st_size <= 4096, "invalid receipt size")
     row = json.loads(receipt.read_text("utf-8"))
+    require(isinstance(row, dict), "invalid receipt")
     owners = row.get("owners")
-    require(type(owners) is int and owners > 0 and row == dict(schema=2, source=source, artifact=artifact, owners=owners), "receipt mismatch")
+    require(type(owners) is int and owners > 0 and row == dict(
+        schema=2, source=source, artifact=artifact, owners=owners, archive=archive), "receipt mismatch")
     with packet.open("rb") as stream:
         data = stream.read(CAP + 1)
     require(0 < len(data) <= CAP and sha(data) == artifact, "packet digest mismatch")
@@ -62,8 +65,9 @@ def select_packet(directory, source, artifact, edition, provision, index, langua
     head = revision(root)
     owners = catalog(root)
     current = snapshot(root, owners, generate(owners))
+    archive = archive_signature(root)
     require(not index.get("dirty") and index.get("commit") == head, "terminology index mismatch")
-    data, count = checked_packet(directory, source, artifact, current)
+    data, count = checked_packet(directory, source, artifact, current, archive)
     require(count == len(owners), "wrong owner roster")
     # Seal the exact approved bytes in a fresh private directory before invoking Lean.
     # No law author file or per-edition generated module is compiled here.
@@ -76,6 +80,7 @@ def select_packet(directory, source, artifact, edition, provision, index, langua
                                 cwd=root, env=env, check=True, stdout=subprocess.PIPE, encoding="utf-8")
         row = checked_row(result.stdout, edition, provision)
     now = catalog(root)
+    # The same snapshot also includes every independent archive input.
     require(revision(root) == head and snapshot(root, now, generate(now)) == current, "sources changed during review")
     return render_selected(row, index, head, language, source, artifact)
 

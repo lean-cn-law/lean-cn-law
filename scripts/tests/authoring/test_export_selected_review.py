@@ -5,6 +5,7 @@ import unittest
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from export_selected_review import checked_packet, checked_row, render_selected, sha
+from verify_static_batch import archive_signature, publish
 
 
 class SelectedReviewCommandTests(unittest.TestCase):
@@ -13,22 +14,53 @@ class SelectedReviewCommandTests(unittest.TestCase):
         data = b"actual approved packet bytes"
         artifact = sha(data)
         with tempfile.TemporaryDirectory() as temp:
-            p = Path(temp)
+            root = Path(temp)
+            # Exercise the actual independent archive digest and receipt
+            # producer; no hand-authored approximation of receipt fields.
+            files = ["corpus/manifest.json", "CnLaw/Generated/Corpus/Constitution.lean",
+                     "CnLaw/Semantics/Constitution/Editions.lean",
+                     "corpus/constitution-history/edition.txt"]
+            for file in files:
+                path = root / file
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(file.encode())
+            archive = archive_signature(root)
+            stage, store = root / "stage", root / "store"
+            stage.mkdir()
+            store.mkdir()
+            (stage / "0.bin").write_bytes(data)
+            p = publish(stage, store, source, artifact, 2, archive)
             packet, receipt = p / "law.bin", p / "receipt.json"
-            packet.write_bytes(data)
-            row = dict(schema=2, source=source, artifact=artifact, owners=2)
-            receipt.write_text(json.dumps(row), "utf-8")
-            self.assertEqual(checked_packet(p, source, artifact, source), (data, 2))
+            original = json.loads(receipt.read_text("utf-8"))
+            self.assertEqual(checked_packet(p, source, artifact, source, archive), (data, 2))
             with self.assertRaises(ValueError):
-                checked_packet(p, source, artifact, "2" * 64)
+                checked_packet(p, source, artifact, "2" * 64, archive)
+            with self.assertRaises(ValueError):
+                checked_packet(p, source, artifact, source, "not-a-digest")
+            for file in files:
+                path = root / file
+                before = path.read_bytes()
+                path.write_bytes(before + b"changed")
+                changed = archive_signature(root)
+                self.assertNotEqual(changed, archive)
+                with self.assertRaises(ValueError):
+                    checked_packet(p, source, artifact, source, changed)
+                path.write_bytes(before)
+            self.assertEqual(archive_signature(root), archive)
             packet.write_bytes(b"different")
             with self.assertRaises(ValueError):
-                checked_packet(p, source, artifact, source)
+                checked_packet(p, source, artifact, source, archive)
             packet.write_bytes(data)
-            row["owners"] = True
-            receipt.write_text(json.dumps(row), "utf-8")
-            with self.assertRaises(ValueError):
-                checked_packet(p, source, artifact, source)
+            for invalid in ({k: v for k, v in original.items() if k != "archive"},
+                            {**original, "archive": "0" * 64},
+                            {**original, "archive": None},
+                            {**original, "owners": True},
+                            {**original, "extra": True}):
+                receipt.write_text(json.dumps(invalid), "utf-8")
+                with self.assertRaises(ValueError):
+                    checked_packet(p, source, artifact, source, archive)
+            receipt.write_text(json.dumps(original), "utf-8")
+            self.assertEqual(checked_packet(p, source, artifact, source, archive), (data, 2))
 
     def test_selected_boundary(self):
         row = {"source": {"edition": "2018", "identity": "owner", "registration": "registered"}, "grammarReview": {"schema": 2}}
