@@ -61,6 +61,19 @@ window.addEventListener('load', async () => {
     let b=await wait(500);check(document.querySelector('#main .notice')?.textContent.includes('不一致'),'wrong equal-text source accepted');check(!document.querySelector('#show-tree'),'wrong source tree exposed');b.focus();
     b.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
     b=await wait(501);check(document.activeElement===b,'keyboard focus lost');check(location.hash.includes('view=read')&&!new URLSearchParams(location.hash.slice(1)).has('s'),'version switch carried stale sentence');
+    location.hash='law=fixture&edition=v501&article=1&p=1&s=1&view=review';
+    for(let n=0;n<250&&!document.querySelector('#tree-panel .tree-row');n++)await new Promise(r=>setTimeout(r,12));
+    check(document.querySelectorAll('#tree-panel .tree-row').length===2,'initial tree not first layer');
+    check(document.getElementById('inspector').hidden,'default inspector not hidden');
+    check(!document.getElementById('competition-details')&&!document.getElementById('norm-details'),'empty cards rendered');
+    let node=document.querySelector('#tree-panel [data-node="0"]');node.click();
+    check(!document.getElementById('inspector').hidden&&document.activeElement.id==='drawer-close','node panel focus');
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    check(document.getElementById('inspector').hidden&&document.activeElement.dataset.node==='0','node close/restored focus');
+    document.getElementById('tree-toggle').click();check(!document.querySelector('#tree-panel .tree-row'),'tree did not collapse');
+    document.getElementById('tree-toggle').click();check(document.querySelectorAll('#tree-panel .tree-row').length===2,'tree did not reopen');
+    b=await wait(501);
+
     b.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));b=await wait(999);
     b.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}));await wait(0);
     document.getElementById('jump-date').value=__DATE__;
@@ -89,12 +102,19 @@ window.addEventListener('load', async () => {
                     data=dict(current=True,revision="test-fixture",source=dict(registration="registered",
                         law="fixture",edition="v500",articleKey="1",quotation="Test sentence.",
                         position=dict(articleKey="1",path=[1,2],sha256="test")))
+                elif self.path == "/law-review-data/valid.json":
+                    # Nonlegal typed test fixture, not a legal model or approval.
+                    data=dict(current=True,revision="test-fixture",source=dict(registration="registered",
+                        law="fixture",edition="v501",articleKey="1",quotation="Test sentence.",identity="fixture",
+                        position=dict(articleKey="1",path=[1,1],sha256="test")),facts=[],
+                        tree=dict(nodeId=1,first=0,stop=14,children=[dict(nodeId=2,first=0,stop=14,text="Test sentence.")]))
                 elif m := re.fullmatch(r"/law-review-data/v(\d+)\.json", self.path):
                     i = int(m[1]); requests.append(i); v = versions[i]
                     data = dict(law="fixture", title="Nonlegal test", edition=v["edition"], effective=v["effective"],
                                 source="test", sha256="test", articles=[dict(article="1", label="Test", chapter="Test",
                                 paragraphs=[dict(address="1", sentences=["Test sentence."])])])
                     if i==500:data["articles"][0]["reviews"]={"1-1-1":{"current":"wrong.json"}}
+                    if i==501:data["articles"][0]["reviews"]={"1-1-1":{"current":"valid.json"}}
                 else:
                     return super().do_GET()
                 self.send_response(200); self.send_header("Content-Type", "application/json")

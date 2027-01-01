@@ -14,3 +14,33 @@
 .read-scope a{padding:8px 36px;color:var(--muted);border-radius:5px;min-width:88px;text-align:center;font-weight:600}
 .read-scope a.active{background:white;color:var(--blue);box-shadow:0 1px 3px #172b501a}
 .source-unavailable .notice{font-size:15px;padding:14px;line-height:1.75}
+
+/* Reading is the primary surface. Provenance and node evidence stay available on demand. */
+.shell{grid-template-columns:220px minmax(0,1fr)}
+main{width:100%;max-width:990px;margin-inline:auto;padding:30px clamp(20px,4vw,60px) 60px}
+.toc .law-picker{border-top:0;padding-bottom:16px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.toc .law-picker summary{font-size:15px;margin-bottom:8px}
+.toc .article-nav-title{margin-top:0!important;font-family:inherit;font-size:15px}
+.source-quote{margin:22px 0 10px;font-size:24px;line-height:2.1;white-space:pre-wrap}
+.navrow{margin:8px 0 14px}.navrow a{border:0;padding:8px 2px;color:var(--blue)}
+.review-details{border-bottom:1px solid var(--line);padding:13px 0;margin:0;font-size:14px}
+.review-details summary{cursor:pointer;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
+.review-details summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.review-details .count{float:right;font-weight:400;font-size:12px;color:var(--muted);margin-left:8px}
+.term-details{border:0;padding:0 0 8px;color:var(--muted);font-size:12px}
+.term-details[hidden],.inspector[hidden]{display:none!important}
+.term-details .terms{max-height:220px;overflow:auto;padding:4px}.term-details .terms:empty{display:none}
+.pane{padding:22px 0 5px}.syntax-section{margin-bottom:8px}
+.tree{border:0;border-left:2px solid var(--line);border-radius:0;padding:5px 9px;margin:10px 0 16px}
+.tree-node{font-weight:500}.tree-node.leaf{border:0;background:transparent;padding:2px}.tree-disclose{min-height:28px;min-width:26px}
+.tree .tag{border:0;background:#eef2f6;color:#47566b;padding:2px 5px;font-size:11px;margin-left:7px}
+.tree-row{padding:3px 0}.tree-head button{border:0;color:var(--blue);font-size:13px}
+.model-link{display:flex;width:100%;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid var(--line);padding:12px 6px;color:var(--blue)}
+.inspector.drawer{display:block;position:fixed;z-index:10;top:16px;right:16px;bottom:16px;left:auto;width:min(450px,calc(100vw - 32px));height:auto;max-height:none;overflow:auto;padding:20px 24px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 36px #172b5030}
+.inspector-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.inspector-head h2{margin:0;font-size:18px}.inspector-head button{font-size:22px;padding:3px 12px}.node-quote{font-size:18px;line-height:1.8;overflow-wrap:anywhere;margin:16px 0 8px}.inspector .model-grid{grid-template-columns:1fr}.inspector .fact{border-bottom:1px solid var(--line);padding:8px 0}
+@media(max-width:760px){.shell{display:block}main{padding:18px 17px 36px}.source-quote{font-size:21px}.inspector.drawer{top:auto;right:0;bottom:0;left:0;width:100%;max-height:80dvh;border-radius:12px 12px 0 0;padding:16px 18px}.tree-disclose{min-width:26px}.tree .tag{margin-left:3px}.review-details .count{float:none;display:inline-block}.source-details{margin-top:12px}}
+/* Keep term affordances visible without turning a long provision into a blue grid. */
+.underlay button{border-bottom:1px solid #9caec8;transform:translateY(-7px)}
+.underlay button:hover,.underlay button:focus-visible{border-bottom:2px solid var(--blue);background:#e8efff55}
+.underlay button.selected{border-bottom:3px solid #932cc4;background:transparent}
+.term-button{background:white;color:var(--muted);border-color:#dce1ea}.term-button:hover,.term-button:focus-visible,.term-button.selected{color:var(--blue);background:var(--wash)}
