@@ -1,4 +1,4 @@
-import CnLawNormVerify.ReviewEditionSelection
+import CnLawNormVerify.ReviewCompetitionSelection
 import CnLaw.Kernel.Syntax.Artifact.Codec
 import CnLaw.Generated.Corpus.Constitution
 
@@ -17,8 +17,10 @@ def emit (file : String) (owners : Nat) (editionKey : String) (provisionKey : Op
   let .ok articles := packet.toArticles articlePreparedWindows.family.instrument articleOrdinals
       articlePreparedWindows.referenceFor? | throw (IO.userError "wrong instrument or edition domain")
   unless articles.length == owners do throw (IO.userError "wrong accepted article roster")
-  ReviewEditionSelection.emit CnLaw.Generated.Corpus.Constitution.archive
-    articlePreparedWindows.referenceFor? articles editionKey provisionKey
+  ReviewCompetitionSelection.emit CnLaw.Generated.Corpus.Constitution.archive
+    articlePreparedWindows.referenceFor?
+    (articlePreparedWindows.windowIndex CnLaw.Generated.Corpus.Constitution.archive.editions)
+    articles editionKey provisionKey
 
 end CnLawNormVerify.SelectedReviewCommand
 

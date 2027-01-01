@@ -78,7 +78,7 @@ def produce_native(root,stage,inventory_path,head,approval,selection,index,packe
     plans=plans_from_inventory(root,inventory_path,head,selection,packet_reserved)
     (stage/INVENTORY).write_bytes(inventory_path.read_bytes())
     require(sha(stage/INVENTORY)==inventory_sha,"discovery inventory drift")
-    targets=list(dict.fromkeys(["CnLawNormVerify.ReviewEditionSelection"]+
+    targets=list(dict.fromkeys(["CnLawNormVerify.ReviewCompetitionSelection"]+
         [m for p in plans for m in (p.provider,p.family_module,*(a[0] for a in p.authors))]))
     env={**os.environ,"LEAN_NUM_THREADS":"1"}
     # The Core proof worker already built the actual discovered source modules.

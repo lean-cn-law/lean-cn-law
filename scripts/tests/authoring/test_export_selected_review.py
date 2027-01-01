@@ -122,9 +122,38 @@ class SelectedReviewCommandTests(unittest.TestCase):
             self.assertGreater(Path(packet).stat().st_size, 0)
             result = rows(invoke(selected_command, packet, "2", "2018-03-11", "--all-provisions"),
                           "cn_01_001", "2018-03-11", exact)
-            for identity in (exact[0][2], exact[4][2]):
+            # Deliberately absent first-source owners must remain unresolved.
+            missing=result[exact[1][2]]["competitionReview"]
+            self.assertEqual(len(missing),1)
+            self.assertEqual(missing[0]["status"],"unresolved-certificate")
+            self.assertNotIn("pairs",missing[0])
+            self.assertFalse(result[exact[2][2]]["competitionReview"])
+            for identity in (exact[0][2], exact[1][2], exact[4][2]):
                 self.assertEqual(checked_row(invoke(selected_command, packet, "2", "2018-03-11", identity),
                                              "2018-03-11", identity), result[identity])
+            # Actual independent first-owner paragraphs; no whole body coverage claim.
+            supports = [("0",(5,1),"9:cn_01_0018:preambleparagraph5.sentence1"),
+                        ("0",(5,2),"9:cn_01_0018:preambleparagraph5.sentence2"),
+                        ("0",(6,1),"9:cn_01_0018:preambleparagraph6.sentence1"),
+                        ("0",(6,2),"9:cn_01_0018:preambleparagraph6.sentence2"),
+                        ("0",(6,3),"9:cn_01_0018:preambleparagraph6.sentence3"),
+                        ("0",(6,4),"9:cn_01_0018:preambleplaHistory"),
+                        ("0",(6,5),"9:cn_01_0018:preambleparagraph6.sentence5"),
+                        ("0",(6,6),"9:cn_01_0018:preambleparagraph6.sentence6"),
+                        ("0",(6,7),"9:cn_01_0018:preambleparagraph6.sentence7")]
+            contextual = str(Path(folder) / "private-context.bin")
+            invoke(packet_fixture, contextual, "--competition-context")
+            supported=rows(invoke(selected_command, contextual, "4", "2018-03-11", "--all-provisions"),
+                           "cn_01_001", "2018-03-11", exact + supports)
+            competition=supported[exact[1][2]]["competitionReview"]
+            self.assertEqual(len(competition),1)
+            self.assertEqual(competition[0]["status"],"certified")
+            self.assertEqual(len(competition[0]["pairs"]),3)
+            self.assertEqual(competition[0]["context"]["identity"],exact[2][2])
+            self.assertEqual(competition[0]["context"]["position"],supported[exact[2][2]]["source"]["position"])
+            self.assertFalse(supported[exact[2][2]]["competitionReview"])
+            self.assertEqual(checked_row(invoke(selected_command, contextual, "4", "2018-03-11", exact[1][2]),
+                                         "2018-03-11", exact[1][2]), supported[exact[1][2]])
             invoke(selected_command, packet, "3", "2018-03-11", "--all-provisions", reject="wrong accepted article roster")
             invoke(selected_command, packet, "2", "not-registered", "--all-provisions", reject="missing or ambiguous edition reference")
         rows(invoke(pilot_fixture, "cn_03_001", "2020-05-28"), "cn_03_001", "2020-05-28",

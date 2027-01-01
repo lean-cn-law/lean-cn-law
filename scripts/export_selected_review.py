@@ -44,6 +44,13 @@ def checked_row(stdout, edition, provision):
     src = row.get("source", {})
     require(src.get("edition") == edition and src.get("identity") == provision and src.get("registration") == "registered", "selected source mismatch")
     require(row.get("grammarReview", {}).get("schema") == 2, "missing selected review geometry")
+    if "competitionReview" in row:
+        from review_competition import project_competition
+        # Validate even if the selected command is used without the website.
+        # Workbench carries the unchanged raw bundle; the site independently
+        # verifies the anchor context against the official source.
+        import copy
+        project_competition(copy.deepcopy(row))
     return row
 
 
@@ -72,6 +79,18 @@ def checked_edition(stdout, edition):
         locations.add(location)
         rows.append(row)
     require(rows, "empty selected edition")
+    # A batch includes the context-bearing sentence when it is supported by
+    # this registered roster. Never accept the same text at another position.
+    indexed = {r["source"]["identity"]:r["source"] for r in rows}
+    for row in rows:
+        for entry in row.get("competitionReview",[]):
+            ctx=entry.get("context")
+            if ctx is None:continue
+            other=indexed.get(ctx["identity"])
+            require(other is not None and other["position"]==ctx["position"] and
+                    other["quotation"]==ctx["quotation"] and
+                    other["edition"]==row["source"]["edition"] and other["law"]==row["source"]["law"],
+                    "competition context absent or disjoint from selected registry")
     return rows
 
 
@@ -100,7 +119,7 @@ def select_packet(directory, source, artifact, edition, provision, index, langua
     # Seal the exact approved bytes in a fresh private directory before invoking Lean.
     # No law author file or per-edition generated module is compiled here.
     env = {**os.environ, "LEAN_NUM_THREADS": "1"}
-    subprocess.run(["lake", "build", "CnLawNormVerify.ReviewEditionSelection", "CnLaw.Generated.Corpus.Constitution"], cwd=root, env=env, check=True)
+    subprocess.run(["lake", "build", "CnLawNormVerify.ReviewCompetitionSelection", "CnLaw.Generated.Corpus.Constitution"], cwd=root, env=env, check=True)
     with tempfile.TemporaryDirectory(prefix="cnlaw-selected-review-") as temp:
         packet = Path(temp) / "law.bin"
         packet.write_bytes(data)

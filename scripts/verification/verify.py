@@ -839,7 +839,7 @@ def main(argv: list[str] | None = None) -> int:
     if review_inventory:
         # Only the optional common review reader. Author and independent
         # archive targets were already built above by the ordinary Core gate.
-        run_cmd(lean_cmd("lake build CnLawNormVerify.ReviewEditionSelection"))
+        run_cmd(lean_cmd("lake build CnLawNormVerify.ReviewCompetitionSelection"))
         source_shards.extend(["--review-inventory",review_inventory])
     run_cmd(source_shards)
     verify_constitution_history()

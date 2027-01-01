@@ -118,11 +118,16 @@ def render_driver(plan: RegistryPlan) -> str:
         raise ValueError("unsafe or empty reviewed registry driver")
     if not isinstance(plan.edition,str) or not plan.edition or any(ord(c)<32 for c in plan.edition):
         raise ValueError("invalid registered edition key")
-    imports = dict.fromkeys(["CnLawNormVerify.ReviewEditionSelection", plan.provider,
+    prepared = plan.family.rsplit(".",1)
+    if len(prepared)!=2 or prepared[1]!="editionFamily":
+        raise ValueError("missing standard edition-family declaration")
+    prepared=prepared[0]+".articlePreparedWindows"
+    imports = dict.fromkeys(["CnLawNormVerify.ReviewCompetitionSelection", plan.provider,
                              plan.family_module, *(m for m,_ in plan.authors)])
     declarations = ",\n     ".join(d for _,d in plan.authors)
     return ("".join(f"import {m}\n" for m in imports)
             + "\ndef main : IO Unit := do\n"
-              f"  CnLawNormVerify.ReviewEditionSelection.emit {plan.provider}.archive\n"
+              f"  CnLawNormVerify.ReviewCompetitionSelection.emit {plan.provider}.archive\n"
               f"    {plan.family}.reference?\n"
+              f"    ({prepared}.windowIndex {plan.provider}.archive.editions)\n"
               f"    [{declarations}] {json.dumps(plan.edition,ensure_ascii=False)} none\n")

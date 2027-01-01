@@ -117,6 +117,17 @@ def build(root, dest, workbenches=(), historical=(), *, verified_native=False):
         paragraph=next((p for p in article['paragraphs'] if p['address']==str(path[0])),None)
         n=path[1] if len(path)>1 else 1
         if not paragraph or type(n) is not int or n<1 or n>len(paragraph['sentences']) or paragraph['sentences'][n-1]!=src.get('quotation'):return False
+        from review_competition import project_competition
+        def context_check(ctx):
+            cp=ctx.get("position",{}); pp=cp.get("path")
+            if cp.get("sha256")!=doc["sha256"] or not isinstance(pp,list) or len(pp) not in (1,2):
+                return False
+            if any(type(i) is not int or i<=0 for i in pp):return False
+            target=next((a for a in doc["articles"] if a["article"]==str(cp.get("articleKey"))),None)
+            target_p=next((q for q in target["paragraphs"] if q["address"]==str(pp[0])),None) if target else None
+            n=pp[1] if len(pp)>1 else 1
+            return bool(target_p and n<=len(target_p["sentences"]) and target_p["sentences"][n-1]==ctx.get("quotation"))
+        project_competition(row,context_check)
         facts=grammar_review_result(row,row.get('grammarReview'),'zh')
         if facts is None:return False
         key=f"{article['article']}-{paragraph['address']}-{n}";file=f"{doc['law']}-{doc['edition']}-{key}-review-{rev[:12]}.json"

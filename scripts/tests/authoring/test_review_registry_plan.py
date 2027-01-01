@@ -33,6 +33,7 @@ class ReviewRegistryPlanTests(unittest.TestCase):
         self.assertEqual((p.law,p.edition,p.provider),("fixtureB","registered","Fixture.ArchiveB"))
         driver=render_driver(p)
         self.assertIn("Fixture.FamilyB.editionFamily.reference?",driver)
+        self.assertIn("Fixture.FamilyB.articlePreparedWindows.windowIndex", driver)
         self.assertIn("Fixture.B.article,",driver)
         self.assertIn("Fixture.C.article",driver)
         self.assertNotIn("Fixture.A.article",driver)
