@@ -85,6 +85,12 @@ structure SourceQualificationOccurrence (Identity : Type := ObjectId) where
   referring : Option (Nat × ReferentConstraint) := none
   deriving DecidableEq
 
+/-- Reuse a concrete qualification in the reference-aware evidence path
+without changing its actual source geometry. -/
+def SourceQualificationOccurrence.asReference (q : SourceQualificationOccurrence) :
+    SourceQualificationOccurrence ObjectRef :=
+  ⟨q.governor,q.attachment,q.relation,q.member.asReference,q.referring⟩
+
 /-- An actual governing predicate and its observed clausal argument.
 The overt thematic participant is not a manufactured grammatical subject.
 Case parties are distinct from source actor identities or categories. -/
@@ -345,7 +351,7 @@ inductive FactRole where
   | quantityRangeObservation (person : ObjectId) (target : SourceObjectOccurrence)
       (lowerOperator upperOperator : Nat)
   | qualifiedMembership (person : ObjectId) (category : SourceObjectOccurrence)
-      (qualifications : List SourceQualificationOccurrence)
+      (qualifications : List (SourceQualificationOccurrence ObjectRef))
   | qualifiedCondition (person : ObjectId) (predicate : SourcePredicateOccurrence)
       (target : SourceObjectOccurrence) (qualifications : List SourceQualificationOccurrence)
   /-- A nominal qualifier's own predicate is not the matrix actor or

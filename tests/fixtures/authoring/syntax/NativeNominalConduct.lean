@@ -75,7 +75,7 @@ private def requirements {db : Registry Edition} {key : ProvisionId} (s : Select
     projection.marker.id == marker.id && projection.action.predicate.id == disclose.id && op.occurrence == sameRecords.id &&
     op.occurrence != actual.occurrence && op.identity == actual.identity)
   let ban ← (projection.conductDemand (0 : Nat) person).toOption
-  let holderKey : FactKey Nat := ⟨s.record.site,holder.id,0,.qualifiedMembership person holderClass qualifiers⟩
+  let holderKey : FactKey Nat := ⟨s.record.site,holder.id,0,.qualifiedMembership person holderClass (qualifiers.map SourceQualificationOccurrence.asReference)⟩
   let .relation dutyPerson action dutyTarget := duty.role | none
   let .relation banPerson banAct banTarget := ban.role | none
   guard (dutyPerson == person && banPerson == person && action == (⟨"fixture.protect"⟩ : ObjectId) && banAct == (⟨"fixture.disclose"⟩ : ObjectId) &&

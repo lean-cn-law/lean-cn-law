@@ -513,7 +513,7 @@ private def compensationDemands41 (k : CompensationKey) (responsible : ObjectId 
   guard (beneficiary.identity == sufferer && op.identity == some infringement && right.identity == protectedRight && qualifications.any (·.member.identity == citizen) &&
     lossOccurrence.identity == loss && prescription.identity == rule && lawEdge.member.identity == law && compensationId == compensation)
   let site := s.record.site
-  let actorKeys := actors.map fun (actor,q) => (⟨site,actor.occurrence,occurrenceCase,.qualifiedMembership responsible actor q⟩ : FactKey CompensationObservationCase)
+  let actorKeys := actors.map fun (actor,q) => (⟨site,actor.occurrence,occurrenceCase,.qualifiedMembership responsible actor (q.map SourceQualificationOccurrence.asReference)⟩ : FactKey CompensationObservationCase)
   return ⟨⟨site,beneficiary.occurrence,occurrenceCase,.qualifiedMembership k.claimant beneficiary []⟩,actorKeys,
     ⟨site,op.occurrence,occurrenceCase,.qualifiedCondition k.injuredCitizen op right qualifications⟩,
     ⟨site,lossOccurrence.occurrence,occurrenceCase,.association k.claimant sufferer loss⟩,

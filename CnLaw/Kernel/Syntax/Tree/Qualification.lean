@@ -783,19 +783,41 @@ private def OwnedNominalCondition.owns (condition : OwnedNominalCondition s)
 
 /-- A typed determiner is a constraint on the actual nominal referent,
 not an ObjectId, and not a second independent nominal qualifier. -/
-private def Cursor.referentConstraintMarker (c : Cursor s) :
+private def Cursor.referentConstraintMarker (c : Cursor s) (lexical := false) :
     Except Failure (Option (Nat × ReferentConstraint)) := do
   let markers ← c.nominalDependents (· == .det)
   let typed := markers.filterMap fun marker => do
     let .referentConstraint constraint ← marker.binding.bind (·.meaning) | none
     return (marker.id,constraint)
-  match typed with
+  let direct ← if lexical then do
+    let head ← c.nominalHead
+    match head.binding.bind (·.meaning) with
+    | some (.referentConstraint (.sameFromSource name)) =>
+      pure [(head.id,ReferentConstraint.sameFromSource name)]
+    | _ => pure []
+  else pure []
+  match typed ++ direct with
   | [] => return none
   | [one] => return some one
   | _ => throw .conflict
 
 def Cursor.referenceOccurrence (c : Cursor s) : Except Failure (SourceObjectOccurrence ObjectRef) := do
   return ⟨c.id,← c.objectReference⟩
+
+/-- A lexical same-source qualification carries its actual local occurrence
+and the typed antecedent, not a fabricated concrete identity. Only an
+earlier declared endpoint in this selected source may supply this reference;
+the case's concrete co-reference remains an independent observation. -/
+private def Cursor.qualificationReferenceOccurrence (c : Cursor s) :
+    Except Failure (SourceObjectOccurrence ObjectRef) := do
+  match c.binding.bind (·.meaning) with
+  | some (.referentConstraint (.sameFromSource name)) =>
+    let value ← c.bound
+    unless value.identity.isNone && value.referent.isNone && c.node.children.isEmpty do throw .wrongSource
+    let target ← s.syntaxEndpoint name
+    unless target.id < c.node.start do throw .wrongSource
+    return ⟨c.id,← target.antecedentReference⟩
+  | _ => c.referenceOccurrence
 
 /-- Relative qualifiers are actual embedded predicates, not fake nominal
 members. Their governing nominal occurrence is explicit even when the
@@ -809,7 +831,7 @@ structure PreparedNominalRelative (s : Selected db key) (Identity : Type) where
 class by its lexical action and manner. No actor or patient is inferred
 from the host; transitive and other relative observations retain their
 own existing evidence path. -/
-private def PreparedNominalRelative.membershipEdges (p : PreparedNominalRelative s ObjectId) :
+private def PreparedNominalRelative.membershipEdges (p : PreparedNominalRelative s Identity) :
     Except Failure (List SourceQualificationOccurrence) := do
   let frame := p.frame
   unless frame.subject.isNone && frame.object.isNone && frame.modifiers.isEmpty &&
@@ -882,7 +904,7 @@ Shared and local qualifiers use the same V4 nominal selection. -/
 private def nominalQualificationEdgesUsing {α : Type} [DecidableEq α]
     (read : Cursor s → Except Failure (SourceObjectOccurrence α))
     (fuel : Nat) (governor : Nat) (c : Cursor s)
-    (condition : Option (OwnedNominalCondition s) := none) :
+    (condition : Option (OwnedNominalCondition s) := none) (lexicalReferent := false) :
     Except Failure (PreparedNominalQualifications s α) := do
   match fuel with
   | 0 => throw .invalidTree
@@ -917,10 +939,10 @@ private def nominalQualificationEdgesUsing {α : Type} [DecidableEq α]
       if member.collective then throw .missingEvidence
       let occurrence ← read member.head
       unless !decide (ownerOccurrence.identity = occurrence.identity) do throw .conflict
-      let referring ← member.member.referentConstraintMarker
+      let referring ← member.member.referentConstraintMarker lexicalReferent
       let nested ← ((member.shared ++ member.dependents).filter (fun attachment =>
         !condition.any (fun verified => verified.owns member.head.id attachment.id))).mapM
-          (fun attachment => nominalQualificationEdgesUsing read n member.head.id attachment condition)
+          (fun attachment => nominalQualificationEdgesUsing read n member.head.id attachment condition lexicalReferent)
       let children ← PreparedNominalQualifications.combine nested
       return ⟨({ governor, attachment := c.id, relation, member := occurrence, referring } :
         SourceQualificationOccurrence α) :: children.nominal,children.relative⟩
@@ -1004,7 +1026,7 @@ def AscribedAction.qualifiedHolder (a : AscribedAction s) (event : T) (person : 
   -- An omitted or unrepresented qualification must not become bare.
   if qualifications.isEmpty then
     unless attached.isEmpty && hit.id == head.id do throw .missingEvidence
-  return ⟨s.record.site,holder.id,event,.qualifiedMembership person category qualifications⟩
+  return ⟨s.record.site,holder.id,event,.qualifiedMembership person category (qualifications.map SourceQualificationOccurrence.asReference)⟩
 
 /-- An external statutory matter is not a direct syntactic object. Identify
     the expressly marked legal basis before asking separate questions about
@@ -1123,7 +1145,7 @@ private def PreparedNominalMember.classQualificationDemands
   unless member.qualifiers.nominal.all (fun edge => edge.referring.isNone) do throw .wrongSource
   let site := s.record.site
   let nominal := member.qualifiers.nominal.map fun edge =>
-    (⟨site,edge.attachment,event,.qualifiedMembership person member.head [edge]⟩ : FactKey T)
+    (⟨site,edge.attachment,event,.qualifiedMembership person member.head [edge.asReference]⟩ : FactKey T)
   let relative ← member.qualifiers.relative.mapM fun q => do
     let frame := q.frame
     let some role := q.attachment.node.row.grammar.dependency | throw .wrongSource
@@ -1295,18 +1317,26 @@ private def ConditionInput.observationDemand (input : ConditionInput s)
     let (head,attachments) ← owner.nominalStructure
     unless (head.id == input.binding.id || owner.id == input.binding.id) &&
       owner.projectedGroup.isNone do throw .wrongSource
-    let category ← head.objectOccurrence
+    let (source,reference) ← owner.nominalValueOccurrence
+    let .object categoryId := reference | throw .wrongSource
+    unless input.binding.id == owner.id || input.binding.id == source.id do throw .wrongSource
+    let category : SourceObjectOccurrence := ⟨source.id,categoryId⟩
     let independentlyBound := fun attachment : Cursor s => siblings.any fun other =>
       other.owner.id == attachment.id && other.owner.id != owner.id &&
         (other.owner.node.row.grammar.dependency == some .acl ||
          other.owner.predicativeAdjectiveModifier) &&
         attachment.node.start ≤ other.binding.id && other.binding.id ≤ attachment.id
     let prepared ← (attachments.filter (fun child => !independentlyBound child)).mapM fun child =>
-      nominalQualificationEdgesUsing Cursor.objectOccurrence (child.id-child.node.start+1) head.id child
+      nominalQualificationEdgesUsing Cursor.qualificationReferenceOccurrence
+        (child.id-child.node.start+1) source.id child none true
     let all ← PreparedNominalQualifications.combine prepared
-    unless all.nominal.all (fun edge => edge.referring.isNone) do throw .missingEvidence
+    unless all.nominal.all (fun edge => match edge.referring with
+      | none => true
+      | some (marker,.sameFromSource _) => marker == edge.member.occurrence
+      | _ => false) do throw .missingEvidence
     let relative ← all.relative.mapM PreparedNominalRelative.membershipEdges
-    return ⟨site,owner.id,event,.qualifiedMembership person category (all.nominal ++ relative.flatten)⟩
+    return ⟨site,owner.id,event,.qualifiedMembership person category
+      (all.nominal ++ relative.flatten.map SourceQualificationOccurrence.asReference)⟩
   throw .wrongSource
 
 /-- All holder-bound conduct observations use the actual lexical action,
@@ -2537,7 +2567,7 @@ def RecipientFrame.demands (r : RecipientFrame s) (event : T) (person : ObjectId
       let scope ← if id == head.id then pure edges else do
         let [edge] := edges.filter (·.member.occurrence == id) | throw .wrongSource
         pure [edge]
-      keys := (input,(⟨s.record.site,id,event,.qualifiedMembership person category scope⟩ : FactKey T)) :: keys
+      keys := (input,(⟨s.record.site,id,event,.qualifiedMembership person category (scope.map SourceQualificationOccurrence.asReference)⟩ : FactKey T)) :: keys
   keys := keys.reverse
   unless remaining.isEmpty && conditionBindingShape plan keys &&
       keys.all (fun (_,key) => key.site == s.record.site) do throw .wrongSource
@@ -2680,7 +2710,7 @@ private def Cursor.providerPremise (member : Cursor s) [DecidableEq T] (event : 
   let category ← head.objectOccurrence
   let qualifiers ← attachments.mapM fun attachment =>
     nominalQualificationEdges (attachment.id - attachment.node.start + 1) head.id attachment
-  let direct : FactKey T := ⟨s.record.site,head.id,event,.qualifiedMembership provider category qualifiers.flatten⟩
+  let direct : FactKey T := ⟨s.record.site,head.id,event,.qualifiedMembership provider category (qualifiers.flatten.map SourceQualificationOccurrence.asReference)⟩
   let branches := attachments.filter (fun a => (a.binding.bind (·.meaning)) == some (.quantifier .existential))
   match branches with
   | [] => return ⟨input,direct,[],none⟩

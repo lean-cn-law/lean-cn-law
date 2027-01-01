@@ -184,7 +184,7 @@ private def factsFor (key : FactKey ObjectId) (target owner _person : ObjectId)
   match key.role with
   | .qualifiedMembership who category qualifiers =>
     if who == agent && category.identity == operatorId &&
-        qualifiers.map (·.member.identity) == [licensed] then identity
+        qualifiers.map (·.member.identity) == [.object licensed] then identity
     else if (who == victim || who == agent) && category.identity == operatorId &&
         qualifiers.isEmpty then .established else .undetermined
   | .relation who action _ =>

@@ -143,7 +143,7 @@ def ScopedNominalComparison.demands (c : ScopedNominalComparison s) (event : T)
   let inclusion := if disposition == .observe then
     some (⟨s.record.site,c.range.occurrence,event,.association person c.range.identity domain⟩ : FactKey T)
     else none
-  ⟨⟨s.record.site,c.holder.occurrence,event,.qualifiedMembership person c.holder c.holderQualifications⟩,
+  ⟨⟨s.record.site,c.holder.occurrence,event,.qualifiedMembership person c.holder (c.holderQualifications.map SourceQualificationOccurrence.asReference)⟩,
     inclusion,disposition == .excluded,
     ⟨s.record.site,c.relation.occurrence,event,.qualifiedRelation person c.relation.identity c.reference.identity domain⟩⟩
 

@@ -346,7 +346,7 @@ private def scope17With (e : Edition) (scope : FactStatus)
     let status ← match key.role with
       | .qualifiedMembership actor category edges => do
         guard (actor == person && category.identity == id17 "collectiveEconomicOrganization" &&
-          edges.map (·.member.identity) == [id17 "collectiveCharacter",economy17] &&
+          edges.map (·.member.identity) == [.object (id17 "collectiveCharacter"),.object economy17] &&
           edges.all (·.governor == category.occurrence))
         pure (identity category.identity)
       | .qualifiedCondition actor op target edges => do

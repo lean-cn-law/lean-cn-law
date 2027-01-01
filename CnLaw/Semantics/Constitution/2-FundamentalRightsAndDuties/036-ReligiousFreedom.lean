@@ -658,7 +658,7 @@ private def abuseDemand36 (event : ObjectId) : Option AbuseDemands36 := do
   let conduct ← h.cursor.actionIdentity.toOption
   guard (rows.length == 3 && acl.node.row.group == some .any && frame.modal.any (·.modality == some .prohibition) &&
     conduct == id36 "conductActivity" && (← action.objectId.toOption) == id36 "abuseActivity" && actor.identity == id36 "person")
-  let actorKey : FactKey AbuseCase36 := ⟨s.record.site,subject.id,k,.qualifiedMembership witnessActor actor actorQuals⟩
+  let actorKey : FactKey AbuseCase36 := ⟨s.record.site,subject.id,k,.qualifiedMembership witnessActor actor (actorQuals.map SourceQualificationOccurrence.asReference)⟩
   let conductKey : FactKey AbuseCase36 := ⟨s.record.site,h.id,k,.relation witnessActor conduct (← action.objectId.toOption)⟩
   let root ← (query s `prohibitReligiousAbuse).toOption
   let (plan,locations) ← root.conditionInputs.toOption
@@ -751,8 +751,8 @@ private def group36 (index : Index Label Bindings) (parts : List String) (conjun
   let d ← (root.locatedConditionDemands (0 : Nat) witnessTarget).toOption
   let [(_,key)] := d.demands | none
   let .qualifiedMembership _ category qualifications := key.role | none
-  guard (category.identity == citizen && qualifications.any (·.member.identity == state))
-  let wrong := {key with role := .qualifiedMembership witnessTarget category (qualifications.map (fun q => {q with member := {q.member with identity := ⟨"wrong country"⟩}}))}
+  guard (category.identity == citizen && qualifications.any (·.member.identity == .object state))
+  let wrong := {key with role := .qualifiedMembership witnessTarget category (qualifications.map (fun q => {q with member := {q.member with identity := .object ⟨"wrong country"⟩}}))}
   return d.evaluate .established [(wrong,.established)] == .undetermined).getD false
 
 private def bans36 (role : ObjectRef) (target action choice object : ObjectId) (status : FactStatus) :=

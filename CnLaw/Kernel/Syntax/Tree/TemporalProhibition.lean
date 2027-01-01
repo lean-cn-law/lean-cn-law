@@ -116,7 +116,7 @@ private def TemporalProhibition.holderDemand (rule : TemporalProhibition s)
   match rule.jurisdiction with
   | some authority => ⟨s.record.site,occurrence,event,
       .membership person authority.identity category.identity⟩
-  | none => ⟨s.record.site,occurrence,event,.qualifiedMembership person category qualifications⟩
+  | none => ⟨s.record.site,occurrence,event,.qualifiedMembership person category (qualifications.map SourceQualificationOccurrence.asReference)⟩
 
 private def TemporalContext.demand (context : TemporalContext s) (event : T)
     (actor : ObjectId) (selection : Option TemporalEventSelection) :

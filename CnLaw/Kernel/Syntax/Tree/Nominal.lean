@@ -262,14 +262,21 @@ def Cursor.nominalHead (c : Cursor s) : Except Failure (Cursor s) := do
 the source object, rather than its lexical head. Without a whole identity,
 ordinary lexical head projection still applies. A conflicting or unresolved
 whole source binding never silently falls through to the head. -/
-def Cursor.nominalValueReference (c : Cursor s) : Except Failure ObjectRef := do
-  let values ← c.semanticPayloads
+def Cursor.nominalValueOccurrence (c : Cursor s) : Except Failure (Cursor s × ObjectRef) := do
   if c.node.row.grammar.references.any (fun link => match link with
-      | .exported _ => true | _ => false) ||
-      values.any (fun value => value.identity.isSome || value.referent.isSome) then
-    c.objectReference
-  else
-    (← c.nominalHead).objectReference
+      | .exported _ => true | _ => false) then
+    return (c,← c.objectReference)
+  -- semanticPayloads can follow an unbound constituent to its lexical head.
+  -- Only a value declared on this actual occurrence may bind the whole.
+  if c.head.any (·.id == c.id) then
+    let values ← c.semanticPayloads
+    if values.any (fun value => value.identity.isSome || value.referent.isSome) then
+      return (c,← c.objectReference)
+  let head ← c.nominalHead
+  return (head,← head.objectReference)
+
+def Cursor.nominalValueReference (c : Cursor s) : Except Failure ObjectRef :=
+  (c.nominalValueOccurrence).map Prod.snd
 
 omit [DecidableEq E] in
 /-- Read the actual dependents from the same nominal spine as its head.

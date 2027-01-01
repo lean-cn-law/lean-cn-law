@@ -83,7 +83,7 @@ private def check : Bool := (show Option Bool from do
   let .qualifiedMembership person category qualifiers := condition.role | none
   guard (input == `eligibility.head && person == oid "party" &&
     category.occurrence == head.id && category.identity == oid "enterprise" &&
-    qualifiers.map (·.member.identity) == [oid "operation",oid "joint",oid "lawful"] &&
+    qualifiers.map (·.member.identity) == ([oid "operation",oid "joint",oid "lawful"].map ObjectRef.object) &&
     qualifiers.map (·.member.occurrence) == [operation.id,joint.id,lawful.id] &&
     qualifiers.map (·.relation) == [.acl,.advmod,.advmod] &&
     qualifiers.map (·.governor) == [head.id,operation.id,operation.id])
@@ -806,3 +806,81 @@ private def check : Bool := (show Option Bool from do
   return true).getD false
 #guard check
 end IndependentUnspecifiedDomain
+
+namespace WholeNominalReferentCondition
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.Organization
+edition_family for registered "fixture.whole-nominal-reference" titled "Whole nominal condition" where
+  enacted ("initial",20260101)
+
+formalized_article sample retained_from .enactedinitial where
+  | S authorization source 1 "1"
+    | NOUN "district" .nsubj => model areaClass : ObjectRef :=
+        (.category ⟨"fixture.region.system"⟩ ⟨"fixture.region.category"⟩) => { syntaxRef := some `area }
+    | NOUN .obl .all
+      | NOUN model wholeNeed : ObjectId := ⟨"fixture.full.need"⟩
+        | NOUN .adjunction .nmod as localOwner
+          | NOUN "local" => model locality : ReferentConstraint := (.sameFromSource `area)
+          | PART "of" .case
+        | ADJ "actual" .amod => model actual : ObjectId := ⟨"fixture.actual"⟩
+        | NOUN "need"
+      | CCONJ "and"
+      | NOUN "agreement" .conj => model agreement : ObjectId := ⟨"fixture.agreement"⟩
+    | VERB "permits" => model mode : NKind := .permission
+    | NOUN "later" .obj => model other : ObjectRef :=
+        (.category ⟨"fixture.region.system"⟩ ⟨"fixture.region.other"⟩) => { syntaxRef := some `lateArea }
+
+private def check : Bool := (show Option Bool from do
+  let provision := sample.key `authorization
+  let db ← archive [sample] editionFamily.reference? [.enactedinitial]
+    (fun k _ => if k == provision then some (1,"1","districtlocalofactualneedandagreementpermitslater") else none)
+  let s ← (db.atEdition provision .enactedinitial).toOption
+  let root ← (query s `authorization).toOption
+  let whole ← field s `authorization.wholeNeed
+  let locality ← field s `authorization.locality
+  let localOwner ← field s `authorization.localOwner
+  let actual ← field s `authorization.actual
+  let head ← whole.nominalHead.toOption
+  let area ← (s.syntaxEndpoint `area).toOption
+  let late ← (s.syntaxEndpoint `lateArea).toOption
+  let who := oid "case.actor"
+  let plan ← (root.locatedConditionDemands (0 : Nat) who).toOption
+  let [(first,need),(second,agreement)] := plan.demands | none
+  let .qualifiedMembership actor category qualifiers := need.role | none
+  let [localEdge] := qualifiers.filter (·.attachment == localOwner.id) | none
+  let [qualifier] := qualifiers.filter (·.attachment == actual.id) | none
+  let areaType ← area.objectReference.toOption
+  let .category _ categoryKey := areaType | none
+  guard (actor == who && first == `authorization.wholeNeed && second == `authorization.agreement &&
+    category.identity == oid "full.need" && category.occurrence == whole.id && head.id != whole.id &&
+    head.objectReference.toOption.isNone && need.occurrence == whole.id && qualifiers.length == 2 &&
+    localEdge.governor == whole.id && localEdge.relation == .nmod && localEdge.member.occurrence == locality.id &&
+    localEdge.member.identity == areaType && localEdge.referring == some (locality.id,.sameFromSource `area) &&
+    qualifier.governor == whole.id && qualifier.member.identity == .object (oid "actual") &&
+    qualifier.referring.isNone && area.id < locality.id && locality.id < late.id)
+  let [base,localFact,actualFact] ← need.qualifiedMembershipComponents | none
+  guard (localFact.occurrence == localOwner.id && actualFact.occurrence == actual.id)
+  let wrong := {localEdge with member := {localEdge.member with identity := .object categoryKey}}
+  let wrongFact : FactKey Nat := {localFact with role := .qualifiedMembership who category [wrong]}
+  let yes : Observations Nat := [(base,.established),(localFact,.established),
+    (actualFact,.established),(agreement,.established)]
+  guard (plan.evaluate .established yes == .established &&
+    plan.evaluate .established [(base,.established),(wrongFact,.established),
+      (actualFact,.established),(agreement,.established)] == .undetermined &&
+    plan.evaluate .established [(base,.established),({localFact with instanceId := 1},.established),
+      (actualFact,.established),(agreement,.established)] == .undetermined)
+  for name in [`missingArea,`lateArea] do
+    let changed ← selectedEdit s (fun i row => if i == locality.id then
+      {row with value := row.value.map (fun bindings => bindings.map (fun value =>
+        {value with meaning := some (.referentConstraint (.sameFromSource name))}))} else row)
+    let bad ← (changed.atEdition provision .enactedinitial).toOption
+    let node ← (query bad `authorization).toOption
+    guard ((node.locatedConditionDemands (0 : Nat) who).toOption.isNone)
+  let conflicting ← selectedEdit s (fun i row => if i == locality.id then
+    {row with value := row.value.map (fun bindings => bindings.map (fun value =>
+      {value with identity := some (oid "fabricated")}))} else row)
+  let bad ← (conflicting.atEdition provision .enactedinitial).toOption
+  let node ← (query bad `authorization).toOption
+  return (node.locatedConditionDemands (0 : Nat) who).toOption.isNone).getD false
+
+#guard check
+end WholeNominalReferentCondition

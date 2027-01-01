@@ -389,7 +389,7 @@ private def oath27 (edition : Edition) (actor event observationEvent : ObjectId)
   let site := s.record.site
   let triggerId ← appointment.objectId.toOption
   let timeId ← time.objectId.toOption
-  let keyWorker : FactKey ObjectId := ⟨site,staff.owner.id,event,.qualifiedMembership actor workerClass staffQualifications⟩
+  let keyWorker : FactKey ObjectId := ⟨site,staff.owner.id,event,.qualifiedMembership actor workerClass (staffQualifications.map SourceQualificationOccurrence.asReference)⟩
   let keyOffice : FactKey ObjectId := ⟨site,trigger.owner.id,event,.qualifiedRelation actor triggerId timeId actor⟩
   let keySource : FactKey ObjectId := ⟨site,lawPhrase.id,event,.normativeBasis law.member provision op⟩
   let keyRoute : FactKey ObjectId := ⟨site,lawPhrase.id,event,.applicability law.member.identity (some (.named provision.identity)) (← verb.objectId.toOption) actor act.identity⟩

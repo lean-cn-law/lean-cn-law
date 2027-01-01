@@ -432,7 +432,7 @@ private def equalityAt (person : ObjectId) (status : FactStatus) : FactStatus :=
   let (member,comparison) ← equalityFrame33 person ⟨"case.treatment"⟩
   let .qualifiedMembership actual category qualifiers := member.role | none
   let .qualifiedRelation actual2 relation source treatment := comparison.role | none
-  guard (actual == person && actual2 == person && qualifiers.any (fun q => q.member.identity == state) && source == law &&
+  guard (actual == person && actual2 == person && qualifiers.any (fun q => q.member.identity == .object state) && source == law &&
     relation == id33 "equalBeforeLaw" && treatment == id33 "legalTreatment")
   return (member.read [(member,citizenEvidence person category.identity)]).and (comparison.read [(comparison,status)])).getD .undetermined
 #guard [.established, .negated, .undetermined].all fun status =>
