@@ -540,6 +540,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Cursor.objectReference_fromPayload
 -- CnLaw.Kernel.Syntax.Tree.Operations
 #print axioms CnLaw.Syntax.Static.DefinitionCase.conclusion_iff
+-- CnLaw.Kernel.Syntax.Tree.Powers
+#print axioms CnLaw.Syntax.Static.PowerRoster.readWithSubject_eq
 -- CnLaw.Kernel.Syntax.Tree.Predication
 #print axioms CnLaw.Syntax.Static.BoundTarget.evaluate_established_iff
 #print axioms CnLaw.Syntax.Static.Cursor.predicationFor_default
@@ -23591,8 +23593,10 @@ DO NOT hand-edit; regenerate with:
 -- === CnLaw.Semantics.Constitution ===
 -- CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Source
 #print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.RosterPlan.keys_of_header
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.removalPlanAt_of_selected
 #print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.removal_from_parts
 #print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.removal_roster_header
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.selectionPlanAt_of_selected
 #print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.selection_from_parts
 -- CnLaw.Semantics.Constitution.Compatibility.Presidency.Source
 #print axioms CnLaw.Semantics.Constitution.Presidency.StableDataSource.atEdition?_eq_of_parts

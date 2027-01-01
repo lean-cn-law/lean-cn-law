@@ -51,10 +51,8 @@ private def roles {db : Registry Edition} {key} {s : Selected db key} {α : Type
       if let some role := word.identity.bind decode then result := role :: result
   return result.reverse
 
-@[legal_auxiliary "Reuse the actual selected item for legacy personnel vocabulary"]
-def selectionForItem {db : Registry Edition} {key} {s : Selected db key}
-    (item : PowerItem s) : Option (List Personnel.Power) := do
-  let actor ← (← item.subject).objectId.toOption
+private def selectionForActor {db : Registry Edition} {key} {s : Selected db key}
+    (actor : ObjectId) (item : PowerItem s) : Option (List Personnel.Power) := do
   let exercises ← (item.exercisesMatching Personnel.Action.ofObjectId).toOption
   let mut routes := []
   for (action,clause) in exercises do
@@ -68,20 +66,54 @@ def selectionForItem {db : Registry Edition} {key} {s : Selected db key}
     for office in offices do routes := (⟨actor,action,office,nominee⟩ : Personnel.Power) :: routes
   return routes.reverse
 
+private def selectionActor {db : Registry Edition} {key} {s : Selected db key}
+    (subject : Option (Cursor s)) : Option ObjectId := do
+  (← subject).objectId.toOption
+
+@[legal_auxiliary "Reuse the actual selected item for legacy personnel vocabulary"]
+def selectionForItem {db : Registry Edition} {key} {s : Selected db key}
+    (item : PowerItem s) : Option (List Personnel.Power) :=
+  (selectionActor item.subject).bind fun actor => selectionForActor actor item
+
+private theorem selectionRosterPoint_exact {db : Registry Edition} {key} {s : Selected db key}
+    (roster : PowerRoster s) (i : Nat) :
+    roster.readWithSubject selectionActor selectionForActor i =
+      roster.items.toArray[i]?.bind selectionForItem := by
+  exact roster.readWithSubject_eq selectionActor selectionForActor i
+
 /-- Select once, then capture the checked source roster. Each point reads
 only one actual member; the members that are not personnel return an exact
 empty row rather than disappearing from the complete source certificate. -/
+def selectionPlanFromSelected {db : Registry Edition}
+    (s : Selected db (article62.key `powers)) : Option RosterPlan := do
+  let list := (← (query s `powers.items).toOption).cursor
+  let roster ← list.governedPowerRoster.toOption
+  let addresses ← roster.items.mapM fun power => power.item.node.row.grammar.address
+  guard addresses.Nodup
+  return ⟨s.record.site.source,addresses,roster.readWithSubject selectionActor selectionForActor⟩
+
+/-- Select the authentic source before applying the shared roster reader. -/
 def selectionPlanAt? (e : Edition) : Option RosterPlan := do
   let db ← (CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
     CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?
     [article1, article2, article62, CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble]).toOption
   let s ← (db.atEdition (article62.key `powers) e).toOption
-  let list := (← (query s `powers.items).toOption).cursor
-  let powers ← list.governedPowers.toOption
-  let addresses ← powers.mapM fun power => power.item.node.row.grammar.address
-  guard addresses.Nodup
-  let indexed := powers.toArray
-  return ⟨s.record.site.source,addresses,fun i => indexed[i]?.bind selectionForItem⟩
+  selectionPlanFromSelected s
+
+/-- Transport the existing selected-point certificate to the very same
+runtime roster reader without normalizing registry construction. -/
+theorem selectionPlanAt_of_selected (e : Edition) (db : Registry Edition)
+    (s : Selected db (article62.key `powers))
+    (built : CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
+      CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?
+      [article1, article2, article62, CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble] = .ok db)
+    (selected : db.atEdition (article62.key `powers) e = .ok s) :
+    selectionPlanAt? e = selectionPlanFromSelected s := by
+  unfold selectionPlanAt?
+  rw [built]
+  change (db.atEdition (article62.key `powers) e).toOption.bind selectionPlanFromSelected = selectionPlanFromSelected s
+  rw [selected]
+  rfl
 
 structure RosterHeader where
   source : SourceText
@@ -173,11 +205,8 @@ structure RemovalPlan where
 
 /-- One actual selected removal roster. The office-owner index is built
 once for this selection; all point readers share it. -/
-def removalPlanAt? (e : Edition) : Option RemovalPlan := do
-  let db ← (CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
-    CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?
-    [article1, article2, article62, article63, CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble]).toOption
-  let s ← (db.atEdition (article63.key `removals) e).toOption
+def removalPlanFromSelected {db : Registry Edition}
+    (s : Selected db (article63.key `removals)) : Option RemovalPlan := do
   let frame ← removalFrame s
   let items ← frame.list.children
   let addresses ← items.mapM fun item => item.node.row.grammar.address
@@ -185,6 +214,29 @@ def removalPlanAt? (e : Edition) : Option RemovalPlan := do
   let indexed := items.toArray
   let roster : RosterPlan := ⟨s.record.site.source,addresses,fun i => indexed[i]?.bind frame.itemPowers⟩
   return ⟨frame.actor,frame.mode,frame.action,roster⟩
+
+/-- Select the authentic source before applying the shared roster reader. -/
+def removalPlanAt? (e : Edition) : Option RemovalPlan := do
+  let db ← (CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
+    CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?
+    [article1, article2, article62, article63, CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble]).toOption
+  let s ← (db.atEdition (article63.key `removals) e).toOption
+  removalPlanFromSelected s
+
+/-- Transport the existing selected-point certificate to the very same
+runtime roster reader without normalizing registry construction. -/
+theorem removalPlanAt_of_selected (e : Edition) (db : Registry Edition)
+    (s : Selected db (article63.key `removals))
+    (built : CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
+      CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?
+      [article1, article2, article62, article63, CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble] = .ok db)
+    (selected : db.atEdition (article63.key `removals) e = .ok s) :
+    removalPlanAt? e = removalPlanFromSelected s := by
+  unfold removalPlanAt?
+  rw [built]
+  change (db.atEdition (article63.key `removals) e).toOption.bind removalPlanFromSelected = removalPlanFromSelected s
+  rw [selected]
+  rfl
 
 def removalRosterAt? (e : Edition) : Option RosterPlan :=
   (removalPlanAt? e).map RemovalPlan.roster

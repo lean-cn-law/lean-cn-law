@@ -32,27 +32,73 @@ private def Cursor.powerHeader (list : Cursor s) :
   if subjects.length > 1 then throw .conflict
   return (modality,subjects.head?)
 
+/-- The governed source supplies one subject for every actual member.
+This proof-only invariant is erased; no second tree or identity roster is stored. -/
+structure PowerRoster (s : Selected db key) where
+  private mk ::
+  subject : Option (Cursor s)
+  items : List (PowerItem s)
+  subject_exact : ∀ item ∈ items, item.subject = subject
+
+/-- Resolve the shared subject once and retain the same indexed member reader.
+A missing subject does not create an empty successful result, even at a
+non-action member. Out-of-range reads also remain absent. -/
+def PowerRoster.readWithSubject {α β : Type} (roster : PowerRoster s)
+    (readSubject : Option (Cursor s) → Option α)
+    (readItem : α → PowerItem s → Option β) : Nat → Option β :=
+  let subject := readSubject roster.subject
+  let indexed := roster.items.toArray
+  fun i => indexed[i]?.bind fun item => subject.bind fun actor => readItem actor item
+
+/-- Exact equivalence to independently applying the same source reader at
+each item. This includes arbitrary decoder failures and out-of-range reads. -/
+theorem PowerRoster.readWithSubject_eq {α β : Type} (roster : PowerRoster s)
+    (readSubject : Option (Cursor s) → Option α)
+    (readItem : α → PowerItem s → Option β) (i : Nat) :
+    roster.readWithSubject readSubject readItem i =
+      roster.items.toArray[i]?.bind (fun item =>
+        (readSubject item.subject).bind (fun actor => readItem actor item)) := by
+  change roster.items.toArray[i]?.bind (fun item =>
+      (readSubject roster.subject).bind (fun actor => readItem actor item)) = _
+  cases h : roster.items.toArray[i]? with
+  | none => rfl
+  | some item =>
+    have member : item ∈ roster.items := List.mem_toArray.mp (Array.mem_of_getElem? h)
+    change (readSubject roster.subject).bind (fun actor => readItem actor item) =
+      (readSubject item.subject).bind (fun actor => readItem actor item)
+    rw [roster.subject_exact item member]
+
 -- A structural Group carries no authority. Apply only the actual governing
 -- power header; a shared modifier must not silently disappear from an
 -- exercise. Unresolved shared binding fails closed here.
 private def Cursor.bindPowerGroup (list : Cursor s) (group : Group s) :
-    Except Failure (List (PowerItem s)) := do
+    Except Failure (PowerRoster s) := do
   unless group.modifiers.isEmpty do throw .missingEvidence
-  if group.members.isEmpty then return []
+  if group.members.isEmpty then
+    return ⟨none,[],by simp⟩
   let (modality,subject) ← list.powerHeader
-  return group.members.map fun item => ⟨list,item,modality,subject⟩
+  let itemFor (item : Cursor s) : PowerItem s := ⟨list,item,modality,subject⟩
+  return ⟨subject,group.members.map itemFor,by
+    intro item member
+    obtain ⟨node,_,rfl⟩ := List.mem_map.mp member
+    rfl⟩
 
-/-- Read actual governed members independently of textual numbering. -/
-def Cursor.governedPowers (list : Cursor s) : Except Failure (List (PowerItem s)) := do
+/-- Read actual governed members and their common source subject. -/
+def Cursor.governedPowerRoster (list : Cursor s) : Except Failure (PowerRoster s) := do
   list.bindPowerGroup (← list.enumerationGroup)
+
+/-- Read actual governed members independently of textual numbering, using
+the same checked roster as shared-subject readers. -/
+def Cursor.governedPowers (list : Cursor s) : Except Failure (List (PowerItem s)) :=
+  list.governedPowerRoster.map PowerRoster.items
 
 /-- A positional legacy authority query selects one member of the very same
 checked Group, and uses the same header/role binding as the ordinary roster. -/
 def Cursor.powerItem (list : Cursor s) (address : LawSource.ArticlePosition) :
     Except Failure (PowerItem s) := do
   let (group,item) ← list.numberedMemberGroup address
-  let powers ← list.bindPowerGroup group
-  let [selected] := powers.filter (·.item.id == item.id) | throw .conflict
+  let roster ← list.bindPowerGroup group
+  let [selected] := roster.items.filter (·.item.id == item.id) | throw .conflict
   return selected
 
 /-- Compatibility projection for a completely positioned direct roster. -/

@@ -578,6 +578,21 @@ private def check (e : Edition) : Bool := Id.run do
   let .ok numbered := list.cursor.numberedMembers | return false
   unless numbered.map (·.1) == (List.range total).map (fun i => .sentence "1" 1 [i+1]) do return false
   let .ok powers := list.cursor.governedPowers | return false
+  let .ok roster := list.cursor.governedPowerRoster | return false
+  unless roster.subject.any (·.id == actor.id) &&
+      roster.items.map (·.item.id) == powers.map (·.item.id) do return false
+  let readSubject := fun (subject : Option (Cursor selected)) =>
+    subject.bind (fun cursor => cursor.objectId.toOption)
+  let readMember := fun (who : ObjectId) (item : PowerItem selected) =>
+    some (who,item.item.id)
+  let readShared := roster.readWithSubject readSubject readMember
+  let missing := roster.readWithSubject (fun _ => (none : Option ObjectId)) readMember
+  unless readShared total == none && (List.range total).all (fun i =>
+      match powers[i]? with
+      | none => false
+      | some power =>
+        readShared i == some (⟨"cn-npc"⟩,power.item.id) &&
+        missing i == none) do return false
   let .ok numberedPowers := list.cursor.numberedPowers | return false
   unless powers.map (·.item.id) == numberedPowers.map (·.item.id) do return false
   unless powers.map (·.item.id) == numbered.map (·.2.id) &&
