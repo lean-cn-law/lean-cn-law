@@ -1171,6 +1171,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.pension_transfer_measures_numbering_ok
 #print axioms CnLaw.Generated.pension_transfer_opinions_increasing_ok
 #print axioms CnLaw.Generated.pension_transfer_opinions_numbering_ok
+#print axioms CnLaw.Generated.personal_info_compliance_audit_measures_increasing_ok
+#print axioms CnLaw.Generated.personal_info_compliance_audit_measures_numbering_ok
 #print axioms CnLaw.Generated.personal_injury_interp_increasing_ok
 #print axioms CnLaw.Generated.personal_injury_interp_numbering_ok
 #print axioms CnLaw.Generated.personal_pension_measures_increasing_ok
@@ -1261,6 +1263,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.tender_bidding_law_numbering_ok
 #print axioms CnLaw.Generated.tobacco_monopoly_implementation_regulation_increasing_ok
 #print axioms CnLaw.Generated.tobacco_monopoly_implementation_regulation_numbering_ok
+#print axioms CnLaw.Generated.toll_road_rights_transfer_measures_increasing_ok
+#print axioms CnLaw.Generated.toll_road_rights_transfer_measures_numbering_ok
 #print axioms CnLaw.Generated.trade_union_law_interp_increasing_ok
 #print axioms CnLaw.Generated.trade_union_law_interp_numbering_ok
 #print axioms CnLaw.Generated.traffic_accident_interp1_increasing_ok

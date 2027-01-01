@@ -119,6 +119,7 @@ def editionVersion_pension_fund_investment : Version := ⟨"pension_fund_investm
 def editionVersion_pension_system_transition : Version := ⟨"pension_system_transition", "pension_system_transition", "3fc087ffe19f96cb569289c529b15301c9eadff1506f0ee9c8c81cf23be7bf2c", 20140701, none⟩
 def editionVersion_pension_transfer_measures : Version := ⟨"pension_transfer_measures", "pension_transfer_measures", "e57e8fe39126927ec19951506bc14566cf63151857613f46271ff26bfdb3d26c", 20100101, none⟩
 def editionVersion_pension_transfer_opinions : Version := ⟨"pension_transfer_opinions", "pension_transfer_opinions", "71dd2d1e183a7c3ad87b125eb8ebfba044ea6dfed3298f338a715ad5f02e3746", 20100926, none⟩
+def editionVersion_personal_info_compliance_audit_measures : Version := ⟨"personal_info_compliance_audit_measures", "personal_info_compliance_audit_measures", "ed488df0d0e4b68237b74fe53cf86c1232b4dca4c8850dab9ac034559431c94a", 20250501, none⟩
 def editionVersion_personal_injury_interp : Version := ⟨"personal_injury_interp", "personal_injury_interp", "d376c3675ede926f496c6ff69a38c4f49c1b6b2dc912b5081b6ef992e0beb1da", 20220501, none⟩
 def editionVersion_personal_pension_measures : Version := ⟨"personal_pension_measures", "personal_pension_measures", "75e7db53d86755a34e78d6ecee2c554dca9f7fea9bf6d526757fe0a1230aeb2d", 20221026, none⟩
 def editionVersion_personal_pension_tax_notice : Version := ⟨"personal_pension_tax_notice", "personal_pension_tax_notice", "80e66cc3276b4d1fcec739c514ff8459a8ddf71b7064749c35b2194dac3b4a97", 20240101, none⟩
@@ -163,6 +164,7 @@ def editionVersion_state_secrets_implementation_regulation : Version := ⟨"stat
 def editionVersion_surveying_results_administration_regulation : Version := ⟨"surveying_results_administration_regulation", "surveying_results_administration_regulation", "0566c9f73904bfcedfc850dff4c639e70fa4607a68e25329c5680a46c7f33f82", 20060901, none⟩
 def editionVersion_tender_bidding_law : Version := ⟨"tender_bidding_law", "tender_bidding_law", "560e894f14c07e32bba59b6b54c65296d0bb4d0e61b3efed4c950b899d4131a5", 20171228, none⟩
 def editionVersion_tobacco_monopoly_implementation_regulation : Version := ⟨"tobacco_monopoly_implementation_regulation", "tobacco_monopoly_implementation_regulation", "1a756c40b0928f265008aefa4a24d85099a366c025e356f9d3ca024f265414cf", 19970703, none⟩
+def editionVersion_toll_road_rights_transfer_measures : Version := ⟨"toll_road_rights_transfer_measures", "toll_road_rights_transfer_measures", "fecaf265c7260a4159aa0d51c527d2db9fa9a666077b69231587add0f8564f64", 20081001, none⟩
 def editionVersion_trade_union_law_interp : Version := ⟨"trade_union_law_interp", "trade_union_law_interp", "7ccf5462b5964e7374cde5b35b90a166bc32fd0b022a8f50529c97120b0a35ff", 20210101, none⟩
 def editionVersion_traffic_accident_interp1 : Version := ⟨"traffic_accident_interp1", "traffic_accident_interp1", "65ebc39af05c5b398920a0754dc7ff79f1cc0fc38044cf544e7d51f4f9ca33ef", 20210101, none⟩
 def editionVersion_traffic_accident_interp2 : Version := ⟨"traffic_accident_interp2", "traffic_accident_interp2", "5e693cd99ec3688b851c5ff0b175fe66437e2a9f3d847a519e9951eaf9fa984a", 20260630, none⟩
@@ -297,6 +299,7 @@ def versions : List Version := [
   editionVersion_pension_system_transition,
   editionVersion_pension_transfer_measures,
   editionVersion_pension_transfer_opinions,
+  editionVersion_personal_info_compliance_audit_measures,
   editionVersion_personal_injury_interp,
   editionVersion_personal_pension_measures,
   editionVersion_personal_pension_tax_notice,
@@ -341,6 +344,7 @@ def versions : List Version := [
   editionVersion_surveying_results_administration_regulation,
   editionVersion_tender_bidding_law,
   editionVersion_tobacco_monopoly_implementation_regulation,
+  editionVersion_toll_road_rights_transfer_measures,
   editionVersion_trade_union_law_interp,
   editionVersion_traffic_accident_interp1,
   editionVersion_traffic_accident_interp2,

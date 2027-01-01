@@ -318,10 +318,12 @@ import CnLaw.Generated.Economic.IncomeTaxImpl
 import CnLaw.Generated.Economic.IncomeTaxLaw
 import CnLaw.Generated.Economic.MinorOnlineProtectionRegulation
 import CnLaw.Generated.Economic.NetworkDataSecurityRegulation
+import CnLaw.Generated.Economic.PersonalInfoComplianceAuditMeasures
 import CnLaw.Generated.Economic.PersonalPensionTaxNotice
 import CnLaw.Generated.Economic.SavingsAdministrationRegulation
 import CnLaw.Generated.Economic.SmePaymentRegulation
 import CnLaw.Generated.Economic.TobaccoMonopolyImplementationRegulation
+import CnLaw.Generated.Economic.TollRoadRightsTransferMeasures
 import CnLaw.Generated.EditionHistory
 import CnLaw.Generated.JudicialInterpAudit
 import CnLaw.Generated.JudicialInterpAuthority

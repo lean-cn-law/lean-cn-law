@@ -2544,6 +2544,22 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "personal_info_compliance_audit_measures",
+      "title_zh": "个人信息保护合规审计管理办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 20,
+      "paragraphs": 25,
+      "items": 3,
+      "open_texture_articles": 4,
+      "open_texture_breakdown": {
+        "discretionaryMay": 2,
+        "severityThreshold": 1,
+        "reasonableScope": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "police_weapons_regulation",
       "title_zh": "中华人民共和国人民警察使用警械和武器条例",
       "norm_level": "adminRegulation",
@@ -2726,6 +2742,23 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "toll_road_rights_transfer_measures",
+      "title_zh": "收费公路权益转让办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 50,
+      "paragraphs": 76,
+      "items": 80,
+      "open_texture_articles": 9,
+      "open_texture_breakdown": {
+        "fairnessOrGoodFaith": 2,
+        "reasonableScope": 2,
+        "discretionaryMay": 4,
+        "publicOrderGoodMorals": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "veterans_resettlement_regulation_2024",
       "title_zh": "退役军人安置条例",
       "norm_level": "adminRegulation",
@@ -2744,15 +2777,15 @@
     }
   ],
   "totals": {
-    "corpora_count": 174,
-    "articles": 7044,
+    "corpora_count": 176,
+    "articles": 7114,
     "unnumbered_sections": 10,
-    "paragraphs": 10659,
-    "items": 4129,
-    "open_texture_articles": 2391,
+    "paragraphs": 10760,
+    "items": 4212,
+    "open_texture_articles": 2404,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1635,
-    "in_scope_resolved_refs": 1635,
+    "resolved_refs": 1638,
+    "in_scope_resolved_refs": 1638,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,
