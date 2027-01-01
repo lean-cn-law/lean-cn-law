@@ -87,7 +87,7 @@ def checked_driver(root):
             "reviewed profile driver changed")
 
 
-def profile_actual(root, private, paths, files, reports, launched, detected):
+def profile_actual(root, private, paths, files, reports, launched, detected, *, variant="exclusive-profile"):
     """Exact actual compiler calls from the just-completed unprofiled cohort."""
     from verification.static_header import compiler
     sys.path.insert(0,str(frontend.tools))
@@ -106,9 +106,24 @@ def profile_actual(root, private, paths, files, reports, launched, detected):
     native=Path(launched["relay"]["native"])
     require(native.resolve(strict=True)==native and frontend.h(native)==launched["relay"]["sha"],
             "profile native frontend identity drift")
+    require(variant in ("exclusive-profile","ordinary-unprofiled","native-command-unprofiled","native-command-profile"),
+            "unknown reviewed profile variant")
+    native_command=variant.startswith("native-command")
+    profiling=variant in ("exclusive-profile","native-command-profile")
+    if variant!="exclusive-profile":
+        require(os.getenv("CNLAW_HISTORY_NATIVE_COMMAND_PROFILE")=="true" and
+                os.getenv("CNLAW_HISTORY_PROFILE")=="true","explicit native command profile required")
+    if native_command:
+        native=root/".lake/build/bin/cnlaw-static-resident-native-command"
+        require(native.resolve(strict=True)==native and native.is_file() and not native.is_symlink(),
+                "noncanonical native command binary")
+        symbols=subprocess.check_output(["nm","-g",str(native)],cwd=root)
+        require(b"CnLaw_Kernel_Syntax_Compiler_Command_0__CnLaw_Syntax_elabFormalizedArticle" in symbols
+                and b"CnLaw_Syntax_Static_Lower_articleExpr" in symbols,
+                "native command binary lacks actual compiler symbols")
     native_receipt=compiler.bind(native);lean_receipt=compiler.bind(lean)
     ledger=resident_broker.RegionLedger([root/".lake/build",root/".lake/packages",lean.parent.parent/"lib"])
-    base=private/"exclusive-profile";base.mkdir()
+    base=private/variant;base.mkdir()
     reqs=[];checks=[];lean_paths=set()
     for name,path in zip(names,paths,strict=True):
         row=actual[name];argv=row["argv"];source=root/path
@@ -128,7 +143,7 @@ def profile_actual(root, private, paths, files, reports, launched, detected):
         work=base/compiler.sig(name);work.mkdir()
         request=dict(source=str(source),setup=str(setup),olean=str(work/"article.olean"),
                      ilean=str(work/"article.ilean"),c=str(work/"article.c"),
-                     stdout=str(work/"stdout"),stderr=str(work/"stderr"),options=profile_options(argv))
+                     stdout=str(work/"stdout"),stderr=str(work/"stderr"),options=profile_options(argv) if profiling else profile_options(argv)[:-len(PROFILE_OPTIONS)])
         reqs.append(request);checks.append((row,result,setup,source,plan,request))
     require(len(lean_paths)==1 and all(isinstance(p,str) and p and "\0" not in p for p in lean_paths),
             "profile actual Lean search path mismatch")
@@ -139,14 +154,14 @@ def profile_actual(root, private, paths, files, reports, launched, detected):
     started=time.monotonic()
     argv=["bash","-c",'out=$1; err=$2; shift 2; exec "$@" >"$out" 2>"$err"',
           "reviewed-profile",str(out),str(err),"env","LEAN_PATH="+next(iter(lean_paths)),
-          "LEAN_NUM_THREADS=1",str(native),str(lean.parent.parent),str(manifest),"--profile"]
+          "LEAN_NUM_THREADS=1",str(native),str(lean.parent.parent),str(manifest),*(["--profile"] if profiling else [])]
     try:
-        run_command(argv,root,label="history-exclusive-profile",threads=1,max_group_rss=resident_broker.CAP,resource_floor=resident_broker.FLOOR,sample_interval=0.1)
+        run_command(argv,root,label="history-"+variant,threads=1,max_group_rss=resident_broker.CAP,resource_floor=resident_broker.FLOOR,sample_interval=0.1)
     except Exception:
         if err.is_file():print(err.read_text(errors="replace")[-4000:],flush=True)
         raise
     elapsed=time.monotonic()-started
-    categories=parse_exclusive_profile(err.read_bytes())
+    categories=parse_exclusive_profile(err.read_bytes()) if profiling else {}
     print("Provisional exclusive profile (artifact checks pending) "+json.dumps({
         "profile_worker_seconds":elapsed,"exclusive_seconds":categories,"worker_stderr_sha":frontend.h(err)
     },sort_keys=True),flush=True)
@@ -172,13 +187,13 @@ def profile_actual(root, private, paths, files, reports, launched, detected):
     require(compiler.bind(native)==native_receipt and compiler.bind(lean)==lean_receipt
             and files==frontend.manifest(),"profile toolchain/source seal changed")
     checked_driver(root);require_reviewed_source(sha,root=root)
-    result=dict(profile_only=True,profile_seconds=elapsed,profile_total_seconds=time.monotonic()-profile_start,source_count=12,
+    result=dict(profile_only=profiling,variant=variant,worker_binary=native_receipt,profile_seconds=elapsed,profile_total_seconds=time.monotonic()-profile_start,source_count=12,
         exact_artifacts=36,exact_diagnostics=12,exclusive_seconds=categories,
         actual_worker_profile_sha=frontend.h(err),actual_worker_stdout_sha=frontend.h(out),
         per_module_profile_phase_ns={name:a["phaseNs"] for name,a in zip(names,answers,strict=True)},
         per_module_unprofiled_phase_ns={r["module"]:r["phaseNs"] for r in reports},
         region_validation=dict(ledger.metrics),compiler=detected["sha"])
-    print("Actual exclusive resident frontend profile "+json.dumps(result,sort_keys=True),flush=True)
+    print(("Actual exclusive resident frontend profile " if variant=="exclusive-profile" else "Actual resident frontend diagnostic ")+json.dumps(result,sort_keys=True),flush=True)
     return result
 
 
@@ -206,4 +221,6 @@ def main():
         "candidate":sha,"sample":modules,"original_embedded_proofs":len(audits),
         "embedded_seconds":time.monotonic()-started,
         "unprofiled_author_wall_seconds":result["author_compile_wall_seconds"],
-        "diagnostic":result["resident"]["profile"],"complete_online_ci_still_required":True},sort_keys=True),flush=True)
+        "diagnostic":result["resident"]["profile"],
+        **({"native_command_ab":result["resident"]["native_command_ab"]} if "native_command_ab" in result["resident"] else {}),
+        "complete_online_ci_still_required":True},sort_keys=True),flush=True)

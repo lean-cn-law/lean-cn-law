@@ -241,6 +241,22 @@ class HistoryQualificationTests(unittest.TestCase):
                     runner.main()
                 qualify.assert_not_called()
 
+    def test_native_command_profile_is_explicit_and_never_replaces_history(self):
+        from verification import history_qualification as runner, history_frontend_profile
+        env={"APPROVED_HISTORY_SHA":"a"*40,"CNLAW_HISTORY_PROFILE":"true",
+             "CNLAW_HISTORY_RESIDENT":"true","CNLAW_HISTORY_NATIVE_COMMAND_PROFILE":"true"}
+        with patch.dict(os.environ,env,clear=True), patch.object(runner,"require_reviewed_source") as gate, \
+             patch.object(history_frontend_profile,"main") as qualify, patch.object(runner,"measure_history_compilation") as full:
+            runner.main();gate.assert_called_once();qualify.assert_called_once();full.assert_not_called()
+        for overrides in ({"CNLAW_HISTORY_PROFILE":"false"},{"CNLAW_HISTORY_NATIVE_COMMAND_PROFILE":"unknown"},
+                          {"CNLAW_HISTORY_RESIDENT":"false"},{"CNLAW_HISTORY_FULL_AB":"true"},
+                          {"CNLAW_HISTORY_SHARED_SEAL":"true"}):
+            with patch.dict(os.environ,{**env,**overrides},clear=True),patch.object(runner,"require_reviewed_source"), \
+                 patch.object(history_frontend_profile,"main") as qualify,patch.object(runner,"measure_history_compilation") as full:
+                with self.assertRaisesRegex(ValueError,"profile"):
+                    runner.main()
+                qualify.assert_not_called();full.assert_not_called()
+
     def test_profile_requires_separate_reviewed_mode(self):
         from verification import history_qualification as runner, history_frontend_profile
         env={"APPROVED_HISTORY_SHA":"a"*40,"CNLAW_HISTORY_PROFILE":"true","CNLAW_HISTORY_RESIDENT":"true"}

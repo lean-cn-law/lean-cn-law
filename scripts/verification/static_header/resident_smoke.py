@@ -25,15 +25,18 @@ def main():
     require(os.getenv('CNLAW_DISPOSABLE_TRUSTED_JOB')=='1','not reviewed disposable job')
     require(not os.getenv('HISTORY_REQUEST') and not os.getenv('SEMANTIC_REQUEST'),'smoke is a distinct advisory selection')
     ctx=job.trusted_trial_context(os.environ);verify_source(ctx);commit=ctx['candidate']
-    copied=['lean-toolchain','CnLawTools/HeaderCache/LakeNative.lean','CnLawTools/HeaderCache/ResidentFrontend.lean','scripts/lean_module_path.py','scripts/verification/static_header/compiler.py','scripts/verification/static_header/resident_broker.py','scripts/verification/static_header/resident_relay.c','scripts/verification/static_header/job.py','scripts/verification/static_header/resident_smoke.py']
+    copied=['lean-toolchain','CnLawTools/HeaderCache/LakeNative.lean','CnLawTools/HeaderCache/ResidentFrontend.lean','CnLawTools/HeaderCache/ResidentFrontendCore.lean','scripts/lean_module_path.py','scripts/verification/static_header/compiler.py','scripts/verification/static_header/resident_broker.py','scripts/verification/static_header/resident_relay.c','scripts/verification/static_header/job.py','scripts/verification/static_header/resident_smoke.py']
     source={name:checked_source(commit,name) for name in copied};source_sha={name:hashlib.sha256(value).hexdigest() for name,value in source.items()}
     lean_prefix=Path(subprocess.check_output(['lean','--print-prefix'],cwd=ROOT,text=True).strip()).resolve(strict=True);lean=lean_prefix/'bin/lean';lake=lean_prefix/'bin/lake'
     expected=source['lean-toolchain'].decode().strip().split(':')[-1].removeprefix('v');version=subprocess.check_output([lean,'--version'],text=True);require(f'version {expected},' in version,'actual compiler differs from reviewed toolchain pin')
     with tempfile.TemporaryDirectory(prefix='cnlaw-rs-') as tmp:
-        base=Path(tmp).resolve();fixture=base/'work';fixture.mkdir();(fixture/'Trial').mkdir();(fixture/'scripts').mkdir();(fixture/'lean-toolchain').write_bytes(source['lean-toolchain']);(fixture/'LakeNative.lean').write_bytes(source['CnLawTools/HeaderCache/LakeNative.lean']);(fixture/'ResidentFrontend.lean').write_bytes(source['CnLawTools/HeaderCache/ResidentFrontend.lean']);(fixture/'scripts/lean_module_path.py').write_bytes(source['scripts/lean_module_path.py'])
+        base=Path(tmp).resolve();fixture=base/'work';fixture.mkdir();(fixture/'Trial').mkdir();(fixture/'scripts').mkdir();(fixture/'lean-toolchain').write_bytes(source['lean-toolchain']);(fixture/'LakeNative.lean').write_bytes(source['CnLawTools/HeaderCache/LakeNative.lean']);(fixture/'ResidentFrontend.lean').write_bytes(source['CnLawTools/HeaderCache/ResidentFrontend.lean']);(fixture/'CnLawTools/HeaderCache').mkdir(parents=True);(fixture/'CnLawTools/HeaderCache/ResidentFrontendCore.lean').write_bytes(source['CnLawTools/HeaderCache/ResidentFrontendCore.lean']);(fixture/'scripts/lean_module_path.py').write_bytes(source['scripts/lean_module_path.py'])
         (fixture/'lakefile.toml').write_text('''name = "residentStockSmoke"
 [[lean_lib]]
 name = "Trial"
+[[lean_lib]]
+name = "CnLawTools"
+roots = ["CnLawTools.HeaderCache.ResidentFrontendCore"]
 [[lean_exe]]
 name = "native-lake"
 root = "LakeNative"

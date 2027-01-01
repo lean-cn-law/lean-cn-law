@@ -56,6 +56,8 @@ INDEPENDENT_TOOL_PATHS = frozenset({
     "CnLawTools/HeaderCache/Detect.lean",
     "CnLawTools/HeaderCache/LakeNative.lean",
     "CnLawTools/HeaderCache/ResidentFrontend.lean",
+    "CnLawTools/HeaderCache/ResidentFrontendCore.lean",
+    "CnLawTools/HeaderCache/ResidentNativeEntry.lean",
     "CnLawTools/StaticBatch.lean",
 })
 

@@ -40,6 +40,12 @@ on:
         default: false
         type: boolean
 
+      history_native_command_profile:
+        description: "Reviewed same-job resident native command link A/B; requires history_profile"
+        required: false
+        default: false
+        type: boolean
+
       semantic_audit_sha:
         description: "Reviewed exact commit SHA for registered Lean audit qualification (optional)"
         required: false
@@ -167,6 +173,7 @@ jobs:
       CNLAW_HISTORY_FULL_AB: ${{ inputs.history_full_ab }}
       CNLAW_HISTORY_SHARED_SEAL: ${{ inputs.history_shared_seal }}
       CNLAW_HISTORY_PROFILE: ${{ inputs.history_profile }}
+      CNLAW_HISTORY_NATIVE_COMMAND_PROFILE: ${{ inputs.history_native_command_profile }}
     steps:
       - uses: actions/checkout@v5
         with:

@@ -858,7 +858,8 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
     def test_registered_compilation_tools_are_audited_unknown_tools_fail(self) -> None:
         expected = {
             "CnLawTools/Constitution.lean", "CnLawTools/HeaderCache/Detect.lean",
-            "CnLawTools/HeaderCache/LakeNative.lean", "CnLawTools/HeaderCache/ResidentFrontend.lean", "CnLawTools/StaticBatch.lean",
+            "CnLawTools/HeaderCache/LakeNative.lean", "CnLawTools/HeaderCache/ResidentFrontend.lean",
+            "CnLawTools/HeaderCache/ResidentFrontendCore.lean", "CnLawTools/HeaderCache/ResidentNativeEntry.lean", "CnLawTools/StaticBatch.lean",
         }
         for path in expected:
             file = self.root / path

@@ -367,6 +367,14 @@ def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False,
         if profile:
             from verification.history_frontend_profile import profile_actual
             receipt['profile']=profile_actual(root,private,paths,files,reports,launched,compiler)
+            if os.getenv("CNLAW_HISTORY_NATIVE_COMMAND_PROFILE","false")=="true":
+                variants={v:profile_actual(root,private,paths,files,reports,launched,compiler,variant=v)
+                          for v in ("ordinary-unprofiled","native-command-unprofiled","native-command-profile")}
+                check(variants["ordinary-unprofiled"]["actual_worker_profile_sha"]==
+                      variants["native-command-unprofiled"]["actual_worker_profile_sha"],
+                      "native command changed unprofiled worker diagnostics")
+                receipt['native_command_ab']=variants
+                print("Actual native command resident A/B "+json.dumps(variants,sort_keys=True),flush=True)
         return receipt
 
 def main():

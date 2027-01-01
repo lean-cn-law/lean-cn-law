@@ -176,7 +176,10 @@ def measure_history_compilation(targets: list[str], *, root: Path = ROOT, reside
         if root.resolve()!=frontend.root:
             raise ValueError("resident frontend requires the reviewed actual root")
         frontend.trusted_trial_context(os.environ,approval="APPROVED_HISTORY_SHA")
-        run(['lake','--no-cache','build',*frontend.preparation_targets(True)],label='history-resident-tools',threads=2)
+        tools=frontend.preparation_targets(True)
+        if profile and os.getenv("CNLAW_HISTORY_NATIVE_COMMAND_PROFILE","false")=="true":
+            tools.append("cnlaw-static-resident-native-command")
+        run(['lake','--no-cache','build',*tools],label='history-resident-tools',threads=2)
         run(['lake','env',sys.executable,str(frontend.tools/'native_controls.py')],label='history-resident-controls',threads=1)
         require_unbuilt(authors, root=root)
     prepared = ready = time.monotonic()
@@ -273,6 +276,9 @@ def measure_history_compilation(targets: list[str], *, root: Path = ROOT, reside
 def main() -> None:
     require_reviewed_source(os.environ["APPROVED_HISTORY_SHA"], root=ROOT)
     profile_mode=os.getenv("CNLAW_HISTORY_PROFILE","false")
+    native_profile=os.getenv("CNLAW_HISTORY_NATIVE_COMMAND_PROFILE","false")
+    if native_profile not in ("true","false") or (native_profile=="true" and profile_mode!="true"):
+        raise ValueError("native command profile requires separate reviewed profile mode")
     if profile_mode not in ("true","false"):
         raise ValueError("invalid reviewed profile qualification mode")
     if profile_mode=="true":

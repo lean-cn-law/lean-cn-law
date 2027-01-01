@@ -42,6 +42,7 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertRegex(header, r"history_full_ab:\n(?:        .+\n){2}        default: false\n        type: boolean")
         self.assertRegex(header, r"history_shared_seal:\n(?:        .+\n){2}        default: false\n        type: boolean")
         self.assertRegex(header, r"history_profile:\n(?:        .+\n){2}        default: false\n        type: boolean")
+        self.assertRegex(header, r"history_native_command_profile:\n(?:        .+\n){2}        default: false\n        type: boolean")
         self.assertEqual(workflow_permissions(header), ["permissions:\n  contents: read"])
         self.assertNotRegex(header, r"(?m)^  (pull_request|pull_request_target|push):")
         concurrency = header.split("\nconcurrency:\n", 1)[1].strip()
@@ -78,7 +79,8 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertEqual(actual, expected.replace("    steps:",
             "      CNLAW_HISTORY_FULL_AB: ${{ inputs.history_full_ab }}\n"
              "      CNLAW_HISTORY_SHARED_SEAL: ${{ inputs.history_shared_seal }}\n"
-            "      CNLAW_HISTORY_PROFILE: ${{ inputs.history_profile }}\n    steps:", 1))
+            "      CNLAW_HISTORY_PROFILE: ${{ inputs.history_profile }}\n"
+            "      CNLAW_HISTORY_NATIVE_COMMAND_PROFILE: ${{ inputs.history_native_command_profile }}\n    steps:", 1))
         self.assertNotRegex(actual, r"(?i)\bsecrets\b|github\s*(?:\.\s*token|\[)|pull_request_target")
         self.assertNotIn("continue-on-error", actual)
         self.assertNotRegex(actual, r"(?m)^    (needs|environment):")
@@ -98,6 +100,7 @@ class ForkIsolationTests(unittest.TestCase):
             "      CNLAW_HISTORY_FULL_AB: ${{ inputs.history_full_ab }}\n", "").replace(
             "      CNLAW_HISTORY_SHARED_SEAL: ${{ inputs.history_shared_seal }}\n", "").replace(
             "      CNLAW_HISTORY_PROFILE: ${{ inputs.history_profile }}\n", "").replace(
+            "      CNLAW_HISTORY_NATIVE_COMMAND_PROFILE: ${{ inputs.history_native_command_profile }}\n", "").replace(
             "    steps:", "      REGISTERED_SEMANTIC_TAGS: ${{ inputs.semantic_audit_tags }}\n"
             "      REGISTERED_SEMANTIC_SOURCES: ${{ inputs.semantic_audit_sources }}\n"
             "      REGISTERED_SEMANTIC_ORDINARY: ${{ inputs.semantic_audit_ordinary }}\n"

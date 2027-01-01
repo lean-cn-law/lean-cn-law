@@ -54,3 +54,9 @@ supportInterpreter = true
 name = "cnlaw-static-resident"
 root = "CnLawTools.HeaderCache.ResidentFrontend"
 supportInterpreter = true
+
+# Reviewed opt-in profile A/B only, never a default compilation target.
+[[lean_exe]]
+name = "cnlaw-static-resident-native-command"
+root = "CnLawTools.HeaderCache.ResidentNativeEntry"
+supportInterpreter = true
