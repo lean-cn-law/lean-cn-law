@@ -808,15 +808,21 @@ def Cursor.referenceOccurrence (c : Cursor s) : Except Failure (SourceObjectOccu
 and the typed antecedent, not a fabricated concrete identity. Only an
 earlier declared endpoint in this selected source may supply this reference;
 the case's concrete co-reference remains an independent observation. -/
+private def Cursor.sameSourceReferentAntecedent (c : Cursor s) (name : Lean.Name) :
+    Except Failure (Cursor s × ObjectRef) := do
+  let value ← c.bound
+  unless value.meaning == some (.referentConstraint (.sameFromSource name)) &&
+    value.identity.isNone && value.referent.isNone && c.node.children.isEmpty do throw .wrongSource
+  let target ← s.syntaxEndpoint name
+  unless target.id < c.node.start do throw .wrongSource
+  return (target,← target.antecedentReference)
+
 private def Cursor.qualificationReferenceOccurrence (c : Cursor s) :
     Except Failure (SourceObjectOccurrence ObjectRef) := do
   match c.binding.bind (·.meaning) with
   | some (.referentConstraint (.sameFromSource name)) =>
-    let value ← c.bound
-    unless value.identity.isNone && value.referent.isNone && c.node.children.isEmpty do throw .wrongSource
-    let target ← s.syntaxEndpoint name
-    unless target.id < c.node.start do throw .wrongSource
-    return ⟨c.id,← target.antecedentReference⟩
+    let (_,reference) ← c.sameSourceReferentAntecedent name
+    return ⟨c.id,reference⟩
   | _ => c.referenceOccurrence
 
 /-- Relative qualifiers are actual embedded predicates, not fake nominal
@@ -1571,6 +1577,80 @@ structure DatedOccurrenceKey (T : Type) where
   instant : T
   deriving DecidableEq
 
+/-- A raw observation belongs to the actual occurrence, the same concrete
+case subject and the same concrete matter. Assessment time is not substituted
+for an earlier act. -/
+structure ScopedObservationInstance (T : Type) where
+  event : DatedOccurrenceKey T
+  person : ObjectId
+  matter : ObjectId
+  deriving DecidableEq
+
+structure CaseEventBinding (T : Type) where
+  occurrence : Nat
+  event : DatedOccurrenceKey T
+
+structure CaseParticipantBinding where
+  occurrence : Nat
+  concrete : ObjectId
+
+/-- Independent case evidence: actual event/participant identities are
+keyed by their selected source occurrence. No source label or string
+matching assigns a fact to a legal role. -/
+structure SourceCaseContext (T : Type) where
+  site : Site
+  assessment : DatedOccurrenceKey T
+  person : ObjectId
+  matter : ObjectId
+  events : List (CaseEventBinding T)
+  participants : List CaseParticipantBinding
+
+/-- The case bindings belong to this selected source. Duplicate source
+occurrences or inconsistent dates of one event are malformed evidence,
+not an unknown legal result. -/
+def SourceCaseContext.validate [DecidableEq T] (context : SourceCaseContext T)
+    (site : Site) : Except Failure Unit := do
+  let occurrences := context.assessment :: context.events.map (·.event)
+  unless context.site == site && occurrences.all (fun a => occurrences.all (fun b =>
+      a.event != b.event || a.instant == b.instant)) &&
+      (context.events.map (·.occurrence)).Nodup &&
+      (context.participants.map (·.occurrence)).Nodup do throw .wrongSource
+
+def SourceCaseContext.checkRoster (context : SourceCaseContext T)
+    (eventSources participantSources : List Nat) : Except Failure Unit := do
+  unless context.events.all (fun row => eventSources.contains row.occurrence) &&
+      context.participants.all (fun row => participantSources.contains row.occurrence) do throw .wrongSource
+
+def SourceCaseContext.eventAt (context : SourceCaseContext T) (occurrence : Nat) :
+    Option (DatedOccurrenceKey T) :=
+  (context.events.find? (·.occurrence == occurrence)).map (·.event)
+
+def SourceCaseContext.participantAt (context : SourceCaseContext T) (occurrence : Nat) :
+    Option ObjectId :=
+  (context.participants.find? (·.occurrence == occurrence)).map (·.concrete)
+
+def SourceCaseContext.instanceFor (context : SourceCaseContext T)
+    (event : DatedOccurrenceKey T) : ScopedObservationInstance T :=
+  ⟨event,context.person,context.matter⟩
+
+/-- Two concretely observed referents must be the same actual entity.
+A source category alone cannot prove identity, and a missing case binding
+does not constitute a known different referent. -/
+private def SourceCaseContext.sameSourceReferentRead [DecidableEq T] (context : SourceCaseContext T)
+    (selected : Selected db key) (marker : Nat) (name : Lean.Name) :
+    Except Failure (ObjectRef × Nat × FactStatus) := do
+  context.validate selected.record.site
+  let some word := Cursor.at? selected marker | throw .wrongSource
+  let (antecedent,reference) ← word.sameSourceReferentAntecedent name
+  let status := match context.participantAt marker,context.participantAt antecedent.id with
+    | some actual,some expected => FactStatus.ofBool (actual == expected)
+    | _,_ => .undetermined
+  return (reference,antecedent.id,status)
+
+def SourceCaseContext.sameSourceReferent [DecidableEq T] (context : SourceCaseContext T)
+    (selected : Selected db key) (marker : Nat) (name : Lean.Name) : Except Failure FactStatus :=
+  (context.sameSourceReferentRead selected marker name).map (·.2.2)
+
 /-- Resolve the actual premise plan and exact observation keys from the same
 selected ascription. Condition evaluation remains the common interpreter. -/
 structure ConditionDemands (T : Type) (Result : Type := FactStatus) where
@@ -2146,6 +2226,124 @@ def Hit.locatedConditionDemands {name : Lean.Name} (root : Hit s name)
     (event : T) (person : ObjectId) : Except Failure (ConditionDemands T) := do
   let .ok located := root.conditionPlan | throw .invalidTree
   located.conditionDemands root.cursor event person
+
+def FactKey.conditionEventSource (key : FactKey T) : Nat :=
+  match key.role with
+  | .qualifiedCondition _ predicate .. => predicate.occurrence
+  | .actorParticipation _ evidence => evidence.predicate.occurrence
+  | .adjunctObservation predicate _ => predicate.predicate.occurrence
+  | .nominalPredicateCondition _ _ _ clause _ => clause.predicate.occurrence
+  | .clauseObservation clause .. => clause.predicate.occurrence
+  | _ => key.occurrence
+
+
+/-- Read the existing source qualification requirements. The selected
+antecedent's type is checked before comparing independent concrete case
+bindings. No referent condition is inferred from the lexical text. -/
+private def FactKey.caseReferents (key : FactKey (DatedOccurrenceKey T)) :
+    Except Failure (List (SourceObjectOccurrence ObjectRef × Lean.Name)) := do
+  let edges ← match key.role with
+    | .qualifiedMembership _ _ qualifications =>
+      qualifications.filterMap (fun edge => edge.referring.map (fun constraint => (edge.member,constraint))) |> pure
+    | .nominalPredicateCondition _ _ _ clause _ => do
+      let rows ← clause.obliques.mapM fun oblique =>
+        oblique.referring.mapM fun constraint => do
+          let [member] := oblique.members.filter (·.occurrence == constraint.1) | throw .wrongSource
+          return (member,constraint)
+      pure rows.flatten
+    | _ => pure []
+  edges.mapM fun (member,marker,constraint) => do
+    let .sameFromSource name := constraint | throw .wrongSource
+    unless marker == member.occurrence do throw .wrongSource
+    return (member,name)
+
+/-- One checked ordinary condition observation, projected by the same
+source reader for every composite case and competing interpretation. -/
+structure ScopedOrdinaryRead (T : Type) where
+  private mk ::
+  prototype : FactKey (DatedOccurrenceKey T)
+  status : FactStatus
+  eventSources : List Nat
+  participantSources : List Nat
+  observations : List (FactKey (ScopedObservationInstance T))
+
+private def SourceCaseContext.readSourceFact [DecidableEq T]
+    (context : SourceCaseContext T) (selected : Selected db key)
+    (prototype : FactKey (DatedOccurrenceKey T))
+    (facts : Observations (ScopedObservationInstance T)) : Except Failure (ScopedOrdinaryRead T) := do
+  context.validate selected.record.site
+  unless prototype.site == selected.record.site && prototype.instanceId == context.assessment do throw .wrongSource
+  let referents ← prototype.caseReferents
+  let rows ← referents.mapM fun (member,name) => do
+    let (expected,antecedent,status) ← context.sameSourceReferentRead selected member.occurrence name
+    unless member.identity == expected do throw .wrongSource
+    return (member.occurrence,antecedent,status)
+  let references := FactStatus.all (rows.map (·.2.2))
+  let participants := rows.flatMap fun row => [row.1,row.2.1]
+  let (actorSources,authority) ← match prototype.role with
+    | .clauseObservation _ _ _ (some governance) =>
+      if governance.participantRole == .grammaticalSubject then do
+        let .object expected := governance.participant.identity | throw .missingEvidence
+        unless governance.concreteParticipant == expected && governance.concreteRecipient == context.person do
+          throw .wrongSource
+        let status := (context.participantAt governance.participant.occurrence).map
+          (fun actual => FactStatus.ofBool (actual == expected)) |>.getD .undetermined
+        pure ([governance.participant.occurrence],status)
+      else pure ([],.established)
+    | _ => pure ([],.established)
+  let gate := references.and authority
+  let source := prototype.conditionEventSource
+  let some event := context.eventAt source |
+    return ⟨prototype,gate.and .undetermined,[source],participants ++ actorSources,[]⟩
+  let key : FactKey (ScopedObservationInstance T) :=
+    ⟨prototype.site,prototype.occurrence,context.instanceFor event,prototype.role⟩
+  return ⟨prototype,gate.and (key.readCondition facts),[source],participants ++ actorSources,[key]⟩
+
+/-- The actual ordinary source interpreter owns the operand, then the
+common case reader selects its concrete event and required referents. -/
+def LocatedConditionPlan.readScopedOrdinary [DecidableEq T]
+    (located : LocatedConditionPlan s) (root : Cursor s) (operand : ConditionInput s)
+    (context : SourceCaseContext T) (facts : Observations (ScopedObservationInstance T)) :
+    Except Failure (ScopedOrdinaryRead T) := do
+  let prototype ← located.ordinaryDemand root operand context.assessment context.person
+  unless prototype.occurrence == operand.owner.id do throw .wrongSource
+  context.readSourceFact s prototype facts
+
+/-- The same selected-condition certificate authenticates the prototypes
+before the ordinary formula consumes their independently scoped statuses. -/
+structure PreparedScopedConditions (T : Type) where
+  private mk ::
+  certificate : SourceConditionPlan
+  reads : List (Lean.Name × ScopedOrdinaryRead T)
+
+def LocatedConditionPlan.prepareScopedOrdinary [DecidableEq T]
+    (located : LocatedConditionPlan s) (root : Cursor s) (context : SourceCaseContext T)
+    (facts : Observations (ScopedObservationInstance T)) : Except Failure (PreparedScopedConditions T) := do
+  context.validate s.record.site
+  let reads ← located.inputs.mapM fun operand =>
+    return (operand.name,← located.readScopedOrdinary root operand context facts)
+  let certificate ← located.certify (located.inputs.map (·.owner))
+  let _ ← certificate.bind (reads.map fun (name,read) => (name,read.prototype))
+  return ⟨certificate,reads⟩
+
+def PreparedScopedConditions.evaluate (program : PreparedScopedConditions T) (force : FactStatus) : FactStatus :=
+  force.and (program.certificate.plan.evaluate fun name =>
+    ((program.reads.lookup name).map (·.status)).getD .undetermined)
+
+def PreparedScopedConditions.eventSources (program : PreparedScopedConditions T) : List Nat :=
+  program.reads.flatMap (fun row => row.2.eventSources)
+
+def PreparedScopedConditions.participantSources (program : PreparedScopedConditions T) : List Nat :=
+  program.reads.flatMap (fun row => row.2.participantSources)
+
+/-- The independently qualified prospective object is observed through
+the very same source/actor/event/relative-referent reader. No performance
+of the matrix predicate is implied. -/
+def PredicateContent.readScopedNominalRelativeConditions [DecidableEq T]
+    (frame : PredicateContent s) (context : SourceCaseContext T)
+    (facts : Observations (ScopedObservationInstance T)) : Except Failure (List (ScopedOrdinaryRead T)) := do
+  let prototypes ← frame.nominalRelativeConditionDemands context.assessment context.person
+  prototypes.mapM fun prototype => context.readSourceFact s prototype facts
 
 /-- Select the actual matrix predicate, modality, actors and affected
 objects. The verb cannot borrow the condition or operator of another

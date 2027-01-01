@@ -196,7 +196,8 @@ private def hypotheticalCaseChecks : Bool := (show Option Bool from do
   guard (effect.predicate.occurrence == impose.id && effect.operator == fine.id &&
     effect.modality == .duty)
   let assessed : Ymd := ⟨2020,1,11⟩
-  let context : ScopedGroupingContext Ymd := {
+  let context : SourceCaseContext Ymd := {
+    site := s.record.site
     assessment := ⟨⟨"hypothetical:assessment"⟩,assessed⟩
     person := ⟨"hypothetical:addressee"⟩
     matter := ⟨"hypothetical:outlet"⟩

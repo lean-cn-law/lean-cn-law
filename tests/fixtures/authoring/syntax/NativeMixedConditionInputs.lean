@@ -1034,7 +1034,8 @@ private def scopedGroupingChecks : Option Bool := do
   let restoration ← (query s `scopedCase.restoration).toOption
   let outlet ← (query s `scopedCase.outlet).toOption
   let assessed : Ymd := ⟨2027,1,11⟩
-  let context : ScopedGroupingContext Ymd := {
+  let context : SourceCaseContext Ymd := {
+    site := s.record.site
     assessment := ⟨⟨"hypothetical:assessment"⟩,assessed⟩
     person := ⟨"hypothetical:subject"⟩
     matter := ⟨"hypothetical:outlet"⟩
@@ -1176,6 +1177,28 @@ private def check : Bool := (show Option Bool from do
     governance.participant == ⟨board.id,.object (oid "board")⟩ &&
     governance.concreteParticipant == oid "board" &&
     governance.concreteRecipient == person)
+  let occurrence : DatedOccurrenceKey Nat := ⟨oid "case.request",0⟩
+  let context : SourceCaseContext Nat := {
+    site := s.record.site
+    assessment := occurrence
+    person := person
+    matter := oid "case.matter"
+    events := [⟨approval.id,occurrence⟩]
+    participants := [⟨board.id,oid "board"⟩] }
+  let located ← root.conditionPlan.toOption
+  let program ← (located.prepareScopedOrdinary root.cursor context []).toOption
+  let facts : Observations (ScopedObservationInstance Nat) :=
+    program.reads.flatMap (fun row => row.2.observations.map fun item => (item,.established))
+  let correct ← (located.prepareScopedOrdinary root.cursor context facts).toOption
+  let wrongAuthority ← (located.prepareScopedOrdinary root.cursor
+    {context with participants := [⟨board.id,oid "other.board"⟩]} facts).toOption
+  let missingAuthority ← (located.prepareScopedOrdinary root.cursor
+    {context with participants := []} facts).toOption
+  guard ((context.checkRoster program.eventSources program.participantSources).isOk &&
+    program.evaluate .established == .undetermined &&
+    correct.evaluate .established == .established &&
+    wrongAuthority.evaluate .established == .negated &&
+    missingAuthority.evaluate .established == .undetermined)
   let wrongRole := FactRole.clauseObservation clause qualifiers objectQualifiers
     (some {governance with concreteParticipant := oid "other.board"})
   let wrongIssuer : FactKey Nat := {key with role := wrongRole}

@@ -863,6 +863,42 @@ private def check : Bool := (show Option Bool from do
   let wrongFact : FactKey Nat := {localFact with role := .qualifiedMembership who category [wrong]}
   let yes : Observations Nat := [(base,.established),(localFact,.established),
     (actualFact,.established),(agreement,.established)]
+  let occurrence : DatedOccurrenceKey Nat := ⟨oid "case.event",0⟩
+  let context : SourceCaseContext Nat := {
+    site := s.record.site
+    assessment := occurrence
+    person := who
+    matter := oid "case.matter"
+    events := [⟨whole.id,occurrence⟩,⟨agreement.occurrence,occurrence⟩]
+    participants := [⟨area.id,oid "actual.placeA"⟩,⟨locality.id,oid "actual.placeA"⟩] }
+  let located ← root.conditionPlan.toOption
+  let program ← (located.prepareScopedOrdinary root.cursor context []).toOption
+  let facts : Observations (ScopedObservationInstance Nat) :=
+    program.reads.flatMap (fun row => row.2.observations.map fun key => (key,.established))
+  guard ((context.checkRoster program.eventSources program.participantSources).isOk &&
+    (context.sameSourceReferent s locality.id `area).toOption == some .established)
+  let correct ← (located.prepareScopedOrdinary root.cursor context facts).toOption
+  let different := {context with participants :=
+    [⟨area.id,oid "actual.placeA"⟩,⟨locality.id,oid "actual.placeB"⟩]}
+  let wrongPlace ← (located.prepareScopedOrdinary root.cursor different facts).toOption
+  let missing := {context with participants := [⟨area.id,oid "actual.placeA"⟩]}
+  let missingPlace ← (located.prepareScopedOrdinary root.cursor missing facts).toOption
+  let otherPerson ← (located.prepareScopedOrdinary root.cursor
+    {context with person := oid "case.other"} facts).toOption
+  let wrongTime := facts.map fun (key,status) =>
+    ({key with instanceId := {key.instanceId with event := {key.instanceId.event with instant := 1}}},status)
+  let stale ← (located.prepareScopedOrdinary root.cursor context wrongTime).toOption
+  let forgedSite := {context with site := {context.site with identity := ⟨"fixture.wrongSite"⟩}}
+  let malformed := {context with events := [⟨whole.id,occurrence⟩,
+    ⟨agreement.occurrence,{occurrence with instant := 1}⟩]}
+  guard (program.evaluate .established == .undetermined &&
+    correct.evaluate .established == .established &&
+    wrongPlace.evaluate .established == .negated &&
+    missingPlace.evaluate .established == .undetermined &&
+    otherPerson.evaluate .established == .undetermined &&
+    stale.evaluate .established == .undetermined &&
+    (located.prepareScopedOrdinary root.cursor forgedSite facts).toOption.isNone &&
+    (located.prepareScopedOrdinary root.cursor malformed facts).toOption.isNone)
   guard (plan.evaluate .established yes == .established &&
     plan.evaluate .established [(base,.established),(wrongFact,.established),
       (actualFact,.established),(agreement,.established)] == .undetermined &&
