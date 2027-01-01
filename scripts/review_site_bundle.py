@@ -73,7 +73,7 @@ def validate_workbench(path: Path, head: str, source: str, artifact: str, editio
 def validate_packet(root: Path, bundle: Path, m: dict):
     """Existing approved-packet boundary, unchanged in either envelope."""
     head, source, archive = source_identity(root)
-    m = read_object(bundle / MANIFEST)
+    require(isinstance(m,dict),"expected packet receipt object")
     require(set(m) == {"schema", "commit", "source", "archive", "artifact", "edition", "law", "rows", "workbench"},
             "unexpected review manifest fields")
     require(m["schema"] == SCHEMA and m["commit"] == head and

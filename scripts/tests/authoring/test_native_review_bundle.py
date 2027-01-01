@@ -94,5 +94,41 @@ class NativeReviewBundleTests(unittest.TestCase):
                     "native":{**m["native"],"reviewedCommit":"e"*40}}),"utf8")
                 with self.assertRaises(ValueError):site.validate_bundle(root,d)
 
+    def test_combined_real_nested_packet_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);head,module,d,path,w,m=self.fixture(root)
+            source,archive,artifact="b"*64,"c"*64,"d"*64
+            packet_path=d/site.WORKBENCH
+            row=dict(source=dict(law="fixturePacket",edition="packetEdition",identity="packet-owner",
+                registration="registered",position=dict(articleKey="1",path=[1,1])),grammarReview=dict(schema=2))
+            packet_path.write_text(json.dumps(dict(sourceRef=head,
+                staticSelection=dict(source=source,artifact=artifact),
+                groups=[dict(syntaxRows=[row])])),"utf8")
+            packet=dict(schema=1,commit=head,source=source,archive=archive,artifact=artifact,
+                edition="packetEdition",law="fixturePacket",rows=1,workbench=site.sha(packet_path))
+            receipt=d/site.MANIFEST
+            combined={**m,"packet":packet}
+            receipt.write_text(json.dumps(combined),"utf8")
+            with patch.object(site,"revision",return_value=head), \
+                 patch.object(site,"source_identity",return_value=(head,source,archive)), \
+                 patch.object(site,"current_instrument",return_value="fixturePacket"), \
+                 patch.object(site,"current_edition",return_value="packetEdition"), \
+                 patch.object(native,"import_catalog",return_value=([module],[])):
+                # Both real custody validators run, including exact nested v1.
+                self.assertEqual(site.validate_bundle(root,d),(packet_path,path))
+                for forged in ({**combined,"commit":"e"*40},
+                    {**combined,"artifact":artifact},
+                    {**combined,"packet":{**packet,"source":"e"*64}},
+                    {**combined,"packet":{**packet,"workbench":"e"*64}},
+                    {**combined,"packet":[]},
+                    {**combined,"packet":{**packet,"artifact":"e"*64}}):
+                    receipt.write_text(json.dumps(forged),"utf8")
+                    with self.assertRaises(ValueError):
+                        site.validate_bundle(root,d)
+                # A changed workbench fails even if inner receipt is intact.
+                receipt.write_text(json.dumps(combined),"utf8")
+                packet_path.write_text("{}","utf8")
+                with self.assertRaises(ValueError):site.validate_bundle(root,d)
+
 
 if __name__=="__main__":unittest.main()
