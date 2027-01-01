@@ -40,9 +40,10 @@ def import_catalog(root: Path) -> tuple[list[str], list[str]]:
 
 
 def native_discovery(root: Path, authors: list[str], providers: list[str],
-                     *, build: bool = False) -> list[dict]:
+                     *, build: bool = False, providers_only: bool = False) -> list[dict]:
     """Native canonical tag/edition/physical source discovery, not a Lean text parser."""
-    if not authors or len(set(authors)) != len(authors) or len(set(providers)) != len(providers):
+    if ((providers_only and (authors or not providers)) or (not providers_only and not authors)
+            or len(set(authors)) != len(authors) or len(set(providers)) != len(providers)):
         raise ValueError("empty or duplicate actual author/provider catalog")
     targets = list(dict.fromkeys([NATIVE, *providers, *authors]))
     if not all(valid_module_name(name) for name in targets):
@@ -60,8 +61,8 @@ def native_discovery(root: Path, authors: list[str], providers: list[str],
         subprocess.run(lean_cmd(shlex.join([*options,*imports[start:start+64]])),
                        cwd=root,check=True)
     records: list[dict] = []
-    for start in range(0, len(authors), 64):
-        selected = authors[start:start+64]
+    batches = [[]] if providers_only else [authors[i:i+64] for i in range(0,len(authors),64)]
+    for selected in batches:
         imports = "".join(f"import {m}\n" for m in dict.fromkeys([NATIVE,*providers,*selected]))
         names = lambda modules: "[" + ",".join("`" + module for module in modules) + "]"
         driver = imports + f"#eval CnLawNormVerify.CorpusShards.discover {names(selected)} {names(providers)}\n"
@@ -297,12 +298,36 @@ def check_or_write(root: Path, rendered: dict[Path,bytes], write: bool) -> None:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write",action="store_true",help="regenerate independently pinned shards (build actual author declarations if needed)")
+    parser.add_argument("--review-inventory", type=Path,
+                        help="optional same-HEAD actual author and provider metadata for review publication")
     args = parser.parse_args(argv)
+    if args.review_inventory and args.write:
+        parser.error("--review-inventory requires already verified/compiled generated archives, not --write")
+    if args.review_inventory:
+        from export_selected_review import revision
+        head=revision(ROOT)
     authors,providers = import_catalog(ROOT)
     rows = native_discovery(ROOT,authors,providers,build=args.write)
     requirements = discover_requirements(rows,authors,providers)
     rendered = render_shards(requirements,ROOT)
     check_or_write(ROOT,rendered,args.write)
+    if args.review_inventory:
+        # Do not make generated providers part of the existing independent
+        # source generator input, which would hide a stale generated archive.
+        # Its bytes are verified above before reading only these actual
+        # compiled provider references. No duplicate author traversal.
+        generated=[module_name_for_path(path) for path in sorted(rendered)]
+        generated_rows=native_discovery(ROOT, [], generated, providers_only=True) if generated else []
+        from review_registry_plan import provider_references
+        actual=provider_references(generated_rows,generated,provider_only=True)
+        expected={(law,key) for law,r in requirements.items() for key,_ in r["identity"][2]}
+        if set(actual)!=expected or revision(ROOT)!=head:
+            raise ValueError("generated provider or checkout changed during review inventory")
+        payload=dict(schema=1,commit=head,authors=authors,independentProviders=providers,
+                     records=rows,generatedProviders=generated,generatedRecords=generated_rows)
+        with args.review_inventory.open("x",encoding="utf8") as stream:
+            json.dump(payload,stream,ensure_ascii=False,separators=(",",":"))
+            stream.write("\n")
     print(f"Verified {len(rendered)} independent National corpus shards from {len(authors)} actual static author modules.")
 
 if __name__ == "__main__":
