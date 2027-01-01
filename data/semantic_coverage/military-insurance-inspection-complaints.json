@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_06_021",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.supervision_gap_iff"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.supervision_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.cooperation_gap_iff"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.cooperation_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.no_material_does_not_excuse_refusal"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.inspection_sources"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.reporting_right_iff"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.reporting_right_excluded"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.routing_gap_iff"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.routing_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.outside_needs_both_steps"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.uncertain_remit"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.handling_gap_iff"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.handling_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.transfer_does_not_settle_handling"
+  },
+  {
+    "law_id": "cn_06_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints",
+    "theorem": "CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.complaint_sources"
+  }
+]
