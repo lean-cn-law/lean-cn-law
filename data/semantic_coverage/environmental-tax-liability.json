@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_049",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxLiability",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxLiability.art23_iff"
+  }
+]
