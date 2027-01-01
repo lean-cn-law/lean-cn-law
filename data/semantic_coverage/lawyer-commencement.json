@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_027",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.LawyersAndNotarization.LawyerCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.LawyersAndNotarization.LawyerCommencement.art65_lawyer_commencement_iff"
+  }
+]
