@@ -230,6 +230,7 @@ import CnLaw.Generated.Administrative.RoadTrafficSafetyLaw
 import CnLaw.Generated.Administrative.RoadTrafficSafetyLawImpl
 import CnLaw.Generated.Administrative.StateSecretsImplementationRegulation
 import CnLaw.Generated.Administrative.SurveyingResultsAdministrationRegulation
+import CnLaw.Generated.Administrative.VeteransResettlementRegulation2024
 import CnLaw.Generated.BoundaryWitnesses
 import CnLaw.Generated.CivilCommercial.BankruptcyInterp2
 import CnLaw.Generated.CivilCommercial.BankruptcyPendingCases
@@ -291,6 +292,7 @@ import CnLaw.Generated.Economic.AuctionLaw
 import CnLaw.Generated.Economic.BeneficialOwnershipMeasures
 import CnLaw.Generated.Economic.CacCrossBorderFlows2024
 import CnLaw.Generated.Economic.CompetitiveConsultationMeasures
+import CnLaw.Generated.Economic.GenerativeAiServiceInterimMeasures
 import CnLaw.Generated.Economic.GovProcurementNonTenderMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementAgencyMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementBiddingMeasures
@@ -306,6 +308,7 @@ import CnLaw.Generated.Economic.IncomeTaxLaw
 import CnLaw.Generated.Economic.NetworkDataSecurityRegulation
 import CnLaw.Generated.Economic.PersonalPensionTaxNotice
 import CnLaw.Generated.Economic.SmePaymentRegulation
+import CnLaw.Generated.Economic.TobaccoMonopolyImplementationRegulation
 import CnLaw.Generated.EditionHistory
 import CnLaw.Generated.JudicialInterpAudit
 import CnLaw.Generated.JudicialInterpAuthority

@@ -145,6 +145,7 @@ def corpusDigest? : String → Option String
   | "detention_center_regulation" => some "91eff192088642ef76afdfbd957b5f126c8517312c182de83c6d9bf3928c1895"
   | "earthquake_forecast_administration_regulation" => some "a1e5b5e6b41c6a917c6bb3cd8e6cc618e639c411d6fe1012cca35dc32278d86e"
   | "foreign_related_civil_law" => some "854748b8a6d93e48c6bf88e4207cb7adeda061be8d1cffb351dc4e204979fda9"
+  | "generative_ai_service_interim_measures" => some "3df56a091010fa3a80137c4b6e541b3006a29bda56403a9ed3b15cf40bf168c5"
   | "gov_procurement_non_tender_measures" => some "5de24fac53a48e61f0f5ae34f3f2c24478589b55f9d2192a0f899d7822585e50"
   | "government_procurement_agency_measures" => some "51905743f1153cbdb58ec6b48fa5a49a37b0520914b99236f561e96861bcf822"
   | "government_procurement_bidding_measures" => some "d9109db6aad654e473b5756ee7d12904d5e4826b08a3a036e0504d320eef1543"
@@ -168,6 +169,8 @@ def corpusDigest? : String → Option String
   | "state_secrets_implementation_regulation" => some "7731a7fe451ea337116907cf5f1a7ed6c82dc4339cac1907a6d77ee413cc8c82"
   | "surveying_results_administration_regulation" => some "0566c9f73904bfcedfc850dff4c639e70fa4607a68e25329c5680a46c7f33f82"
   | "tender_bidding_law" => some "560e894f14c07e32bba59b6b54c65296d0bb4d0e61b3efed4c950b899d4131a5"
+  | "tobacco_monopoly_implementation_regulation" => some "1a756c40b0928f265008aefa4a24d85099a366c025e356f9d3ca024f265414cf"
+  | "veterans_resettlement_regulation_2024" => some "29d1ff17fc7fff86e87549b2395265130478b23104051465552b73b3a71d4ceb"
   | "legislation_law_2015" => some "b4e5672d330f9003d22908e96210f7f4e3fd9e6428a7c30e7052040b0386f2d6"
   | "labor_contract_law_2007" => some "18dc985add806fafb1735bc636b449324ce06e6082fe3cf093f426e6096c97d0"
   | id => (ValidityEvents.nationalVersions.find? (fun v => v.corpusId == id)).map (·.sha256)

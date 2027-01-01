@@ -959,6 +959,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.foreign_related_civil_law_numbering_ok
 #print axioms CnLaw.Generated.foreign_worker_insurance_increasing_ok
 #print axioms CnLaw.Generated.foreign_worker_insurance_numbering_ok
+#print axioms CnLaw.Generated.generative_ai_service_interim_measures_increasing_ok
+#print axioms CnLaw.Generated.generative_ai_service_interim_measures_numbering_ok
 #print axioms CnLaw.Generated.gov_procurement_non_tender_measures_increasing_ok
 #print axioms CnLaw.Generated.gov_procurement_non_tender_measures_numbering_ok
 #print axioms CnLaw.Generated.government_procurement_agency_measures_increasing_ok
@@ -1144,6 +1146,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.tax_hierarchy_ok
 #print axioms CnLaw.Generated.tender_bidding_law_increasing_ok
 #print axioms CnLaw.Generated.tender_bidding_law_numbering_ok
+#print axioms CnLaw.Generated.tobacco_monopoly_implementation_regulation_increasing_ok
+#print axioms CnLaw.Generated.tobacco_monopoly_implementation_regulation_numbering_ok
 #print axioms CnLaw.Generated.trade_union_law_interp_increasing_ok
 #print axioms CnLaw.Generated.trade_union_law_interp_numbering_ok
 #print axioms CnLaw.Generated.traffic_accident_interp1_increasing_ok
@@ -1154,6 +1158,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.unemployment_benefit_measures_numbering_ok
 #print axioms CnLaw.Generated.unemployment_insurance_regulation_increasing_ok
 #print axioms CnLaw.Generated.unemployment_insurance_regulation_numbering_ok
+#print axioms CnLaw.Generated.veterans_resettlement_regulation_2024_increasing_ok
+#print axioms CnLaw.Generated.veterans_resettlement_regulation_2024_numbering_ok
 #print axioms CnLaw.Generated.wage_payment_increasing_ok
 #print axioms CnLaw.Generated.wage_payment_numbering_ok
 #print axioms CnLaw.Generated.women_workers_protection_increasing_ok

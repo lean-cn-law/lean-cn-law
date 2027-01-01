@@ -63,6 +63,7 @@ def editionVersion_facial_recognition_rules : Version := ⟨"facial_recognition_
 def editionVersion_flexible_retirement_interim_measures : Version := ⟨"flexible_retirement_interim_measures", "flexible_retirement_interim_measures", "a148c332bfca31683da69259cbd6a62b3c61a2d592917d25594a36cc7872ad55", 20250101, none⟩
 def editionVersion_foreign_related_civil_law : Version := ⟨"foreign_related_civil_law", "foreign_related_civil_law", "854748b8a6d93e48c6bf88e4207cb7adeda061be8d1cffb351dc4e204979fda9", 20110401, none⟩
 def editionVersion_foreign_worker_insurance : Version := ⟨"foreign_worker_insurance", "foreign_worker_insurance", "8aea8ce64a761580035ce934c79ae1ce0d02dba87ce12e7d0b5c8afa27beffdc", 20241223, none⟩
+def editionVersion_generative_ai_service_interim_measures : Version := ⟨"generative_ai_service_interim_measures", "generative_ai_service_interim_measures", "3df56a091010fa3a80137c4b6e541b3006a29bda56403a9ed3b15cf40bf168c5", 20230815, none⟩
 def editionVersion_gov_procurement_non_tender_measures : Version := ⟨"gov_procurement_non_tender_measures", "gov_procurement_non_tender_measures", "5de24fac53a48e61f0f5ae34f3f2c24478589b55f9d2192a0f899d7822585e50", 20140201, none⟩
 def editionVersion_government_procurement_agency_measures : Version := ⟨"government_procurement_agency_measures", "government_procurement_agency_measures", "51905743f1153cbdb58ec6b48fa5a49a37b0520914b99236f561e96861bcf822", 20180301, none⟩
 def editionVersion_government_procurement_bidding_measures : Version := ⟨"government_procurement_bidding_measures", "government_procurement_bidding_measures", "d9109db6aad654e473b5756ee7d12904d5e4826b08a3a036e0504d320eef1543", 20171001, none⟩
@@ -155,11 +156,13 @@ def editionVersion_social_insurance_law_implementation : Version := ⟨"social_i
 def editionVersion_state_secrets_implementation_regulation : Version := ⟨"state_secrets_implementation_regulation", "state_secrets_implementation_regulation", "7731a7fe451ea337116907cf5f1a7ed6c82dc4339cac1907a6d77ee413cc8c82", 20240901, none⟩
 def editionVersion_surveying_results_administration_regulation : Version := ⟨"surveying_results_administration_regulation", "surveying_results_administration_regulation", "0566c9f73904bfcedfc850dff4c639e70fa4607a68e25329c5680a46c7f33f82", 20060901, none⟩
 def editionVersion_tender_bidding_law : Version := ⟨"tender_bidding_law", "tender_bidding_law", "560e894f14c07e32bba59b6b54c65296d0bb4d0e61b3efed4c950b899d4131a5", 20171228, none⟩
+def editionVersion_tobacco_monopoly_implementation_regulation : Version := ⟨"tobacco_monopoly_implementation_regulation", "tobacco_monopoly_implementation_regulation", "1a756c40b0928f265008aefa4a24d85099a366c025e356f9d3ca024f265414cf", 19970703, none⟩
 def editionVersion_trade_union_law_interp : Version := ⟨"trade_union_law_interp", "trade_union_law_interp", "7ccf5462b5964e7374cde5b35b90a166bc32fd0b022a8f50529c97120b0a35ff", 20210101, none⟩
 def editionVersion_traffic_accident_interp1 : Version := ⟨"traffic_accident_interp1", "traffic_accident_interp1", "65ebc39af05c5b398920a0754dc7ff79f1cc0fc38044cf544e7d51f4f9ca33ef", 20210101, none⟩
 def editionVersion_traffic_accident_interp2 : Version := ⟨"traffic_accident_interp2", "traffic_accident_interp2", "5e693cd99ec3688b851c5ff0b175fe66437e2a9f3d847a519e9951eaf9fa984a", 20260630, none⟩
 def editionVersion_unemployment_benefit_measures : Version := ⟨"unemployment_benefit_measures", "unemployment_benefit_measures", "69494bc6afaa9b5800f9a3f082b5a49095ac4abbb61331c82f6974af4bfef7db", 20240614, none⟩
 def editionVersion_unemployment_insurance_regulation : Version := ⟨"unemployment_insurance_regulation", "unemployment_insurance_regulation", "c431739a5aa7714ad7cc0897ef3bdd0d87c6898573a0c14008a3561f1fe01630", 19990122, none⟩
+def editionVersion_veterans_resettlement_regulation_2024 : Version := ⟨"veterans_resettlement_regulation_2024", "veterans_resettlement_regulation_2024", "29d1ff17fc7fff86e87549b2395265130478b23104051465552b73b3a71d4ceb", 20240901, none⟩
 def editionVersion_wage_payment : Version := ⟨"wage_payment", "wage_payment", "4eeae94ad5c50b774e4e9ef81a527d9112652109f63aa4c434bcb69182aa3d8a", 19950101, none⟩
 def editionVersion_women_workers_protection : Version := ⟨"women_workers_protection", "women_workers_protection", "7f576b888c1ff7594d547043c0e8a9a37baf5a4884ee60e9aa4333ce1ff07f34", 20120428, none⟩
 def editionVersion_work_injury_admin_interp : Version := ⟨"work_injury_admin_interp", "work_injury_admin_interp", "5895c4733255e95ea4e446be3c3ec1d8eb16f35c201e1295e144551b6bed5e84", 20140901, none⟩
@@ -232,6 +235,7 @@ def versions : List Version := [
   editionVersion_flexible_retirement_interim_measures,
   editionVersion_foreign_related_civil_law,
   editionVersion_foreign_worker_insurance,
+  editionVersion_generative_ai_service_interim_measures,
   editionVersion_gov_procurement_non_tender_measures,
   editionVersion_government_procurement_agency_measures,
   editionVersion_government_procurement_bidding_measures,
@@ -324,11 +328,13 @@ def versions : List Version := [
   editionVersion_state_secrets_implementation_regulation,
   editionVersion_surveying_results_administration_regulation,
   editionVersion_tender_bidding_law,
+  editionVersion_tobacco_monopoly_implementation_regulation,
   editionVersion_trade_union_law_interp,
   editionVersion_traffic_accident_interp1,
   editionVersion_traffic_accident_interp2,
   editionVersion_unemployment_benefit_measures,
   editionVersion_unemployment_insurance_regulation,
+  editionVersion_veterans_resettlement_regulation_2024,
   editionVersion_wage_payment,
   editionVersion_women_workers_protection,
   editionVersion_work_injury_admin_interp,

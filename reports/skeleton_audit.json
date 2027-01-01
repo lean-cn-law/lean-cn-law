@@ -2203,6 +2203,23 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "generative_ai_service_interim_measures",
+      "title_zh": "生成式人工智能服务管理暂行办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 24,
+      "paragraphs": 35,
+      "items": 13,
+      "open_texture_articles": 7,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 2,
+        "indeterminateStandard": 1,
+        "reasonableScope": 3,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "gov_procurement_non_tender_measures",
       "title_zh": "政府采购非招标采购方式管理办法",
       "norm_level": "departmentalRule",
@@ -2588,18 +2605,51 @@
         "severityThreshold": 5
       },
       "parenthesis_issues": 0
+    },
+    {
+      "id": "tobacco_monopoly_implementation_regulation",
+      "title_zh": "中华人民共和国烟草专卖法实施条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 66,
+      "paragraphs": 77,
+      "items": 30,
+      "open_texture_articles": 13,
+      "open_texture_breakdown": {
+        "reasonableScope": 3,
+        "discretionaryMay": 10,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "veterans_resettlement_regulation_2024",
+      "title_zh": "退役军人安置条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 93,
+      "paragraphs": 154,
+      "items": 35,
+      "open_texture_articles": 35,
+      "open_texture_breakdown": {
+        "fairnessOrGoodFaith": 1,
+        "reasonableScope": 10,
+        "discretionaryMay": 28,
+        "indeterminateStandard": 1
+      },
+      "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 165,
-    "articles": 6543,
+    "corpora_count": 168,
+    "articles": 6726,
     "unnumbered_sections": 10,
-    "paragraphs": 9924,
-    "items": 3876,
-    "open_texture_articles": 2233,
+    "paragraphs": 10190,
+    "items": 3954,
+    "open_texture_articles": 2288,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1520,
-    "in_scope_resolved_refs": 1520,
+    "resolved_refs": 1535,
+    "in_scope_resolved_refs": 1535,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,
