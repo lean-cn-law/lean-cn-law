@@ -2,36 +2,36 @@
 
 [中文](../../../topics/criminal/criminal-entrusted-property-misappropriation.md) · [Lean model](../../../../CnLaw/Semantics/Criminal/GeneralProvisions/EntrustedPropertyMisappropriationCrime.lean) · [Mapping](../../mapping/criminal/criminal-entrusted-property-misappropriation.md)
 
-Article 185-1 of the Criminal Law provides: 商业银行、证券交易所、期货交易所、证券公司、期货经纪公司、保险公司或者其他金融机构，违背受托义务，擅自运用客户资金或者其他委托、信托的财产，情节严重的，对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员，处三年以下有期徒刑或者拘役，并处三万元以上三十万元以下罚金；情节特别严重的，处三年以上十年以下有期徒刑，并处五万元以上五十万元以下罚金。社会保障基金管理机构、住房公积金管理机构等公众资金管理机构，以及保险公司、保险资产管理公司、证券投资基金管理公司，违反国家规定运用资金的，对其直接负责的主管人员和其他直接责任人员，依照前款的规定处罚。
+[Article 185-1 of the Criminal Law](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (`cn_08_001`, effective 2024-03-01). Articles 45 and 99 govern ordinary fixed-term imprisonment and inclusive limits.
 
-## Sources and scope
+Article 185-1, paragraph 1 applies to commercial banks, stock and futures exchanges, securities firms, futures brokerage firms, insurers and other financial institutions. Where such an institution breaches its fiduciary duties and makes unauthorized use of client funds or other entrusted or trust property in serious circumstances, the entity is fined. The persons directly in charge and other directly responsible persons face up to three years of fixed-term imprisonment or criminal detention, plus a fine of 30,000–300,000 yuan. Especially serious circumstances carry three to ten years of fixed-term imprisonment and a fine of 50,000–500,000 yuan.
 
-- [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 185-1; supporting sources are Article 45 (term of fixed-term imprisonment) and Article 99 (above, below and within include the number itself).
-- Distinct from the existing modules; no duplication.
-- Not covered: the assessment of “breach of trustee duties”, “use without authorization”, “serious circumstances”, “especially serious circumstances”, “use of funds in violation of State regulations” and “directly responsible personnel in charge”; sentencing discretion; unit fine and criminal detention.
+Paragraph 2 covers institutions managing public funds, including social security and housing provident funds, as well as insurers, insurance asset managers and securities investment fund managers. If they use funds in violation of state regulations, paragraph 2 refers only the persons directly in charge and other directly responsible persons to the penalties in paragraph 1.
 
-## Boundaries proved by the model
+## How the two paragraphs interact
 
-- **Article 185-1 para. 1**: three-way elements; two exclusive penalty tiers; fixed-term bounds 6–36, 36–120 months; fine bands 30,000–300,000, 50,000–500,000 yuan.
-- **Article 185-1 para. 2**: two-way elements.
+The first paragraph imposes liability on both the entity and responsible individuals. The second addresses the responsible individuals alone and prescribes no entity fine. All numerical fine ranges here apply to individuals.
 
-## Examples and boundaries
+Only paragraph 1 expressly states a seriousness threshold. The model reads the reference in paragraph 2 as carrying over that threshold. This interpretation remains open to legal review. Seriousness is supplied externally and includes especially serious cases.
 
-- Month bounds: 5/6/36/37 for 6–36; 35/36/120/121 for 36–120.
-- Fine bounds: 29,999/30,000/300,000/300,001; 49,999/50,000/500,000/500,001.
+A negated prerequisite rules out the corresponding set of elements. With no negated prerequisite, an unresolved one leaves the result undetermined. Feed the result for the relevant paragraph and the assessment of especially serious circumstances to `art185_1ParagraphOnePenaltyTiers`. If the elements fail, both tiers fail. If the elements hold and exceptional seriousness remains unresolved, both tiers remain open.
+
+The prison terms concern an ordinary single offence outside the exceptions in Article 45. Both ranges include 36 months, so the term alone cannot select a tier. Criminal detention length, individual sentencing and the amount of the entity fine remain outside the calculation.
+
+## Worked examples
+
+- Assume the institution and conduct requirements hold. Where seriousness is ruled out, neither paragraph reaches a penalty tier. If seriousness is still unknown, no tier is established.
+- A personal fine of 29,999.99 yuan falls one fen below the basic minimum. Exactly 30,000 yuan is within the range. A fine of 300,000.01 yuan exceeds the basic maximum by one fen. For the aggravated tier the corresponding limits are 50,000 and 500,000 yuan, both included.
 
 ## Questions for legal review
 
-1. **“Breach of trustee duties” and “use without authorization”**: the assessment standard.
-2. **“Serious” and “especially serious circumstances”**: the assessment standard.
-3. **“Use of funds in violation of State regulations”**: scope.
-4. **Interaction between unit fine and individual fine**: left to legal review.
+1. What proves a breach of fiduciary duty and unauthorized use?
+2. How should seriousness and exceptional seriousness be assessed? The [2022 filing and prosecution standards, Arts. 35–36](https://www.spp.gov.cn/xwfbh/wsfbt/202204/t20220429_555906.shtml) concern initiation of prosecution. The model does not infer guilt from the amount.
+3. Which state regulations govern the use of the funds in question?
+4. Paragraph 1 covers both the entity and individuals. Paragraph 2 names only individuals. How far does its reference extend to the threshold for punishment?
 
-## Scope and verification
+## Verification
 
-- Proofs establish logical consequences of the conditions in Article 185-1 on given facts; element and fact determination and sentencing discretion are external, and the model does not replace individual adjudication.
-- `lake build CnLaw.Semantics.Criminal.GeneralProvisions.EntrustedPropertyMisappropriationCrime` passes.
-- `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
-- Every model has both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Criminal.GeneralProvisions.EntrustedPropertyMisappropriationCrime.lean --check-downstream` generated 24 candidates (24 valid, 0 invalid), killed 24/24 and left 0 survivors.
-- `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+Each model has a necessary and sufficient condition both for a positive and for a negative result. The remaining cases are undetermined.
+
+`lake build CnLaw.Semantics.Criminal.GeneralProvisions.EntrustedPropertyMisappropriationCrime`

@@ -6,16 +6,22 @@
 
 | 条款 | 前提、结果与边界 | 证明 |
 | --- | --- | --- |
-| 第185条之一第一款（构成要件） | 所列金融机构 ∧ 违背受托义务 ∧ 擅自运用客户资金或者其他委托、信托的财产 → 构成要件成立。 | `art185_1_paragraph_one_elements_iff`, `art185_1_paragraph_one_elements_negated_iff`, `art185_1_paragraph_one_elements_edges` |
-| 第185条之一第一款（两档法定刑） | 构成要件成立 ∧ 情节严重 ∧ 未达特别严重 → 三年以下有期徒刑或者拘役，并处三万元以上三十万元以下罚金；构成要件成立 ∧ 情节特别严重 → 三年以上十年以下有期徒刑，并处五万元以上五十万元以下罚金；两档互斥。 | `art185_1_paragraph_one_penalty_tiers_iff`, `art185_1_paragraph_one_penalty_tiers_negated_iff`, `art185_1_paragraph_one_penalty_tiers_exclusive`, `art185_1_paragraph_one_penalty_tiers_edges` |
-| 第185条之一第一款有期徒刑幅度 | 基本档 6–36 个月；加重档 36–120 个月。 | `art185_1_basic_fixed_term_bounds_iff`, `art185_1_aggravated_fixed_term_bounds_iff`, 及各 `*_negated_iff`/`*_edges` |
-| 第185条之一第一款罚金幅度 | 基本档 30,000–300,000 元；加重档 50,000–500,000 元。 | `art185_1_basic_fine_bounds_iff`, `art185_1_aggravated_fine_bounds_iff`, 及各 `*_negated_iff`/`*_edges` |
-| 第185条之一第二款（构成要件） | 所列公众资金管理机构及金融机构 ∧ 违反国家规定运用资金 → 对其直接负责的主管人员和其他直接责任人员依照前款的规定处罚。 | `art185_1_paragraph_two_elements_iff`, `art185_1_paragraph_two_elements_negated_iff`, `art185_1_paragraph_two_elements_edges` |
+| 第185条之一第一款（构成要件） | 所列金融机构违背受托义务，擅自运用客户资金或其他委托、信托财产，且情节至少达到严重程度，四项同时成立。 | `art185_1_paragraph_one_elements_iff`, `art185_1_paragraph_one_elements_negated_iff`, `art185_1_paragraph_one_elements_edges` |
+| 第185条之一第一款（两档法定刑） | 相应款要件成立后，未达特别严重适用基本档，特别严重适用加重档。两档互斥，均对责任人员并处罚金。 | `art185_1_paragraph_one_penalty_tiers_iff`, `art185_1_paragraph_one_penalty_tiers_negated_iff`, `art185_1_paragraph_one_penalty_tiers_exclusive`, `art185_1_paragraph_one_penalty_tiers_edges` |
+| 第185条之一第一款有期徒刑幅度 | 通常单罪有期徒刑基本档为 6–36 个月，加重档为 36–120 个月。基本档还可选择拘役。 | `art185_1_basic_fixed_term_bounds_iff`, `art185_1_basic_fixed_term_bounds_negated_iff`, `art185_1_basic_fixed_term_bounds_edges`, `art185_1_aggravated_fixed_term_bounds_iff`, `art185_1_aggravated_fixed_term_bounds_negated_iff`, `art185_1_aggravated_fixed_term_bounds_edges` |
+| 第185条之一第一款罚金幅度 | 个人罚金以整数分输入，每元 100 分。基本档为 3,000,000–30,000,000 分，加重档为 5,000,000–50,000,000 分，均含端点。 | `art185_1_basic_fine_bounds_iff`, `art185_1_basic_fine_bounds_negated_iff`, `art185_1_basic_fine_bounds_edges`, `art185_1_aggravated_fine_bounds_iff`, `art185_1_aggravated_fine_bounds_negated_iff`, `art185_1_aggravated_fine_bounds_edges` |
+| 第185条之一第二款（构成要件） | 所列机构违反国家规定运用资金，按本模型采纳的转引解释，还须情节至少达到严重程度。只对责任人员适用前款两档。 | `art185_1_paragraph_two_elements_iff`, `art185_1_paragraph_two_elements_negated_iff`, `art185_1_paragraph_two_elements_edges` |
 
-**未纳入本模块。** “违背受托义务”“擅自运用”“情节严重”“情节特别严重”“违反国家规定运用资金”“直接负责的主管人员和其他直接责任人员”的认定与宣告刑裁量，单位罚金与拘役，均由外部规范或事实核定。
+第一款对单位判处罚金，也处罚直接负责的主管人员和其他直接责任人员。第二款只把责任人员的处罚转引至第一款，没有规定对单位判处罚金。下列罚金数额均指个人罚金。
 
-**适用说明。** 第185条之一第一款构成要件为三要件合取，两档法定刑互斥；有期徒刑月数依第45条与第99条核定（6–36、36–120）；罚金依第99条核定（30,000–300,000 元、50,000–500,000 元闭区间）；第二款构成要件为二要件合取。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+第一款明列“情节严重”。第二款未重复这一表述，模型将“依照前款的规定处罚”理解为也须达到严重程度。这一解释留待法学复核。两款都把严重程度作为外部判断，达到特别严重也属于已达到严重程度。
 
-**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.EntrustedPropertyMisappropriationCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Criminal.GeneralProvisions.EntrustedPropertyMisappropriationCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+各款任一必要条件被否定时，该款要件被否定。没有否定项但有待核项时，要件待核。两款的要件结果分别与“情节特别严重”的判断一起输入 `art185_1ParagraphOnePenaltyTiers`。当要件被否定时，两档均被排除。要件成立但特别严重程度待核时，两档均待核。
+
+有期徒刑区间适用于通常单罪情形，不处理第四十五条但书。三十六个月是两个闭区间的共同端点，不决定档次。拘役期限、具体量刑和单位罚金金额由外部核定。
+
+每个模型都有成立和否定的充要条件。其余情形待核。
+
+`lake build CnLaw.Semantics.Criminal.GeneralProvisions.EntrustedPropertyMisappropriationCrime`
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第185条之一.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-entrusted-property-misappropriation.json`](../../../data/semantic_coverage/criminal-entrusted-property-misappropriation.json)。
