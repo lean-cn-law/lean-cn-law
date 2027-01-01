@@ -224,7 +224,8 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertIn("CORE_PACKET", jobs["core_trial_workers"])
         # The original required jobs do not depend on or opt into this trial.
         for gate in ("verify", "verify-national"):
-            self.assertNotRegex(jobs[gate], r"core_trial_|core_matrix_ab_sha")
+            self.assertNotRegex(jobs[gate].replace(
+                "          CORE_RESIDENT_CONFLICT: ${{ inputs.partition_ab_sha != '' || inputs.core_matrix_ab_sha != '' || inputs.national_matrix_ab_sha != '' || inputs.history_audit_sha != '' }}\n", ""), r"core_trial_|core_matrix_ab_sha")
         worker = jobs["national_trial_workers"]
         self.assertIn("fail-fast: false", worker)
         self.assertIn("fromJSON(needs.national_trial_seed.outputs.matrix)", worker)
@@ -399,6 +400,24 @@ class ForkIsolationTests(unittest.TestCase):
             self.assertRegex(job, r"uses: actions/checkout@\S+\n        with:\n          persist-credentials: false\n")
             self.assertEqual(job.count("persist-credentials:"), 1)
 
+        self.assertIn("options: [ab, group, resident-ab, resident-core]", header)
+        core_step = jobs["verify"].split("\n      - name: Core proofs, PR gates and regression shards 0 and 2\n")[1].split("\n      - name:",1)[0]
+        self.assertIn("id: core_proofs", core_step)
+        self.assertNotIn("continue-on-error", core_step)
+        self.assertIn("CNLAW_CORE_RESIDENT_REQUEST: ${{ github.event_name == 'workflow_dispatch' && inputs.static_header_mode == 'resident-core' }}", core_step)
+        self.assertIn("APPROVED_CORE_RESIDENT_SHA: ${{ inputs.static_header_mode == 'resident-core' && inputs.static_header_ab_sha || '' }}", core_step)
+        for gate in ('test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law',
+                     'test "$APPROVED_CORE_RESIDENT_SHA" = "$GITHUB_SHA"',
+                     'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"',
+                     'test "$CORE_RESIDENT_CONFLICT" = false'):
+            self.assertIn(gate, core_step)
+        self.assertIn("CORE_RESIDENT_CONFLICT: ${{ inputs.partition_ab_sha != '' || inputs.core_matrix_ab_sha != '' || inputs.national_matrix_ab_sha != '' || inputs.history_audit_sha != '' }}",core_step)
+        self.assertIn("python3 scripts/verification/run_ci_workers.py core", core_step)
+        required_core = jobs["verify"].split("\n      - name: Require reviewed Core resident qualification\n")[1].split("\n      - name:",1)[0]
+        self.assertIn("if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_mode == 'resident-core'", required_core)
+        self.assertIn('run: test "$CORE_OUTCOME" = success', required_core)
+        self.assertNotIn("continue-on-error", required_core)
+
         # The reviewed experiment is manual-dispatch only and its actual
         # (not continue-on-error normalized) outcome remains a required gate.
         # Keep this exact step local; the report below has a separate guard.
@@ -406,7 +425,7 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertEqual(len(step), 2)
         static_gate, partition_gate = step[1].split("\n      - name: Require reviewed real partition seed result\n")
         self.assertEqual(static_gate.split("\n      #", 1)[0].strip(),
-                         "if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != ''\n"
+                         "if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != '' && inputs.static_header_mode != 'resident-core'\n"
                          "        env:\n"
                          "          TRIAL_OUTCOME: ${{ steps.static_header_ab.outcome }}\n"
                          '        run: test "$TRIAL_OUTCOME" = success')

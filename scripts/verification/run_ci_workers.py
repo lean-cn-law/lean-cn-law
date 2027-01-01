@@ -553,6 +553,14 @@ def run(lane, script, sha, *, offline=False):
     # Gate readiness is evaluated on the original cache as before and cannot
     # overlap this writer. A failed preparation is a real test failure.
     gate_ready = parallel_gates(lane)
+    core_resident = None
+    if lane == "core" and os.environ.get("CNLAW_CORE_RESIDENT_REQUEST") == "true":
+        # No concurrent private regression workers or other primary compiler
+        # are active yet. The original required Core below remains unchanged.
+        from verification.core_resident_precompile import qualify_prepass
+        from verification.verify import project_lean_modules
+        core_resident = qualify_prepass(ROOT, project_lean_modules(), query_module_import_closures)
+        phase("reviewed-core-resident-prepass",started)
     planning = time.monotonic()
     prepared = planned_warm_targets(ROOT)
     phase(f"shared-warm-plan-{len(prepared)}", planning)
@@ -577,6 +585,9 @@ def run(lane, script, sha, *, offline=False):
         subprocess.run(["bash", "-eo", "pipefail", "-c", script], cwd=ROOT, check=True, env=env)
         phase(f"primary-{lane}", primary)
         regressions.result()
+    if core_resident is not None:
+        from verification.core_resident_precompile import finish_prepass
+        finish_prepass(ROOT,core_resident)
     print(f"{lane} and shards {SHARDS[lane]} passed in {time.monotonic() - started:.1f}s")
 
 

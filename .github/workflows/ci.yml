@@ -16,13 +16,13 @@ on:
   workflow_dispatch:
     inputs:
       static_header_mode:
-        description: "Reviewed same-job header comparison or group trial"
+        description: "Reviewed same-job header comparison or required Core cold resident prepass"
         required: false
         default: ab
         type: choice
-        options: [ab, group, resident-ab]
+        options: [ab, group, resident-ab, resident-core]
       static_header_ab_sha:
-        description: "Reviewed exact commit SHA for disposable official static header A/B (optional)"
+        description: "Reviewed exact commit SHA for official static header qualification (optional)"
         required: false
         default: ""
         type: string
@@ -1195,7 +1195,7 @@ jobs:
       - name: Official static header A/B on reviewed disposable dispatch
         id: static_header_ab
         continue-on-error: true
-        if: github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != ''
+        if: github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != '' && inputs.static_header_mode != 'resident-core'
         env:
           APPROVED_STATIC_HEADER_SHA: ${{ inputs.static_header_ab_sha }}
           STATIC_HEADER_MODE: ${{ inputs.static_header_mode }}
@@ -1214,13 +1214,23 @@ jobs:
           # using Lake's own standard output and dependency traces.
 
       - name: Core proofs, PR gates and regression shards 0 and 2
+        id: core_proofs
         if: steps.changes.outputs.docs_only != 'true'
         env:
           TRANSITION: ${{ steps.normverify-transition.outputs.advisory }}
           NEEDS_BROWSER_TESTS: ${{ steps.changes.outputs.needs_browser_tests }}
           REVIEW_NATIVE_COMMIT: ${{ inputs.review_native_commit }}
           REVIEW_NATIVE_EDITIONS: ${{ inputs.review_native_editions }}
+          CNLAW_CORE_RESIDENT_REQUEST: ${{ github.event_name == 'workflow_dispatch' && inputs.static_header_mode == 'resident-core' }}
+          APPROVED_CORE_RESIDENT_SHA: ${{ inputs.static_header_mode == 'resident-core' && inputs.static_header_ab_sha || '' }}
+          CORE_RESIDENT_CONFLICT: ${{ inputs.partition_ab_sha != '' || inputs.core_matrix_ab_sha != '' || inputs.national_matrix_ab_sha != '' || inputs.history_audit_sha != '' }}
         run: |
+          if [ "$CNLAW_CORE_RESIDENT_REQUEST" = true ]; then
+            test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+            test "$APPROVED_CORE_RESIDENT_SHA" = "$GITHUB_SHA"
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$CORE_RESIDENT_CONFLICT" = false
+          fi
           python3 scripts/verification/run_ci_workers.py core <<'CHECKS'
           finish_pr() {
             local status=$?
@@ -1552,8 +1562,14 @@ jobs:
 
       # A failed experimental comparison never changes an ordinary proof
       # result or becomes a green required run. Check after original gates.
+      - name: Require reviewed Core resident qualification
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_mode == 'resident-core'
+        env:
+          CORE_OUTCOME: ${{ steps.core_proofs.outcome }}
+        run: test "$CORE_OUTCOME" = success
+
       - name: Require reviewed static header A/B result
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != ''
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != '' && inputs.static_header_mode != 'resident-core'
         env:
           TRIAL_OUTCOME: ${{ steps.static_header_ab.outcome }}
         run: test "$TRIAL_OUTCOME" = success

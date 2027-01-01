@@ -12,7 +12,7 @@ def git(*args):return sp.check_output(['git','--no-optional-locks',*args])
 root=P.cwd().resolve()
 tools=P(__file__).parent.resolve()
 def trusted_trial_context(env,approval="APPROVED_STATIC_HEADER_SHA"):
-    check(approval in ("APPROVED_STATIC_HEADER_SHA","APPROVED_HISTORY_SHA"),"unknown reviewed approval lane")
+    check(approval in ("APPROVED_STATIC_HEADER_SHA","APPROVED_HISTORY_SHA","APPROVED_CORE_RESIDENT_SHA"),"unknown reviewed approval lane")
     # Re-use the existing protected-main resolver; a missing environment pin
     # is not an approval or a guessed first parent.
     sys.path.insert(0,str(root/'scripts'))
@@ -322,10 +322,11 @@ def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False,
     """
     check(os.name=='posix' and sys.version_info>=(3,11),'POSIX CI required')
     check(not any(os.getenv(k) for k in ('LEAN_PATH','LEAN_SRC_PATH','LEAN_OPTS','STATIC_JOB')),'start from clean shell')
-    check((approval=="APPROVED_HISTORY_SHA" and os.getenv("CNLAW_HISTORY_RESIDENT")=="true") or (approval=="APPROVED_STATIC_HEADER_SHA" and os.getenv("CNLAW_DISPOSABLE_TRUSTED_JOB")=="1"),"explicit reviewed resident mode required")
-    check(not trim_header or (sys.platform.startswith("linux") and approval=="APPROVED_HISTORY_SHA"
-          and os.getenv("CNLAW_HISTORY_RESIDENT")=="true"),
-          "trimmed header requires reviewed Linux resident history mode")
+    check((approval=="APPROVED_HISTORY_SHA" and os.getenv("CNLAW_HISTORY_RESIDENT")=="true") or (approval=="APPROVED_STATIC_HEADER_SHA" and os.getenv("CNLAW_DISPOSABLE_TRUSTED_JOB")=="1") or (approval=="APPROVED_CORE_RESIDENT_SHA" and os.getenv("CNLAW_CORE_RESIDENT_REQUEST")=="true"),"explicit reviewed resident mode required")
+    check(not trim_header or (sys.platform=="linux" and (
+          (approval=="APPROVED_HISTORY_SHA" and os.getenv("CNLAW_HISTORY_RESIDENT")=="true") or
+          (approval=="APPROVED_CORE_RESIDENT_SHA" and os.getenv("CNLAW_CORE_RESIDENT_REQUEST")=="true"))),
+          "trimmed header requires reviewed Linux resident history/Core mode")
     ctx=trusted_trial_context(os.environ,approval=approval)
     check(paths and len(paths)==len(set(paths)),'empty or duplicate cold source roster')
     started=time.monotonic()

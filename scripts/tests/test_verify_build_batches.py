@@ -246,5 +246,64 @@ class NormVerifyAxiomAuditAndCorpusShardsTests(unittest.TestCase):
                     verify.verify_normverify_axiom_audit(root)
 
 
+class CoreResidentPlanningTests(unittest.TestCase):
+    def test_actual_graph_excludes_shared_cold_dependency(self):
+        from verification.core_resident_precompile import independent_cold_roots
+        cold=["Law.One","Law.Two","Law.Shared"]
+        closures={"Law.One":{"Core.Article","Law.Shared"},"Law.Two":{"Core.Article"},
+                  "Law.Shared":{"Core.Article"}}
+        self.assertEqual(independent_cold_roots(cold,closures),["Law.One","Law.Two"])
+        for bad in ({"Law.One":set()}, {**closures,"Law.One":{"Law.One"}},
+                    {**closures,"Law.One":{"not a module"}}):
+            with self.assertRaises(ValueError):
+                independent_cold_roots(cold,bad)
+
+    def test_partial_or_warm_author_remains_ordinary(self):
+        import tempfile
+        from verification.core_resident_precompile import cold_authors
+        modules=["Law.One","Law.Two","Law.Three"]
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            first=root/".lake/build/ir/Law/One.setup.json"
+            first.parent.mkdir(parents=True)
+            first.write_bytes(b"partial setup")
+            second=root/".lake/build/lib/lean/Law/Two.olean"
+            second.parent.mkdir(parents=True)
+            second.symlink_to(root/"missing")
+            self.assertEqual(cold_authors(root,modules),["Law.Three"])
+            self.assertEqual(first.read_bytes(),b"partial setup")
+            self.assertTrue(second.is_symlink())
+
+    def test_core_prepass_requires_explicit_nonconflicting_reviewed_lane(self):
+        from verification import core_resident_precompile as p
+        import os
+        for env in ({}, {"CNLAW_CORE_RESIDENT_REQUEST":"true","CORE_RESIDENT_CONFLICT":"true"}):
+            with patch.dict(os.environ,env,clear=True), patch.object(p,"build") as build:
+                with self.assertRaisesRegex(ValueError,"explicit separate reviewed"):
+                    p.qualify_prepass(Path("/"),[],lambda *_: {})
+                build.assert_not_called()
+        with patch.dict(os.environ,{"CNLAW_CORE_RESIDENT_REQUEST":"true","CORE_RESIDENT_CONFLICT":"false",
+                                   p.APPROVAL:"a"*40},clear=True), \
+             patch.object(p,"require_reviewed_source",side_effect=ValueError("unreviewed exact source")), \
+             patch.object(p,"build") as build:
+            with self.assertRaisesRegex(ValueError,"unreviewed exact source"):
+                p.qualify_prepass(Path("/"),[],lambda *_: {})
+            build.assert_not_called()
+
+    def test_final_ordinary_trace_rewrite_not_counted_as_reuse(self):
+        from verification import core_resident_precompile as p
+        from unittest.mock import patch
+        actual={"artifacts":{"a":{"sha":"a"}},"setups":{"m":{"sha":"b"}},
+                "diagnostics":{"m":[]},"traces":{"m":{"sha":"c"}}}
+        result={"candidate":"a"*40,"driver":"driver","modules":["Law.One"],
+                "receipt":{"source":"seal"},"actual":actual}
+        with patch.object(p,"require_reviewed_source"), patch.object(p.frontend,"trusted_trial_context"), \
+             patch.object(p,"driver_sha",return_value="driver"), patch.object(p.frontend,"manifest",return_value={}), \
+             patch.object(p.frontend,"fingerprint",return_value="seal"), patch.object(p,"build") as build, \
+             patch.object(p,"actual_author_outputs",return_value={**actual,"traces":{"m":{"sha":"different"}}}):
+            with self.assertRaisesRegex(ValueError,"did not retain exact"):
+                p.finish_prepass(Path("/"),result)
+            build.assert_called_once_with(["Law.One"],stock=True,label="core-resident-final-stock")
+
 if __name__ == "__main__":
     unittest.main()
