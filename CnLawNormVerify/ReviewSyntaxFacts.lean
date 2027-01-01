@@ -117,6 +117,7 @@ private inductive FactKind where
   | coordination
   | dependency (role : UD.DepRel)
   | sharedAdjunct (distribution : AdjunctDistribution)
+  | sharedPredicateAdjunct
   | predicate
   | argument (role : ArgumentRole)
   | nominalQualifier (role : UD.DepRel)
@@ -194,6 +195,7 @@ private def FactKind.code : FactKind → String × Option String
   | .coordination => ("coordination",none)
   | .dependency role => ("dependency",some (dependencyCode role))
   | .sharedAdjunct mode => ("sharedAdjunct",some (distributionCode mode))
+  | .sharedPredicateAdjunct => ("sharedAdjunct",some "distributive")
   | .predicate => ("predicate",none)
   | .argument role => ("argument",some role.code)
   | .nominalQualifier role => ("nominalQualifier",some (dependencyCode role))
@@ -267,6 +269,7 @@ Missing/conflicting predicate or nominal geometry supplies no inferred fact. -/
 private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
   let mut out : List Fact := []
   let mut verbalGroups : List (Nat × List (Cursor s)) := []
+  let mut distributedPredicates : List (Nat × Nat) := []
   for i in [:s.record.tree.index.nodes.size] do
     let some c := Cursor.at? s i | continue
     let row := c.node.row
@@ -347,6 +350,9 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
     if c.predicativeLeaf then
       if let .ok p := c.predicateContentFor none then
         out := {node := i,kind := .predicate} :: out
+        for modifier in p.distributed do
+          if modifier.node.row.grammar.distribution == .distributive then
+            distributedPredicates := (modifier.id,i) :: distributedPredicates
         let roles : List (ArgumentRole × List (Cursor s)) :=
           [(.subject,p.subject.toList),(.object,p.object.toList),(.oblique,p.obliques),
            (.modality,p.modal.toList),(.modifier,p.distributed)]
@@ -376,6 +382,16 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
         for modifier in attached do
           if let some relation := modifier.node.row.grammar.dependency then
             out := {node := modifier.id,kind := .nominalQualifier relation,targets := [head.id]} :: out
+  -- A checked predicate projection may share a modifier across actual
+  -- predicate leaves even when its host does not itself have direct nominal
+  -- or verbal coordination layout (a common object, modal, or clause boundary
+  -- may be present). Invert only the already validated p.distributed edges.
+  -- This does not expand a single predicate to guessed members of its object.
+  for marker in (distributedPredicates.map Prod.fst).eraseDups do
+    if out.any (fun f => f.node == marker && decide (f.kind = .sharedAdjunct .distributive)) then continue
+    let predicates := ((distributedPredicates.filter (·.1 == marker)).map Prod.snd).reverse.eraseDups
+    if predicates.length > 1 then
+      out := {node := marker,kind := .sharedPredicateAdjunct,targets := predicates} :: out
   -- Group only predicates already proved to have the exact same object
   -- occurrence. The distinct actual coordination members own the predicate
   -- scope; equal words or equal semantic object keys cannot supply this edge.
@@ -433,6 +449,7 @@ private def factJson (positions : Array (Option (List Nat))) (f : Fact) : Except
   let some targets := f.targets.mapM (fun n => positions[n]?.join) | throw .invalidTree
   let (kind,mode) := f.kind.code
   let extra : List (String × Json) ← match f.kind with
+    | .sharedPredicateAdjunct => pure [("basis",toJson "predicateProjection")]
     | .termReuse term site origin parts => do
       let some registered := site.source.provision.registeredKey? | throw .wrongSource
       let spelling := if parts.isEmpty then origin.text else String.join (parts.map (·.text))

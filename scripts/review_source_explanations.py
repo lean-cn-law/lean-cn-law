@@ -493,6 +493,16 @@ def grammar_review_result(row,bundle,language):
             key="coordination"
         elif kind=="sharedAdjunct":
             if mode not in ("distributive","collective","unresolved") or not targets: continue
+            basis=fact.get("basis")
+            if basis is not None:
+                if basis!="predicateProjection" or mode!="distributive" or len(targets)<2 or len(set(target_ids))!=len(target_ids):continue
+                # Each claimed target must have an actual predicate and
+                # the very same validated modifier occurrence as its edge.
+                if not all(
+                    evidence.get(("predicate",None,tuple(t))) and
+                    any(any(path==p and fact["nodeId"]==i for p,i in zip(ts,ids))
+                        for ts,ids in evidence.get(("argument","modifier",tuple(t)),[]))
+                    for t in targets):continue
             key=mode
         elif kind=="dependency":
             if targets or not isinstance(mode, str) or mode not in UD_CODES: continue
@@ -598,7 +608,7 @@ def grammar_review_result(row,bundle,language):
         else:
             values = [source_text(n) for n in actual]
         grouped[tuple(path),key].extend(values)
-        if key in ("definitionOrigin","declaredBinding","declaredMeaning","termReuse","sharedArgument","relativePredicate","directedAction","directedActor","directedRecipient","duringScope","duringActor","duringEvent"):
+        if key in ("definitionOrigin","declaredBinding","declaredMeaning","termReuse","sharedArgument","relativePredicate","directedAction","directedActor","directedRecipient","duringScope","duringActor","duringEvent") or fact.get("basis")=="predicateProjection":
             details[tuple(path),key].append(fact)
     result=[]
     richer = {path for path,key in grouped if key!="syntacticCategory"}

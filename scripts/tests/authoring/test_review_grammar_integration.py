@@ -165,6 +165,37 @@ class GrammarProjectionTests(unittest.TestCase):
         invalid["tree"]["children"][1]["children"][2]["nodeId"]=invalid["tree"]["children"][0]["nodeId"]
         self.assertEqual(grammar_review_rows(invalid,invalid["grammarReview"],"zh"),[])
 
+    def test_shared_predicate_projection_requires_exact_edges(self):
+        work,index,row=fixture()
+        shared={"kind":"sharedAdjunct","path":[0],"mode":"distributive","basis":"predicateProjection","targets":[[1,0],[1,2]]}
+        row["grammarReview"]["facts"]=[
+            {"kind":"predicate","path":[1,0],"targets":[]},
+            {"kind":"predicate","path":[1,2],"targets":[]},
+            {"kind":"argument","path":[1,0],"mode":"modifier","targets":[[0]]},
+            {"kind":"argument","path":[1,2],"mode":"modifier","targets":[[0]]},
+            shared]
+        checked_fixture_bundle(row)
+        selected=lambda r,lang: [f for f in grammar_review_rows(r,r["grammarReview"],lang)
+                                   if f["kind"]=="distributive"]
+        for lang in ("zh","en","fr"):
+            generated=selected(row,lang)
+            self.assertEqual(len(generated),1)
+            self.assertEqual(generated[0]["sourceFacts"],[shared])
+            self.assertIn("前",generated[0]["text"])
+            self.assertIn("后",generated[0]["text"])
+        for failure in ("missing","wrongNode","duplicateTarget","wrongMode","wrongBasis","missingPredicate"):
+            bad=copy.deepcopy(row)
+            facts=bad["grammarReview"]["facts"]
+            if failure=="missing":facts.pop(3)
+            elif failure=="wrongNode":facts[3]["targetIds"]=[facts[0]["nodeId"]]
+            elif failure=="duplicateTarget":
+                facts[-1]["targets"]=[[1,0],[1,0]]
+                facts[-1]["targetIds"]=[facts[0]["nodeId"]]*2
+            elif failure=="wrongMode":facts[-1]["mode"]="collective"
+            elif failure=="wrongBasis":facts[-1]["basis"]="guessed"
+            else:facts.pop(1)
+            self.assertFalse(any(f["kind"] in ("distributive","collective","unresolved") for f in grammar_review_rows(bad,bad["grammarReview"],"en")))
+
     def test_unknown_and_collective_remain_group(self):
         for mode in ("collective","unresolved"):
             work,index,row=fixture()
