@@ -64,7 +64,7 @@ formalized_article article84
       | VERB .adjunction .acl
         | NOUN .nsubj
           | PROPN .adjunction .nmod
-            , { description := "国家分别限定两个职位。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
             | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficesState
           | NOUN
             | NOUN "主席" => model vacantOfficesPresident := election.electPresident

@@ -90,7 +90,7 @@ formalized_article article81
                   { explanation := "废除外国条约与重要协定。" }
           | NOUN .obj
             | VERB .adjunction .acl
-              , { description := "缔结关系分别限定条约和重要协定。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
               | ADP .adjunction .obl
                 | ADP "同",
                     { explanation := "引出缔结关系的外方。" }

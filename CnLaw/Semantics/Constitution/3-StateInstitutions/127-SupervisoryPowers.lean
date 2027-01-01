@@ -52,7 +52,7 @@ formalized_article article127
     | VERB
       | AUX "应当" .aux => model duty : NKind := .duty
       | ADP .adjunction .obl
-        , { description := "三类伙伴共同适用于配合与制约。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
         | ADP "与", { relationSlot := .participant ⟨"role.partner"⟩ }
         | NOUN .obl
           | NOUN "审判机关" => model court := stateOrganAccountability.court

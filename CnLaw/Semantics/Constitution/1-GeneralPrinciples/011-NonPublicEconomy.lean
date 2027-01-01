@@ -90,7 +90,7 @@ formalized_article article11
                 { explanation := "句中主体的经济类别，与其存在和发展分别核证。" }
         | VERB
           | ADP .adjunction .obl condition privateScope
-            , { adjunctDistribution := .distributive, description := "同一法定范围分别限定存在与发展。" }
+            , { adjunctDistribution := .distributive }
             | ADP "在",
                 { explanation := "与内共同引出存在和发展的法定范围。", value := .term permitPrivateEconomy.withinPrivateScope }
             | NOUN .obl model withinPrivateScope : SourceOperation := .inProvision
@@ -230,13 +230,13 @@ formalized_article article11
                     model otherScope := marketComponent.nonPublicHead =>
                       { explanation := "2004 年本句扩到其他经查属非公有制的经济。" }
           | PART "的", { explanation := "列举的经济类别共用后面的权利和利益。" }
-          , { description := "归属条件分别适用权利和利益。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
         | ADJ .adjunction .amod condition lawfulness
           | ADJ "合法" =>
               model lawfulness : ObjectId := ⟨"cn.constitution.art11.lawfulProtectionObject"⟩ =>
                   { explanation := "权利与利益各自需要合法性证据。" }
           | PART "的", { explanation := "合法性同时限定两项，分别取证。" }
-          , { description := "合法性条件分别适用每个成员。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
         | NOUN
           | NOUN "权利" =>
               model right : ObjectId := ⟨"cn.constitution.art11.protectedRight"⟩ =>
@@ -325,7 +325,7 @@ formalized_article article11
               { explanation := "仅表达保护职责，不指明个案救济或管理措施。" }
         | NOUN .obj
           | NOUN .adjunction condition protectedPrivate
-            , { description := "同一私营经济归属限定两项保护对象。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
             | NOUN use_term permitPrivateEconomy.privateEconomyTerm
               | ADJ "私营" .amod =>
                   model protectedCharacter := permitPrivateEconomy.privateCharacter =>

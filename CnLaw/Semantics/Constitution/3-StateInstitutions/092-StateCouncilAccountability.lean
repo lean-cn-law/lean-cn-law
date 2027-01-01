@@ -17,7 +17,7 @@ formalized_article article92
     | VERB
       | VERB model regularDuty : NKind := .duty
         | ADP .adjunction .obl
-          , { description := "负责与报告共用这一实际受领机关。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
           | ADP "对" => model receives : ArgumentStructure.ThetaRole := .recipient => { explanation := "负责与报告均面向这个机关。" }
           | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as recipient
         | VERB
@@ -50,7 +50,7 @@ formalized_article article92
         | PUNCT "，"
         | VERB
           | ADP .adjunction .obl
-            , { description := "负责与报告共用这一实际受领机关。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
             | ADP "对" => model receivesDuring : ArgumentStructure.ThetaRole := .recipient => { explanation := "负责与报告均面向这个机关。" }
             | PROPN "全国人民代表大会常务委员会" .obl => use_term standing.npcscTerm as recipient2
           | VERB

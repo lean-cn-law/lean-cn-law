@@ -106,7 +106,7 @@ formalized_article article70
           use_term establishment.specialCommitteeTerm as unit
     | VERB model dutyKind : NKind := .duty
       | ADP .adjunction .advmod
-        , { description := "实际领导范围共同修饰三个动作。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
         | ADP "在", { explanation := "引出三个议案动作共同适用的领导关系。" }
         | NOUN .obl
           | NOUN .nmod

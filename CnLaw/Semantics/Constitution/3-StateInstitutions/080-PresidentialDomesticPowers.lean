@@ -54,7 +54,7 @@ formalized_article article80
                 { explanation := "限于条文所列国务院职务。" }
           | NOUN .obj
             | PROPN .adjunction .nmod
-              , { description := "国务院共同限定所列每一职务。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
               | PROPN "国务院" =>
                   model cabinetInstitution :=
                     CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
@@ -87,7 +87,7 @@ formalized_article article80
                 { explanation := "执行相应的授勋或荣誉决定。" }
           | NOUN .obj
             | NOUN .adjunction .nmod
-              , { description := "国家分别限定勋章和荣誉称号。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
               | NOUN "国家" =>
                   model awardCountry := stateNature.subject =>
                     { explanation := "限定勋章和荣誉称号为国家授予。" }

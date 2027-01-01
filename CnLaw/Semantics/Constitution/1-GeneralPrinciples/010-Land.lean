@@ -318,7 +318,7 @@ formalized_article article10
             use_term urbanLand.landTerm as parcel =>
               { explanation := "使用活动所指客体沿用本条土地对象。" }
         | PART "的" .case, { explanation := "实际使用土地这一条件同时限制组织和个人。" }
-        , { description := "实际使用土地共同限定两类主体。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
       | NOUN .any as users condition
         | NOUN "组织" =>
             use_term prohibitUndermine.organizationTerm =>
