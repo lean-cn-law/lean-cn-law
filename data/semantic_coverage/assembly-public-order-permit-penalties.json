@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_015",
+    "article": "28",
+    "module": "CnLaw.Semantics.Constitutional.Assembly.PublicOrderAndPermitPenalties",
+    "theorem": "CnLaw.Semantics.Constitutional.Assembly.PublicOrderAndPermitPenalties.art28_public_order_penalty_iff"
+  }
+]
