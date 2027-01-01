@@ -65,29 +65,29 @@ theorem art24_edges :
   organizesNutritionStatusMonitoring : FactStatus
   popularizesNutritionKnowledge : FactStatus
   guidesCitizensToFormScientificDietaryHabits : FactStatus
-  reducesDiseaseRiskCausedByUnhealthyDiet : FactStatus
+  aimsToReduceDiseaseRiskFromUnhealthyDiet : FactStatus
   deriving DecidableEq, Repr
 
 @[legal_model] def art25 :
     LegalModel (Art25Facts → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_074", "2021-04-29"⟩ 25 "1"
        "国家组织开展营养状况监测、营养知识普及，引导公民形成科学的饮食习惯，减少不健康饮食引起的疾病风险。"
-     methods := [.literal]
-     conclusion := "第25条四项任务全部成立的，第25条要求成立；任一项不成立的不成立。"
-     scopeNote := "只核第25条营养监测、知识普及、科学饮食习惯及减少疾病风险：具体认定由外部事实或有权解释核定。"
-     externalFacts := ["是否组织开展营养状况监测", "是否开展营养知识普及", "是否引导公民形成科学的饮食习惯", "是否减少不健康饮食引起的疾病风险"] },
+     methods := [.literal, .purposive]
+     conclusion := "分别核对营养监测、知识普及、饮食引导和降低疾病风险的目标。四项均具备时，本条所列内容齐备。"
+     scopeNote := "核对国家组织的工作内容。将风险降低作为引导目标，不要求证明实际疾病发生率已经下降。"
+     externalFacts := ["是否组织开展营养状况监测", "是否开展营养知识普及", "是否引导公民形成科学的饮食习惯", "是否以降低不健康饮食引起的疾病风险为目标"] },
    fun f =>
      (f.organizesNutritionStatusMonitoring.and
         f.popularizesNutritionKnowledge).and
         (f.guidesCitizensToFormScientificDietaryHabits.and
-          f.reducesDiseaseRiskCausedByUnhealthyDiet)⟩
+          f.aimsToReduceDiseaseRiskFromUnhealthyDiet)⟩
 
 theorem art25_iff (f : Art25Facts) :
     art25.expected f = .established ↔
       (f.organizesNutritionStatusMonitoring = .established ∧
         f.popularizesNutritionKnowledge = .established ∧
         f.guidesCitizensToFormScientificDietaryHabits = .established ∧
-        f.reducesDiseaseRiskCausedByUnhealthyDiet = .established) := by
+        f.aimsToReduceDiseaseRiskFromUnhealthyDiet = .established) := by
   unfold art25
   simp only [FactStatus.and_eq_established_iff]
   grind
@@ -97,7 +97,7 @@ theorem art25_negated_iff (f : Art25Facts) :
       (f.organizesNutritionStatusMonitoring = .negated ∨
         f.popularizesNutritionKnowledge = .negated ∨
         f.guidesCitizensToFormScientificDietaryHabits = .negated ∨
-        f.reducesDiseaseRiskCausedByUnhealthyDiet = .negated) := by
+        f.aimsToReduceDiseaseRiskFromUnhealthyDiet = .negated) := by
   unfold art25
   simp only [FactStatus.and_eq_negated_iff]
   grind
@@ -150,7 +150,9 @@ theorem art26_support_edges :
   decide
 
 @[legal_model] structure Art26ProcurementFacts where
+  /-- 本次是否属于政府采购有关商品和服务的情形。 -/
   governmentProcurementOfGoodsAndServices : FactStatus
+  /-- 该采购是否有利于防止食品浪费。 -/
   procurementIsConduciveToPreventingFoodWaste : FactStatus
   deriving DecidableEq, Repr
 
@@ -159,33 +161,40 @@ theorem art26_support_edges :
   ⟨{ source := .inEdition ⟨"cn_04_074", "2021-04-29"⟩ 26 "2"
        "政府采购有关商品和服务，应当有利于防止食品浪费。"
      methods := [.literal]
-     conclusion := "政府采购商品服务 ∧ 有利于防止食品浪费 两项均成立 → 第26条第2款要求成立。"
-     scopeNote := "只核第26条第2款政府采购导向：采购商品服务及有利于防止食品浪费的认定由外部事实或有权解释核定。"
-     externalFacts := ["是否政府采购有关商品和服务", "采购是否有利于防止食品浪费"] },
-   fun f =>
-     f.governmentProcurementOfGoodsAndServices.and
-       f.procurementIsConduciveToPreventingFoodWaste⟩
+     conclusion := "政府采购有关商品和服务时，采购应当有利于防止食品浪费。仅在属于该类采购且确定不符合这一要求时，条件式才被否定。"
+     scopeNote := "未发生本款所指的政府采购时，条件式成立仅表示义务未触发，不证明存在政府采购或已取得减量成效。"
+     externalFacts := ["本次是否属于政府采购有关商品和服务", "该次采购是否有利于防止食品浪费"] },
+   fun f => (f.governmentProcurementOfGoodsAndServices.not).or f.procurementIsConduciveToPreventingFoodWaste⟩
 
 theorem art26_procurement_iff (f : Art26ProcurementFacts) :
     art26Procurement.expected f = .established ↔
-      (f.governmentProcurementOfGoodsAndServices = .established ∧
-        f.procurementIsConduciveToPreventingFoodWaste = .established) := by
+      f.governmentProcurementOfGoodsAndServices = .negated ∨
+      f.procurementIsConduciveToPreventingFoodWaste = .established := by
   unfold art26Procurement
-  simp only [FactStatus.and_eq_established_iff]
+  simp only [FactStatus.or_eq_established_iff, FactStatus.not_eq_established_iff]
 
 theorem art26_procurement_negated_iff (f : Art26ProcurementFacts) :
     art26Procurement.expected f = .negated ↔
-      (f.governmentProcurementOfGoodsAndServices = .negated ∨
-        f.procurementIsConduciveToPreventingFoodWaste = .negated) := by
+      f.governmentProcurementOfGoodsAndServices = .established ∧
+      f.procurementIsConduciveToPreventingFoodWaste = .negated := by
   unfold art26Procurement
-  simp only [FactStatus.and_eq_negated_iff]
+  simp only [FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff]
 
 theorem art26_procurement_edges :
     art26Procurement.expected ⟨.established, .established⟩ = .established ∧
-    art26Procurement.expected ⟨.negated, .established⟩ = .negated ∧
     art26Procurement.expected ⟨.established, .negated⟩ = .negated ∧
-    art26Procurement.expected ⟨.undetermined, .established⟩ = .undetermined := by
-  decide
+    art26Procurement.expected ⟨.established, .undetermined⟩ = .undetermined ∧
+    art26Procurement.expected ⟨.negated, .established⟩ = .established ∧
+    art26Procurement.expected ⟨.negated, .negated⟩ = .established ∧
+    art26Procurement.expected ⟨.negated, .undetermined⟩ = .established ∧
+    art26Procurement.expected ⟨.undetermined, .established⟩ = .established ∧
+    art26Procurement.expected ⟨.undetermined, .negated⟩ = .undetermined ∧
+    art26Procurement.expected ⟨.undetermined, .undetermined⟩ = .undetermined := by decide
+
+/-- 非本款政府采购时，不论有利性证据如何，均未触发该项义务。 -/
+theorem art26_procurement_outside (benefit : FactStatus) :
+    art26Procurement.expected ⟨.negated, benefit⟩ = .established := by
+  exact (art26_procurement_iff _).mpr (Or.inl rfl)
 
 @[legal_model] structure Art26TaxFacts where
   stateImplementsTaxPolicies : FactStatus
@@ -225,9 +234,55 @@ theorem art26_tax_edges :
     art26Tax.expected ⟨.undetermined, .established⟩ = .undetermined := by
   decide
 
+@[legal_model] structure ReportRightFacts where
+  /-- 单位或个人发现食品生产经营者等有食品浪费行为。 -/
+  discoversFoodWasteByFoodOperatorsOrOthers : FactStatus
+  /-- 拟向有关部门或机关举报。 -/
+  proposedRecipientIsRelevantDepartmentOrOrgan : FactStatus
+  deriving DecidableEq, Repr
+
+@[legal_model] def art27ReportRight :
+    LegalModel (ReportRightFacts → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_04_074", "2021-04-29"⟩ 27 "1"
+       "任何单位和个人发现食品生产经营者等有食品浪费行为的，有权向有关部门和机关举报。接到举报的部门和机关应当及时依法处理。"
+     methods := [.literal]
+     conclusion := "单位或个人发现食品生产经营者等有食品浪费行为，可以向有关部门和机关举报。"
+     scopeNote := "核对拟举报事项是否属于本条授权范围。无须实际举报、接报或处理，不推断其他举报途径。"
+     externalFacts := ["发现食品生产经营者等有食品浪费行为", "拟受理方是否为有关部门或机关"] },
+   fun f => f.discoversFoodWasteByFoodOperatorsOrOthers.and f.proposedRecipientIsRelevantDepartmentOrOrgan⟩
+
+theorem art27_report_right_iff (f : ReportRightFacts) :
+    art27ReportRight.expected f = .established ↔
+      f.discoversFoodWasteByFoodOperatorsOrOthers = .established ∧
+      f.proposedRecipientIsRelevantDepartmentOrOrgan = .established := by
+  unfold art27ReportRight
+  simp only [FactStatus.and_eq_established_iff]
+
+theorem art27_report_right_negated_iff (f : ReportRightFacts) :
+    art27ReportRight.expected f = .negated ↔
+      f.discoversFoodWasteByFoodOperatorsOrOthers = .negated ∨
+      f.proposedRecipientIsRelevantDepartmentOrOrgan = .negated := by
+  unfold art27ReportRight
+  simp only [FactStatus.and_eq_negated_iff]
+
+theorem art27_report_right_edges :
+    art27ReportRight.expected ⟨.established, .established⟩ = .established ∧
+    art27ReportRight.expected ⟨.established, .negated⟩ = .negated ∧
+    art27ReportRight.expected ⟨.established, .undetermined⟩ = .undetermined ∧
+    art27ReportRight.expected ⟨.negated, .established⟩ = .negated ∧
+    art27ReportRight.expected ⟨.negated, .negated⟩ = .negated ∧
+    art27ReportRight.expected ⟨.negated, .undetermined⟩ = .negated ∧
+    art27ReportRight.expected ⟨.undetermined, .established⟩ = .undetermined ∧
+    art27ReportRight.expected ⟨.undetermined, .negated⟩ = .negated ∧
+    art27ReportRight.expected ⟨.undetermined, .undetermined⟩ = .undetermined := by decide
+
 @[legal_model] structure Art27Facts where
-  anyUnitOrIndividualFindingFoodWasteByFoodOperatorsHasRightToReport : FactStatus
-  departmentsAndOrgansReceivingReportsTimelyHandleAccordingToLaw : FactStatus
+  /-- 被核对的部门或机关已接到本条所指举报。 -/
+  departmentOrOrganReceivedReport : FactStatus
+  /-- 已及时处理本次举报。 -/
+  handledPromptly : FactStatus
+  /-- 已依法处理本次举报。 -/
+  handledAccordingToLaw : FactStatus
   deriving DecidableEq, Repr
 
 @[legal_model] def art27 :
@@ -235,33 +290,36 @@ theorem art26_tax_edges :
   ⟨{ source := .inEdition ⟨"cn_04_074", "2021-04-29"⟩ 27 "1"
        "任何单位和个人发现食品生产经营者等有食品浪费行为的，有权向有关部门和机关举报。接到举报的部门和机关应当及时依法处理。"
      methods := [.literal]
-     conclusion := "任何单位和个人发现食品浪费有权举报 ∧ 接到举报的部门和机关及时依法处理 → 第27条要求成立。"
-     scopeNote := "只核第27条举报权利与举报处理：发现食品浪费、举报权利及接到举报部门及时依法处理的认定由外部事实或有权解释核定；“有关部门和机关”范围由有权解释核定。"
-     externalFacts := ["是否发现食品生产经营者等有食品浪费行为", "是否及时依法处理举报"] },
-   fun f =>
-     f.anyUnitOrIndividualFindingFoodWasteByFoodOperatorsHasRightToReport.and
-       f.departmentsAndOrgansReceivingReportsTimelyHandleAccordingToLaw⟩
+     conclusion := "接到举报的部门和机关应当及时且依法处理。"
+     scopeNote := "仅在接到本条举报时触发处理义务。未接到举报不会否定举报权。处理是否及时、是否依法由外部事实核定。"
+     externalFacts := ["接到举报", "及时处理", "依法处理"] },
+   fun f => (f.departmentOrOrganReceivedReport.not).or (f.handledPromptly.and f.handledAccordingToLaw)⟩
 
 theorem art27_iff (f : Art27Facts) :
     art27.expected f = .established ↔
-      (f.anyUnitOrIndividualFindingFoodWasteByFoodOperatorsHasRightToReport = .established ∧
-        f.departmentsAndOrgansReceivingReportsTimelyHandleAccordingToLaw = .established) := by
+      f.departmentOrOrganReceivedReport = .negated ∨
+      (f.handledPromptly = .established ∧ f.handledAccordingToLaw = .established) := by
   unfold art27
-  simp only [FactStatus.and_eq_established_iff]
+  simp only [FactStatus.or_eq_established_iff, FactStatus.not_eq_established_iff, FactStatus.and_eq_established_iff]
 
 theorem art27_negated_iff (f : Art27Facts) :
     art27.expected f = .negated ↔
-      (f.anyUnitOrIndividualFindingFoodWasteByFoodOperatorsHasRightToReport = .negated ∨
-        f.departmentsAndOrgansReceivingReportsTimelyHandleAccordingToLaw = .negated) := by
+      f.departmentOrOrganReceivedReport = .established ∧
+      (f.handledPromptly = .negated ∨ f.handledAccordingToLaw = .negated) := by
   unfold art27
-  simp only [FactStatus.and_eq_negated_iff]
+  simp only [FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff, FactStatus.and_eq_negated_iff]
 
 theorem art27_edges :
-    art27.expected ⟨.established, .established⟩ = .established ∧
-    art27.expected ⟨.negated, .established⟩ = .negated ∧
-    art27.expected ⟨.established, .negated⟩ = .negated ∧
-    art27.expected ⟨.undetermined, .established⟩ = .undetermined := by
-  decide
+    art27.expected ⟨.established, .established, .established⟩ = .established ∧
+    art27.expected ⟨.established, .negated, .established⟩ = .negated ∧
+    art27.expected ⟨.established, .established, .negated⟩ = .negated ∧
+    art27.expected ⟨.established, .established, .undetermined⟩ = .undetermined ∧
+    art27.expected ⟨.established, .negated, .undetermined⟩ = .negated ∧
+    art27.expected ⟨.negated, .negated, .negated⟩ = .established ∧
+    art27.expected ⟨.negated, .undetermined, .undetermined⟩ = .established ∧
+    art27.expected ⟨.undetermined, .established, .established⟩ = .established ∧
+    art27.expected ⟨.undetermined, .established, .negated⟩ = .undetermined ∧
+    art27.expected ⟨.undetermined, .undetermined, .undetermined⟩ = .undetermined := by decide
 
 @[legal_model] structure Art31Facts where
   basedOnSpecificCircumstancesAndActualNeeds : FactStatus
@@ -312,8 +370,8 @@ theorem art31_edges :
        "本法自公布之日起施行。"
      methods := [.literal]
      conclusion := "合法公历日期达到公布日 2021-04-29（含当日）的，第32条施行事实成立；早于该日为未施行；非法日期为未定。"
-     scopeNote := "只核第32条自公布之日起施行：公布日为 2021-04-29（元数据/发布信息），公历日期合法性、施行起点及个案适用由外部事实或有权解释核定。"
-     externalFacts := ["待核验公历日期是否合法且是否达到公布日 2021-04-29"] },
+     scopeNote := "只核第32条自公布之日起施行：公布日为 2021-04-29（主席令第七十八号），公历日期合法性、施行起点及个案适用由外部事实或有权解释核定。"
+     externalFacts := ["待核验日期的年、月、日"] },
    fun f =>
      if !f.effectiveDate.valid then .undetermined
      else FactStatus.ofBool (({ year := 2021, month := 4, day := 29 } : Ymd).le f.effectiveDate)⟩
@@ -344,16 +402,17 @@ theorem art32_edges :
     art32.expected ⟨{ year := 2021, month := 2, day := 29 }⟩ = .undetermined := by
   decide
 
--- 逐模型核对主法源条号、款号，防止条文错位。
 example :
-    [(art24.reading.source.provision.article.base, art24.reading.source.provision.paragraph),
-     (art25.reading.source.provision.article.base, art25.reading.source.provision.paragraph),
-     (art26Support.reading.source.provision.article.base, art26Support.reading.source.provision.paragraph),
-     (art26Procurement.reading.source.provision.article.base, art26Procurement.reading.source.provision.paragraph),
-     (art26Tax.reading.source.provision.article.base, art26Tax.reading.source.provision.paragraph),
-     (art27.reading.source.provision.article.base, art27.reading.source.provision.paragraph),
-     (art31.reading.source.provision.article.base, art31.reading.source.provision.paragraph),
-     (art32.reading.source.provision.article.base, art32.reading.source.provision.paragraph)] =
-      [(24, "1"), (25, "1"), (26, "1"), (26, "2"), (26, "3"), (27, "1"), (31, "1"), (32, "1")] := rfl
+    [art24.reading.source,
+     art25.reading.source,
+     art26Support.reading.source,
+     art26Procurement.reading.source,
+     art26Tax.reading.source,
+     art27ReportRight.reading.source,
+     art27.reading.source,
+     art31.reading.source,
+     art32.reading.source].map
+      (fun r => (r.provision.article.base, r.provision.paragraph)) =
+    [(24, "1"), (25, "1"), (26, "1"), (26, "2"), (26, "3"), (27, "1"), (27, "1"), (31, "1"), (32, "1")] := rfl
 
 end CnLaw.Semantics.FoodWaste.FinalProvisions

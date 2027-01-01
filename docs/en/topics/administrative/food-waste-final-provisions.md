@@ -2,40 +2,28 @@
 
 [中文](../../../topics/administrative/food-waste-final-provisions.md) · [Lean model](../../../../CnLaw/Semantics/Administrative/FoodWaste/FinalProvisions.lean) · [Mapping shard](../../mapping/administrative/food-waste-final-provisions.md)
 
-The final thematic batch covers kitchen waste source reduction, nutrition monitoring/popularisation, government support/procurement/tax policy, report handling, local measures and commencement.
+[Anti-Food Waste Law of the PRC](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_5f92392ecaa14e048bd9a673715c20ca.html) (`cn_04_074`, [Presidential Order No. 78](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=88907), promulgated and effective on 2021-04-29).
 
-## Source and scope
+## Rule and limits
 
-- PRC Anti-Food Waste Law (`cn_04_074`, adopted and effective 2021-04-29).
-- Does not duplicate existing modules or the previous three batches; covers 6 articles with 8 models and completes 32/32 open PR coverage of the Law.
-- Not included: specific findings on kitchen waste reduction, nutrition monitoring, procurement/tax policy, report handling and local measures.
+This topic covers Articles 24–27 and 31–32. The duties in Article 24, Article 26(2) and the second sentence of Article 27 depend respectively on generating kitchen waste, relevant government procurement and receipt of a report by a department or organ. When the trigger is absent, a positive result means only that the duty was not triggered. A negative result requires both an established trigger and disproved performance.
 
-## Boundary checked by the model
+For Article 26(2), a procurement known to help prevent waste satisfies the condition even if its status as government procurement is uncertain. If scope is uncertain and the benefit is disproved or unknown, the condition remains undetermined.
 
-- **Art. 24**: units, households and individuals generating kitchen waste must fulfil source reduction obligations according to law (conditional norm).
-- **Art. 25**: nutrition monitoring ∧ knowledge popularisation ∧ scientific dietary habits ∧ reduced disease risk.
-- **Art. 26**: county-level and above governments support research/technology development; government procurement conducive to preventing waste; State tax policies conducive to preventing waste (three paragraphs).
-- **Art. 27**: right to report discovered food waste ∧ receiving departments handle timely according to law.
-- **Art. 31**: provincial or prefecture-level cities/autonomous prefectures formulate local specific measures based on circumstances and needs.
-- **Art. 32**: in force from valid Gregorian date ≥ 2021-04-29; invalid undetermined.
+| Relevant government procurement | Helps prevent waste | Does not meet the requirement | Benefit uncertain |
+| --- | --- | --- | --- |
+| Yes | Established | Negated | Undetermined |
+| No | Established | Established | Established |
+| Uncertain | Established | Undetermined | Undetermined |
+
+Article 25 treats reducing disease risk as an aim of nutrition work, without requiring evidence of a fall in incidence. Article 26(1) and (3) address support measures and national tax policies respectively. Article 27 distinguishes the right to report to the relevant authorities from their handling duty on receipt. Article 31 is limited to the listed localities. Classification of purchases, performance, specific taxes and handling deadlines remain matters for external evidence and interpretation.
 
 ## Examples and boundaries
 
-- Conditional norm: no kitchen waste generation not triggered and holds; generation with obligation fulfilled holds; generation without fulfilment negated; undetermined facts propagate under strong Kleene semantics.
-- Conjunctive models hold where all listed items hold; negated where any is negated; undetermined where any is undetermined.
-- Art. 32: 2021-04-28 and 2021-01-01 not yet in force; 2021-04-29, 2021-04-30 and 2022-04-29 in force; 2021-13-01 and 2021-02-29 invalid dates undetermined.
+- A private restaurant buying small-portion equipment on its own account is outside Article 26(2) whatever the benefit. A relevant government procurement that demonstrably fails the requirement gives a negative result.
+- A person or organisation discovering waste by food producers, operators or others may report it to the relevant authorities. No prior report or handling result is required. Delay after receipt fails the duty even if handling is otherwise lawful.
+- Under Article 32 the law had not commenced on 2021-04-28 and commenced on 2021-04-29. The invalid date 2021-02-29 leaves the result undetermined.
 
-## Questions for legal review
+## Verification
 
-1. **"Kitchen waste source reduction obligation" in Art. 24**: alignment with the Solid Waste Pollution Prevention Law.
-2. **"Tax policies conducive to preventing food waste" in Art. 26**: specific taxes and incentives.
-3. **"Effective from the date of promulgation" in Art. 32**: whether the promulgation date is 2021-04-29 and same-day effect.
-
-## Scope and validation
-
-- The model proves the logical consequence of the conditions in Arts. 24–27, 31–32 for given fact inputs; determining elements and facts is external and does not replace adjudication.
-- `lake build CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions`: passed.
-- `python scripts/check_semantics_conformance.py --base origin/main`: 0 architectural issues for this module.
-- All eight models provide dual iff characterisations (`.established` and `.negated` via `*_negated_iff`), which together exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Administrative/FoodWaste/FinalProvisions.lean --check-downstream`: 24 candidates (24 valid, 0 invalid), 24/24 killed, 0 survived.
-- `#print axioms` for public theorems uses only `propext`, `Classical.choice`, `Quot.sound`.
+`lake build CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions`

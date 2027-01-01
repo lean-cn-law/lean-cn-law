@@ -33,6 +33,12 @@
     "law_id": "cn_04_074",
     "article": "27",
     "module": "CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.FinalProvisions.art27_report_right_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions",
     "theorem": "CnLaw.Semantics.FoodWaste.FinalProvisions.art27_iff"
   },
   {
