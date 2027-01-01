@@ -375,6 +375,12 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Reference.Competition
 #print axioms CnLaw.Syntax.NodeCompetition.coverage_certified_getElem
 #print axioms CnLaw.Syntax.NodeCompetition.coverage_certified_size
+-- CnLaw.Kernel.Syntax.Reference.Competition.Deadline
+#print axioms CnLaw.Syntax.NodeCompetition.OpeningKnowledgeEvidence.negated_same_anchor
+#print axioms CnLaw.Syntax.NodeCompetition.OpeningKnowledgeEvidence.unknown_anchor
+#print axioms CnLaw.Syntax.NodeCompetition.deadline_anchor_opposition
+#print axioms CnLaw.Syntax.NodeCompetition.deadline_missing_anchor_unknown
+#print axioms CnLaw.Syntax.NodeCompetition.same_deadline_anchor_no_competition
 -- CnLaw.Kernel.Syntax.Reference.Competition.Selected
 #print axioms CnLaw.Syntax.Static.Readings.candidate_key
 #print axioms CnLaw.Syntax.Static.Readings.candidates_keys
@@ -739,6 +745,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.TimePeriod.adjustForHoliday_workday_unchanged
 #print axioms CnLaw.TimePeriod.checkDeadline_last_day_requires_clock
 #print axioms CnLaw.TimePeriod.checkLimitationStatus_after_expiry
+#print axioms CnLaw.TimePeriod.checkPeriodAt_after_adjusted
+#print axioms CnLaw.TimePeriod.checkPeriodAt_before_raw
 #print axioms CnLaw.TimePeriod.computePeriodEnd_excludeStart_gt
 #print axioms CnLaw.TimePeriod.computePeriodEnd_valid
 #print axioms CnLaw.TimePeriod.daysBeforeYear_succ

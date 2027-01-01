@@ -111,6 +111,7 @@ import CnLaw.Kernel.Syntax.Query.SourceQueries.RelationFrames
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Kernel.Syntax.Reference.AttachmentChoice
 import CnLaw.Kernel.Syntax.Reference.Competition
+import CnLaw.Kernel.Syntax.Reference.Competition.Deadline
 import CnLaw.Kernel.Syntax.Reference.Competition.Proofs
 import CnLaw.Kernel.Syntax.Reference.Competition.Selected
 import CnLaw.Kernel.Syntax.Reference.CompetitionConditions

@@ -989,6 +989,52 @@ def checkDeadline (startDay lastDay eventDay : Ymd)
       else .unknown .invalidClockTime
   else .determined .timely
 
+/-- Evaluate a period at an observed act, without demanding holiday or final-day
+clock evidence when the act is strictly before the unadjusted final day.
+The date arithmetic, holiday rollover and closing-time comparison are the
+existing period primitives. The nominal end is calculated only once. -/
+def checkPeriodAt (start event : Ymd) (spec : PeriodSpec) (startRule : StartRule)
+    (holidayPolicy : HolidayPolicy) (sched : DaySchedule)
+    (clock : Option (Nat × Nat)) : TimeOutcome DeadlineStatus :=
+  if !event.valid then .unknown .invalidDate
+  else if event.lt start then .unknown .chronologyViolation
+  else match computeRawPeriodEnd start spec startRule sched with
+  | .unknown reason => .unknown reason
+  | .determined rawEnd =>
+    if event.lt rawEnd then .determined .timely
+    else match holidayPolicy with
+      | .noRollover => checkDeadline start rawEnd event clock
+      | .rolloverToNextWorkday =>
+        (adjustForHoliday sched rawEnd).bind fun last => checkDeadline start last event clock
+
+/-- Before the nominal end, a missing holiday adjustment is not an unknown
+timeliness judgment. The source-bound application still needs the actual
+start and period evidence. -/
+theorem checkPeriodAt_before_raw (start event rawEnd : Ymd) (spec : PeriodSpec)
+    (rule : StartRule) (policy : HolidayPolicy) (sched : DaySchedule)
+    (clock : Option (Nat × Nat)) (valid : event.valid = true)
+    (chronology : event.lt start = false)
+    (raw : computeRawPeriodEnd start spec rule sched = .determined rawEnd)
+    (before : event.lt rawEnd = true) :
+    checkPeriodAt start event spec rule policy sched clock = .determined .timely := by
+  simp [checkPeriodAt,valid,chronology,raw,before]
+
+/-- A verified adjusted end strictly before the observed act establishes
+expiry, independently of any same-day closing-time observation. -/
+theorem checkPeriodAt_after_adjusted (start event rawEnd last : Ymd)
+    (spec : PeriodSpec) (rule : StartRule) (sched : DaySchedule)
+    (clock : Option (Nat × Nat)) (startValid : start.valid = true)
+    (eventValid : event.valid = true) (lastValid : last.valid = true)
+    (chronology : event.lt start = false) (endChronology : last.lt start = false)
+    (raw : computeRawPeriodEnd start spec rule sched = .determined rawEnd)
+    (notBeforeRaw : event.lt rawEnd = false)
+    (adjusted : adjustForHoliday sched rawEnd = .determined last)
+    (later : last.lt event = true) :
+    checkPeriodAt start event spec rule .rolloverToNextWorkday sched clock =
+      .determined .expired := by
+  simp [checkPeriodAt,eventValid,chronology,raw,notBeforeRaw,adjusted,
+    TimeOutcome.bind,checkDeadline,startValid,lastValid,endChronology,later]
+
 /-! ### Period & Holiday Rollover Theorems -/
 
 private theorem adjustForHoliday_go_spec (sched : DaySchedule) :
