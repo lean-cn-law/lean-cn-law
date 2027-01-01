@@ -1,3 +1,4 @@
+import tests.fixtures.authoring.support.StaticSourceFixture
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Tree.Predication
@@ -857,7 +858,7 @@ private def governedContentChecks (edition : Edition) : Option Bool := do
   let .clauseObservation a _ _ (some ag) := first.role | none
   let .clauseObservation b _ _ (some bg) := second.role | none
   guard (ag == bg && ag.governor.occurrence == order.id && ag.participant.occurrence == agency.id &&
-    ag.role == .xcomp && ag.thematicRole == .agent && ag.concreteParticipant == issuer &&
+    ag.role == .xcomp && ag.participantRole == .thematic .agent && ag.concreteParticipant == issuer &&
     ag.concreteRecipient == recipient && a.subject.isNone && b.subject.isNone &&
     a.predicate.occurrence == remove.id && b.predicate.occurrence == restore.id &&
     a.object.any (·.occurrence == outlet.id) && b.object.any (·.occurrence == state.id))
@@ -1133,3 +1134,70 @@ private def collection : List GornAddress × List ConditionOperandGeometry :=
   observedConditionSlotsOfBindings bindings >>= ObservedConditionInput.fromSlots false).any
   (fun (read : ObjectId → FactStatus) => read left == .undetermined && read right == .negated)
 end ObservedGeometryChecks
+
+namespace ExplicitSubjectClauseCondition
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+open AuthoringFixtureSupport
+edition_family for registered "fixture.explicit-subject-condition" titled "Explicit subject condition" where
+  enacted ("initial",20260101)
+
+formalized_article sample retained_from .enactedinitial where
+  | S authorization source 1 "1"
+    | NOUN "applicant" .nsubj => model applicant : ObjectRef :=
+        (.category ⟨"fixture.actor.system"⟩ ⟨"fixture.actor.applicant"⟩)
+    | S .adjunction .advcl condition
+      | ADP "by"
+      | PROPN "board" .nsubj => model board : ObjectId := ⟨"fixture.board"⟩
+      | VERB "accept" => model approval : ObjectId := ⟨"fixture.approve"⟩
+    | VERB
+      | AUX "may" .aux => model mode : NKind := .permission
+      | VERB "issue" => model issue : ObjectId := ⟨"fixture.issue"⟩
+      | NOUN "permit" .obj => model document : ObjectId := ⟨"fixture.permit"⟩
+
+private def check : Bool := (show Option Bool from do
+  let provision := sample.key `authorization
+  let db ← archive [sample] editionFamily.reference? [.enactedinitial]
+    (fun k _ => if k == provision then some (1,"1","applicantbyboardacceptmayissuepermit") else none)
+  let s ← (db.atEdition provision .enactedinitial).toOption
+  let root ← (query s `authorization).toOption
+  let board ← field s `authorization.board
+  let approval ← field s `authorization.approval
+  let issue ← field s `authorization.issue
+  let person := oid "case.applicant"
+  let plan ← (root.locatedConditionDemands (0 : Nat) person).toOption
+  let [(name,key)] := plan.demands | none
+  let .clauseObservation clause qualifiers objectQualifiers (some governance) := key.role | none
+  guard (name == `authorization.approval && clause.predicate.occurrence == approval.id &&
+    clause.predicate.identity == some (oid "approve") && clause.object.isNone &&
+    clause.subject == some ⟨board.id,oid "board"⟩ &&
+    qualifiers.isEmpty && objectQualifiers.isEmpty &&
+    governance.governor.occurrence == issue.id && governance.role == .advcl &&
+    governance.participantRole == .grammaticalSubject &&
+    governance.participant == ⟨board.id,.object (oid "board")⟩ &&
+    governance.concreteParticipant == oid "board" &&
+    governance.concreteRecipient == person)
+  let wrongRole := FactRole.clauseObservation clause qualifiers objectQualifiers
+    (some {governance with concreteParticipant := oid "other.board"})
+  let wrongIssuer : FactKey Nat := {key with role := wrongRole}
+  let wrongPerson ← (root.locatedConditionDemands (0 : Nat) (oid "other.applicant")).toOption
+  let wrongEvent ← (root.locatedConditionDemands (1 : Nat) person).toOption
+  guard (plan.evaluate .established [(key,.established)] == .established &&
+    plan.evaluate .established [(key,.negated)] == .negated &&
+    plan.evaluate .established [] == .undetermined &&
+    plan.evaluate .established [(wrongIssuer,.established)] == .undetermined &&
+    [wrongPerson,wrongEvent].all (fun wrong =>
+      plan.evaluate .established (wrong.demands.map fun (_,fact) => (fact,.established)) == .undetermined))
+  let changed ← selectedEdit s (fun i row => if i == board.id then
+    {row with grammar.dependency := some .obj} else row)
+  let bad ← (changed.atEdition provision .enactedinitial).toOption
+  let node ← (query bad `authorization).toOption
+  guard ((node.locatedConditionDemands (0 : Nat) person).toOption.isNone)
+  let classified ← selectedEdit s (fun i row => if i == board.id then
+    {row with value := row.value.map (fun bindings => bindings.map fun value =>
+      {value with identity := none, referent := some (.category ⟨"fixture.actor.system"⟩ ⟨"fixture.board"⟩)})}
+    else row)
+  let bad ← (classified.atEdition provision .enactedinitial).toOption
+  let node ← (query bad `authorization).toOption
+  return (node.locatedConditionDemands (0 : Nat) person).toOption.isNone).getD false
+#guard check
+end ExplicitSubjectClauseCondition

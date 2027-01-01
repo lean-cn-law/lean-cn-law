@@ -97,7 +97,7 @@ Case parties are distinct from source actor identities or categories. -/
 structure SourceClausalGovernance where
   governor : SourcePredicateOccurrence
   role : UD.DepRel
-  thematicRole : ArgumentStructure.ThetaRole
+  participantRole : ParticipationRole
   participant : SourceObjectOccurrence ObjectRef
   participantQualifications : List SourceQualificationOccurrence
   concreteParticipant : ObjectId

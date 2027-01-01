@@ -2020,6 +2020,46 @@ private def ConditionInput.directParticipation (input : ConditionInput s)
   let .participation role := key.role | throw .wrongSource
   return ⟨s.record.site,input.owner.id,event,.actorParticipation person role⟩
 
+/-- A marked adverbial condition with an overt concrete subject observes
+that subject's own event, even when its object is genuinely unexpressed.
+The governing case actor remains distinct from the embedded subject. A
+class reference or an absent/competing subject cannot supply a concrete
+participant here. No object or thematic agency is inferred. -/
+private def Cursor.explicitSubjectClauseDemand (root : Cursor s) (input : ConditionInput s)
+    (event : T) (person : ObjectId) : Except Failure (Option (FactKey T)) := do
+  let some parts := root.children | throw .invalidTree
+  let scopes := parts.filter fun part =>
+    let g := part.node.row.grammar
+    g.adjunction && g.dependency == some .advcl &&
+      part.node.start ≤ input.owner.node.start && input.owner.id ≤ part.id
+  if scopes.isEmpty then return none
+  let [scope] := scopes | throw .conflict
+  let some localParts := scope.children | throw .invalidTree
+  let subjects := localParts.filter (·.node.row.grammar.dependency == some .nsubj)
+  if subjects.isEmpty then return none
+  let [subject] := subjects | throw .conflict
+  let [clause] ← scope.adverbialPredications | throw .conflict
+  unless clause.subject.any (·.id == subject.id) &&
+      input.binding.id == clause.predicate.id &&
+      [scope.id,clause.predicate.id].contains input.owner.id do throw .wrongSource
+  if (← clause.sourceObject).isSome then return none
+  let [matrix] := parts.filter (fun p =>
+    let g := p.node.row.grammar
+    g.category == .lex .VERB && !g.adjunction && g.dependency.isNone) | throw .conflict
+  let [actor] := parts.filter (·.node.row.grammar.dependency == some .nsubj) | throw .conflict
+  let frame ← matrix.owningPredicateContent
+  unless frame.subject.any (·.id == actor.id) && frame.predicate.id != clause.predicate.id do throw .wrongSource
+  let (actual,subjectQualifications,objectQualifications) ← clause.qualifiedSourceOccurrence
+  let some participant := actual.subject | throw .missingField
+  unless actual.object.isNone && objectQualifications.isEmpty do throw .wrongSource
+  let governance : SourceClausalGovernance :=
+    ⟨← frame.predicate.predicateOccurrence,.advcl,.grammaticalSubject,
+      participant.asReference,subjectQualifications,participant.identity,person⟩
+  -- The concrete participant in this required observation is the source's
+  -- actual declared individual, not a finding that it approved anything.
+  return some ⟨s.record.site,input.owner.id,event,
+    .clauseObservation actual subjectQualifications objectQualifications (some governance)⟩
+
 /-- Read one operand through the ordinary source geometry. Both the
 one-occurrence binder and composite case evidence use this single reader. -/
 def LocatedConditionPlan.ordinaryDemand (located : LocatedConditionPlan s) (root : Cursor s)
@@ -2028,6 +2068,8 @@ def LocatedConditionPlan.ordinaryDemand (located : LocatedConditionPlan s) (root
   unless inputs.any (fun actual => actual.name == input.name && actual.owner.id == input.owner.id &&
       actual.binding.id == input.binding.id) && root.node.start ≤ input.owner.node.start &&
       input.owner.id ≤ root.id do throw .wrongSource
+  if let some observed ← root.explicitSubjectClauseDemand input event person then
+    return observed
   if let some (actor,_,condition) := root.directConditionalScope then
     let some parts := condition.children | throw .invalidTree
     let branches := parts.filter (fun part =>
@@ -2318,7 +2360,7 @@ def PredicateContent.clausalGovernanceSource (frame : PredicateContent s)
 def ClausalGovernanceSource.demands (source : ClausalGovernanceSource s)
     (event : T) (issuer recipient : ObjectId) : List (FactKey T) :=
   let governance : SourceClausalGovernance :=
-    ⟨source.governor,source.role,.agent,source.participant,source.participantQualifications,issuer,recipient⟩
+    ⟨source.governor,source.role,.thematic .agent,source.participant,source.participantQualifications,issuer,recipient⟩
   source.contents.map fun clause =>
     ⟨s.record.site,clause.clause.predicate.occurrence,event,.clauseObservation
       clause.clause clause.subjectQualifications clause.objectQualifications (some governance)⟩
