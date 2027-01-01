@@ -66,6 +66,18 @@ window.addEventListener('load', async () => {
     check(document.querySelectorAll('#tree-panel .tree-row').length===2,'initial tree not first layer');
     check(document.getElementById('inspector').hidden,'default inspector not hidden');
     check(!document.getElementById('competition-details')&&!document.getElementById('norm-details'),'empty cards rendered');
+    check(!document.getElementById('facts-details')&&!document.querySelector('#term-list button'),'duplicate or eager node index');
+    document.querySelector('#term-details > summary').click();
+    for(let n=0;n<100&&!document.querySelector('#term-list button');n++)await new Promise(r=>setTimeout(r,10));
+    check(document.querySelectorAll('#term-list button').length===2,'same-span parent/child not independently indexed');
+    for (const [key,expected] of [['','Fixture parent'],['0','Fixture child']]) {
+      const item=document.querySelector('#term-list [data-term="'+key+'"]');
+      check(!!item,'missing exact node entry');item.focus();item.click();
+      check(document.querySelectorAll('#inspector .fact').length===1&&document.querySelector('#inspector .fact').textContent===expected,'wrong exact node facts');
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+      check(document.activeElement===item,'index focus or DOM lost');
+    }
+
     let node=document.querySelector('#tree-panel [data-node="0"]');node.click();
     check(!document.getElementById('inspector').hidden&&document.activeElement.id==='drawer-close','node panel focus');
     document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
@@ -106,7 +118,7 @@ window.addEventListener('load', async () => {
                     # Nonlegal typed test fixture, not a legal model or approval.
                     data=dict(current=True,revision="test-fixture",source=dict(registration="registered",
                         law="fixture",edition="v501",articleKey="1",quotation="Test sentence.",identity="fixture",
-                        position=dict(articleKey="1",path=[1,1],sha256="test")),facts=[],
+                        position=dict(articleKey="1",path=[1,1],sha256="test")),facts=[dict(path=[],kind="syntacticCategory",text="Fixture parent"),dict(path=[0],kind="dependency",text="Fixture child")],
                         tree=dict(nodeId=1,first=0,stop=14,children=[dict(nodeId=2,first=0,stop=14,text="Test sentence.")]))
                 elif m := re.fullmatch(r"/law-review-data/v(\d+)\.json", self.path):
                     i = int(m[1]); requests.append(i); v = versions[i]
