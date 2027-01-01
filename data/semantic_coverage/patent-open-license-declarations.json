@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_003",
+    "article": "50",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentOpenLicenseDeclarations",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentOpenLicenseDeclarations.art50_paragraph1_license_iff"
+  }
+]
