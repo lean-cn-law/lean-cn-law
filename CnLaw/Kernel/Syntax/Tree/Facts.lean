@@ -485,6 +485,23 @@ structure ConditionInputPoint (index : Index Label Bindings) where
   bindingNamed : index.named[name]? = some bindingId
   bindingLocated : index.nodes[bindingId]? = some bindingNode
 
+private def Index.conditionInputPoint (index : Index Label Bindings)
+    (rootId : Nat) (rootNode : Occurrence Label Bindings)
+    (coordinate : Lean.Name × Nat) : Except ConditionError (ConditionInputPoint index) :=
+  let (name,location) := coordinate
+  match ownerFound : index.nodes[location]? with
+  | none => .error .invalidScope
+  | some owner =>
+    match named : index.named[name]? with
+    | none => .error (.unresolvedInput name)
+    | some binding =>
+      match bindingFound : index.nodes[binding]? with
+      | none => .error (.unresolvedInput name)
+      | some node => do
+        unless owner.row.input == some name && owner.start ≤ binding && binding ≤ location &&
+            rootNode.start ≤ owner.start && location ≤ rootId do throw .invalidScope
+        return ⟨name,location,owner,ownerFound,binding,node,named,bindingFound⟩
+
 /-- The original exact condition-location checks, on the one source
 index. The governing node is read from its actual position, not supplied
 by a caller. The checked owner and named binding are retained together;
@@ -495,19 +512,74 @@ def Index.conditionInputPoints (index : Index Label Bindings)
   unless names == locations.map Prod.fst && names.Nodup &&
       (locations.map Prod.snd).Nodup do throw .invalidScope
   let some rootNode := index.nodes[rootId]? | throw .invalidScope
-  locations.mapM fun (name,location) =>
-    match ownerFound : index.nodes[location]? with
-    | none => .error .invalidScope
-    | some owner =>
-      match named : index.named[name]? with
-      | none => .error (.unresolvedInput name)
-      | some binding =>
-        match bindingFound : index.nodes[binding]? with
-        | none => .error (.unresolvedInput name)
-        | some node => do
-          unless owner.row.input == some name && owner.start ≤ binding && binding ≤ location &&
-              rootNode.start ≤ owner.start && location ≤ rootId do throw .invalidScope
-          return ⟨name,location,owner,ownerFound,binding,node,named,bindingFound⟩
+  locations.mapM (index.conditionInputPoint rootId rootNode)
+
+private theorem Index.conditionInputPoint_coordinates (index : Index Label Bindings)
+    (rootId : Nat) (rootNode : Occurrence Label Bindings) (coordinate : Lean.Name × Nat)
+    (point : ConditionInputPoint index)
+    (checked : index.conditionInputPoint rootId rootNode coordinate = .ok point) :
+    (point.name,point.ownerId) = coordinate := by
+  obtain ⟨name,location⟩ := coordinate
+  simp only [Index.conditionInputPoint] at checked
+  split at checked
+  · cases checked
+  · split at checked
+    · cases checked
+    · split at checked
+      · cases checked
+      · simp only [bind,Except.bind] at checked
+        split at checked
+        · change Except.ok _ = Except.ok point at checked
+          injection checked with equal
+          subst point
+          rfl
+        · cases checked
+
+private theorem checkedMapM_projection {A B F : Type} (rows : List A)
+    (read : A → Except F B) (project : B → A)
+    (point : ∀ row result, read row = .ok result → project result = row)
+    (results : List B) (checked : rows.mapM read = .ok results) :
+    results.map project = rows := by
+  induction rows generalizing results with
+  | nil =>
+    change Except.ok [] = Except.ok results at checked
+    cases checked
+    rfl
+  | cons head tail ih =>
+    cases first : read head with
+    | error issue => simp [List.mapM_cons,first,bind,Except.bind] at checked
+    | ok value =>
+      cases rest : tail.mapM read with
+      | error issue => simp [List.mapM_cons,first,rest,bind,Except.bind] at checked
+      | ok values =>
+        simp only [List.mapM_cons,first,rest,bind,Except.bind] at checked
+        change Except.ok (value :: values) = Except.ok results at checked
+        cases checked
+        simp only [List.map_cons,point head value first,ih values rest]
+
+/-- On success the original checked index walk retains each exact ordered
+owner coordinate; the original distinct-owner requirement also holds. -/
+theorem Index.conditionInputPoints_coordinates (index : Index Label Bindings)
+    (rootId : Nat) (names : List Lean.Name) (locations : List (Lean.Name × Nat))
+    (points : List (ConditionInputPoint index))
+    (checked : index.conditionInputPoints rootId names locations = .ok points) :
+    points.map (fun point => (point.name,point.ownerId)) = locations ∧
+      (locations.map Prod.snd).Nodup := by
+  unfold Index.conditionInputPoints at checked
+  by_cases valid : (names == locations.map Prod.fst && names.Nodup &&
+      (locations.map Prod.snd).Nodup) = true
+  · simp only [valid,ite_true,bind,Except.bind] at checked
+    cases located : index.nodes[rootId]? with
+    | none => simp [located] at checked
+    | some rootNode =>
+      have mapped : locations.mapM (index.conditionInputPoint rootId rootNode) =
+          .ok points := by
+        simpa only [located] using checked
+      refine ⟨checkedMapM_projection locations _ _
+        (index.conditionInputPoint_coordinates rootId rootNode) points mapped,?_⟩
+      simp only [Bool.and_eq_true,decide_eq_true_eq] at valid
+      exact valid.2
+  · simp [valid,bind,Except.bind] at checked
 
 -- Hydration only attaches these already checked coordinates to the exact
 -- selected source. The edition/site and all later evidence checks belong
@@ -782,18 +854,45 @@ structure SourceConditionPlan (Result : Type := FactStatus) where
   site : Site
   anchors : List (Lean.Name × Nat)
 
+private def ConditionInput.anchorMatches {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (input : ConditionInput s) (anchor : Cursor s) : Bool :=
+  anchor.id == input.owner.id || anchor.id == input.binding.id ||
+      (anchor.node.children.isEmpty && input.binding.node.children.contains anchor.id &&
+        [PhraseStructure.Cat.lex .ADJ,.lex .VERB].contains anchor.node.row.grammar.category) ||
+      (anchor.node.row.grammar.category == .lex .NOUN &&
+        anchor.node.start ≤ input.owner.node.start && input.owner.id ≤ anchor.id)
+
 private def LocatedConditionPlan.checkAnchors {E Result : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} (located : LocatedConditionPlan s Result)
     (anchors : List (Cursor s)) : Except Failure Unit := do
   unless located.plan.inputs == located.inputs.map (·.name) &&
       located.inputs.length == anchors.length && (anchors.map (·.id)).Nodup do throw .conflict
   for (input,anchor) in located.inputs.zip anchors do
-    unless anchor.id == input.owner.id || anchor.id == input.binding.id ||
-        (anchor.node.children.isEmpty && input.binding.node.children.contains anchor.id &&
-          [PhraseStructure.Cat.lex .ADJ,.lex .VERB].contains anchor.node.row.grammar.category) ||
-        (anchor.node.row.grammar.category == .lex .NOUN &&
-          anchor.node.start ≤ input.owner.node.start && input.owner.id ≤ anchor.id) do throw .wrongSource
+    unless input.anchorMatches anchor do throw .wrongSource
   return ()
+
+private theorem ownerAnchorLoop {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (inputs : List (ConditionInput s)) :
+    (forIn (inputs.zip (inputs.map (·.owner))) PUnit.unit fun (input,anchor) _ => do
+      unless input.anchorMatches anchor do throw Failure.wrongSource
+      return ForInStep.yield PUnit.unit) = (Except.ok PUnit.unit : Except Failure PUnit) := by
+  induction inputs with
+  | nil => rfl
+  | cons input rest ih =>
+    have own : input.anchorMatches input.owner = true := by
+      simp [ConditionInput.anchorMatches]
+    have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+    simp only [List.map_cons,List.zip_cons_cons,List.forIn_cons,own,ite_true,
+      pureOk,bind,Except.bind]
+    exact ih
+
+private theorem ownerAnchorCoordinates {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (inputs : List (ConditionInput s)) :
+    (inputs.map (·.name)).zip ((inputs.map (·.owner)).map (·.id)) =
+      inputs.map (fun input => (input.name,input.owner.id)) := by
+  induction inputs with
+  | nil => rfl
+  | cons input rest ih => simp only [List.map_cons,List.zip_cons_cons,ih]
 
 /-- Freeze the exact anchors of a source reader. A reader selects its owner,
 binding or actual enclosing nominal holder using its existing geometry.
@@ -803,6 +902,28 @@ def LocatedConditionPlan.certify {E Result : Type} {db : Registry E} {key : Prov
     (anchors : List (Cursor s)) : Except Failure (SourceConditionPlan Result) := do
   located.checkAnchors anchors
   return ⟨located.plan,s.record.site,(located.inputs.map (·.name)).zip (anchors.map (·.id))⟩
+
+/-- The original location certificate succeeds on its own exact distinct
+owners. This checks no observation and supplies no additional legal meaning. -/
+theorem LocatedConditionPlan.certify_owners {E Result : Type} {db : Registry E}
+    {key : ProvisionId} {s : Selected db key} (located : LocatedConditionPlan s Result)
+    (names : located.plan.inputs = located.inputs.map (·.name))
+    (distinct : (located.inputs.map fun input => input.owner.id).Nodup) :
+    ∃ certificate, located.certify (located.inputs.map (·.owner)) = .ok certificate ∧
+      certificate.site = s.record.site ∧
+      certificate.anchors = located.inputs.map (fun input => (input.name,input.owner.id)) := by
+  have checked : located.checkAnchors (located.inputs.map (·.owner)) = .ok () := by
+    unfold LocatedConditionPlan.checkAnchors
+    simp [names,List.map_map,Function.comp_def,distinct,bind,Except.bind]
+    have loop := ownerAnchorLoop located.inputs
+    simp only [bind,Except.bind] at loop
+    rw [loop]
+    rfl
+  refine ⟨⟨located.plan,s.record.site,located.inputs.map
+    (fun input => (input.name,input.owner.id))⟩,?_,rfl,rfl⟩
+  simp only [LocatedConditionPlan.certify,checked,bind,Except.bind]
+  rw [ownerAnchorCoordinates]
+  rfl
 
 /-- Replacing only the formula of an already checked operand roster
 preserves the exact source and anchor authentication. This is an equality

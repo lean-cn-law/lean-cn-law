@@ -114,6 +114,36 @@ def PreparedGroupingReadings.mathematicalProgram (group : PreparedGroupingReadin
   let some (_,first) := group.plans.head? | throw .missingEvidence
   checkedGroupingProgram group (first.inputs.map fun operand => (operand.name,operand.owner.id))
 
+
+/-- Materialize the existing mathematical program from the one already
+prepared grouping and its exact distinct owner roster. No case observation
+or reading adoption follows from this proof. -/
+theorem PreparedGroupingReadings.mathematicalProgram_fromOwners
+    (group : PreparedGroupingReadings s)
+    (nonempty : group.alternatives ≠ [])
+    (distinct : (group.inputs.map fun input => input.owner.id).Nodup)
+    (keys : group.alternatives.map (·.key) = group.roster.keys) :
+    ∃ program, group.mathematicalProgram = .ok program ∧
+      program.anchors = group.inputs.map (fun input => (input.name,input.owner.id)) ∧
+      program.formulas = group.alternatives.map (fun alternative => (alternative.key,alternative.formula)) := by
+  cases found : group.alternatives with
+  | nil => exact False.elim (nonempty found)
+  | cons first rest =>
+    obtain ⟨certificate,certified,site,anchors⟩ :=
+      (first.located group.inputs).certify_owners rfl distinct
+    let program : PreparedGroupingProgram :=
+      ⟨group.inputs.map (fun input => (input.name,input.owner.id)),
+        group.alternatives.map (fun alternative => (alternative.key,alternative.formula))⟩
+    refine ⟨program,?_,rfl,by simp [program,found]⟩
+    have actualKeys : ((first :: rest).map fun alternative =>
+        (alternative.key,alternative.formula)).map Prod.fst = group.roster.keys := by
+      simpa only [List.map_map,Function.comp_def,← found] using keys
+    have firstInputs : (first.located group.inputs).inputs = group.inputs := rfl
+    rw [firstInputs] at certified anchors
+    simp only [List.map_cons,List.map_map,Function.comp_def] at actualKeys
+    simp [PreparedGroupingReadings.mathematicalProgram,PreparedGroupingReadings.plans,
+      firstInputs,checkedGroupingProgram, found,certified,site,anchors,
+      Function.comp_def,actualKeys,program,bind,Except.bind] <;> rfl
 /-- Same existing evidence and source certificate readers for every
 alternative. A changed input, owner, event or role cannot be hidden by
 an identical candidate name. Structural errors remain errors. -/
