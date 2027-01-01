@@ -1,0 +1,20 @@
+{
+  "id": "payment_settlement_measures",
+  "department": "CivilCommercial",
+  "local_file": "corpus/payment_settlement_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=38763",
+  "title_zh": "支付结算办法",
+  "title_en": "Measures for the Administration of Payment and Settlement",
+  "norm_level": "normativeDocument",
+  "enacted_date": "1997-09-19",
+  "amended_date": "1997-09-19",
+  "effective_date": "1997-12-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "72fdfbdb791e770e49f2b59ac5d02dba30991eb1458d93cb7d2d5df4150b5cc3",
+  "bytes": 89506,
+  "lines": 1163,
+  "document_number": "银发〔1997〕393号"
+}
