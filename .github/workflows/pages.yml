@@ -11,6 +11,12 @@ on:
       - "scripts/generation/__init__.py"
       - "scripts/generation/site_output.py"
       - "scripts/build_review.py"
+      - "scripts/build_law_review.py"
+      - "scripts/review_site_bundle.py"
+      - "scripts/review_source_explanations.py"
+      - "scripts/export_selected_review.py"
+      - "scripts/verification/generate_national_corpus_shards.py"
+      - "corpus/constitution-history/**"
       - "scripts/build_cross_review.py"
       - "scripts/cross_review.py"
       - "scripts/review_exchange.py"
@@ -58,12 +64,14 @@ on:
     workflows:
       - "Sync Status & Generated Registries"
       - "Sync Contributors Wall"
+      - "Verify Lean 4 Formalization & Corpus Sync"
     types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: read
+  actions: read
 
 jobs:
   build:
@@ -71,7 +79,14 @@ jobs:
     # main at completion, even if another commit followed the write-back.
     if: >-
       github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha != github.sha)
+      (github.event.workflow_run.conclusion == 'success' &&
+       ((github.event.workflow_run.name != 'Verify Lean 4 Formalization & Corpus Sync' &&
+         github.event.workflow_run.head_sha != github.sha) ||
+        (github.event.workflow_run.name == 'Verify Lean 4 Formalization & Corpus Sync' &&
+         github.event.workflow_run.event == 'workflow_dispatch' &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.head_branch == 'main' &&
+         github.event.workflow_run.head_sha == github.sha)))
     concurrency:
       group: pages-build
       # A newer build also reads the latest main. Never interrupt deployment.
@@ -92,8 +107,41 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
+      - name: Find exact approved review artifact (optional)
+        id: review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          sha="$(git rev-parse HEAD)"
+          # Only successful official main manual runs can have consumed a
+          # maintainer-approved source signature. Do not use PR artifacts.
+          run_ids="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+            --branch main --event workflow_dispatch --commit "$sha" --status success \
+            --limit 30 --json databaseId --jq '.[].databaseId')"
+          for run in $run_ids; do
+            [[ "$run" =~ ^[0-9]+$ ]]
+            count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" \
+              --jq '[.artifacts[] | select(.name=="law-review-current" and .expired==false)] | length')"
+            if [ "$count" = 1 ]; then
+              dest="$RUNNER_TEMP/approved-law-review"
+              gh run download "$run" --repo "$GITHUB_REPOSITORY" --name law-review-current --dir "$dest"
+              echo "bundle=$dest" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done
+
       - name: Build and check the complete site before upload
-        run: python3 scripts/build_site.py --check-links --output-dir build/site
+        env:
+          REVIEW_BUNDLE: ${{ steps.review.outputs.bundle }}
+        run: |
+          set -euo pipefail
+          if [ -n "$REVIEW_BUNDLE" ]; then
+            python3 scripts/build_site.py --check-links --output-dir build/site --law-review-bundle "$REVIEW_BUNDLE"
+          else
+            python3 scripts/build_site.py --check-links --output-dir build/site
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

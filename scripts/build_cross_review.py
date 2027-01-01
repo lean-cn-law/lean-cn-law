@@ -158,6 +158,7 @@ def render(root, raw, lang, portable=False):
             scripts.append(f'<script src="{prefix}assets/{name}"></script>')
     noscript = "Enable JavaScript to view cross-review batches." if en else "请启用 JavaScript 查看交叉复核批次。"
     script_tags = "\n".join(scripts)
+    law_review_link = '' if portable else ('<nav aria-label="法律原文" style="padding:10px 18px"><a href="../law-review.html">Read laws / sentence review</a></nav>' if en else '<nav aria-label="法律原文" style="padding:10px 18px"><a href="law-review.html">法律全文 · 逐句审阅</a></nav>')
     return f"""<!doctype html>
 <html lang="{'en' if en else 'zh-CN'}">
 <head>
@@ -167,6 +168,7 @@ def render(root, raw, lang, portable=False):
 {style}
 </head>
 <body>
+{law_review_link}
 <div id="cross-review"></div>
 <noscript>{noscript}</noscript>
 <script type="application/json" id="cross-data">{snapshot}</script>

@@ -47,6 +47,34 @@ def checked_row(stdout, edition, provision):
     return row
 
 
+def checked_edition(stdout, edition):
+    """Only native registered rows, in one edition, with unique logical identities."""
+    rows = []
+    seen = set()
+    locations = set()
+    for line in stdout.splitlines():
+        row = json.loads(line)
+        source = row.get("source", {})
+        identity = source.get("identity")
+        require(isinstance(identity, str) and identity and identity not in seen,
+                "missing or repeated selected identity")
+        row = checked_row(line, edition, identity)
+        position = source.get("position")
+        require(isinstance(position, dict) and isinstance(source.get("law"), str)
+                and isinstance(position.get("articleKey"), str)
+                and isinstance(position.get("path"), list)
+                and len(position["path"]) in (1, 2)
+                and all(type(n) is int and n > 0 for n in position["path"]),
+                "invalid printed source position")
+        location = (source["law"], position["articleKey"], tuple(position["path"]))
+        require(location not in locations, "repeated printed source position")
+        seen.add(identity)
+        locations.add(location)
+        rows.append(row)
+    require(rows, "empty selected edition")
+    return rows
+
+
 def render_selected(row, index, revision, language, source, artifact):
     workbench = dict(sourceRef=revision, groups=[dict(syntaxRows=[row])],
                      staticSelection=dict(source=source, artifact=artifact))
@@ -72,17 +100,20 @@ def select_packet(directory, source, artifact, edition, provision, index, langua
     # Seal the exact approved bytes in a fresh private directory before invoking Lean.
     # No law author file or per-edition generated module is compiled here.
     env = {**os.environ, "LEAN_NUM_THREADS": "1"}
-    subprocess.run(["lake", "build", "CnLawNormVerify.ReviewSyntaxFacts", "CnLaw.Kernel.Syntax.Tree.Corpus", "CnLaw.Generated.Corpus.Constitution"], cwd=root, env=env, check=True)
+    subprocess.run(["lake", "build", "CnLawNormVerify.ReviewEditionSelection", "CnLaw.Generated.Corpus.Constitution"], cwd=root, env=env, check=True)
     with tempfile.TemporaryDirectory(prefix="cnlaw-selected-review-") as temp:
         packet = Path(temp) / "law.bin"
         packet.write_bytes(data)
-        result = subprocess.run(["lake", "env", "lean", "-j1", "--run", "CnLawNormVerify/SelectedReviewCommand.lean", str(packet), str(count), edition, provision],
+        result = subprocess.run(["lake", "env", "lean", "-j1", "--run", "CnLawNormVerify/SelectedReviewCommand.lean", str(packet), str(count), edition, provision if provision is not None else "--all-provisions"],
                                 cwd=root, env=env, check=True, stdout=subprocess.PIPE, encoding="utf-8")
-        row = checked_row(result.stdout, edition, provision)
+        rows = checked_edition(result.stdout, edition) if provision is None else [checked_row(result.stdout, edition, provision)]
     now = catalog(root)
     # The same snapshot also includes every independent archive input.
     require(revision(root) == head and snapshot(root, now, generate(now)) == current, "sources changed during review")
-    return render_selected(row, index, head, language, source, artifact)
+    workbench = dict(sourceRef=head, groups=[dict(syntaxRows=rows)],
+                     staticSelection=dict(source=source, artifact=artifact))
+    project(workbench, index, language)
+    return workbench
 
 
 def main():
@@ -93,7 +124,9 @@ def main():
     parser.add_argument("--approved-source", required=True)
     parser.add_argument("--approved-artifact", required=True)
     parser.add_argument("--edition", required=True, help="exact registered edition reference key")
-    parser.add_argument("--provision", required=True, help="stable logical provision identity (not printed label)")
+    selected = parser.add_mutually_exclusive_group(required=True)
+    selected.add_argument("--provision", help="stable logical provision identity (not printed label)")
+    selected.add_argument("--all-provisions", action="store_true", help="all registered authored sources in one selected edition")
     parser.add_argument("--review-language", choices=LANGUAGES, required=True)
     args = parser.parse_args()
     require(args.output.resolve() != args.terminology.resolve() and args.output.resolve() not in {(args.packet / "receipt.json").resolve(), (args.packet / "law.bin").resolve()}, "output must be separate")

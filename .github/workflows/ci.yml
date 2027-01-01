@@ -44,6 +44,12 @@ on:
         required: false
         default: ""
         type: string
+      review_packet_source:
+        description: "Reviewed static packet source SHA256 (optional current-edition review publication)"
+        required: false
+        default: ""
+        type: string
+
       history_resident:
         description: "Optional reviewed native resident frontend for the original cold history build"
         required: false
@@ -1136,6 +1142,29 @@ jobs:
         with:
           name: terminology-index
           path: ${{ runner.temp }}/terminology-index.json
+          if-no-files-found: error
+
+      # This is the existing explicitly approved static packet gate, not a
+      # self-approval in Pages or a replacement for ordinary Core checks.
+      - name: Export current registered law-review data
+        if: github.event_name == 'workflow_dispatch' && inputs.review_packet_source != ''
+        env:
+          APPROVED_REVIEW_SOURCE: ${{ inputs.review_packet_source }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          [[ "$APPROVED_REVIEW_SOURCE" =~ ^[a-f0-9]{64}$ ]]
+          python3 scripts/review_site_bundle.py "$RUNNER_TEMP/law-review-current" \
+            --approved-source "$APPROVED_REVIEW_SOURCE" \
+            --terminology "$RUNNER_TEMP/terminology-index.json"
+
+      - name: Upload approved current-edition review data
+        if: github.event_name == 'workflow_dispatch' && inputs.review_packet_source != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: law-review-current
+          path: ${{ runner.temp }}/law-review-current/
           if-no-files-found: error
 
       - name: Upload the indexed terminology catalogue

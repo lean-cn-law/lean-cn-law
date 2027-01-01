@@ -406,39 +406,58 @@ def condition_group_text(mode, labels):
 
 UD_CODES = frozenset(['acl', 'advcl', 'advmod', 'amod', 'appos', 'aux', 'case', 'cc', 'ccomp', 'clf', 'compound', 'conj', 'cop', 'csubj', 'dep', 'det', 'discourse', 'dislocated', 'expl', 'fixed', 'flat', 'goeswith', 'iobj', 'list', 'mark', 'nmod', 'nsubj', 'nummod', 'obj', 'obl', 'orphan', 'parataxis', 'punct', 'reparandum', 'root', 'vocative', 'xcomp'])
 
-def grammar_review_rows(row,bundle,language):
-    """Return only rows for the exact selected source and the same native shape.
+def checked_grammar_source(row,bundle):
+    """The shared native source/geometry gate, independent of localized prose.
 
-    This is not a parser: every relation comes from the compiled fact rows;
-    paths serve only to locate the text for display. Missing/mismatched data
-    never manufactures a relation or interprets a legal condition.
+    A valid tree may have no displayable generated facts. In that case the
+    sentence and actual tree are available, but no prose is inferred.
     """
-    if language not in LABELS or not isinstance(bundle, dict):
-        return []
+    if not isinstance(row,dict) or not isinstance(bundle,dict):
+        return None
     source = row.get("source", {})
+    if not isinstance(source,dict):
+        return None
     article = source.get("articleKey")
     if article is None and source.get("suffix", 0) == 0 and source.get("article") is not None:
         article = str(source["article"])
     if (source.get("registration") != "registered" or article is None
             or not all(source.get(k) for k in ("law", "edition", "paragraph", "quotation"))):
-        return []
+        return None
     key = f"{source['law']}:{source['edition']}:{article}:{source['paragraph']}"
     if bundle.get("sourceKey") != key or bundle.get("quotation") != source["quotation"]:
-        return []
-    tree=row["tree"]
+        return None
+    tree=row.get("tree")
+    if not isinstance(tree,dict):
+        return None
     if bundle.get("shape") != shape(tree) or source_text(tree)!=row["source"]["quotation"]:
-        return []
+        return None
     if bundle.get("schema") != 2 or bundle.get("source") != source or source_pin(source) is None:
-        return []
+        return None
     node_index = checked_node_index(tree)
     if node_index is None:
-        return []
+        return None
+    facts = bundle.get("facts")
+    if not isinstance(facts,list):
+        return None
+    return source,tree,node_index,facts
+
+
+def grammar_review_result(row,bundle,language):
+    """None means invalid source/geometry; an empty list means valid but no localized facts.
+
+    This is not a parser: every relation comes from the compiled fact rows;
+    paths serve only to locate the text for display. Missing/mismatched data
+    never manufactures a relation or interprets a legal condition.
+    """
+    if language not in LABELS:
+        return None
+    checked_source=checked_grammar_source(row,bundle)
+    if checked_source is None:
+        return None
+    source,tree,node_index,facts=checked_source
     label=LABELS[language]
     grouped=defaultdict(list)
     details=defaultdict(list)
-    facts = bundle.get("facts", [])
-    if not isinstance(facts, list):
-        return []
     checked=[]
     evidence=defaultdict(list)
     for fact in facts:
@@ -595,3 +614,8 @@ def grammar_review_rows(row,bundle,language):
         if details[path,key]:row["sourceFacts"]=details[path,key]
         result.append(row)
     return result
+
+
+def grammar_review_rows(row,bundle,language):
+    """Backward-compatible localized rows; invalid input has no explanation."""
+    return grammar_review_result(row,bundle,language) or []
