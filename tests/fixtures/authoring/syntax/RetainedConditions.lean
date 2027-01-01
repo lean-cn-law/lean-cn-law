@@ -60,7 +60,7 @@ private def registry? : Option (Registry Edition) :=
     (variants.find? fun e => editionFamily.reference? e == some r).bind (pin key))
     pin [fixture]).toOption
 
-private def planAt (edition : Edition) : Option (CompiledCondition Facts) := do
+private def planAt (edition : Edition) : Option (ConditionFormula × List Lean.Name) := do
   let db ← registry?
   let source ← (db.atEdition versionKey edition).toOption
   let root ← (query source `versioned.protection).toOption
@@ -69,22 +69,26 @@ private def planAt (edition : Edition) : Option (CompiledCondition Facts) := do
   guard (bindings.map (fun x => x.name.getString!) == expected.map Lean.Name.getString!)
   guard (plan.inputs == bindings.map (·.name) &&
     bindings.all (fun x => x.owner.node.start ≤ x.binding.id && x.binding.id ≤ x.owner.id))
-  return plan
+  let formula ← (interpretFormula root).toOption
+  guard (formula.2 == plan.inputs)
+  return formula
 
 #guard variants.zip inputs |>.all fun (edition, keys) =>
-  (planAt edition).any fun plan => plan.inputs.map Lean.Name.getString! == keys.map Lean.Name.getString!
+  (planAt edition).any fun plan => plan.2.map Lean.Name.getString! == keys.map Lean.Name.getString!
 
-private def states := [FactStatus.established, .negated, .undetermined]
+-- Exact selected formula, not a sample of its factual input domain.
+-- interpret_eq_formula proves the original query agrees on arbitrary
+-- observations (including facts about inactive historical branches).
+private def expectedFormula (edition : Edition) : ConditionFormula :=
+  let a := ConditionFormula.atom `versioned.firstHead
+  let b := ConditionFormula.atom `versioned.secondHead
+  let c := ConditionFormula.atom `versioned.thirdHead
+  .conjunction (if edition == .enactedinitial then a
+    else if edition == .amendedsecond then .disjunction a b
+    else .disjunction (.disjunction a b) c) (.atom `versioned.lawful)
 
--- All original 243 three-valued cases, including inactive branch values.
 #guard variants.all fun edition => (planAt edition).any fun plan =>
-  states.all fun first => states.all fun second => states.all fun third => states.all fun lawful =>
-    plan.evaluate (fun name => match name.getString! with
-      | "firstHead" => first | "secondHead" => second | "thirdHead" => third
-      | "lawful" => lawful | _ => .undetermined) ==
-      FactStatus.and (if edition == .enactedinitial then first
-        else if edition == .amendedsecond then FactStatus.or first second
-        else FactStatus.or (FactStatus.or first second) third) lawful
+  decide (plan.1 = expectedFormula edition)
 
 -- A condition's key is resolved only against the typed payload on its own
 -- occurrence. Missing, wrong full name and ambiguous local name stay unresolved.

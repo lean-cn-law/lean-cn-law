@@ -595,6 +595,36 @@ def interpretScope (hit : Hit s name) : Except ConditionError (ConditionScope Fa
 def interpret (hit : Hit s name) : Except ConditionError (CompiledCondition Facts) :=
   (interpretScope hit).map fun plan => plan.active (fun premise exception => premise.and exception.not)
 
+/-- The ordinary selected condition as immutable first-order data, with the
+same ordered input names as the ordinary status query. No hypothetical
+operator, authority choice, or observation is introduced. -/
+private def ConditionScope.activeFormula (scope : ConditionScope ConditionFormula) :
+    ConditionFormula × List Lean.Name :=
+  let active := scope.active ConditionFormula.withException
+  (active.evaluate (fun _ => .undetermined),active.inputs)
+
+def interpretFormula (hit : Hit s name) :
+    Except ConditionError (ConditionFormula × List Lean.Name) :=
+  (formulaScopeAt s.record.tree.index hit.id hit.node hit.located).map ConditionScope.activeFormula
+
+private theorem ConditionScope.activeFormula_status (scope : ConditionScope ConditionFormula) :
+    scope.formulaStatus.active (fun premise exception => premise.and exception.not) =
+      ⟨fun facts => scope.activeFormula.1.evaluate facts,scope.activeFormula.2⟩ := by
+  rcases scope with ⟨premise, exceptionPlan, locations⟩
+  cases exceptionPlan <;> rfl
+
+/-- An ordinary selected source formula proves its original status query
+for every supplied fact function, including unknowns and exception results.
+The actual selected hit and fold failures are preserved; this certifies no
+individual occurrence of a fact and does not replace located evidence. -/
+theorem interpret_eq_formula (hit : Hit s name) :
+    interpret hit = (interpretFormula hit).map
+      (fun program => ⟨fun facts => program.1.evaluate facts,program.2⟩) := by
+  unfold interpret interpretScope scopeAt interpretFormula
+  cases formulaScopeAt s.record.tree.index hit.id hit.node hit.located with
+  | error issue => rfl
+  | ok scope => exact congrArg Except.ok scope.activeFormula_status
+
 /-- The actual input owner locations come from the same condition fold.
 No second traversal or guess from the lexical binding locates an operand. -/
 private def interpretScopeLocatedAt (index : Index Grammar Value) (id : Nat)
