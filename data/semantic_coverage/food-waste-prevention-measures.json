@@ -1,0 +1,104 @@
+[
+  {
+    "law_id": "cn_04_074",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art7_measures_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art7_no_inducement_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art7_menu_info_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art7_reward_charge_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art7_digital_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art9_school_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art9_canteen_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art11_tourism_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art12_retail_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art13_governments_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art13_dining_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art14_individual_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art14_family_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art15_state_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art15_operator_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art16_standards_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.PreventionMeasures",
+    "theorem": "CnLaw.Semantics.FoodWaste.PreventionMeasures.art16_shelf_life_iff"
+  }
+]
