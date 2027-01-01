@@ -16,7 +16,7 @@
 | 第4条第3款 | 各级人民政府 → 给予必要经费保障。 | `art4_paragraph3_iff`, `art4_paragraph3_negated_iff`, `art4_paragraph3_edges` |
 | 第5条第1款 | 预防为主 ∧ 教育矫治惩处相结合 → 原则要求成立。 | `art5_paragraph1_iff`, `art5_paragraph1_negated_iff`, `art5_paragraph1_edges` |
 | 第5条第2款 | 尊重受害人真实意愿 ∧ 保护当事人隐私 → 要求成立。 | `art5_paragraph2_iff`, `art5_paragraph2_negated_iff`, `art5_paragraph2_edges` |
-| 第5条第3款 | 特定群体遭受家暴 → 给予特殊保护。 | `art5_paragraph3_iff`, `art5_paragraph3_negated_iff`, `art5_paragraph3_edges` |
+| 第5条第3款 | 特定群体 ∧ 遭受家庭暴力 → 给予特殊保护；群体身份或家暴事实任一不成立视为未触发。 | `art5_paragraph3_iff`, `art5_paragraph3_negated_iff`, `art5_paragraph3_edges` |
 | 第6条第1款 | 家庭美德宣传教育 ∧ 普及反家暴知识 ∧ 增强公民反家暴意识 → 国家职责成立。 | `art6_paragraph1_iff`, `art6_paragraph1_negated_iff`, `art6_paragraph1_edges` |
 | 第6条第2款 | 工会共青团妇联残联 ∧ 各自工作范围 → 组织开展家庭美德和反家暴宣传教育。 | `art6_paragraph2_iff`, `art6_paragraph2_negated_iff`, `art6_paragraph2_edges` |
 | 第6条第3款 | 广播电视报刊网络等媒体 → 开展家庭美德和反家暴宣传。 | `art6_paragraph3_iff`, `art6_paragraph3_negated_iff`, `art6_paragraph3_edges` |

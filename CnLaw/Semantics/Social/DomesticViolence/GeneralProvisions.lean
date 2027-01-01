@@ -464,6 +464,7 @@ theorem art5_paragraph2_edges :
 
 @[legal_model] structure Art5Paragraph3Facts where
   belongsToSpecialProtectionGroup : FactStatus
+  hasSufferedDomesticViolence : FactStatus
   givenSpecialProtection : FactStatus
   deriving DecidableEq, Repr
 
@@ -476,28 +477,37 @@ theorem art5_paragraph2_edges :
      scopeNote := "只核第5条第3款特定群体特殊保护：群体身份、遭受家暴及特殊保护内容由外部事实或有权解释核定。"
      externalFacts := ["是否属于未成年人、老年人、残疾人、孕期和哺乳期妇女、重病患者", "是否遭受家庭暴力", "是否给予特殊保护"] },
    fun f =>
-     f.belongsToSpecialProtectionGroup.not.or f.givenSpecialProtection⟩
+     (f.belongsToSpecialProtectionGroup.and
+        f.hasSufferedDomesticViolence).not.or f.givenSpecialProtection⟩
 
 theorem art5_paragraph3_iff (f : Art5Paragraph3Facts) :
     art5Paragraph3.expected f = .established ↔
       (f.belongsToSpecialProtectionGroup = .negated ∨
+        f.hasSufferedDomesticViolence = .negated ∨
         f.givenSpecialProtection = .established) := by
   unfold art5Paragraph3
-  simp only [FactStatus.or_eq_established_iff, FactStatus.not_eq_established_iff]
+  simp only [FactStatus.or_eq_established_iff, FactStatus.not_eq_established_iff,
+    FactStatus.and_eq_negated_iff]
+  grind
 
 theorem art5_paragraph3_negated_iff (f : Art5Paragraph3Facts) :
     art5Paragraph3.expected f = .negated ↔
       (f.belongsToSpecialProtectionGroup = .established ∧
+        f.hasSufferedDomesticViolence = .established ∧
         f.givenSpecialProtection = .negated) := by
   unfold art5Paragraph3
-  simp only [FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff]
+  simp only [FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.and_eq_established_iff]
+  grind
 
 theorem art5_paragraph3_edges :
-    art5Paragraph3.expected ⟨.negated, .negated⟩ = .established ∧
-    art5Paragraph3.expected ⟨.established, .established⟩ = .established ∧
-    art5Paragraph3.expected ⟨.established, .negated⟩ = .negated ∧
-    art5Paragraph3.expected ⟨.undetermined, .established⟩ = .established ∧
-    art5Paragraph3.expected ⟨.undetermined, .negated⟩ = .undetermined := by
+    art5Paragraph3.expected ⟨.negated, .negated, .negated⟩ = .established ∧
+    art5Paragraph3.expected ⟨.established, .established, .established⟩ = .established ∧
+    art5Paragraph3.expected ⟨.established, .established, .negated⟩ = .negated ∧
+    art5Paragraph3.expected ⟨.established, .negated, .negated⟩ = .established ∧
+    art5Paragraph3.expected ⟨.negated, .established, .negated⟩ = .established ∧
+    art5Paragraph3.expected ⟨.undetermined, .established, .negated⟩ = .undetermined ∧
+    art5Paragraph3.expected ⟨.established, .undetermined, .negated⟩ = .undetermined := by
   decide
 
 @[legal_model] structure Art6Paragraph1Facts where

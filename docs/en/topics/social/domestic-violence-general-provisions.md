@@ -16,13 +16,13 @@ This chapter batch covers Chapter 1 General Provisions Arts. 1–6 of the Anti-D
 - **Art. 2**: three elements — between family members, listed/similar means, physical/mental harm; incomplete elements mean not triggered.
 - **Art. 3**: mutual help/care/harmony/family obligations; shared state/society/family responsibility; prohibition of any form of DV.
 - **Art. 4**: county-level or above women/children work body duties; listed actors' lawful work; funding guarantee by governments at all levels.
-- **Art. 5**: prevention first and combining education/correction/punishment; respecting victim wishes and privacy; special protection for specified groups.
+- **Art. 5**: prevention first and combining education/correction/punishment; respecting victim wishes and privacy; special protection where a specified group member has suffered domestic violence.
 - **Art. 6**: state publicity/education; trade union/CYL/Women's Federation/Disabled Persons' Federation publicity within scope; media publicity; school/kindergarten education.
 
 ## Examples and boundaries
 
 - Conjunctive models hold where all items hold; negated where any is negated; undetermined where any is undetermined.
-- Conditional models are not triggered (established) where the actor or trigger fact is negated, negated where the actor holds and the duty is not performed, and undetermined where facts are undetermined.
+- Conditional models are not triggered (established) where the actor or trigger fact is negated, negated where the actor holds and the duty is not performed, and undetermined where facts are undetermined. Art. 5(3) requires both the special-group status and the fact of having suffered domestic violence; either being negated or undetermined prevents a triggered obligation.
 
 ## Questions for legal review
 

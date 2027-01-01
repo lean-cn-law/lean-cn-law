@@ -16,7 +16,7 @@ Module `CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions`, same namespa
 | Art. 4(3) | People's governments at all levels → provide necessary funding guarantee. | `art4_paragraph3_iff`, `art4_paragraph3_negated_iff`, `art4_paragraph3_edges` |
 | Art. 5(1) | Prevention primary ∧ combine education, correction and punishment → principle holds. | `art5_paragraph1_iff`, `art5_paragraph1_negated_iff`, `art5_paragraph1_edges` |
 | Art. 5(2) | Respect victim's true wishes ∧ protect parties' privacy → requirement holds. | `art5_paragraph2_iff`, `art5_paragraph2_negated_iff`, `art5_paragraph2_edges` |
-| Art. 5(3) | Special group suffers DV → give special protection. | `art5_paragraph3_iff`, `art5_paragraph3_negated_iff`, `art5_paragraph3_edges` |
+| Art. 5(3) | Special group ∧ suffered domestic violence → give special protection; either premise failing means not triggered. | `art5_paragraph3_iff`, `art5_paragraph3_negated_iff`, `art5_paragraph3_edges` |
 | Art. 6(1) | Family virtue publicity/education ∧ popularize anti-DV knowledge ∧ enhance awareness → state duty holds. | `art6_paragraph1_iff`, `art6_paragraph1_negated_iff`, `art6_paragraph1_edges` |
 | Art. 6(2) | Trade unions/CYL/Women's Federations/Disabled Persons' Federations ∧ own scope → organize publicity/education. | `art6_paragraph2_iff`, `art6_paragraph2_negated_iff`, `art6_paragraph2_edges` |
 | Art. 6(3) | Broadcast/TV/newspapers/internet and similar media → carry out publicity. | `art6_paragraph3_iff`, `art6_paragraph3_negated_iff`, `art6_paragraph3_edges` |
