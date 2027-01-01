@@ -12,7 +12,7 @@ import CnLaw.Kernel.Organization
 - 三类违法行为之一：不遵守规则、未妥善保存信息、其他违法行为（任一成立）。
 - 有违法行为 → 国务院信息产业主管部门责令限期改正（条件式）。
 - 逾期未改正 → 吊销电子认证许可证书（条件式）。
-- 吊销证书 → 直接负责主管人员和其他直接责任人员十年内不得从事电子认证服务（精确 Nat 禁业年数 ≥ 10）。
+- 核对本条逾期未改正并吊销证书的情形。直接负责的主管人员和其他直接责任人员的本条禁业期间恰为十年。
 - 吊销证书 → 予以公告并通知工商行政管理部门（条件式）。
 
 本模块不认定立法缺陷。上述概念的认定，均由外部事实或有权解释核定。
@@ -82,7 +82,7 @@ theorem art31_violation_edges :
   ⟨{ source := .inEdition ⟨"cn_03_019", "2019-04-23"⟩ 31 "1"
        "电子认证服务提供者不遵守认证业务规则、未妥善保存与认证相关的信息，或者有其他违法行为的，由国务院信息产业主管部门责令限期改正；逾期未改正的，吊销电子认证许可证书，其直接负责的主管人员和其他直接责任人员十年内不得从事电子认证服务。吊销电子认证许可证书的，应当予以公告并通知工商行政管理部门。"
      methods := [.literal]
-     conclusion := "无第31条违法行为 ∨ 国务院信息产业主管部门责令限期改正的，责令改正要求成立；有违法行为而未被责令的有不成立。"
+     conclusion := "无第31条违法行为 ∨ 国务院信息产业主管部门责令限期改正的，责令改正要求成立；有违法行为而未被责令的不成立。"
      scopeNote := "只核第31条责令改正条件式：违法行为及国务院信息产业主管部门责令限期改正的认定由外部事实或有权解释核定。"
      externalFacts := ["是否有第31条违法行为", "是否由国务院信息产业主管部门责令限期改正"] },
    fun f =>
@@ -149,9 +149,9 @@ theorem art31_license_revocation_edges :
   decide
 
 @[legal_model] structure TenYearBanFacts where
-  /-- 电子认证许可证书被吊销。 -/
+  /-- 第31条所涉逾期未改正，电子认证许可证书已依本条吊销。 -/
   electronicCertificationLicenseRevoked : FactStatus
-  /-- 直接负责的主管人员和其他直接责任人员禁止从事电子认证服务的年数（应至少为十年）。 -/
+  /-- 仅归于第31条的法定禁业期间，按整年填写。不计其他依据的限制和自愿停业。 -/
   prohibitionYearsForResponsiblePersonnel : Nat
   deriving DecidableEq, Repr
 
@@ -160,38 +160,45 @@ theorem art31_license_revocation_edges :
   ⟨{ source := .inEdition ⟨"cn_03_019", "2019-04-23"⟩ 31 "1"
        "电子认证服务提供者不遵守认证业务规则、未妥善保存与认证相关的信息，或者有其他违法行为的，由国务院信息产业主管部门责令限期改正；逾期未改正的，吊销电子认证许可证书，其直接负责的主管人员和其他直接责任人员十年内不得从事电子认证服务。吊销电子认证许可证书的，应当予以公告并通知工商行政管理部门。"
      methods := [.literal]
-     conclusion := "未吊销电子认证许可证书 ∨ 吊销后对直接负责主管人员和其他直接责任人员设定至少十年（prohibitionYearsForResponsiblePersonnel ≥ 10）禁止从事电子认证服务的，第31条十年禁业要求成立；吊销后未设十年禁业的不成立。"
-     scopeNote := "只核第31条十年禁业：吊销证书及对直接负责主管人员和其他直接责任人员十年禁业的认定由外部事实或有权解释核定；禁业年限以精确 Nat 年数 ≥ 10 建模（含第十年）。"
-     externalFacts := ["电子认证许可证书是否被吊销", "直接负责的主管人员和其他直接责任人员是否十年内不得从事电子认证服务（禁业年数）"] },
-   fun f =>
-     f.electronicCertificationLicenseRevoked.not.or
-       (FactStatus.ofBool (decide (10 ≤ f.prohibitionYearsForResponsiblePersonnel)))⟩
+     conclusion := "对本条所涉吊证情形，直接负责的主管人员和其他直接责任人员不得从事电子认证服务的法定期间应恰为十年。"
+     scopeNote := "只核所报年数与本条是否一致。未发生本条吊证事实时条件式成立，不确认禁业。未判断起止日期、实际从业或其他依据的限制。"
+     externalFacts := ["是否因本条所述逾期未改正而吊销许可证书，以及对本条两类责任人员所报的本条禁业年数。"] },
+   fun f => f.electronicCertificationLicenseRevoked.not.or
+     (FactStatus.ofBool (decide (f.prohibitionYearsForResponsiblePersonnel = 10)))⟩
 
 theorem art31_ten_year_ban_iff (f : TenYearBanFacts) :
     art31TenYearBan.expected f = .established ↔
-      (f.electronicCertificationLicenseRevoked = .negated ∨
-        10 ≤ f.prohibitionYearsForResponsiblePersonnel) := by
+      f.electronicCertificationLicenseRevoked = .negated ∨
+        f.prohibitionYearsForResponsiblePersonnel = 10 := by
   unfold art31TenYearBan
-  by_cases h : 10 ≤ f.prohibitionYearsForResponsiblePersonnel <;>
+  by_cases h : f.prohibitionYearsForResponsiblePersonnel = 10 <;>
     simp [FactStatus.or_eq_established_iff, FactStatus.not_eq_established_iff,
       FactStatus.ofBool, h]
 
 theorem art31_ten_year_ban_negated_iff (f : TenYearBanFacts) :
     art31TenYearBan.expected f = .negated ↔
-      (f.electronicCertificationLicenseRevoked = .established ∧
-        ¬ (10 ≤ f.prohibitionYearsForResponsiblePersonnel)) := by
+      f.electronicCertificationLicenseRevoked = .established ∧
+        f.prohibitionYearsForResponsiblePersonnel ≠ 10 := by
   unfold art31TenYearBan
-  by_cases h : 10 ≤ f.prohibitionYearsForResponsiblePersonnel <;>
+  by_cases h : f.prohibitionYearsForResponsiblePersonnel = 10 <;>
     simp [FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff,
       FactStatus.ofBool, h]
 
+/-- 本条所涉吊证事实已查明时，短于或长于十年的期间均不符合本条。 -/
+theorem art31_ten_year_ban_exact (years : Nat) :
+    (art31TenYearBan.expected ⟨.established, years⟩ = .established ↔ years = 10) ∧
+    (art31TenYearBan.expected ⟨.established, years⟩ = .negated ↔ years ≠ 10) := by
+  simp [art31_ten_year_ban_iff, art31_ten_year_ban_negated_iff]
+
 theorem art31_ten_year_ban_edges :
-    art31TenYearBan.expected ⟨.negated, 0⟩ = .established ∧
-    art31TenYearBan.expected ⟨.established, 10⟩ = .established ∧
     art31TenYearBan.expected ⟨.established, 9⟩ = .negated ∧
-    art31TenYearBan.expected ⟨.established, 11⟩ = .established ∧
+    art31TenYearBan.expected ⟨.established, 10⟩ = .established ∧
+    art31TenYearBan.expected ⟨.established, 11⟩ = .negated ∧
     art31TenYearBan.expected ⟨.established, 0⟩ = .negated ∧
-    art31TenYearBan.expected ⟨.undetermined, 9⟩ = .undetermined := by
+    art31TenYearBan.expected ⟨.negated, 11⟩ = .established ∧
+    art31TenYearBan.expected ⟨.undetermined, 9⟩ = .undetermined ∧
+    art31TenYearBan.expected ⟨.undetermined, 10⟩ = .established ∧
+    art31TenYearBan.expected ⟨.undetermined, 11⟩ = .undetermined := by
   decide
 
 @[legal_model] structure AnnouncementFacts where

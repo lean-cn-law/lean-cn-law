@@ -1,38 +1,23 @@
-# Correction order, license revocation, ten-year ban and announcement for provider violations: Electronic Signature Law Art. 31
+# Liability of certification service providers and the ten-year prohibition
 
 [中文](../../../topics/civil-commercial/electronic-signature-service-provider-liability.md) · [Lean model](../../../../CnLaw/Semantics/CivilCommercial/ElectronicSignature/ServiceProviderLiability.lean) · [Mapping shard](../../mapping/civil-commercial/electronic-signature-service-provider-liability.md)
 
-Article 31 of the Law provides for correction orders, license revocation, ten-year bans and announcement/notification for three types of violations.
+[Electronic Signature Law of the PRC, Article 31](https://www.miit.gov.cn/jgsj/zfs/fl/art/2022/art_e3f623f70c23497e88a941170093446a.html) (`cn_03_019`, amended 2019-04-23).
 
-## Source and scope
+## Rule and limits
 
-- PRC Electronic Signature Law (`cn_03_019`, adopted 2004-08-28, amended 2019-04-23).
-- Does not duplicate existing `ElectronicSignature` modules.
-- Not included: specific findings on violations, orders, revocation, personnel and announcement.
+First check the three alternatives of failing to follow certification rules, failing to preserve certification information properly or committing another unlawful act. Separate conditional checks cover a corrective order, revocation following failure to correct on time, the statutory ban period, and announcement and notice after revocation. A measure being required does not prove that it occurred.
 
-## Boundary checked by the model
+In the revocation scenario following a failure to correct under this article, the input counts only the years prescribed by Article 31 for the supervisors directly in charge and other directly responsible personnel. Exactly ten years matches. Nine shortens the term and eleven exceeds it. The model leaves start and end dates, actual professional activity and restrictions under other legal grounds outside scope.
 
-- **Three violations**: non-compliance, failure to preserve information, other illegal acts — any one.
-- **Correction order**: State Council information industry department orders correction.
-- **Revocation**: failure to correct → license revoked.
-- **Ten-year ban**: ban years for directly responsible personnel ≥ 10.
-- **Announcement**: announced and industry/commerce department notified after revocation.
+The duration check is conditional. Excluding revocation under this article or reporting exactly ten years satisfies the conditional. Only established revocation and a duration other than ten refute it. Satisfaction alone establishes neither revocation, an active ban nor compliance in practice.
 
 ## Examples and boundaries
 
-- Any violation establishes; all negated gives negated.
-- Ban boundary: year 10 holds, year 9 negated, year 11 holds.
+- With revocation established, 9, 10 and 11 years give negative, positive and negative results. The general theorem covers all natural numbers.
+- If revocation is unresolved, the results for 9 and 11 years remain unresolved. A 10-year duration matches even though revocation is still unverified.
+- When revocation is established but announcement and notice have not both been completed, the notice requirement fails independently of the duration check.
 
-## Questions for legal review
+## Verification
 
-1. **"Other illegal acts"**: scope of catch-all.
-2. **"Directly responsible supervisors and other directly responsible personnel"**: scope.
-
-## Scope and validation
-
-- The model proves the logical consequence of the conditions in Art. 31 for given fact inputs; determining elements and facts is external and does not replace adjudication.
-- `lake build CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability`: passed.
-- `python scripts/check_semantics_conformance.py --base origin/main`: 0 architectural issues for this module.
-- The model provides dual iff characterisations (`.established` and `.negated` via `*_negated_iff`), which together exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/CivilCommercial/ElectronicSignature/ServiceProviderLiability.lean --check-downstream`: 24 candidates (24 valid, 0 invalid), 24/24 killed, 0 survived.
-- `#print axioms` for public theorems uses only `propext`, `Classical.choice`, `Quot.sound`.
+`lake build CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability`

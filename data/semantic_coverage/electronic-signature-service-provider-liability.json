@@ -4,5 +4,41 @@
     "article": "31",
     "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability",
     "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability.art31_violation_iff"
+  },
+  {
+    "law_id": "cn_03_019",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability.art31_corrective_order_iff"
+  },
+  {
+    "law_id": "cn_03_019",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability.art31_license_revocation_iff"
+  },
+  {
+    "law_id": "cn_03_019",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability.art31_ten_year_ban_iff"
+  },
+  {
+    "law_id": "cn_03_019",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability.art31_ten_year_ban_negated_iff"
+  },
+  {
+    "law_id": "cn_03_019",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability.art31_ten_year_ban_exact"
+  },
+  {
+    "law_id": "cn_03_019",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability.art31_announcement_iff"
   }
 ]
