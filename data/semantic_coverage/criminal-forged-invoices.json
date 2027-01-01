@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209_paragraph_one_elements_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209_para1_basic_tier_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209_para1_huge_tier_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209_para1_especially_huge_tier_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209_paragraph_two_elements_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209_para2_basic_tier_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209_para2_serious_tier_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209Para1BasicFixedTermBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209Para1HugeFixedTermBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209Para1EspeciallyHugeFixedTermBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209Para2BasicFixedTermBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209Para2SeriousFixedTermBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209Para1BasicFineBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209Para1HugeFineBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209Para2BasicFineBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "209",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgedInvoicesCrime",
+    "theorem": "CnLaw.Semantics.CriminalForgedInvoices.art209Para2SeriousFineBounds_iff"
+  }
+]
