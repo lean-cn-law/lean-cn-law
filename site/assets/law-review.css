@@ -9,3 +9,8 @@
 .paragraph{position:relative;padding-left:26px}.paragraph .para{position:absolute;left:0;top:3px}.sentence-link{display:block;margin-bottom:4px;padding:1px 3px;border-left:2px solid transparent}.sentence-link:hover,.sentence-link:focus-visible{border-left-color:var(--blue)}
 .norm-group{border:1px solid var(--line);border-radius:5px;padding:10px;margin:10px 0}.norm-group .edge:last-child{border-bottom:0}.norm-group .tree-node{color:var(--blue)}
 .law-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.law-pagination button{padding:3px 10px}.article-nav-title{margin-top:18px!important}.unresolved-block{border-left:2px solid #d6a661;padding:8px 12px;margin:12px 0;background:#fffcf6}.unresolved-block p{margin:5px 0;font-size:18px;line-height:1.8;white-space:pre-wrap}.unresolved-block .tag{margin-left:0;color:#75501e}
+
+.read-scope{display:flex;justify-content:center;gap:6px;margin:18px 0;padding:5px;background:#f4f6fa;border:1px solid var(--line);border-radius:7px}
+.read-scope a{padding:8px 36px;color:var(--muted);border-radius:5px;min-width:88px;text-align:center;font-weight:600}
+.read-scope a.active{background:white;color:var(--blue);box-shadow:0 1px 3px #172b501a}
+.source-unavailable .notice{font-size:15px;padding:14px;line-height:1.75}
