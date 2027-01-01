@@ -1,0 +1,44 @@
+[
+  {
+    "law_id": "cn_06_023",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders.art19_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders.art19_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders.art22_legal_education_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders.art22_counseling_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "27",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders.art27_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders.art29_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "32",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.AidEducationAndOrders.art32_iff"
+  }
+]
