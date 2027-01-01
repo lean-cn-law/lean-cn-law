@@ -1,0 +1,38 @@
+[
+  {
+    "law_id": "cn_04_079",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.Degree.StandardsAndConditions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.StandardsAndConditions.art11_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Degree.StandardsAndConditions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.StandardsAndConditions.art17_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.Degree.StandardsAndConditions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.StandardsAndConditions.art17_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Degree.StandardsAndConditions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.StandardsAndConditions.art18_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Degree.StandardsAndConditions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.StandardsAndConditions.art18_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.Degree.StandardsAndConditions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.StandardsAndConditions.art22_iff"
+  }
+]
