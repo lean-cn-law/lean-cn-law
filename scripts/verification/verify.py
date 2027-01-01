@@ -851,7 +851,6 @@ def main(argv: list[str] | None = None) -> int:
         shared=args.external_regressions and "CNLAW_CI_LAKE" in os.environ,
     )
     run_cmd([sys.executable, "scripts/verification/run_registered_audits.py"])
-    run_cmd([sys.executable, "scripts/verification/run_registered_audits.py", "--tag", "source-concordance"])
     run_cmd(lean_cmd("lake build CnLaw.Kernel.Interpretation.Authority.CitedSelection "
                      "CnLaw.Kernel.Normative.ConductScope "
                      "CnLaw.Semantics.Constitutional.Legislation.Promulgation"))

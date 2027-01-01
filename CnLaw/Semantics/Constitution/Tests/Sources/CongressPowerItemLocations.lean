@@ -29,6 +29,12 @@ private def itemRows (article : Article Edition Label Bindings) (owner field : L
     let ref ← articlePreparedWindows.referenceFor? e
     let selected ← (select db (article.key owner) (.unique e ref)).toOption
     let positions ← selected.locations.toOption
+    let expected := CnLaw.Generated.Corpus.Constitution.numberedItemRanges e selected.record.site.position.article
+    let first :: rest := expected | none
+    guard ((selected.auditNumberedRanges expected).isOk &&
+      !(selected.auditNumberedRanges rest).isOk &&
+      !(selected.auditNumberedRanges (first :: expected)).isOk &&
+      !(selected.auditNumberedRanges ((first.1,first.2.1+1,first.2.2) :: rest)).isOk)
     let root ← positions.source? (.sentence "1" 1 [])
     guard (root.quotation == selected.record.site.source.quotation)
     let list ← (query selected field).toOption

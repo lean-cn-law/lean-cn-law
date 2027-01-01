@@ -119,7 +119,17 @@ def main : IO Unit := do
     if Corpus.coversEdition archive articles e then complete := complete + 1
   let mut failed := 0
   for article in articles do
-    if let .error reason := article.auditHistory db then
+    if let .error reason := article.auditHistory db (fun selected => do
+      let site := selected.record.site
+      let (paragraph,sentence) ← match site.position.path with
+        | [p] => pure (p,1)
+        | [p,n] => pure (p,n)
+        | _ => throw .wrongSource
+      let expected := (numberedItemRanges selected.edition site.position.article).filter fun row =>
+        match row.1 with
+        | .sentence label ordinal _ => label == toString paragraph && ordinal == sentence
+        | _ => false
+      selected.auditNumberedRanges expected) then
       IO.println s!"{article.name}: {repr reason}"
       diagnoseArticle article db
       failed := failed + 1

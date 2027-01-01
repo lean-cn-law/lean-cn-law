@@ -50,3 +50,17 @@ class SourceConcordanceTests(unittest.TestCase):
             self.check(self.rows + [self.rows[0]])
         with self.assertRaisesRegex(ValueError, "Source mismatch"):
             self.check(self.rows[:1])
+
+    def test_same_independent_items_produce_unique_ordered_character_ranges(self):
+        from verification.generate_constitution_historical_corpus import numbered_ranges
+        row = self.archive("2-1")[0]
+        sentences = [(r["paragraph"],r["ordinal"],r["quotation"]) for r in self.rows]
+        self.assertEqual(numbered_ranges(row,sentences),
+                         (("a",1,(3,5,1),0,16),("a",1,(3,5,2),17,21)))
+        for malformed in ([("a",1,"Is this covered? No.")],
+                          [("a",1,"Is this covered? Yes. Is this covered? Yes.")]):
+            with self.assertRaises(ValueError):
+                numbered_ranges(row,malformed)
+        row["numbered_groups"] *= 2
+        with self.assertRaisesRegex(ValueError,"duplicate"):
+            numbered_ranges(row,sentences)

@@ -325,6 +325,25 @@ def Cursor.numberedMembers (list : Cursor s) : Except Failure (List (ArticlePosi
     unless member.parent?.any (·.id == list.id) do throw .wrongSource
     return (address,member)
 
+/-- Compare the complete actual numbered source roster with independently
+printed character ranges in this already authenticated sentence. Every
+declared address must be an actual member of its own complete numbered
+group; equal text at another occurrence cannot substitute. -/
+def Selected.auditNumberedRanges (s : Selected db key)
+    (expected : List (ArticlePosition × Nat × Nat)) : Except Failure Unit := do
+  let addressed := s.record.tree.index.nodes.toList.zipIdx.filterMap fun (node,i) =>
+    node.row.grammar.address.map fun address => (address,node.first,node.stop,i)
+  let actual := addressed.map fun (address,first,stop,_) => (address,first,stop)
+  unless (expected.map (·.1)).Nodup && (actual.map (·.1)).Nodup &&
+      actual.length == expected.length && actual.all expected.contains do throw .wrongSource
+  let parents ← addressed.mapM fun (_,_,_,i) => do
+    let some node := Cursor.at? s i | throw .invalidTree
+    let some parent := node.parent? | throw .wrongSource
+    return parent.id
+  for id in parents.eraseDups do
+    let some parent := Cursor.at? s id | throw .invalidTree
+    discard <| parent.numberedMembers
+
 /-- Link a checked source occurrence to an independent structural position.
 The caller still needs the independent child text and comparison evidence;
 this function alone does not certify a legal model. -/

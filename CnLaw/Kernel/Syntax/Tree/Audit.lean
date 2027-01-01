@@ -127,7 +127,8 @@ def Selected.auditLocal (s : Selected db key) : Except Failure Unit := do
 /-- Compare every edition against a separately registered archive.
 An inactive sentence must have neither an entry nor a corpus witness.
 A missing address inside its lifetime is not evidence of repeal. -/
-def Article.auditHistory (a : Article E Label Bindings) (archive : Registry E) :
+def Article.auditHistory (a : Article E Label Bindings) (archive : Registry E)
+    (checkSource : ∀ {key : ProvisionId}, Selected archive key → Except Failure Unit := fun _ => pure ()) :
     Except Failure Unit := do
   let pin := fun key e => (archive.reference e).bind (archive.corpus key)
   let entries ← a.entries pin
@@ -143,6 +144,7 @@ def Article.auditHistory (a : Article E Label Bindings) (archive : Registry E) :
         let selected ← select archive id (.unique edition ref)
         unless validate selected site tree.rows do throw .wrongSource
         selected.auditLocal
+        checkSource selected
       | .error .absent =>
         if (archive.corpus id ref).isSome then throw .wrongSource
         let .error .absent := archive.record id edition | throw .wrongSource

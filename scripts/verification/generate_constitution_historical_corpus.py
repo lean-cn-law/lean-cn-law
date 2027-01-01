@@ -35,7 +35,43 @@ def archive_presence(reconstructed):
     return dict(result)
 
 
-def encode_address(number, expected, rows, totals, *, share_rows=False):
+def numbered_ranges(row, sentences):
+    """Exact character ranges from independent printed groups, not author nodes."""
+    by_sentence = {(p,n):q for p,n,q in sentences}
+    ranges = {}
+    for group in row.get("numbered_groups", ()):
+        p,n = group["paragraph"],group["sentence"]
+        quote = by_sentence.get((p,n))
+        path = group.get("path", [])
+        items = group["items"]
+        if not quote or not items or any(not isinstance(t,str) or not t for t in items) or any(
+                type(i) is not int or i <= 0 for i in path):
+            raise ValueError("invalid independently printed item group")
+        # Unique ordered, non-overlapping occurrence assignment, including
+        # punctuation/spacing between independently printed members.
+        def spans(reverse):
+            bound = len(quote) if reverse else 0
+            result = []
+            for item in reversed(items) if reverse else items:
+                first = quote.rfind(item,0,bound) if reverse else quote.find(item,bound)
+                if first < 0:
+                    raise ValueError("printed item absent from its actual sentence")
+                stop = first + len(item)
+                result.append((first,stop))
+                bound = first if reverse else stop
+            return list(reversed(result)) if reverse else result
+        actual = spans(False)
+        if actual != spans(True):
+            raise ValueError("printed item group not unique in its actual sentence")
+        for number,(first,stop) in enumerate(actual,1):
+            address = (p,n,(*path,number))
+            if address in ranges:
+                raise ValueError("duplicate independently printed item address")
+            ranges[address] = (first,stop)
+    return tuple((p,n,path,first,stop) for (p,n,path),(first,stop) in ranges.items())
+
+
+def encode_address(number, expected, rows, totals, *, share_rows=False, item_ranges=None):
     """Encode one real source identity using the same strict archive checks."""
     records = collections.defaultdict(list)
     seen_editions = set()
@@ -68,6 +104,10 @@ def encode_address(number, expected, rows, totals, *, share_rows=False):
         )
         if any(not quotation for _, _, quotation in sentences):
             raise ValueError(f"Empty quotation for printed article {number}: {day}")
+        if item_ranges is not None:
+            ranges = numbered_ranges(row,sentences)
+            if ranges:
+                item_ranges[number,ranges].append(fixed[day])
         records[sentences].append(fixed[day])
         totals["sourceRows"] += len(sentences)
     if seen_editions != set(fixed) or actual_presence != expected:
@@ -96,12 +136,12 @@ def encode_address(number, expected, rows, totals, *, share_rows=False):
     return f'[{",".join(groups)}]'
 
 
-def collect_rows(presence, reader=sentence_source_evidence):
+def collect_rows(presence, reader=sentence_source_evidence, *, item_ranges=None):
     """Strict archive rows for each printed address and its actual editions."""
     lines = []
     totals = collections.Counter()
     for number, expected in sorted(presence.items()):
-        groups = encode_address(number, expected, reader(number), totals)
+        groups = encode_address(number, expected, reader(number), totals, item_ranges=item_ranges)
         lines.append(f'  | {number} => {groups}')
         totals["articles"] += 1
     return lines, totals
@@ -161,6 +201,13 @@ def archive : CorpusData Edition where
   metadata := metadata
   rows := fun number =>
     if number.extension == .plain then some (rows number.base) else none
+
+/-- Independent character ranges of printed item addresses. The sentence
+quotation in archive is still the sole independently pinned text. -/
+def numberedItemRanges (edition : Edition) (article : ArticleId) :
+    List (LawSource.ArticlePosition × Nat × Nat) :=
+__ITEM_RANGES__
+  []
 
 end CnLaw.Generated.Corpus.Constitution
 '''
@@ -231,13 +278,20 @@ def render():
     reconstructed = editions()
     meta = archive_metadata(reconstructed)
     presence = archive_presence(reconstructed)
-    lines, totals = collect_rows(presence)
+    item_ranges = collections.defaultdict(list)
+    lines, totals = collect_rows(presence, item_ranges=item_ranges)
+    ranges = []
+    for (article,items),active in sorted(item_ranges.items()):
+        members = ",".join(f'(.sentence "{p}" {n} [{",".join(map(str,path))}],{first},{stop})'
+                           for p,n,path,first,stop in items)
+        ranges.append(f'  if article == .ordinary {article} && [{",".join("."+e for e in active)}].contains edition then [{members}] else')
     unnumbered, body_totals = collect_body()
     totals["bodySourceRows"] = body_totals["sourceRows"]
     totals["bodyDistinctRows"] = body_totals["distinctRows"]
     assert body.count("__BODY_ROWS__") == 1
     return (head + "\n".join(meta) + common + "\n".join(lines) +
             body.replace("__BODY_ROWS__", unnumbered)
+                .replace("__ITEM_RANGES__", "\n".join(ranges))
                 .replace("__EDITIONS__", ",".join("." + e for e in fixed.values()))
                 .replace("__DOCUMENTS__", ",".join(f"ArticleId.ordinary {n}" for n in [0, *sorted(presence)]))).encode("utf-8"), totals
 
