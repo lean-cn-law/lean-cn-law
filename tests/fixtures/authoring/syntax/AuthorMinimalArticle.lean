@@ -214,6 +214,11 @@ private def conditionChecks : Option Bool := do
     let first ← (query s (owner ++ `first)).toOption
     let second ← (query s (owner ++ `second)).toOption
     let roster ← g.cursor.enumerationGroup.toOption
+    let replay ← match checked : s.locations with
+      | .error _ => none
+      | .ok index => (g.cursor.enumerationGroupAt index checked).toOption
+    guard (replay.members.map (·.id) == roster.members.map (·.id) &&
+      replay.modifiers.map (·.id) == roster.modifiers.map (·.id))
     let [left,right] := roster.members | none
     guard (left.node.start ≤ first.id && first.id ≤ left.id &&
       right.node.start ≤ second.id && second.id ≤ right.id)

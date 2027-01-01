@@ -14,8 +14,12 @@ structure Locations (selected : Selected db key) where
   sentence : ArticlePosition
   private byAddress : Std.TreeMap String Nat
 
-def Selected.locations (selected : Selected db key) : Except Failure (Locations selected) := do
-  let site := selected.record.site
+/-- Build the ordinary structural address table from the already prepared
+record. Geometry does not depend on a registry's declaration or model
+readers; a source proof may evaluate this closed finite calculation once. -/
+def Record.locationData (record : Record Label V) :
+    Except Failure (ArticlePosition × Std.TreeMap String Nat) := do
+  let site := record.site
   -- The printed paragraph label is already independently verified in
   -- Site.address; a structural child number is not necessarily that label.
   let (label,ordinal) ← match site.address,site.position.path with
@@ -25,7 +29,7 @@ def Selected.locations (selected : Selected db key) : Except Failure (Locations 
       if n == ordinal then pure (label,n) else throw .wrongSource
     | _,_ => throw .wrongSource
   let root := ArticlePosition.sentence label ordinal []
-  let nodes := selected.record.tree.index.nodes
+  let nodes := record.tree.index.nodes
   if nodes.isEmpty then throw .invalidTree
   let mut table : Std.TreeMap String Nat := {}
   table := table.insert root.key (nodes.size - 1)
@@ -43,7 +47,29 @@ def Selected.locations (selected : Selected db key) : Except Failure (Locations 
     parents := (node.start, path) :: parents
     if table.contains addr.key then throw .conflict
     table := table.insert addr.key i
-  return ⟨root,table⟩
+  return (root,table)
+
+def Selected.locations (selected : Selected db key) : Except Failure (Locations selected) := do
+  let (sentence,table) ← selected.record.locationData
+  return ⟨sentence,table⟩
+
+/-- Attach exact raw address data to its actual selected record. Both the
+record equality and the computed ordinary table are required. -/
+def Selected.locationsFromRecord (selected : Selected db key)
+    (record : Record Label V) (sentence : ArticlePosition) (table : Std.TreeMap String Nat)
+    (_same : selected.record = record)
+    (_computed : record.locationData = .ok (sentence,table)) :
+    Locations selected := ⟨sentence,table⟩
+
+/-- Transport exact raw address data to the ordinary authenticated location
+reader. No record, source, path, or member identity may be substituted. -/
+theorem Selected.locations_fromRecord (selected : Selected db key)
+    (record : Record Label V) (sentence : ArticlePosition) (table : Std.TreeMap String Nat)
+    (same : selected.record = record)
+    (computed : record.locationData = .ok (sentence,table)) :
+    selected.locations = .ok (selected.locationsFromRecord record sentence table same computed) := by
+  unfold Selected.locations Selected.locationsFromRecord
+  rw [same,computed] <;> rfl
 
 def Locations.cursor? (index : Locations s) (address : ArticlePosition) : Option (Cursor s) := do
   let i ← index.byAddress.get? address.key
@@ -79,11 +105,12 @@ private def Cursor.checkNumberedAddress (list : Cursor s) (address : ArticlePosi
 
 -- The position of an actual member is optional. If present it must
 -- identify that member in the independently checked selected source index.
-private def Cursor.checkMemberLocations (list : Cursor s) (group : Group s) : Except Failure Unit := do
+private def Cursor.checkMemberLocations (list : Cursor s) (group : Group s)
+    (locations : Unit → Except Failure (Locations s)) : Except Failure Unit := do
   let addressed := group.members.filterMap fun member =>
     member.node.row.grammar.address.map fun address => (address,member)
   if addressed.isEmpty then return ()
-  let index ← s.locations
+  let index ← locations ()
   unless (addressed.map (·.1)).Nodup do throw .conflict
   for (address,member) in addressed do
     list.checkNumberedAddress address
@@ -94,7 +121,8 @@ private def Cursor.checkMemberLocations (list : Cursor s) (group : Group s) : Ex
 modifiers; a complete explicitly positioned list is a separate textual
 layout of the same Group. Partial positions alone are not a grouping rule.
 Neither form makes the roster exhaustive or establishes a legal effect. -/
-def Cursor.enumerationGroup (list : Cursor s) : Except Failure (Group s) := do
+private def Cursor.enumerationGroupUsing (list : Cursor s)
+    (locations : Unit → Except Failure (Locations s)) : Except Failure (Group s) := do
   let some children := list.children | throw .invalidTree
   let delimiter := fun (c : Cursor s) =>
     c.node.children.isEmpty &&
@@ -111,21 +139,53 @@ def Cursor.enumerationGroup (list : Cursor s) : Except Failure (Group s) := do
     else if positioned.isEmpty && constituents.isEmpty then
       pure ({ members := [], modifiers := [] } : Group s)
     else throw .missingField
-  list.checkMemberLocations group
+  list.checkMemberLocations group locations
   return group
+
+/-- The ordinary structural roster builds the location table only when
+actual member addresses need validation. -/
+def Cursor.enumerationGroup (list : Cursor s) : Except Failure (Group s) :=
+  list.enumerationGroupUsing (fun _ => s.locations)
+
+/-- Reuse this selection's already computed, exactly checked location
+table with the same enumeration reader. No arbitrary table is accepted,
+and all group, member, address and modifier checks remain in one body. -/
+def Cursor.enumerationGroupAt (list : Cursor s) (index : Locations s)
+    (_checked : s.locations = .ok index) : Except Failure (Group s) :=
+  list.enumerationGroupUsing (fun _ => .ok index)
+
+theorem Cursor.enumerationGroupAt_eq (list : Cursor s) (index : Locations s)
+    (checked : s.locations = .ok index) :
+    list.enumerationGroupAt index checked = list.enumerationGroup := by
+  unfold Cursor.enumerationGroupAt Cursor.enumerationGroup
+  rw [checked]
 
 /-- Exact positional selection is a projection of the ordinary roster,
 not a second member parser or a legal judgment. A nested member cannot
 borrow a direct list's printed address. -/
-def Cursor.numberedMemberGroup (list : Cursor s) (address : ArticlePosition) :
-    Except Failure (Group s × Cursor s) := do
+private def Cursor.numberedMemberGroupUsing (list : Cursor s) (address : ArticlePosition)
+    (members : Unit → Except Failure (Group s)) : Except Failure (Group s × Cursor s) := do
   list.checkNumberedAddress address
-  let group ← list.enumerationGroup
+  let group ← members ()
   match group.members.filter (fun member => member.node.row.grammar.address == some address &&
       member.parent?.any (·.id == list.id)) with
   | [] => throw .missingField
   | [item] => return (group,item)
   | _ => throw .conflict
+
+def Cursor.numberedMemberGroup (list : Cursor s) (address : ArticlePosition) :
+    Except Failure (Group s × Cursor s) :=
+  list.numberedMemberGroupUsing address (fun _ => list.enumerationGroup)
+
+/-- Reusing the already checked table leaves every numbered-member result
+and failure identical to the ordinary query. -/
+private theorem Cursor.numberedMemberGroupUsing_checked (list : Cursor s)
+    (address : ArticlePosition) (index : Locations s)
+    (checked : s.locations = .ok index) :
+    list.numberedMemberGroupUsing address (fun _ => list.enumerationGroupAt index checked) =
+      list.numberedMemberGroup address := by
+  unfold Cursor.numberedMemberGroup
+  rw [Cursor.enumerationGroupAt_eq list index checked]
 
 def Cursor.numberedItem (list : Cursor s) (address : ArticlePosition) :
     Except Failure (Cursor s) :=
@@ -152,12 +212,15 @@ def Selected.structuralChildSource (selected : Selected db key) (address : Artic
     | _ => throw .wrongSource
   let some path := structuralChildPath site.address address | throw .wrongSource
   unless site.address == .paragraph (toString p) do throw .wrongSource
-  let index ← selected.locations
-  let some member := index.cursor? address | throw .missingField
-  let some list := member.parent? | throw .wrongSource
-  let (_,exact) ← list.numberedMemberGroup address
-  unless exact.id == member.id do throw .wrongSource
-  return (member,SourceText.inEdition selected.ref site.position.article path member.spelling)
+  match checked : selected.locations with
+  | .error issue => throw issue
+  | .ok index =>
+    let some member := index.cursor? address | throw .missingField
+    let some list := member.parent? | throw .wrongSource
+    let (_,exact) ← list.numberedMemberGroupUsing address
+      (fun _ => list.enumerationGroupAt index checked)
+    unless exact.id == member.id do throw .wrongSource
+    return (member,SourceText.inEdition selected.ref site.position.article path member.spelling)
 
 /-- Complete point evidence for the actual roster gives the existing
 ordered monadic collection. An absent point is never read as an empty row. -/
