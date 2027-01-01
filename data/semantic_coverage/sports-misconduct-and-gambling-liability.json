@@ -3,6 +3,48 @@
     "law_id": "cn_04_025",
     "article": "112",
     "module": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability.art112_ordinary_duty_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "112",
+    "module": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability",
     "theorem": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability.art112_misconduct_liability_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "112",
+    "module": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability.art112_listing_duty_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "112",
+    "module": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability.art112_listing_performed_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "112",
+    "module": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability.art112_penalty_duty_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "112",
+    "module": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability.art112_penalty_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "112",
+    "module": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability.art112_gambling_liability_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "112",
+    "module": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability.art112_ordinary_independent"
   }
 ]

@@ -2,34 +2,24 @@
 
 [中文](../../../topics/administrative/sports-misconduct-and-gambling-liability.md) · [Lean model](../../../../CnLaw/Semantics/Administrative/Sports/MisconductAndGamblingLiability.lean) · [Mapping](../../mapping/administrative/sports-misconduct-and-gambling-liability.md)
 
-Article 112 of the Sports Law provides: 运动员、教练员、裁判员违反本法规定，有违反体育道德和体育赛事规则，弄虚作假、营私舞弊等行为的，由体育组织按照有关规定给予处理；情节严重、社会影响恶劣的，由县级以上人民政府体育行政部门纳入限制、禁止参加竞技体育活动名单；有违法所得的，没收违法所得，并处一万元以上十万元以下的罚款。利用体育赛事从事赌博活动的，由公安机关依法查处。
+[Sports Law of the PRC, Article 112](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_857b9a2fc0e040c691f6f03eaac18644.html) (`cn_04_025`, revised 2022-06-24, effective 2023-01-01).
 
-## Sources and scope
+## Rule and limits
 
-- The Sports Law of the PRC (`cn_04_025`, revised 2022-06-24, effective 2023-01-01).
-- Distinct from the existing `Sports` modules; no duplication.
-- Not covered: specific assessment of misconduct, serious circumstances, illegal gains and public security handling.
+The first paragraph shares three prerequisites. An athlete, coach or referee must have violated the Sports Law and engaged in the specified misconduct, including fraud or malpractice. The sports organization must then handle the matter under the applicable rules. Actual handling is checked separately.
 
-## Boundaries proved by the model
+With the same prerequisites, both serious circumstances and a grave adverse social impact require the sports administration of a people’s government at or above the county level to place the person on the list restricting or prohibiting participation in competitive sports. Required listing and completed listing are distinct. Neither factor changes the result for ordinary handling.
 
-- **Article 112(1)**: violates this Law ∧ misconduct violating sports ethics and event rules ∧ handled by sports organization per provisions ∧ serious circumstances and bad social impact entered into restriction/prohibition list.
-- **Article 112(1) (illegal gains)**: illegal gains confiscated, plus fine of 10,000–100,000 yuan (1,000,000–10,000,000 fen inclusive).
-- **Article 112(2)**: uses sports events for gambling ∧ investigated and handled by public security organs according to law.
+Unlawful proceeds call for confiscation and a fine, independently of the listing threshold. The two results check confiscation and the inclusive fine range of RMB 10,000 to 100,000. Both measures are required. Supply a known amount in fen. Zero means no fine was imposed. An unknown amount cannot be entered as zero. Interpret negative performance results together with applicability.
+
+Paragraph 2 separately requires public security organs to investigate and deal with gambling using sports events. Its query checks both that conduct and actual enforcement.
 
 ## Examples and boundaries
 
-- Main models: four-way conjunction for paragraph 1; two-way conjunction for paragraph 2; fine endpoints checked in fen.
+- The organization handled the case properly. Ordinary handling remains established if the conduct was not serious or the impact was insufficient. If the impact was grave but seriousness remains open, only the listing threshold remains unresolved.
+- Both aggravating factors hold but the authority has not listed the person. Listing is required and performance is negative. The duty can arise before the sports organization acts.
+- For a covered offender with unlawful proceeds, fines of 1,000,000 and 10,000,000 fen meet the band. Values one fen below or above fail. A valid fine cannot substitute for confiscation. An amount alone cannot trigger this penalty without unlawful proceeds.
 
-## Questions for legal review
+## Verification
 
-1. **“Serious circumstances, bad social impact”**: criteria.
-2. **“List restricting or prohibiting participation in competitive sports activities”**: duration and procedure.
-
-## Scope and verification
-
-- Proofs establish logical consequences of the conditions in Article 112 on given facts; element and fact determination are external, and the model does not replace individual adjudication.
-- `lake build CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability` passes.
-- `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
-- The model carries both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability.lean --check-downstream` generated 24 candidates (24 valid, 0 invalid), killed 24/24 and left 0 survivors.
-- `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+`lake build CnLaw.Semantics.Administrative.Sports.MisconductAndGamblingLiability`
