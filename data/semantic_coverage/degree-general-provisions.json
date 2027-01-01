@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_04_079",
+    "article": "1",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art1_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art2_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art3_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art4_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art5_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art6_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art6_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art6_paragraph3_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art7_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art7_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art8_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art8_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art9_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.GeneralProvisions.art9_paragraph2_iff"
+  }
+]
