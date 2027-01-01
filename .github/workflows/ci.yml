@@ -487,7 +487,7 @@ jobs:
 
   core_trial_primary:
     name: Core trial primary proofs
-    if: github.event_name == 'workflow_dispatch' && inputs.core_matrix_ab_sha != ''
+    if: github.event_name == 'workflow_dispatch' && inputs.core_matrix_ab_sha != '' && inputs.partition_ab_sha == inputs.core_matrix_ab_sha
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -495,7 +495,9 @@ jobs:
       actions: read
     env:
       APPROVED_PARTITION_SHA: ${{ inputs.core_matrix_ab_sha }}
-    needs: [core_trial_seed]
+    # The regression workers start independently from the small seed.
+    # The primary uses the original, already computed full partition.
+    needs: [core_trial_seed, partition_producer, partition_left, partition_right]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -527,14 +529,44 @@ jobs:
           ARTIFACT_ID: ${{ needs.core_trial_seed.outputs.plan_id }}
           ARTIFACT_DIGEST: ${{ needs.core_trial_seed.outputs.plan_digest }}
         run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "core-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/core-plan.zip"
-      - name: Download exact same-run seed archive
+      - name: Download exact same-run partition artifacts
         env:
+          APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}
           GH_TOKEN: ${{ github.token }}
-          ARTIFACT_ID: ${{ needs.core_trial_seed.outputs.seed_id }}
-          ARTIFACT_DIGEST: ${{ needs.core_trial_seed.outputs.seed_digest }}
-        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "core-trial-seed-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/core-seed.zip"
+          PRODUCER_ID: ${{ needs.partition_producer.outputs.artifact_id }}
+          PRODUCER_DIGEST: ${{ needs.partition_producer.outputs.artifact_digest }}
+          LEFT_ID: ${{ needs.partition_left.outputs.artifact_id }}
+          LEFT_DIGEST: ${{ needs.partition_left.outputs.artifact_digest }}
+          RIGHT_ID: ${{ needs.partition_right.outputs.artifact_id }}
+          RIGHT_DIGEST: ${{ needs.partition_right.outputs.artifact_digest }}
+          LEFT_COMMON_ID: ${{ needs.partition_left.outputs.replacement_id }}
+          LEFT_COMMON_DIGEST: ${{ needs.partition_left.outputs.replacement_digest }}
+          RIGHT_COMMON_ID: ${{ needs.partition_right.outputs.replacement_id }}
+          RIGHT_COMMON_DIGEST: ${{ needs.partition_right.outputs.replacement_digest }}
+        run: |
+          set -euo pipefail
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
+          bash scripts/verification/partition_download.sh "$LEFT_ID" "$LEFT_DIGEST" "partition-left-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left.zip"
+          bash scripts/verification/partition_download.sh "$RIGHT_ID" "$RIGHT_DIGEST" "partition-right-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right.zip"
+          if [[ -n "$LEFT_COMMON_ID" || -n "$LEFT_COMMON_DIGEST" ]]; then
+            bash scripts/verification/partition_download.sh "$LEFT_COMMON_ID" "$LEFT_COMMON_DIGEST" "partition-left-common-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left-common.zip"
+          fi
+          if [[ -n "$RIGHT_COMMON_ID" || -n "$RIGHT_COMMON_DIGEST" ]]; then
+            bash scripts/verification/partition_download.sh "$RIGHT_COMMON_ID" "$RIGHT_COMMON_DIGEST" "partition-right-common-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right-common.zip"
+          fi
+
       - name: Actual unchanged ordinary Core primary proof and gates
-        run: python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/core-plan.zip" "$RUNNER_TEMP/core-seed.zip" --primary-stage core --lane core
+        run: |
+          set -euo pipefail
+          parents=()
+          if [[ -f "$RUNNER_TEMP/partition-left-common.zip" ]]; then
+            parents+=(--left-common "$RUNNER_TEMP/partition-left-common.zip")
+          fi
+          if [[ -f "$RUNNER_TEMP/partition-right-common.zip" ]]; then
+            parents+=(--right-common "$RUNNER_TEMP/partition-right-common.zip")
+          fi
+          python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/core-plan.zip" --primary-stage core --lane core --partition "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-left.zip" "$RUNNER_TEMP/partition-right.zip" "${parents[@]}"
 
   core_trial_workers:
     name: Core qualification (${{ matrix.slot }})

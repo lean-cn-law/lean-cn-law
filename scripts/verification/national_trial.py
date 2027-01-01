@@ -252,11 +252,14 @@ def core_primary_script(workflow):
     return "\n".join(line[10:] for line in body.splitlines())
 
 
-def primary(plan_path, seed_path, stage, partitions=None, lane="national"):
+def primary(plan_path, seed_path, stage, partitions=None, lane="national", *,
+            left_common=None, right_common=None):
     plan = read_plan(plan_path, lane)
+    if (left_common is not None or right_common is not None) and (lane != "core" or partitions is None):
+        raise ValueError("replacement parents require the Core full partition")
     if stage == "core" and lane == "core":
-        if partitions is not None:
-            raise ValueError("separate Core regression seed required")
+        if seed_path is not None or partitions is None or len(partitions) != 3:
+            raise ValueError("Core primary requires only the complete ordinary partition")
         workflow = trial.git("show", "HEAD:.github/workflows/ci.yml")
         if (ROOT / ".github/workflows/ci.yml").read_bytes() != workflow:
             raise ValueError("ordinary Core workflow differs from reviewed source")
@@ -282,8 +285,15 @@ def primary(plan_path, seed_path, stage, partitions=None, lane="national"):
         # run in this checkout before independent overlay generation.
         if len(partitions) != 3:
             raise ValueError("incomplete ordinary partition")
+        # The same complete original assembler authenticates producer,
+        # children, optional rebuilt parents, original plan and runtime ABI.
+        # An incompatible ABI takes its ordinary stock-checked local route;
+        # source/corruption errors never fall back to an unverified cache.
+        parents = [flag for name,path in (("--left-common",left_common),
+                                          ("--right-common",right_common))
+                   if path is not None for flag in (name,str(path))]
         subprocess.run([sys.executable, "scripts/verification/partition_trial.py",
-                        "assemble", *map(str, partitions)], cwd=ROOT, check=True)
+                        "assemble", *map(str, partitions), *parents], cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory(prefix="national-primary-") as folder:
         env = ci.primary_env(folder, False)
         if lane == "core":
@@ -343,17 +353,25 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("phase",choices=("seed","worker","primary","aggregate"))
     p.add_argument("plan",type=Path)
-    p.add_argument("other",type=Path)
+    p.add_argument("other",type=Path,nargs="?")
     p.add_argument("--slot")
     p.add_argument("--receipt",type=Path)
     p.add_argument("--primary-stage",choices=("national","norm-verify","core"))
     p.add_argument("--lane",choices=tuple(ci.SHARDS),default="national")
     p.add_argument("--partition",nargs=3,type=Path)
+    p.add_argument("--left-common",type=Path)
+    p.add_argument("--right-common",type=Path)
     a=p.parse_args()
+    core_primary = a.phase == "primary" and a.primary_stage == "core" and a.lane == "core"
+    if (a.other is None) != core_primary:
+        p.error("ordinary seed/output path required except for the partition-only Core primary")
+    if (a.left_common is not None or a.right_common is not None) and not core_primary:
+        p.error("replacement common parents require the partition-only Core primary")
     if a.phase=="seed":seed(a.plan,a.other,a.lane)
     elif a.phase=="primary":
         if not a.primary_stage:p.error("--primary-stage is required for primary")
-        primary(a.plan,a.other,a.primary_stage,a.partition,a.lane)
+        primary(a.plan,a.other,a.primary_stage,a.partition,a.lane,
+                left_common=a.left_common,right_common=a.right_common)
     elif a.phase=="worker":worker(a.plan,a.other,a.slot,a.receipt,a.lane)
     else:aggregate(a.plan,a.other,a.lane)
 

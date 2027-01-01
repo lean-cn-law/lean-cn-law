@@ -48,18 +48,26 @@ class PartitionTests(unittest.TestCase):
                   workflow.replace("          CHECKS\n\n      - name: Verify independent-layer coverage", "          BROKEN\n\n      - name: Verify independent-layer coverage",1),
                   workflow.replace("  verify:\n","  wrong:\n",1)):
    with self.assertRaises(ValueError):national.core_primary_script(invalid)
+  packets=[P("producer"),P("left"),P("right")]
   with patch.object(national,"read_plan",return_value={"exact":True}), patch.object(national,"install_seed") as seed, patch.object(national.ci,"primary_env",return_value={}), patch.object(national.trial,"git",return_value=workflow.encode()), patch.object(national.subprocess,"run") as run:
-   national.primary(P("plan"),P("seed"),"core",lane="core")
-   seed.assert_called_once_with({"exact":True},P("seed"),national.ROOT)
+   national.primary(P("plan"),None,"core",packets,lane="core",left_common=P("left-parent"),right_common=P("right-parent"))
+   seed.assert_not_called()
+   self.assertEqual(run.call_count,2)
+   self.assertEqual(run.call_args_list[0].args[0][1:],["scripts/verification/partition_trial.py","assemble","producer","left","right","--left-common","left-parent","--right-common","right-parent"])
    self.assertEqual(run.call_args.args[0],["bash","-eo","pipefail","-c",expected])
    self.assertEqual(run.call_args.kwargs["env"],{"NEEDS_BROWSER_TESTS":"true","TRANSITION":""})
-   self.assertTrue(run.call_args.kwargs["check"])
-   run.reset_mock();seed.reset_mock()
+   self.assertTrue(all(call.kwargs["check"] for call in run.call_args_list))
+   run.reset_mock()
+   run.side_effect=RuntimeError("stock receipt rejected")
+   with self.assertRaisesRegex(RuntimeError,"stock receipt rejected"):
+    national.primary(P("plan"),None,"core",packets,lane="core")
+   self.assertEqual(run.call_count,1);seed.assert_not_called()
+   run.side_effect=None;run.reset_mock()
    with patch.object(national.trial,"git",return_value=(workflow+"\n").encode()):
-    with self.assertRaisesRegex(ValueError,"differs from reviewed"):national.primary(P("plan"),P("seed"),"core",lane="core")
-   seed.assert_not_called();run.assert_not_called()
-   for stage,lane in (("core","national"),("national","core"),("norm-verify","core")):
-    with self.assertRaises(ValueError):national.primary(P("plan"),P("seed"),stage,lane=lane)
+    with self.assertRaisesRegex(ValueError,"differs from reviewed"):national.primary(P("plan"),None,"core",packets,lane="core")
+   for stage,lane,other,parts in (("core","national",P("seed"),None),("national","core",None,packets),("norm-verify","core",None,packets),
+                                  ("core","core",P("seed"),packets),("core","core",None,None),("core","core",None,packets[:2])):
+    with self.assertRaises(ValueError):national.primary(P("plan"),other,stage,parts,lane=lane)
    seed.assert_not_called();run.assert_not_called()
  def test_core_matrix_lane_identity_and_receipts_fail_closed(self):
   # Real current test discovery is the oracle. No fixed law or fixture count.
