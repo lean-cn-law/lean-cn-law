@@ -41,4 +41,4 @@ Article 329 of the Criminal Law provides: whoever seizes or steals archives owne
 - Every model carries both `.established` and `.negated` characterizations (`*_negated_iff`), which together exhaust the three values.
 - `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/SeizingAndSellingArchivesCrimes.lean --check-downstream`: 24 candidates generated (24 valid, 0 invalid), killed 24/24, 0 survivors.
 - `#print axioms` on the public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
-- All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第329条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-seizing-and-selling-archives.json`](../../../data/semantic_coverage/criminal-seizing-and-selling-archives.json).
+- All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第329条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-seizing-and-selling-archives.json`](../../../../data/semantic_coverage/criminal-seizing-and-selling-archives.json).
