@@ -140,6 +140,23 @@
           "checks": [
             "ownership"
           ]
+        },
+        {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions",
+          "checks": [
+            "item1",
+            "item2",
+            "item3",
+            "item4",
+            "item5",
+            "item6",
+            "item7",
+            "item8",
+            "item9",
+            "item10",
+            "item11",
+            "item12"
+          ]
         }
       ]
     },
@@ -255,7 +272,8 @@
       "discover_reviewers": [
         "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel",
         "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers",
-        "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers"
+        "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers",
+        "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions"
       ],
       "imports": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation",
@@ -289,7 +307,8 @@
         "CnLaw.Kernel.Interpretation",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm",
         "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions",
-        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel"
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel",
+        "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions"
       ],
       "checks": [
         {

@@ -572,5 +572,197 @@
     "previous_types": [
       "List CnLaw.Semantics.Shared.ActionVocabulary.Action"
     ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      89,
+      0
+    ],
+    "paragraph": "1.1",
+    "quotation": "（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions.item1",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      89,
+      0
+    ],
+    "paragraph": "1.2",
+    "quotation": "（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions.item2",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      89,
+      0
+    ],
+    "paragraph": "1.3",
+    "quotation": "（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions.item3",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      89,
+      0
+    ],
+    "paragraph": "1.4",
+    "quotation": "（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions.item4",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      89,
+      0
+    ],
+    "paragraph": "1.5",
+    "quotation": "（五）编制和执行国民经济和社会发展计划和国家预算；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions.item5",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      89,
+      0
+    ],
+    "paragraph": "1.6",
+    "quotation": "（六）领导和管理经济工作和城乡建设、生态文明建设；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions.item6",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      89,
+      0
+    ],
+    "paragraph": "1.7",
+    "quotation": "（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions.item7",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      89,
+      0
+    ],
+    "paragraph": "1.8",
+    "quotation": "（八）领导和管理民政、公安、司法行政等工作；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions.item8",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      89,
+      0
+    ],
+    "paragraph": "1.9",
+    "quotation": "（九）管理对外事务，同外国缔结条约和协定；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions.item9",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      89,
+      0
+    ],
+    "paragraph": "1.10",
+    "quotation": "（十）领导和管理国防建设事业；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions.item10",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      89,
+      0
+    ],
+    "paragraph": "1.11",
+    "quotation": "（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions.item11",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
+    ]
+  },
+  {
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»",
+    "key_prefix": [
+      "cn_01_001",
+      "2018-03-11",
+      89,
+      0
+    ],
+    "paragraph": "1.12",
+    "quotation": "（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions.item12",
+    "current_kind": "enumeration",
+    "previous_types": [
+      "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
+    ]
   }
 ]
