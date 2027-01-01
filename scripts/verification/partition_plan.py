@@ -30,8 +30,9 @@ def split_graph(targets, graph, weights, aggregate):
         x=closure(k);scores=[]
         for i in range(2):
             a=bins[i]|x;b=bins[1-i];shared=a&b
-            scores.append((max(cost(a-shared),cost(b-shared))+.10*cost(shared),
-                           cost(a-shared),i))
+            # The shared producer finishes before either child starts.
+            # common + max(exclusive lanes) = max(complete lane closures).
+            scores.append((max(cost(a),cost(b)),cost(a-shared),i))
         bins[min(scores)[2]].update(x)
     common=bins[0]&bins[1];left,right=(b-common for b in bins)
     if not left or not right or not common:

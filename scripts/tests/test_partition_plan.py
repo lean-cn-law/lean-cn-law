@@ -227,6 +227,20 @@ class PartitionTests(unittest.TestCase):
    with self.assertRaises(ValueError):p.verify_partition(targets,graph,changed)
   graph['Left'].add('Right')
   with self.assertRaises(ValueError):p.verify_partition(targets,graph,result)
+ def test_shared_producer_cost_is_serial(self):
+  # C and D share B; placing them in opposite lanes artificially makes B
+  # look cheap to an exclusive-lane score, but delays both behind the producer.
+  graph={'A':set(),'B':{'A'},'C':{'B'},'D':{'B'},'E':{'A'},
+         'All':{'A','B','C','D','E'}}
+  weights={'A':8,'B':5,'C':9,'D':5,'E':12,'All':8}
+  result=p.split_graph(set(graph),graph,weights,{'All'})
+  p.verify_partition(set(graph),graph,result)
+  self.assertEqual(result['common'],['A'])
+  self.assertEqual({tuple(result['left']),tuple(result['right'])},{('B','C','D'),('E',)})
+  cost=lambda names:sum(weights[name] for name in names)
+  self.assertEqual(cost(result['common'])+max(cost(result[lane]) for lane in ('left','right')),27)
+  # Same graph in reversed insertion order must produce the same plan.
+  self.assertEqual(p.split_graph(set(graph),dict(reversed(list(graph.items()))),weights,{'All'}),result)
  def test_cycles_and_aggregate_dependencies_refuse(self):
   graph={'Common':set(),'Left':{'Common'},'Right':{'Common'},'CnLaw':{'Left','Right'},'Main':{'CnLaw'}}
   weights={k:1 for k in graph}
