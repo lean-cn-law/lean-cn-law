@@ -272,8 +272,9 @@ def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False)
     check(os.name=='posix' and sys.version_info>=(3,11),'POSIX CI required')
     check(not any(os.getenv(k) for k in ('LEAN_PATH','LEAN_SRC_PATH','LEAN_OPTS','STATIC_JOB')),'start from clean shell')
     check((approval=="APPROVED_HISTORY_SHA" and os.getenv("CNLAW_HISTORY_RESIDENT")=="true") or (approval=="APPROVED_STATIC_HEADER_SHA" and os.getenv("CNLAW_DISPOSABLE_TRUSTED_JOB")=="1"),"explicit reviewed resident mode required")
-    check(not trim_header or (approval=="APPROVED_HISTORY_SHA" and os.getenv("CNLAW_HISTORY_FULL_AB")=="true"),
-          "trimmed header requires explicit reviewed full A/B")
+    check(not trim_header or (sys.platform.startswith("linux") and approval=="APPROVED_HISTORY_SHA"
+          and os.getenv("CNLAW_HISTORY_RESIDENT")=="true"),
+          "trimmed header requires reviewed Linux resident history mode")
     ctx=trusted_trial_context(os.environ,approval=approval)
     check(paths and len(paths)==len(set(paths)),'empty or duplicate cold source roster')
     started=time.monotonic();files=manifest();seal=fingerprint(files);initial_sealed=time.monotonic()
@@ -292,7 +293,7 @@ def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False)
         receipt.update(dict(worker_telemetry=launched['worker_telemetry'],relay=launched['relay'],recognized=recognized,discovery_seconds=detection_done-started,
                             discovery_detail_seconds=dict(initial_seal=initial_sealed-started,detector_and_roster=detection_done-initial_sealed),
                             final_detail_seconds=dict(receipts=receipts_ready-receipt_started,source_reseal_and_context=time.monotonic()-receipts_ready),
-                            launch_preparation_detail_seconds=launched['preparation_detail_seconds'],launch_preparation_seconds=launched['preparation_seconds'],lake_seconds=launched['lake_seconds'],total_seconds=time.monotonic()-started,commit=ctx['candidate'],source=seal,adopted=False))
+                            launch_preparation_detail_seconds=launched['preparation_detail_seconds'],launch_preparation_seconds=launched['preparation_seconds'],lake_seconds=launched['lake_seconds'],total_seconds=time.monotonic()-started,commit=ctx['candidate'],source=seal,adopted=False,trimmed_header_reuse=trim_header))
         print('Cold resident actual author build '+json.dumps(receipt,sort_keys=True),flush=True)
         return receipt
 

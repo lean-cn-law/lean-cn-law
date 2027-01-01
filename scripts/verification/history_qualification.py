@@ -230,7 +230,9 @@ def measure_history_compilation(targets: list[str], *, root: Path = ROOT, reside
                     ordinary_diagnostic_comparisons=resident_receipt["ordinary_comparisons"],
                     shared_source_seal=frontend.fingerprint(files))
         else:
-            resident_receipt=frontend.cold_resident_build(paths,execute,approval="APPROVED_HISTORY_SHA",workers=workers)
+            # The exact protected Linux resident history path has passed full-roster
+            # artifact/setup/diagnostic A/B. The ordinary path remains unchanged.
+            resident_receipt=frontend.cold_resident_build(paths,execute,approval="APPROVED_HISTORY_SHA",workers=workers,trim_header=True)
         if resident_receipt["requested"]!=len(authors) or resident_receipt["resident"]+resident_receipt["ordinary_fallback"]!=len(authors):
             raise ValueError("incomplete original author compile roster")
     else:

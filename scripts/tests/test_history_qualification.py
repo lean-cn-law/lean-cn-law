@@ -130,7 +130,7 @@ class HistoryQualificationTests(unittest.TestCase):
                  patch.object(runner,"project_rows",return_value={"dummy":root/paths[0]}):
                 receipt=runner.measure_history_compilation([*authors,*support],root=root,resident=True)
                 gate.assert_called_once_with(os.environ,approval="APPROVED_HISTORY_SHA")
-                self.assertEqual(cold.call_args.args[0],paths[:2]);self.assertEqual(cold.call_args.kwargs,{"approval":"APPROVED_HISTORY_SHA","workers":3})
+                self.assertEqual(cold.call_args.args[0],paths[:2]);self.assertEqual(cold.call_args.kwargs,{"approval":"APPROVED_HISTORY_SHA","workers":3,"trim_header":True})
                 self.assertEqual(receipt["resident"],report)
                 self.assertEqual([c.args[0] for c in build.call_args_list],[[dep],[dep],authors,support,[*authors,*support]])
                 self.assertEqual([c.kwargs.get("stock",False) for c in build.call_args_list],[False,True,True,False,True])
@@ -208,6 +208,22 @@ class HistoryQualificationTests(unittest.TestCase):
             first.symlink_to(backup/next(iter(actual["artifacts"])))
             with self.assertRaisesRegex(ValueError, "linked"):
                 runner.actual_author_outputs(authors, root=root)
+
+    def test_trimmed_header_stays_in_reviewed_linux_history_lane(self):
+        from verification.static_header import job
+        for approval, platform, env in (
+                ("APPROVED_STATIC_HEADER_SHA", "linux", {"CNLAW_DISPOSABLE_TRUSTED_JOB":"1"}),
+                ("APPROVED_HISTORY_SHA", "darwin", {"CNLAW_HISTORY_RESIDENT":"true"})):
+            with patch.dict(os.environ, env, clear=True), patch.object(job.sys, "platform", platform), \
+                 patch.object(job, "trusted_trial_context") as gate:
+                with self.assertRaisesRegex(RuntimeError, "reviewed Linux resident history"):
+                    job.cold_resident_build(["Example.lean"],lambda *args: None,approval=approval,trim_header=True)
+                gate.assert_not_called()
+        with patch.dict(os.environ, {"CNLAW_HISTORY_RESIDENT":"true"}, clear=True), \
+             patch.object(job.sys, "platform", "linux"), \
+             patch.object(job, "trusted_trial_context", side_effect=RuntimeError("must verify protected exact SHA")):
+            with self.assertRaisesRegex(RuntimeError, "must verify protected exact SHA"):
+                job.cold_resident_build(["Example.lean"],lambda *args: None,approval="APPROVED_HISTORY_SHA",trim_header=True)
 
     def test_full_ab_requires_explicit_mode(self):
         from verification import history_qualification as runner
