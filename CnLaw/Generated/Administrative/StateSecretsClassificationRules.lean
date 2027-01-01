@@ -4,7 +4,7 @@ import CnLaw.Kernel.Basic
 # CnLaw.Generated.StateSecretsClassificationRules — 国家秘密定密管理规定（自动生成结构骨架）
 
 来源：`corpus/state_secrets_classification_rules.md`
-共 56 条，101 款，40 项。
+共 56 条，100 款，40 项。
 请勿手工修改本文件；更新请运行 `python scripts/build_skeleton.py`。
 -/
 
@@ -46,7 +46,7 @@ def sec_4 : Sec :=
     lawId := "state_secrets_classification_rules"
     articleNo := 4
     status := Status.inForce
-    subs := [("1", Status.inForce), ("2", Status.inForce)]
+    subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
     lineNo := 19 }
@@ -59,7 +59,7 @@ def sec_5 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 23 }
+    lineNo := 21 }
 
 def sec_6 : Sec :=
   { id := "state_secrets_classification_rules#art6"
@@ -69,7 +69,7 @@ def sec_6 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 27 }
+    lineNo := 25 }
 
 def sec_7 : Sec :=
   { id := "state_secrets_classification_rules#art7"
@@ -79,7 +79,7 @@ def sec_7 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 33 }
+    lineNo := 31 }
 
 def sec_8 : Sec :=
   { id := "state_secrets_classification_rules#art8"
@@ -89,7 +89,7 @@ def sec_8 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 35 }
+    lineNo := 33 }
 
 def sec_9 : Sec :=
   { id := "state_secrets_classification_rules#art9"
@@ -99,7 +99,7 @@ def sec_9 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 39 }
+    lineNo := 37 }
 
 def sec_10 : Sec :=
   { id := "state_secrets_classification_rules#art10"
@@ -109,7 +109,7 @@ def sec_10 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 41 }
+    lineNo := 39 }
 
 def sec_11 : Sec :=
   { id := "state_secrets_classification_rules#art11"
@@ -119,7 +119,7 @@ def sec_11 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 47 }
+    lineNo := 45 }
 
 def sec_12 : Sec :=
   { id := "state_secrets_classification_rules#art12"
@@ -129,7 +129,7 @@ def sec_12 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 53 }
+    lineNo := 51 }
 
 def sec_13 : Sec :=
   { id := "state_secrets_classification_rules#art13"
@@ -139,7 +139,7 @@ def sec_13 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 57 }
+    lineNo := 55 }
 
 def sec_14 : Sec :=
   { id := "state_secrets_classification_rules#art14"
@@ -149,7 +149,7 @@ def sec_14 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 61 }
+    lineNo := 59 }
 
 def sec_15 : Sec :=
   { id := "state_secrets_classification_rules#art15"
@@ -159,7 +159,7 @@ def sec_15 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 63 }
+    lineNo := 61 }
 
 def sec_16 : Sec :=
   { id := "state_secrets_classification_rules#art16"
@@ -170,7 +170,7 @@ def sec_16 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3]]
     openTexture := [OpenTextureTag.indeterminateStandard, OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 69 }
+    lineNo := 67 }
 
 def sec_17 : Sec :=
   { id := "state_secrets_classification_rules#art17"
@@ -180,7 +180,7 @@ def sec_17 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 79 }
+    lineNo := 77 }
 
 def sec_18 : Sec :=
   { id := "state_secrets_classification_rules#art18"
@@ -190,7 +190,7 @@ def sec_18 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 81 }
+    lineNo := 79 }
 
 def sec_19 : Sec :=
   { id := "state_secrets_classification_rules#art19"
@@ -200,7 +200,7 @@ def sec_19 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 85 }
+    lineNo := 83 }
 
 def sec_20 : Sec :=
   { id := "state_secrets_classification_rules#art20"
@@ -210,7 +210,7 @@ def sec_20 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 91 }
+    lineNo := 89 }
 
 def sec_21 : Sec :=
   { id := "state_secrets_classification_rules#art21"
@@ -220,7 +220,7 @@ def sec_21 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 95 }
+    lineNo := 93 }
 
 def sec_22 : Sec :=
   { id := "state_secrets_classification_rules#art22"
@@ -230,7 +230,7 @@ def sec_22 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.indeterminateStandard, OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 101 }
+    lineNo := 99 }
 
 def sec_23 : Sec :=
   { id := "state_secrets_classification_rules#art23"
@@ -240,7 +240,7 @@ def sec_23 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 107 }
+    lineNo := 105 }
 
 def sec_24 : Sec :=
   { id := "state_secrets_classification_rules#art24"
@@ -251,7 +251,7 @@ def sec_24 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7]]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 109 }
+    lineNo := 107 }
 
 def sec_25 : Sec :=
   { id := "state_secrets_classification_rules#art25"
@@ -261,7 +261,7 @@ def sec_25 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 125 }
+    lineNo := 123 }
 
 def sec_26 : Sec :=
   { id := "state_secrets_classification_rules#art26"
@@ -272,7 +272,7 @@ def sec_26 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5]]
     openTexture := [OpenTextureTag.indeterminateStandard, OpenTextureTag.severityThreshold, OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 127 }
+    lineNo := 125 }
 
 def sec_27 : Sec :=
   { id := "state_secrets_classification_rules#art27"
@@ -283,7 +283,7 @@ def sec_27 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4]]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 141 }
+    lineNo := 139 }
 
 def sec_28 : Sec :=
   { id := "state_secrets_classification_rules#art28"
@@ -293,7 +293,7 @@ def sec_28 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 151 }
+    lineNo := 149 }
 
 def sec_29 : Sec :=
   { id := "state_secrets_classification_rules#art29"
@@ -304,7 +304,7 @@ def sec_29 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4]]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 153 }
+    lineNo := 151 }
 
 def sec_30 : Sec :=
   { id := "state_secrets_classification_rules#art30"
@@ -314,7 +314,7 @@ def sec_30 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 165 }
+    lineNo := 163 }
 
 def sec_31 : Sec :=
   { id := "state_secrets_classification_rules#art31"
@@ -324,7 +324,7 @@ def sec_31 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 167 }
+    lineNo := 165 }
 
 def sec_32 : Sec :=
   { id := "state_secrets_classification_rules#art32"
@@ -334,7 +334,7 @@ def sec_32 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 173 }
+    lineNo := 171 }
 
 def sec_33 : Sec :=
   { id := "state_secrets_classification_rules#art33"
@@ -344,7 +344,7 @@ def sec_33 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 177 }
+    lineNo := 175 }
 
 def sec_34 : Sec :=
   { id := "state_secrets_classification_rules#art34"
@@ -354,7 +354,7 @@ def sec_34 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce), ("4", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 179 }
+    lineNo := 177 }
 
 def sec_35 : Sec :=
   { id := "state_secrets_classification_rules#art35"
@@ -364,7 +364,7 @@ def sec_35 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 187 }
+    lineNo := 185 }
 
 def sec_36 : Sec :=
   { id := "state_secrets_classification_rules#art36"
@@ -374,7 +374,7 @@ def sec_36 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 191 }
+    lineNo := 189 }
 
 def sec_37 : Sec :=
   { id := "state_secrets_classification_rules#art37"
@@ -385,7 +385,7 @@ def sec_37 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3]]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 197 }
+    lineNo := 195 }
 
 def sec_38 : Sec :=
   { id := "state_secrets_classification_rules#art38"
@@ -395,7 +395,7 @@ def sec_38 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 209 }
+    lineNo := 207 }
 
 def sec_39 : Sec :=
   { id := "state_secrets_classification_rules#art39"
@@ -405,7 +405,7 @@ def sec_39 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce), ("4", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 211 }
+    lineNo := 209 }
 
 def sec_40 : Sec :=
   { id := "state_secrets_classification_rules#art40"
@@ -415,7 +415,7 @@ def sec_40 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 219 }
+    lineNo := 217 }
 
 def sec_41 : Sec :=
   { id := "state_secrets_classification_rules#art41"
@@ -425,7 +425,7 @@ def sec_41 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 223 }
+    lineNo := 221 }
 
 def sec_42 : Sec :=
   { id := "state_secrets_classification_rules#art42"
@@ -436,7 +436,7 @@ def sec_42 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4]]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 229 }
+    lineNo := 227 }
 
 def sec_43 : Sec :=
   { id := "state_secrets_classification_rules#art43"
@@ -446,7 +446,7 @@ def sec_43 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 241 }
+    lineNo := 239 }
 
 def sec_44 : Sec :=
   { id := "state_secrets_classification_rules#art44"
@@ -456,7 +456,7 @@ def sec_44 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 247 }
+    lineNo := 245 }
 
 def sec_45 : Sec :=
   { id := "state_secrets_classification_rules#art45"
@@ -466,7 +466,7 @@ def sec_45 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 251 }
+    lineNo := 249 }
 
 def sec_46 : Sec :=
   { id := "state_secrets_classification_rules#art46"
@@ -476,7 +476,7 @@ def sec_46 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 253 }
+    lineNo := 251 }
 
 def sec_47 : Sec :=
   { id := "state_secrets_classification_rules#art47"
@@ -486,7 +486,7 @@ def sec_47 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 259 }
+    lineNo := 257 }
 
 def sec_48 : Sec :=
   { id := "state_secrets_classification_rules#art48"
@@ -496,7 +496,7 @@ def sec_48 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 265 }
+    lineNo := 263 }
 
 def sec_49 : Sec :=
   { id := "state_secrets_classification_rules#art49"
@@ -506,7 +506,7 @@ def sec_49 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 267 }
+    lineNo := 265 }
 
 def sec_50 : Sec :=
   { id := "state_secrets_classification_rules#art50"
@@ -516,7 +516,7 @@ def sec_50 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 271 }
+    lineNo := 269 }
 
 def sec_51 : Sec :=
   { id := "state_secrets_classification_rules#art51"
@@ -527,7 +527,7 @@ def sec_51 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9], [1, 10]]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 277 }
+    lineNo := 275 }
 
 def sec_52 : Sec :=
   { id := "state_secrets_classification_rules#art52"
@@ -537,7 +537,7 @@ def sec_52 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 299 }
+    lineNo := 297 }
 
 def sec_53 : Sec :=
   { id := "state_secrets_classification_rules#art53"
@@ -547,7 +547,7 @@ def sec_53 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 303 }
+    lineNo := 301 }
 
 def sec_54 : Sec :=
   { id := "state_secrets_classification_rules#art54"
@@ -557,7 +557,7 @@ def sec_54 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 305 }
+    lineNo := 303 }
 
 def sec_55 : Sec :=
   { id := "state_secrets_classification_rules#art55"
@@ -567,7 +567,7 @@ def sec_55 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 307 }
+    lineNo := 305 }
 
 def sec_56 : Sec :=
   { id := "state_secrets_classification_rules#art56"
@@ -577,7 +577,7 @@ def sec_56 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/state_secrets_classification_rules.md"
-    lineNo := 309 }
+    lineNo := 307 }
 
 def sections : List Sec :=
   [sec_1, sec_2, sec_3, sec_4, sec_5, sec_6, sec_7, sec_8, sec_9, sec_10, sec_11, sec_12, sec_13, sec_14, sec_15, sec_16, sec_17, sec_18, sec_19, sec_20, sec_21, sec_22, sec_23, sec_24, sec_25, sec_26, sec_27, sec_28, sec_29, sec_30, sec_31, sec_32, sec_33, sec_34, sec_35, sec_36, sec_37, sec_38, sec_39, sec_40, sec_41, sec_42, sec_43, sec_44, sec_45, sec_46, sec_47, sec_48, sec_49, sec_50, sec_51, sec_52, sec_53, sec_54, sec_55, sec_56]
