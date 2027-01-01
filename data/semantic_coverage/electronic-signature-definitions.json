@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_019",
+    "article": "2",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.Definitions",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.Definitions.art2_electronic_signature_definition_iff"
+  }
+]
