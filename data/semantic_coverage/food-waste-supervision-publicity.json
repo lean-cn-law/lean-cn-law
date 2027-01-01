@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_04_074",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art17_mechanism_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art17_talk_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art17_rectify_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art18_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art19_self_discipline_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art19_monitoring_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art19_consumer_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art20_units_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art20_governments_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art21_education_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art21_school_content_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art21_school_mechanism_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art23_donation_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.SupervisionAndPublicity",
+    "theorem": "CnLaw.Semantics.FoodWaste.SupervisionAndPublicity.art23_encouragement_iff"
+  }
+]
