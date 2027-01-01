@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Tree.DeadlineEvidence
+import CnLaw.Kernel.Syntax.Tree.Quantity
 import CnLaw.Kernel.Syntax.Reference.CompetitionConditions
 import CnLaw.Kernel.Syntax.Reference.Competition.Selected
 
@@ -205,6 +206,45 @@ def PreparedGroupingReadings.prepareScopedCase [DecidableEq E]
     observationDemands := observations
     dateDemands := (inputs.flatMap (·.dates)).eraseDups }⟩
 
+/-- Pure mathematical projection of an already prepared source program.
+An exact roster of abstract statuses is not an observed case and cannot
+construct PreparedGroupingCase or a competition certificate. It exists for
+legacy mathematical equivalence theorems, not for legal case judgments. -/
+def PreparedGroupingReadings.abstractStatuses (group : PreparedGroupingReadings s)
+    (values : List FactStatus) : Except Failure (List (Lean.Name × FactStatus)) := do
+  let some (_,first) := group.plans.head? | throw .missingEvidence
+  unless first.inputs.length == values.length do throw .conflict
+  evaluateGroupingInputs group ((first.inputs.zip values).map (fun (operand,status) =>
+    ⟨operand.name,operand.owner.id,status⟩))
+
+/-- A bounded quantitative result of the actual same conditional source.
+A quantitative phrase somewhere in the sentence is not enough: both
+the complete condition roster and the chosen result predicate must
+belong to the one explicitly marked governing body. -/
+structure GroupingQuantityConclusion (group : PreparedGroupingReadings s) where
+  private mk ::
+  predicate : SourcePredicateOccurrence
+  operator : Nat
+  modality : NKind
+  band : BoundedQuantity s
+
+def PreparedGroupingReadings.quantityConclusion [DecidableEq E]
+    (group : PreparedGroupingReadings s) (verb : Cursor s) :
+    Except Failure (GroupingQuantityConclusion group) := do
+  let some root := Cursor.at? s group.governingScope | throw .invalidTree
+  let result ← root.conditionalResult verb
+  let condition := result.scope.condition
+  unless condition.node.start ≤ group.anchor && group.anchor ≤ condition.id &&
+      group.plans.all (fun (_,plan) => plan.inputs.all (fun operand =>
+        condition.node.start ≤ operand.owner.node.start && operand.owner.id ≤ condition.id))
+    do throw .wrongSource
+  let frame := result.content
+  let some operator := frame.modal | throw .missingEvidence
+  unless operator.normativeOperator do throw .wrongSource
+  let some kind := operator.modality | throw .missingEvidence
+  let some obj := frame.object | throw .missingField
+  return ⟨← frame.predicate.predicateOccurrence,operator.id,kind,← obj.boundedQuantity⟩
+
 /-- The same registered source and exact observation boundary apply to both
 hypotheses. Their unverified status is not changed by an opposition proof. -/
 def PreparedGroupingCase.applicable [DecidableEq E] [LT Time]
@@ -219,6 +259,23 @@ def PreparedGroupingCase.applicable [DecidableEq E] [LT Time]
     | some point => point.legalDay == observationClock.legalDay instant &&
         decide (windows.selectionAtObservation point = .unique s.edition s.ref)) &&
     (db.exactSource (.unique s.edition s.ref) s.record.site.source).isOk
+
+/-- Evaluate the proposed quantity under one source-bound hypothesis.
+The bound is the same actual result for every alternative. This does not
+adopt an unverified interpretation or convert a missing sample into zero. -/
+def GroupingQuantityConclusion.assess [DecidableEq E] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] [BoundaryClock Time]
+    {group : PreparedGroupingReadings s} (conclusion : GroupingQuantityConclusion group)
+    (facts : PreparedGroupingCase group Ymd) (windows : Edition.WindowIndex E Time)
+    (clock : EditionClock Ymd) (alternative : Lean.Name)
+    (samples : List (FactKey (ScopedObservationInstance Ymd) × ScaledMagnitude)) :
+    Except Failure FactStatus := do
+  unless group.roster.keys.contains alternative do throw .wrongSource
+  let some scopedFacts := facts.scopedEvidence | throw .missingEvidence
+  unless facts.applicable windows clock facts.event.instant do return .undetermined
+  let instanceId := scopedFacts.context.instanceFor facts.event
+  let quantity := conclusion.band.assess instanceId facts.person samples
+  return quantity.and ((facts.statuses.lookup alternative).getD .undetermined)
 
 /-- Canonical candidates are generated only from the actual prepared
 declaration and its source-bound scope. Unknown status cannot prove either

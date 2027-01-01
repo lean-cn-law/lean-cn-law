@@ -54,6 +54,8 @@ end CnLaw.Semantics.CivilCommercial.CivilCode.Brokerage
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.CivilCommercial.CivilCode.«3-Contracts».«965-Brokerage»
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.National.cn_03_001
 import CnLawNational.N.CivilCommercial.S001.Part011
 
 open CnLaw CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -61,21 +63,21 @@ open CnLaw.Semantics.CivilCommercial.CivilCode in
 private def sourceRule965 : Option Bool := do
   let item := CnLawNational.N.CivilCommercial.S001.i_1329
   let [norm] := item.rules | none
-  let ref ← editionFamily.reference? .«enacted2020-05-28»
   let article := Brokerage.article965
   let key := article.key `brokerage
-  let site : Site := ⟨key, ⟨"civil_code_contracts",
-    "364c933616570b699df229b796c8f6aa85d89587c9963d4c97fba6b80aa97363", 965, [1]⟩,
-    .paragraph "1", LawSource.SourceText.inEdition ref 965 "1" norm.quote⟩
-  let db ← (registry editionFamily.reference?
-    (fun k r => if k == key && r == ref then some site else none)
-    (fun k e => if k == key && e == .«enacted2020-05-28» then some site else none) [article]).toOption
+  -- The complete registered Civil Code archive independently verifies all
+  -- member-file pins (contracts SHA256 364c933616570b699df229b796c8f6aa85d89587c9963d4c97fba6b80aa97363).
+  let archive := CnLaw.Generated.Corpus.National.cn_03_001.archive
+  let db ← (Corpus.registryFor archive editionFamily.reference? [article]).toOption
   let selected ← (db.atEdition key .«enacted2020-05-28»).toOption
   let root ← (query selected `brokerage).toOption
   let pay ← (query selected `brokerage.pay).toOption
   let person : ObjectId := ⟨"test.client"⟩
   let rule ← (root.conditionalPredicateRule pay.cursor (1 : Nat) person .established).toOption
-  return selected.record.site.source.quotation == norm.quote &&
+  return Corpus.coversDocument archive [article] .«enacted2020-05-28» (.ordinary 965) &&
+    selected.record.site.position.sha256 == "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5" &&
+    selected.record.site.position.path == [1,1] &&
+    selected.record.site.source.quotation == norm.quote &&
     rule.activeStatus [] == .undetermined &&
     (match rule.conclusion [] with | .error .undetermined => true | _ => false)
 

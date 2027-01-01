@@ -14,12 +14,49 @@ Follows PRC 《立法技术规范（试行）》 conventions:
 from __future__ import annotations
 
 import pathlib
+import json
 import re
 from dataclasses import dataclass, field
 from itertools import chain
 from typing import Dict, Iterator, List, Mapping, Optional, Tuple, Union
 
 from civil_sources import civil_section_headings, civil_self_scopes
+
+
+def plain_sentences(text):
+    """Preserve complete quotations; delimit only outside balanced quotes."""
+    opening = {"“": "”", "‘": "’", "「": "」", "『": "』"}
+    closing = set(opening.values())
+    stack = []
+    result = []
+    first = 0
+    for i, char in enumerate(text):
+        if char in opening:
+            stack.append(opening[char])
+        elif char in closing:
+            if not stack or stack.pop() != char:
+                return []
+        elif not stack:
+            if char in "！？":
+                return []
+            if char == "。":
+                if i == first:
+                    return []
+                result.append(text[first:i + 1])
+                first = i + 1
+    return result if not stack and first == len(text) else []
+
+
+def quotation_expr(text: str) -> str:
+    """Bound kernel UTF-8 conversion work without changing the source text.
+
+    Lean reduces a string literal by repeatedly pushing bytes. Short literal
+    chunks avoid quadratic intermediate terms in closed source proofs.
+    """
+    chunks = [text[i:i + 12] for i in range(0, len(text), 12)]
+    return " ++ ".join(json.dumps(s, ensure_ascii=False) for s in chunks) or '""'
+
+
 
 
 CN_DIGITS = {

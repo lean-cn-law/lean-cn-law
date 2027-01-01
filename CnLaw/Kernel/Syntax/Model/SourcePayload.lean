@@ -84,6 +84,8 @@ inductive LexicalModifier where
   | autonomousDetermination | closeAssociation | principalFocus
   | transformativeCharacter | evaluativeGreatness | broadScope | sacredCharacter
   | continuingRelevance | additiveFocus | parallelApplication | unifiedDirection | substantiveFocus
+  /-- Coercive execution describes the manner of an actual act, not its legal authority. -/
+  | coerciveExecution
   | grassrootsCharacter | massCharacter | selfGovernanceCharacter | localCharacter
   deriving DecidableEq, BEq
 

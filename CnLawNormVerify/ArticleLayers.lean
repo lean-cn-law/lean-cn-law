@@ -454,6 +454,42 @@ private def checkCaseGeometryCoverage : CommandElabM Unit := do
     unless directCaseMarker root marker == expected do
       throwError "unexpected case geometry coverage"
 
+private def checkGroupedConditionSuffixCoverage : CommandElabM Unit := do
+  let env ← getEnv
+  let grouped := "| S .conditional .all\n  | S .advcl .all\n    | VERB .all\n      | VERB condition act\n        | VERB \"act\"\n    | PART \"suffix\" .mark"
+  for (source,expected) in [(grouped,true),
+      (grouped.replace "S .conditional .all" "S .all",false),
+      (grouped.replace "S .advcl .all" "S .acl .all",false),
+      (grouped.replace "condition act" "",false),
+      (grouped.replace ".mark" ".obj",false)] do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed grouped condition suffix control"
+    let some owner := root[6].getArgs[0]? | throwError "missing actual grouped scope"
+    let some suffix := owner[6].getArgs.back? | throwError "missing actual suffix"
+    unless directGroupedConditionalSuffix root owner suffix == expected do
+      throwError "unexpected grouped condition suffix coverage"
+  let circum := "| ADP .adjunction .obl\n  | ADP \"in\"\n  | NOUN .obl\n    | NOUN \"area\"\n    | ADP \"inside\" .case"
+  for (source,expected) in [(circum,true),
+      (circum.replace "ADP .adjunction .obl" "ADP .adjunction .obj",false),
+      (circum.replace "NOUN .obl" "NOUN .obj",false),
+      (circum.replace "ADP \"inside\" .case" "ADP \"inside\" .obl",false),
+      (circum.replace "NOUN \"area\"" "NOUN \"area\"\n    | NOUN \"competing\"",false)] do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed circumposition suffix control"
+    let some owner := root[6].getArgs[1]? | throwError "missing actual nominal"
+    let some suffix := owner[6].getArgs.back? | throwError "missing actual suffix"
+    unless directCircumpositionSuffix root owner suffix == expected do
+      throwError "unexpected circumposition suffix coverage"
+  let numeric := "| NOUN .obj\n  | NUM .nummod\n    | NUM \"five\"\n  | PART \"of\" .case\n  | NOUN \"fee\""
+  for (source,expected) in [(numeric,true),
+      (numeric.replace ".nummod" ".obj",false),
+      (numeric ++ "\n  | NOUN \"competing\"",false)] do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed quantity suffix control"
+    let some suffix := root[6].getArgs[1]? | throwError "missing actual quantity suffix"
+    unless directCaseMarker root suffix == expected do
+      throwError "unexpected quantity suffix coverage"
+
 private def checkScopedDelimiterCoverage : CommandElabM Unit := do
   let env ← getEnv
   let cases : List (String × Bool × Bool) := [
@@ -568,6 +604,7 @@ private def checkArticleLayerParserControls : CommandElabM Unit := do
   checkExplicitSourceSpellingCoverage
   checkExplicitGeometryCoverage
   checkCaseGeometryCoverage
+  checkGroupedConditionSuffixCoverage
   checkScopedDelimiterCoverage
   checkNominalGeometryCoverage
   checkRetainedNominalCoverage
@@ -601,7 +638,7 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
       else if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
       else (s[3].getArgs.isEmpty &&
         (if s[1].getId == `CCONJ then directCoordinationMarker parent s
-         else directGrammarMarker parent s[1].getId)) || directScopedDelimiter parent s || directCaseMarker parent s || directRelativeMarker grandparent parent s || directConditionalSuffix grandparent parent s || directCopulaMarker parent s || directCopularDiscourse grandparent parent s
+         else directGrammarMarker parent s[1].getId)) || directScopedDelimiter parent s || directCaseMarker parent s || directCircumpositionSuffix grandparent parent s || directGroupedConditionalSuffix grandparent parent s || directRelativeMarker grandparent parent s || directConditionalSuffix grandparent parent s || directCopulaMarker parent s || directCopularDiscourse grandparent parent s
     if covered then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleNamedLeaf then

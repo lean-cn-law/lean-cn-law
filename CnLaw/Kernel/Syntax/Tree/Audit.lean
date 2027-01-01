@@ -81,9 +81,7 @@ def Selected.auditLocal (s : Selected db key) : Except Failure Unit := do
   for i in [:s.record.tree.index.nodes.size] do
     let some c := Cursor.at? s i | throw .invalidTree
     let label := c.node.row.grammar
-    if !label.details.argumentSources.isEmpty then
-      let frame ← c.predicateContentFor none
-      discard <| frame.sourceObject
+    if !label.details.argumentSources.isEmpty then c.auditArgumentSource
     match label.details.deadlineSource with
     | none => pure ()
     | some (.specifiedBy _) => discard <| c.specifiedDeadline

@@ -81,6 +81,7 @@ end CnLaw.Semantics.CivilCommercial.CivilCode.LegacyAcceptance
 import CnLaw.Semantics.CivilCommercial.CivilCode.«6-Succession».«1124-LegacyAcceptance»
 import CnLaw.Semantics.CivilCommercial.Succession.LegacyAcceptance
 import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.National.cn_03_001
 import CnLaw.Kernel.Syntax.Tree.Quantity
 import CnLaw.Kernel.Syntax.Tree.DeadlineEvidence
 import CnLaw.Kernel.Syntax.Artifact.Codec
@@ -97,14 +98,10 @@ open CnLaw.TimePeriod CnLaw.Syntax.NodeCompetition CnLaw.Organization
 -- an expected quote from the authored syntax.
 private def quote : String :=
   "受遗赠人应当在知道受遗赠后六十日内，作出接受或者放弃受遗赠的表示；到期没有表示的，视为放弃受遗赠。"
-private def archive : CorpusData Edition :=
-  { editions := [.«enacted2020-05-28»], documents := [.ordinary 1124]
-    metadata := fun _ => some (⟨"cn_03_001","2020-05-28"⟩,"civil_code_succession",
-      "695f35a7f487e009ac2785a7f40c54d88856bd7bc55ef5f033f1a3a53a7e6f95")
-    rows := fun n => if n == .ordinary 1124 then
-      some [([.«enacted2020-05-28»],[
-        ⟨1,1,"继承开始后，继承人放弃继承的，应当在遗产处理前，以书面形式作出放弃继承的表示；没有表示的，视为接受继承。"⟩,
-        ⟨2,1,quote⟩])] else none }
+-- The independently generated archive verifies the entire Civil Code
+-- snapshot and its individual succession-file pin:
+-- 695f35a7f487e009ac2785a7f40c54d88856bd7bc55ef5f033f1a3a53a7e6f95.
+private abbrev archive := CnLaw.Generated.Corpus.National.cn_03_001.archive
 
 private def sourceChecks : Bool := (show Option Bool from do
   guard (!Corpus.coversDocument archive [article1124] .«enacted2020-05-28» (.ordinary 1124))
@@ -124,6 +121,8 @@ private def sourceChecks : Bool := (show Option Bool from do
   let silence ← (query s `acceptance.silence).toOption
   let effect ← (query s `acceptance.effect).toOption
   guard (s.ref.key == "2020-05-28" &&
+    s.record.site.position.sha256 == "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5" &&
+    s.record.site.position.path == [2,1] &&
     s.record.site.source.provision.article == .ordinary 1124 &&
     s.record.site.source.provision.paragraph == "2" &&
     s.record.site.source.quotation == quote && root.cursor.spelling == quote &&

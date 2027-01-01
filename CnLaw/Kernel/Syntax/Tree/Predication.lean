@@ -957,10 +957,14 @@ def Cursor.referencedObject (verb : Cursor s) : Except Failure (Cursor s) := do
 /-- Overt source geometry remains separate. An explicit omitted argument
 can only supply the otherwise absent actual role, never replace an overt
 object or select an unrelated occurrence. -/
-def PredicateContent.sourceObject (frame : PredicateContent s) : Except Failure (Option (Cursor s)) := do
-  if frame.predicate.node.row.grammar.details.argumentSources.isEmpty then return frame.object
-  unless frame.object.isNone do throw .conflict
-  return some (← frame.predicate.referencedObject)
+def Cursor.sourceObjectWith (predicate : Cursor s) (overt : Option (Cursor s)) :
+    Except Failure (Option (Cursor s)) := do
+  if predicate.node.row.grammar.details.argumentSources.isEmpty then return overt
+  unless overt.isNone do throw .conflict
+  return some (← predicate.referencedObject)
+
+def PredicateContent.sourceObject (frame : PredicateContent s) : Except Failure (Option (Cursor s)) :=
+  frame.predicate.sourceObjectWith frame.object
 
 /-- An externally set deadline is anchored to an actual governing predicate
 and the actual controlled clause it governs. This is structural source
@@ -1149,21 +1153,27 @@ private def embeddedAt (clause verb : Cursor s) : Except Failure (EmbeddedPredic
 are expanded through their own layout, never by searching arbitrary
 same-category descendants. Every returned leaf stays in its real local
 clause, so predicatePath can bind the corresponding arguments. -/
-private def Cursor.governingLeaves (projection : Cursor s) (fuel : Nat) :
-    Except Failure (List (Cursor s)) := do
+private def Cursor.governingLeaves (projection : Cursor s) (fuel : Nat)
+    (selected : Option Nat := none) : Except Failure (List (Cursor s)) := do
   match fuel with
   | 0 => throw .invalidTree
   | n+1 =>
     if projection.node.children.isEmpty then
-      unless projection.predicativeLeaf do throw .wrongSource
+      unless projection.predicativeLeaf && selected.all (· == projection.id) do throw .wrongSource
       return [projection]
     if let some group := projection.projectedGroup then
       unless group.modifiers.isEmpty do throw .missingEvidence
-      let rows ← group.members.mapM (fun member => member.governingLeaves n)
-      return rows.flatten
+      match selected with
+      | none =>
+        let rows ← group.members.mapM (fun member => member.governingLeaves n none)
+        return rows.flatten
+      | some actual =>
+        let [member] := group.members.filter (fun member =>
+          member.node.start ≤ actual && actual ≤ member.id) | throw .wrongSource
+        return ← member.governingLeaves n selected
     let some children := projection.children | throw .invalidTree
     let [head] := children.filter Cursor.governingPredicateProjection | throw .conflict
-    head.governingLeaves n
+    head.governingLeaves n selected
 termination_by structural fuel
 
 /-- A direct embedded clause has one governing predicate projection.
@@ -1446,6 +1456,36 @@ def Cursor.embeddedComplement (verb : Cursor s) (role : UD.DepRel) :
     throw .wrongSource
   (← embeddedMembers clause).mapM (embeddedAt clause)
 
+def EmbeddedPredication.sourceObject (frame : EmbeddedPredication s) :
+    Except Failure (Option (Cursor s)) :=
+  frame.predicate.sourceObjectWith frame.object
+
+/-- Audit the actual omitted argument in its own predicate scope. An
+ordinary direct verbal complement must be resolved through the existing
+matrix/embedded reader rather than borrowing the matrix's roles. Only an
+actual immediate ccomp/xcomp along the governing spine selects this route;
+a failed matrix predicate is not a license to try another scope. -/
+def Cursor.auditArgumentSource (verb : Cursor s) : Except Failure Unit := do
+  let mut current := verb
+  for _ in [verb.id:s.record.tree.index.nodes.size] do
+    let g := current.node.row.grammar
+    if let some role := g.dependency then
+      if [UD.DepRel.ccomp,.xcomp].contains role then
+        let some matrix := current.parent? | throw .invalidTree
+        if !g.adjunction && matrix.node.row.grammar.category == .lex .VERB &&
+            !matrix.node.row.grammar.adjunction then
+          let governor ← matrix.owningPredicateContent
+          let members ← governor.predicate.embeddedComplement role
+          let [actual] := members.filter (·.predicate.id == verb.id) | throw .wrongSource
+          unless actual.clause.id == current.id do throw .wrongSource
+          discard <| actual.sourceObject
+          return ()
+        break
+    unless current.governingPredicateProjection do break
+    let some parent := current.parent? | break
+    current := parent
+  discard <| (← verb.predicateContentFor none).sourceObject
+
 /-- An explicitly marked clausal purpose belongs to its matrix action(s).
 The issuer and the embedded provider must never substitute for each other. -/
 structure PurposeFrame (s : Selected db key) where
@@ -1711,6 +1751,40 @@ def Cursor.adjunctConditionPredicate (scope : Cursor s) : Except Failure (Embedd
   let frame ← embeddedAt owner leaf
   unless frame.obliques.any (·.id == scope.id) do throw .wrongSource
   return frame
+
+/-- The actual conditional constituent and its governing clause body.
+The optional grammatical holder is read separately by the caller. -/
+structure ConditionalBody (s : Selected db key) where
+  private mk ::
+  body : Cursor s
+  condition : Cursor s
+
+def Cursor.conditionalBody (root : Cursor s) : Option (ConditionalBody s) := do
+  guard (root.node.row.grammar.category == .S)
+  let parts ← root.children
+  let [body] := parts.filter (fun p => p.node.row.grammar.category == .lex .VERB &&
+    p.node.row.grammar.dependency.isNone && !p.node.row.grammar.adjunction) | none
+  let children ← body.children
+  let [condition] := children.filter (fun p => p.node.row.grammar.category == .S &&
+    p.node.row.grammar.link == some .conditional) | none
+  return ⟨body,condition⟩
+
+/-- A conditional result uses the same actual predicate spine, including
+independent local modalities in coordinated result predicates. The
+condition may not donate a predicate or a quantity to a result. -/
+structure ConditionalResult (s : Selected db key) where
+  private mk ::
+  scope : ConditionalBody s
+  content : PredicateContent s
+
+def Cursor.conditionalResult (root verb : Cursor s) : Except Failure (ConditionalResult s) := do
+  let some scope := root.conditionalBody | throw .wrongSource
+  let some parts := scope.body.children | throw .invalidTree
+  let [result] := parts.filter (fun part => part.id != scope.condition.id &&
+    part.governingPredicateProjection) | throw .conflict
+  let [actual] ← result.governingLeaves (result.id-result.node.start+1) (some verb.id) | throw .wrongSource
+  unless actual.id == verb.id do throw .wrongSource
+  return ⟨scope,← verb.predicateContentFor none⟩
 
 /-- Read one actual direct verbal constituent of an explicitly conditional
 clause. No upper actor or another independent predicate enters this local

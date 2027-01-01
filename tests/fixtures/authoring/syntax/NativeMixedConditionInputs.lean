@@ -954,8 +954,48 @@ formalized_article scopedGroupingFixture retained_from .enactedinitial where
             | NOUN "state" .obj => model laterState : ObjectId := ⟨"fixture.formerState"⟩
     | PUNCT "."
 
-private def scopedGroupingRegistry := selectedRegistry scopedGroupingFixture fun n =>
+private def scopedGroupingRegistryFor (article : Input) := selectedRegistry article fun n =>
   if n == `scopedCase then some (10,"1","in area install outlet; by agency order within time remove and restore state; overdue not remove and not restore state.") else none
+
+private def scopedGroupingRegistry := scopedGroupingRegistryFor scopedGroupingFixture
+
+-- The omitted direct object of an actual embedded complement uses the
+-- very same audited source as its independent governance observation.
+private def embeddedArgumentAuditChecks (edition : Edition) : Option Bool := do
+  let db ← scopedGroupingRegistry
+  let s ← (db.atEdition (scopedGroupingFixture.key `scopedCase) edition).toOption
+  let order ← (query s `scopedCase.order).toOption
+  let removal ← (query s `scopedCase.orderedRemoval).toOption
+  let outlet ← (query s `scopedCase.outlet).toOption
+  let frames ← (order.cursor.embeddedComplement .xcomp).toOption
+  let [actual] := frames.filter (·.predicate.id == removal.id) | none
+  let some target ← actual.sourceObject.toOption | none
+  guard (actual.object.isNone && target.id == outlet.id &&
+    removal.cursor.auditArgumentSource.isOk && s.auditLocal.isOk)
+  let reject := fun wrong => (show Option Bool from do
+    let sentences := scopedGroupingFixture.sentences.map fun sentence =>
+      let rows := sentence.rows.map fun row =>
+        if row.row.names.contains `scopedCase.orderedRemoval then
+          let details := { row.row.grammar.details with
+            argumentSources := [{role := .obj,target := wrong}] }
+          let grammar := { row.row.grammar with details }
+          { row with row := { row.row with grammar } }
+        else row
+      { sentence with rows }
+    let changed : Input := { scopedGroupingFixture with sentences }
+    let db ← scopedGroupingRegistryFor changed
+    let bad ← (db.atEdition (changed.key `scopedCase) edition).toOption
+    let order ← (query bad `scopedCase.order).toOption
+    let removal ← (query bad `scopedCase.orderedRemoval).toOption
+    let frames ← (order.cursor.embeddedComplement .xcomp).toOption
+    let [actual] := frames.filter (·.predicate.id == removal.id) | none
+    return !actual.sourceObject.isOk && !removal.cursor.auditArgumentSource.isOk &&
+      !bad.auditLocal.isOk)
+  return [`scopedCase.agency,`scopedCase.formerState,`scopedCase.orderedRemoval].all
+    fun wrong => reject wrong == some true
+
+#guard [Edition.enactedinitial,.amendedlater].all fun e =>
+  embeddedArgumentAuditChecks e == some true
 
 open CnLaw.TimePeriod in
 private def scopedGroupingChecks : Option Bool := do

@@ -159,6 +159,7 @@ private def scalar (k t : Name) (arg : Lean.Syntax) : Option Field := do
   | `CnLaw.Syntax.LexicalModifier, `selfGovernanceCharacter => some (valueOf k (.selfGovernanceCharacter : LexicalModifier))
   | `CnLaw.Syntax.LexicalModifier, `localCharacter => some (valueOf k (.localCharacter : LexicalModifier))
   | `CnLaw.Syntax.LexicalModifier, `substantiveFocus => some (valueOf k (.substantiveFocus : LexicalModifier))
+  | `CnLaw.Syntax.LexicalModifier, `coerciveExecution => some (valueOf k (.coerciveExecution : LexicalModifier))
   | `ModalForce, `necessity => some (valueOf k (.necessity : ModalForce))
   | `ModalForce, `weakNecessity => some (valueOf k (.weakNecessity : ModalForce))
   | `ModalForce, `possibility => some (valueOf k (.possibility : ModalForce))

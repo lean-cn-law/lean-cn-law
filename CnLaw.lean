@@ -285,6 +285,8 @@ import CnLaw.Generated.CivilCommercial.TrafficAccidentInterp2
 import CnLaw.Generated.Constitutional.LegislationLaw
 import CnLaw.Generated.Constitutional.LegislationLaw2015
 import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Generated.Corpus.National.cn_03_001
+import CnLaw.Generated.Corpus.National.cn_07_007
 import CnLaw.Generated.CorpusDigests
 import CnLaw.Generated.Criminal.CriminalLawGeneral
 import CnLaw.Generated.CrossLevelCascadeAudit
@@ -575,6 +577,8 @@ import CnLaw.Semantics.Administrative.FixedFines.Ecology
 import CnLaw.Semantics.Administrative.FixedFines.Economic
 import CnLaw.Semantics.Administrative.FixedFines.Social
 import CnLaw.Semantics.Administrative.FixedFines.WaterOutlet
+import CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.Article67
+import CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.Editions
 import CnLaw.Semantics.Administrative.FoodSafety.AccidentsAndSupervision
 import CnLaw.Semantics.Administrative.FoodSafety.CateringChecks
 import CnLaw.Semantics.Administrative.FoodSafety.ConsumerRecourse

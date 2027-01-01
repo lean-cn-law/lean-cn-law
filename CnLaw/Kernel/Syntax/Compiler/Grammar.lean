@@ -535,6 +535,7 @@ private def directAttachmentMarker (owner child : Syntax)
   return !containsVersionedNode qualifier.raw &&
     ((category == `ADJ && relations.contains `amod) ||
       ([`NOUN,`PROPN,`PRON].contains category && relations.contains `nmod) ||
+      (category == `NUM && relations.contains `nummod) ||
       ([`S,`VERB,`ADJ].contains category && relations.contains `acl) ||
       directAdpositionalModifier qualifier)
 
@@ -569,6 +570,66 @@ def directClausalNominalSuffix (host owner child : Syntax) : Bool := Id.run do
 /-- The original direct case-marker check is unchanged. -/
 def directCaseMarker (owner child : Syntax) : Bool :=
   directAttachmentMarker owner child `case
+
+/-- A circumposition's final case particle belongs to its actual unique
+nominal complement. The overt adposition supplies the relation; the suffix
+does not manufacture an independent participant or temporal boundary. -/
+def directCircumpositionSuffix (host owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $hostTag:ident $[. $hostRoles:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $outer:articleIndentedLine* $[, $_:term]?) :=
+    (⟨host⟩ : TSyntax `articleIndentedLine) | return false
+  unless hostTag.getId == `ADP && hostRoles.map (·.getId) == #[`adjunction,`obl] &&
+      !containsVersionedNode host do return false
+  let #[head,complement] := outer | return false
+  unless head.raw[1].getId == `ADP && head.raw[2].isStrLit?.isSome &&
+      (directMarks head).isEmpty && syntaxSameOccurrence complement ⟨owner⟩ do return false
+  let `(articleIndentedLine| | $tag:ident $[. $roles:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $parts:articleIndentedLine* $[, $_:term]?) :=
+    (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
+  unless tag.getId == `NOUN && roles.map (·.getId) == #[`obl] do return false
+  let `(articleIndentedLine| | $pos:ident $_:str . $role:ident) :=
+    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
+  unless [`ADP,`PART].contains pos.getId && role.getId == `case do return false
+  let #[marker] := parts.filter (fun p => (directMarks p).contains `case) | return false
+  unless parts.back?.any (fun p => syntaxSameOccurrence p marker) &&
+      syntaxSameOccurrence marker ⟨child⟩ do return false
+  let #[_nominal] := parts.filter (fun part => [`NOUN,`PROPN,`PRON].contains part.raw[1].getId &&
+    (directMarks part).isEmpty) | return false
+  return true
+
+private partial def hasDeclaredCondition (raw : Syntax) : Bool :=
+  if raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
+    let marks := directMarks ⟨raw⟩
+    if marks.contains `independent || marks.contains `exception then false else
+      raw[4].getArgs.any (fun spec => spec[0].getAtomVal == "condition") ||
+        raw[6].getArgs.any hasDeclaredCondition
+  else false
+
+/-- A grouped adverbial condition may have its own grammatical suffix
+inside one explicitly conditional conjunction. Its actual grouped child
+supplies the operands; the suffix is not a separate condition. -/
+def directGroupedConditionalSuffix (host owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $hostTag:ident $[. $hostRoles:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $outer:articleIndentedLine* $[, $_:term]?) :=
+    (⟨host⟩ : TSyntax `articleIndentedLine) | return false
+  unless hostTag.getId == `S && hostRoles.map (·.getId) == #[`conditional,`all] &&
+      !containsVersionedNode host && outer.any (fun p => syntaxSameOccurrence p ⟨owner⟩) do return false
+  let `(articleIndentedLine| | $tag:ident $[. $roles:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $parts:articleIndentedLine* $[, $_:term]?) :=
+    (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
+  unless tag.getId == `S && roles.map (·.getId) == #[`advcl,`all] do return false
+  let `(articleIndentedLine| | $pos:ident $_:str . $role:ident) :=
+    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
+  unless pos.getId == `PART && role.getId == `mark do return false
+  let #[marker] := parts.filter (fun p => (directMarks p).contains `mark) | return false
+  unless parts.back?.any (fun p => syntaxSameOccurrence p marker) &&
+      syntaxSameOccurrence marker ⟨child⟩ do return false
+  let #[group] := parts.filter (fun p => p.raw[1].getId == `VERB &&
+      (directMarks p).contains `all) | return false
+  return hasDeclaredCondition group.raw &&
+    group.raw[6].getArgs.any (fun p => p[1].getId == `VERB) &&
+    parts.all (fun p => syntaxSameOccurrence p group || syntaxSameOccurrence p marker ||
+      (p.raw[1].getId == `ADV && (directMarks p).contains `advmod))
 
 /-- A suffix .mark is structurally covered only in an unambiguous direct
 relative clause attached to the actual nominal head. -/

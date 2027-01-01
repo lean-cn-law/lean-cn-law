@@ -8,19 +8,11 @@ import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root / "scripts"))
 sys.path.insert(0, str(root / "corpus/constitution-history"))
+from parsers import quotation_expr
 from archive_addresses import sentence_source_evidence, body_source_evidence
 from reconstruct import editions, numbered_articles, source
-
-def quotation_expr(text: str) -> str:
-    """Bound kernel UTF-8 conversion work without changing the source text.
-
-    Lean reduces a string literal by repeatedly pushing bytes. Short literal
-    chunks avoid quadratic intermediate terms in closed source proofs.
-    """
-    chunks = [text[i:i + 12] for i in range(0, len(text), 12)]
-    return " ++ ".join(json.dumps(s, ensure_ascii=False) for s in chunks) or '""'
-
 
 # Source presence is derived independently from verified physical headings,
 # never from an author's current filename or an inferred renumbering map.

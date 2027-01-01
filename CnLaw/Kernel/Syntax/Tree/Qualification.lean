@@ -1104,9 +1104,7 @@ private def sourceClauseUsing (clause : Nat) (predicate : Cursor s)
 private def EmbeddedPredication.sourceOccurrenceUsing (p : EmbeddedPredication s)
     (nominal : Cursor s → Except Failure (SourceObjectOccurrence × List SourceQualificationOccurrence)) :
     Except Failure (SourceClauseOccurrence × List SourceQualificationOccurrence × List SourceQualificationOccurrence) := do
-  let object ← if p.predicate.node.row.grammar.details.argumentSources.isEmpty then pure p.object else do
-    unless p.object.isNone do throw .conflict
-    pure (some (← p.predicate.referencedObject))
+  let object ← p.sourceObject
   sourceClauseUsing p.clause.id p.predicate p.subject object p.obliques nominal
 
 /-- The observed qualified class uses the same nominal geometry and
@@ -1945,15 +1943,10 @@ and a single marked subordinate condition. Do not infer control from any
 other nearby subject or another independent clause. -/
 private def Cursor.directConditionalScope (root : Cursor s) :
     Option (Cursor s × Cursor s × Cursor s) := do
-  guard (root.node.row.grammar.category == .S)
+  let scope ← root.conditionalBody
   let parts ← root.children
   let [actor] := parts.filter (·.node.row.grammar.dependency == some .nsubj) | none
-  let [body] := parts.filter (fun p => p.node.row.grammar.category == .lex .VERB &&
-    p.node.row.grammar.dependency.isNone && !p.node.row.grammar.adjunction) | none
-  let children ← body.children
-  let [condition] := children.filter (fun p => p.node.row.grammar.category == .S &&
-    p.node.row.grammar.link == some .conditional) | none
-  return (actor,body,condition)
+  return (actor,scope.body,scope.condition)
 
 /-- A marked condition on an actual verb or its grouped patient is an
 observation of that action, not membership in the patient's nominal

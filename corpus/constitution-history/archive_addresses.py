@@ -1,32 +1,13 @@
 """Printed Constitution addresses from the independent, manifest-pinned archive."""
 
 import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from parsers import plain_sentences
 
 from reconstruct import article_evidence, editions, source, SOURCES
-
-
-def plain_sentences(text):
-    """Preserve complete quotations; delimit only outside balanced quotes."""
-    opening = {"“": "”", "‘": "’", "「": "」", "『": "』"}
-    closing = set(opening.values())
-    stack = []
-    result = []
-    first = 0
-    for i, char in enumerate(text):
-        if char in opening:
-            stack.append(opening[char])
-        elif char in closing:
-            if not stack or stack.pop() != char:
-                return []
-        elif not stack:
-            if char in "！？":
-                return []
-            if char == "。":
-                if i == first:
-                    return []
-                result.append(text[first:i + 1])
-                first = i + 1
-    return result if not stack and first == len(text) else []
 
 
 def preamble_paragraphs(text):
