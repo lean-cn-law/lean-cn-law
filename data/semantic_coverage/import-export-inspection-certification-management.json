@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_008",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.ImportExportInspection.CertificationManagement",
+    "theorem": "CnLaw.Semantics.Economic.ImportExportInspection.CertificationManagement.art23_certification_management_iff"
+  }
+]
