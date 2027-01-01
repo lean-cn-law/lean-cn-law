@@ -118,22 +118,25 @@ def discoverFile (env : Environment) (path s : String) : IO (Option DiscoveredHe
 must still be checked by the selected registry or the full history audit. -/
 def verifyNames (data : Array ArticleData) : Except String Unit := do
   let mut names : NameSet := {}
-  let mut required : NameSet := {}
+  let mut required : Std.TreeMap Name NameSet Name.cmp := {}
   for a in data do
+    let mut requiredHere := required.getD a.symbols {}
     for s in a.sentences do
       for r in s.rows do
         for n in r.row.names do
-          names := names.insert n
-          names := names.insert (a.symbols ++ n)
-          if !a.symbols.isAnonymous then names := names.insert (Name.mkSimple a.symbols.getString! ++ n)
+          for key in declarationNames a.name a.symbols n do
+            names := names.insert key
         for edge in r.row.grammar.references do
           match edge with
           | .alias _ target view =>
-            required := required.insert target
-            if let .category sys := view then required := required.insert sys
-          | .descendant _ target => required := required.insert target
+            requiredHere := requiredHere.insert target
+            if let .category sys := view then requiredHere := requiredHere.insert sys
+          | .descendant _ target => requiredHere := requiredHere.insert target
           | _ => pure ()
-  for n in required do
-    unless names.contains n do throw s!"unknown reference {n}"
+    required := required.insert a.symbols requiredHere
+  for (scope, references) in required.toList do
+    for n in references do
+      let resolved := lookupScopedNameAt scope n (fun key => names.contains key)
+      unless names.contains resolved do throw s!"unknown reference {n}"
 
 end CnLaw.Syntax.Static.Direct

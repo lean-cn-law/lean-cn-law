@@ -47,6 +47,43 @@ private def retainedPacket : Bool := Id.run do
       (CnLaw.Syntax.Static.Artifact.encode forged)).isOk
 #guard retainedPacket
 
+-- The sealed worker's check is only structural closure, not legal source
+-- selection. Use an actual authored packet and deliberate reference edits
+-- with arbitrary article names and namespaces unrelated to the law.
+#guard (show Bool from Id.run do
+  let base := CnLaw.Syntax.Static.Artifact.ArticleData.ofArticle sample
+  let declaration := {base with name := `volume.part, symbols := `Synthetic.Region.Section}
+  let some sentence := base.sentences.head? | return false
+  let some row := sentence.rows.head? | return false
+  let caller := fun scope references =>
+    let changedRow := {row.row with
+      names := [`request.result]
+      grammar := {row.row.grammar with references}}
+    let changedSentence := {sentence with rows := [{row with row := changedRow}]}
+    {base with name := `reader, symbols := scope, sentences := [changedSentence]}
+  let check := CnLaw.Syntax.Static.Direct.verifyNames
+  let claim := fun target => CnLaw.Syntax.Static.Link.alias `request.result target
+  let inScope := `Synthetic.Region.Client
+  let foreignScope := `Other.Region.Client
+  let relative := `Section.exampleSentence.prior
+  for target in [`exampleSentence.prior,`volume.part.exampleSentence.prior,
+      `Synthetic.Region.Section.exampleSentence.prior,relative] do
+    unless (check #[declaration,caller inScope [claim target]]).isOk do return false
+  -- Qualification is allowed globally only by its actual complete spelling.
+  -- A terminal namespace component must not act as a global alias.
+  unless !(check #[declaration,caller foreignScope [claim relative]]).isOk &&
+      (check #[declaration,caller foreignScope [claim `Synthetic.Region.Section.exampleSentence.prior]]).isOk &&
+      !(check #[declaration,caller inScope [claim relative],caller foreignScope [claim relative]]).isOk &&
+      !(check #[declaration,caller inScope [claim `missing.field]]).isOk &&
+      !(check #[declaration,caller inScope [.descendant `request.result `missing.field]]).isOk &&
+      !(check #[declaration,caller inScope [.alias `request.result relative (.category `missing.system)]]).isOk do
+    return false
+  -- Repeated names can belong to distinct sources or versions. Their legal
+  -- ambiguity remains the selected registry's responsibility, not success
+  -- of this structural existence check.
+  let another := {declaration with name := `another}
+  return (check #[declaration,another,caller inScope [claim `exampleSentence.prior]]).isOk)
+
 -- The same encoded identity is not authority to assert a different constructor.
 /-- error: static_article is emitted only by formalized_article -/
 #guard_msgs in

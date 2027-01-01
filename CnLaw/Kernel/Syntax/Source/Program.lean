@@ -90,6 +90,24 @@ named descendants/terms. Printed numbering and effective time are separate. -/
 def Article.logicalPath (a : Article E G V) (localName : Lean.Name) : Lean.Name :=
   a.name ++ localName
 
+/-- One canonical logical path, with existing local and declaration-scope
+spellings as lookup shorthands. Structural closure and the selected source
+registry index exactly the same names. -/
+def declarationNames (article symbols name : Lean.Name) : List Lean.Name :=
+  let qualifiedName := if symbols.isAnonymous || symbols.isPrefixOf name then name else symbols ++ name
+  [name,article ++ name,qualifiedName].eraseDups
+
+/-- Apply ordinary enclosing namespace lookup to declarations only.
+A registered legal identity always comes from the chosen entry. -/
+def lookupScopedNameAt (scope name : Lean.Name)
+    (existsAt : Lean.Name → Bool) : Lean.Name := Id.run do
+  let mut ns := scope
+  for _ in ns.components do
+    let qualified := ns ++ name
+    if existsAt qualified then return qualified
+    ns := ns.getPrefix
+  return name
+
 /-- Stable logical owners, independent of the number of historical variants. -/
 def Article.owners (a : Article E G V) : List Lean.Name :=
   (a.sentences.map (·.owner)).eraseDups

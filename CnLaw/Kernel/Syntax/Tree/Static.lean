@@ -186,28 +186,11 @@ private structure DefinitionAt (E : Type) where
 
 private abbrev Definitions (E : Type) := Std.TreeMap Lean.Name (List (DefinitionAt E)) Lean.Name.cmp
 
-/-- One canonical logical path, with existing local and declaration-scope
-spellings as lookup shorthands. The same keys index fields and exports. -/
-private def declarationNames (a : Article E Label Bindings) (name : Lean.Name) : List Lean.Name :=
-  let qualifiedName := if a.symbols.isAnonymous || a.symbols.isPrefixOf name then name else a.symbols ++ name
-  [name,a.logicalPath name,qualifiedName].eraseDups
-
 private def addDeclaration {A : Type} (table : Std.TreeMap Lean.Name (List A) Lean.Name.cmp)
     (keys : List Lean.Name) (value : A) : Std.TreeMap Lean.Name (List A) Lean.Name.cmp :=
   keys.foldl (fun current key => current.insert key (value :: current.getD key [])) table
 
 private abbrev Scopes := Std.TreeMap String Lean.Name
-
-/-- Apply ordinary enclosing namespace lookup to declarations only.
-A registered legal identity always comes from the chosen entry. -/
-private def lookupScopedNameAt (scope name : Lean.Name)
-    (existsAt : Lean.Name → Bool) : Lean.Name := Id.run do
-  let mut ns := scope
-  for _ in ns.components do
-    let qualified := ns ++ name
-    if existsAt qualified then return qualified
-    ns := ns.getPrefix
-  return name
 
 private def lookupScopedName (scopes : Scopes) (caller : ProvisionId) (name : Lean.Name)
     (existsAt : Lean.Name → Bool) : Lean.Name :=
@@ -310,10 +293,10 @@ private def declarationAdd (a : Article E Label Bindings) (key : ProvisionId) (a
     (tables : DeclarationTables E) (event : DeclarationEvent) : DeclarationTables E :=
   match event with
   | .binding name value =>
-    (addDeclaration tables.1 (declarationNames a name) ⟨key,value,a.domain,active⟩,tables.2)
+    (addDeclaration tables.1 (declarationNames a.name a.symbols name) ⟨key,value,a.domain,active⟩,tables.2)
   | .export name =>
     let entry : Export E := ⟨key,name,a.domain,active⟩
-    (tables.1,addDeclaration tables.2.1 (declarationNames a name) entry,tables.2.2)
+    (tables.1,addDeclaration tables.2.1 (declarationNames a.name a.symbols name) entry,tables.2.2)
 
 private def declarationVisit (a : Article E Label Bindings) (key : ProvisionId)
     (tables : DeclarationTables E) (r : TimedRow Label Bindings) (active : Interval) :
@@ -471,11 +454,11 @@ private def declarationAddProjected (needle : Lean.Name) (a : Article E Label Bi
   match event with
   | .binding name binding =>
     let entry : DefinitionAt E := ⟨key,binding,a.domain,active⟩
-    let defs := (declarationNames a name).foldl (fun rows n => prependAtOption n needle entry rows) value.1
+    let defs := (declarationNames a.name a.symbols name).foldl (fun rows n => prependAtOption n needle entry rows) value.1
     (defs,value.2)
   | .export name =>
     let entry : Export E := ⟨key,name,a.domain,active⟩
-    let exports := (declarationNames a name).foldl (fun rows n => prependAtOption n needle entry rows) value.2.1
+    let exports := (declarationNames a.name a.symbols name).foldl (fun rows n => prependAtOption n needle entry rows) value.2.1
     (value.1,exports,value.2.2)
 
 private theorem declarationAdd_projection (needle : Lean.Name) (caller : ProvisionId)
