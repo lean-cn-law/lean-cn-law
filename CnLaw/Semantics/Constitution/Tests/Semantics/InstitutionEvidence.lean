@@ -6,6 +6,7 @@ import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
 namespace CnLaw.Semantics.Constitution.Tests.InstitutionEvidence
 open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 variable {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
 
@@ -63,5 +64,58 @@ def changedLabel (c : Cursor s) (alter : Label → Label)
   let edited : Registry Edition := { db with record := alt }
   let selected ← (edited.atEdition k s.edition).toOption
   return check selected != some true
+
+/-- Shared test projections for explicit selected sources and case-specific observations.
+No author/model data or independent expected rows are produced here. -/
+def selectedParticipationRows (inputs : List (Article Edition Label Bindings)) (expectedActor : ObjectId)
+    (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
+    (actions : List Lean.Name) : Option (List (NKind × ObjectId × ObjectId × List ObjectId)) := do
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
+  let s ← (db.atEdition (article.key owner) e).toOption
+  let rows ← actions.mapM fun name => do
+    let hit ← (query s name).toOption
+    let frame ← hit.cursor.predication.toOption
+    let kind ← frame.modality
+    let keys ← (frame.participationDemands (0 : Nat)).toOption
+    keys.mapM fun k => do
+      let .participation p := k.role | none
+      guard (p.subject.identity == .object expectedActor && p.predicate.occurrence == hit.id && k.site == s.record.site)
+      return (kind,← p.predicate.identity,p.target.identity,p.qualifiers.map (·.identity))
+  return rows.flatten
+def observedParticipationRows (inputs : List (Article Edition Label Bindings))
+    (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
+    (actions : List Lean.Name) (scope : FactStatus) (actor : ObjectId) (performed : ObjectId → ObjectId → FactStatus)
+    (facet : ObjectId → ObjectId → ObjectId → FactStatus) (onlyActor : Bool := false) :
+    Option (List (ObjectId × ObjectId × FactStatus)) := do
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
+  let s ← (db.atEdition (article.key owner) e).toOption
+  let groups ← actions.mapM fun name => do
+    let frame ← (← (query s name).toOption).cursor.predication.toOption
+    let keys ← (frame.participationDemands (0 : Nat)).toOption
+    let rows ← keys.mapM fun k => do
+      let .participation p := k.role | none
+      let verb ← p.predicate.identity
+      let qs ← k.participationQualificationDemands
+      let details ← qs.mapM fun q => do
+        let .participationQualification value := q.role | none
+        return (q,facet verb p.target.identity value.edge.member.identity)
+      let report ← k.qualifiedParticipationReport scope actor ((k,performed verb p.target.identity) :: details)
+      return if onlyActor && .object actor != p.subject.identity then none else some (verb,p.target.identity,report.applicability.and report.observed)
+    return rows.filterMap id
+  return groups.flatten
+def selectedModalityAt (inputs : List (Article Edition Label Bindings))
+    (article : Article Edition Label Bindings) (owner field : Lean.Name) (kind : NKind) : Bool :=
+  (show Option Bool from do
+    let db ← (HistoricalCorpus.registryFor inputs).toOption
+    let s ← (db.atEdition (article.key owner) .enacted1982).toOption
+    let hit ← (query s field).toOption
+    return hit.cursor.modality == some kind).getD false
+def selectedPurposeAt (inputs : List (Article Edition Label Bindings))
+    (article : Article Edition Label Bindings) (e : Edition) (owner field : Lean.Name)
+    (provider item : ObjectId) : Option (PurposeDemand Nat) := do
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
+  let s ← (db.atEdition (article.key owner) e).toOption
+  let p ← (← (query s field).toOption).cursor.purposeFrame.toOption
+  (p.demands 0 provider item).toOption
 
 end CnLaw.Semantics.Constitution.Tests.InstitutionEvidence

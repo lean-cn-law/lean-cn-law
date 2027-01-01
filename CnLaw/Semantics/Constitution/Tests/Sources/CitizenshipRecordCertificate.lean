@@ -1,5 +1,6 @@
 -- @audit-tag citizenship-record-certificate
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Kernel.Syntax.Tree.Proof.SourceEvidence
 import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -51,44 +52,21 @@ private theorem actualPoints :
         (stableTemplate key).isSome = true →
         db.corpus key = HistoricalCorpus.corpus sources key ∧
         (∀ edition, db.record key edition = localRecord key edition) := by
-  have roster := templateRoster
-  cases h : sourceTemplates with
-  | error issue => simp [h,Except.toOption] at roster
-  | ok templates =>
-    have valid : decide ((templates.flatten.map (·.identity.key)).Nodup) &&
-        templates.flatten.all (fun r => !r.identity.key.isEmpty) = true := by
-      simpa [h,Except.toOption] using roster
-    have parts := Bool.and_eq_true_iff.mp valid
-    have unique : (templates.flatten.map (·.identity.key)).Nodup := of_decide_eq_true parts.1
-    have nonempty : ∀ entry ∈ templates.flatten, ¬ entry.identity.key.isEmpty := by
-      intro entry member
-      have good := List.all_eq_true.mp parts.2 entry member
-      simpa using good
-    obtain ⟨db,built,ref,points⟩ := Corpus.registryFor_stableTemplates_complete
-      HistoricalCorpus.archive articlePreparedWindows.referenceFor? first rest templates
-      ownerRoster instruments geometry h unique nonempty
-    refine ⟨db,built,ref,?_⟩
-    intro key article articleMem owned one present
-    have uniqueOwner := Corpus.uniqueOwnerOfCardinality sources key article articleMem owned one
-    obtain ⟨sentence,sentenceMem,sentenceKey⟩ := List.any_eq_true.mp owned
-    have sameKey : article.key sentence.owner = key := beq_iff_eq.mp sentenceKey
-    have ownerMember : (key,article) ∈ Corpus.ownerEntries sources := by
-      rw [← sameKey]
-      exact Corpus.memOwnerEntries sources article sentence articleMem sentenceMem
-    have choice : stableTemplate key = templates.flatten.find? (fun item => item.identity == key) := by
-      unfold stableTemplate
-      rw [h] <;> rfl
-    cases found : templates.flatten.find? (fun item => item.identity == key) with
-    | none =>
-      rw [choice,found] at present <;> cases present
-    | some template =>
-      have chosen : stableTemplate key = some template := choice.trans found
-      obtain ⟨corpus,_,records⟩ := points key article template found ownerMember uniqueOwner
-      refine ⟨corpus,?_⟩
-      intro edition
-      rw [records]
-      unfold localRecord
-      rw [chosen] <;> rfl
+  obtain ⟨db,built,ref,points⟩ := Corpus.registryFor_checkedTemplatePoints
+    HistoricalCorpus.archive articlePreparedWindows.referenceFor? first rest
+    ownerRoster instruments geometry templateRoster
+  refine ⟨db,built,ref,?_⟩
+  intro key article articleMem owned one present
+  have uniqueOwner := Corpus.uniqueOwnerOfCardinality sources key article articleMem owned one
+  cases found : stableTemplate key with
+  | none => simp [found] at present
+  | some template =>
+    obtain ⟨corpus,_,records⟩ := points key article template found uniqueOwner
+    refine ⟨corpus,?_⟩
+    intro edition
+    rw [records]
+    unfold localRecord
+    rw [found] <;> rfl
 
 /-- Exact defining and cited records are in the same actual registry.
 Being the cited legal identity is not inferred from equal spelling. -/

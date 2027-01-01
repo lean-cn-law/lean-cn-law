@@ -203,6 +203,7 @@ formalized_article article21
 end CnLaw.Semantics.Constitution.HealthAndSports
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Kernel.Syntax.Compiler.StaticRoster
@@ -222,6 +223,7 @@ open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.EconomicSystem CnLaw.Semantics.Constitution.CollectiveEconomy
 open CnLaw.Semantics.Constitution.CollectiveEnterprise CnLaw.Semantics.Constitution.Education
 open CnLaw.Semantics.Constitution.Tests.Sources
+open CnLaw.Semantics.Constitution.Tests.InstitutionEvidence (selectedParticipationRows observedParticipationRows selectedModalityAt selectedPurposeAt)
 private def states := [FactStatus.established,.negated,.undetermined]
 private def state : ObjectId := ⟨"cn-prc"⟩
 private def id19 (s : String) : ObjectId := ⟨"cn.constitution.art19." ++ s⟩
@@ -242,79 +244,28 @@ private def inputs : List (Article Edition Label Bindings) := registered_article
     unavailable.cursor.objectId.toOption.isNone &&
     available.record.site == absent.record.site).getD false
 
-private def selectedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
-    (actions : List Lean.Name) : Option (List (NKind × ObjectId × ObjectId × List ObjectId)) := do
-  let db ← (HistoricalCorpus.registryFor inputs).toOption
-  let s ← (db.atEdition (article.key owner) e).toOption
-  let rows ← actions.mapM fun name => do
-    let hit ← (query s name).toOption
-    let frame ← hit.cursor.predication.toOption
-    let kind ← frame.modality
-    let keys ← (frame.participationDemands (0 : Nat)).toOption
-    keys.mapM fun k => do
-      let .participation p := k.role | none
-      guard (p.subject.identity == .object state && p.predicate.occurrence == hit.id && k.site == s.record.site)
-      return (kind,← p.predicate.identity,p.target.identity,p.qualifiers.map (·.identity))
-  return rows.flatten
-private def observedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
-    (actions : List Lean.Name) (scope : FactStatus) (actor : ObjectId) (performed : ObjectId → ObjectId → FactStatus)
-    (facet : ObjectId → ObjectId → ObjectId → FactStatus) (onlyActor : Bool := false) :
-    Option (List (ObjectId × ObjectId × FactStatus)) := do
-  let db ← (HistoricalCorpus.registryFor inputs).toOption
-  let s ← (db.atEdition (article.key owner) e).toOption
-  let groups ← actions.mapM fun name => do
-    let frame ← (← (query s name).toOption).cursor.predication.toOption
-    let keys ← (frame.participationDemands (0 : Nat)).toOption
-    let rows ← keys.mapM fun k => do
-      let .participation p := k.role | none
-      let verb ← p.predicate.identity
-      let qs ← k.participationQualificationDemands
-      let details ← qs.mapM fun q => do
-        let .participationQualification value := q.role | none
-        return (q,facet verb p.target.identity value.edge.member.identity)
-      let report ← k.qualifiedParticipationReport scope actor ((k,performed verb p.target.identity) :: details)
-      return if onlyActor && .object actor != p.subject.identity then none else some (verb,p.target.identity,report.applicability.and report.observed)
-    return rows.filterMap id
-  return groups.flatten
-private def modeAt (article : Article Edition Label Bindings) (owner field : Lean.Name) (kind : NKind) : Bool :=
-  (show Option Bool from do
-    let db ← (HistoricalCorpus.registryFor inputs).toOption
-    let s ← (db.atEdition (article.key owner) .enacted1982).toOption
-    let hit ← (query s field).toOption
-    return hit.cursor.modality == some kind).getD false
-private def purposeAt (article : Article Edition Label Bindings) (e : Edition) (owner field : Lean.Name)
-    (provider item : ObjectId) : Option (PurposeDemand Nat) := do
-  let db ← (HistoricalCorpus.registryFor inputs).toOption
-  let s ← (db.atEdition (article.key owner) e).toOption
-  let p ← (← (query s field).toOption).cursor.purposeFrame.toOption
-  (p.demands 0 provider item).toOption
 private def sites21 := (HistoricalCorpus.checkedSites inputs article21).getD []
 #guard sites21.length == 12
 #guard (sites21.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sites21.filter (·.source.provision.paragraph == "1")).length == 6
 #guard (sites21.filter (·.source.provision.paragraph == "2")).length == 6
-#guard modeAt article21 `promotePublicHealth `promotePublicHealth.modality .duty
-#guard modeAt article21 `promoteSports `promoteSports.modality .duty
+#guard selectedModalityAt inputs article21 `promotePublicHealth `promotePublicHealth.modality .duty
+#guard selectedModalityAt inputs article21 `promoteSports `promoteSports.modality .duty
 private def healthActions := [`promotePublicHealth.developServices,`promotePublicHealth.developMedicines,`promotePublicHealth.runHealthActivities,`promotePublicHealth.protectHealth]
 private def sportsActions := [`promoteSports.developSports,`promoteSports.runSports,`promoteSports.strengthenPhysique]
-private def healthShape e := selectedRows article21 e `promotePublicHealth healthActions
-private def sportsShape e := selectedRows article21 e `promoteSports sportsActions
+private def healthShape e := selectedParticipationRows inputs state article21 e `promotePublicHealth healthActions
+private def sportsShape e := selectedParticipationRows inputs state article21 e `promoteSports sportsActions
 #guard (healthShape .enacted1982).any fun rows => (rows[1]?).any (fun (_,_,a,_) => (rows[2]?).any (fun (_,_,b,_) => a != b))
 #guard (healthShape .enacted1982).any fun rows => (sportsShape .enacted1982).any fun sports => (rows[3]?).any (fun (_,_,a,_) => (sports[1]?).any (fun (_,_,b,_) => a != b))
 private def organizer : ObjectId := ⟨"case.neighborhood-organization"⟩
 private def clinic : ObjectId := ⟨"case.clinic"⟩
 private def supportKeys := [`promotePublicHealth.ruralOrganization,`promotePublicHealth.stateInstitution,`promotePublicHealth.streetOrganization,`promotePublicHealth.hostingHealthFacility]
-private def purpose21 e := purposeAt article21 e `promotePublicHealth `promotePublicHealth.support organizer clinic
+private def purpose21 e := selectedPurposeAt inputs article21 e `promotePublicHealth `promotePublicHealth.support organizer clinic
 private def supportStatus (scope a b c host : FactStatus) : Option FactStatus := do
   let d ← purpose21 .enacted1982
   guard (d.plan.inputs == supportKeys)
   return (d.assessment scope (d.premises.map (·.direct) |>.zip [a,b,c,host])).status
-#guard modeAt article21 `promotePublicHealth `promotePublicHealth.support .purpose
-#guard supportStatus .established .established .negated .negated .established == some .established
-#guard supportStatus .established .negated .established .negated .established == some .established
-#guard supportStatus .established .negated .negated .established .established == some .established
-#guard supportStatus .established .negated .negated .undetermined .established == some .undetermined
-#guard supportStatus .established .established .negated .negated .negated == some .negated
+#guard selectedModalityAt inputs article21 `promotePublicHealth `promotePublicHealth.support .purpose
 private def expectedMeasures (status : FactStatus) : List (NKind × ObjectId × FactStatus) := [(.purpose,id21 "encourageFacilities",status),(.purpose,id21 "supportFacilities",status)]
 private def facilities (category : ObjectId) (hosts : FactStatus) : Option (List (NKind × ObjectId × FactStatus)) := do
   let d ← purpose21 .enacted1982
@@ -330,8 +281,8 @@ private def facilities (category : ObjectId) (hosts : FactStatus) : Option (List
 #guard facilities (id21 "streetOrganization") .undetermined == some (expectedMeasures .undetermined)
 #guard facilities (id21 "healthActivities") .established == some (expectedMeasures .negated)
 #guard HistoricalCorpus.supportedEditions.all fun e => (healthShape e).any fun rows => rows.map (fun (_,a,t,_) => (a,t)) == [(id21 "developServices",id21 "healthServices"),(id21 "developMedicines",id21 "modernMedicine"),(id21 "developMedicines",id21 "traditionalMedicine"),(id21 "runHealthActivities",id21 "healthActivities"),(id21 "protectHealth",id21 "publicHealth")]
-private def healthRows actor evidence := observedRows article21 .enacted1982 `promotePublicHealth healthActions .established actor (fun _ _ => .established) evidence true
-private def sportsRows actor evidence := observedRows article21 .enacted1982 `promoteSports sportsActions .established actor (fun _ _ => .established) evidence true
+private def healthRows actor evidence := observedParticipationRows inputs article21 .enacted1982 `promotePublicHealth healthActions .established actor (fun _ _ => .established) evidence true
+private def sportsRows actor evidence := observedParticipationRows inputs article21 .enacted1982 `promoteSports sportsActions .established actor (fun _ _ => .established) evidence true
 #guard (sportsRows state (fun _ _ _ => .established)).map (List.map (·.2.1)) == some [id21 "sportServices",id21 "sportsActivities",id21 "physique"]
 private def refinedFacility (classified : ObjectId) (typeEvidence : FactStatus) (branch : Option ObjectId := none)
     (authority : ObjectId := state) (missing : Option ObjectId := none) : Option (List (NKind × ObjectId × FactStatus)) := do

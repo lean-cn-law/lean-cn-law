@@ -338,6 +338,7 @@ formalized_article article19
 end CnLaw.Semantics.Constitution.Education
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
@@ -356,85 +357,35 @@ open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.EconomicSystem CnLaw.Semantics.Constitution.CollectiveEconomy
 open CnLaw.Semantics.Constitution.CollectiveEnterprise CnLaw.Semantics.Constitution.Education
 open CnLaw.Semantics.Constitution.Tests.Sources
+open CnLaw.Semantics.Constitution.Tests.InstitutionEvidence (selectedParticipationRows observedParticipationRows selectedModalityAt selectedPurposeAt)
 private def states := [FactStatus.established,.negated,.undetermined]
 private def state : ObjectId := ⟨"cn-prc"⟩
 private def id19 (s : String) : ObjectId := ⟨"cn.constitution.art19." ++ s⟩
 private def id21 (s : String) : ObjectId := ⟨"cn.constitution.art21." ++ s⟩
 private def subjectPeople : ObjectId := ⟨"cn.constitution.people"⟩
 private def inputs := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble,article1,article2,article4,article6,article8,article17,article19]
-private def selectedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
-    (actions : List Lean.Name) : Option (List (NKind × ObjectId × ObjectId × List ObjectId)) := do
-  let db ← (HistoricalCorpus.registryFor inputs).toOption
-  let s ← (db.atEdition (article.key owner) e).toOption
-  let rows ← actions.mapM fun name => do
-    let hit ← (query s name).toOption
-    let frame ← hit.cursor.predication.toOption
-    let kind ← frame.modality
-    let keys ← (frame.participationDemands (0 : Nat)).toOption
-    keys.mapM fun k => do
-      let .participation p := k.role | none
-      guard (p.subject.identity == .object state && p.predicate.occurrence == hit.id && k.site == s.record.site)
-      return (kind,← p.predicate.identity,p.target.identity,p.qualifiers.map (·.identity))
-  return rows.flatten
-private def observedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
-    (actions : List Lean.Name) (scope : FactStatus) (actor : ObjectId) (performed : ObjectId → ObjectId → FactStatus)
-    (facet : ObjectId → ObjectId → ObjectId → FactStatus) (onlyActor : Bool := false) :
-    Option (List (ObjectId × ObjectId × FactStatus)) := do
-  let db ← (HistoricalCorpus.registryFor inputs).toOption
-  let s ← (db.atEdition (article.key owner) e).toOption
-  let groups ← actions.mapM fun name => do
-    let frame ← (← (query s name).toOption).cursor.predication.toOption
-    let keys ← (frame.participationDemands (0 : Nat)).toOption
-    let rows ← keys.mapM fun k => do
-      let .participation p := k.role | none
-      let verb ← p.predicate.identity
-      let qs ← k.participationQualificationDemands
-      let details ← qs.mapM fun q => do
-        let .participationQualification value := q.role | none
-        return (q,facet verb p.target.identity value.edge.member.identity)
-      let report ← k.qualifiedParticipationReport scope actor ((k,performed verb p.target.identity) :: details)
-      return if onlyActor && .object actor != p.subject.identity then none else some (verb,p.target.identity,report.applicability.and report.observed)
-    return rows.filterMap id
-  return groups.flatten
-private def modeAt (article : Article Edition Label Bindings) (owner field : Lean.Name) (kind : NKind) : Bool :=
-  (show Option Bool from do
-    let db ← (HistoricalCorpus.registryFor inputs).toOption
-    let s ← (db.atEdition (article.key owner) .enacted1982).toOption
-    let hit ← (query s field).toOption
-    return hit.cursor.modality == some kind).getD false
-private def purposeAt (article : Article Edition Label Bindings) (e : Edition) (owner field : Lean.Name)
-    (provider item : ObjectId) : Option (PurposeDemand Nat) := do
-  let db ← (HistoricalCorpus.registryFor inputs).toOption
-  let s ← (db.atEdition (article.key owner) e).toOption
-  let p ← (← (query s field).toOption).cursor.purposeFrame.toOption
-  (p.demands 0 provider item).toOption
 private def sites19 := (HistoricalCorpus.checkedSites inputs article19).getD []
 #guard sites19.length == 30
 #guard (sites19.map (·.source.provision.edition)).eraseDups.length == 6
 #guard [1,2,3,4,5].all fun p => (sites19.filter (·.source.provision.paragraph == toString p)).length == 6
-#guard modeAt article19 `developEducation `developEducation.modality .duty
-#guard modeAt article19 `educationalStages `educationalStages.modality .duty
+#guard selectedModalityAt inputs article19 `developEducation `developEducation.modality .duty
+#guard selectedModalityAt inputs article19 `educationalStages `educationalStages.modality .duty
 private def stageActions := [`educationalStages.runSchools,`educationalStages.universalize,`educationalStages.expandFurtherEducation,`educationalStages.expandPreschool]
 private def developActions := [`developEducation.expansion,`developEducation.advanceLiteracy]
 private def stagePairs := [(id19 "runSchools",id19 "schools"),(id19 "universalize",id19 "compulsoryPrimary"),(id19 "expandFurtherEducation",id19 "secondaryEducation"),(id19 "expandFurtherEducation",id19 "vocationalEducation"),(id19 "expandFurtherEducation",id19 "higherEducation"),(id19 "expandPreschool",id19 "preschoolEducation")]
-private def stages19 e := selectedRows article19 e `educationalStages stageActions
+private def stages19 e := selectedParticipationRows inputs state article19 e `educationalStages stageActions
 #guard HistoricalCorpus.supportedEditions.all fun e => (stages19 e).any fun rows =>
   rows.map (fun (_,action,target,_) => (action,target)) == stagePairs && rows.all (fun (kind,_,_,_) => kind == .duty) &&
   rows.map (fun (_,_,_,q) => q) == [[],[id19 "primaryEducationalStage",id19 "compulsoryCharacter"],[id19 "secondaryEducationalStage"],[id19 "vocationalEducationalKind"],[id19 "higherEducationalStage"],[id19 "preschoolEducationalStage"]]
 private def organizer : ObjectId := ⟨"facts.education-organizer"⟩
 private def supportKeys := [`encourageSocialEducation.collectiveOrganization,`encourageSocialEducation.stateInstitution,`encourageSocialEducation.otherSocial,`encourageSocialEducation.schoolLegalBasis]
-private def support19 e := purposeAt article19 e `encourageSocialEducation `encourageSocialEducation.support organizer (id19 "institutionalEducation")
+private def support19 e := selectedPurposeAt inputs article19 e `encourageSocialEducation `encourageSocialEducation.support organizer (id19 "institutionalEducation")
 private def supportStatus (scope a b c basis : FactStatus) : Option FactStatus := do
   let d ← support19 .enacted1982
   guard (d.plan.inputs == supportKeys)
   return (d.assessment scope ((d.premises.map (·.direct)).zip [a,b,c,basis])).status
-#guard modeAt article19 `encourageSocialEducation `encourageSocialEducation.support .purpose
-#guard supportStatus .established .negated .established .negated .established == some .established
-#guard supportStatus .established .negated .negated .established .undetermined == some .undetermined
-#guard supportStatus .established .established .negated .negated .negated == some .negated
-#guard modeAt article19 `promotePutonghua `promotePutonghua.promotion .duty
-#guard supportStatus .established .established .negated .negated .undetermined == some .undetermined
-#guard supportStatus .established .negated .negated .established .established == some .established
+#guard selectedModalityAt inputs article19 `encourageSocialEducation `encourageSocialEducation.support .purpose
+#guard selectedModalityAt inputs article19 `promotePutonghua `promotePutonghua.promotion .duty
 #guard states.all fun scope => states.all fun a => states.all fun b => states.all fun c => states.all fun basis =>
   supportStatus scope a b c basis == some (scope.and ((a.or (b.or c)).and basis))
 private def collision19 : Bool := (show Option Bool from do
@@ -456,11 +407,11 @@ private def collision19 : Bool := (show Option Bool from do
   let certified ← certify changed
   return certified.index.text == s.record.tree.index.text && !validate s s.record.site changed && h.id != a.direct.occurrence).getD false
 #guard collision19
-private def stagesEvidence := observedRows article19 .enacted1982 `educationalStages stageActions
-private def developEvidence := observedRows article19 .enacted1982 `developEducation developActions
+private def stagesEvidence := observedParticipationRows inputs article19 .enacted1982 `educationalStages stageActions
+private def developEvidence := observedParticipationRows inputs article19 .enacted1982 `developEducation developActions
 private def yes : ObjectId → ObjectId → FactStatus := fun _ _ => .established
 #guard (stagesEvidence .established state yes (fun action target facet => if action == id19 "universalize" && target == id19 "compulsoryPrimary" && facet == id19 "compulsoryCharacter" then .undetermined else .established)).map (List.filter (·.2.2 != .established)) == some [(id19 "universalize",id19 "compulsoryPrimary",.undetermined)]
-#guard HistoricalCorpus.supportedEditions.all fun e => (selectedRows article19 e `developEducation developActions).any fun rows =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (selectedParticipationRows inputs state article19 e `developEducation developActions).any fun rows =>
   rows.map (fun (kind,act,obj,_) => (kind,act,obj)) == [(.duty,id19 "educationDevelopment",id19 "socialistEducation"),(.duty,id19 "raiseLiteracy",id19 "scientificCulturalLiteracy")] &&
   (rows[0]?).any (fun (_,_,_,q) => q == [⟨"cn.constitution.socialism"⟩,id19 "educationDomain"]) &&
   (rows[1]?).any (fun (_,_,_,q) => q.length == 4 && [id19 "countrywide",subjectPeople,id19 "scientificLiteracyAspect",id19 "culturalLiteracyAspect"].all q.contains)
@@ -482,18 +433,19 @@ private def promotion19 (e : Edition) (actor : ObjectId) (observe : ObjectId →
   let [q] := p.relative | none
   let [region] := q.actual.obliques | none
   let [location] := region.members | none
+  let .object locationId := location.identity | none
   let inner ← q.actual.predicate.identity
   let actualRegion ← (query s `promotePutonghua.countrywide).toOption
   let actualInner ← (query s `promotePutonghua.commonUsage).toOption
   let actualTarget ← (query s `promotePutonghua.putonghua).toOption
   guard (p.subject.identity == .object actor && p.target.occurrence == actualTarget.id && p.target.identity == id19 "putonghua" &&
     q.actual.predicate.occurrence == actualInner.id && inner == id19 "commonUsage" && location.occurrence == actualRegion.id &&
-    location.identity == id19 "countrywide" && region.adposition.isNone && kind == .duty)
+    locationId == id19 "countrywide" && region.adposition.isNone && kind == .duty)
   let term ← (s.term `promotePutonghua.putonghuaTerm).toOption
   guard (term.spelling == "普通话")
   let wrong := {demand with role := .participation {p with relative := [{q with actual := {q.actual with obliques := []}}]}}
   guard (demand.read [(wrong,.established)] == .undetermined)
-  let report ← demand.participationReport .established [(demand,observe p.target.identity inner location.identity)]
+  let report ← demand.participationReport .established [(demand,observe p.target.identity inner locationId)]
   return (kind,report.observed)
 #guard HistoricalCorpus.supportedEditions.all fun e => promotion19 e state (fun _ _ _ => .established) == some (.duty,.established)
 #guard (promotion19 .enacted1982 ⟨"other"⟩ (fun _ _ _ => .established)).isNone
@@ -578,9 +530,8 @@ private def educationFor (eligible : ObjectId) (status : FactStatus) := wider19 
 #guard (educationFor (id19 "farmers") .established).any fun (_,r) => r.map (·.1) == topics19
 #guard topics19.all fun missing => (wider19 state .established (fun who => if who == id19 "farmers" then .established else .negated) (fun act target topic => if act != id19 "provideInstruction" || target != id19 "instruction" then .negated else if topic == missing then .undetermined else .established)).any fun (_,r) => r.map (·.1) == topics19 && r.filter (·.2 != .established) == [(missing,.undetermined)]
 #guard (wider19 ⟨"other"⟩ .established (fun _ => .established) (fun _ _ _ => .established)).any fun (_,r) => r.all (·.2 == .negated)
-#guard states.all fun a => states.all fun b => states.all fun c => states.all fun d => supportStatus .established a b c d == some ((a.or (b.or c)).and d)
 
-#guard (purposeAt article19 .enacted1982 `encourageSocialEducation `encourageSocialEducation.support organizer ⟨"wrong.item"⟩).isNone
+#guard (selectedPurposeAt inputs article19 .enacted1982 `encourageSocialEducation `encourageSocialEducation.support organizer ⟨"wrong.item"⟩).isNone
 #guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article19.key `encourageSocialEducation) e).toOption
