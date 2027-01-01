@@ -542,6 +542,20 @@ private def directBoundNominalHead (owner child : Syntax) : Bool := Id.run do
   return qualifiers.all (fun part =>
     if part.raw[1].getId == `PART then directCaseMarker owner part.raw
     else match part with
+      | `(articleIndentedLine| | $kind:ident $_:str . $role:ident $[export_term $_:ident]? => $body:term) =>
+        -- A genuine lexical modifier can be a direct child too. Require
+        -- the correct dependency and an explicit typed identity/reference;
+        -- a bare token, prose, or a competing head is not coverage.
+        let typedRole := ([`NOUN,`PROPN].contains kind.getId && role.getId == `nmod) ||
+          (kind.getId == `ADJ && role.getId == `amod)
+        typedRole && (match body with
+          | `(model $n:ident : $t:term := $v:term $[=> $_:term]?) =>
+            match CnLaw.Syntax.Static.Closed.field ctx n.getId (some t.raw) v.raw with
+            | .ok (.atom value) => value.identity.isSome && value.referent.isNone && value.meaning.isNone
+            | _ => false
+          | `(use_term $target:ident as $_:ident $[=> $_:term]?)
+          | `(use_term $target:ident $[=> $_:term]?) => !target.getId.isAnonymous
+          | _ => false)
       | `(articleIndentedLine| | $kind:ident $[. $roles:ident]* $[$_:articleNodeWindow]?
           $_:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) =>
         ([`ADP,`NOUN,`ADJ,`S,`VERB].contains kind.getId &&
@@ -562,6 +576,20 @@ private def checkNominalGeometryCoverage : CommandElabM Unit := do
       throwError "malformed whole-nominal control"
     let some head := root[6].getArgs.back? | throwError "missing head"
     unless directBoundNominalHead root head == expected do throwError "unexpected complete nominal coverage"
+  let lexical := "| NOUN .nsubj model activity : ObjectId := ⟨\"agriculturalProduction\"⟩\n  | NOUN \"agriculture\" .nmod => model domain : ObjectId := ⟨\"agriculture\"⟩\n  | NOUN \"production\""
+  for (source,expected) in [(lexical,true),
+      (lexical.replace "model domain : ObjectId := ⟨\"agriculture\"⟩" "use_term prior.agriculture as domain",true),
+      (lexical.replace "model domain : ObjectId := ⟨\"agriculture\"⟩" "{ explanation := \"prose\" }",false),
+      (lexical.replace " .nmod => model domain : ObjectId := ⟨\"agriculture\"⟩" " .nmod",false),
+      (lexical.replace ".nmod => model" ".obj => model",false),
+      (lexical.replace ".nmod => model" ".conj => model",false),
+      (lexical.replace "NOUN .nsubj model activity : ObjectId := ⟨\"agriculturalProduction\"⟩" "NOUN .nsubj",false),
+      (lexical.replace "\n  | NOUN \"production\"" "\n  | NOUN \"competing\"\n  | NOUN \"production\"",false)] do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed lexical modifier whole-nominal control"
+    let some head := root[6].getArgs.back? | throwError "missing head"
+    unless directBoundNominalHead root head == expected do
+      throwError "unexpected lexical modifier whole-nominal coverage"
   let clausal := "| NOUN\n  | NOUN .adjunction .nmod\n    | S\n      | NOUN \"A\" .nsubj\n      | VERB \"acts\"\n    | ADP \"under\" .case\n    | PART \"of\" .case\n  | NOUN \"place\""
   for (source,expected) in [(clausal,true),
       (clausal.replace "ADP \"under\" .case" "ADP \"under\" .case => model scene : CnLaw.PredicativeNominalContent := .underEventContext",true),

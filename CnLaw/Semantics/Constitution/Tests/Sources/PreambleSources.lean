@@ -787,6 +787,80 @@ private def eventGeometryAt (e : Edition) : Option Bool := do
   return true
 #guard supportedEditions.all fun e => eventGeometryAt e == some true
 
+-- The four sector modifiers belong to one modernization object, not four
+-- independently inferred obligations. The historical aggregate concept and
+-- existing named query retain their exact identity and full quotation.
+private def modernizationSectorsAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  let owner := if [.enacted1982,.amended1988].contains e then `paragraph7.sentence3
+    else `paragraph7.sentence4
+  let s ← (db.atEdition (bodyKey owner) e).toOption
+  let whole ← (query s (owner ++ `sectorModernization)).toOption
+  let verb ← (query s (owner ++ `realizeSectorModernization)).toOption
+  let (head,modifiers) ← whole.cursor.nominalStructure.toOption
+  let [modifier] := modifiers | none
+  let [group,marker] ← modifier.children | none
+  let roster ← group.coordination
+  let members ← group.nominalSelections.toOption
+  let refs ← members.mapM (fun member => member.head.objectId.toOption)
+  guard (whole.cursor.spelling == "工业、农业、国防和科学技术的现代化" &&
+    whole.cursor.objectId.toOption == some ⟨"cn.preamble.fourSectorModernization"⟩ &&
+    head.spelling == "现代化" && marker.spelling == "的" &&
+    modifier.node.row.grammar.adjunction &&
+    modifier.node.row.grammar.dependency == some .nmod &&
+    marker.node.row.grammar.dependency == some .case &&
+    roster.members.map Cursor.spelling == ["工业","农业","国防","科学技术"] &&
+    members.map (fun member => member.head.spelling) == ["工业","农业","国防","科学技术"] &&
+    refs == [⟨"cn.domain.industry"⟩,⟨"cn.domain.agriculture"⟩,
+      ⟨"cn.preamble.nationalDefense"⟩,⟨"cn.domain.scienceTechnology"⟩] &&
+    members.all (fun member => member.head.modality.isNone))
+  let [single] ← whole.cursor.nominalSelections.toOption | none
+  let content ← (verb.cursor.predicateContentFor none).toOption
+  guard (single.member.id == whole.id && single.head.id == head.id &&
+    content.object.any (·.id == whole.id) && whole.cursor.modality.isNone && content.modal.isNone)
+  -- One stable term name, even though the actual printed sentence moves
+  -- from 7[3] to 7[4] after the insertion of the new task paragraph.
+  let science ← (query s (owner ++ `scienceTechnology)).toOption
+  let term ← (s.term `paragraph7.sentence3.scienceTechnologyTerm).toOption
+  guard (term.origin.id == science.id && term.spelling == "科学技术" &&
+    term.origin.objectId.toOption == some ⟨"cn.domain.scienceTechnology"⟩ &&
+    db.targets (bodyKey owner) e `preamble.paragraph7.sentence3.scienceTechnologyTerm ==
+      [(bodyKey owner,`paragraph7.sentence3.scienceTechnologyTerm)] &&
+    s.record.site.address == .sentence "7" (if [.enacted1982,.amended1988].contains e then 3 else 4) [])
+  let earlier ← (db.atEdition (bodyKey `paragraph6.sentence5) e).toOption
+  -- These are the original, more specific historical aggregates; the
+  -- exported domain is their actual modifier, not the whole assertion.
+  for (field,term,word,wholeText,aggregateId,domain) in [
+      (`industrialSystem,`industryTerm,"工业","独立的、比较完整的社会主义工业体系",
+        (⟨"cn.preamble.independentSocialistIndustrialSystem"⟩ : ObjectId),⟨"cn.domain.industry"⟩),
+      (`agriculture,`agricultureTerm,"农业","农业生产",
+        ⟨"cn.preamble.agriculturalProduction"⟩,⟨"cn.domain.agriculture"⟩)] do
+    let aggregate ← (query earlier (`paragraph6.sentence5 ++ field)).toOption
+    let origin ← (earlier.term (`paragraph6.sentence5 ++ term)).toOption
+    let (_,qualifiers) ← aggregate.cursor.nominalStructure.toOption
+    guard (aggregate.cursor.spelling == wholeText && aggregate.cursor.objectId.toOption == some aggregateId &&
+      origin.spelling == word && origin.origin.objectId.toOption == some domain &&
+      qualifiers.any (·.id == origin.origin.id) && aggregateId != domain)
+  let absent ← (registryFor [Paragraph07.preamble]).toOption
+  let wrong ← (absent.atEdition (bodyKey owner) e).toOption
+  for (field,firstOwner,term,written,expected) in [
+      (`industry,`paragraph6.sentence5,`industryTerm,`preamble.paragraph6.sentence5.industryTerm,
+        (⟨"cn.domain.industry"⟩ : ObjectId)),
+      (`agriculture,`paragraph6.sentence5,`agricultureTerm,`preamble.paragraph6.sentence5.agricultureTerm,
+        ⟨"cn.domain.agriculture"⟩),
+      (`defense,`plaHistory,`nationalDefenseTerm,`preamble.plaHistory.nationalDefenseTerm,
+        ⟨"cn.preamble.nationalDefense"⟩)] do
+    let actual ← (query s (owner ++ field)).toOption
+    let first ← (actual.cursor.resolve written).toOption
+    guard (first.targetKey == bodyKey firstOwner && first.term == firstOwner ++ term &&
+      first.target.ref == s.ref && first.origin.objectId.toOption == some expected &&
+      actual.cursor.objectId.toOption == some expected)
+    -- A local equal-spelling field cannot replace the resolved first source.
+    let unbound ← (query wrong (owner ++ field)).toOption
+    let .error .missingEvidence := unbound.cursor.objectReference | none
+  return true
+#guard supportedEditions.all fun e => modernizationSectorsAt e == some true
+
 -- First-source identity and independent later statutory reference. The
 -- atom is actually anchored in the body at this selected edition.
 private def firstTermSourcesAt (e : Edition) : Option Bool := do

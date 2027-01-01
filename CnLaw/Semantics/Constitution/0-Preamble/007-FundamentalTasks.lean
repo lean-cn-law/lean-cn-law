@@ -157,7 +157,18 @@ formalized_article preamble
         | VERB .conj
           | ADV "逐步" .advmod => model stagedChange : LexicalPredicateModifier := .stagedChange
           | VERB "实现" => model realizeSectorModernization : ObjectId := ⟨"cn.preamble.realizeSectorModernization"⟩
-          | NOUN "工业、农业、国防和科学技术的现代化" .obj => model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
+          | NOUN .obj model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
+            | NOUN .adjunction .nmod
+              | NOUN
+                | NOUN "工业" => use_term preamble.paragraph6.sentence5.industryTerm as industry
+                | PUNCT "、"
+                | NOUN "农业" .conj => use_term preamble.paragraph6.sentence5.agricultureTerm as agriculture
+                | PUNCT "、"
+                | NOUN "国防" .conj => use_term preamble.plaHistory.nationalDefenseTerm as defense
+                | CCONJ "和"
+                | NOUN "科学技术" .conj export_term scienceTechnologyTerm => model scienceTechnology : ObjectId := ⟨"cn.domain.scienceTechnology"⟩
+              | PART "的" .case
+            | NOUN "现代化"
         | PUNCT "，"
         | VERB .conj
           | ADP .adjunction .obl
@@ -277,7 +288,18 @@ formalized_article preamble
         | VERB .conj
           | ADV "逐步" .advmod => model stagedChange : LexicalPredicateModifier := .stagedChange
           | VERB "实现" => model realizeSectorModernization : ObjectId := ⟨"cn.preamble.realizeSectorModernization"⟩
-          | NOUN "工业、农业、国防和科学技术的现代化" .obj => model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
+          | NOUN .obj model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
+            | NOUN .adjunction .nmod
+              | NOUN
+                | NOUN "工业" => use_term preamble.paragraph6.sentence5.industryTerm as industry
+                | PUNCT "、"
+                | NOUN "农业" .conj => use_term preamble.paragraph6.sentence5.agricultureTerm as agriculture
+                | PUNCT "、"
+                | NOUN "国防" .conj => use_term preamble.plaHistory.nationalDefenseTerm as defense
+                | CCONJ "和"
+                | NOUN "科学技术" .conj export_term _root_.paragraph7.sentence3.scienceTechnologyTerm => model scienceTechnology : ObjectId := ⟨"cn.domain.scienceTechnology"⟩
+              | PART "的" .case
+            | NOUN "现代化"
         | PUNCT "，"
         | VERB .conj
           | ADP .adjunction .obl
@@ -344,7 +366,18 @@ formalized_article preamble
         | VERB .conj
           | ADV "逐步" .advmod => model stagedChange : LexicalPredicateModifier := .stagedChange
           | VERB "实现" => model realizeSectorModernization : ObjectId := ⟨"cn.preamble.realizeSectorModernization"⟩
-          | NOUN "工业、农业、国防和科学技术的现代化" .obj => model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
+          | NOUN .obj model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
+            | NOUN .adjunction .nmod
+              | NOUN
+                | NOUN "工业" => use_term preamble.paragraph6.sentence5.industryTerm as industry
+                | PUNCT "、"
+                | NOUN "农业" .conj => use_term preamble.paragraph6.sentence5.agricultureTerm as agriculture
+                | PUNCT "、"
+                | NOUN "国防" .conj => use_term preamble.plaHistory.nationalDefenseTerm as defense
+                | CCONJ "和"
+                | NOUN "科学技术" .conj export_term _root_.paragraph7.sentence3.scienceTechnologyTerm => model scienceTechnology : ObjectId := ⟨"cn.domain.scienceTechnology"⟩
+              | PART "的" .case
+            | NOUN "现代化"
         | PUNCT "，"
         | VERB .conj
           | ADP .adjunction .obl
@@ -411,7 +444,18 @@ formalized_article preamble
         | VERB .conj
           | ADV "逐步" .advmod => model stagedChange : LexicalPredicateModifier := .stagedChange
           | VERB "实现" => model realizeSectorModernization : ObjectId := ⟨"cn.preamble.realizeSectorModernization"⟩
-          | NOUN "工业、农业、国防和科学技术的现代化" .obj => model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
+          | NOUN .obj model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
+            | NOUN .adjunction .nmod
+              | NOUN
+                | NOUN "工业" => use_term preamble.paragraph6.sentence5.industryTerm as industry
+                | PUNCT "、"
+                | NOUN "农业" .conj => use_term preamble.paragraph6.sentence5.agricultureTerm as agriculture
+                | PUNCT "、"
+                | NOUN "国防" .conj => use_term preamble.plaHistory.nationalDefenseTerm as defense
+                | CCONJ "和"
+                | NOUN "科学技术" .conj export_term _root_.paragraph7.sentence3.scienceTechnologyTerm => model scienceTechnology : ObjectId := ⟨"cn.domain.scienceTechnology"⟩
+              | PART "的" .case
+            | NOUN "现代化"
         | PUNCT "，"
         | VERB .conj
           | VERB "推动" => model promoteThreeCivilizations : ObjectId := ⟨"cn.preamble.promoteThreeCivilizations"⟩
@@ -486,7 +530,18 @@ formalized_article preamble
         | VERB .conj
           | ADV "逐步" .advmod => model stagedChange : LexicalPredicateModifier := .stagedChange
           | VERB "实现" => model realizeSectorModernization : ObjectId := ⟨"cn.preamble.realizeSectorModernization"⟩
-          | NOUN "工业、农业、国防和科学技术的现代化" .obj => model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
+          | NOUN .obj model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
+            | NOUN .adjunction .nmod
+              | NOUN
+                | NOUN "工业" => use_term preamble.paragraph6.sentence5.industryTerm as industry
+                | PUNCT "、"
+                | NOUN "农业" .conj => use_term preamble.paragraph6.sentence5.agricultureTerm as agriculture
+                | PUNCT "、"
+                | NOUN "国防" .conj => use_term preamble.plaHistory.nationalDefenseTerm as defense
+                | CCONJ "和"
+                | NOUN "科学技术" .conj export_term _root_.paragraph7.sentence3.scienceTechnologyTerm => model scienceTechnology : ObjectId := ⟨"cn.domain.scienceTechnology"⟩
+              | PART "的" .case
+            | NOUN "现代化"
         | PUNCT "，"
         | VERB .conj
           | VERB "推动" => model promoteFiveCivilizations : ObjectId := ⟨"cn.preamble.promoteFiveCivilizations"⟩

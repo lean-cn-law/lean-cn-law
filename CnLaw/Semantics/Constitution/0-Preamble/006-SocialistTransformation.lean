@@ -107,7 +107,7 @@ formalized_article preamble
       | VERB .conj
         | VERB "增强" => model strengthenDefense : ObjectId := ⟨"cn.preamble.strengthenDefense"⟩
         | PART "了" .aux => model perfective3 : Aspect.ViewpointType := .perfective
-        | NOUN "国防" .obj => model defense : ObjectId := ⟨"cn.preamble.nationalDefense"⟩
+        | NOUN "国防" .obj export_term nationalDefenseTerm => model defense : ObjectId := ⟨"cn.preamble.nationalDefense"⟩
     | PUNCT "。"
 
   | S paragraph6.sentence5 source "6[5]"
@@ -119,14 +119,23 @@ formalized_article preamble
         | NOUN "重大的成就" .obj => model results : ObjectId := ⟨"cn.preamble.economicConstructionResults"⟩
     | PUNCT "，"
     | S .conj
-      | NOUN "独立的、比较完整的社会主义工业体系" .nsubj => model industrialSystem : ObjectId := ⟨"cn.preamble.independentSocialistIndustrialSystem"⟩
+      | NOUN .nsubj model industrialSystem : ObjectId := ⟨"cn.preamble.independentSocialistIndustrialSystem"⟩
+        | ADJ .adjunction .amod
+          | ADJ "独立的" => model independentSystem : ObjectId := ⟨"cn.preamble.industrialSystemIndependence"⟩
+          | PUNCT "、"
+          | ADJ "比较完整的" .conj => model relativelyCompleteSystem : ObjectId := ⟨"cn.preamble.industrialSystemRelativeCompleteness"⟩
+        | NOUN "社会主义" .nmod => use_term preamble.paragraph6.sentence1.socialismTerm as industrialIdeology
+        | NOUN "工业" .nmod export_term industryTerm => model industry : ObjectId := ⟨"cn.domain.industry"⟩
+        | NOUN "体系"
       | VERB
         | ADV "已经" .advmod => model perfect1 : Aspect.ViewpointType := .perfect
         | ADV "基本" .advmod => model approximateExtent : LexicalPredicateModifier := .approximateExtent
         | VERB "形成" => model formIndustrialSystem : ObjectId := ⟨"cn.preamble.formIndustrialSystem"⟩
     | PUNCT "，"
     | S .conj
-      | NOUN "农业生产" .nsubj => model agriculture : ObjectId := ⟨"cn.preamble.agriculturalProduction"⟩
+      | NOUN .nsubj model agriculture : ObjectId := ⟨"cn.preamble.agriculturalProduction"⟩
+        | NOUN "农业" .nmod export_term agricultureTerm => model agriculturalDomain : ObjectId := ⟨"cn.domain.agriculture"⟩
+        | NOUN "生产"
       | VERB
         | ADV "显著" .advmod => model markedDegree : LexicalPredicateModifier := .markedDegree
         | VERB "提高" => model improveAgriculture : ObjectId := ⟨"cn.preamble.improveAgriculturalProduction"⟩
