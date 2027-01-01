@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_003",
+    "article": "39",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentGrantInvention",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentGrantInvention.art39_iff"
+  }
+]
