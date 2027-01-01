@@ -550,7 +550,15 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.PowerRoster.readWithSubject_eq
 -- CnLaw.Kernel.Syntax.Tree.Predication
 #print axioms CnLaw.Syntax.Static.BoundTarget.evaluate_established_iff
+#print axioms CnLaw.Syntax.Static.Cursor.conditionalResult_fromComponents
+#print axioms CnLaw.Syntax.Static.Cursor.governingLeaves_selectedGroup
+#print axioms CnLaw.Syntax.Static.Cursor.governingLeaves_selectedHead
+#print axioms CnLaw.Syntax.Static.Cursor.governingLeaves_terminal
+#print axioms CnLaw.Syntax.Static.Cursor.predicateContentFor_none_fromWalk
 #print axioms CnLaw.Syntax.Static.Cursor.predicationFor_default
+#print axioms CnLaw.Syntax.Static.predicateWalkStep_subjectlessSentence
+#print axioms CnLaw.Syntax.Static.predicateWalk_fromDone
+#print axioms CnLaw.Syntax.Static.predicateWalk_fromNext
 -- CnLaw.Kernel.Syntax.Tree.Qualification
 #print axioms CnLaw.Syntax.Static.AscribedAction.conclusion_status
 #print axioms CnLaw.Syntax.Static.AscribedStatutoryConduct.fulfilled_iff

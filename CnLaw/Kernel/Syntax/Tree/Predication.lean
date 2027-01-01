@@ -291,19 +291,31 @@ private def eventBoundaryMeaning : SourceAtomicMeaning → Option PredicativeNom
   | .predicativeContent .untilEvent => some .untilEvent
   | _ => none
 
-private def predicatePath (verb : Cursor s)
-    (boundary : Option (Cursor s) := none) (retainObliques : Bool := false)
-    (attachment : Option (AttachmentChoice s) := none) (allowSubjectless : Bool := false) :
-    Except Failure (PredicatePathResult s) := do
-  unless verb.predicativeLeaf do throw .wrongSource
-  let mut current := verb
-  let mut controlled : Option (Cursor s) := none
-  let mut object : Option (Cursor s) := none
-  let mut modal : Option (Cursor s) := none
-  let mut scopes := []
-  let mut obliques := []
-  let mut roleNodes := []
-  for _ in [verb.id:s.record.tree.index.nodes.size] do
+-- State of the existing upward predicate walk. This is algorithmic
+-- progress only, not an independently authored predicate model.
+private structure PredicateWalkState (s : Selected db key) where
+  current : Cursor s
+  controlled : Option (Cursor s)
+  object : Option (Cursor s)
+  modal : Option (Cursor s)
+  scopes : List (Cursor s)
+  obliques : List (Cursor s)
+  roleNodes : List (Cursor s)
+
+-- Each original parent iteration is a single checked step. A completed
+-- result stops the same walk; every conflict, failed role reader and
+-- attachment check below is retained exactly once.
+private def predicateWalkStep (verb : Cursor s) (boundary : Option (Cursor s))
+    (retainObliques : Bool) (attachment : Option (AttachmentChoice s))
+    (allowSubjectless : Bool) (state : PredicateWalkState s) :
+    Except Failure (Sum (PredicateWalkState s) (PredicatePathResult s)) := do
+    let current := state.current
+    let mut controlled := state.controlled
+    let mut object := state.object
+    let mut modal := state.modal
+    let mut scopes := state.scopes
+    let mut obliques := state.obliques
+    let mut roleNodes := state.roleNodes
     let g := current.node.row.grammar
     if g.dependency == some .xcomp then
       unless controlled.isNone && g.category == .lex .VERB && !g.adjunction && g.details.controlledSubjectFrom.isNone do
@@ -318,7 +330,7 @@ private def predicatePath (verb : Cursor s)
           let some actor := clause.role .nsubj | throw .missingEvidence
           pure (some actor)
         else pure none
-      return ⟨subject,object,modal,scopes.reverse,some (prep,body),obliques.reverse,roleNodes.reverse⟩
+      return .inr ⟨subject,object,modal,scopes.reverse,some (prep,body),obliques.reverse,roleNodes.reverse⟩
     unless current.governingPredicateProjection &&
         (g.category == .lex .VERB || verb.node.row.grammar.category == .lex .ADJ) do throw .wrongSource
     if current.annotatedModal then
@@ -459,16 +471,94 @@ private def predicatePath (verb : Cursor s)
       if let some governor := governingModal parent then
         if modal.isSome then throw .conflict
         modal := some governor.operator
-      return ⟨(if controlled.isSome then controlled else subject),object,modal,scopes.reverse,none,obliques.reverse,roleNodes.reverse⟩
+      return .inr ⟨(if controlled.isSome then controlled else subject),object,modal,scopes.reverse,none,obliques.reverse,roleNodes.reverse⟩
     if atBoundary then
       if parts.any (·.node.row.grammar.dependency == some .csubj) then throw .wrongSource
       let subject ← match actors with
         | [] => pure none
         | [actor] => pure (some actor)
         | _ => throw .conflict
-      return ⟨subject,object,modal,scopes.reverse,none,obliques.reverse,roleNodes.reverse⟩
-    current := parent
-  throw .invalidTree
+      return .inr ⟨subject,object,modal,scopes.reverse,none,obliques.reverse,roleNodes.reverse⟩
+    return .inl ⟨parent,controlled,object,modal,scopes,obliques,roleNodes⟩
+
+-- The original range `[verb.id : selected node count]` supplied one
+-- parent step per index and never used the loop index. Retain that exact
+-- number of available steps, stopping at the first checked result or
+-- error; exhaustion still reports invalidTree.
+private def predicateWalk (verb : Cursor s) (boundary : Option (Cursor s))
+    (retainObliques : Bool) (attachment : Option (AttachmentChoice s))
+    (allowSubjectless : Bool) (fuel : Nat) (state : PredicateWalkState s) :
+    Except Failure (PredicatePathResult s) :=
+  match fuel with
+  | 0 => .error .invalidTree
+  | n+1 => match predicateWalkStep verb boundary retainObliques attachment allowSubjectless state with
+    | .error issue => .error issue
+    | .ok (.inr result) => .ok result
+    | .ok (.inl next) => predicateWalk verb boundary retainObliques attachment allowSubjectless n next
+termination_by structural fuel
+
+-- One common terminal clause shape: the existing path reaches a
+-- subjectless sentence with its one direct verbal body and a separate
+-- punctuation leaf. Inner roles and modalities already bound by the
+-- earlier steps are preserved, not reattached at this boundary.
+theorem predicateWalkStep_subjectlessSentence (verb current parent punctuation : Cursor s)
+    (controlled object modal : Option (Cursor s)) (scopes obliques roleNodes : List (Cursor s))
+    (currentCategory : current.node.row.grammar.category = .lex .VERB)
+    (currentDependency : current.node.row.grammar.dependency = none)
+    (currentAdjunction : current.node.row.grammar.adjunction = false)
+    (noController : current.node.row.grammar.details.controlledSubjectFrom = none)
+    (noCurrentModal : current.annotatedModal = false)
+    (parentFound : current.parent? = some parent)
+    (parentCategory : parent.node.row.grammar.category = .S)
+    (parentDependency : parent.node.row.grammar.dependency = none)
+    (noParentModal : parent.annotatedModal = false)
+    (children : parent.children = some [current,punctuation])
+    (punctuationCategory : punctuation.node.row.grammar.category = .lex .PUNCT)
+    (punctuationDependency : punctuation.node.row.grammar.dependency = none)
+    (punctuationAdjunction : punctuation.node.row.grammar.adjunction = false) :
+    predicateWalkStep verb none true none true
+      ⟨current,controlled,object,modal,scopes,obliques,roleNodes⟩ =
+      .ok (.inr ⟨controlled,object,modal,scopes.reverse,none,obliques.reverse,roleNodes.reverse⟩) := by
+  have preserved : (if controlled.isSome then controlled else none) = controlled := by
+    cases controlled <;> rfl
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  simp [predicateWalkStep,currentCategory,currentDependency,currentAdjunction,noController,
+    noCurrentModal,parentFound,parentCategory,parentDependency,noParentModal,children,
+    punctuationCategory,punctuationDependency,punctuationAdjunction,
+    Cursor.governingPredicateProjection,Cursor.localAuxiliaryModal,governingModal,
+    List.forIn_cons,guard,bind,Except.bind,Option.bind,pureOk,preserved] <;> rfl
+
+-- Proof rules for the actual step sequence. Neither rule supplies a
+-- transition; the premise is the checked original predicateWalkStep.
+theorem predicateWalk_fromDone (verb : Cursor s) (boundary : Option (Cursor s))
+    (retainObliques : Bool) (attachment : Option (AttachmentChoice s))
+    (allowSubjectless : Bool) (fuel : Nat) (state : PredicateWalkState s)
+    (result : PredicatePathResult s)
+    (step : predicateWalkStep verb boundary retainObliques attachment allowSubjectless state =
+      .ok (.inr result)) :
+    predicateWalk verb boundary retainObliques attachment allowSubjectless (fuel+1) state =
+      .ok result := by
+  simp [predicateWalk,step]
+
+theorem predicateWalk_fromNext (verb : Cursor s) (boundary : Option (Cursor s))
+    (retainObliques : Bool) (attachment : Option (AttachmentChoice s))
+    (allowSubjectless : Bool) (fuel : Nat) (state next : PredicateWalkState s)
+    (result : PredicatePathResult s)
+    (step : predicateWalkStep verb boundary retainObliques attachment allowSubjectless state =
+      .ok (.inl next))
+    (rest : predicateWalk verb boundary retainObliques attachment allowSubjectless fuel next =
+      .ok result) :
+    predicateWalk verb boundary retainObliques attachment allowSubjectless (fuel+1) state =
+      .ok result := by
+  simp [predicateWalk,step,rest]
+
+private def predicatePath (verb : Cursor s)
+    (boundary : Option (Cursor s) := none) (retainObliques : Bool := false)
+    (attachment : Option (AttachmentChoice s) := none) (allowSubjectless : Bool := false) :
+    Except Failure (PredicatePathResult s) := do
+  unless verb.predicativeLeaf do throw .wrongSource
+  predicateWalk verb boundary retainObliques attachment allowSubjectless
+    (s.record.tree.index.nodes.size - verb.id) ⟨verb,none,none,none,[],[],[]⟩
 
 /-- Resolve a condition predicate's own explicit actor. A higher clause
 cannot supply a missing actor or pass through another normative operator. -/
@@ -504,6 +594,25 @@ def Cursor.predicateContentFor (verb : Cursor s) (choice : Option Lean.Name) :
   let p ← predicatePath verb none true scope true
   unless p.controller.isNone do throw .wrongSource
   return ⟨verb,p.subject,p.object,p.modal,p.distributed,p.obliques,p.roleNodes⟩
+
+/-- The selected default content is precisely the original completed
+predicate walk, with no controlled-open complement. The proof records
+all original participants, modal, modifiers and role occurrences. -/
+theorem Cursor.predicateContentFor_none_fromWalk (verb : Cursor s)
+    (result : PredicatePathResult s) (leaf : verb.predicativeLeaf = true)
+    (walk : predicateWalk verb none true none true (s.record.tree.index.nodes.size - verb.id)
+      ⟨verb,none,none,none,[],[],[]⟩ = .ok result)
+    (uncontrolled : result.controller = none) :
+    ∃ frame, verb.predicateContentFor none = .ok frame ∧
+      frame.predicate = verb ∧ frame.subject = result.subject ∧
+      frame.object = result.object ∧ frame.modal = result.modal ∧
+      frame.distributed = result.distributed ∧ frame.obliques = result.obliques ∧
+      frame.roleNodes = result.roleNodes := by
+  refine ⟨⟨verb,result.subject,result.object,result.modal,result.distributed,result.obliques,
+    result.roleNodes⟩,?_,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  simp [Cursor.predicateContentFor,Selected.predicateAttachment,predicatePath,leaf,
+    walk,uncontrolled,pureOk,bind,Except.bind] <;> rfl
 
 /-- A predicate uses the actual role nodes already selected by predicatePath. -/
 def PredicateContent.roleMeanings (frame : PredicateContent s) (role : UD.DepRel)
@@ -1176,6 +1285,35 @@ private def Cursor.governingLeaves (projection : Cursor s) (fuel : Nat)
     head.governingLeaves n selected
 termination_by structural fuel
 
+-- Local evidence rules for the original selected governing-leaf walk.
+-- These expose its successful branches without a second traversal or
+-- admitting a same-name leaf from another source occurrence.
+theorem Cursor.governingLeaves_terminal (leaf : Cursor s) (fuel : Nat)
+    (terminal : leaf.node.children = []) (predicate : leaf.predicativeLeaf = true) :
+    leaf.governingLeaves (fuel+1) (some leaf.id) = .ok [leaf] := by
+  simp [Cursor.governingLeaves,terminal,predicate] <;> rfl
+
+theorem Cursor.governingLeaves_selectedGroup (projection member leaf : Cursor s)
+    (fuel : Nat) (group : Group s)
+    (nonterminal : projection.node.children ≠ [])
+    (found : projection.projectedGroup = some group)
+    (unqualified : group.modifiers = [])
+    (chosen : group.members.filter (fun member =>
+      member.node.start ≤ leaf.id && leaf.id ≤ member.id) = [member])
+    (next : member.governingLeaves fuel (some leaf.id) = .ok [leaf]) :
+    projection.governingLeaves (fuel+1) (some leaf.id) = .ok [leaf] := by
+  simp [Cursor.governingLeaves,nonterminal,found,unqualified,chosen,next] <;> rfl
+
+theorem Cursor.governingLeaves_selectedHead (projection head leaf : Cursor s)
+    (fuel : Nat) (parts : List (Cursor s))
+    (nonterminal : projection.node.children ≠ [])
+    (noGroup : projection.projectedGroup = none)
+    (children : projection.children = some parts)
+    (chosen : parts.filter Cursor.governingPredicateProjection = [head])
+    (next : head.governingLeaves fuel (some leaf.id) = .ok [leaf]) :
+    projection.governingLeaves (fuel+1) (some leaf.id) = .ok [leaf] := by
+  simp [Cursor.governingLeaves,nonterminal,noGroup,children,chosen,next] <;> rfl
+
 /-- A direct embedded clause has one governing predicate projection.
 Independent subordinate clauses never donate their predicates. -/
 private def embeddedMembers (clause : Cursor s) : Except Failure (List (Cursor s)) := do
@@ -1815,6 +1953,24 @@ def Cursor.conditionalResult (root verb : Cursor s) : Except Failure (Conditiona
   let [actual] ← result.governingLeaves (result.id-result.node.start+1) (some verb.id) | throw .wrongSource
   unless actual.id == verb.id do throw .wrongSource
   return ⟨scope,← verb.predicateContentFor none⟩
+
+/-- Combine the already proven exact conditional body, selected leaf
+and predicate content of the original readers. The full actual group
+and conditional containment gates remain unchanged. -/
+theorem Cursor.conditionalResult_fromComponents (root verb projection : Cursor s)
+    (scope : ConditionalBody s) (parts : List (Cursor s)) (content : PredicateContent s)
+    (conditional : root.conditionalBody = some scope)
+    (bodyParts : scope.body.children = some parts)
+    (selectedProjection : parts.filter (fun part => part.id != scope.condition.id &&
+      part.governingPredicateProjection) = [projection])
+    (selectedLeaf : projection.governingLeaves (projection.id-projection.node.start+1)
+      (some verb.id) = .ok [verb])
+    (predication : verb.predicateContentFor none = .ok content) :
+    ∃ result, root.conditionalResult verb = .ok result ∧
+      result.scope = scope ∧ result.content = content := by
+  refine ⟨⟨scope,content⟩,?_,rfl,rfl⟩
+  simp [Cursor.conditionalResult,conditional,bodyParts,selectedProjection,selectedLeaf,
+    predication,bind,Except.bind] <;> rfl
 
 /-- Read one actual direct verbal constituent of an explicitly conditional
 clause. No upper actor or another independent predicate enters this local
