@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_04_079",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.Degree.TailProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.TailProvisions.art36_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Degree.TailProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.TailProvisions.art38_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.Degree.TailProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.TailProvisions.art42_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.Degree.TailProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.TailProvisions.art43_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.Degree.TailProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.TailProvisions.art43_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.Degree.TailProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.TailProvisions.art43_paragraph3_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Degree.TailProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.TailProvisions.art44_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Degree.TailProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.TailProvisions.art44_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Degree.TailProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.TailProvisions.art44_paragraph3_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Degree.TailProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.TailProvisions.art44_paragraph4_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.Degree.TailProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.TailProvisions.art45_commencement_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.Degree.TailProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.TailProvisions.art45_repeal_iff"
+  }
+]
