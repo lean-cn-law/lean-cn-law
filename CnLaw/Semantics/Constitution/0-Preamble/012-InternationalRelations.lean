@@ -39,7 +39,7 @@ formalized_article preamble
   | S paragraph12.sentence2 source "12[2]"
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        | PROPN "中国"
+        | PROPN "中国" => use_term preamble.paragraph5.sentence1.prcTerm as china
         | PART "的" .case
       | NOUN "前途" => model chinaFuture : ObjectId := ⟨"cn.preamble.chinaFuture"⟩
     | AUX "是" .cop
@@ -47,7 +47,7 @@ formalized_article preamble
       | ADP "同"
       | NOUN .obl
         | NOUN .adjunction .nmod
-          | NOUN "世界"
+          | NOUN "世界" export_term worldTerm => model world : ObjectId := ⟨"cn.geography.world"⟩
           | PART "的" .case
         | NOUN "前途" => model worldFuture : ObjectId := ⟨"cn.preamble.worldFuture"⟩
     | VERB
@@ -144,6 +144,7 @@ import CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Relation
 import CnLaw.Semantics.Constitution.«0-Preamble».«012-InternationalRelations»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 
 open CnLaw CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage in
@@ -155,7 +156,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 -- or verbal complement. It is not an object or a nominal class edge.
 #guard (show Option Bool from do
   let article := Preamble.Paragraph12.preamble
-  let db ← (registryFor [article]).toOption
+  let db ← (registryFor [Preamble.Paragraph05.preamble,article]).toOption
   for e in supportedEditions do
     for name in [`paragraph12.sentence1,`paragraph12.sentence2] do
       let selected ← (db.atEdition (article.key name) e).toOption
@@ -182,7 +183,7 @@ open CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
 -- reciprocal legal duty is inferred from the connection marker.
 private def connectedFutures12 (e : Edition) : Option Bool := do
   let article := Preamble.Paragraph12.preamble
-  let db ← (registryFor [article]).toOption
+  let db ← (registryFor [Preamble.Paragraph05.preamble,article]).toOption
   let s ← (db.atEdition (article.key `paragraph12.sentence2) e).toOption
   let root ← (query s `paragraph12.sentence2).toOption
   let [copular] ← root.cursor.copularContents.toOption | none
@@ -228,4 +229,26 @@ private def connectedFutures12 (e : Edition) : Option Bool := do
   let otherFrame ← other.predicateContent.toOption
   return otherFrame.orientedRelation.toOption.isNone
 #guard supportedEditions.all fun e => connectedFutures12 e == some true
+-- The modifiers identify two distinct sources of a future, not a second
+-- national identity, a legal relationship or membership in a world state.
+#guard (show Option Bool from do
+  let a := Preamble.Paragraph12.preamble
+  let first := Preamble.Paragraph05.preamble
+  let db ← (registryFor [first,a]).toOption
+  let absent ← (registryFor [a]).toOption
+  for e in supportedEditions do
+    let s ← (db.atEdition (a.key `paragraph12.sentence2) e).toOption
+    let china ← (query s `paragraph12.sentence2.china).toOption
+    let world ← (query s `paragraph12.sentence2.world).toOption
+    let cite ← (china.cursor.resolve `preamble.paragraph5.sentence1.prcTerm).toOption
+    let term ← (s.term `paragraph12.sentence2.worldTerm).toOption
+    guard (cite.targetKey == first.key `paragraph5.sentence1 &&
+      cite.target.ref == s.ref && china.cursor.objectId.toOption == some ⟨"cn-prc"⟩ &&
+      china.cursor.spelling == "中国" && world.cursor.spelling == "世界" &&
+      world.id == term.origin.id && world.cursor.objectId.toOption == some ⟨"cn.geography.world"⟩ &&
+      china.cursor.modality.isNone && world.cursor.modality.isNone)
+    let wrong ← (absent.atEdition (a.key `paragraph12.sentence2) e).toOption
+    let unbound ← (query wrong `paragraph12.sentence2.china).toOption
+    let .error .missingEvidence := unbound.cursor.objectReference | none
+  return true) == some true
 CNLAW-END-TESTS -/

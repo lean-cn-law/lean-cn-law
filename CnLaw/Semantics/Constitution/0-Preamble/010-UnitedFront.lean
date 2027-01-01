@@ -185,14 +185,18 @@ formalized_article preamble
           | NOUN "统一战线组织" => model frontOrganization : ObjectId := ⟨"cn.preamble.unitedFrontOrganization"⟩
       | PUNCT "，"
       | S .conj
-        | NOUN "过去" .obl
+        | NOUN "过去" .obl =>
+            model pastRelation : Tense.Connective.Relation := .before =>
+              model pastPerspective : ReferentConstraint := .discoursePerspective
         | VERB
           | VERB "发挥" => model performHistoricalRole : ObjectId := ⟨"cn.preamble.performCppccHistoricalRole"⟩
           | PART "了" .aux => model perfective1 : Aspect.ViewpointType := .perfective
           | NOUN "重要的历史作用" .obj => model historicRole : ObjectId := ⟨"cn.preamble.cppccHistoricRole"⟩
       | PUNCT "，"
       | S .conj
-        | NOUN "今后" .obl
+        | NOUN "今后" .obl =>
+            model futureRelation : Tense.Connective.Relation := .after =>
+              model futurePerspective : ReferentConstraint := .discoursePerspective
         | NOUN "在国家政治生活、社会生活和对外友好活动中" .obl => model activityContext : ObjectId := ⟨"cn.preamble.cppccPublicActivityContext"⟩
         | PUNCT "，"
         | NOUN "在进行社会主义现代化建设、维护国家的统一和团结的斗争中" .obl => model modernizationContext : ObjectId := ⟨"cn.preamble.cppccModernizationNationalUnityContext"⟩
@@ -228,8 +232,34 @@ end CnLaw.Semantics.Constitution.Preamble.Paragraph10
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage
 import CnLaw.Semantics.Constitution.«0-Preamble».«010-UnitedFront»
+import CnLaw.Kernel.Syntax.Tree.Predication
 
 open CnLaw CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage in
 #guard checks Preamble.Paragraph10.preamble (.ordinary 0) 10
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+#guard (show Option Bool from do
+  let a := Preamble.Paragraph10.preamble
+  let db ← (registryFor [a]).toOption
+  for e in supportedEditions do
+    let s ← (db.atEdition (a.key `cppccRole) e).toOption
+    for (field,opposite,pred,word,direction) in
+        [(`pastRelation,`futureRelation,`performHistoricalRole,"过去",(.before : Tense.Connective.Relation)),
+         (`futureRelation,`pastRelation,`performFutureRole,"今后",.after)] do
+      let marker ← (query s (`cppccRole ++ field)).toOption
+      let other ← (query s (`cppccRole ++ opposite)).toOption
+      let predicate ← (query s (`cppccRole ++ pred)).toOption
+      let frame ← (predicate.cursor.predicateContentFor none).toOption
+      let [time] ← frame.relativeEventTimes.toOption | none
+      let scope ← marker.cursor.parent?
+      guard (time.marker.id == marker.id && time.reference.id == marker.id &&
+        time.governingScope.id == scope.id && time.relation == direction &&
+        marker.cursor.spelling == word && marker.cursor.objectReference.toOption.isNone &&
+        marker.cursor.modality.isNone && time.referencePredicates.isEmpty && time.preceding.isNone)
+      -- The other conjunct cannot donate its temporal pro-form.
+      let otherScope ← other.cursor.parent?
+      guard (otherScope.id != scope.id && !(frame.obliques.any (·.id == other.id)) &&
+        time.marker.id != other.id && (other.cursor.predicateContentFor none).toOption.isNone)
+  return true) == some true
 CNLAW-END-TESTS -/

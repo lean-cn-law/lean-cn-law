@@ -74,7 +74,9 @@ formalized_article preamble
     | PUNCT "。"
 
   | S paragraph7.sentence2 source "7[2]" retained_from .enacted1982 through .amended1988
-    | NOUN "今后" .obl
+    | NOUN "今后" .obl =>
+        model futureRelation : Tense.Connective.Relation := .after =>
+          model perspective : ReferentConstraint := .discoursePerspective
     | NOUN .nsubj
       | NOUN .adjunction .nmod
         | NOUN "国家" => use_term preamble.paragraph5.sentence1.prcTerm as state
@@ -537,5 +539,14 @@ open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
       if name == `paragraph7.sentence1 then
         let inner ← layout.complement.role .nsubj
         guard (inner.id != subject.id && inner.spelling == "中国共产党")
+      let times ← content.relativeEventTimes.toOption
+      if name == task && [.enacted1982,.amended1988].contains e then
+        let [time] := times | none
+        let marker ← (query selected (name ++ `futureRelation)).toOption
+        guard (time.governingScope.id == root.id && time.marker.id == marker.id &&
+          time.reference.id == marker.id && marker.cursor.spelling == "今后" &&
+          time.relation == .after && time.referencePredicates.isEmpty && time.preceding.isNone &&
+          marker.cursor.objectReference.toOption.isNone && marker.cursor.modality.isNone)
+      else guard times.isEmpty
   return true).getD false
 CNLAW-END-TESTS -/

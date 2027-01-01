@@ -444,6 +444,26 @@ formalized_article missingDiscourseTimeRelation retained_from false where
   | S passage source 1 "1"
     | NOUN "from then" .obl => model antecedent : ReferentConstraint := .precedingSentence
 
+/-- invalid discourse-perspective temporal source -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongPerspectiveRole retained_from false where
+  | S passage source 1 "1"
+    | NOUN "later" .obj => model relation : Tense.Connective.Relation := .after =>
+        model anchor : ReferentConstraint := .discoursePerspective
+
+/-- invalid discourse-perspective temporal source -/
+#guard_msgs (error, substring := true) in
+formalized_article missingPerspectiveRelation retained_from false where
+  | S passage source 1 "1"
+    | NOUN "later" .obl => model anchor : ReferentConstraint := .discoursePerspective
+
+/-- invalid discourse-perspective temporal source -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongPerspectiveRelation retained_from false where
+  | S passage source 1 "1"
+    | NOUN "later" .obl => model relation : Tense.Connective.Relation := .since =>
+        model anchor : ReferentConstraint := .discoursePerspective
+
 /-- invalid relation orientation source -/
 #guard_msgs (error, substring := true) in
 formalized_article wrongOrientationRole retained_from false where

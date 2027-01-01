@@ -36,6 +36,9 @@ inductive ReferentConstraint where
   /-- The immediately preceding authenticated printed sentence supplies
   a discourse reference. No individual event or timestamp is selected. -/
   | precedingSentence
+  /-- The temporal pro-form is located relative to a discourse perspective.
+  The anchor itself is not supplied as an event, calendar date or edition time. -/
+  | discoursePerspective
   deriving DecidableEq, BEq, Repr
 
 end Syntax

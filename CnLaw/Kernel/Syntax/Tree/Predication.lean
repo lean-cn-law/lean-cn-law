@@ -1264,6 +1264,53 @@ structure EventTimeRelation (s : Selected db key) where
   selecting one event, an absolute time, or a claim of continuous conduct. -/
   preceding : Option (Σ priorKey : ProvisionId, Selected db priorKey) := none
 
+/-- Read one actual temporal pro-form attached to the specified source
+clause. Both predicate and copular readers share the same source validation. -/
+private def Cursor.temporalProform (oblique scope : Cursor s) :
+    Except Failure (Option (EventTimeRelation s)) := do
+  let meanings ← Cursor.roleMeaningsIn [oblique] .obl (fun meaning =>
+    meaning.isEventTimeRelation || meaning == .referentConstraint .precedingSentence ||
+      meaning == .referentConstraint .discoursePerspective)
+  if meanings.isEmpty then return none
+  unless oblique.node.children.isEmpty && !oblique.node.row.grammar.adjunction &&
+      oblique.node.row.grammar.category == .lex .NOUN &&
+      oblique.node.row.grammar.dependency == some .obl &&
+      meanings.all (fun (marker,_) => marker.id == oblique.id) &&
+      oblique.parent?.any (·.id == scope.id) &&
+      scope.node.row.grammar.category == .S do throw .wrongSource
+  let values ← oblique.semanticPayloads
+  unless values.length == 2 && values.all (fun value =>
+      value.identity.isNone && value.referent.isNone) do throw .wrongSource
+  let some children := scope.children | throw .invalidTree
+  let some first := children.find? (fun child => child.node.row.grammar.category != .lex .PUNCT)
+    | throw .wrongSource
+  unless first.id == oblique.id do throw .wrongSource
+  if values.countP (fun value => value.meaning == some (.referentConstraint .precedingSentence)) == 1 then
+    unless scope.parent?.isNone &&
+        values.countP (fun value => value.meaning == some (.eventTimeRelation .since)) == 1 do
+      throw .wrongSource
+    let prior ← s.precedingSentence
+    return some ⟨scope,oblique,oblique,.since,[],some prior⟩
+  unless values.countP (fun value => value.meaning == some (.referentConstraint .discoursePerspective)) == 1 do
+    throw .wrongSource
+  let [relation] := values.filterMap (fun value => match value.meaning with
+    | some (.eventTimeRelation relation) => some relation
+    | _ => none) | throw .wrongSource
+  unless relation == .before || relation == .after do throw .wrongSource
+  -- The actual marker carries the unresolved perspective anchor. No source
+  -- edition date, preceding event or timestamp is supplied by this reading.
+  return some ⟨scope,oblique,oblique,relation,[],none⟩
+
+/-- The matrix copular source may have a temporal pro-form restricting the
+whole proposition, including a clausal complement. This does not add a
+temporal modifier to the complement's independent inner predicates. -/
+def CopularContent.relativeEventTimes (frame : CopularContent s) :
+    Except Failure (List (EventTimeRelation s)) := do
+  let scopes ← (frame.layout.modifiers.filter
+    (·.node.row.grammar.dependency == some .obl)).mapM
+    (fun marker => marker.temporalProform frame.clause)
+  return scopes.filterMap id
+
 /-- The actual predicate's existing oblique and embedded-clause paths supply
 relative temporal markers, so an unrelated sibling never donates a time.
 No dates or total ordering are constructed from the lexical relation. -/
@@ -1271,28 +1318,11 @@ def PredicateContent.relativeEventTimes (frame : PredicateContent s) :
     Except Failure (List (EventTimeRelation s)) := do
   let mut results := []
   for oblique in frame.obliques do
-    let anaphoric ← Cursor.roleMeaningsIn [oblique] .obl (fun meaning =>
-      meaning.isEventTimeRelation || meaning == .referentConstraint .precedingSentence)
-    unless anaphoric.isEmpty do
-      unless oblique.node.children.isEmpty && !oblique.node.row.grammar.adjunction &&
-          oblique.node.row.grammar.category == .lex .NOUN &&
-          oblique.node.row.grammar.dependency == some .obl &&
-          anaphoric.all (fun (marker,_) => marker.id == oblique.id) do throw .wrongSource
-      let values ← oblique.semanticPayloads
-      unless values.length == 2 && values.all (fun value =>
-          value.identity.isNone && value.referent.isNone) &&
-          values.countP (fun value => value.meaning == some (.eventTimeRelation .since)) == 1 &&
-          values.countP (fun value => value.meaning == some (.referentConstraint .precedingSentence)) == 1 do
+    let some owner := oblique.parent? | throw .wrongSource
+    if let some temporal ← oblique.temporalProform owner then
+      unless frame.predicate.node.start ≥ owner.node.start && frame.predicate.id < owner.id do
         throw .wrongSource
-      let some scope := oblique.parent? | throw .wrongSource
-      unless scope.parent?.isNone && scope.node.row.grammar.category == .S &&
-          frame.predicate.node.start ≥ scope.node.start && frame.predicate.id < scope.id do throw .wrongSource
-      let some children := scope.children | throw .invalidTree
-      let some first := children.find? (fun child => child.node.row.grammar.category != .lex .PUNCT)
-        | throw .wrongSource
-      unless first.id == oblique.id do throw .wrongSource
-      let prior ← s.precedingSentence
-      results := results ++ [⟨scope,oblique,oblique,.since,[],some prior⟩]
+      results := results ++ [temporal]
       continue
     let direct ← Cursor.roleMeaningsIn (oblique.children.getD []) .case SourceAtomicMeaning.isEventTimeRelation
     unless direct.isEmpty do
@@ -1390,7 +1420,7 @@ def Cursor.positiveReferent [DecidableEq E] (reference : Cursor s) :
   let antecedent ← match constraint with
     | .sameFromDependency role => reference.sameDependencyAntecedent role
     | .sameFromSource target => s.syntaxEndpoint target
-    | .distinctFromDependency _ | .complementFromSource _ | .currentInstrument | .precedingSentence => throw .wrongSource
+    | .distinctFromDependency _ | .complementFromSource _ | .currentInstrument | .precedingSentence | .discoursePerspective => throw .wrongSource
   unless antecedent.id < reference.node.start &&
       antecedent.node.stop ≤ reference.node.first &&
       [.lex .NOUN,.lex .PROPN,.lex .PRON,.lex .NUM].contains

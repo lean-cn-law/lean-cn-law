@@ -355,6 +355,7 @@ private def referent (arg : Lean.Syntax) : Except String ReferentConstraint := d
     return .complementFromSource ref
   | `(.currentInstrument) => return .currentInstrument
   | `(.precedingSentence) => return .precedingSentence
+  | `(.discoursePerspective) => return .discoursePerspective
   | _ => throw "unsupported referent constraint"
 
 private def resolveType (ctx : Context) (ty : Lean.Syntax) : Except String Name := do
