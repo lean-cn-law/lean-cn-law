@@ -13,6 +13,8 @@ on:
       - "scripts/build_review.py"
       - "scripts/build_law_review.py"
       - "scripts/review_site_bundle.py"
+      - "scripts/native_review_bundle.py"
+      - "scripts/review_registry_plan.py"
       - "scripts/review_source_explanations.py"
       - "scripts/export_selected_review.py"
       - "scripts/verification/generate_national_corpus_shards.py"

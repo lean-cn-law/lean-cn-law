@@ -834,7 +834,14 @@ def main(argv: list[str] | None = None) -> int:
     # Independent registered National source shards are checked only after
     # the actual author compilation. This never claims partial authors cover
     # a whole article, and does not repeat Constitution history generation.
-    run_cmd([sys.executable, "scripts/verification/generate_national_corpus_shards.py"])
+    source_shards=[sys.executable,"scripts/verification/generate_national_corpus_shards.py"]
+    review_inventory=os.environ.get("CNLAW_REVIEW_INVENTORY")
+    if review_inventory:
+        # Only the optional common review reader. Author and independent
+        # archive targets were already built above by the ordinary Core gate.
+        run_cmd(lean_cmd("lake build CnLawNormVerify.ReviewEditionSelection"))
+        source_shards.extend(["--review-inventory",review_inventory])
+    run_cmd(source_shards)
     verify_constitution_history()
     run_stable_data_checks()
     run_cmd(lean_cmd("lake build CnLawNormVerify.SyntaxStructure"))

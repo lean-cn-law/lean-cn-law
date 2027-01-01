@@ -56,6 +56,17 @@ on:
         default: ""
         type: string
 
+      review_native_commit:
+        description: "Exact independently reviewed source commit for selected native registry review"
+        required: false
+        default: ""
+        type: string
+      review_native_editions:
+        description: "Explicit JSON mapping of native law IDs to registered edition keys (optional)"
+        required: false
+        default: ""
+        type: string
+
       history_resident:
         description: "Optional reviewed native resident frontend for the original cold history build"
         required: false
@@ -1175,6 +1186,8 @@ jobs:
         env:
           TRANSITION: ${{ steps.normverify-transition.outputs.advisory }}
           NEEDS_BROWSER_TESTS: ${{ steps.changes.outputs.needs_browser_tests }}
+          REVIEW_NATIVE_COMMIT: ${{ inputs.review_native_commit }}
+          REVIEW_NATIVE_EDITIONS: ${{ inputs.review_native_editions }}
         run: |
           python3 scripts/verification/run_ci_workers.py core <<'CHECKS'
           finish_pr() {
@@ -1239,6 +1252,14 @@ jobs:
           fi
           proofs_pid=""
           run_proofs() {
+            if [ -n "${REVIEW_NATIVE_COMMIT:-}" ] || [ -n "${REVIEW_NATIVE_EDITIONS:-}" ]; then
+              test "$GITHUB_EVENT_NAME" = workflow_dispatch
+              test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+              test "$REVIEW_NATIVE_COMMIT" = "$GITHUB_SHA"
+              test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+              PYTHONPATH=scripts python3 -c 'import os; from native_review_bundle import parse_selection; parse_selection(os.environ["REVIEW_NATIVE_EDITIONS"])'
+              export CNLAW_REVIEW_INVENTORY="$RUNNER_TEMP/law-review-inventory.json"
+            fi
             python3 scripts/verify_all.py --stage core-proofs
           }
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
@@ -1397,23 +1418,35 @@ jobs:
           path: ${{ runner.temp }}/terminology-index.json
           if-no-files-found: error
 
-      # This is the existing explicitly approved static packet gate, not a
-      # self-approval in Pages or a replacement for ordinary Core checks.
-      - name: Export current registered law-review data
-        if: github.event_name == 'workflow_dispatch' && inputs.review_packet_source != ''
+      # The packet source signature and the selected native source commit
+      # are separate approvals. One exact-head artifact carries both kinds.
+      - name: Export selected registered law-review data
+        if: github.event_name == 'workflow_dispatch' && (inputs.review_packet_source != '' || inputs.review_native_commit != '' || inputs.review_native_editions != '')
         env:
           APPROVED_REVIEW_SOURCE: ${{ inputs.review_packet_source }}
+          REVIEW_NATIVE_COMMIT: ${{ inputs.review_native_commit }}
+          REVIEW_NATIVE_EDITIONS: ${{ inputs.review_native_editions }}
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          [[ "$APPROVED_REVIEW_SOURCE" =~ ^[a-f0-9]{64}$ ]]
+          review_args=()
+          if [ -n "$APPROVED_REVIEW_SOURCE" ]; then
+            [[ "$APPROVED_REVIEW_SOURCE" =~ ^[a-f0-9]{64}$ ]]
+            review_args+=(--approved-source "$APPROVED_REVIEW_SOURCE")
+          fi
+          if [ -n "$REVIEW_NATIVE_COMMIT" ] || [ -n "$REVIEW_NATIVE_EDITIONS" ]; then
+            test "$REVIEW_NATIVE_COMMIT" = "$GITHUB_SHA"
+            test -n "$REVIEW_NATIVE_EDITIONS"
+            test -f "$RUNNER_TEMP/law-review-inventory.json"
+            review_args+=(--native-commit "$REVIEW_NATIVE_COMMIT" --native-editions "$REVIEW_NATIVE_EDITIONS"
+              --native-inventory "$RUNNER_TEMP/law-review-inventory.json")
+          fi
           python3 scripts/review_site_bundle.py "$RUNNER_TEMP/law-review-current" \
-            --approved-source "$APPROVED_REVIEW_SOURCE" \
-            --terminology "$RUNNER_TEMP/terminology-index.json"
+            --terminology "$RUNNER_TEMP/terminology-index.json" "${review_args[@]}"
 
-      - name: Upload approved current-edition review data
-        if: github.event_name == 'workflow_dispatch' && inputs.review_packet_source != ''
+      - name: Upload checked review data
+        if: github.event_name == 'workflow_dispatch' && (inputs.review_packet_source != '' || inputs.review_native_commit != '' || inputs.review_native_editions != '')
         uses: actions/upload-artifact@v6
         with:
           name: law-review-current

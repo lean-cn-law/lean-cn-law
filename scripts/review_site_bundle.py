@@ -70,9 +70,8 @@ def validate_workbench(path: Path, head: str, source: str, artifact: str, editio
     return len(checked)
 
 
-def validate_bundle(root: Path, bundle: Path):
-    require(bundle.is_dir() and not bundle.is_symlink(), "invalid review input bundle")
-    require({p.name for p in bundle.iterdir()} == {MANIFEST, WORKBENCH}, "unexpected review input files")
+def validate_packet(root: Path, bundle: Path, m: dict):
+    """Existing approved-packet boundary, unchanged in either envelope."""
     head, source, archive = source_identity(root)
     m = read_object(bundle / MANIFEST)
     require(set(m) == {"schema", "commit", "source", "archive", "artifact", "edition", "law", "rows", "workbench"},
@@ -86,41 +85,73 @@ def validate_bundle(root: Path, bundle: Path):
     require(read_object(path) and sha(path) == m["workbench"], "review input digest mismatch")
     count = validate_workbench(path, head, source, artifact, m["edition"], m["law"])
     require(type(m["rows"]) is int and count == m["rows"], "review input row count mismatch")
-    return (path,)
+    return path
 
 
-def produce(root: Path, output: Path, approved_source: str, terminology: Path, approved_artifact=None):
-    head, source, archive = source_identity(root)
-    require(source == approved_source, "current source not approved")
-    packet = root / ".lake/static-batch" / source
-    if approved_artifact is None:
-        # Preserve the actual existing original gate; its approval digest is
-        # supplied by the maintainer, never generated/accepted by this command.
-        subprocess.run([sys.executable, "scripts/verify_static_batch.py", "--verify",
-                        "--approve", approved_source], cwd=root, check=True)
-    receipt = read_object(packet / "receipt.json")
-    artifact = receipt["artifact"] if approved_artifact is None else approved_artifact
-    edition = current_edition(root)
-    law = current_instrument(root)
-    # Existing selection verifies the approved source/packet/archive and exact
-    # compiled terminology before constructing a single registered edition.
-    data = select_packet(packet, approved_source, artifact, edition, None,
-                         read_object(terminology), "zh", root)
-    require(not output.exists(), "review artifact destination already exists")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".law-review-current-", dir=output.parent) as tmp:
-        stage = Path(tmp) / "bundle"
-        stage.mkdir()
-        path = stage / WORKBENCH
-        path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", "utf8")
-        rows = validate_workbench(path, head, source, artifact, edition, law)
-        manifest = dict(schema=SCHEMA, commit=head, source=source, archive=archive,
-                        artifact=artifact, edition=edition, law=law, rows=rows, workbench=sha(path))
-        (stage / MANIFEST).write_text(json.dumps(manifest, sort_keys=True) + "\n", "utf8")
-        # Validate the independently recognized sentence quotation/digest for
-        # every exported row before publishing to the Pages input artifact.
+def validate_bundle(root: Path, bundle: Path):
+    require(bundle.is_dir() and not bundle.is_symlink(), "invalid review input bundle")
+    m=read_object(bundle/MANIFEST)
+    names={p.name for p in bundle.iterdir()}
+    if m.get("schema")==SCHEMA:
+        require(names=={MANIFEST,WORKBENCH},"unexpected review input files")
+        return (validate_packet(root,bundle,m),)
+    require(set(m)=={"schema","commit","packet","native"} and m["schema"]==2
+            and m["commit"]==revision(root) and (m["packet"] is not None or m["native"] is not None),
+            "invalid combined review custody manifest")
+    files={MANIFEST};paths=[]
+    if m["packet"] is not None:
+        paths.append(validate_packet(root,bundle,m["packet"]))
+        files.add(WORKBENCH)
+    if m["native"] is not None:
+        from native_review_bundle import INVENTORY,validate_native
+        supplied=validate_native(root,bundle,m["commit"],m["native"],{current_instrument(root)})
+        paths.extend(supplied)
+        files.add(INVENTORY);files.update(p.name for p in supplied)
+    require(names==files,"unexpected review input files")
+    return tuple(paths)
+
+
+def produce(root: Path, output: Path, approved_source, terminology: Path, approved_artifact=None,
+            *, native_inventory=None,native_commit=None,native_selection=None):
+    head=revision(root)
+    require(approved_source or native_selection,"select an approved packet or explicitly reviewed native registry")
+    require(approved_artifact is None or approved_source,"packet artifact without approved source")
+    require(bool(native_inventory)==bool(native_commit)==bool(native_selection),"incomplete native review approval")
+    require(not native_commit or native_commit==head,"native source commit not explicitly reviewed")
+    require(not output.exists(),"review artifact destination already exists")
+    index=read_object(terminology)
+    output.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".law-review-current-",dir=output.parent) as tmp:
+        stage=Path(tmp)/"bundle";stage.mkdir()
+        packet_manifest=None
+        if approved_source:
+            _,source,archive=source_identity(root)
+            require(source==approved_source,"current source not approved")
+            packet=root/".lake/static-batch"/source
+            if approved_artifact is None:
+                # The original independently approved verification gate.
+                subprocess.run([sys.executable,"scripts/verify_static_batch.py","--verify",
+                                "--approve",approved_source],cwd=root,check=True)
+            receipt=read_object(packet/"receipt.json")
+            artifact=receipt["artifact"] if approved_artifact is None else approved_artifact
+            edition=current_edition(root);law=current_instrument(root)
+            data=select_packet(packet,approved_source,artifact,edition,None,index,"zh",root)
+            path=stage/WORKBENCH
+            path.write_text(json.dumps(data,ensure_ascii=False,separators=(",",":"))+"\n","utf8")
+            rows=validate_workbench(path,head,source,artifact,edition,law)
+            packet_manifest=dict(schema=SCHEMA,commit=head,source=source,archive=archive,
+                                 artifact=artifact,edition=edition,law=law,rows=rows,workbench=sha(path))
+        if native_selection:
+            from native_review_bundle import produce_native
+            native_manifest=produce_native(root,stage,native_inventory,head,native_commit,native_selection,index,
+                                           {current_instrument(root)})
+            manifest=dict(schema=2,commit=head,packet=packet_manifest,native=native_manifest)
+        else:
+            manifest=packet_manifest
+        (stage/MANIFEST).write_text(json.dumps(manifest,sort_keys=True)+"\n","utf8")
+        # Exact independent printed source and geometry join for every row.
         from build_law_review import build
-        build(root, Path(tmp) / "check", validate_bundle(root, stage))
+        build(root,Path(tmp)/"check",validate_bundle(root,stage),verified_native=True)
         stage.rename(output)
     print(json.dumps(manifest, sort_keys=True))
 
@@ -128,11 +159,17 @@ def produce(root: Path, output: Path, approved_source: str, terminology: Path, a
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
-    p.add_argument("--approved-source", required=True)
+    p.add_argument("--approved-source")
     p.add_argument("--terminology", type=Path, required=True)
     p.add_argument("--approved-artifact", help="Optional externally approved existing packet digest; otherwise run the original verification gate")
+    p.add_argument("--native-inventory",type=Path)
+    p.add_argument("--native-commit",help="explicit reviewed exact native source commit")
+    p.add_argument("--native-editions",help="explicit JSON law to registered edition mapping")
     a = p.parse_args()
-    produce(ROOT, a.output, a.approved_source, a.terminology, a.approved_artifact)
+    from native_review_bundle import parse_selection
+    selection=parse_selection(a.native_editions) if a.native_editions is not None else None
+    produce(ROOT,a.output,a.approved_source,a.terminology,a.approved_artifact,
+            native_inventory=a.native_inventory,native_commit=a.native_commit,native_selection=selection)
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ def history_registration(root, snapshots):
 
 def dump(x): return json.dumps(x,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n'
 
-def build(root, dest, workbenches=(), historical=()):
+def build(root, dest, workbenches=(), historical=(), *, verified_native=False):
     sys.path[:0]=[str(root/'scripts'),str(root/'corpus/constitution-history')]
     from reconstruct import editions, source, numbered_articles, article_evidence, article_number
     from archive_addresses import sentence_source_evidence, body_source_evidence
@@ -105,7 +105,7 @@ def build(root, dest, workbenches=(), historical=()):
         add(law,resolved.title_zh,resolved.edition,resolved.effective_date,resolved.source_label,snap['sha256'],articles)
     # A current registered packet is accepted only on exact edition, physical
     # address, sentence quotation and source position, then canonical renderer.
-    def attach(row, rev, packet, *, diagnostic=False):
+    def attach(row, rev, packet, *, diagnostic=False, native=None):
         src=row.get('source',{}); key=(src.get('law'),src.get('edition'))
         if key not in paths:return False
         if key not in docs:docs[key]=json.loads(paths[key][0].read_text('utf8'))
@@ -120,7 +120,7 @@ def build(root, dest, workbenches=(), historical=()):
         facts=grammar_review_result(row,row.get('grammarReview'),'zh')
         if facts is None:return False
         key=f"{article['article']}-{paragraph['address']}-{n}";file=f"{doc['law']}-{doc['edition']}-{key}-review-{rev[:12]}.json"
-        item={'revision':rev,'packet':packet,'source':src,'tree':row['tree'],'facts':facts,'current':not diagnostic and rev==revision}
+        item={'revision':rev,'packet':packet,'nativeRegistry':native,'source':src,'tree':row['tree'],'facts':facts,'current':not diagnostic and rev==revision}
         (out/file).write_text(dump(item),encoding='utf8');reviews=article.setdefault('reviews',{})
         slot=reviews.setdefault(key,{})
         lane='current' if not diagnostic and rev==revision else 'historical'
@@ -128,10 +128,16 @@ def build(root, dest, workbenches=(), historical=()):
         slot[lane]=file;return True
     for p in workbenches:
         w=json.loads(p.read_text('utf8'))
-        if w.get('sourceRef')!=revision or not all(re.fullmatch(r'[0-9a-f]{64}',str(w.get('staticSelection',{}).get(k,''))) for k in ('source','artifact')):raise ValueError('stale or unapproved selected workbench')
+        if w.get('sourceRef')!=revision:raise ValueError('stale selected workbench')
+        packet=w.get('staticSelection');native=w.get('nativeSelection')
+        if native is not None:
+            if not verified_native or packet is not None or native.get('kind')!='registered-native-registry':
+                raise ValueError('native workbench requires exact validated CI bundle custody')
+        elif not all(re.fullmatch(r'[0-9a-f]{64}',str((packet or {}).get(k,''))) for k in ('source','artifact')):
+            raise ValueError('unapproved selected packet workbench')
         for g in w.get('groups',[]):
             for row in g.get('syntaxRows',[]):
-                if not attach(row,revision,w['staticSelection']):raise ValueError('selected row fails exact source join')
+                if not attach(row,revision,packet,native=native):raise ValueError('selected row fails exact source join')
     # Historical audit snapshots explicitly separate from current author evidence.
     for p,rev in historical:
         if not attach(json.loads(p.read_text('utf8')),rev,None,diagnostic=True):raise ValueError('historical row fails source join')
@@ -157,7 +163,7 @@ def render_outputs(root, destination=None, *, bundle=None):
         selected=validate_bundle(root,bundle)
     with tempfile.TemporaryDirectory(prefix='cnlaw-law-review-') as temp:
         stage=Path(temp)
-        build(root,stage,selected)
+        build(root,stage,selected,verified_native=bundle is not None)
         for file in sorted((stage/'law-review-data').glob('*.json')):
             yield target/'law-review-data'/file.name,file.read_text('utf8')
     if destination is not None:

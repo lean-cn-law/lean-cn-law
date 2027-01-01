@@ -61,8 +61,20 @@ silently treated as current or packaged by the current-edition Pages consumer.
 
 ## Coverage
 
-The current packet boundary applies to the Constitution only. The Civil Code
-and the pinned historical Water Law expose independent full source text;
-their current review coverage remains explicitly zero until the separate
-native registry exports for the three pilot provisions are actually verified.
-Do not pass those pilot rows through the Constitution packet receipt.
+The existing packet adapter remains limited to its own registered historical
+instrument. An independent native registry selection can be requested with
+two explicit manual CI inputs: the reviewed full source commit in
+`review_native_commit` and an exact JSON law-to-registered-edition mapping in
+`review_native_editions`. This is not an approval of a static packet and
+cannot substitute for the existing packet adapter, even when its packet is absent.
+
+The existing Core independent corpus check writes its actual author/family and
+compiled archive-provider inventory once. Native selection uses that inventory
+to generate only the explicit selected edition drivers using the common native
+review reader. No second author scan, law-specific switch or automatic
+all-law/all-edition work is added. The resulting native workbench has its own
+reviewed commit, inventory, source plan and emitted-row digest. The single
+same-HEAD site artifact may carry a verified packet, native registry inputs, or
+both; Pages validates each custody separately. Coverage outside the selected
+modeled source rows remains independent raw text. This is not a finding about
+a statute's present applicability.
