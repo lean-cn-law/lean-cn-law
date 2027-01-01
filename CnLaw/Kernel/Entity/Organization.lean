@@ -102,6 +102,96 @@ private def hasPairwiseOverlap (ivs : List (Day × Option Day)) : Bool :=
   | (b, e) :: rest =>
     rest.any (fun (b', e') => intervalsOverlap b e b' e') || hasPairwiseOverlap rest
 
+/-- A single finite dated archive selection, independent of the kind of record.
+The domain supplies its existing well-formedness and end evidence; equal end
+dates keep the first source row, exactly as the original archive readers. -/
+private inductive TimelineLookup (Record Reason : Type) where
+  | unknown
+  | conflict
+  | notYet
+  | active (record : Record)
+  | ended (reason : Reason) (record : Record)
+
+private def latestEndedAt (ending : Record → Option (Day × Reason)) (d : Day) :
+    List Record → Option (Day × Reason × Record)
+  | [] => none
+  | r :: rs =>
+    let rest := latestEndedAt ending d rs
+    match ending r with
+    | some (stop, reason) =>
+      if stop ≤ d then
+        match rest with
+        | none => some (stop, reason, r)
+        | some (bestStop, bestReason, bestRec) =>
+          if bestStop ≤ stop then some (stop, reason, r) else some (bestStop, bestReason, bestRec)
+      else rest
+    | none => rest
+
+private def resolveTimeline (records : List Record) (accepts valid active : Record → Bool)
+    (bounds : Record → Day × Option Day) (ending : Record → Option (Day × Reason))
+    (d : Day) : TimelineLookup Record Reason :=
+  let matching := records.filter accepts
+  if matching.isEmpty then .unknown
+  else if !(matching.all valid) then .conflict
+  else if hasPairwiseOverlap (matching.map bounds) then .conflict
+  else match matching.filter active with
+    | [r] => .active r
+    | _ :: _ :: _ => .conflict
+    | [] =>
+      match latestEndedAt ending d matching with
+      | some (_, reason, rec) => .ended reason rec
+      | none => .notYet
+
+private theorem resolveTimeline_active_sound
+    {records : List Record} {accepts valid active : Record → Bool}
+    {bounds : Record → Day × Option Day} {ending : Record → Option (Day × Reason)}
+    {d : Day} {rec : Record}
+    (h : resolveTimeline records accepts valid active bounds ending d = .active rec) :
+    rec ∈ records ∧ accepts rec = true ∧ valid rec = true ∧ active rec = true := by
+  unfold resolveTimeline at h
+  dsimp only at h
+  split at h
+  · cases h
+  · split at h
+    · cases h
+    · split at h
+      · cases h
+      · split at h
+        · rename_i r hr
+          cases h
+          have hr_mem : rec ∈ (records.filter accepts).filter active := by rw [hr]; simp
+          obtain ⟨hr_match, hr_act⟩ := List.mem_filter.mp hr_mem
+          obtain ⟨hr_in, hr_key⟩ := List.mem_filter.mp hr_match
+          have hall_valid : (records.filter accepts).all valid = true := by
+            rename_i hnotvalid _ _
+            cases hv : (records.filter accepts).all valid
+            · rw [hv] at hnotvalid; exact absurd rfl hnotvalid
+            · rfl
+          exact ⟨hr_in, hr_key, List.all_eq_true.mp hall_valid rec hr_match, hr_act⟩
+        · cases h
+        · split at h <;> cases h
+
+private theorem resolveTimeline_malformed_conflict
+    {records : List Record} {accepts valid active : Record → Bool}
+    {bounds : Record → Day × Option Day} {ending : Record → Option (Day × Reason)}
+    {d : Day} {r : Record}
+    (hmem : r ∈ records) (hmatch : accepts r = true) (hbad : valid r = false) :
+    resolveTimeline records accepts valid active bounds ending d = .conflict := by
+  unfold resolveTimeline
+  dsimp only
+  have hm : r ∈ records.filter accepts := List.mem_filter.mpr ⟨hmem, hmatch⟩
+  have hne : (records.filter accepts).isEmpty = false := by
+    cases hf : records.filter accepts with
+    | nil => rw [hf] at hm; cases hm
+    | cons _ _ => rfl
+  have hall_false : (records.filter accepts).all valid = false := by
+    cases ha : (records.filter accepts).all valid
+    · rfl
+    · have hvalid := List.all_eq_true.mp ha r hm
+      rw [hbad] at hvalid
+      cases hvalid
+  simp [hne, hall_false]
+
 /-! ## 3. Temporal Territory, Boundary, Affiliation, Relations & Code Model -/
 
 /-- Stable logical identity of an administrative division or functional zone,
@@ -171,41 +261,17 @@ inductive TerritoryLookup where
   | conflict
   deriving DecidableEq, Repr
 
-private def latestEndedTerritory : List TerritoryRecord → Option (Day × TerritoryEventKind × TerritoryRecord)
-  | [] => none
-  | r :: rs =>
-    let rest := latestEndedTerritory rs
-    match r.ending with
-    | some (stop, reason) =>
-      match rest with
-      | none => some (stop, reason, r)
-      | some (bestStop, bestReason, bestRec) =>
-        if bestStop ≤ stop then some (stop, reason, r) else some (bestStop, bestReason, bestRec)
-    | none => rest
-
 /-- Resolve the state of `tid` on day `d`.
 Validates interval well-formedness and non-overlap across the full timeline of `tid`. -/
 def resolveTerritoryAt (records : List TerritoryRecord) (tid : TerritoryId) (d : Day) :
     TerritoryLookup :=
-  let matching := records.filter (fun r => r.territory == tid)
-  if matching.isEmpty then
-    .unknown
-  else if !(matching.all TerritoryRecord.validInterval) then
-    .conflict
-  else if hasPairwiseOverlap (matching.map (fun r => (r.begins, r.endDay))) then
-    .conflict
-  else
-    match matching.filter (fun r => r.activeOn d) with
-    | [r] => .active r
-    | _ :: _ :: _ => .conflict
-    | [] =>
-      let endedBefore := matching.filter (fun r =>
-        match r.ending with
-        | some (stop, _) => decide (stop ≤ d)
-        | none => false)
-      match latestEndedTerritory endedBefore with
-      | some (_, reason, rec) => .ended reason rec
-      | none => .notYetEstablished
+  match resolveTimeline records (fun r => r.territory == tid) TerritoryRecord.validInterval
+      (fun r => r.activeOn d) (fun r => (r.begins, TerritoryRecord.endDay r)) TerritoryRecord.ending d with
+  | .unknown => .unknown
+  | .conflict => .conflict
+  | .notYet => .notYetEstablished
+  | .active rec => .active rec
+  | .ended reason rec => .ended reason rec
 
 /-- Kind of dated spatial or statutory relationship between two territories
 (for example, a functional zone located in a host county, or a host county designated
@@ -271,43 +337,19 @@ inductive CodeLookup where
   | conflict
   deriving DecidableEq, Repr
 
-private def latestEndedCode : List TerritoryCodeRecord → Option (Day × TerritoryCodeRecord)
-  | [] => none
-  | r :: rs =>
-    let rest := latestEndedCode rs
-    match r.ending with
-    | some stop =>
-      match rest with
-      | none => some (stop, r)
-      | some (bestStop, bestRec) =>
-        if bestStop ≤ stop then some (stop, r) else some (bestStop, bestRec)
-    | none => rest
-
 /-- Resolve an external territory code on day `d`.
 Preserves retired historical codes instead of erasing or overwriting them, distinguishes
 retired vs. non-retired ended bindings, and detects malformed or overlapping assignments
 as `.conflict`. -/
 def resolveCodeAt (records : List TerritoryCodeRecord) (code : TerritoryCode) (d : Day) :
     CodeLookup :=
-  let matching := records.filter (fun r => r.code == code)
-  if matching.isEmpty then
-    .unknown
-  else if !(matching.all TerritoryCodeRecord.validInterval) then
-    .conflict
-  else if hasPairwiseOverlap (matching.map (fun r => (r.begins, r.ending))) then
-    .conflict
-  else
-    match matching.filter (fun r => r.activeOn d) with
-    | [r] => .active r
-    | _ :: _ :: _ => .conflict
-    | [] =>
-      let endedBefore := matching.filter (fun r =>
-        match r.ending with
-        | some stop => decide (stop ≤ d)
-        | none => false)
-      match latestEndedCode endedBefore with
-      | some (_, rec) => if rec.retired then .retired rec else .ended rec
-      | none => .notYetIssued
+  match resolveTimeline records (fun r => r.code == code) TerritoryCodeRecord.validInterval
+      (fun r => r.activeOn d) (fun r => (r.begins, TerritoryCodeRecord.ending r)) (fun r => r.ending.map (fun stop => (stop, r.retired))) d with
+  | .unknown => .unknown
+  | .conflict => .conflict
+  | .notYet => .notYetIssued
+  | .active rec => .active rec
+  | .ended reason rec => if reason then .retired rec else .ended rec
 
 /-- Audit predicate checking that all code records are well-formed and that NO retired code
 (whether retired before or after `ruleEffectiveDay`) is reissued on or after both its
@@ -519,40 +561,17 @@ inductive OrgLookup where
   | conflict
   deriving DecidableEq, Repr
 
-private def latestEndedOrg : List OrgRecord → Option (Day × OrgEventKind × OrgRecord)
-  | [] => none
-  | r :: rs =>
-    let rest := latestEndedOrg rs
-    match r.ending with
-    | some (stop, reason) =>
-      match rest with
-      | none => some (stop, reason, r)
-      | some (bestStop, bestReason, bestRec) =>
-        if bestStop ≤ stop then some (stop, reason, r) else some (bestStop, bestReason, bestRec)
-    | none => rest
-
 /-- Resolve the statutory identity and state of `org` on day `d`.
 Validates interval well-formedness and non-overlap across the full timeline of `org`. -/
-def resolveOrgAt (records : List OrgRecord) (org : ObjectId) (d : Day) : OrgLookup :=
-  let matching := records.filter (fun r => r.org == org)
-  if matching.isEmpty then
-    .unknown
-  else if !(matching.all OrgRecord.validInterval) then
-    .conflict
-  else if hasPairwiseOverlap (matching.map (fun r => (r.begins, r.endDay))) then
-    .conflict
-  else
-    match matching.filter (fun r => r.activeOn d) with
-    | [r] => .active r
-    | _ :: _ :: _ => .conflict
-    | [] =>
-      let endedBefore := matching.filter (fun r =>
-        match r.ending with
-        | some (stop, _) => decide (stop ≤ d)
-        | none => false)
-      match latestEndedOrg endedBefore with
-      | some (_, reason, rec) => .ended reason rec
-      | none => .notYetEstablished
+def resolveOrgAt (records : List OrgRecord) (org : ObjectId) (d : Day) :
+    OrgLookup :=
+  match resolveTimeline records (fun r => r.org == org) OrgRecord.validInterval
+      (fun r => r.activeOn d) (fun r => (r.begins, OrgRecord.endDay r)) OrgRecord.ending d with
+  | .unknown => .unknown
+  | .conflict => .conflict
+  | .notYet => .notYetEstablished
+  | .active rec => .active rec
+  | .ended reason rec => .ended reason rec
 
 /-- Kind of dated organizational relationship (superior/subordinate, membership,
 supervision, lineage, or custom versioned relation). -/
@@ -1484,50 +1503,27 @@ theorem resolveTerritoryAt_active_sound {records : List TerritoryRecord} {tid : 
     (h : resolveTerritoryAt records tid d = .active rec) :
     rec ∈ records ∧ rec.territory = tid ∧ rec.validInterval = true ∧ rec.activeOn d = true := by
   unfold resolveTerritoryAt at h
-  dsimp only at h
-  split at h
-  · cases h
-  · split at h
-    · cases h
-    · split at h
-      · cases h
-      · split at h
-        · rename_i r hr
-          cases h
-          have hr_mem : rec ∈ (records.filter (fun x => x.territory == tid)).filter (fun x => x.activeOn d) := by
-            rw [hr]; simp
-          obtain ⟨hr_match, hr_act⟩ := List.mem_filter.mp hr_mem
-          obtain ⟨hr_in, hr_tid⟩ := List.mem_filter.mp hr_match
-          have hall_valid : (records.filter (fun x => x.territory == tid)).all TerritoryRecord.validInterval = true := by
-            rename_i hnotvalid _ _
-            cases hv : (records.filter (fun x => x.territory == tid)).all TerritoryRecord.validInterval
-            · rw [hv] at hnotvalid; exact absurd rfl hnotvalid
-            · rfl
-          have hr_valid : rec.validInterval = true := List.all_eq_true.mp hall_valid rec hr_match
-          exact ⟨hr_in, beq_iff_eq.mp hr_tid, hr_valid, hr_act⟩
-        · cases h
-        · split at h <;> cases h
+  cases ht : resolveTimeline records (fun r => r.territory == tid) TerritoryRecord.validInterval
+      (fun r => r.activeOn d) (fun r => (r.begins, TerritoryRecord.endDay r)) TerritoryRecord.ending d with
+  | active row =>
+    simp only [ht, TerritoryLookup.active.injEq] at h
+    subst row
+    obtain ⟨hin, hkey, hvalid, hactive⟩ := resolveTimeline_active_sound ht
+    exact ⟨hin, beq_iff_eq.mp hkey, hvalid, hactive⟩
+  | unknown => simp [ht] at h
+  | conflict => simp [ht] at h
+  | notYet => simp [ht] at h
+  | ended reason row => simp [ht] at h
 
 /-- Malformed interval (`stop ≤ begins`) on a territory timeline always causes `.conflict`. -/
 theorem resolveTerritoryAt_malformed_conflict {records : List TerritoryRecord} {tid : TerritoryId}
     {d : Day} {r : TerritoryRecord}
     (hmem : r ∈ records) (htid : r.territory = tid) (hbad : r.validInterval = false) :
     resolveTerritoryAt records tid d = .conflict := by
-  unfold resolveTerritoryAt
-  dsimp only
-  have hmatch : r ∈ records.filter (fun x => x.territory == tid) :=
-    List.mem_filter.mpr ⟨hmem, beq_iff_eq.mpr htid⟩
-  have hne : (records.filter (fun x => x.territory == tid)).isEmpty = false := by
-    cases hf : records.filter (fun x => x.territory == tid) with
-    | nil => rw [hf] at hmatch; cases hmatch
-    | cons _ _ => rfl
-  have hall_false : (records.filter (fun x => x.territory == tid)).all TerritoryRecord.validInterval = false := by
-    cases ha : (records.filter (fun x => x.territory == tid)).all TerritoryRecord.validInterval
-    · rfl
-    · have hvalid := List.all_eq_true.mp ha r hmatch
-      rw [hbad] at hvalid
-      cases hvalid
-  simp [hne, hall_false]
+  have hc : resolveTimeline records (fun r => r.territory == tid) TerritoryRecord.validInterval
+      (fun r => r.activeOn d) (fun r => (r.begins, TerritoryRecord.endDay r)) TerritoryRecord.ending d = .conflict :=
+    resolveTimeline_malformed_conflict hmem (beq_iff_eq.mpr htid) hbad
+  simp [resolveTerritoryAt, hc]
 
 /-- A `referenceArea` without an active `TerritoryRelation.referenceExecutionFor` link
 is `.unanchored` even when both the zone and host division are active. -/
@@ -1549,31 +1545,17 @@ theorem resolveCodeAt_active_sound {records : List TerritoryCodeRecord} {code : 
     (h : resolveCodeAt records code d = .active rec) :
     rec ∈ records ∧ rec.code = code ∧ rec.validInterval = true ∧ rec.activeOn d = true := by
   unfold resolveCodeAt at h
-  dsimp only at h
-  split at h
-  · cases h
-  · split at h
-    · cases h
-    · split at h
-      · cases h
-      · split at h
-        · rename_i r hr
-          cases h
-          have hr_mem : rec ∈ (records.filter (fun x => x.code == code)).filter (fun x => x.activeOn d) := by
-            rw [hr]; simp
-          obtain ⟨hr_match, hr_act⟩ := List.mem_filter.mp hr_mem
-          obtain ⟨hr_in, hr_code⟩ := List.mem_filter.mp hr_match
-          have hall_valid : (records.filter (fun x => x.code == code)).all TerritoryCodeRecord.validInterval = true := by
-            rename_i hnotvalid _ _
-            cases hv : (records.filter (fun x => x.code == code)).all TerritoryCodeRecord.validInterval
-            · rw [hv] at hnotvalid; exact absurd rfl hnotvalid
-            · rfl
-          have hr_valid : rec.validInterval = true := List.all_eq_true.mp hall_valid rec hr_match
-          exact ⟨hr_in, beq_iff_eq.mp hr_code, hr_valid, hr_act⟩
-        · cases h
-        · split at h
-          · split at h <;> cases h
-          · cases h
+  cases ht : resolveTimeline records (fun r => r.code == code) TerritoryCodeRecord.validInterval
+      (fun r => r.activeOn d) (fun r => (r.begins, TerritoryCodeRecord.ending r)) (fun r => r.ending.map (fun stop => (stop, r.retired))) d with
+  | active row =>
+    simp only [ht, CodeLookup.active.injEq] at h
+    subst row
+    obtain ⟨hin, hkey, hvalid, hactive⟩ := resolveTimeline_active_sound ht
+    exact ⟨hin, beq_iff_eq.mp hkey, hvalid, hactive⟩
+  | unknown => simp [ht] at h
+  | conflict => simp [ht] at h
+  | notYet => simp [ht] at h
+  | ended reason row => cases reason <;> simp [ht] at h
 
 /-- Post-cutover reuse of ANY retired code (even one retired prior to `ruleEffectiveDay`)
 causes `noRetiredCodeReuseSince` to return `false`. -/
@@ -1614,50 +1596,27 @@ theorem resolveOrgAt_active_sound {records : List OrgRecord} {org : ObjectId}
     (h : resolveOrgAt records org d = .active rec) :
     rec ∈ records ∧ rec.org = org ∧ rec.validInterval = true ∧ rec.activeOn d = true := by
   unfold resolveOrgAt at h
-  dsimp only at h
-  split at h
-  · cases h
-  · split at h
-    · cases h
-    · split at h
-      · cases h
-      · split at h
-        · rename_i r hr
-          cases h
-          have hr_mem : rec ∈ (records.filter (fun x => x.org == org)).filter (fun x => x.activeOn d) := by
-            rw [hr]; simp
-          obtain ⟨hr_match, hr_act⟩ := List.mem_filter.mp hr_mem
-          obtain ⟨hr_in, hr_org⟩ := List.mem_filter.mp hr_match
-          have hall_valid : (records.filter (fun x => x.org == org)).all OrgRecord.validInterval = true := by
-            rename_i hnotvalid _ _
-            cases hv : (records.filter (fun x => x.org == org)).all OrgRecord.validInterval
-            · rw [hv] at hnotvalid; exact absurd rfl hnotvalid
-            · rfl
-          have hr_valid : rec.validInterval = true := List.all_eq_true.mp hall_valid rec hr_match
-          exact ⟨hr_in, beq_iff_eq.mp hr_org, hr_valid, hr_act⟩
-        · cases h
-        · split at h <;> cases h
+  cases ht : resolveTimeline records (fun r => r.org == org) OrgRecord.validInterval
+      (fun r => r.activeOn d) (fun r => (r.begins, OrgRecord.endDay r)) OrgRecord.ending d with
+  | active row =>
+    simp only [ht, OrgLookup.active.injEq] at h
+    subst row
+    obtain ⟨hin, hkey, hvalid, hactive⟩ := resolveTimeline_active_sound ht
+    exact ⟨hin, beq_iff_eq.mp hkey, hvalid, hactive⟩
+  | unknown => simp [ht] at h
+  | conflict => simp [ht] at h
+  | notYet => simp [ht] at h
+  | ended reason row => simp [ht] at h
 
 /-- Malformed interval (`stop ≤ begins`) on an organization timeline always yields `.conflict`. -/
 theorem resolveOrgAt_malformed_conflict {records : List OrgRecord} {org : ObjectId}
     {d : Day} {r : OrgRecord}
     (hmem : r ∈ records) (horg : r.org = org) (hbad : r.validInterval = false) :
     resolveOrgAt records org d = .conflict := by
-  unfold resolveOrgAt
-  dsimp only
-  have hmatch : r ∈ records.filter (fun x => x.org == org) :=
-    List.mem_filter.mpr ⟨hmem, beq_iff_eq.mpr horg⟩
-  have hne : (records.filter (fun x => x.org == org)).isEmpty = false := by
-    cases hf : records.filter (fun x => x.org == org) with
-    | nil => rw [hf] at hmatch; cases hmatch
-    | cons _ _ => rfl
-  have hall_false : (records.filter (fun x => x.org == org)).all OrgRecord.validInterval = false := by
-    cases ha : (records.filter (fun x => x.org == org)).all OrgRecord.validInterval
-    · rfl
-    · have hvalid := List.all_eq_true.mp ha r hmatch
-      rw [hbad] at hvalid
-      cases hvalid
-  simp [hne, hall_false]
+  have hc : resolveTimeline records (fun r => r.org == org) OrgRecord.validInterval
+      (fun r => r.activeOn d) (fun r => (r.begins, OrgRecord.endDay r)) OrgRecord.ending d = .conflict :=
+    resolveTimeline_malformed_conflict hmem (beq_iff_eq.mpr horg) hbad
+  simp [resolveOrgAt, hc]
 
 /-- Overlapping records for the same organization always yield `.conflict`. -/
 theorem resolveOrgAt_overlap_conflict (r₁ r₂ : OrgRecord) (d : Day)
@@ -1666,7 +1625,7 @@ theorem resolveOrgAt_overlap_conflict (r₁ r₂ : OrgRecord) (d : Day)
     (hov : intervalsOverlap r₁.begins r₁.endDay r₂.begins r₂.endDay = true) :
     resolveOrgAt [r₁, r₂] r₁.org d = .conflict := by
   unfold resolveOrgAt
-  simp [hsame, hv₁, hv₂, hasPairwiseOverlap, hov]
+  simp [resolveTimeline, hsame, hv₁, hv₂, hasPairwiseOverlap, hov]
 
 /-- Soundness of `hasActiveRelationAt`: returns `true` only when the matching relation
 timeline is well-formed and non-overlapping and a matching record covers `d`. -/
