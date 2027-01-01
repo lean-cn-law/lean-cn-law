@@ -80,7 +80,7 @@ formalized_article article139
           | PART "的" .case
           | NOUN "地区" => model area : ObjectId := ⟨"cn.category.region"⟩
         , { adjunctDistribution := .distributive }
-      | PUNCT "，"
+      | PUNCT "，" .punct
       | S
         | VERB
           | AUX "应当" .aux => model hearingDuty : NKind := .duty
@@ -221,7 +221,7 @@ private def regionalControls : Option Bool := do
   let .nominalPredicateCondition r0 governor0 .acl clause0 _ := concentrated.role | none
   let .nominalPredicateCondition r1 governor1 .acl clause1 manner := residence.role | none
   guard (r0 == region && r1 == region && decide (governor0 = governor1) &&
-    governor0.identity == ⟨"cn.category.region"⟩ &&
+    governor0.identity == .object ⟨"cn.category.region"⟩ &&
     clause0.subject.map (·.identity) == some ⟨"cn.category.ethnicMinority"⟩ &&
     clause1.subject.map (·.identity) == some ⟨"cn.category.multipleEthnicGroups"⟩ &&
     clause0.predicate.identity == some ⟨"cn.constitution.minorityConcentration"⟩ &&

@@ -1088,7 +1088,8 @@ def Cursor.qualifiedConditionObject (obj : Cursor s) :
     (attachment.id - attachment.node.start + 1) head.id attachment
   return (target,edges.flatten)
 
-private def Cursor.obliqueOccurrence (c : Cursor s) (strict : Bool := false) : Except Failure SourceObliqueOccurrence := do
+private def Cursor.obliqueOccurrence (c : Cursor s) (strict : Bool := false)
+    (referents := false) : Except Failure SourceObliqueOccurrence := do
   let g := c.node.row.grammar
   unless g.dependency == some .obl do throw .wrongSource
   let (prep,body) ← if g.adjunction then do
@@ -1101,20 +1102,31 @@ private def Cursor.obliqueOccurrence (c : Cursor s) (strict : Bool := false) : E
       unless qualifiers.isEmpty do throw Failure.missingEvidence
       pure head
     else member.nominalHead
-    selected.objectOccurrence
-  let members ← if let some group := body.projectedGroup then do
+    if referents then
+      let marker ← selected.referentConstraintMarker true
+      let member ← selected.qualificationReferenceOccurrence
+      match marker with
+      | none =>
+        -- Preserve the ordinary concrete oblique contract. Only an actual
+        -- lexical referential constraint opts into a source category here.
+        unless member.objectOnly.isSome do throw .missingEvidence
+      | some (id,.sameFromSource _) => unless id == selected.id do throw .wrongSource
+      | _ => throw .wrongSource
+      return (member,marker)
+    else return ((← selected.objectOccurrence).asReference,none)
+  let rows ← if let some group := body.projectedGroup then do
       unless group.modifiers.isEmpty do throw .missingEvidence
       group.members.mapM readHead
     else pure [← readHead body]
-  unless !members.isEmpty do throw .missingEvidence
-  return ⟨c.id,prep,members⟩
+  unless !rows.isEmpty do throw .missingEvidence
+  return ⟨c.id,prep,rows.map Prod.fst,rows.filterMap Prod.snd⟩
 
 /-- Project one embedded clause with one reader for its actual nominal
 arguments. Both the ordinary and qualified view share this construction. -/
 private def sourceClauseUsing (clause : Nat) (predicate : Cursor s)
     (subject object : Option (Cursor s)) (obliques : List (Cursor s))
     (nominal : Cursor s → Except Failure (SourceObjectOccurrence × List SourceQualificationOccurrence))
-    (strictObliques : Bool := false) :
+    (strictObliques : Bool := false) (referents := false) :
     Except Failure (SourceClauseOccurrence × List SourceQualificationOccurrence × List SourceQualificationOccurrence) := do
   let subject ← subject.mapM nominal
   let object ← object.mapM nominal
@@ -1127,7 +1139,7 @@ private def sourceClauseUsing (clause : Nat) (predicate : Cursor s)
     | [marker] => pure (some marker.id)
     | _ => throw .conflict
   let source : SourceClauseOccurrence := ⟨clause,← predicate.predicateOccurrence,
-    subject.map Prod.fst,object.map Prod.fst,← obliques.mapM (fun c => c.obliqueOccurrence strictObliques),negation⟩
+    subject.map Prod.fst,object.map Prod.fst,← obliques.mapM (fun c => c.obliqueOccurrence strictObliques referents),negation⟩
   return (source,(subject.map Prod.snd).getD [],(object.map Prod.snd).getD [])
 
 private def EmbeddedPredication.sourceOccurrenceUsing (p : EmbeddedPredication s)
@@ -1135,6 +1147,25 @@ private def EmbeddedPredication.sourceOccurrenceUsing (p : EmbeddedPredication s
     Except Failure (SourceClauseOccurrence × List SourceQualificationOccurrence × List SourceQualificationOccurrence) := do
   let object ← p.sourceObject
   sourceClauseUsing p.clause.id p.predicate p.subject object p.obliques nominal
+
+/-- The selected relative clause qualifies its actual nominal host,
+including an explicitly bound category. This is an independent premise
+about the intended/qualified object, not evidence the matrix act occurred. -/
+private def PreparedNominalRelative.conditionDemand
+    (q : PreparedNominalRelative s Identity) (governor : SourceObjectOccurrence ObjectRef)
+    (event : T) (person : ObjectId) (referents := false) : Except Failure (FactKey T) := do
+  let frame := q.frame
+  let some role := q.attachment.node.row.grammar.dependency | throw .wrongSource
+  unless q.governor.occurrence == governor.occurrence &&
+      [UD.DepRel.acl,.amod].contains role && frame.subject.isNone &&
+      frame.modifiers.all (fun modifier => frame.obliques.any (·.id == modifier.id))
+    do throw .wrongSource
+  let (source,subjectQualifications,objectQualifications) ← sourceClauseUsing q.attachment.id
+    frame.predicate frame.subject frame.object frame.obliques Cursor.qualifiedConditionObject true referents
+  unless subjectQualifications.isEmpty do throw .wrongSource
+  let manner ← frame.predicate.lexicalMannerEdges
+  return ⟨s.record.site,q.attachment.id,event,.nominalPredicateCondition person governor role source
+    (objectQualifications ++ manner)⟩
 
 /-- The observed qualified class uses the same nominal geometry and
 source-clause observation as ordinary qualified premises. An overt
@@ -1146,20 +1177,24 @@ private def PreparedNominalMember.classQualificationDemands
   let site := s.record.site
   let nominal := member.qualifiers.nominal.map fun edge =>
     (⟨site,edge.attachment,event,.qualifiedMembership person member.head [edge.asReference]⟩ : FactKey T)
-  let relative ← member.qualifiers.relative.mapM fun q => do
-    let frame := q.frame
-    let some role := q.attachment.node.row.grammar.dependency | throw .wrongSource
-    unless q.governor.occurrence == member.head.occurrence &&
-        [UD.DepRel.acl,.amod].contains role && frame.subject.isNone &&
-        frame.modifiers.all (fun modifier => frame.obliques.any (·.id == modifier.id))
-      do throw .wrongSource
-    let (source,subjectQualifications,objectQualifications) ← sourceClauseUsing q.attachment.id
-      frame.predicate frame.subject frame.object frame.obliques Cursor.qualifiedConditionObject true
-    unless subjectQualifications.isEmpty do throw .wrongSource
-    let manner ← frame.predicate.lexicalMannerEdges
-    return (⟨site,q.attachment.id,event,.nominalPredicateCondition person member.head role source
-      (objectQualifications ++ manner)⟩ : FactKey T)
+  let relative ← member.qualifiers.relative.mapM fun q =>
+    q.conditionDemand member.head.asReference event person
   return nominal ++ relative
+
+/-- The actual selected matrix object owns its relative qualifications.
+A permission may concern a future category; observing this qualification
+does not assert the existence or performance of a particular object. -/
+def PredicateContent.nominalRelativeConditionDemands (frame : PredicateContent s)
+    (event : T) (person : ObjectId) : Except Failure (List (FactKey T)) := do
+  let some object ← frame.sourceObject | throw .missingField
+  let targets ← frame.targets
+  let members ← object.nominalGroupReferenceQualifications
+  unless (targets.map (·.head.id)) == (members.map (·.head.occurrence)) &&
+      !members.isEmpty do throw .wrongSource
+  let rows ← members.mapM fun member => do
+    unless member.qualifiers.nominal.isEmpty && !member.qualifiers.relative.isEmpty do throw .missingEvidence
+    member.qualifiers.relative.mapM fun q => q.conditionDemand member.head event person true
+  return rows.flatten
 
 /-- A checked composition of existing observation keys, not another
 classification model. The same base observation participates in both
@@ -1301,7 +1336,7 @@ private def ConditionInput.observationDemand (input : ConditionInput s)
       relative.predicate relative.subject relative.object relative.obliques Cursor.qualifiedConditionObject true
     unless subjectQualifications.isEmpty do throw .wrongSource
     let manner ← relative.predicate.lexicalMannerEdges
-    return ⟨site,owner.id,event,.nominalPredicateCondition person governor .amod clause
+    return ⟨site,owner.id,event,.nominalPredicateCondition person governor.asReference .amod clause
       (objectQualifications ++ manner)⟩
   if g.adjunction && g.dependency == some .acl then
     let [relative] ← owner.relativePredications | throw .conflict
@@ -1660,14 +1695,18 @@ structure LocativeCondition (s : Selected db key) (T : Type) where
   classification : FactKey (DatedOccurrenceKey T)
   conditions : ConditionDemands (DatedOccurrenceKey T)
 
-private def PredicateContent.namedDistributedScope (frame : PredicateContent s)
+private def namedAdpositionalScope (scopes : List (Cursor s))
     (role : ObjectId) : Except Failure (Cursor s × Cursor s) := do
-  let rows := frame.distributed.filterMap fun scope => do
+  let rows := scopes.filterMap fun scope => do
     let (marker,body) ← scope.adposition .obl
     if marker.node.row.grammar.slot == some (.participant role) then some (marker,body)
     else none
   let [row] := rows | throw (if rows.isEmpty then .missingEvidence else .conflict)
   return row
+
+private def PredicateContent.namedDistributedScope (frame : PredicateContent s)
+    (role : ObjectId) : Except Failure (Cursor s × Cursor s) :=
+  namedAdpositionalScope frame.distributed role
 
 /-- The location is read from the actual shared locative adposition and the
 exact relative group qualifying its nominal object. Only the original
@@ -1693,7 +1732,7 @@ def PredicateContent.locativeCondition {name : Lean.Name} (frame : PredicateCont
       clause.predicate clause.subject clause.object clause.obliques Cursor.qualifiedConditionObject true
     let manner ← clause.predicate.lexicalMannerEdges
     return (input.name,⟨s.record.site,input.owner.id,event,
-      .nominalPredicateCondition region governor .acl source
+      .nominalPredicateCondition region governor.asReference .acl source
         (subjectQualifications ++ objectQualifications ++ manner)⟩)
   let source ← located.certify (inputs.map (·.owner))
   checkLocatedConditionBindings located.plan inputs (inputs.map (·.owner)) demands
@@ -1743,7 +1782,13 @@ classification of the document/actor as the basis itself. -/
 def PredicateContent.circumstantialBasisDemand (frame : PredicateContent s)
     (event : DatedOccurrenceKey T) (subject : ObjectId) :
     Except Failure (FactKey (DatedOccurrenceKey T)) := do
-  let (_,body) ← frame.namedDistributedScope ⟨"role.basis"⟩
+  -- The actual local adverbial basis is a role of this predicate, not
+  -- automatically a distributive condition of the surrounding clauses.
+  -- Preserve original distributed bases and count each occurrence once.
+  let localScopes := frame.roleNodes.filter fun scope =>
+    scope.node.row.grammar.dependency == some .advmod &&
+      !frame.distributed.any (·.id == scope.id)
+  let (_,body) ← namedAdpositionalScope (frame.distributed ++ localScopes) ⟨"role.basis"⟩
   let some name := body.node.row.input | throw .missingEvidence
   let binding ← query s name
   let (head,_) ← body.nominalStructure

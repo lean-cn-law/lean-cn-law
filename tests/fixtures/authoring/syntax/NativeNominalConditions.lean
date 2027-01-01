@@ -507,7 +507,7 @@ private def rootDemand {db : Registry Edition} {key : ProvisionId} (s : Selected
   let modal ← field s `prohibition.kind
   guard (source.object.isNone && modal.modality == some .prohibition && input.binding.id == verb.id &&
     source.predicate.occurrence == verb.id && source.predicate.identity == some (fid "root.conflict") &&
-    actor.identity == fid "root.regulation" && actual.id == standard.occurrence && standard.identity == fid "root.standard" &&
+    actor.identity == fid "root.regulation" && actual.id == standard.occurrence && standard.identity == .object (fid "root.standard") &&
     plan.inputs == [`prohibition.conflict])
   return (plan,demand)
 #guard [Edition.enactedinitial,.amendedlater].all fun e => (show Option Bool from do
@@ -783,3 +783,119 @@ formalized_article wrongFixture retained_from .enactedinitial where
   return subject.nominalStructure.toOption.isNone).getD false
 
 end NativeQualifiedNominalHeadConditions
+
+
+namespace SharedFiniteClauseCondition
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
+open AuthoringFixtureSupport
+edition_family for registered "fixture.shared-finite-clauses" titled "Shared clause scope" where
+  enacted ("initial",20260101)
+
+formalized_article sample retained_from .enactedinitial where
+  | S exampleScope source 1 "1"
+    | S as outerGroup
+      | ADP .adjunction .advcl as common
+        | ADP "during" as sharedMarker
+        | NOUN "period" .obl => model period : ObjectId := ⟨"fixture.period"⟩
+        , { adjunctDistribution := .distributive }
+      | PUNCT "," .punct
+      | S as leftClause
+        | NOUN "A" .nsubj => model leftActor : ObjectId := ⟨"fixture.A"⟩
+        | VERB
+          | AUX "must" .aux => model leftMode : NKind := .duty
+          | VERB "open" => model openAction : ObjectId := ⟨"fixture.open"⟩
+          | NOUN "door" .obj => model door : ObjectId := ⟨"fixture.door"⟩
+      | PUNCT ";"
+      | S .conj as rightClause
+        | NOUN "B" .nsubj => model rightActor : ObjectId := ⟨"fixture.B"⟩
+        | VERB
+          | AUX "may" .aux => model rightMode : NKind := .permission
+          | ADP .adjunction .advmod as basisPhrase
+            | ADP "according to" as basisMarker, { relationSlot := .participant ⟨"role.basis"⟩ }
+            | NOUN .obl condition need
+              | ADJ "actual" .amod => model actualQualifier : ObjectId := ⟨"fixture.actual"⟩
+              | NOUN "need" => model need : ObjectId := ⟨"fixture.need"⟩
+          | VERB "close" => model closeAction : ObjectId := ⟨"fixture.close"⟩
+          | NOUN "window" .obj => model window : ObjectId := ⟨"fixture.window"⟩
+    | PUNCT "."
+
+private def check : Option Bool := do
+  let key := sample.key `exampleScope
+  let db ← AuthoringFixtureSupport.singleArchive [sample] editionFamily.reference?
+    [.enactedinitial] key "duringperiod,Amustopendoor;Bmayaccording toactualneedclosewindow."
+  let s ← (db.atEdition key .enactedinitial).toOption
+  let group ← field s `exampleScope.outerGroup
+  let common ← field s `exampleScope.common
+  let left ← field s `exampleScope.openAction
+  let right ← field s `exampleScope.closeAction
+  let a ← field s `exampleScope.leftActor
+  let b ← field s `exampleScope.rightActor
+  let door ← field s `exampleScope.door
+  let window ← field s `exampleScope.window
+  let rightClause ← field s `exampleScope.rightClause
+  let [_,punct,_,_,_] ← group.children | none
+  let l ← (left.predicateContentFor none).toOption
+  let r ← (right.predicateContentFor none).toOption
+  guard (l.distributed.map (·.id) == [common.id] && r.distributed.map (·.id) == [common.id] &&
+    l.subject.map (·.id) == some a.id && r.subject.map (·.id) == some b.id &&
+    l.object.map (·.id) == some door.id && r.object.map (·.id) == some window.id &&
+    l.modal.bind Cursor.modality == some .duty && r.modal.bind Cursor.modality == some .permission)
+  -- A local adverbial basis belongs only to its actual governing branch.
+  let basis ← field s `exampleScope.basisPhrase
+  let basisMarker ← field s `exampleScope.basisMarker
+  let sharedMarker ← field s `exampleScope.sharedMarker
+  let need ← field s `exampleScope.need
+  let actual ← field s `exampleScope.actualQualifier
+  let event : DatedOccurrenceKey Nat := ⟨oid "case",1⟩
+  let actor := oid "B"
+  let demand ← (r.circumstantialBasisDemand event actor).toOption
+  let .qualifiedCondition person action target qualifications := demand.role | none
+  guard (r.roleNodes.any (·.id == basis.id) && !l.roleNodes.any (·.id == basis.id) &&
+    !(r.distributed.any (·.id == basis.id)) && person == actor &&
+    action.occurrence == right.id && action.identity == some (oid "close") &&
+    target.occurrence == need.id && target.identity == oid "need" &&
+    qualifications.any (fun q => q.member.occurrence == actual.id &&
+      q.member.identity == oid "actual") &&
+    (l.circumstantialBasisDemand event actor).toOption.isNone)
+  let other ← (r.circumstantialBasisDemand {event with instant := 2} actor).toOption
+  let otherPerson ← (r.circumstantialBasisDemand event (oid "A")).toOption
+  guard (demand.read [(demand,.established)] == .established &&
+    demand.read [(demand,.negated)] == .negated && demand.read [] == .undetermined &&
+    [other,otherPerson].all (fun key => demand.read [(key,.established)] == .undetermined))
+  let absent ← selectedEdit s (fun i row => if i == basisMarker.id then
+    {row with grammar.slot := none} else row)
+  let missing ← (absent.atEdition key .enactedinitial).toOption
+  let word ← field missing `exampleScope.closeAction
+  let value ← (word.predicateContentFor none).toOption
+  guard (value.circumstantialBasisDemand event actor).toOption.isNone
+  -- Two distinct marked source roles must conflict, not choose a first row.
+  let duplicate ← selectedEdit s (fun i row => if i == sharedMarker.id then
+    {row with grammar.slot := some (.participant ⟨"role.basis"⟩)} else row)
+  let competing ← (duplicate.atEdition key .enactedinitial).toOption
+  let word ← field competing `exampleScope.closeAction
+  let value ← (word.predicateContentFor none).toOption
+  let conflict : Bool := match value.circumstantialBasisDemand event actor with
+    | .error .conflict => true
+    | _ => false
+  guard conflict
+  -- Collective or unresolved scope is not a condition of either member.
+  for distribution in [AdjunctDistribution.collective,.unresolved] do
+    let changed ← selectedEdit s (fun i row => if i == common.id then
+      {row with grammar.distribution := distribution} else row)
+    let bad ← (changed.atEdition key .enactedinitial).toOption
+    for name in [`exampleScope.openAction,`exampleScope.closeAction] do
+      let word ← field bad name
+      let value ← (word.predicateContentFor none).toOption
+      guard value.distributed.isEmpty
+  -- A malformed purported coordination or unbound prefix punctuation
+  -- cannot make this condition authoritative on either sibling.
+  for target in [punct.id,rightClause.id] do
+    let changed ← selectedEdit s (fun i row => if i == target then
+      {row with grammar.dependency := none} else row)
+    let bad ← (changed.atEdition key .enactedinitial).toOption
+    let word ← field bad `exampleScope.openAction
+    guard ((word.predicateContentFor none).toOption.isNone)
+  return true
+
+#guard check == some true
+end SharedFiniteClauseCondition

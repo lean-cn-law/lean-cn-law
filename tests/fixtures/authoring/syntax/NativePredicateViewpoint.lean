@@ -651,6 +651,13 @@ private def codecChecks : Bool := (show Option Bool from do
 -- Arbitrary cursors, not a particular law or a fixed source ID.
 private def unrelatedStep (n : Nat) : Except Nat (Sum Nat Nat) := .ok (.inr n)
 
+-- Synthetic trace hints are checked against arbitrary real source cursors
+-- whose coordinate equality is an explicit proof premise.
+private def discoveredTrace : Option (List (Nat × Nat × List Nat × Bool)) :=
+  some [(10,11,[12,10,13],false),(11,14,[11,15],true)]
+private def discoveredWrongShape : Option (List (Nat × Nat × List Nat × Bool)) :=
+  some [(10,11,[13,10,12],false),(11,14,[11,15],true)]
+
 example {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
     (verb other parent marker target root punctuation : Cursor s)
     (verbCategory : verb.node.row.grammar.category = .lex .VERB)
@@ -677,6 +684,7 @@ example {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
     (rootCategory : root.node.row.grammar.category = .S)
     (rootDependency : root.node.row.grammar.dependency = none)
     (rootModal : root.annotatedModal = false)
+    (rootParentAbsent : root.parent? = none)
     (rootChildren : root.children = some [parent,punctuation])
     (punctCategory : punctuation.node.row.grammar.category = .lex .PUNCT)
     (punctDependency : punctuation.node.row.grammar.dependency = none)
@@ -689,6 +697,8 @@ example {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
     predicateWalkStep_subjectlessSentence v parent root punctuation none obj none [] [] [marker]
       parentCategory parentDependency parentAdjunction parentController parentModal rootFound
       rootCategory rootDependency rootModal rootChildren punctCategory punctDependency punctAdjunction
+      (root.inheritedDistributiveClauseScopes_noParent v none rootParentAbsent)
+  have noInherited := root.inheritedDistributiveClauseScopes_noParent verb none rootParentAbsent
   have done := terminal verb (some target)
   have differentVerb := terminal other (some target)
   have differentObject := terminal verb none
@@ -704,6 +714,52 @@ example {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
   fail_if_success have bad := assemble_predicate_walk 0, [done,done]
   fail_if_success have bad := assemble_predicate_walk 0, [next,differentVerb]
   fail_if_success have bad := assemble_predicate_walk 0, [next,differentObject]
+  have generatedControls (coordinates :
+      ([verb,parent,marker,target,root,punctuation] : List (Cursor s)).map (·.id) =
+        [10,11,12,13,14,15]) : True := by
+    have generated := assemble_discovered_walk discoveredTrace, 0, verb, [10,11,12,13,14,15],
+      [verb,parent,marker,target,root,punctuation], coordinates,
+      [verbCategory,verbDependency,verbAdjunction,noController,noModal,parentFound,parentCategory,children,
+       markerCategory,markerDependency,markerAdjunction,targetCategory,targetDependency,targetAdjunction,
+       roleRead,parentDependency,parentAdjunction,parentController,parentModal,rootFound,rootCategory,
+       rootDependency,rootModal,rootChildren,punctCategory,punctDependency,punctAdjunction,noInherited]
+    have sameReceipt : generated = valid := rfl
+    fail_if_success
+      have invalid := assemble_discovered_walk (discoveredTrace.map List.reverse), 0, verb,
+        [10,11,12,13,14,15], [verb,parent,marker,target,root,punctuation], coordinates,
+        [verbCategory,verbDependency,verbAdjunction,noController,noModal,parentFound,parentCategory,children,
+         markerCategory,markerDependency,markerAdjunction,targetCategory,targetDependency,targetAdjunction,
+         roleRead,parentDependency,parentAdjunction,parentController,parentModal,rootFound,rootCategory,
+         rootDependency,rootModal,rootChildren,punctCategory,punctDependency,punctAdjunction,noInherited]
+    fail_if_success
+      have invalid := assemble_discovered_walk discoveredWrongShape, 0, verb, [10,11,12,13,14,15],
+        [verb,parent,marker,target,root,punctuation], coordinates,
+        [verbCategory,verbDependency,verbAdjunction,noController,noModal,parentFound,parentCategory,children,
+         markerCategory,markerDependency,markerAdjunction,targetCategory,targetDependency,targetAdjunction,
+         roleRead,parentDependency,parentAdjunction,parentController,parentModal,rootFound,rootCategory,
+         rootDependency,rootModal,rootChildren,punctCategory,punctDependency,punctAdjunction,noInherited]
+    fail_if_success
+      have invalid := assemble_discovered_walk discoveredTrace, 0, verb, [10,11,12,13,14,15],
+        [other,parent,marker,target,root,punctuation], coordinates,
+        [verbCategory,verbDependency,verbAdjunction,noController,noModal,parentFound,parentCategory,children,
+         markerCategory,markerDependency,markerAdjunction,targetCategory,targetDependency,targetAdjunction,
+         roleRead,parentDependency,parentAdjunction,parentController,parentModal,rootFound,rootCategory,
+         rootDependency,rootModal,rootChildren,punctCategory,punctDependency,punctAdjunction,noInherited]
+    fail_if_success
+      have invalid := assemble_discovered_walk discoveredTrace, 0, verb, [10,11,12,13,14,15],
+        [verb,parent,marker,target,root,punctuation], coordinates,
+        [verbCategory,verbDependency,verbAdjunction,noController,noModal,parentFound,parentCategory,children,
+         markerCategory,markerDependency,markerAdjunction,targetCategory,targetDependency,targetAdjunction,
+         parentDependency,parentAdjunction,parentController,parentModal,rootFound,rootCategory,
+         rootDependency,rootModal,rootChildren,punctCategory,punctDependency,punctAdjunction,noInherited]
+    fail_if_success
+      have invalid := assemble_discovered_walk discoveredTrace, 0, verb, [10,11,12,13,14,15],
+        [verb,parent,marker,target,root,punctuation], coordinates,
+        [verbCategory,verbDependency,verbAdjunction,noController,noModal,parentFound,parentCategory,children,
+         markerCategory,markerDependency,markerAdjunction,targetCategory,targetDependency,targetAdjunction,
+         roleRead,parentDependency,parentAdjunction,parentController,parentModal,rootFound,rootCategory,
+         rootDependency,rootModal,rootChildren,punctCategory,punctDependency,punctAdjunction]
+    trivial
   trivial
 
 end NativePredicateViewpoint

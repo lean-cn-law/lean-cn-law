@@ -52,7 +52,8 @@ its nominal members remain distinct occurrences. -/
 structure SourceObliqueOccurrence where
   occurrence : Nat
   adposition : Option Nat
-  members : List SourceObjectOccurrence
+  members : List (SourceObjectOccurrence ObjectRef)
+  referring : List (Nat × ReferentConstraint) := []
   deriving DecidableEq
 
 /-- The source clause's own predicate/arguments, not the host's arguments.
@@ -357,7 +358,7 @@ inductive FactRole where
   /-- A nominal qualifier's own predicate is not the matrix actor or
   a nominal identity. Preserve the actual governor, attachment and roles,
   including an adjective's oblique rather than fabricating an object. -/
-  | nominalPredicateCondition (person : ObjectId) (governor : SourceObjectOccurrence)
+  | nominalPredicateCondition (person : ObjectId) (governor : SourceObjectOccurrence ObjectRef)
       (relation : UD.DepRel) (clause : SourceClauseOccurrence)
       (qualifications : List SourceQualificationOccurrence)
   | normativeBasis (authority basis : SourceObjectOccurrence) (operator : SourcePredicateOccurrence)

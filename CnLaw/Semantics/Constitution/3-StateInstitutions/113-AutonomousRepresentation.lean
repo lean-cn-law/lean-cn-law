@@ -223,10 +223,10 @@ private def complementSource113 (e : Edition) : Option Bool := do
   let [localArea] := localOblique.members | none
   guard (localOblique.occurrence == oblique.id && localOblique.adposition == some opening.id &&
     localArea.occurrence == area.id && body.id == area.id &&
-    localArea.identity == ⟨"cn.scope.ownAdministrativeArea"⟩ && excludedClause.obliques.isEmpty)
+    localArea.identity == .object ⟨"cn.scope.ownAdministrativeArea"⟩ && excludedClause.obliques.isEmpty)
   guard (marker.cursor.spelling == "其他" && marker.cursor.objectReference.toOption.isNone &&
     base.occurrence == included.id && localOwner.occurrence == included.id &&
-    excludedOwner.occurrence == excluded.id && base.identity == excludedOwner.identity &&
+    excludedOwner.occurrence == excluded.id && .object base.identity == excludedOwner.identity &&
     localClause.predicate.occurrence == residence.id &&
     excludedClause.predicate.occurrence == autonomy.id &&
     actual == person && p == person && q == person)

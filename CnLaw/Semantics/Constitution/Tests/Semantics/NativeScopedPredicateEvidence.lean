@@ -118,7 +118,7 @@ private def actual19 (e : Edition) (value : FactStatus) : Bool := (show Option B
   let [oblique] := acl.actual.obliques | none
   guard (detail.target.identity == obj19 "putonghua" && acl.actual.predicate.identity == some (obj19 "commonUsage") &&
     acl.actual.predicate.occurrence == embedded.id && region.node.row.grammar.dependency == some .obl &&
-    oblique.occurrence == region.id && oblique.adposition.isNone && oblique.members == [⟨region.id,obj19 "countrywide"⟩])
+    oblique.occurrence == region.id && oblique.adposition.isNone && oblique.members == [⟨region.id,.object (obj19 "countrywide")⟩])
   let wrong := {demand with role := .participation {detail with relative := [{acl with actual := {acl.actual with obliques := []}}]}}
   let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
     if i == region.id then {r with grammar.dependency := some .obj} else r

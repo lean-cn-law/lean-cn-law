@@ -39,7 +39,7 @@ private def readWalkStep (expected : Name × Nat) (proof : Expr) : TermElabM Wal
     throwError "expected a checked predicate-walk step equality"
   let sides := type.getAppArgs
   let left := sides[1]!
-  let right := sides[2]!
+  let right := sides[2]!.headBeta
   let some reader := left.getAppFn.constName? |
     throwError "expected the original predicate step reader"
   let args := left.getAppArgs
@@ -147,5 +147,242 @@ elab "assemble_predicate_walk " fuel:term ", " "[" steps:term,* "]" : term => do
   let some last := checked.back? | throwError "predicate walk proof requires a final step"
   unless last.finished do throwError "the final predicate step has not completed"
   assembleChecked spare last (checked.toList.reverse.drop 1)
+
+
+-- Generic proof premises are solved only from already checked local
+-- source facts, propositional constructors, or reflexivity. The actual
+-- compiled discovery can choose a theorem schema but cannot prove it.
+private partial def expandGeometryFact (proof : Expr) : TermElabM (Array Expr) := do
+  let type ← instantiateMVars (← inferType proof)
+  if type.isAppOfArity ``And 2 then
+    let left ← mkAppM ``And.left #[proof]
+    let right ← mkAppM ``And.right #[proof]
+    return #[proof] ++ (← expandGeometryFact left) ++ (← expandGeometryFact right)
+  return #[proof]
+
+private def similarPremise (a b : Expr) : Bool :=
+  if a.isAppOfArity ``Eq 3 && b.isAppOfArity ``Eq 3 then
+    match a.getAppArgs[1]!.getAppFn,b.getAppArgs[1]!.getAppFn with
+    | .const x _,.const y _ => x == y
+    | .proj x i _,.proj y j _ => x == y && i == j
+    | _,_ => true
+  else a.getAppFn == b.getAppFn
+
+private def exactGeometryFact (goal : Expr) (facts : Array Expr) : TermElabM (Option Expr) := do
+  let goal ← instantiateMVars goal
+  for proof in facts do
+    let type ← instantiateMVars (← inferType proof)
+    if type == goal then return some proof
+  for proof in facts do
+    let type ← instantiateMVars (← inferType proof)
+    if similarPremise type goal then
+      let saved ← Term.saveState
+      let matched ← try withReducible (isDefEq type goal) catch _ => pure false
+      if matched then return some proof
+      saved.restore
+  return none
+
+private theorem discoveryBoolImpossible (value : Bool)
+    (absent : value = false) (present : value = true) : False := by
+  rw [absent] at present
+  cases present
+
+private partial def solveGeometryPremise (goal : Expr) (facts : Array Expr) : TermElabM Expr := do
+  let goal ← instantiateMVars goal
+  if let some proof ← exactGeometryFact goal facts then return proof
+  if goal.isAppOfArity ``Or 2 then
+    let sides := goal.getAppArgs
+    let saved ← Term.saveState
+    try
+      let left ← solveGeometryPremise sides[0]! facts
+      return mkAppN (mkConst ``Or.inl) #[sides[0]!,sides[1]!,left]
+    catch _ =>
+      saved.restore
+      let right ← solveGeometryPremise sides[1]! facts
+      return mkAppN (mkConst ``Or.inr) #[sides[0]!,sides[1]!,right]
+  if let .forallE name domain body info := goal then
+    return ← withLocalDecl name info domain fun hypothesis => do
+      let inner := body.instantiate1 hypothesis
+      let saved ← Term.saveState
+      let proof ← try solveGeometryPremise inner (facts.push hypothesis) catch _ => do
+        saved.restore
+        -- A checked absent local modality makes a fresh-modal premise
+        -- vacuous. This uses only the exact same cursor's Bool equality.
+        unless domain.isAppOfArity ``Eq 3 do throwError "unproved geometric implication"
+        let sides := domain.getAppArgs
+        unless sides[0]! == Lean.mkConst ``Bool && sides[2]! == Lean.mkConst ``Bool.true do
+          throwError "unproved geometric implication"
+        let absentGoal ← mkEq sides[1]! (mkConst ``Bool.false)
+        let some absent ← exactGeometryFact absentGoal facts |
+          throwError "unproved fresh-modal premise"
+        let impossible ← mkAppM ``discoveryBoolImpossible #[sides[1]!,absent,hypothesis]
+        pure (mkAppN (mkConst ``False.elim [Level.zero]) #[inner,impossible])
+      mkLambdaFVars #[hypothesis] proof
+  if goal.isAppOfArity ``Eq 3 then
+    let sides := goal.getAppArgs
+    if ← withReducible (isDefEq sides[1]! sides[2]!) then
+      return ← mkEqRefl sides[1]!
+  throwError "no original checked source fact proves {goal}"
+
+-- All remaining proof premises of the original branch theorem are
+-- discharged by its actual source facts. A non-Proposition parameter
+-- (the original role-reader return values) is inferred from its exact
+-- equality premise, never filled with a default.
+private partial def finishGeometryReceipt (term : Expr) (facts : Array Expr) : TermElabM Expr := do
+  let type ← instantiateMVars (← inferType term)
+  if let .forallE _ domain _ _ := type then
+    let arg ← if ← Meta.isProp domain then solveGeometryPremise domain facts
+      else mkFreshExprMVar domain
+    return ← finishGeometryReceipt (mkApp term arg) facts
+  let complete ← instantiateMVars term
+  if complete.hasMVar then throwError "predicate step has an unproved geometry/data premise"
+  return complete
+
+private theorem discoveredModalTrue {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (cursor : Cursor s) (previous : Option (Cursor s))
+    (actual : cursor.annotatedModal = true) :
+    (if cursor.annotatedModal then some cursor else previous) = some cursor := by simp [actual]
+
+private theorem discoveredModalFalse {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (cursor : Cursor s) (previous : Option (Cursor s))
+    (actual : cursor.annotatedModal = false) :
+    (if cursor.annotatedModal then some cursor else previous) = previous := by simp [actual]
+
+-- Normalize only the checked modal result field. The equality is
+-- transported by congruence through the original private state and
+-- success constructors, not by re-running or inventing the source state.
+private def normalizeDiscoveredModal (expected : Name × Nat) (step : WalkStepProof)
+    (current previous : Expr) (facts : Array Expr) : TermElabM WalkStepProof := do
+  let annotation ← mkAppM ``Cursor.annotatedModal #[current]
+  let presentType ← mkEq annotation (mkConst ``Bool.true)
+  let absentType ← mkEq annotation (mkConst ``Bool.false)
+  let update ← if let some present ← exactGeometryFact presentType facts then
+      mkAppM ``discoveredModalTrue #[current,previous,present]
+    else if let some absent ← exactGeometryFact absentType facts then
+      mkAppM ``discoveredModalFalse #[current,previous,absent]
+    else throwError "missing checked local modality"
+  let equation ← inferType step.proof
+  let rhs := equation.getAppArgs[2]!.headBeta
+  let transition := rhs.getAppArgs.back!
+  let state := transition.getAppArgs.back!
+  let fields := state.getAppArgs
+  unless fields.size ≥ 7 do throwError "unexpected predicate continuation constructor"
+  let i := fields.size-4
+  let some modal := fields[i]? | throwError "missing predicate continuation modality"
+  let modalType ← inferType modal
+  let congress ← withLocalDeclD `checkedModal modalType fun value => do
+    let rebuiltState := mkAppN state.getAppFn (fields.set! i value)
+    let transitionArgs := transition.getAppArgs
+    let rebuiltTransition := mkAppN transition.getAppFn
+      ((transitionArgs.extract 0 (transitionArgs.size-1)).push rebuiltState)
+    let resultArgs := rhs.getAppArgs
+    let rebuilt := mkAppN rhs.getAppFn
+      ((resultArgs.extract 0 (resultArgs.size-1)).push rebuiltTransition)
+    let motive ← mkLambdaFVars #[value] rebuilt
+    mkAppM ``congrArg #[motive,update]
+  let proof ← mkAppM ``Eq.trans #[step.proof,congress]
+  readWalkStep expected proof
+
+private def actualStateFields (previous : WalkStepProof) : TermElabM (Array Expr) := do
+  let state := previous.next.headBeta
+  let fields := state.getAppArgs
+  unless fields.size ≥ 7 do throwError "unexpected private predicate walk state"
+  return fields.extract (fields.size-7) fields.size
+
+private def cursorForDiscovery (points : List (Nat × Expr)) (id : Nat) : TermElabM Expr := do
+  let some found := points.find? (fun point => point.1 == id) |
+    throwError "discovered occurrence {id} has no supplied checked source cursor"
+  return found.2
+
+-- This generator only selects original proved branch schemas. Every
+-- cursor, state and branch premise comes from the real source and the
+-- preceding checked receipt. Unsupported shapes fail explicitly.
+private def generateWalkReceipts (verb : Expr) (route : List (Nat × Nat × List Nat × Bool))
+    (points : List (Nat × Expr)) (facts : Array Expr) : TermElabM (Array WalkStepProof) := do
+  let expected ← originalWalkReader
+  let cursorType ← inferType verb
+  let emptyOption ← mkAppOptM ``Option.none #[some cursorType]
+  let emptyList ← mkAppOptM ``List.nil #[some cursorType]
+  let mut steps : Array WalkStepProof := #[]
+  for (currentId,parentId,children,finished) in route do
+    let current ← cursorForDiscovery points currentId
+    let parent ← cursorForDiscovery points parentId
+    let previous := steps.back?
+    let fields ← match previous with
+      | none => pure #[verb,emptyOption,emptyOption,emptyOption,emptyList,emptyList,emptyList]
+      | some step => actualStateFields step
+    unless ← sameSourceTerm current fields[0]! do
+      throwError "discovered step is disconnected from the checked prior source state"
+    let stateArgs := fields.extract 1 7
+    let step ← match children,finished with
+      | [marker,head,target],false =>
+        if previous.isNone && head == currentId then do
+          let marker ← cursorForDiscovery points marker
+          let target ← cursorForDiscovery points target
+          let rule ← mkAppM ``predicateWalkStep_initialObjectAndAdverb #[verb,parent,marker,target]
+          readWalkStep expected (← finishGeometryReceipt rule facts)
+        else if target == currentId then do
+          let left ← cursorForDiscovery points marker
+          let punctuation ← cursorForDiscovery points head
+          let rule ← mkAppM ``predicateWalkStep_rightProjection
+            (#[verb,left,punctuation,current,parent] ++ stateArgs)
+          let step ← readWalkStep expected (← finishGeometryReceipt rule facts)
+          normalizeDiscoveredModal expected step current fields[3]! facts
+        else throwError "unsupported discovered three-part predicate projection"
+      | [head,punct],true =>
+        unless head == currentId do throwError "unsupported discovered terminal predicate projection"
+        let punctuation ← cursorForDiscovery points punct
+        let rule ← mkAppM ``predicateWalkStep_subjectlessSentence
+          (#[verb,current,parent,punctuation] ++ stateArgs)
+        readWalkStep expected (← finishGeometryReceipt rule facts)
+      | _,_ => throwError "unsupported discovered predicate proof schema at source {currentId}"
+    steps := steps.push step
+  return steps
+
+-- Proof-only entry. The trace and coordinate roster are closed hints
+-- obtained from the actual reader. Every emitted receipt is still an
+-- application of the original theorem with checked source facts.
+syntax (name := assembleDiscoveredWalkTerm) "assemble_discovered_walk "
+  term:max ", " term:max ", " term:max ", " term:max ", "
+  "[" term,* "]" ", " term:max ", " "[" term,* "]" : term
+@[term_elab assembleDiscoveredWalkTerm] meta unsafe def elabAssembleDiscoveredWalk : TermElab :=
+  fun stx _expected => do
+    match stx with
+    | `(assemble_discovered_walk $route, $fuel, $verb, $ids, [$cursors,*], $coordinates, [$facts,*]) =>
+      let routeExpr ← instantiateMVars (← elabTermEnsuringType route
+        (toTypeExpr (Option (List (Nat × Nat × List Nat × Bool)))))
+      let idsExpr ← instantiateMVars (← elabTermEnsuringType ids (toTypeExpr (List Nat)))
+      if routeExpr.hasFVar || idsExpr.hasFVar || routeExpr.hasMVar || idsExpr.hasMVar then
+        throwError "actual predicate discovery and coordinates must be closed hints"
+      let some actual ← evalExpr (Option (List (Nat × Nat × List Nat × Bool)))
+        (toTypeExpr (Option (List (Nat × Nat × List Nat × Bool)))) routeExpr |
+          throwError "original predicate reader did not discover a successful walk"
+      let actualIds ← evalExpr (List Nat) (toTypeExpr (List Nat)) idsExpr
+      let selected ← cursors.getElems.mapM fun cursor => elabTerm cursor none
+      unless actualIds.length == selected.size && decide actualIds.Nodup do
+        throwError "invalid predicate discovery coordinate roster"
+      let verbExpr ← elabTerm verb none
+      let cursorType ← inferType verbExpr
+      let roster ← mkListLit cursorType selected.toList
+      let projection ← withLocalDeclD `sourceCursor cursorType fun cursor => do
+        mkLambdaFVars #[cursor] (← mkAppM ``Cursor.id #[cursor])
+      let projected ← mkAppM ``List.map #[projection,roster]
+      let coordinateType ← mkEq projected idsExpr
+      let coordinateProof ← elabTermEnsuringType coordinates (some coordinateType)
+      let mut evidence : Array Expr := #[]
+      for fact in facts.getElems do
+        evidence := evidence ++ (← expandGeometryFact (← elabTerm fact none))
+      let spare ← elabTerm fuel (some (mkConst ``Nat))
+      let steps ← generateWalkReceipts verbExpr actual (actualIds.zip selected.toList) evidence
+      let some last := steps.back? | throwError "original predicate discovery returned no steps"
+      unless last.finished do throwError "original predicate discovery did not finish"
+      let assembled ← assembleChecked spare last (steps.toList.reverse.drop 1)
+      -- Retain the exact coordinate equality as an ordinary checked proof
+      -- argument even though the final theorem needs only the source steps.
+      -- A wrong coordinate/cursor association cannot pass by being unused.
+      let guarded ← withLocalDeclD `coordinates coordinateType fun checked =>
+        mkLambdaFVars #[checked] assembled (usedOnly := false)
+      return mkApp guarded coordinateProof
+    | _ => throwUnsupportedSyntax
 
 end CnLaw.Syntax.Static

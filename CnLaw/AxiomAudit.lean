@@ -563,6 +563,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Cursor.governingLeaves_selectedGroup
 #print axioms CnLaw.Syntax.Static.Cursor.governingLeaves_selectedHead
 #print axioms CnLaw.Syntax.Static.Cursor.governingLeaves_terminal
+#print axioms CnLaw.Syntax.Static.Cursor.inheritedDistributiveClauseScopes_noParent
 #print axioms CnLaw.Syntax.Static.Cursor.predicateContentFor_none_fromWalk
 #print axioms CnLaw.Syntax.Static.Cursor.predicationFor_default
 #print axioms CnLaw.Syntax.Static.predicateWalkStep_initialObjectAndAdverb

@@ -302,6 +302,38 @@ private structure PredicateWalkState (s : Selected db key) where
   obliques : List (Cursor s)
   roleNodes : List (Cursor s)
 
+/-- A finite clause retains its own participants and operator. Only an
+explicitly distributive clausal prefix of the actual enclosing coordinated
+sentence may apply to its members. The ordinary coordination parser owns
+membership and modifier geometry, including the intervening punctuation.
+Collective or unresolved material never becomes a per-clause premise. -/
+def Cursor.inheritedDistributiveClauseScopes (clause verb : Cursor s)
+    (attachment : Option (AttachmentChoice s)) : Except Failure (List (Cursor s)) := do
+  let some host := clause.parent? | return []
+  let label := clause.node.row.grammar
+  let enclosing := host.node.row.grammar
+  unless label.category == .S && !label.adjunction &&
+      [none,some UD.DepRel.conj].contains label.dependency &&
+      enclosing.category == .S && !enclosing.adjunction do return []
+  let some parts := host.children | throw .invalidTree
+  let branches := parts.filter fun part =>
+    part.node.row.grammar.category == .S && !part.node.row.grammar.adjunction
+  let shared := fun (part : Cursor s) =>
+    let g := part.node.row.grammar
+    g.adjunction && g.dependency == some .advcl && g.distribution == .distributive
+  unless branches.length > 1 && parts.any shared do return []
+  let some group := host.coordination | throw .wrongSource
+  unless group.members.map (·.id) == branches.map (·.id) do throw .wrongSource
+  let some applicable := group.modifiersFor clause | throw .wrongSource
+  return applicable.filter fun scope => shared scope &&
+    !attachment.any (fun choice => choice.host.id == scope.id &&
+      !(choice.target.node.start ≤ verb.id && verb.id ≤ choice.target.id))
+
+theorem Cursor.inheritedDistributiveClauseScopes_noParent (clause verb : Cursor s)
+    (attachment : Option (AttachmentChoice s)) (root : clause.parent? = none) :
+    clause.inheritedDistributiveClauseScopes verb attachment = .ok [] := by
+  simp [Cursor.inheritedDistributiveClauseScopes,root] <;> rfl
+
 -- Each original parent iteration is a single checked step. A completed
 -- result stops the same walk; every conflict, failed role reader and
 -- attachment check below is retained exactly once.
@@ -471,7 +503,9 @@ private def predicateWalkStep (verb : Cursor s) (boundary : Option (Cursor s))
       if let some governor := governingModal parent then
         if modal.isSome then throw .conflict
         modal := some governor.operator
-      return .inr ⟨(if controlled.isSome then controlled else subject),object,modal,scopes.reverse,none,obliques.reverse,roleNodes.reverse⟩
+      let inherited ← parent.inheritedDistributiveClauseScopes verb attachment
+      return .inr ⟨(if controlled.isSome then controlled else subject),object,modal,
+        scopes.reverse ++ inherited,none,obliques.reverse,roleNodes.reverse⟩
     if atBoundary then
       if parts.any (·.node.row.grammar.dependency == some .csubj) then throw .wrongSource
       let subject ← match actors with
@@ -497,6 +531,34 @@ private def predicateWalk (verb : Cursor s) (boundary : Option (Cursor s))
     | .ok (.inl next) => predicateWalk verb boundary retainObliques attachment allowSubjectless n next
 termination_by structural fuel
 
+-- Proof discovery only: observe the coordinate sequence of the original
+-- step, discarding its semantic result. This never participates in the
+-- production reader or interprets a different grammar/model. A proof
+-- tool must still prove every actual original step independently.
+private def discoverPredicateSteps (verb : Cursor s) (fuel : Nat) (state : PredicateWalkState s) :
+    Except Failure (List (Nat × Nat × List Nat × Bool)) :=
+  match fuel with
+  | 0 => .error .invalidTree
+  | n+1 => do
+    let next ← predicateWalkStep verb none true none true state
+    let some parent := state.current.parent? | throw .invalidTree
+    let some children := parent.children | throw .invalidTree
+    let coordinates := (state.current.id,parent.id,children.map (·.id))
+    match next with
+    | .inr _ => return [(coordinates.1,coordinates.2.1,coordinates.2.2,true)]
+    | .inl continuation =>
+      let rest ← discoverPredicateSteps verb n continuation
+      return (coordinates.1,coordinates.2.1,coordinates.2.2,false) :: rest
+termination_by structural fuel
+
+/-- Actual default walk geometry for proof discovery. No legal content
+or proof is supplied by this coordinate-only hint. -/
+def Cursor.predicateWalkDiscovery (verb : Cursor s) :
+    Except Failure (List (Nat × Nat × List Nat × Bool)) := do
+  unless verb.predicativeLeaf do throw .wrongSource
+  discoverPredicateSteps verb (s.record.tree.index.nodes.size - verb.id)
+    ⟨verb,none,none,none,[],[],[]⟩
+
 -- One common terminal clause shape: the existing path reaches a
 -- subjectless sentence with its one direct verbal body and a separate
 -- punctuation leaf. Inner roles and modalities already bound by the
@@ -515,7 +577,8 @@ theorem predicateWalkStep_subjectlessSentence (verb current parent punctuation :
     (children : parent.children = some [current,punctuation])
     (punctuationCategory : punctuation.node.row.grammar.category = .lex .PUNCT)
     (punctuationDependency : punctuation.node.row.grammar.dependency = none)
-    (punctuationAdjunction : punctuation.node.row.grammar.adjunction = false) :
+    (punctuationAdjunction : punctuation.node.row.grammar.adjunction = false)
+    (noInherited : parent.inheritedDistributiveClauseScopes verb none = .ok []) :
     predicateWalkStep verb none true none true
       ⟨current,controlled,object,modal,scopes,obliques,roleNodes⟩ =
       .ok (.inr ⟨controlled,object,modal,scopes.reverse,none,obliques.reverse,roleNodes.reverse⟩) := by
@@ -525,7 +588,7 @@ theorem predicateWalkStep_subjectlessSentence (verb current parent punctuation :
   simp [predicateWalkStep,currentCategory,currentDependency,currentAdjunction,noController,
     noCurrentModal,parentFound,parentCategory,parentDependency,noParentModal,children,
     punctuationCategory,punctuationDependency,punctuationAdjunction,
-    Cursor.governingPredicateProjection,Cursor.localAuxiliaryModal,governingModal,
+    Cursor.governingPredicateProjection,Cursor.localAuxiliaryModal,governingModal,noInherited,
     List.forIn_cons,guard,bind,Except.bind,Option.bind,pureOk,preserved] <;> rfl
 
 -- The initial step of an actual lexical predicate with a single
