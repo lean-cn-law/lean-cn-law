@@ -23,7 +23,7 @@ formalized_article preamble
     | PUNCT "。"
 
   | S paragraph1.sentence2 source "1[2]"
-    | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
+    | NOUN "中国各族人民" .nsubj export_term chineseEthnicPeoplesTerm => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
     | VERB
       | VERB
         | ADV "共同" .advmod, { adjunctDistribution := .collective }

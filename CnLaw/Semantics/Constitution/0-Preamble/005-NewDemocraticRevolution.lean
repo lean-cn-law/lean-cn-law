@@ -22,7 +22,7 @@ formalized_article preamble
       | PROPN "中国共产党" export_term cpcTerm => model party : ObjectId := ⟨"cn-cpc"⟩
     | VERB
       | VERB "领导" => model leadPeoples : ObjectId := ⟨"cn.preamble.leadChineseEthnicPeoples"⟩
-      | NOUN "中国各族人民" .obj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
+      | NOUN "中国各族人民" .obj => use_term preamble.paragraph1.sentence2.chineseEthnicPeoplesTerm as ethnicPeoples
     | PUNCT "，"
     | S .adjunction .advcl
       | SCONJ "在" .mark
@@ -55,7 +55,7 @@ formalized_article preamble
         model timeRelation : Tense.Connective.Relation := .since =>
           model discourseAnchor : ReferentConstraint := .precedingSentence
     | PUNCT "，"
-    | NOUN "中国人民" .nsubj => model chinesePeople : ObjectId := ⟨"cn.preamble.chinesePeople"⟩
+    | NOUN "中国人民" .nsubj => use_term preamble.paragraph2.sentence2.chinesePeopleTerm as chinesePeople
     | VERB
       | VERB
         | VERB "掌握" => model acquirePower : ObjectId := ⟨"cn.preamble.acquireStatePower"⟩

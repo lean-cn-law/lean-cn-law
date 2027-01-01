@@ -84,7 +84,7 @@ formalized_article preamble
 
   | S plaHistory source "6[4]"
     | NOUN .nsubj
-      | NOUN "中国人民" => model chinesePeople : ObjectId := ⟨"cn.preamble.chinesePeople"⟩
+      | NOUN "中国人民" => use_term preamble.paragraph2.sentence2.chinesePeopleTerm as chinesePeople
       | CCONJ "和"
       | PROPN "中国人民解放军" .conj export_term plaTerm =>
           model pla : ObjectId := ⟨"cn-pla"⟩

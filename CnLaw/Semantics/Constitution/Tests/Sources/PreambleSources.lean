@@ -822,6 +822,45 @@ private def firstTermSourcesAt (e : Edition) : Option Bool := do
   let .error .missingEvidence := actual.cursor.objectReference | return false
   return true) == some true
 
+-- The two different political/historical collectives retain independent
+-- first-source identities; later source occurrences refer to these in each
+-- selected edition, never to Article 2 or to "全中国人民".
+private def peopleFirstSourcesAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  let former := if [.enacted1982,.amended1988].contains e then `paragraph7.sentence3
+    else `paragraph7.sentence4
+  for (firstOwner,term,written,field,word,expected,owners) in [
+      (`paragraph1.sentence2,`chineseEthnicPeoplesTerm,
+        `preamble.paragraph1.sentence2.chineseEthnicPeoplesTerm,`ethnicPeoples,"中国各族人民",
+        (⟨"cn.preamble.chineseEthnicPeoples"⟩ : ObjectId),
+        [`paragraph5.sentence1,`paragraph7.sentence1,former]),
+      (`paragraph2.sentence2,`chinesePeopleTerm,
+        `preamble.paragraph2.sentence2.chinesePeopleTerm,`chinesePeople,"中国人民",
+        ⟨"cn.preamble.chinesePeople"⟩,
+        [`paragraph4.sentence2,`paragraph5.sentence2,`plaHistory,`literalStruggleDuty])] do
+    let first ← (db.atEdition (bodyKey firstOwner) e).toOption
+    let origin ← (first.term (firstOwner ++ term)).toOption
+    guard (origin.spelling == word && origin.origin.objectId.toOption == some expected)
+    for owner in owners do
+      let selected ← (db.atEdition (bodyKey owner) e).toOption
+      let hit ← (query selected (owner ++ field)).toOption
+      let cite ← (hit.cursor.resolve written).toOption
+      guard (cite.targetKey == bodyKey firstOwner && cite.term == firstOwner ++ term &&
+        cite.target.ref == selected.ref && cite.origin.id == origin.origin.id &&
+        hit.cursor.spelling == word && hit.cursor.objectId.toOption == some expected &&
+        hit.cursor.modality.isNone)
+  return true
+#guard supportedEditions.all fun e => peopleFirstSourcesAt e == some true
+#guard (show Option Bool from do
+  let db ← (registryFor [Paragraph04.preamble,Paragraph05.preamble]).toOption
+  let a ← (db.atEdition (bodyKey `paragraph4.sentence2) .enacted1982).toOption
+  let b ← (db.atEdition (bodyKey `paragraph5.sentence1) .enacted1982).toOption
+  let chinese ← (query a `paragraph4.sentence2.chinesePeople).toOption
+  let ethnic ← (query b `paragraph5.sentence1.ethnicPeoples).toOption
+  let .error .missingEvidence := chinese.cursor.objectReference | none
+  let .error .missingEvidence := ethnic.cursor.objectReference | none
+  return true) == some true
+
 -- China in the historical narrative is a continuing historical polity,
 -- not the distinct PRC legal person established later in paragraph five.
 private def historicalCountryAt (e : Edition) : Option Bool := do

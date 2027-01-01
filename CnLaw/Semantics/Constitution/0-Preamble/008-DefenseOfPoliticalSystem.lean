@@ -37,7 +37,7 @@ formalized_article preamble
     | PUNCT "。"
 
   | S literalStruggleDuty source "8[2]"
-    | NOUN "中国人民" .nsubj => model chinesePeople : ObjectId := ⟨"cn.preamble.chinesePeople"⟩
+    | NOUN "中国人民" .nsubj => use_term preamble.paragraph2.sentence2.chinesePeopleTerm as chinesePeople
     | ADP .adjunction .obl
       | ADP "对"
       | NOUN .obl

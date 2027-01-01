@@ -34,7 +34,7 @@ formalized_article preamble
     | PUNCT "，"
     | NOUN .nsubj
       | S .adjunction .acl
-        | NOUN "中国人民" .nsubj => model chinesePeople : ObjectId := ⟨"cn.preamble.chinesePeople"⟩
+        | NOUN "中国人民" .nsubj => use_term preamble.paragraph2.sentence2.chinesePeopleTerm as chinesePeople
         | VERB "反对" => model opposeOldRule : ObjectId := ⟨"cn.preamble.opposeImperialismFeudalism"⟩
         | NOUN .obj
           | NOUN "帝国主义" => model imperialism : ObjectId := ⟨"cn.preamble.imperialism"⟩

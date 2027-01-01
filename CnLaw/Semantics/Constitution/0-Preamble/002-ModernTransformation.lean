@@ -75,7 +75,7 @@ formalized_article preamble
     | PUNCT "。"
 
   | S paragraph2.sentence2 source "2[2]"
-    | NOUN "中国人民" .nsubj => model chinesePeople : ObjectId := ⟨"cn.preamble.chinesePeople"⟩
+    | NOUN "中国人民" .nsubj export_term chinesePeopleTerm => model chinesePeople : ObjectId := ⟨"cn.preamble.chinesePeople"⟩
     | NOUN "为国家独立、民族解放和民主自由" .obl => model struggleGoals : ObjectId := ⟨"cn.preamble.independenceLiberationFreedomGoals"⟩
     | VERB
       | VERB

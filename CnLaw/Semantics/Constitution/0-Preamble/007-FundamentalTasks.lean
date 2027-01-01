@@ -20,7 +20,7 @@ formalized_article preamble
       | PROPN "中国共产党" .nsubj => use_term preamble.paragraph5.sentence1.cpcTerm as party
       | VERB
         | VERB "领导" => model leadPeoples : ObjectId := ⟨"cn.preamble.leadChineseEthnicPeoples"⟩
-        | NOUN "中国各族人民" .obj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
+        | NOUN "中国各族人民" .obj => use_term preamble.paragraph1.sentence2.chineseEthnicPeoplesTerm as ethnicPeoples
       | PUNCT "，"
       | NOUN "在马克思列宁主义、毛泽东思想的指引下" .obl => model historicalGuidance : ObjectId := ⟨"cn.preamble.marxMaoHistoricalGuidance"⟩
       | PUNCT "，"
@@ -52,7 +52,7 @@ formalized_article preamble
       | PROPN "中国共产党" .nsubj => use_term preamble.paragraph5.sentence1.cpcTerm as party
       | VERB
         | VERB "领导" => model leadPeoples : ObjectId := ⟨"cn.preamble.leadChineseEthnicPeoples"⟩
-        | NOUN "中国各族人民" .obj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
+        | NOUN "中国各族人民" .obj => use_term preamble.paragraph1.sentence2.chineseEthnicPeoplesTerm as ethnicPeoples
       | PUNCT "，"
       | NOUN "在马克思列宁主义、毛泽东思想的指引下" .obl => model historicalGuidance : ObjectId := ⟨"cn.preamble.marxMaoHistoricalGuidance"⟩
       | PUNCT "，"
@@ -110,7 +110,7 @@ formalized_article preamble
     | PUNCT "。"
 
   | S paragraph7.sentence3 source "7[3]" retained_from .enacted1982 through .amended1988
-    | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
+    | NOUN "中国各族人民" .nsubj => use_term preamble.paragraph1.sentence2.chineseEthnicPeoplesTerm as ethnicPeoples
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
       | ADV "继续" .advmod => model continuation1 : Aspect.Phasal := .continuation
@@ -226,7 +226,7 @@ formalized_article preamble
     | PUNCT "。"
 
   | S paragraph7.sentence4 source "7[4]" retained_from .amended1993 through .amended1993
-    | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
+    | NOUN "中国各族人民" .nsubj => use_term preamble.paragraph1.sentence2.chineseEthnicPeoplesTerm as ethnicPeoples
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
       | ADV "继续" .advmod => model continuation1 : Aspect.Phasal := .continuation
@@ -289,7 +289,7 @@ formalized_article preamble
     | PUNCT "。"
 
   | S paragraph7.sentence4 source "7[4]" retained_from .amended1999 through .amended1999
-    | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
+    | NOUN "中国各族人民" .nsubj => use_term preamble.paragraph1.sentence2.chineseEthnicPeoplesTerm as ethnicPeoples
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
       | ADV "继续" .advmod => model continuation1 : Aspect.Phasal := .continuation
@@ -356,7 +356,7 @@ formalized_article preamble
     | PUNCT "。"
 
   | S paragraph7.sentence4 source "7[4]" retained_from .amended2004 through .amended2004
-    | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
+    | NOUN "中国各族人民" .nsubj => use_term preamble.paragraph1.sentence2.chineseEthnicPeoplesTerm as ethnicPeoples
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
       | ADV "继续" .advmod => model continuation1 : Aspect.Phasal := .continuation
@@ -427,7 +427,7 @@ formalized_article preamble
     | PUNCT "。"
 
   | S paragraph7.sentence4 source "7[4]" retained_from .amended2018
-    | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
+    | NOUN "中国各族人民" .nsubj => use_term preamble.paragraph1.sentence2.chineseEthnicPeoplesTerm as ethnicPeoples
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
       | ADV "继续" .advmod => model continuation1 : Aspect.Phasal := .continuation
