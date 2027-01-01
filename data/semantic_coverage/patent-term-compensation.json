@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_003",
+    "article": "42",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentTermAndCompensation",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentTermAndCompensation.art42_invention_term_iff"
+  }
+]
