@@ -1,0 +1,170 @@
+[
+  {
+    "law_id": "cn_03_001",
+    "article": "200",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod",
+    "theorem": "CnLaw.Semantics.ConstructionPricePriority.interp41_calendar_gap"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "201",
+    "module": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.StatutoryTimePeriod",
+    "theorem": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.StatutoryTimePeriod.civil_art201_vs_art204_start_day_rule"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "204",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod",
+    "theorem": "CnLaw.Semantics.ConstructionPricePriority.no_roll"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "204",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod",
+    "theorem": "CnLaw.Semantics.ConstructionPricePriority.pending_exception"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "204",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod",
+    "theorem": "CnLaw.Semantics.ConstructionPricePriority.ordinary_roll"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "278",
+    "module": "CnLaw.Semantics.CivilCommercial.Property.OwnersVoting",
+    "theorem": "CnLaw.Semantics.OwnersVoting.enhanced_matters_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "278",
+    "module": "CnLaw.Semantics.CivilCommercial.Property.OwnersVoting",
+    "theorem": "CnLaw.Semantics.OwnersVoting.numerical_result_true_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "278",
+    "module": "CnLaw.Semantics.CivilCommercial.Property.OwnersVoting",
+    "theorem": "CnLaw.Semantics.OwnersVoting.participation_boundary_examples"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "560",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.DebtAllocation",
+    "theorem": "CnLaw.Semantics.ContractDebtAllocation.designation_overrides_statutory_order"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "560",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.DebtAllocation",
+    "theorem": "CnLaw.Semantics.ContractDebtAllocation.confirmed_statutory_route"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "560",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.DebtAllocation",
+    "theorem": "CnLaw.Semantics.ContractDebtAllocation.less_security_first"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "560",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.DebtAllocation",
+    "theorem": "CnLaw.Semantics.ContractDebtAllocation.heavier_burden_first"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "560",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.DebtAllocation",
+    "theorem": "CnLaw.Semantics.ContractDebtAllocation.earlier_due_first"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "560",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.DebtAllocation",
+    "theorem": "CnLaw.Semantics.ContractDebtAllocation.equal_priority_is_proportional"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "561",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Payment",
+    "theorem": "CnLaw.Semantics.ContractPayment.statutoryAllocation_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "561",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Payment",
+    "theorem": "CnLaw.Semantics.ContractPayment.fees_before_interest_and_principal"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "561",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Payment",
+    "theorem": "CnLaw.Semantics.ContractPayment.interest_before_principal"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "565",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Termination",
+    "theorem": "CnLaw.Semantics.ContractTermination.art565_notice_cure_and_litigation_concrete"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "565",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Termination",
+    "theorem": "CnLaw.Semantics.ContractTermination.art565_cure_performance_prevents_auto_termination"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "566",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Termination",
+    "theorem": "CnLaw.Semantics.ContractTermination.art566_not_terminated_yields_none"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "566",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.Termination",
+    "theorem": "CnLaw.Semantics.ContractTermination.art566_breach_and_guarantor_default_rules"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "793",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CompensationReference",
+    "theorem": "CnLaw.Semantics.CompensationReference.art793_basis_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "807",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriority",
+    "theorem": "CnLaw.Semantics.ConstructionPricePriority.art807_unsuitable_project_denied"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "899",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyCollection",
+    "theorem": "CnLaw.Semantics.CustodyCollection.depositor_anytime"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "899",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyCollection",
+    "theorem": "CnLaw.Semantics.CustodyCollection.unbounded_request"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "899",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyCollection",
+    "theorem": "CnLaw.Semantics.CustodyCollection.asymmetry_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "900",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyCollection",
+    "theorem": "CnLaw.Semantics.CustodyCollection.due_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "900",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CustodyCollection",
+    "theorem": "CnLaw.Semantics.CustodyCollection.separate_accounts"
+  }
+]
