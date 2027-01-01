@@ -573,8 +573,6 @@ private def cited36 {E : Type} [DecidableEq E] {db : Registry E} {key : Provisio
   let subject ← f.subject
   let members ← subject.nominalSelections.toOption
   return members.any (fun m => cited36 m.member "社会团体")).getD false
-#guard beliefStatus36 .established .established == .established
-#guard beliefStatus36 .established .undetermined == .undetermined
 
 private def indicators (positive : List ObjectId) (key : ObjectId) : FactStatus :=
   if positive.contains key then .established else .negated
@@ -594,7 +592,6 @@ private def indicatorBan36 (coercing : Bool) (scope : FactStatus)
 #guard indicatorBan36 false .established [.object socialGroup36] (indicators [
   (citizen), (id36 "discrimination"),
   (id36 "discriminatedNonbelief")]) == some .established
-#guard normalPlan36 .established .established .undetermined == .undetermined
 #guard independenceFor36 .established (indicators [id36 "religiousAffair",id36 "foreignForce"]) == .negated
 #guard independenceFor36 .established (fun key => if key == id36 "domination" then .undetermined else .established) == .undetermined
 

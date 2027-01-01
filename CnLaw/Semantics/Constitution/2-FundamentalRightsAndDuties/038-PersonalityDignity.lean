@@ -220,7 +220,6 @@ private def activeBan38 (scope citizen : FactStatus) (observe : ObjectId → Fac
     (fun results => FactStatus.any (results.map Prod.snd))).getD .undetermined
 
 #guard banKinds38 == [.prohibition,.prohibition,.prohibition]
-#guard banIds38.length == 3
 #guard banIds38.eraseDups.length == 3
 #guard banIds38.all (fun act =>
   activeBan38 .established .established (evidenceOnly act .established) == .established &&

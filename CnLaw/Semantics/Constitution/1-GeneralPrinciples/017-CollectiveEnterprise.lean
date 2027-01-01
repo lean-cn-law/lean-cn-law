@@ -375,7 +375,6 @@ private def scope17 (e : Edition) (member law plan requested : FactStatus) :=
 #guard scope17 .amended2018 .established .undetermined .established .established == some .undetermined
 #guard scope17 .enacted1982 .established .established .undetermined .established == some .undetermined
 #guard scope17 .amended1993 .established .established .undetermined .established == some .established
-#guard scope17 .amended2018 .established .undetermined .established .established == some .undetermined
 #guard HistoricalCorpus.supportedEditions.all fun e => states17.all fun member => states17.all fun law =>
   states17.all fun plan => states17.all fun requested =>
     scope17 e member law plan requested == some ((member.and (law.and (if newer e then .established else plan))).and requested)

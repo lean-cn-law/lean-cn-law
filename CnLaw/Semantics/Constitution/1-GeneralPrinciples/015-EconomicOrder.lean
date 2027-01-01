@@ -259,7 +259,6 @@ private def new15 : List Edition := [.amended1993,.amended1999,.amended2004,.ame
 private def sources15 := (HistoricalCorpus.checkedSites inputs15 article15).getD []
 #guard sources15.length == 18
 private def prohibitions15 := sources15.filter (·.identity == article15.key `prohibitDisorder)
-#guard prohibitions15.length == 6
 #guard prohibitions15.map (·.source.provision.paragraph) == ["2","2","3","3","3","3"]
 private def fieldIdentity15 (e : Edition) (owner field : Lean.Name) : Option ObjectId := do
   let db ← (HistoricalCorpus.registryFor inputs15).toOption

@@ -758,7 +758,6 @@ private def article32Records := (source.items.filter fun row =>
 -- extracts the compliance subclause of that same sentence, not a new source.
 #guard article32Records.map (·.2.kind) == [.right, .duty, .permission]
 #guard article32Records.map (·.2.cond) == [[], [], ["因为政治原因要求避难"]]
-#guard article32Records.length == 3
 #guard article32Records[0]?.any (fun r => some (r.1, r.2.quote) == article32Texts[0]?)
 #guard article32Records[1]?.any (fun r =>
   r.1 == "1" && (article32Texts[0]?.map (·.2.endsWith r.2.quote)).getD false)

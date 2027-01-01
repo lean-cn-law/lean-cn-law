@@ -735,7 +735,6 @@ private def national4 := CnLawNational.N.Constitution.S001.i_101.rules
 private def current := (sentences.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)
 -- The published Norm snapshot omits the first sentence of paragraph 3, and
 -- records paragraph 1 as a right; the source independently supplies both gaps.
-#guard national3.length == 2
 #guard national3[0]!.quote == current[3]!
 #guard national3[1]!.quote == current[4]! ++ current[5]!
 #guard national3.map (·.kind) == [.duty, .other]

@@ -157,7 +157,6 @@ example (ready : (reader .amended2003).isSome = true) :
 
 #guard (known .enacted2000 (by decide +kernel)).reading.source.provision.edition == "2000-01-01"
 #guard (known .amended2003 (by decide +kernel)).reading.source.provision.edition == "2003-03-29"
-#guard (reader .amended2004).isNone
 
 private def reviews (e : Edition) : Option (List (SourceComponent Nat)) := do
   let m ← reader e

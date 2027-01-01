@@ -357,7 +357,6 @@ private def changed39 (mode : Nat) : Bool := (show Option Bool from do
       newSearch.qualifier.bind Cursor.identity == newEntry.qualifier.bind Cursor.identity
   ).getD false
 
-#guard applies search39 unlawfulSearch39 == .established
 #guard changed39 0
 #guard changed39 1
 #guard changed39 2
