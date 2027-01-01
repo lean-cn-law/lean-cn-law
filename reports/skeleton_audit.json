@@ -2235,6 +2235,24 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "express_market_administration_measures",
+      "title_zh": "快递市场管理办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 57,
+      "paragraphs": 87,
+      "items": 51,
+      "open_texture_articles": 26,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 3,
+        "fairnessOrGoodFaith": 2,
+        "discretionaryMay": 14,
+        "reasonableScope": 7,
+        "severityThreshold": 6
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "foreign_related_civil_law",
       "title_zh": "中华人民共和国涉外民事关系法律适用法",
       "norm_level": "nationalLaw",
@@ -2777,15 +2795,15 @@
     }
   ],
   "totals": {
-    "corpora_count": 176,
-    "articles": 7114,
+    "corpora_count": 177,
+    "articles": 7171,
     "unnumbered_sections": 10,
-    "paragraphs": 10760,
-    "items": 4212,
-    "open_texture_articles": 2404,
+    "paragraphs": 10847,
+    "items": 4263,
+    "open_texture_articles": 2430,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1638,
-    "in_scope_resolved_refs": 1638,
+    "resolved_refs": 1644,
+    "in_scope_resolved_refs": 1644,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,

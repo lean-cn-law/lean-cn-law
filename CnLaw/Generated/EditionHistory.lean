@@ -62,6 +62,7 @@ def editionVersion_enterprise_annuity_fund : Version := ⟨"enterprise_annuity_f
 def editionVersion_enterprise_annuity_measures : Version := ⟨"enterprise_annuity_measures", "enterprise_annuity_measures", "5aef772159c52fc9be30725616c6ddd8f9e4ca46db5a91dd8feb5be499cec99f", 20180201, none⟩
 def editionVersion_enterprise_bankruptcy_law : Version := ⟨"enterprise_bankruptcy_law", "enterprise_bankruptcy_law", "1f33e8f164cb67787f6cde3f2912a32db50b60db7425ea087b74a4ea1214a485", 20070601, none⟩
 def editionVersion_enterprise_pension_survivor_measures : Version := ⟨"enterprise_pension_survivor_measures", "enterprise_pension_survivor_measures", "a160bc00e8def74916533f0f4be8da6f92e1016b937eaf2604d5a31ef485d42d", 20210901, none⟩
+def editionVersion_express_market_administration_measures : Version := ⟨"express_market_administration_measures", "express_market_administration_measures", "f99e257c7f0ad1b452b2feb5e68d3ebfad6963f63a422bc77a49916a94159b03", 20240301, none⟩
 def editionVersion_facial_recognition_rules : Version := ⟨"facial_recognition_rules", "facial_recognition_rules", "09a1b4e7faf1ee8541eba152061c26905964fd9ce53aaa0414dc4c559dde650b", 20210801, none⟩
 def editionVersion_flexible_retirement_interim_measures : Version := ⟨"flexible_retirement_interim_measures", "flexible_retirement_interim_measures", "a148c332bfca31683da69259cbd6a62b3c61a2d592917d25594a36cc7872ad55", 20250101, none⟩
 def editionVersion_foreign_related_civil_law : Version := ⟨"foreign_related_civil_law", "foreign_related_civil_law", "854748b8a6d93e48c6bf88e4207cb7adeda061be8d1cffb351dc4e204979fda9", 20110401, none⟩
@@ -242,6 +243,7 @@ def versions : List Version := [
   editionVersion_enterprise_annuity_measures,
   editionVersion_enterprise_bankruptcy_law,
   editionVersion_enterprise_pension_survivor_measures,
+  editionVersion_express_market_administration_measures,
   editionVersion_facial_recognition_rules,
   editionVersion_flexible_retirement_interim_measures,
   editionVersion_foreign_related_civil_law,

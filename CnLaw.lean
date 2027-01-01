@@ -302,6 +302,7 @@ import CnLaw.Generated.Economic.CertifiedPublicAccountantsLaw2027
 import CnLaw.Generated.Economic.CompetitiveConsultationMeasures
 import CnLaw.Generated.Economic.CreditReportingRegulation
 import CnLaw.Generated.Economic.DrugMedicalFoodAdReviewMeasures
+import CnLaw.Generated.Economic.ExpressMarketAdministrationMeasures
 import CnLaw.Generated.Economic.GenerativeAiServiceInterimMeasures
 import CnLaw.Generated.Economic.GovProcurementNonTenderMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementAgencyMeasures

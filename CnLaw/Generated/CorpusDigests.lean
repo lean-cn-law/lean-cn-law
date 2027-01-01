@@ -147,6 +147,7 @@ def corpusDigest? : String → Option String
   | "detention_center_regulation" => some "91eff192088642ef76afdfbd957b5f126c8517312c182de83c6d9bf3928c1895"
   | "drug_medical_food_ad_review_measures" => some "abaf7effbdc8028b051b53d3f6632166f883aad89c93cd607f9b95bdb31f2f76"
   | "earthquake_forecast_administration_regulation" => some "a1e5b5e6b41c6a917c6bb3cd8e6cc618e639c411d6fe1012cca35dc32278d86e"
+  | "express_market_administration_measures" => some "f99e257c7f0ad1b452b2feb5e68d3ebfad6963f63a422bc77a49916a94159b03"
   | "foreign_related_civil_law" => some "854748b8a6d93e48c6bf88e4207cb7adeda061be8d1cffb351dc4e204979fda9"
   | "generative_ai_service_interim_measures" => some "3df56a091010fa3a80137c4b6e541b3006a29bda56403a9ed3b15cf40bf168c5"
   | "gov_procurement_non_tender_measures" => some "5de24fac53a48e61f0f5ae34f3f2c24478589b55f9d2192a0f899d7822585e50"

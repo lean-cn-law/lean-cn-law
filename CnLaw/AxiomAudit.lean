@@ -1058,6 +1058,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.enterprise_bankruptcy_law_numbering_ok
 #print axioms CnLaw.Generated.enterprise_pension_survivor_measures_increasing_ok
 #print axioms CnLaw.Generated.enterprise_pension_survivor_measures_numbering_ok
+#print axioms CnLaw.Generated.express_market_administration_measures_increasing_ok
+#print axioms CnLaw.Generated.express_market_administration_measures_numbering_ok
 #print axioms CnLaw.Generated.facial_recognition_rules_increasing_ok
 #print axioms CnLaw.Generated.facial_recognition_rules_numbering_ok
 #print axioms CnLaw.Generated.flexible_retirement_interim_measures_increasing_ok
