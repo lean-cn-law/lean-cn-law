@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_09_009",
+    "article": "1",
+    "module": "CnLaw.Semantics.Procedural.PeopleMediation.Purpose",
+    "theorem": "CnLaw.Semantics.Procedural.PeopleMediation.Purpose.art1_purpose_iff"
+  }
+]
