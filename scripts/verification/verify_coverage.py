@@ -90,6 +90,18 @@ SEMANTIC_RUNNERS = {
     },
 }
 
+# The same fixed-tree regression contract also covers executable fixtures
+# whose actual runner supplies CLI arguments and checks native output. They
+# are not compile-only fixtures and must not be counted as such.
+COMMAND_RUNNERS = {
+    path: "scripts/tests/authoring/test_export_selected_review.py"
+    for path in (
+        "tests/fixtures/authoring/review/CurrentReviewPacketFixture.lean",
+        "tests/fixtures/authoring/review/SelectedPilotReviewCommand.lean",
+    )
+}
+REGRESSION_RUNNERS = {**SEMANTIC_RUNNERS, **COMMAND_RUNNERS}
+
 DOCUMENTED_EXEMPTIONS: dict[str, dict[str, str]] = {
     "CnLawNormVerify/AxiomAudit.lean": {
         "scope": "Generated independent-verification-layer axiom audit manifest (#2064)",
@@ -98,11 +110,13 @@ DOCUMENTED_EXEMPTIONS: dict[str, dict[str, str]] = {
     },
     **{
         path: {
-            "scope": f"Compile-time semantics regression for {Path(path).stem}",
-            "reason": "Standalone test outside lean_lib roots; its regression builds imports and compiles this file.",
+            "scope": f"{'Executable command' if path in COMMAND_RUNNERS else 'Compile-time semantics'} regression for {Path(path).stem}",
+            "reason": ("Standalone command outside lean_lib roots; its regression builds imports, executes the real command with its arguments, and checks selected source output."
+                       if path in COMMAND_RUNNERS else
+                       "Standalone test outside lean_lib roots; its regression builds imports and compiles this file."),
             "alternative_check": f"{runner} + fixed-blob purity scan",
         }
-        for path, runner in SEMANTIC_RUNNERS.items()
+        for path, runner in REGRESSION_RUNNERS.items()
     },
     "scripts/norm_verify_witnesses.lean": {
         "scope": "NormVerify witness template assembled into CnLaw/Generated/*/NormVerify.lean",
@@ -647,7 +661,7 @@ def assert_all_classified(
     for old, new in MIGRATED_PATHS:
         if old in plan.snapshot.blobs and new in plan.snapshot.blobs:
             issues.append(f"Duplicate migrated paths for one verification target: {old}, {new}")
-    for source, runner in SEMANTIC_RUNNERS.items():
+    for source, runner in REGRESSION_RUNNERS.items():
         if source in plan.exemptions and runner not in plan.default_unit_tests:
             issues.append(f"{source} requires its regression runner {runner}")
     missing_explicit = sorted(set(EXPLICIT_E2E_TESTS) - set(plan.explicit_e2e_tests))
@@ -1085,7 +1099,7 @@ def check_independent_purity(plan: CoveragePlan, root: Path = ROOT) -> None:
         (rel_path, plan.independent_blobs[mod])
         for mod, rel_path in sorted(plan.independent_norm_verify.items(), key=lambda kv: kv[1])
     ]
-    for rel_path in (*PILOT_PATHS, *SEMANTIC_RUNNERS, "tests/fixtures/review-proof/CnLaw/Fixture.lean"):
+    for rel_path in (*PILOT_PATHS, *REGRESSION_RUNNERS, "tests/fixtures/review-proof/CnLaw/Fixture.lean"):
         if rel_path in plan.exemptions:
             entries.append((rel_path, plan.exemptions[rel_path]["blob_sha"]))
     sorry_pat = re.compile(r"\b(sorry|admit|native_decide)\b")

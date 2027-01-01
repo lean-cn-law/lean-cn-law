@@ -516,6 +516,40 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, source + ": contains sorry"):
             verify_coverage.check_independent_purity(plan(), self.root)
 
+    def test_command_fixture_requires_actual_runner_and_pure_fixed_blob(self) -> None:
+        from dataclasses import replace
+        contracts = verify_coverage.COMMAND_RUNNERS
+        self.assertTrue(contracts)
+        for source in contracts:
+            path = self.root / source
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("def main (_ : List String) : IO Unit := pure ()\n", encoding="utf-8")
+        for runner in set(contracts.values()):
+            path = self.root / runner
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.root / "scripts/tests/test_sample.py", path)
+        # Ensure the synthetic nested runner is discoverable by unittest.
+        package = self.root / "scripts/tests/authoring/__init__.py"
+        package.touch()
+        _git(self.root, "add", *contracts, *set(contracts.values()), package.relative_to(self.root).as_posix())
+        _git(self.root, "commit", "-qm", "registered command fixture")
+        plan, _, _ = self._baseline_plan_and_evidence()
+        verify_coverage.assert_all_classified(plan)
+        verify_coverage.check_independent_purity(plan, self.root)
+        def classify(blobs):
+            return verify_coverage.classify_tree(replace(plan.snapshot, blobs=blobs), self.root)
+        impure = self.root / "impure-command.txt"
+        impure.write_text("example : True := by sorry\n", encoding="utf-8")
+        bad_blob = _git(self.root, "hash-object", "-w", impure.name).strip()
+        for source, runner in contracts.items():
+            self.assertIn(runner, plan.exemptions[source]["alternative_check"])
+            blobs = dict(plan.snapshot.blobs)
+            del blobs[runner]
+            with self.assertRaisesRegex(RuntimeError, runner):
+                verify_coverage.assert_all_classified(classify(blobs))
+            with self.assertRaisesRegex(RuntimeError, source + ": contains sorry"):
+                verify_coverage.check_independent_purity(classify({**plan.snapshot.blobs, source: bad_blob}), self.root)
+
     def test_migrated_fixed_tree_requires_exact_paths_runners_and_pure_blobs(self) -> None:
         from dataclasses import replace
 

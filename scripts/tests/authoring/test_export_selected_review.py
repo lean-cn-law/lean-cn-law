@@ -1,10 +1,11 @@
 from pathlib import Path
 import json
 import tempfile
+import subprocess
 import unittest
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from export_selected_review import checked_packet, checked_row, render_selected, sha
+from export_selected_review import checked_packet, checked_row, checked_edition, render_selected, sha
 from verify_static_batch import archive_signature, publish
 
 
@@ -73,6 +74,64 @@ class SelectedReviewCommandTests(unittest.TestCase):
         row["grammarReview"]["schema"] = 1
         with self.assertRaises(ValueError):
             checked_row(json.dumps(row), "2018", "owner")
+
+    def test_real_native_review_command_source_scope(self):
+        # Exercise the actual two private-subset command programs, not a
+        # hand-written packet or self-derived expected owner roster. The
+        # fixture verifies the independently registered source archive.
+        from check_term_import_cycles import header_imports
+        root = Path(__file__).resolve().parents[3]
+        packet_fixture = "tests/fixtures/authoring/review/CurrentReviewPacketFixture.lean"
+        pilot_fixture = "tests/fixtures/authoring/review/SelectedPilotReviewCommand.lean"
+        selected_command = "CnLawNormVerify/SelectedReviewCommand.lean"
+        imports = header_imports(root, [packet_fixture, pilot_fixture, selected_command])
+        from lean_module_path import source_path_for_module
+        modules = sorted(module for module in set().union(*imports)
+                         if (root / source_path_for_module(module)).is_file())
+        self.assertTrue(modules, "fixtures must import actual project modules")
+        subprocess.run(["lake", "build", *modules], cwd=root, check=True)
+
+        def invoke(command, *args, reject=None):
+            proc = subprocess.run(["lake", "env", "lean", "-j1", "--run", command, *args],
+                                  cwd=root, text=True, encoding="utf-8", capture_output=True)
+            if reject is not None:
+                self.assertNotEqual(proc.returncode, 0, proc.stdout)
+                self.assertIn(reject, proc.stdout + proc.stderr)
+                return None
+            self.assertEqual(proc.returncode, 0, proc.stdout[-2000:] + proc.stderr[-2000:])
+            return proc.stdout
+
+        def rows(stdout, law, edition, expected):
+            result = checked_edition(stdout, edition)
+            self.assertTrue(all(row["source"]["law"] == law for row in result))
+            self.assertCountEqual([(row["source"]["articleKey"], tuple(row["source"]["position"]["path"]),
+                                    row["source"]["identity"]) for row in result], expected)
+            return {row["source"]["identity"]: row for row in result}
+
+        # Fixed independent printed positions and genuine stable owners for
+        # these deliberately bounded sample inputs (not a whole-law roster).
+        exact = [("1", (1,1), "9:cn_01_0018:article1stateNature"),
+                 ("1", (2,1), "9:cn_01_0018:article1fundamentalSystem"),
+                 ("1", (2,2), "9:cn_01_0018:article1partyLeadership"),
+                 ("1", (2,3), "9:cn_01_0018:article1prohibitUndermine"),
+                 ("43", (1,1), "9:cn_01_0019:article43rightToRest"),
+                 ("43", (2,1), "9:cn_01_0019:article43supportRest")]
+        with tempfile.TemporaryDirectory() as folder:
+            packet = str(Path(folder) / "private.bin")
+            invoke(packet_fixture, packet)
+            self.assertGreater(Path(packet).stat().st_size, 0)
+            result = rows(invoke(selected_command, packet, "2", "2018-03-11", "--all-provisions"),
+                          "cn_01_001", "2018-03-11", exact)
+            for identity in (exact[0][2], exact[4][2]):
+                self.assertEqual(checked_row(invoke(selected_command, packet, "2", "2018-03-11", identity),
+                                             "2018-03-11", identity), result[identity])
+            invoke(selected_command, packet, "3", "2018-03-11", "--all-provisions", reject="wrong accepted article roster")
+            invoke(selected_command, packet, "2", "not-registered", "--all-provisions", reject="missing or ambiguous edition reference")
+        rows(invoke(pilot_fixture, "cn_03_001", "2020-05-28"), "cn_03_001", "2020-05-28",
+             [("965", (1,1), "9:cn_03_00110:article965brokerage"),
+              ("1124", (2,1), "9:cn_03_00111:article1124acceptance")])
+        rows(invoke(pilot_fixture, "cn_07_007", "2016-07-02"), "cn_07_007", "2016-07-02",
+             [("67", (1,1), "9:cn_07_0079:article67outletPenalty")])
 
     def test_existing_workbench_renderer(self):
         # Same renderer path and source geometry as a production selected row.
