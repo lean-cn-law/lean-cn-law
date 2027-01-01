@@ -62,7 +62,14 @@ theorem edition_and_path :
       v.corpusId == Generated.ShanghaiEnterprisePensionNotice.statute.id &&
       some v.firstDay == basis.effectiveDate &&
       v.ending.map Prod.fst == basis.endDate &&
-      v.ending.map Prod.snd == some .expired) = true := by decide
+      v.ending.map Prod.snd == some .expired) = true := by
+  refine ⟨by decide, ?_⟩
+  refine List.any_eq_true.mpr ⟨Generated.EditionHistory.editionVersion_shanghai_enterprise_pension_notice,
+    ?_, by decide⟩
+  -- Prove membership one constructor at a time; do not reduce every unrelated predicate.
+  unfold Generated.EditionHistory.versions
+  apply List.mem_append_left
+  repeat first | exact List.Mem.head _ | apply List.Mem.tail
 
 /-- Equivalently, the same combined total must cover every represented tier. -/
 theorem longest_standard (a b d : Nat) :

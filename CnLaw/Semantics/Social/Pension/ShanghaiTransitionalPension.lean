@@ -87,7 +87,13 @@ theorem edition_window_matches :
       v.corpusId == Generated.ShanghaiEnterprisePensionNotice.statute.id &&
       some v.firstDay == basis.effectiveDate &&
       v.ending.map Prod.fst == basis.endDate &&
-      v.ending.map Prod.snd == some .expired) = true := by decide
+      v.ending.map Prod.snd == some .expired) = true := by
+  refine List.any_eq_true.mpr ⟨Generated.EditionHistory.editionVersion_shanghai_enterprise_pension_notice,
+    ?_, by decide⟩
+  -- Prove membership one constructor at a time; do not reduce every unrelated predicate.
+  unfold Generated.EditionHistory.versions
+  apply List.mem_append_left
+  repeat first | exact List.Mem.head _ | apply List.Mem.tail
 
 /-- Cross-multiplication establishes each exact statutory component in fen. -/
 theorem components_exact (years wage booked : Nat) :
