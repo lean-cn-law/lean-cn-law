@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_015",
+    "article": "2",
+    "module": "CnLaw.Semantics.Constitutional.Assembly.ScopeAndDefinitions",
+    "theorem": "CnLaw.Semantics.Constitutional.Assembly.ScopeAndDefinitions.art2_territorial_scope_iff"
+  }
+]
