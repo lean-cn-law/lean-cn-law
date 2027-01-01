@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_019",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitutional.ConsularPrivileges.PrivateOccupationProhibition",
+    "theorem": "CnLaw.Semantics.Constitutional.ConsularPrivileges.PrivateOccupationProhibition.art25_private_occupation_prohibition_iff"
+  }
+]
