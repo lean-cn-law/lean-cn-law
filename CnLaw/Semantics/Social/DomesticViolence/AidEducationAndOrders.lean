@@ -156,6 +156,8 @@ theorem art22_legal_education_edges :
 
 @[legal_model] structure Art22CounselingFacts where
   isListedOrganization : FactStatus
+  personIsPerpetratorOfDomesticViolence : FactStatus
+  isDomesticViolenceVictim : FactStatus
   counselingIsNecessary : FactStatus
   deriving DecidableEq, Repr
 
@@ -164,29 +166,43 @@ theorem art22_legal_education_edges :
   ⟨{ source := .inEdition ⟨"cn_06_023", "2016-03-01"⟩ 22 "1"
        "工会、共产主义青年团、妇女联合会、残疾人联合会、居民委员会、村民委员会等应当对实施家庭暴力的加害人进行法治教育，必要时可以对加害人、受害人进行心理辅导。"
      methods := [.literal]
-     conclusion := "列举组织在必要时，获授权对加害人、受害人进行心理辅导；组织非列举或非必要时授权不成立。"
-     scopeNote := "只核第22条心理辅导授权：本模型 .established 表示获授权可进行心理辅导，不表示实际必须进行；组织范围及必要性认定由外部核定。"
-     externalFacts := ["是否属于工会、共产主义青年团、妇女联合会、残疾人联合会、居民委员会、村民委员会等", "是否必要时"] },
+     conclusion := "本条所列组织等在必要时可以对加害人、受害人进行心理辅导。就同一拟受辅导人核验，两种身份任一成立即可满足对象条件。"
+     scopeNote := "仅核第22条后半段的授权。授权成立不产生必须辅导的义务，授权不成立也不排除其他依据。组织范围、对象身份和必要性由外部核实。"
+     externalFacts := ["组织是否属于第22条规定的范围", "拟受辅导人是否为实施家庭暴力的加害人", "该人是否为家庭暴力受害人", "对该人进行心理辅导是否必要"] },
    fun f =>
-     f.isListedOrganization.and f.counselingIsNecessary⟩
+     f.isListedOrganization.and
+       ((f.personIsPerpetratorOfDomesticViolence.or f.isDomesticViolenceVictim).and
+         f.counselingIsNecessary)⟩
 
 theorem art22_counseling_iff (f : Art22CounselingFacts) :
     art22Counseling.expected f = .established ↔
-      (f.isListedOrganization = .established ∧ f.counselingIsNecessary = .established) := by
+      (f.isListedOrganization = .established ∧
+       (f.personIsPerpetratorOfDomesticViolence = .established ∨
+        f.isDomesticViolenceVictim = .established) ∧
+       f.counselingIsNecessary = .established) := by
   unfold art22Counseling
-  simp only [FactStatus.and_eq_established_iff]
+  simp only [FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff]
 
 theorem art22_counseling_negated_iff (f : Art22CounselingFacts) :
     art22Counseling.expected f = .negated ↔
-      (f.isListedOrganization = .negated ∨ f.counselingIsNecessary = .negated) := by
+      (f.isListedOrganization = .negated ∨
+       (f.personIsPerpetratorOfDomesticViolence = .negated ∧
+        f.isDomesticViolenceVictim = .negated) ∨
+       f.counselingIsNecessary = .negated) := by
   unfold art22Counseling
-  simp only [FactStatus.and_eq_negated_iff]
+  simp only [FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
 
 theorem art22_counseling_edges :
-    art22Counseling.expected ⟨.established, .established⟩ = .established ∧
-    art22Counseling.expected ⟨.negated, .established⟩ = .negated ∧
-    art22Counseling.expected ⟨.established, .negated⟩ = .negated ∧
-    art22Counseling.expected ⟨.undetermined, .established⟩ = .undetermined := by
+    art22Counseling.expected ⟨.established, .established, .negated, .established⟩ = .established ∧
+    art22Counseling.expected ⟨.established, .negated, .established, .established⟩ = .established ∧
+    art22Counseling.expected ⟨.established, .undetermined, .established, .established⟩ = .established ∧
+    art22Counseling.expected ⟨.established, .negated, .negated, .established⟩ = .negated ∧
+    art22Counseling.expected ⟨.established, .negated, .undetermined, .established⟩ = .undetermined ∧
+    art22Counseling.expected ⟨.established, .undetermined, .undetermined, .established⟩ = .undetermined ∧
+    art22Counseling.expected ⟨.negated, .established, .negated, .established⟩ = .negated ∧
+    art22Counseling.expected ⟨.established, .negated, .established, .negated⟩ = .negated ∧
+    art22Counseling.expected ⟨.undetermined, .established, .negated, .established⟩ = .undetermined ∧
+    art22Counseling.expected ⟨.established, .negated, .established, .undetermined⟩ = .undetermined := by
   decide
 
 @[legal_model] structure Art27Facts where
