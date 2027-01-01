@@ -128,7 +128,7 @@ formalized_article article3
       ({ conclusion := "列名机关均与人民代表大会具有本款的三项关系。",
          scopeNote := "不由这三项关系推断同级机关或个案任免、报告及监督程序。" })
     | NOUN .nsubj as listedOrgans
-      | NOUN "国家行政机关" =>
+      | NOUN "国家行政机关" export_term administrativeOrganTerm =>
           model administration : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩) =>
             { explanation := "国家行政机关属于本款列明的机关类别；不在此认定个案中的行政权限。" }
       | PUNCT "、"
@@ -377,7 +377,7 @@ private def sameEditionPrint3 (requested supplied : Edition) : Bool := (show Opt
 
 private def termExports3 (e : Edition) : Bool := (show Option Bool from do
   let db ← (HistoricalCorpus.registryFor inputs).toOption
-  for (key,words) in [(`democraticCentralism,["国家机构","民主集中制"]),(`representativeOrigin,["民主选举"]),(`centralLocalDivision,[])] do
+  for (key,words) in [(`democraticCentralism,["国家机构","民主集中制"]),(`representativeOrigin,["民主选举"]),(`stateOrganAccountability,["国家行政机关"]),(`centralLocalDivision,[])] do
     let s ← (db.atEdition (article3.key key) e).toOption
     let g ← Geometry.ofIndex s.record.tree.index
     let terms := s.record.tree.index.nodes.toList.zipIdx.filterMap fun (node,i) =>

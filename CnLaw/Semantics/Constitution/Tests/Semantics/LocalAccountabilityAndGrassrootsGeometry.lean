@@ -9,6 +9,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdminis
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
@@ -38,6 +39,7 @@ private def inputs := [
   CnLaw.Semantics.Constitution.Preamble.Paragraph13.preamble,
   CnLaw.Semantics.Constitution.GeneralPrinciple.article1,
   CnLaw.Semantics.Constitution.GeneralPrinciple.article2,
+  CnLaw.Semantics.Constitution.GeneralPrinciple.article3,
   CnLaw.Semantics.Constitution.EthnicRelations.article4,
   CnLaw.Semantics.Constitution.RuleOfLaw.article5,
   CnLaw.Semantics.Constitution.GeneralPrinciple.article30,

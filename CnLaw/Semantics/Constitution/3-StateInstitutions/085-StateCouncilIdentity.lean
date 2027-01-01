@@ -46,9 +46,7 @@ formalized_article article85
           | ADJ "最高" .amod =>
               model administrativeRank : ObjectId := ⟨"cn.constitution.art85.administrativeRank"⟩ =>
                 { explanation := "这里的最高属于行政层级。" }
-          | NOUN "国家行政机关" =>
-              model administration : CnLaw.Objects.ObjectRef :=
-                (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩) =>
+          | NOUN "国家行政机关" => use_term stateOrganAccountability.administrativeOrganTerm as administration =>
                 { explanation := "行政机关类别，与国务院的具体机关身份分别表示。" }
     | PUNCT "。"
 
@@ -81,15 +79,25 @@ private def categories (epoch : Edition) : Option Bool := do
   let db ← (HistoricalCorpus.registryFor [article3,article85]).toOption
   let first ← (db.atEdition (article3.key `stateOrganAccountability) epoch).toOption
   let second ← (db.atEdition (article85.key `identity) epoch).toOption
-  let one ← (← (query first `stateOrganAccountability.administration).toOption).cursor.binding
-  let two ← (← (query second `identity.administration).toOption).cursor.binding
+  let origin ← (query first `stateOrganAccountability.administration).toOption
+  let actual ← (query second `identity.administration).toOption
+  let one ← origin.cursor.binding
+  let two ← actual.cursor.binding
+  let citation ← (actual.cursor.resolve `stateOrganAccountability.administrativeOrganTerm).toOption
+  guard (citation.targetKey == first.record.site.identity && citation.target.record.site == first.record.site &&
+    citation.target.edition == epoch && citation.origin.id == origin.id &&
+    citation.origin.spelling == actual.cursor.spelling && actual.cursor.objectId.toOption.isNone)
   let some (.category domain category) := one.referent | none
   guard (domain.key == "cn.classification.state-organ" && category.key == "prc.state_administrative_organ")
   guard (one.referent == two.referent && first.record.site != second.record.site)
   guard (two.referent != some (.object category))
   guard (two.referent != some (.category ⟨"classification.compatibility.organization-type"⟩ category))
   guard (two.referent != some (.category domain ⟨"prc.state-administrative-organ"⟩))
-  return true
+  let missing ← (HistoricalCorpus.registryFor [article85]).toOption
+  let unavailable ← (missing.atEdition (article85.key `identity) epoch).toOption
+  let lost ← (query unavailable `identity.administration).toOption
+  let .error .missingEvidence := lost.cursor.resolve `stateOrganAccountability.administrativeOrganTerm | none
+  return lost.cursor.objectReference.toOption.isNone && unavailable.record.site == second.record.site
 #guard HistoricalCorpus.supportedEditions.all fun e => categories e == some true
 end SelectedScope85
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article85] article85).getD []

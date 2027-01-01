@@ -62,7 +62,7 @@ formalized_article article110
         | ADP "对" => model accountabilityTarget : ArgumentStructure.ThetaRole := .goal
         | NOUN .obl
           | NOUN "上一级" .nmod => model upper : ObjectId := ⟨"cn.relation.immediatelySuperiorLevel"⟩ => { explanation := "直接上一级。" }
-          | NOUN "国家行政机关" => model recipient : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩) => { explanation := "上一级国家行政机关。" }
+          | NOUN "国家行政机关" => use_term stateOrganAccountability.administrativeOrganTerm as recipient => { explanation := "上一级国家行政机关。" }
         , { adjunctDistribution := .distributive }
       | VERB
         | VERB "负责" => model accountable := congressAccountability.accountable => { explanation := "负责。" }
@@ -84,7 +84,7 @@ formalized_article article110
           | ADV "统一" .advmod => model unifiedDirection : LexicalModifier := .unifiedDirection
           | VERB "领导" => model lead : ObjectId := ⟨"cn.constitution.art110.unifiedLeadership"⟩ => { explanation := "国务院统一领导关系。" }
           | ADP "下的"
-        | NOUN "国家行政机关" => model category := superiorAccountability.recipient => { explanation := "国家行政机关类别。" }
+        | NOUN "国家行政机关" => use_term stateOrganAccountability.administrativeOrganTerm as category => { explanation := "国家行政机关类别。" }
     | PUNCT "，"
     | VERB .conj model dutyKind : NKind := .duty
       | ADV "都" .advmod => model universalConcord := councilDirection.all
@@ -99,6 +99,7 @@ end CnLaw.Semantics.Constitution.StateInstitution
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«110-LocalGovernmentAccountability»
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 import CnLaw.Kernel.Syntax.Tree.Predication
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
@@ -122,6 +123,29 @@ private def nationwide110 (e : Edition) : Option Bool := do
   guard (unbound.cursor.resolve `preamble.paragraph5.sentence1.prcTerm).toOption.isNone
   return true
 #guard supportedEditions.all fun e => nationwide110 e == some true
+
+private def administration110 (e : Edition) : Option Bool := do
+  let first := GeneralPrinciple.article3
+  let db ← (registryFor [first,article110]).toOption
+  let missing ← (registryFor [article110]).toOption
+  let origin ← (db.atEdition (first.key `stateOrganAccountability) e).toOption
+  let term ← (origin.term `stateOrganAccountability.administrativeOrganTerm).toOption
+  let expected : CnLaw.Objects.ObjectRef :=
+    .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩
+  guard (term.origin.objectReference.toOption == some expected)
+  for (owner,field) in [(`superiorAccountability,`recipient),(`councilDirection,`category)] do
+    let chosen ← (db.atEdition (article110.key owner) e).toOption
+    let absent ← (missing.atEdition (article110.key owner) e).toOption
+    let actual ← (query chosen (owner ++ field)).toOption
+    let lost ← (query absent (owner ++ field)).toOption
+    let citation ← (actual.cursor.resolve `stateOrganAccountability.administrativeOrganTerm).toOption
+    let .error .missingEvidence := lost.cursor.resolve `stateOrganAccountability.administrativeOrganTerm | none
+    guard (citation.target.record.site == origin.record.site && citation.target.edition == e &&
+      citation.origin.id == term.origin.id && term.spelling == actual.cursor.spelling &&
+      actual.cursor.objectReference.toOption == some expected && actual.cursor.objectId.toOption.isNone &&
+      lost.cursor.objectReference.toOption.isNone && chosen.record.site == absent.record.site)
+  return true
+#guard supportedEditions.all fun e => administration110 e == some true
 
 private def concord110 (e : Edition) : Option Bool := do
   let db ← (registryFor [article110]).toOption
