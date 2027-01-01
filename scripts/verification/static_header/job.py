@@ -80,9 +80,49 @@ def manifest(candidates=None):
         if candidates is not None and f.suffix=='.lean':
             return scan_source(f,candidates)
         return h(f)
-    names=['compiler.py','job.py','controls.py','native_controls.py','resident_broker.py','resident_relay.c']
+    names=['compiler.py','job.py','controls.py','native_controls.py','resident_broker.py','resident_relay.c','source_seal.py','shared_qualification.py']
     check(all(h(tools/n)==h(root/'scripts/verification/static_header'/n) for n in names),'reviewed adapter source copy drift')
     return {str(f):seal_input(f) for f in [*paths,*(tools/n for n in names)]}
+class _SharedSourceSeal:
+    # Created only by shared_source_seal after the original protected CI
+    # checks. No cross-job, disk-loaded or caller-supplied receipt is used.
+    def __init__(self,context,files,approval):
+        self.context=context;self.files=files;self.seal=fingerprint(files);self.approval=approval;self.active=True
+        self.rosters=[]
+    def verify_active(self,approval):
+        check(self.active and approval==self.approval and
+              trusted_trial_context(os.environ,approval=approval)==self.context,
+              'shared source seal no longer matches protected job')
+    def sources_for(self,paths):
+        from source_seal import CONFIG, ADAPTERS
+        for name in [*paths,*CONFIG,*ADAPTERS]:
+            p=root/name
+            check(p.resolve(strict=True)==p and p.is_file() and self.files.get(str(p))==h(p),
+                  'requested source or common adapter changed')
+        return dict(candidate=self.context['candidate'],requested=list(paths),sources=self.files)
+    def register(self, receipt):
+        self.rosters.append(receipt)
+
+@contextmanager
+def shared_source_seal(*,approval):
+    """One actual full start/end seal per reviewed CI checkout.
+    Keep each law receipt provisional until this context exits successfully;
+    full stock/proof/history checks and original authoritative CI stay required.
+    """
+    ctx=trusted_trial_context(os.environ,approval=approval)
+    started=time.monotonic();files=manifest()
+    scope=_SharedSourceSeal(ctx,files,approval);scope.initial_seconds=time.monotonic()-started
+    try:
+        yield scope
+    finally:
+        scope.active=False
+        started=time.monotonic()
+        check(files==manifest() and scope.seal==fingerprint(files) and trusted_trial_context(os.environ,approval=approval)==ctx,
+              'reviewed shared source changed before job completion')
+        scope.final_seconds=time.monotonic()-started
+    print('Reviewed shared source seal completed '+json.dumps(dict(candidate=ctx['candidate'],
+          source=scope.seal,initial_seconds=scope.initial_seconds,final_seconds=scope.final_seconds,rosters=scope.rosters),sort_keys=True),flush=True)
+
 def preparation_targets(resident):
     targets=['CnLawTools.HeaderCache.Detect','cnlaw-static-header']
     if resident:targets.append('cnlaw-static-resident')
@@ -154,17 +194,22 @@ def resident_cpu_limit():
     import resident_broker
     return resident_broker.cpu_capacity(maximum=3)
 
-def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,compiler,workers=2,trim_header=False):
+def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,compiler,workers=2,trim_header=False,shared=None):
     # Same exact compiler adapter and same already-qualified private broker.
     # The actual Lake launcher owns all output, traces and build hashes.
     prepared_start=time.monotonic()
-    check(files==manifest(),'source change before launch')
+    if shared is None:check(files==manifest(),'source change before launch')
+    else:
+        check(mode=='--cold' and resident and files is shared.files,'invalid scoped launch')
+        shared.verify_active(shared.approval)
+        shared_policy=shared.sources_for(paths)
     sealed=time.monotonic()
     lean=checked_discovered_compiler(compiler)
     toolchain_ready=time.monotonic()
     policy=dict(lean=str(lean),lean_sha=compiler['sha'],root=str(root),job=fingerprint([seal,uuid.uuid4().hex]),ab=mode=="--ab",
                 headers={str(root/x['path']):headers[str(root/x['path'])] for x in chosen},
                 sources={str(root/x['path']):files[str(root/x['path'])] for x in chosen})
+    if shared is not None:policy['sharedSourceSeal']=shared_policy
     check(not trim_header or resident,'trimmed header requires resident mode')
     if trim_header:policy['trimmedHeaderReuse']=True
     shim=private/'compile';env=dict(env)
@@ -176,7 +221,13 @@ def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,
     else:
         shutil.copyfile(tools/'compiler.py',shim);shim.chmod(0o700)
         check(h(shim)==files[str(tools/'compiler.py')],'compiler adapter changed')
-    (private/'policy.json').write_text(json.dumps(policy))
+    # Keep the complete job-seal map in the same-process broker only.
+    # The trusted native Lake driver receives the candidate and requested
+    # roots, never a reusable full-source authorization file.
+    disk_policy=dict(policy)
+    if shared is not None:
+        disk_policy['sharedSourceSeal']={k:shared_policy[k] for k in ('candidate','requested')}
+    (private/'policy.json').write_text(json.dumps(disk_policy))
     (private/'names').write_text('\n'.join(paths)+'\n')
     native=root/'.lake/build/bin/cnlaw-static-header'
     check(native.is_file() and native.resolve()==native and os.access(native,os.X_OK),'missing native header verification driver')
@@ -262,7 +313,7 @@ def cold_receipts(paths,chosen,files,reports):
         else:warm+=1
     return dict(native_profile=native_phase_profile(reports),context_detail_seconds={k:sum(r["contextSeconds"][k] for r in reports) for k in ("resolve","region_prepare","other")},adapter_seconds={k:sum(r["adapterSeconds"][k] for r in reports) for k in ("context","queue","beforeLoad","afterLoad","outputs","other")},native_phase_seconds={k:sum(r["phaseNs"][i] for r in reports)/1e9 for i,k in enumerate(("frontend","olean","ilean","c"))},requested=len(paths),eligible=len(eligible),resident=len(names),ordinary_fallback=len(paths)-len(names),ordinary_comparisons=ordinary,warm_only=warm,trace_sha=fingerprint(traces),resident_receipts_sha=fingerprint(sorted(reports,key=lambda r:r['module'])),phase_seconds={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','resident')})
 
-def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False):
+def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False,shared=None):
     """Reviewed exact cold roster, no prewarmed or externally supplied native artifacts.
 
     Caller prepares actual dependencies, verifies absent outputs, then retains
@@ -277,19 +328,33 @@ def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False)
           "trimmed header requires reviewed Linux resident history mode")
     ctx=trusted_trial_context(os.environ,approval=approval)
     check(paths and len(paths)==len(set(paths)),'empty or duplicate cold source roster')
-    started=time.monotonic();files=manifest();seal=fingerprint(files);initial_sealed=time.monotonic()
+    started=time.monotonic()
+    if shared is None:files=manifest()
+    else:
+        check(isinstance(shared,_SharedSourceSeal),'unverified shared source seal')
+        shared.verify_active(approval)
+        shared.sources_for(paths)
+        files=shared.files
+    seal=fingerprint(files) if shared is None else shared.seal;initial_sealed=time.monotonic()
     from lean_module_path import module_name_for_path,source_path_for_module
     for p in paths:
         q=P(p);check(not q.is_absolute() and q.as_posix()==p and source_path_for_module(module_name_for_path(q)).as_posix()==p and str(root/q) in files,'unreviewed cold source')
     with tempfile.TemporaryDirectory(prefix='lean-local-') as temp:
         private=P(temp).resolve();env=dict(os.environ,STATIC_JOB=str(private));chosen,headers,compiler=discover(paths,files,private,env,run_native);recognized=len(chosen);chosen=large_cohorts(grouped(chosen,headers,resident=trim_header));order=cold_order(paths,chosen)
         detection_done=time.monotonic()
-        launched=launch(private,env,files,seal,chosen,headers,order,'--cold',True,run_native,compiler,workers=workers,trim_header=trim_header)
+        launched=launch(private,env,files,seal,chosen,headers,order,'--cold',True,run_native,compiler,workers=workers,trim_header=trim_header,shared=shared)
         reports=[json.loads(q.read_bytes()) for q in private.glob('*.record.json')]
         receipt_started=time.monotonic()
         receipt=cold_receipts(paths,chosen,files,reports)
         receipts_ready=time.monotonic()
-        check(files==manifest() and trusted_trial_context(os.environ,approval=approval)==ctx,'reviewed source changed during cold compile')
+        if shared is None:
+            check(files==manifest() and trusted_trial_context(os.environ,approval=approval)==ctx,'reviewed source changed during cold compile')
+        else:
+            shared.verify_active(approval)
+            shared.sources_for(paths)
+            check('sharedSourceClosure' in launched['worker_telemetry'],'missing actual shared closure receipt')
+            shared.register(launched['worker_telemetry']['sharedSourceClosure'])
+            receipt['sharedSourceSealStatus']='pending-whole-job-final-seal'
         receipt.update(dict(worker_telemetry=launched['worker_telemetry'],relay=launched['relay'],recognized=recognized,discovery_seconds=detection_done-started,
                             discovery_detail_seconds=dict(initial_seal=initial_sealed-started,detector_and_roster=detection_done-initial_sealed),
                             final_detail_seconds=dict(receipts=receipts_ready-receipt_started,source_reseal_and_context=time.monotonic()-receipts_ready),

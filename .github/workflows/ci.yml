@@ -1173,7 +1173,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code HEAD -- "*.lean" lean-toolchain lake-manifest.json lakefile.toml
           tools="$(mktemp -d "$RUNNER_TEMP/static-header-tools.XXXXXXXX")"
-          cp scripts/verification/static_header/{compiler,job,controls,native_controls,resident_broker}.py scripts/verification/static_header/resident_relay.c "$tools/"
+          cp scripts/verification/static_header/{compiler,job,controls,native_controls,resident_broker,source_seal,shared_qualification}.py scripts/verification/static_header/resident_relay.c "$tools/"
           python3 -B "$tools/controls.py"
           seal="$(python3 -B "$tools/job.py")"
           case "$STATIC_HEADER_MODE" in ab|group|resident-ab) ;; *) exit 1 ;; esac

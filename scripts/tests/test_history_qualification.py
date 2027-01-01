@@ -225,6 +225,22 @@ class HistoryQualificationTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "must verify protected exact SHA"):
                 job.cold_resident_build(["Example.lean"],lambda *args: None,approval="APPROVED_HISTORY_SHA",trim_header=True)
 
+    def test_shared_scope_is_distinct_opt_in_not_full_history_success(self):
+        from verification import history_qualification as runner
+        from verification.static_header import shared_qualification
+        env = {"APPROVED_HISTORY_SHA":"a"*40, "CNLAW_HISTORY_SHARED_SEAL":"true", "CNLAW_HISTORY_RESIDENT":"true"}
+        with patch.dict(os.environ,env,clear=True), patch.object(runner,"require_reviewed_source") as gate, \
+             patch.object(shared_qualification,"main") as qualify, patch.object(runner,"measure_history_compilation") as full:
+            runner.main()
+            gate.assert_called_once();qualify.assert_called_once();full.assert_not_called()
+        for overrides in ({"CNLAW_HISTORY_RESIDENT":"false"}, {"CNLAW_HISTORY_FULL_AB":"true"},
+                          {"CNLAW_HISTORY_SHARED_SEAL":"unknown"}):
+            with patch.dict(os.environ,{**env,**overrides},clear=True), patch.object(runner,"require_reviewed_source"), \
+                 patch.object(shared_qualification,"main") as qualify:
+                with self.assertRaisesRegex(ValueError,"shared"):
+                    runner.main()
+                qualify.assert_not_called()
+
     def test_full_ab_requires_explicit_mode(self):
         from verification import history_qualification as runner
         for env, resident in (({}, False), ({}, True),

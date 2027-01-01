@@ -263,6 +263,15 @@ def measure_history_compilation(targets: list[str], *, root: Path = ROOT, reside
 
 def main() -> None:
     require_reviewed_source(os.environ["APPROVED_HISTORY_SHA"], root=ROOT)
+    shared_mode=os.getenv("CNLAW_HISTORY_SHARED_SEAL","false")
+    if shared_mode not in ("true","false"):
+        raise ValueError("invalid reviewed shared history qualification mode")
+    if shared_mode=="true":
+        if os.getenv("CNLAW_HISTORY_RESIDENT")!="true" or os.getenv("CNLAW_HISTORY_FULL_AB","false")!="false":
+            raise ValueError("shared scope requires distinct reviewed resident qualification")
+        from verification.static_header.shared_qualification import main as qualify_shared
+        qualify_shared()
+        return
     subprocess.run([sys.executable, "scripts/verification/generate_constitution_historical_corpus.py"], cwd=ROOT, check=True)
     targets = build_targets(ROOT)
     resolve_packages()

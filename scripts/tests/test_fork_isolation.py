@@ -40,6 +40,7 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertIn("history_audit_sha:", header)
         self.assertRegex(header, r"history_resident:\n(?:        .+\n){2}        default: false\n        type: boolean")
         self.assertRegex(header, r"history_full_ab:\n(?:        .+\n){2}        default: false\n        type: boolean")
+        self.assertRegex(header, r"history_shared_seal:\n(?:        .+\n){2}        default: false\n        type: boolean")
         self.assertEqual(workflow_permissions(header), ["permissions:\n  contents: read"])
         self.assertNotRegex(header, r"(?m)^  (pull_request|pull_request_target|push):")
         concurrency = header.split("\nconcurrency:\n", 1)[1].strip()
@@ -70,7 +71,8 @@ class ForkIsolationTests(unittest.TestCase):
         expected = expected.replace("github.event_name == 'workflow_dispatch' &&",
                                     "github.event_name == 'workflow_dispatch' && github.repository == 'lean-cn-law/lean-cn-law' &&", 1)
         self.assertEqual(actual, expected.replace("    steps:",
-            "      CNLAW_HISTORY_FULL_AB: ${{ inputs.history_full_ab }}\n    steps:", 1))
+            "      CNLAW_HISTORY_FULL_AB: ${{ inputs.history_full_ab }}\n"
+            "      CNLAW_HISTORY_SHARED_SEAL: ${{ inputs.history_shared_seal }}\n    steps:", 1))
         self.assertNotRegex(actual, r"(?i)\bsecrets\b|github\s*(?:\.\s*token|\[)|pull_request_target")
         self.assertNotIn("continue-on-error", actual)
         self.assertNotRegex(actual, r"(?m)^    (needs|environment):")
@@ -88,6 +90,7 @@ class ForkIsolationTests(unittest.TestCase):
             "APPROVED_HISTORY_SHA", "APPROVED_SEMANTIC_SHA").replace(
             "      CNLAW_HISTORY_RESIDENT: ${{ inputs.history_resident }}\n", "").replace(
             "      CNLAW_HISTORY_FULL_AB: ${{ inputs.history_full_ab }}\n", "").replace(
+            "      CNLAW_HISTORY_SHARED_SEAL: ${{ inputs.history_shared_seal }}\n", "").replace(
             "    steps:", "      REGISTERED_SEMANTIC_TAGS: ${{ inputs.semantic_audit_tags }}\n"
             "      REGISTERED_SEMANTIC_SOURCES: ${{ inputs.semantic_audit_sources }}\n"
             "      REGISTERED_SEMANTIC_ORDINARY: ${{ inputs.semantic_audit_ordinary }}\n"

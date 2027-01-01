@@ -22,6 +22,39 @@ private partial def verifyOutputParent (actual expected : FilePath) : IO Unit :=
       throw <| IO.userError "noncanonical output ancestor cycle"
     verifyOutputParent a e
 
+/-- Serialize actual Lake module paths from the existing workspace.
+Names are never used to guess a package source or compiler artifact. -/
+private def closureModuleRow (mod : Module) : IO Lean.Json := do
+  let source ← IO.FS.realPath mod.leanFile
+  let packageRoot ← IO.FS.realPath mod.pkg.dir
+  return Lean.Json.mkObj [("name", Lean.toJson mod.name.toString),
+    ("source", Lean.toJson source.toString), ("packageRoot", Lean.toJson packageRoot.toString),
+    ("olean", Lean.toJson mod.oleanFile.toString)]
+
+/-- Same existing Lake recursive import jobs as the normal build; no new
+parser or second source graph. Called before any actual author jobs fetch. -/
+private def writeSourceClosure (roots : Array Module) (candidate : String)
+    (out : FilePath) : FetchM Unit := do
+  let mut rootRows : List (String × Lean.Json) := []
+  let mut modules : Array Lean.Json := #[]
+  let mut seen : Std.HashMap Lean.Name Module := {}
+  for mod in roots do
+    let imported ← (← mod.transImports.fetch).await
+    rootRows := (mod.name.toString, Lean.toJson (imported.map (·.name.toString))) :: rootRows
+    for dependency in #[mod] ++ imported do
+      if let some existing := seen[dependency.name]? then
+        unless existing.leanFile == dependency.leanFile &&
+            existing.pkg.dir == dependency.pkg.dir &&
+            existing.oleanFile == dependency.oleanFile do
+          error s!"ambiguous Lake module {dependency.name}"
+      else
+        seen := seen.insert dependency.name dependency
+        modules := modules.push (← closureModuleRow dependency)
+  if ← out.pathExists then error "existing source closure receipt"
+  IO.FS.writeFile out (Lean.Json.mkObj [
+    ("candidate",Lean.toJson candidate),("roots",Lean.Json.mkObj rootRows),
+    ("modules",Lean.Json.arr modules)]).compress
+
 /-- Private CLI trial. Only the executable in this in-memory workspace changes.
 Lake still schedules its own elabArts jobs and owns output hashes and traces. -/
 def build (args : List String) : IO Unit := do
@@ -114,7 +147,22 @@ def build (args : List String) : IO Unit := do
       mod.clearOutputHashes
       removeFileIfExists mod.traceFile
       IO.println s!"Cold smoke target {mod.name}"
+  let shared := (policy.getObjVal? "sharedSourceSeal").toOption
+  let closureRoots ← if shared.isSome then do
+      unless mode == "--cold" do throw <| IO.userError "shared source seal requires a cold roster"
+      let controls := #[`CnLawTools.HeaderCache.Detect,`CnLawTools.HeaderCache.LakeNative,
+        `CnLawTools.HeaderCache.ResidentFrontend,`CnLaw.Kernel.Syntax.Source.EditionRegistry]
+      let support ← controls.mapM fun name =>
+        match ws.findTargetModule? name with
+        | some mod => pure mod
+        | none => throw <| IO.userError s!"missing source seal control module {name}"
+      pure (mods ++ support)
+    else pure #[]
   ws.runBuild do
+    if let some sealPolicy := shared then
+      let .ok candidate := sealPolicy.getObjValAs? String "candidate" |
+        error "invalid shared source seal candidate"
+      writeSourceClosure closureRoots candidate (FilePath.mk job / "actual-source-closure.json")
     let jobs ← mods.mapM fun mod => mod.elabArts.fetch
     pure (Job.mixArray jobs)
 

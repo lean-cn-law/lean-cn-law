@@ -189,6 +189,7 @@ class Broker:
         self.job=job;self.policy=policy;self.root=Path(policy['root']);self.lean=Path(policy['lean']);self.native=policy['resident']['native'];self.native_sha=policy['resident']['sha'];self.limit=policy['resident']['workers'];require(type(self.limit) is int and 1<=self.limit<=6,'invalid resident worker bound');self.native_receipt=compiler.bind(Path(self.native));self.lean_receipt=compiler.bind(self.lean);require(self.native_receipt['sha']==self.native_sha and self.lean_receipt['sha']==policy['lean_sha'],'native/compiler identity drift')
         self.relay=Path(policy['resident']['relay']);self.relay_receipt=compiler.bind(self.relay);require(self.relay_receipt['sha']==policy['resident']['relay_sha'],'reviewed relay identity drift')
         self.initial_available=available_bytes();require(self.initial_available>=2*FLOOR,'insufficient initial available memory');self.cv=threading.Condition();self.workers=[];self.names=set();self.ledger=RegionLedger([self.root/'.lake/build',self.root/'.lake/packages',self.lean.parent.parent/'lib']);self.region_lock=threading.Lock();require(set(policy['headers'])==set(policy['sources']),'reviewed source/header roster differs');self.cohort_by_source={p:compiler.sig(compiler.header_reuse_key(header) if policy.get('trimmedHeaderReuse') is True else compiler.full_header_key(header)) for p,header in policy['headers'].items()};self.cohort_sizes=collections.Counter(self.cohort_by_source.values());self.cohort_assigned=collections.Counter();self.retirements=[];self.capacity_waits=0;self.failed=None;self.serial=0;self.stop=threading.Event();self.peak=0;self.minimum=self.initial_available;self.worker_peaks={};self.baseline_peaks={};self.baselines={};self.peak_native=0;self.peak_baseline=0;self.admitted,self.reserve=admitted_slots(self.limit,self.initial_available,0,0,[]);self.max_active=0;self.admission=[dict(slots=self.admitted,reserve=self.reserve,available=self.initial_available,rss=0)]
+        self.shared=policy.get('sharedSourceSeal');self.shared_plan=None;self.shared_lock=threading.Lock()
         self.watch=threading.Thread(target=self.monitor,daemon=True);self.watch.start()
     def monitor(self):
         while not self.stop.wait(.1):
@@ -262,6 +263,36 @@ class Broker:
                 if w.assigned>=BOUND:self.retire(w,'bound')
             except Exception as exc:self.failed=str(exc);raise
             finally:self.cv.notify_all()
+    def shared_plan_for_request(self):
+        if self.shared is None:return None
+        from source_seal import verify_shared_scope
+        with self.shared_lock:
+            if self.shared_plan is None:
+                actual=self.job/'actual-source-closure.json'
+                require(actual.is_file() and not actual.is_symlink() and actual.resolve()==actual,
+                        'missing actual Lake closure (must precede native requests)')
+                self.shared_actual=json.loads(actual.read_bytes())
+                self.shared_plan=verify_shared_scope(self.root,self.shared,self.shared_actual)
+            return self.shared_plan
+    def finish_shared(self):
+        if self.shared is None:return
+        from source_seal import verify_shared_scope, check_native_setup
+        plan=self.shared_plan_for_request()
+        actual=self.job/'actual-source-closure.json'
+        require(actual.resolve(strict=True)==actual and json.loads(actual.read_bytes())==self.shared_actual,
+                'Lake closure receipt changed')
+        # Recheck every requested, including ordinary fallback sources.
+        for name,relative in plan['requested'].items():
+            setup=self.root/'.lake/build/ir'/Path(relative).with_suffix('.setup.json')
+            require(setup.resolve(strict=True)==setup and setup.is_file(),'missing actual fallback setup')
+            obj=json.loads(setup.read_bytes())
+            require(not obj.get('isModule') and not obj.get('plugins') and not obj.get('imports'),
+                    'unsupported setup for shared source seal')
+            check_native_setup(plan,name,dict(importArts=obj['importArts'],dynlibs=obj['dynlibs']))
+        require(verify_shared_scope(self.root,self.shared,self.shared_actual)==plan,'shared dependency source changed')
+        self.shared_receipt=dict(candidate=plan['candidate'],requested=len(plan['requested']),
+            sourceCount=len(plan['sources']),closureSHA=compiler.sig(self.shared_actual),
+            sourceSHA=compiler.sig(plan['sources']))
     def invoke(self,obj):
         entered=time.monotonic()
         require(set(obj)=={'argv','leanPath','lean'} and obj['lean']==str(self.lean) and isinstance(obj['argv'],list) and all(isinstance(x,str) for x in obj['argv']) and isinstance(obj['leanPath'],str),'invalid compiler request')
@@ -276,6 +307,9 @@ class Broker:
         if not outputs_for(self.root,source,setup,outputs):return dict(ordinaryFallback=True)
         flags=args[:args.index('-o')-1]
         if not all(v.startswith('-D') and '=' in v[2:] for v in flags):return dict(ordinaryFallback=True)
+        if self.shared is not None:
+            from source_seal import check_native_setup
+            check_native_setup(self.shared_plan_for_request(),name,capture['descriptor'])
         auth_start=time.monotonic()
         with self.region_lock:plan=self.ledger.prepare(capture['descriptor'])
         auth_seconds=time.monotonic()-auth_start;setup_receipt=capture['setup'];source_sha=capture['source'];cohort=self.cohort_by_source[str(source)]
@@ -334,9 +368,12 @@ class Broker:
             except Exception as exc:errors.append(str(exc))
         require(self.failed is None and not errors,self.failed or '; '.join(errors))
         self.ledger.finish()
+        self.finish_shared()
         require(compiler.bind(Path(self.native))==self.native_receipt and compiler.bind(self.lean)==self.lean_receipt and compiler.bind(self.relay)==self.relay_receipt,'resident native/compiler/relay changed')
     def measurements(self):
-        return dict(requested_max=self.limit,worker_spawns=self.serial,maximum_sampled_workers=self.max_active,peak_combined_rss_bytes=self.peak,peak_native_rss_bytes=self.peak_native,peak_ordinary_comparison_rss_bytes=self.peak_baseline,minimum_available_bytes=self.minimum,worker_peaks=self.worker_peaks,ordinary_comparison_peaks=self.baseline_peaks,admission=self.admission,cpu_capacity=cpu_capacity(),capacity_waits=self.capacity_waits,cohort_sizes=dict(self.cohort_sizes),cohort_assigned=dict(self.cohort_assigned),worker_retirements=self.retirements,region_validation=dict(self.ledger.metrics))
+        result=dict(requested_max=self.limit,worker_spawns=self.serial,maximum_sampled_workers=self.max_active,peak_combined_rss_bytes=self.peak,peak_native_rss_bytes=self.peak_native,peak_ordinary_comparison_rss_bytes=self.peak_baseline,minimum_available_bytes=self.minimum,worker_peaks=self.worker_peaks,ordinary_comparison_peaks=self.baseline_peaks,admission=self.admission,cpu_capacity=cpu_capacity(),capacity_waits=self.capacity_waits,cohort_sizes=dict(self.cohort_sizes),cohort_assigned=dict(self.cohort_assigned),worker_retirements=self.retirements,region_validation=dict(self.ledger.metrics))
+        if self.shared is not None:result['sharedSourceClosure']=self.shared_receipt
+        return result
 
 @contextmanager
 def serve(job,policy):

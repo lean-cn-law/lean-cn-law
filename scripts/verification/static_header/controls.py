@@ -340,3 +340,126 @@ for invalid in ([1,2,3],[-1,2,3,4],[True,2,3,4],[1.0,2,3,4]):
     except RuntimeError:pass
     else:raise AssertionError("invalid native timing receipt accepted")
 print("Actual native timing receipt distribution, top-5, empty and malformed controls passed")
+
+# Authenticated shared source seal pure controls; no Lean/Lake invocations.
+"""Unit-only synthetic receipt controls; does not run Lean or claim measured speed."""
+from pathlib import Path
+import copy, json, subprocess, tempfile, unittest
+from source_seal import *
+
+class SourceSealTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory(); self.root=Path(self.tmp.name).resolve()
+        git(self.root,"init","-q"); git(self.root,"config","user.name","unit"); git(self.root,"config","user.email","unit@example.invalid")
+        self.requested=["LawA/Article.lean"]
+        names=[*CONTROL_ROOTS,"LawA.Article","Common.Shared","LawB.Unrelated"]
+        def write(rel,value):
+            p=self.root/rel; p.parent.mkdir(parents=True,exist_ok=True);p.write_text(value)
+        self.write=write
+        write(".gitignore",".lake/\n")
+        for name in names:write(source_path_for_module(name),"Genuine test source "+name+"\n")
+        for rel in (*CONFIG,*ADAPTERS):
+            write(rel,json.dumps({"packagesDir":".lake/packages","packages":[]}) if rel=="lake-manifest.json" else "unit config\n")
+        git(self.root,"add",".");git(self.root,"commit","-qm","one")
+        self.candidate=git(self.root,"rev-parse","HEAD").decode().strip()
+        def row(name):
+            rel=source_path_for_module(name)
+            return dict(name=name, packageRoot=str(self.root), source=str(self.root/rel),
+                        olean=str(self.root/".lake/build/lib/lean"/rel.with_suffix(".olean")))
+        self.receipt=dict(candidate=self.candidate,
+            roots={**{k:[] for k in CONTROL_ROOTS},"LawA.Article":["Common.Shared"]},
+            modules=[row(k) for k in (*CONTROL_ROOTS,"LawA.Article","Common.Shared")])
+    def tearDown(self):self.tmp.cleanup()
+    def verify(self, receipt=None, candidate=None):
+        return verify_plan(self.root,candidate or self.candidate,self.requested,receipt or self.receipt)
+    def valid_setup(self):
+        return dict(importArts={"Common.Shared":[[str(self.root/".lake/build/lib/lean/Common/Shared.olean")]]},dynlibs=[])
+    def test_only_actual_law_shared_closure_bytes(self):
+        plan=self.verify();self.assertIn(str(self.root/"Common/Shared.lean"),plan["sources"])
+        self.assertNotIn(str(self.root/"LawB/Unrelated.lean"),plan["sources"])
+        self.assertTrue(check_native_setup(plan,"LawA.Article",self.valid_setup()))
+        self.assertTrue(recheck(self.root,self.candidate,self.requested,self.receipt,plan))
+    def test_unknown_or_missing_importer_fails(self):
+        r=copy.deepcopy(self.receipt);r["modules"].pop()
+        with self.assertRaisesRegex(ValueError,"missing Lake importer"): self.verify(r)
+        with self.assertRaisesRegex(ValueError,"setup imports differ"):check_native_setup(self.verify(),"LawA.Article",dict(importArts={},dynlibs=[]))
+        s=self.valid_setup();s["importArts"]["LawB.Unrelated"]=[["not actual"]]
+        with self.assertRaisesRegex(ValueError,"setup imports differ"):check_native_setup(self.verify(),"LawA.Article",s)
+    def test_same_module_wrong_actual_artifact_rejected(self):
+        s=self.valid_setup();s["importArts"]["Common.Shared"][0][0]+=".fake"
+        with self.assertRaisesRegex(ValueError,"artifact path differs"): check_native_setup(self.verify(),"LawA.Article",s)
+    def test_dirty_shared_or_unrelated_rejected(self):
+        for rel in ("Common/Shared.lean","LawB/Unrelated.lean"):
+            old=(self.root/rel).read_text();self.write(rel,old+"changed")
+            with self.assertRaisesRegex(ValueError,"dirty"):self.verify()
+            self.write(rel,old)
+    def test_untracked_source_rejected(self):
+        self.write("LawB/New.lean","unexpected")
+        with self.assertRaisesRegex(ValueError,"untracked"):self.verify()
+    def test_hidden_index_flag_rejected(self):
+        git(self.root,"update-index","--assume-unchanged","LawB/Unrelated.lean")
+        with self.assertRaisesRegex(ValueError,"assume-unchanged"):self.verify()
+    def test_new_unrelated_approved_snapshot_stable_local_sources(self):
+        old=self.verify()
+        self.write("LawB/Unrelated.lean","different committed source")
+        git(self.root,"add","LawB/Unrelated.lean");git(self.root,"commit","-qm","two")
+        new=git(self.root,"rev-parse","HEAD").decode().strip()
+        with self.assertRaisesRegex(ValueError,"candidate HEAD mismatch"):self.verify()
+        r=copy.deepcopy(self.receipt);r["candidate"]=new
+        checked=self.verify(r,new)
+        self.assertEqual(old["sources"],checked["sources"])
+        self.assertNotEqual(old["candidate"],checked["candidate"])
+    def test_locked_package_exact_source_and_dirty_rejection(self):
+        package=self.root/".lake/packages/pkg";package.mkdir(parents=True)
+        git(package,"init","-q");git(package,"config","user.name","unit")
+        git(package,"config","user.email","unit@example.invalid")
+        src=package/"Pkg/Shared.lean";src.parent.mkdir();src.write_text("package source\n")
+        git(package,"add",".");git(package,"commit","-qm","pinned")
+        rev=git(package,"rev-parse","HEAD").decode().strip()
+        self.write("lake-manifest.json", json.dumps({"packagesDir":".lake/packages","packages":[
+            {"type":"git","name":"pkg","rev":rev,"subDir":None}]}))
+        git(self.root,"add","lake-manifest.json");git(self.root,"commit","-qm","package lock")
+        head=git(self.root,"rev-parse","HEAD").decode().strip()
+        r=copy.deepcopy(self.receipt);r["candidate"]=head
+        r["roots"]["LawA.Article"].append("Pkg.Shared")
+        r["modules"].append(dict(name="Pkg.Shared",packageRoot=str(package),source=str(src),
+            olean=str(package/".lake/build/lib/lean/Pkg/Shared.olean")))
+        self.assertIn(str(src),self.verify(r,head)["sources"])
+        broken=copy.deepcopy(r);broken["modules"][-1]["packageRoot"]=str(self.root)
+        with self.assertRaisesRegex(ValueError,"source layout"):self.verify(broken,head)
+        src.write_text("dirty package source\n")
+        with self.assertRaisesRegex(ValueError,"unverified locked package"):self.verify(r,head)
+    def test_every_actual_closure_source_matches_initial_full_seal(self):
+        plan=self.verify()
+        whole={str(self.root/name):hashlib.sha256((self.root/name).read_bytes()).hexdigest()
+               for name in root_snapshot(self.root,self.candidate)}
+        shared=dict(candidate=self.candidate,requested=self.requested,sources=whole)
+        self.assertEqual(verify_shared_scope(self.root,shared,self.receipt),plan)
+        shared["sources"][str(self.root/"Common/Shared.lean")]="0"*64
+        with self.assertRaisesRegex(ValueError,"whole-job source seal"):verify_shared_scope(self.root,shared,self.receipt)
+    def test_whole_job_shared_context_starts_and_finishes_once(self):
+        from unittest.mock import patch
+        import job
+        context=dict(candidate=self.candidate)
+        whole={str(self.root/name):hashlib.sha256((self.root/name).read_bytes()).hexdigest()
+               for name in root_snapshot(self.root,self.candidate)}
+        with patch.object(job,"root",self.root), patch.object(job,"trusted_trial_context",return_value=context), patch.object(job,"manifest",return_value=whole) as manifest:
+            with job.shared_source_seal(approval="APPROVED_HISTORY_SHA") as scope:
+                for name in self.requested:
+                    scope.verify_active("APPROVED_HISTORY_SHA")
+                    self.assertEqual(scope.sources_for([name])["sources"],whole)
+                    scope.register(dict(module=name))
+                self.assertEqual(manifest.call_count,1)
+            self.assertEqual(manifest.call_count,2)
+            with self.assertRaisesRegex(RuntimeError,"no longer matches"):scope.verify_active("APPROVED_HISTORY_SHA")
+        with patch.object(job,"root",self.root), patch.object(job,"trusted_trial_context",return_value=context), patch.object(job,"manifest",side_effect=[whole,dict(whole,changed="x")]):
+            with self.assertRaisesRegex(RuntimeError,"changed before job completion"):
+                with job.shared_source_seal(approval="APPROVED_HISTORY_SHA"):
+                    pass
+    def test_wrong_actual_root(self):
+        r=copy.deepcopy(self.receipt);r["roots"].pop("LawA.Article")
+        with self.assertRaisesRegex(ValueError,"root closure"):self.verify(r)
+
+
+_suite=unittest.defaultTestLoader.loadTestsFromTestCase(SourceSealTests)
+assert unittest.TextTestRunner(verbosity=1).run(_suite).wasSuccessful()
