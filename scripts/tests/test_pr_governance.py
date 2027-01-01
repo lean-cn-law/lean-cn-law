@@ -2590,6 +2590,57 @@ class DuplicateCommentSyncDedupTests(unittest.TestCase):
         self.assertEqual(len(self.markers_in(store)), 1)
 
 
+def parse_trigger_events(workflow_text):
+    """Return the top-level event keys declared under the workflow's `on:` key.
+
+    Equivalent YAML spellings (`"push": {}`, `push : {}`, `push    : {}`) all
+    yield their event name; any sibling entry that cannot be recognized raises
+    ValueError instead of being silently skipped.
+    """
+    lines = workflow_text.splitlines()
+    on_key = re.compile(r"""^(?P<key>['"]?on['"]?)[ \t]*:(?P<rest>.*)$""")
+    start = None
+    for index, line in enumerate(lines):
+        match = on_key.match(line)
+        if not match:
+            continue
+        rest = match.group("rest").strip()
+        if rest and not rest.startswith("#"):
+            raise ValueError(f"unsupported inline on: value: {line!r}")
+        start = index + 1
+        break
+    if start is None:
+        raise ValueError("workflow has no top-level on: key")
+    sibling = re.compile(
+        r"""^(?P<quote>['"]?)(?P<event>[A-Za-z0-9_.-]+)(?P=quote)[ \t]*:(?:[ \t].*)?$"""
+    )
+    indent = None
+    events = set()
+    for raw in lines[start:]:
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        if raw[0] == "\t":
+            raise ValueError(f"tab indentation in on: block: {raw!r}")
+        leading = len(raw) - len(raw.lstrip(" "))
+        if leading == 0:
+            break
+        if indent is None:
+            indent = leading
+        if leading < indent:
+            raise ValueError(f"unexpected dedent in on: block: {raw!r}")
+        if leading > indent:
+            continue
+        match = sibling.match(raw[indent:].rstrip())
+        if not match:
+            raise ValueError(
+                f"unrecognized trigger entry in on: block: {raw.strip()!r}"
+            )
+        events.add(match.group("event"))
+    if not events:
+        raise ValueError("on: block declares no trigger events")
+    return events
+
+
 class PrGovernanceWorkflowSecurityTests(unittest.TestCase):
     def setUp(self):
         self.path = ROOT / ".github" / "workflows" / "pr-governance.yml"
@@ -2612,6 +2663,57 @@ class PrGovernanceWorkflowSecurityTests(unittest.TestCase):
         self.assertIn("github.event.pull_request.state == 'open' &&", self.text)
         self.assertIn("github.event.pull_request.draft == false", self.text)
         self.assertIn("workflow_dispatch:", self.text)
+
+    def test_trigger_events_stay_within_repo_actions_policy_allowlist(self):
+        # Repository Actions policy `allow-pr-governance-pull-request-target`
+        # targets only this workflow file and allowlists these events. Any new
+        # trigger must be added to that policy first, or its runs are rejected
+        # at startup without creating jobs.
+        allowed = {"pull_request_target", "workflow_dispatch", "schedule"}
+        self.assert_trigger_events_within_policy(self.text, allowed)
+
+    def assert_trigger_events_within_policy(self, workflow_text, allowed):
+        events = parse_trigger_events(workflow_text)
+        self.assertTrue(events, "failed to parse trigger events from on:")
+        self.assertLessEqual(
+            events,
+            allowed,
+            "new trigger event must be allowlisted in repository Actions policy "
+            "allow-pr-governance-pull-request-target (Settings → Actions → Policies)",
+        )
+
+    def test_trigger_event_allowlist_rejects_equivalent_yaml_spellings(self):
+        # YAML allows separator whitespace before ':' and quoted keys; each
+        # spelling must reach the allowlist check instead of evading the parser.
+        allowed = {"pull_request_target", "workflow_dispatch", "schedule"}
+        anchor = "  workflow_dispatch:\n"
+        self.assertEqual(self.text.count(anchor), 1)
+        for spelling in (
+            "push: {}",
+            '"push": {}',
+            "'push': {}",
+            "push : {}",
+            '"push" : {}',
+            "'push' : {}",
+            "push    : {}",
+            "pull_request   : {}",
+        ):
+            event = spelling.split(":", 1)[0].strip(" '\"")
+            with self.subTest(spelling=spelling):
+                mutated = self.text.replace(
+                    anchor, f"  {spelling}\n{anchor}", 1
+                )
+                self.assertIn(event, parse_trigger_events(mutated))
+                with self.assertRaises(AssertionError):
+                    self.assert_trigger_events_within_policy(mutated, allowed)
+
+    def test_trigger_event_parser_rejects_unrecognized_sibling_entries(self):
+        anchor = "  workflow_dispatch:\n"
+        for entry in ("- push", "push", "push events", "? push", '"push: {}'):
+            with self.subTest(entry=entry):
+                mutated = self.text.replace(anchor, f"  {entry}\n{anchor}", 1)
+                with self.assertRaisesRegex(ValueError, "unrecognized trigger entry"):
+                    parse_trigger_events(mutated)
 
     def test_label_refresh_cannot_displace_pending_full_governance(self):
         # The default queue replaces the one pending run even when the
