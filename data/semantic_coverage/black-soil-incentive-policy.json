@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_07_021",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.BlackSoil.IncentivePolicy",
+    "theorem": "CnLaw.Semantics.BlackSoil.IncentivePolicy.art23_iff"
+  }
+]
