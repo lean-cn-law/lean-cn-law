@@ -10,11 +10,11 @@
   "norm_level": "departmentalRule",
   "enacted_date": "2006-05-18",
   "amended_date": "2020-10-20",
-  "effective_date": "2006-07-01",
+  "effective_date": "2021-01-01",
   "expected_start_article": 1,
   "parent_law_id": null,
-  "sha256": "5c6c0e1477ae9e6972819018cac2475846536298803353d5c07e3cd1aaaed404",
-  "bytes": 29051,
-  "lines": 201,
+  "sha256": "b024473122ecd4ba122155cff9ccd214ae996ecec31d33fe631f91200bef2916",
+  "bytes": 29280,
+  "lines": 429,
   "document_number": "司法部令第103号"
 }
