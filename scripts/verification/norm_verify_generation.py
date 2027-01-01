@@ -448,7 +448,7 @@ def render_item_sources(source: dict, articles) -> str:
     return ",\n    ".join(rows)
 
 
-def render_snapshot(source: dict) -> list[str]:
+def render_snapshot(source: dict, *, root: Path | None = None) -> list[str]:
     from verification.check_semantics_conformance import complete_source_articles
     name = source["declaration"]
     law, edition, effective, digest = (json.dumps(source[k], ensure_ascii=False) for k in ("law", "edition", "effective", "sha256"))
@@ -456,7 +456,7 @@ def render_snapshot(source: dict) -> list[str]:
     if source.get("law_aliases"):
         fields += f", lawAliases := {json.dumps(source['law_aliases'], ensure_ascii=False)}"
     declarations = [""]
-    if item_sources := render_item_sources(source, complete_source_articles(source)):
+    if item_sources := render_item_sources(source, complete_source_articles(source, root=root)):
         # Keep the archive out of simp traversal when a proof unfolds only the snapshot.
         declarations += [f"private def {name}ItemSources : List CnLaw.LawSource.SourceText :=",
                          f"  [\n    {item_sources}]", ""]

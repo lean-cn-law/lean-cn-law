@@ -655,10 +655,13 @@ class WorkflowTests(unittest.TestCase):
         ))
         for lane, job in (("core", core), ("national", national)):
             if lane == "core":
-                # Optional qualification artifacts may speed the ordinary job;
-                # skipped/failed optional dependencies cannot suppress it.
+                # Optional partition artifacts may speed the ordinary job;
+                # the protected split must additionally await the exact matrix
+                # aggregator, without suppressing the default required job.
                 self.assertEqual(re.findall(r"(?m)^    needs: (.+)$", job),
-                                 ["[partition_producer, partition_left, partition_right]"])
+                                 ["[partition_producer, partition_left, partition_right, core_trial_aggregate]"])
+                self.assertIn("CORE_MATRIX_RESULT: ${{ needs.core_trial_aggregate.result }}", job)
+                self.assertIn("CORE_MATRIX_IDENTITY: ${{ needs.core_trial_aggregate.outputs.identity }}", job)
                 self.assertIn("if: ${{ always() && !cancelled() && !(", job)
             else:
                 self.assertNotIn("needs:", job)

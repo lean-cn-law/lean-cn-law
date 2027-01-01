@@ -483,12 +483,13 @@ def scope_question(root):
         return digest(fragment) == expected and active_blocks(text, [fragment])
 
     source = sources[0]
-    snapshot_block = (
-        f"def {snapshot} : CnLawNormVerify.Snapshot :=\n"
-        f'  {{ law := "{source["law"]}", edition := "{source["edition"]}", items := {source["items"]} }}\n'
-        f'#guard CnLawNormVerify.snapshotMatchesSource {snapshot} {source["statute"]} "{source["effective"]}"\n'
-        f'#guard {source["fingerprint"]} == "{source["sha256"]}"'
-    )
+    # The same generator now includes independently pinned numbered-item
+    # sources. Verify the complete active generated block, not a second schema.
+    from verification.norm_verify_generation import render_snapshot
+    try:
+        snapshot_block = "\n".join(render_snapshot(source, root=root)).strip()
+    except (OSError, ValueError, KeyError):
+        return None
     entry = root / "CnLaw/Generated/NormVerify.lean"
     if (not entry.is_file() or not active_blocks(read(entry), ["import " + source["owner"]]) or
             not active_blocks(owner, ["import " + module, "import CnLawNational.N.Constitution.S001",

@@ -97,6 +97,9 @@ class NormReviewQuestionTests(unittest.TestCase):
         for original, replacement in (
             (guard, "/-\n" + guard + "\n-/"),
             ("items := CnLawNational.N.Constitution.S001.items", "items := []"),
+            ("itemSources := NormSemanticsPilot.constitutionItemSources", "itemSources := []"),
+            ("private def NormSemanticsPilot.constitutionItemSources : List CnLaw.LawSource.SourceText :=",
+             "private def NormSemanticsPilot.otherItemSources : List CnLaw.LawSource.SourceText :="),
             ("#guard CnLawNormVerify.snapshotMatchesSource", "-- #guard CnLawNormVerify.snapshotMatchesSource"),
             ("import CnLawNational.S.Constitution.S001", "-- import CnLawNational.S.Constitution.S001"),
         ):
