@@ -156,6 +156,7 @@ def editionVersion_social_insurance_law_implementation : Version := ⟨"social_i
 def editionVersion_state_secrets_implementation_regulation : Version := ⟨"state_secrets_implementation_regulation", "state_secrets_implementation_regulation", "7731a7fe451ea337116907cf5f1a7ed6c82dc4339cac1907a6d77ee413cc8c82", 20240901, none⟩
 def editionVersion_surveying_results_administration_regulation : Version := ⟨"surveying_results_administration_regulation", "surveying_results_administration_regulation", "0566c9f73904bfcedfc850dff4c639e70fa4607a68e25329c5680a46c7f33f82", 20060901, none⟩
 def editionVersion_tender_bidding_law : Version := ⟨"tender_bidding_law", "tender_bidding_law", "560e894f14c07e32bba59b6b54c65296d0bb4d0e61b3efed4c950b899d4131a5", 20171228, none⟩
+def editionVersion_tobacco_monopoly_implementation_regulation : Version := ⟨"tobacco_monopoly_implementation_regulation", "tobacco_monopoly_implementation_regulation", "1a756c40b0928f265008aefa4a24d85099a366c025e356f9d3ca024f265414cf", 19970703, none⟩
 def editionVersion_trade_union_law_interp : Version := ⟨"trade_union_law_interp", "trade_union_law_interp", "7ccf5462b5964e7374cde5b35b90a166bc32fd0b022a8f50529c97120b0a35ff", 20210101, none⟩
 def editionVersion_traffic_accident_interp1 : Version := ⟨"traffic_accident_interp1", "traffic_accident_interp1", "65ebc39af05c5b398920a0754dc7ff79f1cc0fc38044cf544e7d51f4f9ca33ef", 20210101, none⟩
 def editionVersion_traffic_accident_interp2 : Version := ⟨"traffic_accident_interp2", "traffic_accident_interp2", "5e693cd99ec3688b851c5ff0b175fe66437e2a9f3d847a519e9951eaf9fa984a", 20260630, none⟩
@@ -326,6 +327,7 @@ def versions : List Version := [
   editionVersion_state_secrets_implementation_regulation,
   editionVersion_surveying_results_administration_regulation,
   editionVersion_tender_bidding_law,
+  editionVersion_tobacco_monopoly_implementation_regulation,
   editionVersion_trade_union_law_interp,
   editionVersion_traffic_accident_interp1,
   editionVersion_traffic_accident_interp2,

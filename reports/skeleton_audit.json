@@ -2605,18 +2605,34 @@
         "severityThreshold": 5
       },
       "parenthesis_issues": 0
+    },
+    {
+      "id": "tobacco_monopoly_implementation_regulation",
+      "title_zh": "中华人民共和国烟草专卖法实施条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 66,
+      "paragraphs": 77,
+      "items": 30,
+      "open_texture_articles": 13,
+      "open_texture_breakdown": {
+        "reasonableScope": 3,
+        "discretionaryMay": 10,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 166,
-    "articles": 6567,
+    "corpora_count": 167,
+    "articles": 6633,
     "unnumbered_sections": 10,
-    "paragraphs": 9959,
-    "items": 3889,
-    "open_texture_articles": 2240,
+    "paragraphs": 10036,
+    "items": 3919,
+    "open_texture_articles": 2253,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1520,
-    "in_scope_resolved_refs": 1520,
+    "resolved_refs": 1530,
+    "in_scope_resolved_refs": 1530,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,

@@ -118,6 +118,7 @@ import CnLaw.Generated.Economic.IncomeTaxLaw
 import CnLaw.Generated.Economic.NetworkDataSecurityRegulation
 import CnLaw.Generated.Economic.PersonalPensionTaxNotice
 import CnLaw.Generated.Economic.SmePaymentRegulation
+import CnLaw.Generated.Economic.TobaccoMonopolyImplementationRegulation
 import CnLaw.Generated.EditionHistory
 import CnLaw.Generated.JudicialInterpAudit
 import CnLaw.Generated.JudicialInterpAuthority

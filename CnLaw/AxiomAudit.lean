@@ -805,6 +805,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.tax_hierarchy_ok
 #print axioms CnLaw.Generated.tender_bidding_law_increasing_ok
 #print axioms CnLaw.Generated.tender_bidding_law_numbering_ok
+#print axioms CnLaw.Generated.tobacco_monopoly_implementation_regulation_increasing_ok
+#print axioms CnLaw.Generated.tobacco_monopoly_implementation_regulation_numbering_ok
 #print axioms CnLaw.Generated.trade_union_law_interp_increasing_ok
 #print axioms CnLaw.Generated.trade_union_law_interp_numbering_ok
 #print axioms CnLaw.Generated.traffic_accident_interp1_increasing_ok

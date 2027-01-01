@@ -164,6 +164,7 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "state_secrets_implementation_regulation", 20240901, none⟩,
   ⟨.corpus "surveying_results_administration_regulation", 20060901, none⟩,
   ⟨.corpus "tender_bidding_law", 20171228, none⟩,
+  ⟨.corpus "tobacco_monopoly_implementation_regulation", 19970703, none⟩,
   ⟨.corpus "trade_union_law_interp", 20210101, none⟩,
   ⟨.corpus "traffic_accident_interp1", 20210101, none⟩,
   ⟨.corpus "traffic_accident_interp2", 20260630, none⟩,
