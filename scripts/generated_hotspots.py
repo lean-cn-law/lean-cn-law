@@ -200,18 +200,12 @@ def extract_marker_block(text: str, start_marker: str, end_marker: str, label: s
 
 
 def _normalize_rel(path: str) -> str:
-    return path.strip().replace("\\", "/")
+    return path.replace("\\", "/")
 
 
-def _git_nul_paths(root: Path, *args: str) -> list[str]:
+def _git_nul_paths(root: Path, *args: str) -> set[str]:
     raw = subprocess.check_output(["git", *args, "-z"], cwd=root)
-    return sorted(
-        {
-            _normalize_rel(item)
-            for item in raw.decode("utf-8").split("\0")
-            if _normalize_rel(item)
-        }
-    )
+    return set(raw.decode("utf-8").split("\0")) - {""}
 
 
 def collect_topic_git_paths(root: Path, base_sha: str) -> dict[str, list[str]]:
@@ -220,9 +214,12 @@ def collect_topic_git_paths(root: Path, base_sha: str) -> dict[str, list[str]]:
 
     _, _, topic = committed_scope(root, base_sha)
     committed = sorted({_normalize_rel(p) for p in topic if _normalize_rel(p)})
-    staged = _git_nul_paths(root, "diff", "--no-renames", "--cached", "--name-only")
-    unstaged = _git_nul_paths(root, "diff", "--no-renames", "--name-only")
-    untracked = _git_nul_paths(root, "ls-files", "--others", "--exclude-standard")
+    staged_paths = _git_nul_paths(root, "diff", "--no-renames", "--cached", "--name-only")
+    unstaged_paths = _git_nul_paths(root, "diff", "--no-renames", "--name-only")
+    untracked_paths = _git_nul_paths(root, "ls-files", "--others", "--exclude-standard")
+    staged = sorted({_normalize_rel(path) for path in staged_paths})
+    unstaged = sorted({_normalize_rel(path) for path in unstaged_paths})
+    untracked = sorted({_normalize_rel(path) for path in untracked_paths})
     uncommitted = sorted(set(staged) | set(unstaged) | set(untracked))
     all_changed = sorted(set(committed) | set(uncommitted))
     return {
@@ -230,6 +227,7 @@ def collect_topic_git_paths(root: Path, base_sha: str) -> dict[str, list[str]]:
         "staged": staged,
         "unstaged": unstaged,
         "untracked": untracked,
+        "partially_staged": sorted(staged_paths & unstaged_paths),
         "uncommitted": uncommitted,
         "all": all_changed,
     }

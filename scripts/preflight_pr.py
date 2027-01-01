@@ -17,10 +17,12 @@ import argparse
 import dataclasses
 import datetime as dt
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
+from codecs import BOM_UTF8
 from pathlib import Path
 from typing import Any
 
@@ -204,9 +206,78 @@ def collect_git_changes(root: Path, base_sha: str) -> dict[str, list[str]]:
     return {
         "committed": collected["committed"],
         "uncommitted": collected["uncommitted"],
+        "partially_staged": collected["partially_staged"],
         "all": all_changed,
         "mapping": mapping,
     }
+
+
+def _text_hygiene_issues(label: str, *, has_bom: bool, has_cr: bool) -> list[str]:
+    issues: list[str] = []
+    if has_bom:
+        issues.append(f"{label}: unexpected UTF-8 BOM")
+    if has_cr:
+        issues.append(f"{label}: unexpected CR/CRLF line ending (must be LF)")
+    return issues
+
+
+def _staged_text_hygiene_issues(root: Path, partially_staged: list[str]) -> list[str]:
+    candidates = {
+        rel.encode("utf-8"): rel for rel in partially_staged
+        if Path(rel).suffix.lower() in TEXT_SUFFIXES
+    }
+    if not candidates:
+        return []
+
+    diff = subprocess.check_output(
+        ["git", "diff", "--cached", "--raw", "--no-abbrev", "--no-renames",
+         "--no-ext-diff", "--no-textconv", "--diff-filter=AMT", "-z", "--"],
+        cwd=root,
+    )
+    blobs: dict[bytes, list[str]] = {}
+    records = iter(diff.split(b"\0")[:-1])
+    for metadata, path in zip(records, records, strict=True):
+        if path in candidates:
+            _, mode, _, oid, _ = metadata.split()
+            if mode in (b"100644", b"100755"):
+                blobs.setdefault(oid, []).append(candidates[path])
+    if not blobs:
+        return []
+
+    issues: list[str] = []
+    with subprocess.Popen(
+        ["git", "--no-replace-objects", "cat-file", "--batch"], cwd=root,
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""},
+    ) as proc:
+        assert proc.stdin is not None and proc.stdout is not None
+        for oid, paths in blobs.items():
+            read_error = f"cannot read staged text blob for {paths[0]!r}; check the local index and rerun"
+            proc.stdin.write(oid + b"\n")
+            proc.stdin.flush()
+            header = proc.stdout.readline().split()
+            if len(header) != 3 or header[:2] != [oid, b"blob"] or not header[2].isdigit():
+                raise OSError(read_error)
+            remaining = int(header[2])
+            has_bom = has_cr = False
+            first_chunk = True
+            while remaining:
+                size = min(remaining, 65536)
+                chunk = proc.stdout.read(size)
+                if len(chunk) != size:
+                    raise OSError(read_error)
+                if first_chunk:
+                    has_bom = chunk.startswith(BOM_UTF8)
+                    first_chunk = False
+                has_cr = has_cr or b"\r" in chunk
+                remaining -= size
+            if proc.stdout.read(1) != b"\n":
+                raise OSError(read_error)
+            for rel in paths:
+                issues.extend(_text_hygiene_issues(f"{rel!r} (staged content)", has_bom=has_bom, has_cr=has_cr))
+    if proc.returncode:
+        raise subprocess.CalledProcessError(proc.returncode, proc.args)
+    return issues
 
 
 def check_hygiene(
@@ -239,10 +310,9 @@ def check_hygiene(
         if not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES:
             continue
         raw = path.read_bytes()
-        if raw.startswith(b"\xef\xbb\xbf"):
-            errors.append(f"{rel}: unexpected UTF-8 BOM")
-        if b"\r" in raw:
-            errors.append(f"{rel}: unexpected CR/CRLF line ending (must be LF)")
+        errors.extend(_text_hygiene_issues(rel, has_bom=raw.startswith(BOM_UTF8), has_cr=b"\r" in raw))
+    staged_errors = _staged_text_hygiene_issues(root, changes.get("partially_staged", []))
+    errors.extend(staged_errors)
 
     # 3. Two-class generated hotspot isolation (Class A pure generated & Class B marker blocks).
     errors.extend(check_generated_hotspot_isolation(root, base_sha, all_paths, allow_hotspots=allow_hotspots))
@@ -269,7 +339,10 @@ def check_hygiene(
             errors.append(f"{en_rel}: missing paired Chinese mapping shard {zh_rel}")
 
     if errors:
-        return CheckResult("git_hygiene", "FAIL", f"{len(errors)} hygiene issue(s)", errors)
+        detail = f"{len(errors)} hygiene issue(s)"
+        if staged_errors:
+            detail += "; review `git diff --cached`, then normalize and re-stage only the intended changes"
+        return CheckResult("git_hygiene", "FAIL", detail, errors)
     if warnings:
         return CheckResult("git_hygiene", "WARN", f"{len(warnings)} hygiene warning(s)", warnings)
     return CheckResult("git_hygiene", "PASS", f"Checked {len(all_paths)} changed path(s): UTF-8/LF, symmetry & hotspot isolation OK")

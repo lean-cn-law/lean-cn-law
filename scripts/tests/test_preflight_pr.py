@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -17,6 +18,103 @@ import preflight_pr  # noqa: E402
 
 
 class PreflightHygieneTests(unittest.TestCase):
+    def test_collect_git_changes_preserves_exact_paths_across_git_states(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args: str) -> str:
+                return subprocess.check_output(
+                    ["git", *args], cwd=root, text=True
+                ).strip()
+
+            git("init", "-q")
+            git("config", "user.email", "")
+            git("config", "user.name", "preflight-test")
+
+            staged_old = "docs/mapping/demo/暂存旧 名称 .md "
+            unstaged_old = "docs/mapping/demo/未暂存旧 名称 .md "
+            deleted = "docs/mapping/demo/删除 名称 .md "
+            for rel in (staged_old, unstaged_old, deleted):
+                path = root / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("base\n", encoding="utf-8", newline="\n")
+            git("add", "--", staged_old, unstaged_old, deleted)
+            git("commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+
+            staged_new = "docs/mapping/demo/暂存新 名称 .md "
+            (root / staged_old).rename(root / staged_new)
+            git("add", "--", staged_old, staged_new)
+
+            unstaged_new = "docs/mapping/demo/未暂存新 名称 .md "
+            (root / unstaged_old).rename(root / unstaged_new)
+            (root / deleted).unlink()
+            untracked = "docs/mapping/demo/未跟踪 名称 .md "
+            (root / untracked).write_text("new\n", encoding="utf-8", newline="\n")
+
+            changes = preflight_pr.collect_git_changes(root, base)
+            expected = {
+                staged_old,
+                staged_new,
+                unstaged_old,
+                unstaged_new,
+                deleted,
+                untracked,
+            }
+            self.assertEqual(set(changes["all"]), expected)
+            self.assertEqual(set(changes["uncommitted"]), expected)
+
+    def test_partially_staged_text_checks_index_without_replacing_working_tree_checks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args: str) -> bytes:
+                return subprocess.check_output(["git", *args], cwd=root)
+
+            git("init", "-q", "--template=")
+            git("config", "core.autocrlf", "false")
+            rel = " 草稿 [1].md"
+            path = root / rel
+            path.write_bytes(b"base\n")
+            git("add", "--", rel)
+            git("-c", "user.name=Synthetic Preflight", "-c", "user.email=",
+                "commit", "-qm", "base", "--no-gpg-sign")
+            base = git("rev-parse", "HEAD").decode("ascii").strip()
+
+            def hygiene() -> preflight_pr.CheckResult:
+                changes = preflight_pr.collect_git_changes(root, base)
+                self.assertEqual(changes["all"], [rel])
+                return preflight_pr.check_hygiene(root, changes, base_sha=base)
+
+            staged_bad = b"\xef\xbb\xbf" + b"x" * 65536 + b"\r\n"
+            path.write_bytes(staged_bad)
+            git("add", "--", rel)
+            path.write_bytes(b"clean intended edit\n")
+            result = hygiene()
+            self.assertEqual(result.status, "FAIL")
+            self.assertIn("git diff --cached", result.detail)
+            self.assertEqual(result.items, [
+                f"{rel!r} (staged content): unexpected UTF-8 BOM",
+                f"{rel!r} (staged content): unexpected CR/CRLF line ending (must be LF)",
+            ])
+            self.assertEqual(git("show", f":{rel}"), staged_bad)
+            self.assertEqual(path.read_bytes(), b"clean intended edit\n")
+
+            git("add", "--", rel)
+            path.write_bytes(b"clean unstaged edit\n")
+            self.assertEqual(hygiene().status, "PASS")
+
+            path.write_bytes(b"bad unstaged edit\r\n")
+            result = hygiene()
+            self.assertEqual(result.status, "FAIL")
+            self.assertEqual(result.items, [f"{rel}: unexpected CR/CRLF line ending (must be LF)"])
+
+            path.write_bytes(b"clean unstaged edit\n")
+            git("restore", "--staged", "--", rel)
+            self.assertEqual(git("show", f":{rel}"), b"base\n")
+            self.assertEqual(path.read_bytes(), b"clean unstaged edit\n")
+            self.assertEqual(hygiene().status, "PASS")
+
     def test_uncommitted_semantics_file_fails_hygiene(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

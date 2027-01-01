@@ -7,6 +7,24 @@
 - `preflight_pr.py` 调用 `mapping_semantics.py` 扫描从共同祖先起变动的映射及本地修改。`mapping_quantities.py` 提取数量，`mapping_quantity_context.py` 核对单位、对象和档位。
 - `semantic_crosscheck.py` 读取提交快照，按需调用 `semantic_codex_adapter.py`。`semantic_pairing.py` 对齐问题，`semantic_cases.py` 比较同一输入下的候选答案，`semantic_witness.py` 计算区分见证。默认预检不调用模型。参见[贡献指南](../CONTRIBUTING.md)和[变异测试指南](../docs/semantic-mutation-testing.md)。
 
+### 预检入口 / Preflight entry point
+
+```sh
+python scripts/preflight_pr.py --base origin/main --fast
+```
+
+预检收集从共同祖先到 `HEAD` 的提交差异，以及暂存、未暂存和未被忽略的未跟踪路径。收集时保留中文和路径中的空格（含首尾空格），仍将反斜杠转为 `/`，因此含字面反斜杠的文件名可能与其他路径合并。收集路径不等于逐份检查文件内容：部分检查只读取提交快照；BOM 和行尾检查仍读取工作树，并补查同时有暂存和未暂存改动的普通文本文件的暂存内容。
+
+若报告标注 `staged content`，先用 `git --literal-pathspecs diff --cached -- <path>`（替换 `<path>` 并按需加引号）确认已暂存的内容，修正 BOM 或行尾后，只重新暂存本次要提交的改动，再重跑预检。不必把其他工作树改动一并暂存。
+
+`--fast` 只用于本地快查。提请审查前，按[贡献指南](../CONTRIBUTING.md)在变更进入本地 `HEAD` 后运行不带 `--fast` 的完整预检。若基线无法解析，先确认预期比较的提交或引用在本地存在，再用 `--base <commit-or-ref>` 重跑。
+
+Preflight collects paths changed from the merge base to `HEAD`, plus staged, unstaged, and non-ignored untracked paths. It retains Chinese characters and spaces, including leading and trailing spaces, but still converts backslashes to `/`, so a literal backslash can cause two paths to be merged. Collecting paths does not check every version of a file. Some checks only read committed snapshots. The BOM and line-ending checks still read the working tree and also check the staged contents of regular text files with both staged and unstaged changes.
+
+If a diagnostic says `staged content`, inspect the index with `git --literal-pathspecs diff --cached -- <path>` (replace `<path>` and quote it as needed). Fix the BOM or line endings, re-stage only the changes you intend to commit, and rerun preflight. Leave unrelated working-tree edits unstaged.
+
+Use `--fast` for a quick local check only. Before requesting review, follow the [contribution guide](../CONTRIBUTING_EN.md) and run full preflight without `--fast` after the changes are in local `HEAD`. If the base cannot be resolved, make sure the intended comparison commit or ref exists locally, then rerun with `--base <commit-or-ref>`.
+
 ## 工具分工
 
 | 目录 | 本次已归位的实现 |
