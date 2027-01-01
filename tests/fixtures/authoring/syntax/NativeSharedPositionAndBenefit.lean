@@ -105,45 +105,15 @@ formalized_article movedSharedContentFixture retained_from .enacted2020 where
 private def printed : List (Lean.Name × Nat × String × String) := [
   (`duplicateBasis,931,"2","personhasaccording tolawaccording tolawpayduty"),
   (`movedContent,932,"2","personhasstudyofrightandduty"),
-  (`modifierFrame,922,"1","actoraccording tobasisact"),
-  (`derivedRelation,910,"1","甲实施事项关系"),
-  (`missingSlots,911,"1","甲事项"),
-  (`nominalFrames,912,"1","限定甲限定乙中心，法律规定"),
-  (`payloads,913,"1","甲乙丙"),
-  (`copularFrame,914,"1","办理为条件"),
-  (`referenceFrame,914,"2","人员办理事项"),
-  (`groupedFrames,915,"1","主体为基础、统分合"),
-  (`nestedNominals,916,"1","领域人员的培训和考核制度"),
-  (`nominalCondition,917,"1","退休人员保障"),
-  (`predicateCondition,918,"1","同工实行"),
-  (`argumentViews,920,"1","主体办理甲类事项和乙类事项"),
-  (`malformedViews,920,"2","主体办理限定事项"),
-  (`scopedPredicate,923,"1","actoreachcarefullyactwhatcan"),
-  (`modalScope,923,"2","actormustact"),
-  (`auxiliaryModal,924,"1","actormustwillactobject"),
-  (`ambiguousModal,924,"2","actormustoughtactobject"),
-  (`automaticDuty,925,"1","actormustperformtask"),
-  (`nonModalAux,925,"2","actorwillperformtask"),
-  (`mentionedRight,926,"1","persondiscussesrestright"),
-  (`assertedRight,927,"1","personhasrestright"),
-  (`assertedMembers,928,"1","personhasmaintainorderandunityofduty"),
-  (`nestedMeaning,929,"1","everymemberinterest"),
-  (`duplicateMeaning,929,"2","everyeachmemberinterest"),
-  (`projectedProperty,930,"1","ownerproperty"),
   (`basisDuty,931,"1","personhasaccording tolawpayduty"),
   (`rightsAndDuties,932,"1","personhasstudyofrightandduty"),
-  (`aspectsOpen,933,"1","firstandsecondetcaspect"),
-  (`aspectsClosed,933,"2","firstandsecondonlyaspect"),
-  (`nestedAspects,934,"1","politicsandculturelifeetcaspect"),
-  (`conditionalBenefit,935,"1","holderfullyqualifycriterionstatushasfromoneandtworegularlyreceiveaidright"),
-  (`qualifiedWork,936,"1","engagedfieldpersontopeopleusefulcreativework"),
-  (`nestedWork,937,"1","stateforengagedfieldpersontopeopleusefulworksupportencourageandassist"),
-  (`quantifiedGroup,938,"1","anyfirstorsecondact"),
-  (`fieldWork,939,"1","stateforengagedscienceorartpersonworksupportencourage"),
-  (`sharedRoles,995,"1","agencyandboardeachbycouncilcreatedanditanswer"),
-  (`qualifiedSharedOwner,996,"1","publicagencyreformandtrainingplan"),
-  (`repeatedQualification,996,"2","publicpublicagency")
+  (`conditionalBenefit,935,"1","holderfullyqualifycriterionstatushasfromoneandtworegularlyreceiveaidright")
 ]
+
+-- The independent printing table covers exactly the actual source-owner roster.
+#guard AuthoringFixtureSupport.printedOwnersMatch
+  [legalBasisFixture, sharedModalContentFixture, sourceBenefitFixture,
+   duplicateLegalBasisFixture, movedSharedContentFixture] (printed.map (·.1))
 
 private def select (a : Article Edition Label Bindings) (name : Lean.Name) :
     Option (Σ db : Registry Edition, Selected db (a.key name)) := do

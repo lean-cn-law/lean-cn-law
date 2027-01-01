@@ -64,4 +64,14 @@ def edited {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId}
     else db.record k atEdition
   return {db with record := replace}
 
+/-- A shared independent printing table must contain each actual local
+source owner exactly once, with no stale entries or ambiguous local names. -/
+def printedOwnersMatch {G V : Type} (articles : List (Article E G V))
+    (printedOwners : List Lean.Name) : Bool :=
+  let owners := articles.flatMap Article.owners
+  owners.eraseDups.length == owners.length &&
+    printedOwners.eraseDups.length == printedOwners.length &&
+    owners.length == printedOwners.length &&
+    owners.all (fun owner => printedOwners.contains owner)
+
 end AuthoringFixtureSupport
