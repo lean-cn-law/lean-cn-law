@@ -156,6 +156,7 @@ end CnLaw.Semantics.Constitution.FamilyProtection
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -231,14 +232,14 @@ open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.FamilyProtection
-private def inputs49 := Preamble.Paragraph05.preamble ::
-  [GeneralPrinciple.article1,EthnicRelations.article4,PopulationPolicy.article25,EducationRights.article46,EqualRights.article48,article49]
+private def inputsWithoutFirstSource := [GeneralPrinciple.article1,EthnicRelations.article4,PopulationPolicy.article25,EducationRights.article46,EqualRights.article48,article49]
+private def inputs49 : List (Article Edition Label Bindings) := registered_articles%
 
 -- The passive nominal's actor is the same authenticated country, not
 -- a new provider identity inferred from the word 国家.
 #guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let present ← (HistoricalCorpus.registryFor inputs49).toOption
-  let absent ← (HistoricalCorpus.registryFor inputs49.tail).toOption
+  let absent ← (HistoricalCorpus.registryFor inputsWithoutFirstSource).toOption
   let source ← (present.atEdition (article49.key `protectFamily) e).toOption
   let missing ← (absent.atEdition (article49.key `protectFamily) e).toOption
   let actual ← (query source `protectFamily.state).toOption

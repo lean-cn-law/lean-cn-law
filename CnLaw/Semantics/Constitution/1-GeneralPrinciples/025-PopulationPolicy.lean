@@ -75,6 +75,7 @@ end CnLaw.Semantics.Constitution.PopulationPolicy
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«025-PopulationPolicy»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -86,8 +87,8 @@ namespace CheckScope25
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence PopulationPolicy
 private def inputsWithoutFirstSource := [GeneralPrinciple.article1,EthnicRelations.article4,EconomicSystem.article6,PopulationPolicy.article25]
-private def registry25 :=
-  (HistoricalCorpus.registryFor (Preamble.Paragraph05.preamble :: inputsWithoutFirstSource)).toOption
+private def inputs : List (Article Edition Label Bindings) := registered_articles%
+private def registry25 := (HistoricalCorpus.registryFor inputs).toOption
 
 #guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let complete ← registry25

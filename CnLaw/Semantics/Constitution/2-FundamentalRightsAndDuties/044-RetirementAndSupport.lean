@@ -113,6 +113,7 @@ import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -130,8 +131,8 @@ open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnL
 open Tests.InstitutionEvidence Tests RetirementAndSupport
 private def inputsWithoutFirstSource := [GeneralPrinciple.article1,EthnicRelations.article4,RuleOfLaw.article5,
   StateEnterprise.article16,CivicSupervision.article41,RestAndLeave.article43,RetirementAndSupport.article44]
-private def registry44 :=
-  (HistoricalCorpus.registryFor (Preamble.Paragraph05.preamble :: inputsWithoutFirstSource)).toOption
+private def inputs : List (Article Edition Label Bindings) := registered_articles%
+private def registry44 := (HistoricalCorpus.registryFor inputs).toOption
 
 #guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let complete ← registry44

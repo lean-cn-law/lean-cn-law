@@ -98,6 +98,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-Administrative
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
@@ -155,14 +156,15 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.LocalOrgans CnLaw.Semantics.Constitution.Tests
 open CnLaw.Semantics.OrganizationAuthority (npcOrgId)
-private def articles31 := Preamble.Paragraph05.preamble :: [article1,article2,article4,article5,article30,article31]
+private def inputsWithoutFirstSource := [article1,article2,article4,article5,article30,article31]
+private def articles31 : List (Article Edition Label Bindings) := registered_articles%
 private def registry31 := (HistoricalCorpus.registryFor articles31).toOption
 
 -- The actual country's first source is needed in addition to the Art4
 -- relay. A selected power's actor cannot be supplied by an omitted owner.
 #guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let present ← registry31
-  let absent ← (HistoricalCorpus.registryFor articles31.tail).toOption
+  let absent ← (HistoricalCorpus.registryFor inputsWithoutFirstSource).toOption
   let source ← (present.atEdition (article31.key `establishSpecialRegion) e).toOption
   let missing ← (absent.atEdition (article31.key `establishSpecialRegion) e).toOption
   let actual ← (query source `establishSpecialRegion.state).toOption

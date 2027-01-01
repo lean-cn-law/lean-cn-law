@@ -150,6 +150,7 @@ import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
@@ -166,8 +167,8 @@ namespace VerifiedRight47
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Tests CreativeFreedom
 private def inputsWithoutFirstSource := [GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,PrivateProperty.article13,Education.article19,ScienceAndTechnology.article20,CultureAndHeritage.article22,CreativeFreedom.article47]
-private def registry47 :=
-  (HistoricalCorpus.registryFor (Preamble.Paragraph05.preamble :: inputsWithoutFirstSource)).toOption
+private def inputs : List (Article Edition Label Bindings) := registered_articles%
+private def registry47 := (HistoricalCorpus.registryFor inputs).toOption
 
 #guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let complete ← registry47

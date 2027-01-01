@@ -205,6 +205,7 @@ end CnLaw.Semantics.Constitution.HealthAndSports
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
@@ -228,7 +229,7 @@ private def id21 (s : String) : ObjectId := ⟨"cn.constitution.art21." ++ s⟩
 private def subjectPeople : ObjectId := ⟨"cn.constitution.people"⟩
 open CnLaw.Semantics.Constitution.HealthAndSports
 private def inputsWithoutFirstSource := [article1,article2,article4,article6,article8,article17,article19,article21]
-private def inputs := Preamble.Paragraph05.preamble :: inputsWithoutFirstSource
+private def inputs : List (Article Edition Label Bindings) := registered_articles%
 
 #guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let complete ← (HistoricalCorpus.registryFor inputs).toOption
