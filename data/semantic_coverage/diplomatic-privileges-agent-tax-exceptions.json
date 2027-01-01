@@ -3,6 +3,42 @@
     "law_id": "cn_02_011",
     "article": "16",
     "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions",
+    "theorem": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions.art16_goods_services_tax_exception_iff"
+  },
+  {
+    "law_id": "cn_02_011",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions",
+    "theorem": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions.art16_estate_tax_exception_iff"
+  },
+  {
+    "law_id": "cn_02_011",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions",
+    "theorem": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions.art16_private_income_tax_exception_iff"
+  },
+  {
+    "law_id": "cn_02_011",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions",
+    "theorem": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions.art16_specific_service_fee_exception_iff"
+  },
+  {
+    "law_id": "cn_02_011",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions",
     "theorem": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions.art16_exemption_principle_iff"
+  },
+  {
+    "law_id": "cn_02_011",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions",
+    "theorem": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions.art16_exemption_principle_negated_iff"
+  },
+  {
+    "law_id": "cn_02_011",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions",
+    "theorem": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.DiplomaticAgentTaxExceptions.art16_exemption_principle_edges"
   }
 ]
