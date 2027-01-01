@@ -1,0 +1,92 @@
+[
+  {
+    "law_id": "cn_04_074",
+    "article": "1",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art1_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art2_food_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art2_waste_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art3_saving_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art3_principles_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art3_consumption_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art4_leadership_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art4_disclosure_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art5_development_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art5_commerce_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art5_market_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art5_grain_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art5_other_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art6_official_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.GeneralProvisions.art6_dining_iff"
+  }
+]
