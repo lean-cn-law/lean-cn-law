@@ -85,7 +85,7 @@ formalized_article article124
   | S statutoryOrganization source 124 "4"
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        , { description := "监察委员会共同限定组织和职权。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
         | NOUN "监察委员会" => use_term identity.supervisoryCommissionTerm as commission
         | PART "的" .case
       | NOUN

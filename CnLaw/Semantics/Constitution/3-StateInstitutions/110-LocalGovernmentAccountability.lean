@@ -16,7 +16,7 @@ formalized_article article110
         | NOUN .obl
           | NOUN "本级" .nmod => model same : ObjectId := ⟨"cn.relation.sameLevel"⟩ => { explanation := "与政府同级。" }
           | NOUN "人民代表大会" => use_term powerOrgans.localCongressTerm as congress => { explanation := "责任与报告的共同对象。" }
-        , { description := "同级人大范围同时限定负责和报告。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
       | VERB
         | VERB "负责" => model accountable : ObjectId := ⟨"cn.constitution.art3.accountableToCongress"⟩ => { explanation := "负责。" }
         | CCONJ "并"
@@ -47,7 +47,7 @@ formalized_article article110
           | NOUN "人民代表大会" .nmod =>
               use_term powerOrgans.localCongressTerm as committeeCongress
           | NOUN "常务委员会" => use_term localStanding.localCommitteeTerm as committee => { explanation := "本级常委会。" }
-        , { description := "同一个常委会是两项职责的对象。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
       | VERB
         | VERB "负责" => model accountable := congressAccountability.accountable => { explanation := "负责。" }
         | CCONJ "并"
@@ -63,7 +63,7 @@ formalized_article article110
         | NOUN .obl
           | NOUN "上一级" .nmod => model upper : ObjectId := ⟨"cn.relation.immediatelySuperiorLevel"⟩ => { explanation := "直接上一级。" }
           | NOUN "国家行政机关" => model recipient : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩) => { explanation := "上一级国家行政机关。" }
-        , { description := "负责与报告共享责任对象。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
       | VERB
         | VERB "负责" => model accountable := congressAccountability.accountable => { explanation := "负责。" }
         | CCONJ "并"

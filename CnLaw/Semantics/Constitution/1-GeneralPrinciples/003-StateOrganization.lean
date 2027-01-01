@@ -85,7 +85,7 @@ formalized_article article3
         | ADV "都" => model quantifier : ScopeQuantifier := .universal =>
             { explanation := "「都」把后面的产生、负责和监督关系一并覆盖到两类人民代表大会。"
               scopeFacets := [⟨"量化范围", "覆盖本款列出的两类机关，不把某一类的属性误读为另一类的属性。"⟩] }
-        , { description := "量化共同作用于以下三项谓词。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
       | VERB
         | ADP .adjunction .obl
           | ADP "由", { explanation := "民主选举是产生的方式，不是负责或监督的对象。" }
@@ -146,7 +146,7 @@ formalized_article article3
     | VERB as relations model relationMode : NKind := .procedure
       | ADV .adjunction .advmod
         | ADV "都" => model allOrgans : ScopeQuantifier := .universal => { explanation := "各类机关分别承担三项关系。" }
-        , { description := "「都」共同限定本句三个并列谓词。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
       | VERB
         | ADP .adjunction .obl
           | ADP "由", { explanation := "由人民代表大会产生，不增读为本级人大。" }
@@ -252,7 +252,7 @@ formalized_article article3
                       model localActor := centralLocalDivision.localTier =>
                         { explanation := "复用本句的地方一端；主动性与积极性同属地方。" }
                   | PART "的" .case, { explanation := "本次归属修饰两项性质。" }
-                  , { description := "地方的归属分别限定两项地方性质。", adjunctDistribution := .distributive }
+                  , { adjunctDistribution := .distributive }
                 | NOUN
                   | NOUN "主动性" =>
                       model localInitiative : ObjectId :=

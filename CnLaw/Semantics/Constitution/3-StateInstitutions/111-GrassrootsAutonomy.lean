@@ -46,7 +46,7 @@ formalized_article article111
           | PUNCT "、"
           | NOUN "村民委员会" .conj => use_term grassrootsStatus.villageCommitteeTerm as village
         | PART "的" .case
-        , { description := "共同限定三类人员。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
       | NOUN
         | NOUN "主任" => model director : ObjectId := ⟨"cn.constitution.art111.director"⟩ => { explanation := "主任。" }
         | PUNCT "、"
@@ -99,7 +99,7 @@ formalized_article article111
           | DET "本"
           | NOUN "居住地区" => model area := grassrootsStatus.residentialArea
           | PART "的" .case
-          , { description := "同一居住地区限定两类事项。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
         | NOUN
           | NOUN "公共事务" => model affairs : ObjectId := ⟨"cn.constitution.art111.publicAffairs"⟩ => { explanation := "独立事项。" }
           | CCONJ "和"

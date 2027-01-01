@@ -375,7 +375,7 @@ formalized_article article8
               { explanation := "保护对象是这些组织的合法权利和合法利益。" }
         | NOUN .obj
           | NOUN .adjunction .nmod condition organizations
-            , { description := "组织归属分别限定权利和利益。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
             | NOUN model organizations : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralCollectiveOrganizations"⟩
               | NOUN "城乡" .compound =>
                   model territorialScope : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralScope"⟩ =>
@@ -391,7 +391,7 @@ formalized_article article8
               , { description := "城乡均在保护范围，不等同为某个具名集体组织。" }
             | PART "的", { explanation := "组织是两项保护对象的归属主体。" }
           | ADJ .adjunction condition lawful
-            , { description := "合法性分别限定右侧两项权益。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
             | ADJ "合法" =>
                 model lawful : ObjectId := ⟨"cn.constitution.art8.lawfulRightsAndInterests"⟩ =>
                   { explanation := "同时修饰权利和利益；每一项的合法性仍须核对。" }

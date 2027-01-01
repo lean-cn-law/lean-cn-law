@@ -33,7 +33,7 @@ formalized_article article46
               model education := developEducation.educationDomain =>
                 { explanation := "复用第十九条教育领域；此处是公民接受教育。" }
           | PART "的", { explanation := "受教育同时修饰权利和义务。", value := .term educationOfCitizens.education }
-          , { description := "受教育分别限定权利和义务。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
         | NOUN
           | NOUN "权利" => model educationRight : NKind := .right => { explanation := "确认公民有受教育的权利。" }
           | CCONJ "和", { explanation := "权利与义务并存，分别核对。" }

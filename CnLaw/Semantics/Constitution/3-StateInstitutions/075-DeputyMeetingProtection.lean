@@ -15,13 +15,13 @@ formalized_article article75
   | S proceedings source 75 "1"
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        , { description := "代表身份共同限定两类会议行为。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
         | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as holderCongress
         | NOUN "代表" =>
             use_term composition.deputyTerm as holderDeputy
       | NOUN
         | ADP .adjunction .nmod
-          , { description := "同一会议范围共同限定两类行为。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
           | ADP "在", { explanation := "限定后面两类受保障行为的地点和场合。" }
           | NOUN .obl
             | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as meetingBody

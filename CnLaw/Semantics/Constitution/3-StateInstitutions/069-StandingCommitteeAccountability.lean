@@ -17,7 +17,7 @@ formalized_article article69
     | PROPN "全国人民代表大会常务委员会" .nsubj => use_term standing.npcscTerm as actor
     | VERB as duties model dutyKind : NKind := .duty
       | ADP .adjunction .obl
-        , { description := "同一受领机关分配至两项义务。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
         | ADP "对" => model receives : ArgumentStructure.ThetaRole := .recipient => { explanation := "引出负责和报告所指向的同一个机关。" }
         | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as recipient
       | VERB

@@ -107,7 +107,7 @@ formalized_article article48
                 use_term equalLifeRights.womenTerm as protectedWomen =>
                   { explanation := "保护对象与第一款权利主体相同。" }
             | PART "的" .case, { explanation := "权利和利益均属妇女。" }
-            , { description := "共同归属修饰分别作用于权利与利益。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
           | NOUN
             | NOUN "权利" =>
                 model womenRights : ObjectId := ⟨"cn.constitution.art48.womenRights"⟩ =>

@@ -35,7 +35,7 @@ formalized_article article63
           | PUNCT "（一）"
           | NOUN
             | NOUN .adjunction .nmod
-              , { description := "所属机关分别限定下列并列职位。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
               | PROPN "中华人民共和国" =>
                   use_term stateNature.prcTerm =>
                     model countryOfPresidency : ObjectId := stateNature.subject =>
@@ -51,7 +51,7 @@ formalized_article article63
           | PUNCT "（二）"
           | NOUN
             | NOUN .adjunction .nmod
-              , { description := "所属机关分别限定下列并列职位。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
               | PROPN "国务院" =>
                   model cabinet : ObjectId := powers.premierInstitution =>
                     { explanation := "本项职务所属国务院。" }

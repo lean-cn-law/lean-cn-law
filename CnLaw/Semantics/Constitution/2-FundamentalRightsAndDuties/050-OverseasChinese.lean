@@ -25,14 +25,14 @@ formalized_article article50
                 model overseas : ObjectId := ⟨"cn.constitution.art50.overseas"⟩ =>
                   { explanation := "首个保护分句的权利和利益归属者。" }
             | PART "的", { explanation := "限定两类保护对象的归属。", value := .term protectOverseas.overseas }
-            , { description := "归属限定分别作用于两项。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
           | NOUN
             | ADJ .adjunction .amod
               | ADJ "正当" =>
                   model legitimate : ObjectId := ⟨"cn.constitution.art50.legitimate"⟩ =>
                     { explanation := "华侨的权利和利益均受此限定。" }
               | PART "的", { explanation := "修饰整个并列短语。", value := .term protectOverseas.legitimate }
-              , { description := "资格限定分别作用于两项。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
             | NOUN
               | NOUN "权利" =>
                   model right : ObjectId := ⟨"cn.constitution.art50.right"⟩ =>
@@ -58,14 +58,14 @@ formalized_article article50
                   model relative : ObjectId := ⟨"cn.constitution.art50.relative"⟩ =>
                     { explanation := "侨眷身份不能由归侨身份直接推出。" }
             | PART "的", { explanation := "限定两类保护对象的归属。" }
-            , { description := "归属限定分别作用于两项。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
           | NOUN
             | ADJ .adjunction .amod
               | ADJ "合法" =>
                   model lawful : ObjectId := ⟨"cn.constitution.art50.lawful"⟩ =>
                     { explanation := "归侨和侨眷的权利和利益均受此限定。" }
               | PART "的", { explanation := "修饰整个并列短语。", value := .term protectOverseas.lawful }
-              , { description := "资格限定分别作用于两项。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
             | NOUN
               | NOUN "权利" => model localRight := protectOverseas.right => { explanation := "权利存否不由利益推定。" }
               | CCONJ "和", { explanation := "并列两类保护对象。" }

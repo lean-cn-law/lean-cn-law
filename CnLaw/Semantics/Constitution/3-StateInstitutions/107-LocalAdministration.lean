@@ -32,7 +32,7 @@ formalized_article article107
         | NOUN .obj
           | NOUN .adjunction .nmod
             | NOUN "本行政区域内的" => model territory := localGuarantee.area => { explanation := "管理限本区域。" }
-            , { description := "行政区域限制适用全部列举工作。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
           | NOUN
             | NOUN
               | NOUN .adjunction .nmod
@@ -167,7 +167,7 @@ formalized_article article107
                   model administration := stateOrganAccountability.administration =>
                     { explanation := "不能换成人大。" }
               | PART "的" .case, { explanation := "限定决定和命令。" }
-              , { description := "上级行政机关分别限定决定和命令。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
             | NOUN
               | NOUN "决定" =>
                   model decision := StateCouncilPowers.powers.decisionBinding10 =>
@@ -204,7 +204,7 @@ formalized_article article107
       | VERB "决定" => model determine := localGuarantee.decide => { explanation := "不是审批省级建置。" }
       | NOUN .obj
         | NOUN .adjunction .nmod
-          , { description := "三类地域分别适用两个事项。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
           | NOUN
             | NOUN "乡" => model township := divisionOutline.kindTownship
             | PUNCT "、"

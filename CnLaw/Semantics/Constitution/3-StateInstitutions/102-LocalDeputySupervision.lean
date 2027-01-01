@@ -91,7 +91,7 @@ formalized_article article102
     | NOUN .nsubj
       , { description := "后文他们的实际先行词。", syntaxRef := some `electoralSubjects }
       | NOUN .adjunction .nmod
-        , { description := "两类主体均由选出的地方人大代表限定。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
         | NOUN "地方各级人民代表大会" .nmod =>
             use_term powerOrgans.localCongressTerm as body =>
               { explanation := "限定代表所属机关。" }

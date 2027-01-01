@@ -301,7 +301,7 @@ formalized_article article67
                   { explanation := "撤销同上位法相抵触的国务院文件。" }
             | NOUN .obj
               | S .adjunction .acl
-                , { description := "制定机关限定待撤销的每种文件。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | VERB
                   | PROPN "国务院" .nsubj =>
                       model premierInstitution2 := powers.premierInstitution
@@ -311,7 +311,7 @@ formalized_article article67
                 | PART "的"
                   , { explanation := "制定机关限定待撤销的文件。" }
               | S .adjunction .acl
-                , { description := "各文种分别受抵触条件限定。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | VERB
                   | ADP .adjunction .obl
                     | ADP "同"
@@ -350,7 +350,7 @@ formalized_article article67
                   { explanation := "撤销同上位法相抵触的地方文件。" }
             | NOUN .obj
               | S .adjunction .acl
-                , { description := "制定者限定每种地方文书。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | VERB
                   | NOUN .nsubj
                     | NOUN .adjunction .nmod
@@ -371,7 +371,7 @@ formalized_article article67
                 | PART "的"
                   , { explanation := "制定者限定后面的地方文件。" }
               | S .adjunction .acl
-                , { description := "抵触条件分别限定地方文书。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | VERB
                   | ADP .adjunction .obl
                     | ADP "同"
@@ -536,7 +536,7 @@ formalized_article article67
                   { explanation := "该项由常委会直接任免所列两种职务，不是全国人大选举监察委主任。" }
             | NOUN .obj
               | NOUN .adjunction .nmod
-                , { description := "该机关分别限定副主任与委员。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | PROPN "国家监察委员会" =>
                     model directorInstitution3 := powers.directorInstitution
               | NOUN
@@ -717,10 +717,10 @@ formalized_article article67
                   { explanation := "决定同外国缔结的条约和重要协定的批准和废除。" }
             | NOUN .obj
               | NOUN .adjunction .nmod
-                , { description := "两类文书均为批准和废除的对象。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | NOUN
                   | VERB .adjunction .acl
-                    , { description := "缔结相对方分别限定条约和重要协定。", adjunctDistribution := .distributive }
+                    , { adjunctDistribution := .distributive }
                     | VERB
                       | ADP .adjunction .obl
                         | ADP "同"
@@ -814,7 +814,7 @@ formalized_article article67
                     { explanation := "规定与决定均以授予为对象。" }
               | NOUN .obj
                 | NOUN .adjunction .nmod
-                  , { description := "国家限定勋章及荣誉称号。", adjunctDistribution := .distributive }
+                  , { adjunctDistribution := .distributive }
                   | NOUN "国家" =>
                       model nationalAwardBinding : ObjectId := ⟨"cn.qualifier.nationalAward"⟩ =>
                         { explanation := "限定国家级勋章和荣誉称号。" }
@@ -969,7 +969,7 @@ formalized_article article67
                       { explanation := "分别保留全国与个别省级地区。" }
                 | NOUN .conj
                   | ADJ .adjunction .amod
-                    , { description := "个别限定每类明列地区。", adjunctDistribution := .distributive }
+                    , { adjunctDistribution := .distributive }
                     | ADJ "个别" =>
                         model individualProvincialRegionsBinding : ObjectId := ⟨"cn.qualifier.individualProvincialRegions"⟩ =>
                           { explanation := "在省、自治区、直辖市三类中仅限个别。" }
@@ -995,7 +995,7 @@ formalized_article article67
                       { explanation := "分别保留全国与个别省级地区。" }
                 | NOUN .conj
                   | ADJ .adjunction .amod
-                    , { description := "个别限定每类明列地区。", adjunctDistribution := .distributive }
+                    , { adjunctDistribution := .distributive }
                     | ADJ "个别" =>
                         model individualProvincialRegionsBindingModern : ObjectId := ⟨"cn.qualifier.individualProvincialRegions"⟩ =>
                           { explanation := "在省、自治区、直辖市三类中仅限个别。" }

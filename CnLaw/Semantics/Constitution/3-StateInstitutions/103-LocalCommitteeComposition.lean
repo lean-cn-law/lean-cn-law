@@ -58,7 +58,7 @@ formalized_article article103
       | PUNCT "，"
       | VERB .conj as duties model dutyKind : NKind := .duty
         | ADP .adjunction .obl
-          , { description := "同一受领机关分配至两项义务。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
           | ADP "对", { explanation := "负责和报告共用接收机关。" }
           | NOUN .obl
             | NOUN "本级" .nmod => model same := executiveHeads.same => { explanation := "限本级人大。" }

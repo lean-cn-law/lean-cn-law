@@ -38,7 +38,7 @@ formalized_article article54
                       model homeland := constitutionalMissions.homeland =>
                         { explanation := "复用第二十九条保卫祖国的对象，不移入其行为或主体。" }
                   | PART "的" .case, { explanation := "共同限定安全、荣誉和利益。" }
-                  , { description := "所有归属限定分别作用三项。", adjunctDistribution := .distributive }
+                  , { adjunctDistribution := .distributive }
                 | NOUN
                   | NOUN "安全" =>
                       model security : ObjectId := ⟨"cn.constitution.art54.security"⟩ =>
@@ -71,7 +71,7 @@ formalized_article article54
                       use_term safeguardHomeland.homelandTerm as endangered =>
                         { explanation := "与前分句的归属者相同。" }
                   | PART "的" .case, { explanation := "共同限定安全、荣誉和利益。" }
-                  , { description := "所有归属限定分别作用三项。", adjunctDistribution := .distributive }
+                  , { adjunctDistribution := .distributive }
                 | NOUN
                   | NOUN "安全" =>
                       model riskSecurity := safeguardHomeland.security =>

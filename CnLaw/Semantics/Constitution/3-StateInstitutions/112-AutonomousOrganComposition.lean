@@ -23,7 +23,7 @@ formalized_article article112
       | AUX "是" => model composition : NKind := .definition => { explanation := "后面的两类机关共同构成前述角色。" }
       | NOUN as memberGroup
         | NOUN .adjunction .nmod
-          , { description := "三类属地分配到两个实际机关成员。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
           | NOUN
             | NOUN "自治区" => model region := autonomousAreas.regionKind => { explanation := "第一种属地。" }
             | PUNCT "、"

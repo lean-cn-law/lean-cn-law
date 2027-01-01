@@ -86,7 +86,7 @@ formalized_article article89
                 model prescribeBinding19 : ObjectId := ⟨"cn.action.prescribe"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
-                , { description := "任务和职责各自受所属机关限定。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | NOUN
                   | NOUN "各部" =>
                       use_term departmentResponsibility.ministryTerm as ministry20
@@ -371,12 +371,12 @@ formalized_article article89
                 model protectBinding124 : ObjectId := ⟨"cn.action.protect"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
-                , { description := "权利和利益均属于华侨。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | NOUN "华侨" =>
                     model overseasChineseBinding125 : ObjectId := ⟨"cn.qualifier.overseasChinese"⟩
                 | PART "的"
               | ADJ .adjunction .amod
-                , { description := "正当同时限定权利和利益。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | ADJ "正当" =>
                     model properBinding127 : ObjectId := ⟨"cn.qualifier.proper"⟩
                 | PART "的", { explanation := "共同限定华侨的权利和利益。" }
@@ -392,7 +392,7 @@ formalized_article article89
                 model protectBinding132 : ObjectId := ⟨"cn.action.protect"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
-                , { description := "权利和利益均受实际主体限定。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | NOUN
                   | NOUN "归侨" =>
                       model returnedOverseasChineseBinding133 : ObjectId := ⟨"cn.qualifier.returnedOverseasChinese"⟩
@@ -401,7 +401,7 @@ formalized_article article89
                       model relativesOfOverseasChineseBinding135 : ObjectId := ⟨"cn.qualifier.relativesOfOverseasChinese"⟩
                 | PART "的"
               | ADJ .adjunction .amod
-                , { description := "合法同时限定权利和利益。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | ADJ "合法" =>
                     model lawfulBinding137 : ObjectId := ⟨"cn.qualifier.lawful"⟩
                 | PART "的", { explanation := "合法限定后面的权利和利益。" }
@@ -423,7 +423,7 @@ formalized_article article89
                   model revokeBinding144 : ObjectId := ⟨"cn.action.revoke"⟩
             | NOUN .obj
               | VERB .adjunction .acl
-                , { description := "发布机关限定并列的每一种文书。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | NOUN .nsubj
                   | NOUN "各部" =>
                       use_term departmentResponsibility.ministryTerm as ministry145
@@ -434,7 +434,7 @@ formalized_article article89
                     model publicationBinding147 : ObjectId := ⟨"cn.qualifier.publication"⟩
                 | PART "的", { explanation := "文书须由该组部委发布。" }
               | ADJ .adjunction .amod
-                , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | ADJ "不适当" =>
                     model inappropriateBinding149 : ObjectId := ⟨"cn.qualifier.inappropriate"⟩
                 | PART "的", { explanation := "不适当限定文书。" }
@@ -459,7 +459,7 @@ formalized_article article89
                   model revokeBinding157 : ObjectId := ⟨"cn.action.revoke"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
-                , { description := "地方各级国家行政机关限定决定和命令。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | NOUN
                   | DET "地方各级" .det =>
                       model localLevelsBinding158 : ObjectId := ⟨"cn.qualifier.localLevels"⟩
@@ -467,7 +467,7 @@ formalized_article article89
                       model localAdministrativeOrganBinding159 : ObjectId := ⟨"cn.qualifier.localAdministrativeOrgan"⟩
                 | PART "的"
               | ADJ .adjunction .amod
-                , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | ADJ "不适当" =>
                     model inappropriateBinding161 : ObjectId := ⟨"cn.qualifier.inappropriate"⟩
                 | PART "的", { explanation := "不适当限定文书。" }
@@ -503,7 +503,7 @@ formalized_article article89
                 model approveBinding172 : ObjectId := ⟨"cn.action.approve"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
-                , { description := "建置和区域划分均受行政区范围限定。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | NOUN
                   | NOUN "自治州" =>
                       model autonomousPrefectureBinding173 : ObjectId := ⟨"cn.qualifier.autonomousPrefecture"⟩

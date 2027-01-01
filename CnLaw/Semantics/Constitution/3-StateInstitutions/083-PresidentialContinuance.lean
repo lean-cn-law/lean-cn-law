@@ -15,7 +15,7 @@ formalized_article article83
   | S continuance source 83 "1"
     | NOUN .nsubj
       | PROPN .adjunction .nmod
-        , { description := "国家分别限定两个职位。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
         | PROPN "中华人民共和国" => use_term stateNature.prcTerm as incumbentsState
       | NOUN
         | NOUN "主席" => model incumbentsPresident := election.electPresident
@@ -32,7 +32,7 @@ formalized_article article83
         | ADP "到" .mark, { explanation := "引入实际终点。" }
         | NOUN .nsubj
           | VERB .adjunction .acl
-            , { description := "选出关系分别限定实际就职的两个职位。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
             | VERB
               | NOUN .nsubj
                 | DET "下届" .det => model nextTerm : ObjectId := ⟨"cn.constitution.art83.nextTerm"⟩ =>

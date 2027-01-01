@@ -76,7 +76,7 @@ formalized_article article5
                   { explanation := "被维护的是制度；它的统一和尊严分别作为关系对象。" }
             , { description := "统一和尊严都是社会主义法制的性质；不与「社会主义法治国家」混同。" }
           | PART "的", { explanation := "将两项性质分别归于同一社会主义法制。" }
-          , { description := "同一法制的归属分别适用每项性质。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
         | NOUN
           | NOUN "统一" =>
               model unity : ObjectId := ⟨"cn.constitution.art5.legalSystemUnity"⟩ =>

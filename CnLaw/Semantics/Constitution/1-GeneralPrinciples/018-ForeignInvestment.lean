@@ -134,7 +134,7 @@ formalized_article article18
   | S entitiesComply source 18 "2"
     | NOUN .nsubj .all export_term domesticEntities
       | ADP .adjunction condition domesticPresence
-        , { description := "境内限定共用于三类组织。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
         | ADP "在"
         | NOUN as locatedIn
           | PROPN "中国" .compound =>
@@ -212,7 +212,7 @@ formalized_article article18
         | PART "的" ,
               { explanation := "归属于前句主体的权益才在本句范围内。" }
       | ADJ .adjunction .amod
-        , { adjunctDistribution := .distributive, description := "合法资格分别作用于权利、利益。" }
+        , { adjunctDistribution := .distributive }
         | ADJ "合法" =>
             model lawfulness : ObjectId := ⟨"cn.constitution.art18.lawfulness"⟩ =>
               { explanation := "合法性限定权利和利益，须分别核实。" }

@@ -25,7 +25,7 @@ formalized_article article40
                 model citizen := protectListedOwnership.citizen =>
                   { explanation := "两项通信权利适用的公民主体。" }
         | PART "的" .case, { explanation := "两项权利均归该公民。", value := .term protectCommunication.citizen }
-        , { description := "此实际公民归属分别限定两项通信权利。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
       | NOUN as rights
         | NOUN export_term communicationFreedomTerm
           | NOUN "通信" .compound =>
@@ -151,7 +151,7 @@ formalized_article article40
                 model citizen := protectListedOwnership.citizen =>
                   { explanation := "确认被侵犯权利所属的公民，不是行为人的身份。" }
           | PART "的" .case, { explanation := "公民是两项权利的享有者。", value := .term noCommunicationInterference.citizen }
-          , { description := "同一公民归属分别限定两项通信权利。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
         | NOUN .any as rights condition
           | NOUN use_term protectCommunication.communicationFreedomTerm
             | NOUN "通信" .compound =>

@@ -27,7 +27,7 @@ formalized_article article101
           | VERB "罢免" => model remove := removals.removeAction => { explanation := "实际行为。" }
       | NOUN .obj
         | NOUN .adjunction .nmod
-          , { description := "本级政府共同限定所列正副职位。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
           | NOUN "本级" .nmod => model same : ObjectId := ⟨"cn.relation.sameLevel"⟩ => { explanation := "不适用于下级政府。" }
           | NOUN "人民政府" =>
               use_term ordinaryLocal.governmentTerm as government =>

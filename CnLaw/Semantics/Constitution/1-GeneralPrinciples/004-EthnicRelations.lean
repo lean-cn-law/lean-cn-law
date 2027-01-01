@@ -57,13 +57,13 @@ formalized_article article4
                 model minority : ObjectId := ⟨"cn.constitution.art4.ethnicMinorities"⟩ =>
                   { explanation := "限定受保障权利及利益的归属，不列举或推定民族分类或人口比例。" }
             | PART "的" .case, { explanation := "受保障的两类对象都归于各少数民族。" }
-            , { description := "归属依次适用每个成员。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
           | ADJ .adjunction .amod
             | ADJ "合法" =>
                 model lawful : ObjectId := ⟨"cn.constitution.art4.lawful"⟩ =>
                   { explanation := "同时限定权利和利益，具体合法性须由相应法源和事实判断。" }
             | PART "的" .mark, { explanation := "合法性同时限定两个并列对象。" }
-            , { description := "限定分别适用每个成员。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
           | NOUN
             | NOUN "权利" =>
                 model rights : ObjectId := ⟨"cn.constitution.art4.protectedRights"⟩ =>
@@ -129,7 +129,7 @@ formalized_article article4
                 use_term ethnicEquality.communityTerm as protectedCommunity =>
                   { explanation := "适用对象不因少数民族身份而限缩；具体受对象是否落入范围仍须查证。" }
           | PART "的" .case, { explanation := "两个行为都指向各自适用的民族。" }
-          , { description := "共同指向分别适用两个行为。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
         | NOUN .any as targetedActions condition
           | NOUN "歧视" =>
               model discrimination : ObjectId := ⟨"cn.constitution.art4.discrimination"⟩ =>
@@ -195,7 +195,7 @@ formalized_article article4
               use_term protectionAndRelations.minorityTerm as groups =>
                 { explanation := "复用第一款少数民族概念；特点和需要归属于这些群体。" }
           | PART "的" .case, { explanation := "特点与需要归于各少数民族。" }
-          , { description := "两个依据共同属于各少数民族。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
         | NOUN
           | NOUN "特点" =>
               model features : ObjectId := ⟨"cn.constitution.art4.minorityFeatures"⟩ =>

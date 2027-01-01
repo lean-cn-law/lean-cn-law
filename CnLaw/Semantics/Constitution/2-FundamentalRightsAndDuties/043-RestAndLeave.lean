@@ -67,7 +67,7 @@ formalized_article article43
                 model employee := democraticManagement.workers =>
                   { explanation := "本句制度所指职工，复用第十六条的职工概念，不缩限第一款休息权。" }
             | PART "的" .case, { explanation := "职工限定后列两项。" }
-            , { description := "共享所属限定分别作用两项制度。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
           | NOUN
             | NOUN export_term workingTimeTerm
               | VERB "工作" .compound =>

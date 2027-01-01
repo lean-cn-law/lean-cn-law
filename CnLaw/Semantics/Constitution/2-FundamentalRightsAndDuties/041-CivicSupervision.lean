@@ -151,7 +151,7 @@ formalized_article article41
               use_term protectListedOwnership.citizenTerm =>
                 model applicant := protectListedOwnership.citizen
           | PART "的" .case, { explanation := "公民是提出者。" }
-          , { description := "三种提交事项共同归属于同一公民。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
         | NOUN .any as petitions condition
           | NOUN "申诉" =>
               use_term oversight.appealTerm as petitionAppeal =>

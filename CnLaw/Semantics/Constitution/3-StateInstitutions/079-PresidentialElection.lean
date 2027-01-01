@@ -11,7 +11,7 @@ formalized_article article79
   | S election source 79 "1"
     | NOUN .nsubj
       | PROPN .adjunction .nmod
-        , { description := "国家分别限定两个职位。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
         | PROPN "中华人民共和国" => use_term stateNature.prcTerm as electCountry =>
             { explanation := "限定两职务所属国家。" }
       | NOUN
@@ -63,7 +63,7 @@ formalized_article article79
           { explanation := "资格不等于已经当选。" }
       | NOUN .obj
         | PROPN .adjunction .nmod
-          , { description := "国家分别限定两个职位。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
           | PROPN "中华人民共和国" => use_term stateNature.prcTerm as eligibleCountry =>
               { explanation := "限定两职务所属国家。" }
         | NOUN
@@ -82,7 +82,7 @@ formalized_article article79
           | NOUN .adjunction .nmod
             , { description := "两项职务分别拥有各自任期；后句连续任职回指这两个实际职务。", syntaxRef := some `tenureOffices }
             | PROPN .adjunction .nmod
-              , { description := "国家分别限定两个职位。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
               | PROPN "中华人民共和国" => use_term stateNature.prcTerm as tenureCountry =>
                   { explanation := "限定两职务所属国家。" }
             | NOUN

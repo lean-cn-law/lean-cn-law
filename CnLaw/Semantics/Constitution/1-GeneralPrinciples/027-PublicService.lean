@@ -178,7 +178,7 @@ formalized_article article27
                   use_term popularSovereignty.peopleTerm as speakers =>
                     { explanation := "意见和建议的提出者。" }
               | PART "的" .case, { explanation := "意见和建议都来自人民。" }
-              , { description := "共同限定意见和建议的提出者。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
             | NOUN
               | NOUN "意见" =>
                   model opinions : ObjectId := ⟨"cn.constitution.art27.opinions"⟩

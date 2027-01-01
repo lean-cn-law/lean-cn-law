@@ -15,7 +15,7 @@ formalized_article article90
   | S departments source 90 "1"
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        , { description := "国务院分别限定所列部门负责人的所属。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
         | PROPN "国务院" => use_term identity.cabinetTerm as cabinet
       | NOUN
         | NOUN
@@ -118,7 +118,7 @@ formalized_article article90
           | CCONJ "和", { explanation := "法律与国务院文书共同处于依据范围。" }
           | NOUN .conj
             | NOUN .adjunction .nmod
-              , { description := "国务院分别限定后三类文书。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
               | PROPN "国务院" =>
                   use_term identity.cabinetTerm as cabinet
               | PART "的", { explanation := "后三类文书由国务院制定或发布。" }

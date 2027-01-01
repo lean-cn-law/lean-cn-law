@@ -15,7 +15,7 @@ formalized_article article78
   | S reservation source 78 "1"
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        , { description := "两机关的共同所属分别作用于组织与工作程序。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
         | NOUN as bodies
           | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress
           | CCONJ "和", { explanation := "两个并列机关共用法律保留。" }

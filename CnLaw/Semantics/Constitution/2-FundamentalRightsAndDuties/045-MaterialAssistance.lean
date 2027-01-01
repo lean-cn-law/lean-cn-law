@@ -113,7 +113,7 @@ formalized_article article45
               model needed : ObjectId := ⟨"cn.constitution.art45.needed"⟩ =>
                 { explanation := "三项事业共同服务于实现该项权利。" }
           | PART "的" .case, { explanation := "修饰全部三项事业。" }
-          , { description := "三项事业均受共同需要关系限定。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
         | NOUN
           | NOUN "社会保险" export_term socialInsuranceTerm =>
               model insurance : ObjectId := ⟨"cn.constitution.art45.insurance"⟩ =>
@@ -220,7 +220,7 @@ formalized_article article45
                     model beneficiary := protectListedOwnership.citizen =>
                       { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
           | PART "的", { explanation := "以下三项共用受助对象。", value := .term disabilitySupport.arrange }
-          , { description := "受助对象共同限定三项安排。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
         | NOUN .all as areas
           | NOUN "劳动" =>
               use_term laborRights.laborTerm as labor =>

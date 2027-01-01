@@ -81,14 +81,14 @@ formalized_article article51
                         { explanation := "独立核对受损人的公民身份。" }
               | PART "的" .case,
                 { explanation := "限定受保护的自由和权利的归属。", value := .term exerciseLimits.otherCitizen }
-              , { description := "两项共同限定。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
             | NOUN
               | ADJ .adjunction .amod
                 | ADJ "合法" =>
                     model lawful := protectOverseas.lawful =>
                       { explanation := "同时限定其他公民的自由和权利，不扩及前组利益。" }
                 | PART "的" .case, { explanation := "修饰后接的并列短语。", value := .term exerciseLimits.lawful }
-                , { description := "两项共同限定。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
               | NOUN
                 | NOUN "自由" =>
                     use_term exerciseLimits.freedomTerm as otherFreedom =>

@@ -23,7 +23,7 @@ formalized_article article32
               { explanation := "保护适用于符合本分句条件的具体合法权利或利益。" }
         | NOUN .obj
           | NOUN .adjunction .nmod
-            , { description := "权利和利益共同属于同一受限定的外国人。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
             | ADP .adjunction .nmod condition territory
               | ADP "在", { explanation := "引入属地限定。", value := .term protectAndComply.territory }
               | NOUN .obl

@@ -170,7 +170,7 @@ formalized_article article6
         { explanation := "国家是两项制度的共同主体；本款不指定具体机关。" }
     | VERB as stagePolicies
       | ADP .adjunction .obl
-        , { description := "初级阶段共同限定两个坚持谓语。", adjunctDistribution := .distributive }
+        , { adjunctDistribution := .distributive }
         | ADP "在", { explanation := "阶段限制同时修饰两个坚持。" }
         | NOUN .obl condition primaryStage export_term primaryStageTerm
           | NOUN "社会主义" .nmod =>
