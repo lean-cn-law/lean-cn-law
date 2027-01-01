@@ -1,0 +1,32 @@
+[
+  {
+    "law_id": "cn_04_032",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability.art21_correction_order_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability.art21_serious_consequences_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability.art21_criminal_duty_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability.art21_criminal_liability_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability.art21_branch_separation"
+  }
+]
