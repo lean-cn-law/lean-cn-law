@@ -1,34 +1,24 @@
-# Liability of government department staff for abuse of power etc.: Red Cross Law Art. 28
+# Supervision and management under Article 28 of the Red Cross Law
 
 [中文](../../../topics/social/red-cross-supervision-abuse-liability.md) · [Lean model](../../../../CnLaw/Semantics/Social/RedCrossSociety/SupervisionAbuseLiability.lean) · [Mapping shard](../../mapping/social/red-cross-supervision-abuse-liability.md)
 
-Article 28 of the Red Cross Law provides that where relevant government departments or their staff abuse power, derelict duties or engage in favouritism in supervision, directly responsible persons are given disciplinary sanctions according to law; where a crime is constituted, criminal liability is pursued according to law.
+[Red Cross Law of the PRC, Article 28](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201808/t20180830_780662.html) (`cn_06_009`, revised 2017-02-24, effective 2017-05-08).
 
-## Source and scope
+## Rule and limits
 
-- PRC Red Cross Law (`cn_06_009`, revised 2017-02-24, effective 2017-05-08).
-- The clauses are modeled separately and share the complete quotation of Art. 28; the three conducts are a disjunction.
-- Not included: specific findings on subjects, conduct, sanctions and criminal liability.
+Use the same incident for every input. The actor must be a relevant department of a people’s government at any level or a member of its staff. The conduct must occur in supervision and management covered by the Red Cross Law. It must involve abuse of authority, neglect of duty or favouritism and malpractice. The supervisory remit and the nature of the conduct require evidence.
 
-## Boundary checked by the model
+When these conditions hold, the supervisors directly in charge and other directly responsible personnel must be disciplined according to law. Check actual discipline separately. When the same conduct constitutes a crime, criminal responsibility must be pursued. Performance of this duty is a separate check. Criminal action does not depend on prior discipline. Discipline does not require a finding of crime.
 
-- **Disciplinary sanction**: government department or staff ∧ (abuse ∨ dereliction ∨ favouritism) ∧ lawful disciplinary sanction.
-- **Criminal liability**: same subject and conduct ∧ constitutes crime ∧ criminal liability pursued according to law.
+Excluding Article 28 leaves liability under other laws open. The model does not determine the offence, sentence or individual attribution.
 
 ## Examples and boundaries
 
-- Any one conduct suffices for the conduct element; negated where subject, conduct or consequence is negated; undetermined when partly undetermined.
+- A staff member abuses authority in unrelated procurement. Even if disciplinary and criminal measures follow, neither duty nor either performance result under this article applies.
+- If the supervisory context alone is unknown, all four results remain unresolved. Confirming that context with the other conditions and measures in place establishes all four.
+- Neglect during relevant supervision can trigger discipline before a sanction is imposed. If the conduct constitutes a crime and responsibility has been pursued, criminal performance can hold independently.
+- Favouritism and malpractice alone can meet the conduct test. Ruling out all three acts excludes Article 28.
 
-## Questions for legal review
+## Verification
 
-1. **"Abuse of power, dereliction of duty, favouritism"**: definitions.
-2. **"Directly responsible persons in charge and other directly responsible persons"**: identification.
-
-## Scope and validation
-
-- The model proves the logical consequence of the conditions in Art. 28 for given fact inputs; determining elements and facts is external and does not replace adjudication.
-- `lake build CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability`: passed.
-- `python scripts/check_semantics_conformance.py --base origin/main`: 0 architectural issues for this module.
-- The model provides dual iff characterisations (`.established` and `.negated` via `*_negated_iff`), which together exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Social/RedCrossSociety/SupervisionAbuseLiability.lean --check-downstream`: 24 candidates (24 valid, 0 invalid), 24/24 killed, 0 survived.
-- `#print axioms` for public theorems uses only `propext`, `Classical.choice`, `Quot.sound`.
+`lake build CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability`

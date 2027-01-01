@@ -1,34 +1,24 @@
-# 政府有关部门及其工作人员滥用职权等的责任：红十字会法第28条
+# 红十字会法第二十八条的监督管理责任
 
 [English](../../en/topics/social/red-cross-supervision-abuse-liability.md) · [Lean 模型](../../../CnLaw/Semantics/Social/RedCrossSociety/SupervisionAbuseLiability.lean) · [映射分片](../../mapping/social/red-cross-supervision-abuse-liability.md)
 
-《红十字会法》第28条规定各级人民政府有关部门及其工作人员在实施监督管理中滥用职权、玩忽职守、徇私舞弊的，对直接负责的主管人员和其他直接责任人员依法给予处分；构成犯罪的，依法追究刑事责任。
+[《中华人民共和国红十字会法》第二十八条](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201808/t20180830_780662.html)（`cn_06_009`，2017-02-24 修订，2017-05-08 施行）。
 
-## 法源与范围
+## 规则与范围
 
-- 《中华人民共和国红十字会法》（cn_06_009，2017-02-24 修订，2017-05-08 施行）。
-- 分句建模，共用第28条完整引文；三类行为以析取刻画。
-- 未纳入：主体、行为、处分与刑事责任的具体认定。
+核对同一行为。主体是各级人民政府有关部门或其工作人员。行为必须发生在实施红十字会法所指监督管理的过程中，并属于滥用职权、玩忽职守、徇私舞弊中的至少一种。具体监督范围与行为性质须结合事实查明。
 
-## 模型核到的边界
+共同条件成立时，应对直接负责的主管人员和其他直接责任人员依法给予处分。是否已经处分另查。相同行为经核定构成犯罪的，应依法追究刑事责任，再查追责是否落实。没有给予处分不能排除刑事追责。没有构成犯罪也不排除处分。
 
-- **处分责任**：政府有关部门及其工作人员 ∧ （滥用职权 ∨ 玩忽职守 ∨ 徇私舞弊）∧ 依法给予处分。
-- **刑事责任**：上述主体与行为 ∧ 构成犯罪 ∧ 依法追究刑事责任。
+本条不适用时，不据此推断其他法律上的责任。具体罪名、量刑和个人责任归属另查。
 
 ## 算例与边界
 
-- 任一行为成立即可满足行为要件；主体、行为或后果否定时否定；部分未定时未定。
+- 工作人员在与本法监督管理无关的采购事务中滥用职权。即使已经处分并依法追究刑事责任，本条的两项条件和两项履行结果都为否定。
+- 若场景待核，其他条件均成立，则四项结果均待核。在实施相关监督管理中滥用职权、构成犯罪且已处分并追责，四项均成立。
+- 实施有关监督管理时玩忽职守，尚未处分。处分条件成立，履行为否定。构成犯罪且已依法追责时，刑事履行仍成立。
+- 只查实徇私舞弊也足以满足行为条件。三项均否定则排除本条。
 
-## 待法学复核的问题
+## 如何核验
 
-1. **“滥用职权、玩忽职守、徇私舞弊”**：三类行为界定。
-2. **“直接负责的主管人员和其他直接责任人员”**：责任主体认定。
-
-## 范围与验证
-
-- 模型证明的是第28条所写条件在给定事实输入下的逻辑后果；要件与事实的认定由外部核定，不代替个案裁判。
-- `lake build CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability`：通过。
-- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
-- 模型给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Social/RedCrossSociety/SupervisionAbuseLiability.lean --check-downstream`：生成 24 个候选（24 有效、0 无效），拦截 24/24，存活 0 个。
-- 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
+`lake build CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability`
