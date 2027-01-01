@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_011",
+    "article": "1",
+    "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Purpose",
+    "theorem": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Purpose.art1_purpose_iff"
+  }
+]
