@@ -478,6 +478,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.evidence_exact
 #print axioms CnLaw.Syntax.Static.interpretGroupReadingFormulaLocated_index
 #print axioms CnLaw.Syntax.Static.interpretLocated_index
+#print axioms CnLaw.Syntax.Static.interpret_eq_formula
 #print axioms CnLaw.Syntax.Static.interpret_status_index
 #print axioms CnLaw.Syntax.Static.rule_active
 #print axioms CnLaw.Syntax.Static.select_unique_fromRecord
