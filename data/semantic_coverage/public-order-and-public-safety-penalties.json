@@ -1,0 +1,752 @@
+[
+  {
+    "law_id": "cn_04_046",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art28_large_event_order_disruption_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art28_large_event_order_disruption_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art28_large_event_order_disruption_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art28_large_event_order_disruption_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art28_large_event_order_disruption_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art28_stadium_entry_ban_and_violation_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art28_stadium_entry_ban_and_violation_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art28_stadium_entry_ban_and_violation_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art28_stadium_entry_ban_and_violation_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art28_stadium_entry_ban_and_violation_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art29_false_information_public_order_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art29_false_information_public_order_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art29_false_information_public_order_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art29_false_information_public_order_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art29_false_information_public_order_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art30_provocation_and_affray_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art30_provocation_and_affray_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art30_provocation_and_affray_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art30_provocation_and_affray_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art30_provocation_and_affray_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art31_cult_and_superstition_disruption_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art31_cult_and_superstition_disruption_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art31_cult_and_superstition_disruption_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art31_cult_and_superstition_disruption_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art31_cult_and_superstition_disruption_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art32_radio_interference_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art32_radio_interference_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art32_radio_interference_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art32_radio_interference_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art32_radio_interference_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art33_computer_system_interference_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art33_computer_system_interference_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art33_computer_system_interference_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art33_computer_system_interference_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art33_computer_system_interference_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art34_pyramid_scheme_organizer_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art34_pyramid_scheme_organizer_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art34_pyramid_scheme_organizer_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art34_pyramid_scheme_organizer_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art34_pyramid_scheme_organizer_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art34_coerced_pyramid_scheme_participation_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art34_coerced_pyramid_scheme_participation_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art34_coerced_pyramid_scheme_participation_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art34_coerced_pyramid_scheme_participation_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art34_coerced_pyramid_scheme_participation_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art35_hero_and_martyr_protection_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art35_hero_and_martyr_protection_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art35_hero_and_martyr_protection_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art35_hero_and_martyr_protection_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art35_hero_and_martyr_protection_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art36_hazardous_substance_handling_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art36_hazardous_substance_handling_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art36_hazardous_substance_handling_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art36_hazardous_substance_handling_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art36_hazardous_substance_handling_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art37_hazardous_substance_loss_reporting_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art37_hazardous_substance_loss_reporting_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art37_hazardous_substance_loss_reporting_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art37_hazardous_substance_loss_reporting_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art37_hazardous_substance_loss_reporting_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art38_illegal_carrying_controlled_instruments_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art38_illegal_carrying_controlled_instruments_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art38_illegal_carrying_controlled_instruments_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art38_illegal_carrying_controlled_instruments_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art38_illegal_carrying_controlled_instruments_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art38_carrying_controlled_instruments_into_public_place_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art38_carrying_controlled_instruments_into_public_place_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art38_carrying_controlled_instruments_into_public_place_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art38_carrying_controlled_instruments_into_public_place_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art38_carrying_controlled_instruments_into_public_place_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art39_public_facilities_and_border_markers_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art39_public_facilities_and_border_markers_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art39_public_facilities_and_border_markers_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art39_public_facilities_and_border_markers_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art39_public_facilities_and_border_markers_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_aviation_facility_tampering_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_aviation_facility_tampering_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_aviation_facility_tampering_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_aviation_facility_tampering_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_aviation_facility_tampering_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_navigation_interfering_device_on_aircraft_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_navigation_interfering_device_on_aircraft_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_navigation_interfering_device_on_aircraft_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_navigation_interfering_device_on_aircraft_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_navigation_interfering_device_on_aircraft_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_public_transport_interference_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_public_transport_interference_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_public_transport_interference_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_public_transport_interference_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art40_public_transport_interference_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "41",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art41_rail_and_urban_rail_facility_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "41",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art41_rail_and_urban_rail_facility_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "41",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art41_rail_and_urban_rail_facility_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "41",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art41_rail_and_urban_rail_facility_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "41",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art41_rail_and_urban_rail_facility_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art42_rail_track_trespass_affecting_traffic_safety_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art42_rail_track_trespass_affecting_traffic_safety_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art42_rail_track_trespass_affecting_traffic_safety_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art42_rail_track_trespass_affecting_traffic_safety_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art42_rail_track_trespass_affecting_traffic_safety_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art43_public_safety_hazard_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art43_public_safety_hazard_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art43_public_safety_hazard_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art43_public_safety_hazard_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art43_public_safety_hazard_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art44_large_event_safety_order_and_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art44_large_event_safety_order_and_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art44_large_event_safety_order_and_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art44_large_event_safety_order_and_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art44_large_event_safety_order_and_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art45_public_venue_safety_non_correction_penalty_tiers_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art45_public_venue_safety_non_correction_penalty_tiers_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art45_public_venue_safety_non_correction_penalty_tiers_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art45_public_venue_safety_non_correction_penalty_tiers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art45_public_venue_safety_non_correction_penalty_tiers_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art46_flight_airspace_violation_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art46_flight_airspace_violation_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art46_flight_airspace_violation_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art46_flight_airspace_violation_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art46_flight_airspace_violation_penalty_provision_article"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art46_cross_border_unmanned_object_flight_penalty_states"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art46_cross_border_unmanned_object_flight_penalty_established_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art46_cross_border_unmanned_object_flight_penalty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art46_cross_border_unmanned_object_flight_penalty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.PublicOrderAndPublicSafetyPenalties.art46_cross_border_unmanned_object_flight_penalty_provision_article"
+  }
+]
