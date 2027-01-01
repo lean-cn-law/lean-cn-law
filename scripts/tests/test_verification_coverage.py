@@ -242,8 +242,7 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             verify_coverage.assert_all_classified(bad_plan)
 
-    def test_stable_export_requires_exact_fixed_tree_artifact_and_runner(self) -> None:
-        producer = "scripts/generation/StableDataExport.lean"
+    def _check_stable_export_fixed_tree(self, producer: str) -> None:
         artifact = verify_coverage.STABLE_DATA_EXPORTS[producer]
         runner = "scripts/verification/verify.py"
         for rel in (producer, artifact, runner):
@@ -259,42 +258,15 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         _git(self.root, "commit", "-qm", "missing generated artifact")
         with self.assertRaisesRegex(RuntimeError, "Missing fixed-tree stable data verifier or artifact"):
             verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+
+    def test_stable_export_requires_exact_fixed_tree_artifact_and_runner(self) -> None:
+        self._check_stable_export_fixed_tree('scripts/generation/StableDataExport.lean')
 
     def test_stable_export_requires_exact_fixed_tree_artifact_and_runner_presidency(self) -> None:
-        producer = "scripts/generation/PresidentialStableDataExport.lean"
-        artifact = verify_coverage.STABLE_DATA_EXPORTS[producer]
-        runner = "scripts/verification/verify.py"
-        for rel in (producer, artifact, runner):
-            path = self.root / rel
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("fixture", encoding="utf-8")
-            _git(self.root, "add", rel)
-        _git(self.root, "commit", "-qm", "registered stable export")
-        plan = verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
-        self.assertIn(producer, plan.exemptions)
-        self.assertIn("run_stable_data_checks", plan.exemptions[producer]["alternative_check"])
-        _git(self.root, "rm", artifact)
-        _git(self.root, "commit", "-qm", "missing generated artifact")
-        with self.assertRaisesRegex(RuntimeError, "Missing fixed-tree stable data verifier or artifact"):
-            verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+        self._check_stable_export_fixed_tree('scripts/generation/PresidentialStableDataExport.lean')
 
     def test_stable_export_requires_exact_fixed_tree_artifact_and_runner_administrative_divisions(self) -> None:
-        producer = "scripts/generation/AdministrativeDivisionDataExport.lean"
-        artifact = verify_coverage.STABLE_DATA_EXPORTS[producer]
-        runner = "scripts/verification/verify.py"
-        for rel in (producer, artifact, runner):
-            path = self.root / rel
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("fixture", encoding="utf-8")
-            _git(self.root, "add", rel)
-        _git(self.root, "commit", "-qm", "registered stable export")
-        plan = verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
-        self.assertIn(producer, plan.exemptions)
-        self.assertIn("run_stable_data_checks", plan.exemptions[producer]["alternative_check"])
-        _git(self.root, "rm", artifact)
-        _git(self.root, "commit", "-qm", "missing generated artifact")
-        with self.assertRaisesRegex(RuntimeError, "Missing fixed-tree stable data verifier or artifact"):
-            verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+        self._check_stable_export_fixed_tree('scripts/generation/AdministrativeDivisionDataExport.lean')
 
     def test_classifies_all_buckets_and_rejects_unclassified_files(self) -> None:
         plan, expected_theorems, evidence = self._baseline_plan_and_evidence()
@@ -1891,54 +1863,44 @@ class TransitiveConformanceExperimentTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-    def test_three_layer_shared_dependency_regression_escaped_direct_only_check(self) -> None:
-        """Empirical #2034 counterexample: changing Base breaks Top even when Base alone passes.
+    def _prepare_transitive_fixture(self, root: Path):
+        """Prepare the same source-pinned independent fixture for either E2E scenario."""
+        _git(root, "init", "-q")
+        _git(root, "config", "user.email", "test@example.invalid")
+        _git(root, "config", "user.name", "test")
+        pkg = root / "CnLaw" / "Semantics" / "Shared"
+        pkg.mkdir(parents=True)
+        for entry in (ROOT / ".lake/build/lib/lean/CnLaw").iterdir():
+            if entry.name != "Semantics":
+                (root / "CnLaw" / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
+        (pkg / "ActionVocabulary.olean").symlink_to(
+            ROOT / ".lake/build/lib/lean/CnLaw/Semantics/Shared/ActionVocabulary.olean"
+        )
 
-        Uses valid Lean syntax variants (`@[inline, legal_model]`, `@[ legal_source ]`,
-        and guillemet-quoted imports `«TransitiveMidFixture»`) and feeds the actual output of
-        `check_semantics_conformance.changed_modules()` directly into `auditSemantics`.
-        """
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            _git(root, "init", "-q")
-            _git(root, "config", "user.email", "test@example.invalid")
-            _git(root, "config", "user.name", "test")
-            pkg = root / "CnLaw" / "Semantics" / "Shared"
-            pkg.mkdir(parents=True)
-            for entry in (ROOT / ".lake/build/lib/lean/CnLaw").iterdir():
-                if entry.name != "Semantics":
-                    (root / "CnLaw" / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
-            (pkg / "ActionVocabulary.olean").symlink_to(
-                ROOT / ".lake/build/lib/lean/CnLaw/Semantics/Shared/ActionVocabulary.olean"
-            )
+        lean_path = subprocess.check_output(
+            ["lake", "env", sys.executable, "-c", "import os; print(os.environ.get('LEAN_PATH', ''))"],
+            cwd=ROOT,
+            text=True,
+        ).strip()
 
-            base_mod = "CnLaw.Semantics.Shared.TransitiveBaseFixture"
-            mid_mod = "CnLaw.Semantics.Shared.TransitiveMidFixture"
-            top_mod = "CnLaw.Semantics.Shared.TransitiveTopFixture"
-            lean_path = subprocess.check_output(
-                ["lake", "env", sys.executable, "-c", "import os; print(os.environ.get('LEAN_PATH', ''))"],
+        def compile_mod(mod: str, body: str) -> str:
+            rel = mod.replace(".", "/") + ".lean"
+            src = root / rel
+            src.write_text(body, encoding="utf-8", newline="\n")
+            env = os.environ.copy()
+            env["LEAN_PATH"] = str(root) + os.pathsep + lean_path
+            subprocess.run(
+                ["lean", "--root=" + str(root), "-o", str(src.with_suffix(".olean")), str(src)],
                 cwd=ROOT,
+                env=env,
+                check=True,
+                capture_output=True,
                 text=True,
-            ).strip()
+                encoding="utf-8",
+            )
+            return rel
 
-            def compile_mod(mod: str, body: str) -> str:
-                rel = mod.replace(".", "/") + ".lean"
-                src = root / rel
-                src.write_text(body, encoding="utf-8", newline="\n")
-                env = os.environ.copy()
-                env["LEAN_PATH"] = str(root) + os.pathsep + lean_path
-                subprocess.run(
-                    ["lean", "--root=" + str(root), "-o", str(src.with_suffix(".olean")), str(src)],
-                    cwd=ROOT,
-                    env=env,
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    encoding="utf-8",
-                )
-                return rel
-
-            base_before = """import CnLaw.Kernel.Metadata.Declarations
+        base_before = """import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Shared.ActionVocabulary
 open CnLaw
 namespace TransitiveProbe
@@ -1950,6 +1912,29 @@ namespace TransitiveProbe
      scopeNote := "对照范围" }, baseRule⟩
 end TransitiveProbe
 """
+        base_after = """import CnLaw.Kernel.Metadata.Declarations
+import CnLaw.Semantics.Shared.ActionVocabulary
+open CnLaw
+namespace TransitiveProbe
+@[legal_auxiliary "refactored pure helper"] def baseRule : Nat := 1
+end TransitiveProbe
+"""
+        return compile_mod, base_before, base_after
+
+    def test_three_layer_shared_dependency_regression_escaped_direct_only_check(self) -> None:
+        """Empirical #2034 counterexample: changing Base breaks Top even when Base alone passes.
+
+        Uses valid Lean syntax variants (`@[inline, legal_model]`, `@[ legal_source ]`,
+        and guillemet-quoted imports `«TransitiveMidFixture»`) and feeds the actual output of
+        `check_semantics_conformance.changed_modules()` directly into `auditSemantics`.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base_mod = "CnLaw.Semantics.Shared.TransitiveBaseFixture"
+            mid_mod = "CnLaw.Semantics.Shared.TransitiveMidFixture"
+            top_mod = "CnLaw.Semantics.Shared.TransitiveTopFixture"
+            compile_mod, base_before, base_after = self._prepare_transitive_fixture(root)
+
             mid_src = f"""import {base_mod}
 namespace TransitiveProbe
 def midPassthrough : Nat := baseRule
@@ -1975,13 +1960,6 @@ end TransitiveProbe
             self.assertEqual(baseline.returncode, 0, baseline.stdout + baseline.stderr)
 
             # Mutate ONLY Base: drop LegalModel binding and reclassify baseRule as auxiliary.
-            base_after = """import CnLaw.Kernel.Metadata.Declarations
-import CnLaw.Semantics.Shared.ActionVocabulary
-open CnLaw
-namespace TransitiveProbe
-@[legal_auxiliary "refactored pure helper"] def baseRule : Nat := 1
-end TransitiveProbe
-"""
             compile_mod(base_mod, base_after)
             compile_mod(mid_mod, mid_src)
             compile_mod(top_mod, top_src)
@@ -2161,57 +2139,12 @@ end TransitiveProbe
         """Real Lean E2E regressions for P1-2 (proof-only Top) and P1-3 (renamed Base -> BaseV2)."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            _git(root, "init", "-q")
-            _git(root, "config", "user.email", "test@example.invalid")
-            _git(root, "config", "user.name", "test")
-            pkg = root / "CnLaw" / "Semantics" / "Shared"
-            pkg.mkdir(parents=True)
-            for entry in (ROOT / ".lake/build/lib/lean/CnLaw").iterdir():
-                if entry.name != "Semantics":
-                    (root / "CnLaw" / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
-            (pkg / "ActionVocabulary.olean").symlink_to(
-                ROOT / ".lake/build/lib/lean/CnLaw/Semantics/Shared/ActionVocabulary.olean"
-            )
-
             base_mod = "CnLaw.Semantics.Shared.TransitiveBaseFixture"
             base_v2_mod = "CnLaw.Semantics.Shared.TransitiveBaseFixtureV2"
             mid_mod = "CnLaw.Semantics.Shared.TransitiveMidFixture"
             top_mod = "CnLaw.Semantics.Shared.TransitiveTopFixture"
-            lean_path = subprocess.check_output(
-                ["lake", "env", sys.executable, "-c", "import os; print(os.environ.get('LEAN_PATH', ''))"],
-                cwd=ROOT,
-                text=True,
-            ).strip()
+            compile_mod, base_before, base_after = self._prepare_transitive_fixture(root)
 
-            def compile_mod(mod: str, body: str) -> str:
-                rel = mod.replace(".", "/") + ".lean"
-                src = root / rel
-                src.write_text(body, encoding="utf-8", newline="\n")
-                env = os.environ.copy()
-                env["LEAN_PATH"] = str(root) + os.pathsep + lean_path
-                subprocess.run(
-                    ["lean", "--root=" + str(root), "-o", str(src.with_suffix(".olean")), str(src)],
-                    cwd=ROOT,
-                    env=env,
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    encoding="utf-8",
-                )
-                return rel
-
-            base_before = """import CnLaw.Kernel.Metadata.Declarations
-import CnLaw.Semantics.Shared.ActionVocabulary
-open CnLaw
-namespace TransitiveProbe
-@[inline, legal_model] def baseRule : Nat := 1
-@[legal_model] def baseBinding : LegalModel Nat :=
-  ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2025-01-01", (.ordinary 1), "1"⟩, "第一条 基准规则"⟩
-     methods := [.literal]
-     conclusion := "基准规则结论"
-     scopeNote := "对照范围" }, baseRule⟩
-end TransitiveProbe
-"""
             mid_before = f"import {base_mod}\n"
             # Proof-only Top: NO architecture tags at all, only a theorem depending on baseRule.
             top_proof_only = f"""import {mid_mod}
@@ -2230,13 +2163,6 @@ end TransitiveProbe
             self.assertEqual(baseline.returncode, 0, baseline.stdout + baseline.stderr)
 
             # Case 1 (P1-2): Reclassify Base in place; proof-only Top MUST be selected and fail auditSemantics.
-            base_after = """import CnLaw.Kernel.Metadata.Declarations
-import CnLaw.Semantics.Shared.ActionVocabulary
-open CnLaw
-namespace TransitiveProbe
-@[legal_auxiliary "refactored pure helper"] def baseRule : Nat := 1
-end TransitiveProbe
-"""
             compile_mod(base_mod, base_after)
             compile_mod(mid_mod, mid_before)
             compile_mod(top_mod, top_proof_only)
