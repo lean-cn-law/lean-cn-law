@@ -471,19 +471,58 @@ structure ConditionInput {E : Type} {db : Registry E} {key : ProvisionId} (s : S
   owner : Cursor s
   binding : Cursor s
 
+/-- A checked operand coordinate in the actual source index. This is
+the structural evidence used to hydrate a selected ConditionInput, not
+an alternative condition model or an observation of a fact. -/
+structure ConditionInputPoint (index : Index Label Bindings) where
+  private mk ::
+  name : Lean.Name
+  ownerId : Nat
+  ownerNode : Occurrence Label Bindings
+  ownerLocated : index.nodes[ownerId]? = some ownerNode
+  bindingId : Nat
+  bindingNode : Occurrence Label Bindings
+  bindingNamed : index.named[name]? = some bindingId
+  bindingLocated : index.nodes[bindingId]? = some bindingNode
+
+/-- The original exact condition-location checks, on the one source
+index. The governing node is read from its actual position, not supplied
+by a caller. The checked owner and named binding are retained together;
+no name, owner, or coordinate can be borrowed from another occurrence. -/
+def Index.conditionInputPoints (index : Index Label Bindings)
+    (rootId : Nat) (names : List Lean.Name) (locations : List (Lean.Name × Nat)) :
+    Except ConditionError (List (ConditionInputPoint index)) := do
+  unless names == locations.map Prod.fst && names.Nodup &&
+      (locations.map Prod.snd).Nodup do throw .invalidScope
+  let some rootNode := index.nodes[rootId]? | throw .invalidScope
+  locations.mapM fun (name,location) =>
+    match ownerFound : index.nodes[location]? with
+    | none => .error .invalidScope
+    | some owner =>
+      match named : index.named[name]? with
+      | none => .error (.unresolvedInput name)
+      | some binding =>
+        match bindingFound : index.nodes[binding]? with
+        | none => .error (.unresolvedInput name)
+        | some node => do
+          unless owner.row.input == some name && owner.start ≤ binding && binding ≤ location &&
+              rootNode.start ≤ owner.start && location ≤ rootId do throw .invalidScope
+          return ⟨name,location,owner,ownerFound,binding,node,named,bindingFound⟩
+
+-- Hydration only attaches these already checked coordinates to the exact
+-- selected source. The edition/site and all later evidence checks belong
+-- to the Selected value, not to a raw index proof.
+private def ConditionInputPoint.hydrate {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (point : ConditionInputPoint s.record.tree.index) : ConditionInput s :=
+  ⟨point.name,⟨point.ownerId,point.ownerNode,point.ownerLocated⟩,
+    ⟨point.bindingId,point.bindingNode,point.bindingLocated⟩⟩
+
 private def Cursor.readConditionLocations {E Result : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} (h : Cursor s)
     (plan : CompiledCondition Facts Result) (locations : List (Lean.Name × Nat)) :
-    Except ConditionError (List (ConditionInput s)) := do
-  unless plan.inputs == locations.map Prod.fst && plan.inputs.Nodup &&
-      (locations.map Prod.snd).Nodup do throw .invalidScope
-  let inputs ← locations.mapM fun (name,location) => do
-    let some owner := Cursor.at? s location | throw .invalidScope
-    let .ok binding := query s name | throw (.unresolvedInput name)
-    unless owner.node.row.input == some name && owner.node.start ≤ binding.id && binding.id ≤ owner.id &&
-        h.node.start ≤ owner.node.start && owner.id ≤ h.id do throw .invalidScope
-    return ⟨name,owner,binding.cursor⟩
-  return inputs
+    Except ConditionError (List (ConditionInput s)) :=
+  (s.record.tree.index.conditionInputPoints h.id plan.inputs locations).map
+    (List.map (ConditionInputPoint.hydrate (s := s)))
 
 -- Operand binding depends only on the ordered names and exact owner
 -- locations, never on the hypothetical evaluation supplied by a reading.
@@ -512,6 +551,25 @@ def Hit.conditionInputs {E : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} {name : Lean.Name} (h : Hit s name) :
     Except ConditionError (CompiledCondition Facts × List (ConditionInput s)) :=
   h.cursor.locatedConditionInputs (interpretLocated h)
+
+/-- A successful structural compiler result and successful exact index
+points hydrate the original selected operand reader. The result keeps
+the very same source-dependent owner/binding coordinates. A raw point
+does not authenticate any observation or legal interpretation. -/
+theorem Hit.conditionInputs_fromIndex {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} {name : Lean.Name} (h : Hit s name)
+    (plan : CompiledCondition Facts) (locations : List (Lean.Name × Nat))
+    (points : List (ConditionInputPoint s.record.tree.index))
+    (compiled : interpretLocated h = .ok (plan,locations))
+    (checked : s.record.tree.index.conditionInputPoints h.id
+      plan.inputs locations = .ok points) :
+    ∃ inputs, h.conditionInputs = .ok (plan,inputs) ∧
+      inputs.map (fun input => (input.name,input.owner.id,input.binding.id)) =
+        points.map (fun point => (point.name,point.ownerId,point.bindingId)) := by
+  refine ⟨points.map (ConditionInputPoint.hydrate (s := s)), ?_, ?_⟩
+  · simp [Hit.conditionInputs,Cursor.locatedConditionInputs,Cursor.readConditionLocations,
+      compiled,bind,Except.bind,Hit.cursor,checked] <;> rfl
+  · simp [ConditionInputPoint.hydrate,List.map_map,Function.comp_def]
 
 /-- Same source fold and owner resolver; expose the already prepared
 premise and exception without a second source preparation. -/

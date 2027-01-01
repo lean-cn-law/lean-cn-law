@@ -520,6 +520,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.DecisionBranch.established_iff
 -- CnLaw.Kernel.Syntax.Tree.Facts
 #print axioms CnLaw.Syntax.Static.FactKey.read_single
+#print axioms CnLaw.Syntax.Static.Hit.conditionInputs_fromIndex
 #print axioms CnLaw.Syntax.Static.Hit.conditionPlan_projection
 #print axioms CnLaw.Syntax.Static.LocatedConditionPlan.certifyCoordinates_sameInputs
 #print axioms CnLaw.Syntax.Static.LocatedConditionPlan.certify_plan

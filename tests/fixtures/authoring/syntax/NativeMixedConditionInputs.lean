@@ -243,6 +243,20 @@ private def actualGroupingCompetition (edition : Edition) (instant : TemporalVal
   let holder ← (query s `multiple.holders).toOption
   let unrelated ← (query s `multiple.targets).toOption
   let group ← (holder.declaredGroupingPlans holder).toOption
+  let (plan,locations) ← (interpretLocated holder).toOption
+  let points ← (s.record.tree.index.conditionInputPoints holder.id
+    plan.inputs locations).toOption
+  let (_,inputs) ← holder.conditionInputs.toOption
+  let [firstOwner,secondOwner] := locations | none
+  let swapped := [(firstOwner.1,secondOwner.2),(secondOwner.1,firstOwner.2)]
+  guard (inputs.map (fun input => (input.name,input.owner.id,input.binding.id)) ==
+      points.map (fun point => (point.name,point.ownerId,point.bindingId)) &&
+    (s.record.tree.index.conditionInputPoints unrelated.id
+      plan.inputs locations).toOption.isNone &&
+    (s.record.tree.index.conditionInputPoints holder.id
+      plan.inputs swapped).toOption.isNone &&
+    (s.record.tree.index.conditionInputPoints holder.id
+      [firstOwner.1,firstOwner.1] [firstOwner,firstOwner]).toOption.isNone)
   guard ((unrelated.declaredGroupingPlans holder).toOption.isNone &&
     (holder.declaredGroupingPlans unrelated).toOption.isNone &&
     group.roster.preferred.isNone &&
