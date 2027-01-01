@@ -1,0 +1,56 @@
+[
+  {
+    "law_id": "cn_04_074",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.FinalProvisions.art24_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.FinalProvisions.art25_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.FinalProvisions.art26_support_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.FinalProvisions.art26_procurement_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.FinalProvisions.art26_tax_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.FinalProvisions.art27_report_right_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.FinalProvisions.art27_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.FinalProvisions.art31_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.FoodWaste.FinalProvisions",
+    "theorem": "CnLaw.Semantics.FoodWaste.FinalProvisions.art32_iff"
+  }
+]
