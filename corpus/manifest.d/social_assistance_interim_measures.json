@@ -1,0 +1,20 @@
+{
+  "id": "social_assistance_interim_measures",
+  "department": "Social",
+  "local_file": "corpus/social_assistance_interim_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.hyzww.gov.cn/sitesources/hyq/page_pc/zwgk/zdxxgk/shjz/article0f323b32b7d742d3afe1cc4c90e8c72a.html",
+  "title_zh": "社会救助暂行办法",
+  "title_en": "Interim Measures for Social Assistance",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2014-02-21",
+  "amended_date": "2019-03-02",
+  "effective_date": "2019-03-02",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "cb81ac77db6f24f23ec4cad7ccd5c299987f10471f6d813da9e582d39510dd48",
+  "bytes": 19821,
+  "lines": 255,
+  "document_number": "中华人民共和国国务院令第649号"
+}
