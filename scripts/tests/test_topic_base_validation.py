@@ -12,6 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import build_defect_ledger
+import build_law_review
 import build_review
 import build_site
 import practice_portal
@@ -96,6 +97,13 @@ class TopicBaseValidationTests(unittest.TestCase):
                 ))
                 self.write("site/sitemap.xml", build_site.render_sitemap())
                 stack.enter_context(patch.object(build_review, "render_outputs", return_value=[]))
+                # This fixture supplies a synthetic topic Git tree, not a
+                # registered legal corpus. Isolate the deployment-only law
+                # review renderer at its real provider boundary, just as the
+                # unrelated review queue is isolated above. Production law
+                # review errors remain fatal in the actual site builder.
+                law_review = stack.enter_context(patch.object(
+                    build_law_review, "render_outputs", return_value=[]))
                 stack.enter_context(patch.object(build_site, "_load_dashboard_data"))
                 stack.enter_context(patch.object(build_site, "render_phase3_research",
                                                 side_effect=lambda lang: f"<html>fresh {lang}</html>\n"))
@@ -108,6 +116,7 @@ class TopicBaseValidationTests(unittest.TestCase):
                 ))
                 stack.enter_context(patch.object(build_site, "render_theorem_map_page", return_value="fresh\n"))
                 rc = build_site.main(args)
+                law_review.assert_called_once_with(self.root, bundle=None)
             else:
                 check_topic = sync_registry.check_topic
                 stack.enter_context(patch.object(sys, "argv", ["sync_registry.py", *args]))
