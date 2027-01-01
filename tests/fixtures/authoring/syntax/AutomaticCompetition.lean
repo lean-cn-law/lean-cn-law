@@ -8,6 +8,19 @@ namespace AutomaticCompetitionFixture
 open CnLaw CnLaw.Syntax CnLaw.Syntax.NodeCompetition CnLaw.Organization CnLaw.LegalModel
 open TemporalValidity
 
+-- The general arbitrary-list theorem applies to actual condition grouping,
+-- without synthesizing an observation or choosing an interpretation.
+example (premise a b : FactStatus) :
+    KnownOpposite (premise.and (ConditionGrouping.all.evaluate a [b]))
+      (premise.and (ConditionGrouping.any.evaluate a [b])) ↔
+      premise = .established ∧
+      (a = .negated ∧ b = .established ∨ a = .established ∧ b = .negated) := by
+  rw [guarded_group_all_any_opposite_iff]
+  cases premise <;> cases a <;> cases b <;> decide
+
+example : ¬ KnownOpposite (ConditionGrouping.all.evaluate .negated [.undetermined])
+    (ConditionGrouping.any.evaluate .negated [.undetermined]) := by unfold KnownOpposite; decide
+
 private structure Case where
   p : FactStatus
   q : FactStatus

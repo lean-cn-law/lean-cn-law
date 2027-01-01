@@ -45,6 +45,69 @@ theorem not_opposite_iff (p : FactStatus) :
   unfold KnownOpposite
   cases p <;> decide
 
+/-- The existing condition fold and the existing n-ary status operations
+have exactly the same semantics. No new Boolean interpretation. -/
+private theorem grouping_all_eq_all (head : FactStatus) (rest : List FactStatus) :
+    ConditionGrouping.all.evaluate head rest = FactStatus.all (head :: rest) := by
+  induction rest generalizing head with
+  | nil => cases head <;> rfl
+  | cons x xs ih =>
+    change xs.foldl FactStatus.and (head.and x) = head.and (x.and (FactStatus.all xs))
+    have h := ih (head.and x)
+    change xs.foldl FactStatus.and (head.and x) = (head.and x).and (FactStatus.all xs) at h
+    rw [h]
+    cases head <;> cases x <;> cases FactStatus.all xs <;> rfl
+
+private theorem grouping_any_eq_any (head : FactStatus) (rest : List FactStatus) :
+    ConditionGrouping.any.evaluate head rest = FactStatus.any (head :: rest) := by
+  induction rest generalizing head with
+  | nil => cases head <;> rfl
+  | cons x xs ih =>
+    change xs.foldl FactStatus.or (head.or x) = head.or (x.or (FactStatus.any xs))
+    have h := ih (head.or x)
+    change xs.foldl FactStatus.or (head.or x) = (head.or x).or (FactStatus.any xs) at h
+    rw [h]
+    cases head <;> cases x <;> cases FactStatus.any xs <;> rfl
+
+/-- The arbitrary-fact separation theorem for two readings of the SAME
+nonempty source group. Some known positive and some known negative input
+are necessary and sufficient. Unobserved inputs alone prove neither. -/
+theorem group_all_any_opposite_iff (head : FactStatus) (rest : List FactStatus) :
+    KnownOpposite (ConditionGrouping.all.evaluate head rest)
+      (ConditionGrouping.any.evaluate head rest) ↔
+    (∃ x ∈ head :: rest, x = .negated) ∧ (∃ x ∈ head :: rest, x = .established) := by
+  rw [grouping_all_eq_all,grouping_any_eq_any]
+  constructor
+  · intro opposite
+    rcases opposite with h | h
+    · have pos := (FactStatus.all_eq_established_iff _).mp h.1 head (by simp)
+      have neg := (FactStatus.any_eq_negated_iff _).mp h.2 head (by simp)
+      rw [pos] at neg
+      cases neg
+    · exact ⟨(FactStatus.all_eq_negated_iff _).mp h.1,
+        (FactStatus.any_eq_established_iff _).mp h.2⟩
+  · intro witnesses
+    exact Or.inr ⟨(FactStatus.all_eq_negated_iff _).mpr witnesses.1,
+      (FactStatus.any_eq_established_iff _).mpr witnesses.2⟩
+
+/-- Independent common preconditions are not part of the competing
+reading. A decisive difference persists precisely if they are established. -/
+theorem common_conjunction_opposite_iff (premise left right : FactStatus) :
+    KnownOpposite (premise.and left) (premise.and right) ↔
+    premise = .established ∧ KnownOpposite left right := by
+  unfold KnownOpposite
+  cases premise <;> cases left <;> cases right <;> decide
+
+/-- General source group interpretation with shared conjunctive scope.
+The enclosing source fold, not this theorem, establishes that shape. -/
+theorem guarded_group_all_any_opposite_iff
+    (premise head : FactStatus) (rest : List FactStatus) :
+    KnownOpposite (premise.and (ConditionGrouping.all.evaluate head rest))
+      (premise.and (ConditionGrouping.any.evaluate head rest)) ↔
+    premise = .established ∧
+      (∃ x ∈ head :: rest, x = .negated) ∧ (∃ x ∈ head :: rest, x = .established) := by
+  rw [common_conjunction_opposite_iff,group_all_any_opposite_iff]
+
 /-- P implies Q (or at least Q cannot be disproved when P is established)
 precludes a decisive P vs P∧Q difference. Unknown is not a disproof. -/
 theorem no_conjunction_opposition_of_implication (p q : FactStatus)

@@ -386,8 +386,11 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.NodeCompetition.Candidate.ofStatus_unknown_not_known
 #print axioms CnLaw.Syntax.NodeCompetition.and_opposite_iff
 #print axioms CnLaw.Syntax.NodeCompetition.assessment_exception_opposite_iff
+#print axioms CnLaw.Syntax.NodeCompetition.common_conjunction_opposite_iff
 #print axioms CnLaw.Syntax.NodeCompetition.compiled_refinement_opposite_iff
 #print axioms CnLaw.Syntax.NodeCompetition.exception_opposite_iff
+#print axioms CnLaw.Syntax.NodeCompetition.group_all_any_opposite_iff
+#print axioms CnLaw.Syntax.NodeCompetition.guarded_group_all_any_opposite_iff
 #print axioms CnLaw.Syntax.NodeCompetition.inclusive_strict_boundary_iff
 #print axioms CnLaw.Syntax.NodeCompetition.knownOpposite_iff
 #print axioms CnLaw.Syntax.NodeCompetition.no_conjunction_opposition_of_implication
