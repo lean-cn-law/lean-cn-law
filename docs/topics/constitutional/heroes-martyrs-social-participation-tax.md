@@ -1,34 +1,23 @@
-# 社会力量参与英雄烈士保护与捐赠税收优惠：英雄烈士保护法第20条
+# 国家鼓励和支持公益参与及捐赠税收优惠
 
 [English](../../en/topics/constitutional/heroes-martyrs-social-participation-tax.md) · [Lean 模型](../../../CnLaw/Semantics/Constitutional/HeroesMartyrs/SocialParticipationAndTaxPreference.lean) · [映射分片](../../mapping/constitutional/heroes-martyrs-social-participation-tax.md)
 
-《英雄烈士保护法》第20条规定社会力量参与保护及捐赠税收优惠。
+[《中华人民共和国英雄烈士保护法》第二十条](https://www.mva.gov.cn/gongkai/zfxxgkpt/fdzdgknr/fgzc/202112/t20211224_54636.html)（`cn_02_045`，2018-04-27 通过，2018-05-01 施行）。
 
-## 法源与范围
+## 规则与范围
 
-- 《中华人民共和国英雄烈士保护法》（cn_02_045，2018-04-27 通过，2018-05-01 施行）。
-- 与既有 `HeroesMartyrs` 模块不重复。
-- 未纳入：公益活动方式、参与保护、捐赠及税收优惠的具体认定。
+第一款核对国家是否鼓励并支持自然人、法人和非法人组织通过公益活动参与英雄烈士保护。两项措施均查实时成立，任一缺失时否定，尚无定论时待核。具体措施和公益活动性质按事实另核。捐赠财产、义务宣讲英雄烈士事迹和精神、帮扶遗属都是法条举例。
 
-## 模型核到的边界
+实际参与只用于观察成效。固定鼓励和支持的情况，改变是否参与不会影响第一款的结果。社会主体自愿参加也不能证明国家已经采取了措施。
 
-- **第1款**：鼓励支持公益活动方式参与 ∧ 参与英雄烈士保护工作。
-- **第2款**：未捐赠用于保护 ∨ 依法享受税收优惠。
+第二款单独核对条件式。自然人、法人和非法人组织捐赠财产用于英雄烈士保护的，依法享受税收优惠。未作该类捐赠时，条件式成立只表示没有违反此项条件，不能据此取得优惠。具体税种、额度和办理条件另核。
 
 ## 算例与边界
 
-- 第1款两要件合取；第2款条件式：条件否定时成立，条件成立且优惠时成立，条件成立未优惠时否定，条件未定未优惠时未定。
+- 国家已鼓励并支持义务宣讲，某人参加、未参加、是否参加待核，三种情况下第一款均成立。
+- 已有鼓励，但支持待核，即使有人参加也仍待核。支持被否定时，实际参与不能补足。
+- 捐赠用途符合而依法应享的优惠未落实，第二款条件式为否定。仅有义务宣讲不能直接推出捐赠事实。
 
-## 待法学复核的问题
+## 如何核验
 
-1. **“等公益活动的方式”**：活动范围。
-2. **“依法享受税收优惠”**：税法依据与优惠比例。
-
-## 范围与验证
-
-- 模型证明的是第20条所写条件在给定事实输入下的逻辑后果；要件与事实的认定由外部核定，不代替个案裁判。
-- `lake build CnLaw.Semantics.Constitutional.HeroesMartyrs.SocialParticipationAndTaxPreference`：通过。
-- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
-- 模型给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Constitutional/HeroesMartyrs/SocialParticipationAndTaxPreference.lean --check-downstream`：生成 12 个候选（12 有效、0 无效），拦截 12/12，存活 0 个。
-- 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
+`lake build CnLaw.Semantics.Constitutional.HeroesMartyrs.SocialParticipationAndTaxPreference`

@@ -1,34 +1,23 @@
-# Social participation in protection and tax preference for donations: Heroes and Martyrs Protection Law Art. 20
+# State support for public participation and tax preferences for donations
 
 [中文](../../../topics/constitutional/heroes-martyrs-social-participation-tax.md) · [Lean model](../../../../CnLaw/Semantics/Constitutional/HeroesMartyrs/SocialParticipationAndTaxPreference.lean) · [Mapping shard](../../mapping/constitutional/heroes-martyrs-social-participation-tax.md)
 
-Article 20 of the Law provides for social participation and tax preference for donations.
+[PRC Law on the Protection of Heroes and Martyrs, Article 20](https://www.mva.gov.cn/gongkai/zfxxgkpt/fdzdgknr/fgzc/202112/t20211224_54636.html) (`cn_02_045`, adopted 2018-04-27, effective 2018-05-01).
 
-## Source and scope
+## Rule and limits
 
-- PRC Heroes and Martyrs Protection Law (`cn_02_045`, adopted 2018-04-27, effective 2018-05-01).
-- Does not duplicate existing `HeroesMartyrs` modules.
-- Not included: specific findings on public welfare activities, participation, donations and tax preference.
+Paragraph 1 asks whether the State both encourages and supports participation by natural persons, legal persons and unincorporated organizations in protecting heroes and martyrs through public welfare activities. Both measures must be established. Either missing measure defeats the test. Insufficient evidence leaves it open. Donations, voluntary talks on the deeds and spirit of heroes and martyrs, and assistance to bereaved families are examples.
 
-## Boundary checked by the model
+Actual participation is an observation of results. Varying it cannot change the assessment of the two state measures. Volunteering alone does not establish state action.
 
-- **Paragraph 1**: encourage participation through public welfare activities ∧ participate in protection work.
-- **Paragraph 2**: not donate for protection ∨ enjoy tax preference per law.
+Paragraph 2 separately checks a conditional rule. A donation of property for this purpose attracts tax preferences in accordance with law. Without such a donation, satisfaction of the conditional rule means no breach on this ground. It does not grant a benefit. Tax type, amount and administrative conditions require separate review.
 
 ## Examples and boundaries
 
-- Paragraph 1 is a conjunction of two; paragraph 2 conditional: holds where condition negated or preference applies; negated where condition holds without preference; undetermined where condition undetermined without preference.
+- With encouragement and support established for voluntary talks, participation, non-participation and missing participation evidence all yield the same positive result.
+- If encouragement is known but support is unclear, participation cannot settle the issue. A known lack of support defeats the test even with participation.
+- A qualifying donation without the legally due benefit fails the conditional test. Giving a voluntary talk alone cannot establish a property donation.
 
-## Questions for legal review
+## Verification
 
-1. **"And other public welfare activities"**: scope.
-2. **"Enjoy tax preference according to law"**: tax basis and rate.
-
-## Scope and validation
-
-- The model proves the logical consequence of the conditions in Art. 20 for given fact inputs; determining elements and facts is external and does not replace adjudication.
-- `lake build CnLaw.Semantics.Constitutional.HeroesMartyrs.SocialParticipationAndTaxPreference`: passed.
-- `python scripts/check_semantics_conformance.py --base origin/main`: 0 architectural issues for this module.
-- The model provides dual iff characterisations (`.established` and `.negated` via `*_negated_iff`), which together exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Constitutional/HeroesMartyrs/SocialParticipationAndTaxPreference.lean --check-downstream`: 12 candidates (12 valid, 0 invalid), 12/12 killed, 0 survived.
-- `#print axioms` for public theorems uses only `propext`, `Classical.choice`, `Quot.sound`.
+`lake build CnLaw.Semantics.Constitutional.HeroesMartyrs.SocialParticipationAndTaxPreference`
