@@ -4,5 +4,41 @@
     "article": "33",
     "module": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation",
     "theorem": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation.art33_confirmation_application_iff"
+  },
+  {
+    "law_id": "cn_09_009",
+    "article": "33",
+    "module": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation",
+    "theorem": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation.art33_court_review_iff"
+  },
+  {
+    "law_id": "cn_09_009",
+    "article": "33",
+    "module": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation",
+    "theorem": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation.art33_enforcement_application_iff"
+  },
+  {
+    "law_id": "cn_09_009",
+    "article": "33",
+    "module": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation",
+    "theorem": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation.art33_invalidity_remedies_iff"
+  },
+  {
+    "law_id": "cn_09_009",
+    "article": "33",
+    "module": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation",
+    "theorem": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation.art33_confirmation_application_negated_iff"
+  },
+  {
+    "law_id": "cn_09_009",
+    "article": "33",
+    "module": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation",
+    "theorem": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation.art33_confirmation_application_edges"
+  },
+  {
+    "law_id": "cn_09_009",
+    "article": "33",
+    "module": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation",
+    "theorem": "CnLaw.Semantics.Procedural.PeopleMediation.JudicialConfirmation.art33_routes_exclusive"
   }
 ]
