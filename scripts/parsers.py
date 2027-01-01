@@ -198,6 +198,60 @@ ITEM_CONTINUATION_COUNTS = {
 }
 
 
+# 财库〔2016〕198号. The pinned Ministry copy joins paragraphs on nine lines.
+# The issuing office's separate publication supplies the paragraph starts:
+# https://www.mof.gov.cn/gp/xxgkml/gks/201611/t20161128_2511876.htm
+# Keep the original source lines and characters. A full stop by itself is not a break.
+_EXPERT_PARAGRAPHS = {
+    "第四条": ("省级人民政府财政部门负责建设", "各级人民政府财政部门依法履行"),
+    "第六条": ("对评审专家数量较少的专业，",),
+    "第十二条": ("评审专家库中相关专家数量不能",),
+    "第十三条": ("自行选定评审专家的，",),
+    "第十六条": (
+        "评审专家发现本人与参加采购活动",
+        "除本办法第十三条规定的情形外，",
+        "各级财政部门政府采购监督管理工作人员",
+    ),
+    "第十八条": (
+        "评审专家发现采购文件内容违反",
+        "评审专家应当配合答复供应商的",
+        "评审专家发现供应商具有行贿、",
+        "评审专家在评审过程中受到非法干预的",
+    ),
+    "第二十条": ("各级财政部门、采购人和采购代理机构",),
+    "第二十一条": ("评审专家可以在政府采购信用评价系统", "省级以上人民政府财政部门可根据"),
+    "第二十七条": (
+        "评审专家与供应商存在利害关系未回避的",
+        "评审专家收受采购人、采购代理机构、供应商",
+        "评审专家有上述违法行为的，",
+    ),
+}
+
+
+def _expert_blocks(blocks: Iterator[tuple[int, str]]) -> Iterator[tuple[int, str]]:
+    """Recover printed breaks even when the preceding text is the final numbered item."""
+    article = ""
+    for idx, text in blocks:
+        if heading := ARTICLE_RE.match(text):
+            article = heading["label"]
+        # Articles 6 and 16 resume ordinary prose on the last item's line.
+        if article == "第六条":
+            eligible = text.startswith("（六）申请成为评审专家前三年内，")
+        elif article == "第十六条":
+            eligible = text.startswith("（三）与供应商有其他可能影响")
+        else:
+            eligible = heading is not None
+        if not eligible:
+            yield idx, text
+            continue
+        for start in _EXPERT_PARAGRAPHS.get(article, ()):
+            pos = text.find("。" + start)
+            if pos >= 0:
+                yield idx, text[:pos + 1]
+                text = text[pos + 1:]
+        yield idx, text
+
+
 OPEN_TEXTURE_RULES: List[Tuple[str, List[str]]] = [
     ("indeterminateStandard", ["其他情形", "其他人员", "其他原因", "其他合法", "重大误解", "客观情况发生重大变化", "难以确定"]),
     ("discretionaryMay", ["可以", "酌情", "视情况"]),
@@ -373,9 +427,11 @@ def parse_single_markdown(
     cur_para: Optional[Paragraph] = None
     item_continuations = 0
 
-    for idx in range(start_idx, len(lines)):
+    blocks = ((idx, lines[idx].strip()) for idx in range(start_idx, len(lines)))
+    if law_id == "government_procurement_expert_measures" and not enumerated:
+        blocks = _expert_blocks(blocks)
+    for idx, stripped in blocks:
         line_no = idx + 1
-        stripped = lines[idx].strip()
         if not stripped:
             continue
         if item_continuations:

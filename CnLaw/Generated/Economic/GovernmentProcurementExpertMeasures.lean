@@ -4,7 +4,7 @@ import CnLaw.Kernel.Basic
 # CnLaw.Generated.GovernmentProcurementExpertMeasures — 政府采购评审专家管理办法（自动生成结构骨架）
 
 来源：`corpus/government_procurement_expert_measures.md`
-共 36 条，36 款，25 项。
+共 36 条，54 款，25 项。
 请勿手工修改本文件；更新请运行 `python scripts/build_skeleton.py`。
 -/
 
@@ -46,7 +46,7 @@ def sec_4 : Sec :=
     lawId := "government_procurement_expert_measures"
     articleNo := 4
     status := Status.inForce
-    subs := [("1", Status.inForce)]
+    subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/government_procurement_expert_measures.md"
     lineNo := 16 }
@@ -66,7 +66,7 @@ def sec_6 : Sec :=
     lawId := "government_procurement_expert_measures"
     articleNo := 6
     status := Status.inForce
-    subs := [("1", Status.inForce)]
+    subs := [("1", Status.inForce), ("2", Status.inForce)]
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6]]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.reasonableScope, OpenTextureTag.publicOrderGoodMorals]
     sourceFile := "corpus/government_procurement_expert_measures.md"
@@ -129,7 +129,7 @@ def sec_12 : Sec :=
     lawId := "government_procurement_expert_measures"
     articleNo := 12
     status := Status.inForce
-    subs := [("1", Status.inForce)]
+    subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/government_procurement_expert_measures.md"
     lineNo := 66 }
@@ -139,7 +139,7 @@ def sec_13 : Sec :=
     lawId := "government_procurement_expert_measures"
     articleNo := 13
     status := Status.inForce
-    subs := [("1", Status.inForce)]
+    subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.indeterminateStandard, OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/government_procurement_expert_measures.md"
     lineNo := 68 }
@@ -169,7 +169,7 @@ def sec_16 : Sec :=
     lawId := "government_procurement_expert_measures"
     articleNo := 16
     status := Status.inForce
-    subs := [("1", Status.inForce)]
+    subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce), ("4", Status.inForce)]
     childPaths := [[1, 1], [1, 2], [1, 3]]
     openTexture := [OpenTextureTag.fairnessOrGoodFaith]
     sourceFile := "corpus/government_procurement_expert_measures.md"
@@ -190,7 +190,7 @@ def sec_18 : Sec :=
     lawId := "government_procurement_expert_measures"
     articleNo := 18
     status := Status.inForce
-    subs := [("1", Status.inForce)]
+    subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce), ("4", Status.inForce), ("5", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/government_procurement_expert_measures.md"
     lineNo := 84 }
@@ -210,7 +210,7 @@ def sec_20 : Sec :=
     lawId := "government_procurement_expert_measures"
     articleNo := 20
     status := Status.inForce
-    subs := [("1", Status.inForce)]
+    subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/government_procurement_expert_measures.md"
     lineNo := 88 }
@@ -220,7 +220,7 @@ def sec_21 : Sec :=
     lawId := "government_procurement_expert_measures"
     articleNo := 21
     status := Status.inForce
-    subs := [("1", Status.inForce)]
+    subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/government_procurement_expert_measures.md"
     lineNo := 90 }
@@ -280,7 +280,7 @@ def sec_27 : Sec :=
     lawId := "government_procurement_expert_measures"
     articleNo := 27
     status := Status.inForce
-    subs := [("1", Status.inForce)]
+    subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce), ("4", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/government_procurement_expert_measures.md"
     lineNo := 104 }

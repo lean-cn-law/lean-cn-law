@@ -1670,10 +1670,11 @@ def resolvedRefs_chunk_22 : List Ref := [
   { site := { sec := CnLaw.Generated.GovernmentProcurementBiddingMeasures.sec_79, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementBiddingMeasures.sec_78, path := "", idx := none }, words := "本办法第七十七条、第七十八条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementBiddingMeasures.sec_81, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementBiddingMeasures.sec_62, path := "", idx := none }, words := "本办法第六十二条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_6, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_29, path := "", idx := none }, words := "本办法第二十九条" },
+  { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_6, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_6, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_7, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_6, path := "", idx := none }, words := "本办法第六条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_11, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_6, path := "", idx := none }, words := "本办法第六条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_11, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_29, path := "", idx := none }, words := "本办法第二十九条" },
-  { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_16, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_13, path := "", idx := none }, words := "本办法第十三条" },
+  { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_16, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_13, path := "", idx := none }, words := "本办法第十三条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementFrameworkMeasures.sec_2, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementFrameworkMeasures.sec_2, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementFrameworkMeasures.sec_3, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementFrameworkMeasures.sec_3, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementFrameworkMeasures.sec_3, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.GovernmentProcurementFrameworkMeasures.sec_3, path := "1", idx := some 0 }, words := "本条第一款" },
@@ -1722,10 +1723,10 @@ def resolvedRefs_chunk_22 : List Ref := [
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_25, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_21, path := "", idx := none }, words := "本办法第十二条、第二十条、第二十一条和第二十三条" },
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_25, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_23, path := "", idx := none }, words := "本办法第十二条、第二十条、第二十一条和第二十三条" },
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_27, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_16, path := "", idx := none }, words := "本办法第十六条、第十七条" },
-  { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_27, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_17, path := "", idx := none }, words := "本办法第十六条、第十七条" },
 ]
 
 def resolvedRefs_chunk_23 : List Ref := [
+  { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_27, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_17, path := "", idx := none }, words := "本办法第十六条、第十七条" },
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_33, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_6, path := "", idx := none }, words := "本办法第六条" },
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_36, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_19, path := "", idx := none }, words := "本办法第十九条、第二十二条" },
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_36, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_22, path := "", idx := none }, words := "本办法第十九条、第二十二条" },
@@ -1789,10 +1790,10 @@ def resolvedRefs_chunk_23 : List Ref := [
   { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_54, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_20, path := "1", idx := some 0 }, words := "本条例第二十条第一款第一项和第五项" },
   { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_55, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_24, path := "", idx := none }, words := "本条例第二十四条、第二十五条" },
   { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_55, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_25, path := "", idx := none }, words := "本条例第二十四条、第二十五条" },
-  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_26, path := "2", idx := some 1 }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
 ]
 
 def resolvedRefs_chunk_24 : List Ref := [
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_26, path := "2", idx := some 1 }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
   { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_26, path := "3", idx := some 2 }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
   { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_28, path := "", idx := none }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
   { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_29, path := "1", idx := some 0 }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
@@ -1856,10 +1857,10 @@ def resolvedRefs_chunk_24 : List Ref := [
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_34, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_24, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十三条、第二十四条、第二十五条、第二十八条" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_34, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_25, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十三条、第二十四条、第二十五条、第二十八条" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_34, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_28, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十三条、第二十四条、第二十五条、第二十八条" },
-  { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_35, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_26, path := "", idx := none }, words := "本办法第二十六条" },
 ]
 
 def resolvedRefs_chunk_25 : List Ref := [
+  { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_35, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_26, path := "", idx := none }, words := "本办法第二十六条" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_36, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_18, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十四条" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_36, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_19, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十四条" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_36, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_20, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十四条" },
