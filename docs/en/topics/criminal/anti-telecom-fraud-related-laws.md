@@ -2,32 +2,22 @@
 
 [中文](../../../topics/criminal/anti-telecom-fraud-related-laws.md) · [Lean model](../../../../CnLaw/Semantics/Criminal/AntiTelecomFraud/RelatedLaws.lean) · [Mapping](../../mapping/criminal/anti-telecom-fraud-related-laws.md)
 
-Article 49 of the Anti-Telecom and Online Fraud Law provides: 反电信网络诈骗工作涉及的有关管理和责任制度，本法没有规定的，适用《中华人民共和国网络安全法》、《中华人民共和国个人信息保护法》、《中华人民共和国反洗钱法》等相关法律规定。
+[Anti-Telecom and Online Fraud Law of the PRC, Article 49](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4d2f14016988480e979f4cd49251e07a.html) (`cn_08_004`, adopted 2022-09-02, effective 2022-12-01).
 
-## Sources and scope
+## Rule and limits
 
-- [《中华人民共和国反电信网络诈骗法》](https://hunca.miit.gov.cn/zwgk/zcwj/flfg/art/2025/art_df01b37cd979448d8c025ceeb9373920.html)（cn_08_004，2022-09-02 通过，2022-12-01 施行）.
-- Distinct from the existing `AntiTelecomFraud` modules; no duplication.
-- Not covered: scope of management and liability systems, whether this Law provides for them, and the content of related laws.
+Assuming this law governs the matter, first ask whether it concerns anti-fraud management or liability and whether this law leaves it unregulated. When both facts hold, supplementary reference is required even before a target is selected. An existing rule in this law excludes only the Article 49 route.
 
-## Boundaries proved by the model
+Check one candidate per matter and date. Cybersecurity, personal information protection, anti-money laundering and other laws can be queried separately. Each candidate carries an instrument, edition key, article and externally supplied validity interval. The first day is included and the end date is excluded. An open end records no termination date. A missing candidate, missing identifiers, invalid dates or an invalid interval leave the candidate check unresolved. A different matter or a date outside the interval excludes this candidate. Otherwise relevance remains to be checked. The overall result also requires the referral trigger. A negative prerequisite defeats the conjunction.
 
-- **Article 49**: management and liability system ∧ not provided by this Law ∧ related laws apply.
+The scope of the matter, the gap, the text, its version and validity period require external verification. The query presupposes that this law applies. It does not register a version history for another statute or decide substantive requirements or transitional rules.
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Assume a gap concerning customer identification by a financial institution. With no candidate chosen, referral is required but the target is undetermined.
+- Supply Article 16 of the [2006 Anti-Money Laundering Law](https://www.mofcom.gov.cn/zcfb/zgdwjjmywg/art/2006/art_4ab5ff087c1241daad0b4bd8f724e030.html) and Article 28 of the [2024 revision](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_cfcc31edf0a64744bb5d7ff1307c0356.html) as separate candidates, assuming relevance. Only the former falls within its supplied interval on 31 December 2024. Only the latter does on 1 January 2025. This example does not equate their legal content.
+- Reusing the same candidate record for a different matter such as personal information processing fails the match. An invalid date such as 30 February 2024 leaves the check unresolved.
 
-## Questions for legal review
+## Verification
 
-1. **“Not provided by this Law”**: interaction with other provisions of this Law.
-2. **“And other relevant laws”**: the scope of referenced laws.
-
-## Scope and verification
-
-- Proofs establish logical consequences of the conditions in Article 49 on given facts; element and fact determination are external, and the model does not replace individual adjudication.
-- `lake build CnLaw.Semantics.Criminal.AntiTelecomFraud.RelatedLaws` passes.
-- `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
-- The model carries both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Criminal.AntiTelecomFraud.RelatedLaws.lean --check-downstream` generated 10 candidates (10 valid, 0 invalid), killed 10/10 and left 0 survivors.
-- `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+`lake build CnLaw.Semantics.Criminal.AntiTelecomFraud.RelatedLaws`
