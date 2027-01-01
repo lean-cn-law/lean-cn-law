@@ -1,0 +1,92 @@
+[
+  {
+    "law_id": "cn_06_023",
+    "article": "1",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art1_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "2",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art2_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art3_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art3_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art3_paragraph3_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "4",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art4_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "4",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art4_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "4",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art4_paragraph3_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art5_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art5_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art5_paragraph3_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art6_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art6_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art6_paragraph3_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.GeneralProvisions.art6_paragraph4_iff"
+  }
+]
