@@ -9,64 +9,26 @@ namespace CnLawNormVerify.ReviewSyntaxFacts
 
 open Lean CnLaw CnLaw.Syntax CnLaw.Syntax.Static
 
-private def dependencyCode : UD.DepRel → String
-  | .acl => "acl"
-  | .advcl => "advcl"
-  | .advmod => "advmod"
-  | .amod => "amod"
-  | .appos => "appos"
-  | .aux => "aux"
-  | .case => "case"
-  | .cc => "cc"
-  | .ccomp => "ccomp"
-  | .clf => "clf"
-  | .compound => "compound"
-  | .conj => "conj"
-  | .cop => "cop"
-  | .csubj => "csubj"
-  | .dep => "dep"
-  | .det => "det"
-  | .discourse => "discourse"
-  | .dislocated => "dislocated"
-  | .expl => "expl"
-  | .fixed => "fixed"
-  | .flat => "flat"
-  | .goeswith => "goeswith"
-  | .iobj => "iobj"
-  | .list => "list"
-  | .mark => "mark"
-  | .nmod => "nmod"
-  | .nsubj => "nsubj"
-  | .nummod => "nummod"
-  | .obj => "obj"
-  | .obl => "obl"
-  | .orphan => "orphan"
-  | .parataxis => "parataxis"
-  | .punct => "punct"
-  | .reparandum => "reparandum"
-  | .root => "root"
-  | .vocative => "vocative"
-  | .xcomp => "xcomp"
+-- Stable review labels come from the existing typed codec. Do not repeat the
+-- constructor roster here, or silently publish an unknown label on codec drift.
+private def stringLabel (value : Json) : Except Failure String := do
+  let .str label := value | throw .invalidTree
+  return label
 
-private def categoryCode : PhraseStructure.Cat → String
-  | .S => "S"
-  | .lex .NOUN => "NOUN"
-  | .lex .PROPN => "PROPN"
-  | .lex .VERB => "VERB"
-  | .lex .AUX => "AUX"
-  | .lex .ADJ => "ADJ"
-  | .lex .DET => "DET"
-  | .lex .NUM => "NUM"
-  | .lex .ADV => "ADV"
-  | .lex .PRON => "PRON"
-  | .lex .ADP => "ADP"
-  | .lex .CCONJ => "CCONJ"
-  | .lex .SCONJ => "SCONJ"
-  | .lex .INTJ => "INTJ"
-  | .lex .PART => "PART"
-  | .lex .X => "X"
-  | .lex .SYM => "SYM"
-  | .lex .PUNCT => "PUNCT"
+private def constructorLabel (value : Json) : Except Failure String := do
+  let .obj fields := value | throw .invalidTree
+  let [(label, _)] := fields.toList | throw .invalidTree
+  return label
+
+example : stringLabel (.num 0) = .error .invalidTree := rfl
+example : constructorLabel (Json.mkObj []) = .error .invalidTree := rfl
+
+private def dependencyCode (role : UD.DepRel) : Except Failure String :=
+  stringLabel (toJson role)
+
+private def categoryCode : PhraseStructure.Cat → Except Failure String
+  | .S => .ok "S"
+  | .lex pos => stringLabel (toJson pos)
 
 private def distributionCode : AdjunctDistribution → String
   | .distributive => "distributive"
@@ -153,70 +115,38 @@ private def useCode : Use → String
   | .exception => "exception"
   | .independent => "independent"
 
--- The codec already serializes every constructor and its exact value. This
--- tag selects only a display label; it is not a second semantic decoder.
-private def meaningCode : SourceAtomicMeaning → String
-  | .operation _ => "operation"
-  | .simpleEffect _ => "simpleEffect"
-  | .linking _ => "linking"
-  | .orientation _ => "orientation"
-  | .boolean _ => "boolean"
-  | .quantifier _ => "quantifier"
-  | .quantity _ => "quantity"
-  | .quantityMagnitude _ => "quantityMagnitude"
-  | .indefiniteCardinality _ => "indefiniteCardinality"
-  | .quantityUnit _ => "quantityUnit"
-  | .relationalEffect .. => "relationalEffect"
-  | .relationDirection _ => "relationDirection"
-  | .modality _ => "modality"
-  | .ascription _ => "ascription"
-  | .legalBasis _ => "legalBasis"
-  | .normativeTrigger _ => "normativeTrigger"
-  | .participantRole _ => "participantRole"
-  | .enumerationExtent _ => "enumerationExtent"
-  | .appositionReading _ => "appositionReading"
-  | .predicativeContent _ => "predicativeContent"
-  | .referentConstraint _ => "referentConstraint"
-  | .numericComparison _ => "numericComparison"
-  | .ratioRole _ => "ratioRole"
-  | .ratioFraction _ => "ratioFraction"
-  | .ratioBoundary _ => "ratioBoundary"
-  | .ratioThreshold _ => "ratioThreshold"
-  | .denominatorBase _ => "denominatorBase"
-  | .viewpoint _ => "viewpoint"
-  | .phase _ => "phase"
-  | .lexicalModifier _ => "lexicalModifier"
-  | .eventTimeRelation _ => "eventTimeRelation"
-  | .lawIdentity _ => "lawIdentity"
-  | .ordinalIndex _ => "ordinalIndex"
+/-- The optional typed payload shares the same encoding as its label. -/
+private structure FactLabel where
+  kind : String
+  mode : Option String
+  fields : List (String × Json) := []
 
-  | .linguisticModalForce _ => "linguisticModalForce"
-  | .linguisticModalFlavor _ => "linguisticModalFlavor"
-
-private def FactKind.code : FactKind → String × Option String
-  | .syntacticCategory category => ("syntacticCategory",some (categoryCode category))
-  | .coordination => ("coordination",none)
-  | .dependency role => ("dependency",some (dependencyCode role))
-  | .sharedAdjunct mode => ("sharedAdjunct",some (distributionCode mode))
-  | .sharedPredicateAdjunct => ("sharedAdjunct",some "distributive")
-  | .targetMembers => ("targetMembers",none)
-  | .targetModifier _ => ("targetModifier",none)
-  | .targetAdjunct _ true => ("sharedAdjunct",some "distributive")
-  | .targetAdjunct _ false => ("scopedAdjunct",some "singleTarget")
-  | .predicate => ("predicate",none)
-  | .argument role => ("argument",some role.code)
-  | .nominalQualifier role => ("nominalQualifier",some (dependencyCode role))
-  | .conditionGroup group => ("conditionGroup",some (groupingCode group))
-  | .conditionInput => ("conditionInput",none)
-  | .scope useKind => ("scope",some (useCode useKind))
-  | .printedAddress address => ("declaredAddress",some address.key)
-  | .termReuse .. => ("termReuse",none)
-  | .declaredBinding .. => ("declaredBinding",none)
-  | .declaredMeaning value => ("declaredMeaning",some (meaningCode value))
-  | .definitionOrigin _ => ("definitionOrigin",none)
-  | .relativePredicate => ("relativePredicate",none)
-  | .directedAction => ("directedAction",none)
-  | .sharedArgument => ("sharedArgument",some "object")
+private def FactKind.code : FactKind → Except Failure FactLabel
+  | .syntacticCategory category => do return ⟨"syntacticCategory",some (← categoryCode category),[]⟩
+  | .coordination => .ok ⟨"coordination",none,[]⟩
+  | .dependency role => do return ⟨"dependency",some (← dependencyCode role),[]⟩
+  | .sharedAdjunct mode => .ok ⟨"sharedAdjunct",some (distributionCode mode),[]⟩
+  | .sharedPredicateAdjunct => .ok ⟨"sharedAdjunct",some "distributive",[]⟩
+  | .targetMembers => .ok ⟨"targetMembers",none,[]⟩
+  | .targetModifier _ => .ok ⟨"targetModifier",none,[]⟩
+  | .targetAdjunct _ true => .ok ⟨"sharedAdjunct",some "distributive",[]⟩
+  | .targetAdjunct _ false => .ok ⟨"scopedAdjunct",some "singleTarget",[]⟩
+  | .predicate => .ok ⟨"predicate",none,[]⟩
+  | .argument role => .ok ⟨"argument",some role.code,[]⟩
+  | .nominalQualifier role => do return ⟨"nominalQualifier",some (← dependencyCode role),[]⟩
+  | .conditionGroup group => .ok ⟨"conditionGroup",some (groupingCode group),[]⟩
+  | .conditionInput => .ok ⟨"conditionInput",none,[]⟩
+  | .scope useKind => .ok ⟨"scope",some (useCode useKind),[]⟩
+  | .printedAddress address => .ok ⟨"declaredAddress",some address.key,[]⟩
+  | .termReuse .. => .ok ⟨"termReuse",none,[]⟩
+  | .declaredBinding .. => .ok ⟨"declaredBinding",none,[]⟩
+  | .declaredMeaning value => do
+    let meaning := toJson value
+    return ⟨"declaredMeaning",some (← constructorLabel meaning),[("meaning",meaning)]⟩
+  | .definitionOrigin _ => .ok ⟨"definitionOrigin",none,[]⟩
+  | .relativePredicate => .ok ⟨"relativePredicate",none,[]⟩
+  | .directedAction => .ok ⟨"directedAction",none,[]⟩
+  | .sharedArgument => .ok ⟨"sharedArgument",some "object",[]⟩
 
 variable {E : Type} {db : Registry E} {key : ProvisionId}
 
@@ -494,7 +424,7 @@ private def modelTraceJson (step : ModelTraceStep) : Except Failure Json := do
 private def factJson (positions : Array (Option (List Nat))) (f : Fact) : Except Failure Json := do
   let some path := positions[f.node]?.join | throw .invalidTree
   let some targets := f.targets.mapM (fun n => positions[n]?.join) | throw .invalidTree
-  let (kind,mode) := f.kind.code
+  let label ← f.kind.code
   let extra : List (String × Json) ← match f.kind with
     | .sharedPredicateAdjunct => pure [("basis",toJson "predicateProjection")]
     | .targetAdjunct predicate _ | .targetModifier predicate => do
@@ -512,13 +442,12 @@ private def factJson (positions : Array (Option (List Nat))) (f : Fact) : Except
           ("sha256",toJson site.position.sha256),("articleKey",toJson site.position.article.key),
           ("path",toJson site.position.path)])])]
     | .declaredBinding identity reference => pure [("binding",Json.mkObj [("identity",toJson (identity.map (·.key))),("reference",(reference.map referenceJson).getD .null)])]
-    | .declaredMeaning value => pure [("meaning",toJson value)]
     | .definitionOrigin steps => do
       let rows ← steps.mapM modelTraceJson
       pure [("definitionTrace",toJson rows)]
     | _ => pure []
-  return Json.mkObj ([("kind",toJson kind),("mode",toJson mode),("nodeId",toJson f.node),
-    ("path",toJson path),("targetIds",toJson f.targets),("targets",toJson targets)] ++ extra)
+  return Json.mkObj ([("kind",toJson label.kind),("mode",toJson label.mode),("nodeId",toJson f.node),
+    ("path",toJson path),("targetIds",toJson f.targets),("targets",toJson targets)] ++ label.fields ++ extra)
 
 /-- The producer and renderer share the very same selected source/shape and
 source pin, including exact node IDs. This is a review display, not evidence
