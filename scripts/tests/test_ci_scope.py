@@ -320,7 +320,7 @@ class ScopeTests(unittest.TestCase):
             for rel, text in (
                 ("README.md", "base\n"),
                 ("docs/STATUS.md", "base\n"),
-                ("reports/norm_verify_article_conclusions.json", "{}\n"),
+                ("results/norm_verify_article_conclusions.json", "{}\n"),
                 ("site/index.html", "<html>base</html>\n"),
                 ("site/assets/contributors.json", "[]\n"),
                 ("CnLaw.lean", "import CnLaw.Kernel\n"),
@@ -342,9 +342,9 @@ class ScopeTests(unittest.TestCase):
             # 1. Pure non-Lean status/conclusions/dashboard refresh -> fast path
             (root / "README.md").write_text("5.55%\n", encoding="utf-8", newline="\n")
             (root / "docs/STATUS.md").write_text("5.55%\n", encoding="utf-8", newline="\n")
-            (root / "reports/norm_verify_article_conclusions.json").write_text('{"covered":1291}\n', encoding="utf-8", newline="\n")
+            (root / "results/norm_verify_article_conclusions.json").write_text('{"covered":1291}\n', encoding="utf-8", newline="\n")
             (root / "site/index.html").write_text("<html>5.55%</html>\n", encoding="utf-8", newline="\n")
-            git("add", "--", "README.md", "docs/STATUS.md", "reports/norm_verify_article_conclusions.json", "site/index.html")
+            git("add", "--", "README.md", "docs/STATUS.md", "results/norm_verify_article_conclusions.json", "site/index.html")
             commit_single()
             self.assertTrue(ci_scope.docs_only("workflow_dispatch", root, **trusted))
             # Untrusted actor, ref, repository, or bare workflow_dispatch stay full CI

@@ -37,7 +37,7 @@
 python scripts/build_skeleton.py --only <corpus_id>
 ```
 
-4. 提交 PR 前使用专题核验命令检查（无需改动 `CnLaw/Generated/SkeletonProofs.lean`、`CorpusDigests.lean`、`reports/skeleton_audit.json`、`results/*`、`CnLaw.lean` 或 `CnLaw/AxiomAudit.lean`，这些全局聚合文件会在 PR 合入 `main` 后由 `sync-status.yml` 自动刷新）：
+4. 提交 PR 前使用专题核验命令检查（无需改动 `CnLaw/Generated/SkeletonProofs.lean`、`CorpusDigests.lean`、`results/skeleton_audit.json`、`results/*`、`CnLaw.lean` 或 `CnLaw/AxiomAudit.lean`，这些全局聚合文件会在 PR 合入 `main` 后由 `sync-status.yml` 自动刷新）：
 
 ```bash
 python scripts/verify_all.py --stage topic --base origin/main

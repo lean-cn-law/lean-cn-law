@@ -33,7 +33,7 @@
 |---|---|
 | 法学复核与多解释内核 | 同时死亡推定模型比较双方有无其他继承人，三人情形另列两种解释；32 件配套司法文本已与全库登记逐项对照；回应 [#160](https://github.com/lean-cn-law/lean-cn-law/issues/160) 与 [#169](https://github.com/lean-cn-law/lean-cn-law/issues/169)，新增通用多解释内核 `CnLaw/Kernel/Interpretation.lean`，对照国市监注发〔2026〕5号（2026-05-01 施行）修正公司法失权减资表决模型并将 `98879a7ec5f6` 移入待复核。[模型修订](https://github.com/lean-cn-law/lean-cn-law/pull/25) · [司法解释复核清单](interpretation-crosscheck.md) · [现行勘误](https://github.com/lean-cn-law/lean-cn-law/pull/49) · [项目决策](decisions.md) |
 | 破产与公司 | 公司法核验六类股份回购、存量出资期限及多类别减资表决。破产法第 87 条的六项强批条件已连到同一现金重整草案，另核反对者的个别清算利益、职工债权分层和撤销期间起点。2026 年二审稿另有四组对照。[商事专题](commercial-rules.md) · [二审稿对照](amendment-proposals.md) |
-| 民法典 | 七编及附则第 1–1260 条连续入库，条号引用可跨编定位，正文的编号编章节引用可查到具体条文区间。代表性证明包括宣告死亡与继承开始、担保顺位、合同清偿、肖像许可、协议离婚期间、数人侵权及诉讼时效与撤销权。[法条映射](legal-mapping.md) · [编章节引用](../reports/civil_structure_refs.json) |
+| 民法典 | 七编及附则第 1–1260 条连续入库，条号引用可跨编定位，正文的编号编章节引用可查到具体条文区间。代表性证明包括宣告死亡与继承开始、担保顺位、合同清偿、肖像许可、协议离婚期间、数人侵权及诉讼时效与撤销权。[法条映射](legal-mapping.md) · [编章节引用](../results/civil_structure_refs.json) |
 | 刑法总则 | 核验刑责年龄、从旧兼从轻、追诉时效的起算与中断、不受追诉期限限制的条件、同种与异种刑并罚，以及减刑、假释专题。[刑法总则专题](https://github.com/lean-cn-law/lean-cn-law/pull/71) |
 | 边界搜索与跨条文例外 | Z3 搜索表决门槛和奖金税后倒挂的候选，Lean 复核具体输入。第三阶段首组用例复现劳动合同保护性续延、受控误译及一期继承模型的双向先死，并验证修订模型排除了后者。[开发指南](developer-guide.md) · [两组冲突检验](rule-pairs.md) |
 | 税务与备案 | 个税法两张税率附表已收录，可逐档核对综合所得模型。受益所有人信息管理办法第 3 条已核验全部免报条件，包括资本恰为 1,000 万元与高出 1 分的边界。[税率表](https://github.com/lean-cn-law/lean-cn-law/pull/43) · [承诺免报](https://github.com/lean-cn-law/lean-cn-law/pull/46) |

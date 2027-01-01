@@ -121,13 +121,13 @@ class TwoClassHotspotIsolationTests(unittest.TestCase):
             "CnLaw/AxiomAudit.lean",
             "CnLaw/Generated/SkeletonProofs.lean",
             "CnLaw/Generated/CorpusDigests.lean",
-            "reports/skeleton_audit.json",
-            "reports/outdated_references.json",
+            "results/skeleton_audit.json",
+            "results/outdated_references.json",
             "results/faults.json",
             "results/unified_defects_ledger.json",
             "site/assets/theorem-map/progress-data.js",
             "site/assets/theorem-map/explain-data.js",
-            "reports/norm_verify_article_conclusions.json",
+            "results/norm_verify_article_conclusions.json",
             "CnLaw/Generated/NormVerify.lean",
         ):
             self.assertIn(path, generated_hotspots.CLASS_A_GENERATED_HOTSPOTS)
@@ -193,7 +193,15 @@ class TwoClassHotspotIsolationTests(unittest.TestCase):
                 generated_hotspots.check_generated_hotspot_isolation(
                     root,
                     base_sha,
-                    ["scripts/build_norm_verify.py", "CnLaw/Generated/NormVerify.lean", "reports/norm_verify_article_conclusions.json"],
+                    ["scripts/build_norm_verify.py", "CnLaw/Generated/NormVerify.lean", "results/norm_verify_article_conclusions.json"],
+                ),
+                [],
+            )
+            self.assertEqual(
+                generated_hotspots.check_generated_hotspot_isolation(
+                    root,
+                    base_sha,
+                    ["scripts/generation/build_norm_verify.py", "CnLaw/Generated/NormVerify.lean", "results/norm_verify_article_conclusions.json"],
                 ),
                 [],
             )

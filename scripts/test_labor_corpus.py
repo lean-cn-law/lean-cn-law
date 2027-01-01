@@ -303,7 +303,7 @@ class LaborSnapshotTests(unittest.TestCase):
         self.assertIn((13, 1, 9, 1), resolved)
 
     def test_partial_repeal_is_structural_and_historical(self):
-        snapshot = json.loads((ROOT / "reports/skeleton_audit.json").read_text(encoding="utf-8"))
+        snapshot = json.loads((ROOT / "results/skeleton_audit.json").read_text(encoding="utf-8"))
         law = "labor_dispute_interp1"
         authority = "labor_dispute_interp2"
         spec = next(s for s in SPECS if s.id == law)

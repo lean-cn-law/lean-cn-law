@@ -14,7 +14,7 @@
 - **工程脚本与静态站点**：Python 管线与工具单测在 `scripts/`（含 `scripts/tests/`），双语官网门户在 `site/`（发布预演输出到 Git 忽略的 `build/site/`）；
 - **平台配置与官方技能**：`.github/` 仅保留 GitHub 平台识别的模板、CODEOWNERS 与工作流；`.agents/skills/` 存放官方 Agent Skills。
 
-**严禁手改文件**：`CnLaw/Generated/*.lean`、`CnLaw/Generated/**/*.lean`、`CnLaw.lean`、`CnLaw/AxiomAudit.lean`、`CnLawNational/AxiomAudit.lean`、`CnLawNormVerify/AxiomAudit.lean`、`reports/skeleton_audit.json`、`results/*`、`site/assets/defects_ledger.json`、`site/defects/*.html`、`site/en/defects/*.html`、`site/research/*.html`、`site/docs/*.html`（除手写 `about-lean.html` 外）、`site/assets/theorem-map/{progress,explain}-data.js`、`site/{,en/}theorem-map/index.html`，以及 `README*.md`、`docs/{,en/}STATUS.md`、`docs/{,en/}legal-mapping.md` 和 `site/{,en/}index.html` 中由自动化脚本维护的标记区块。
+**严禁手改文件**：`CnLaw/Generated/*.lean`、`CnLaw/Generated/**/*.lean`、`CnLaw.lean`、`CnLaw/AxiomAudit.lean`、`CnLawNational/AxiomAudit.lean`、`CnLawNormVerify/AxiomAudit.lean`、`results/skeleton_audit.json`、`results/*`、`site/assets/defects_ledger.json`、`site/defects/*.html`、`site/en/defects/*.html`、`site/research/*.html`、`site/docs/*.html`（除手写 `about-lean.html` 外）、`site/assets/theorem-map/{progress,explain}-data.js`、`site/{,en/}theorem-map/index.html`，以及 `README*.md`、`docs/{,en/}STATUS.md`、`docs/{,en/}legal-mapping.md` 和 `site/{,en/}index.html` 中由自动化脚本维护的标记区块。
 
 ---
 
@@ -129,7 +129,7 @@ git worktree add --detach "$scratch" "$snapshot" &&
 ### 路径 A：单部法规或深度专题精雕（5 步 Recipe）
 
 1. **收录权威原文（零冲突分片登记）**：将逐字核对后的官方文本保存至 `corpus/<corpus_id>.md`，并在 `corpus/manifest.d/<corpus_id>.json` 新建单法分片清单（文件名须与 `"id"` 一致，详见 [`corpus/manifest.d/README.md`](../corpus/manifest.d/README.md)）。无需手改中心清单 `corpus/manifest.json`，也无需手改 `scripts/build_skeleton.py` 的 `MODULE_NAMES`（Lean 模块名按 `id` 自动派生为 PascalCase，或由分片可选 `"module_name"` 指定）。
-2. **生成本法独立骨架**：运行 `python scripts/build_skeleton.py --only <corpus_id>`，仅生成该法独立的 `CnLaw/Generated/<Dept>/<Module>.lean`（条文较长可设 `"sharded": true` 按 120 条分片），**不要**在专题 PR 中触碰全局骨架聚合文件（`SkeletonProofs.lean`、`CorpusDigests.lean`、`DatedReferenceData.lean`、`ValidityEvents.lean`、`EditionHistory.lean`、`reports/{citation_index,skeleton_audit,civil_structure_refs}.json` 与 `results/*`）。CI 会在不改写磁盘的前提下于 Lean 4 内核中实测合并后的全量条号连续性与交叉引用证明，PR 合入 `main` 后由 `sync-status.yml` 自动刷新全局聚合产物。
+2. **生成本法独立骨架**：运行 `python scripts/build_skeleton.py --only <corpus_id>`，仅生成该法独立的 `CnLaw/Generated/<Dept>/<Module>.lean`（条文较长可设 `"sharded": true` 按 120 条分片），**不要**在专题 PR 中触碰全局骨架聚合文件（`SkeletonProofs.lean`、`CorpusDigests.lean`、`DatedReferenceData.lean`、`ValidityEvents.lean`、`EditionHistory.lean` 与 `results/*`（含 `citation_index.json`、`skeleton_audit.json`、`civil_structure_refs.json`））。CI 会在不改写磁盘的前提下于 Lean 4 内核中实测合并后的全量条号连续性与交叉引用证明，PR 合入 `main` 后由 `sync-status.yml` 自动刷新全局聚合产物。
 3. **语义精装与边界定理（如适用）**：在 `CnLaw/Semantics/<Dept>/<Topic>/<Module>.lean` 中编写可执行模型、性质定理、发现的漏洞定理以及**经证明消除漏洞的修法草案补丁定理**：
    - **精确算术表达**：金额统一用整数“分”（`Nat`），继承/比例份额用正分母有理数，杜绝浮点误差；
    - **防御性校验与边界定理**：对返回 `Option` 的规则函数，须做好防御性输入校验（如类别隔离、零值拦截）并补充 `none` 分支与边界值的全称量化定理；
@@ -191,7 +191,7 @@ python scripts/citation_index.py consumer_protection_law 55 --paragraph 1
 
 `status` 保留解析状态（`resolved`、`external`、`unresolved`）。`source_historical` 和 `target_historical` 分别标明端点是否是登记的历史版本或登记废止的确切款。布尔值反映登记情况，目标无法确认时用 `null`。例如首款中的非法“前款”按解析器的诊断地址保留在第 1 款，但其 `target_historical` 为 `null`。整条查询不会继承某一款的废止标记。索引收录现行语料的已抽取引用，历史版本可按自己的语料 ID 查询已入库位置。新旧条号的承继、引用是否过时，仍须另行核对。
 
-运行 `python scripts/build_skeleton.py` 生成 `reports/citation_index.json`，加上 `--check` 可对照磁盘内容。索引按目标地址分桶，沿用解析器去重口径，同一端点的不同诊断分别保留。
+运行 `python scripts/build_skeleton.py` 生成 `results/citation_index.json`，加上 `--check` 可对照磁盘内容。索引按目标地址分桶，沿用解析器去重口径，同一端点的不同诊断分别保留。
 
 #### 查询一条法律条文引用了哪些条款
 

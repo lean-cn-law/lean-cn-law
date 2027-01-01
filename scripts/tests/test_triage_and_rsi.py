@@ -870,7 +870,7 @@ class RSIDigestTests(unittest.TestCase):
     def test_known_hotspots_and_high_impact_infra_scope(self) -> None:
         for rel in (
             "CnLaw/Generated/NormVerify.lean",
-            "reports/norm_verify_article_conclusions.json",
+            "results/norm_verify_article_conclusions.json",
             "scripts/norm_verify_registrations.json",
             "results/faults.json",
             "results/national_300_semantic_audit/proof_index_part_a.json",

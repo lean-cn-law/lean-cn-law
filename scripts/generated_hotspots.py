@@ -51,10 +51,10 @@ CLASS_A_GENERATED_HOTSPOTS: frozenset[str] = frozenset(
         "CnLaw/Generated/DatedReferenceData.lean",
         "CnLaw/Generated/ValidityEvents.lean",
         "CnLaw/Generated/EditionHistory.lean",
-        "reports/citation_index.json",
-        "reports/skeleton_audit.json",
-        "reports/civil_structure_refs.json",
-        "reports/outdated_references.json",
+        "results/citation_index.json",
+        "results/skeleton_audit.json",
+        "results/civil_structure_refs.json",
+        "results/outdated_references.json",
         "results/SCHEMA.md",
         "results/faults.csv",
         "results/faults.json",
@@ -79,7 +79,7 @@ CLASS_A_GENERATED_HOTSPOTS: frozenset[str] = frozenset(
         "site/en/theorem-map/index.html",
         "site/assets/theorem-map/progress-data.js",
         "site/assets/theorem-map/explain-data.js",
-        "reports/norm_verify_article_conclusions.json",
+        "results/norm_verify_article_conclusions.json",
         "CnLaw/Generated/NormVerify.lean",
     }
 )
@@ -93,10 +93,10 @@ CLASS_A_GENERATOR_SCRIPTS: dict[str, frozenset[str]] = {
     "CnLaw/Generated/DatedReferenceData.lean": SKELETON_GENERATOR_SCRIPTS,
     "CnLaw/Generated/ValidityEvents.lean": SKELETON_GENERATOR_SCRIPTS,
     "CnLaw/Generated/EditionHistory.lean": SKELETON_GENERATOR_SCRIPTS,
-    "reports/citation_index.json": SKELETON_GENERATOR_SCRIPTS,
-    "reports/skeleton_audit.json": SKELETON_GENERATOR_SCRIPTS,
-    "reports/civil_structure_refs.json": SKELETON_GENERATOR_SCRIPTS,
-    "reports/outdated_references.json": frozenset(
+    "results/citation_index.json": SKELETON_GENERATOR_SCRIPTS,
+    "results/skeleton_audit.json": SKELETON_GENERATOR_SCRIPTS,
+    "results/civil_structure_refs.json": SKELETON_GENERATOR_SCRIPTS,
+    "results/outdated_references.json": frozenset(
         {"scripts/scan_outdated_references.py", "scripts/corpus_manifest.py"}
     ),
     "results/SCHEMA.md": SKELETON_GENERATOR_SCRIPTS,
@@ -131,8 +131,12 @@ CLASS_A_GENERATOR_SCRIPTS: dict[str, frozenset[str]] = {
     "site/assets/theorem-map/explain-data.js": frozenset(
         {"scripts/theorem_map_build.py", "scripts/build_theorem_map.py", "scripts/build_site.py"}
     ),
-    "reports/norm_verify_article_conclusions.json": frozenset({"scripts/build_norm_verify.py"}),
-    "CnLaw/Generated/NormVerify.lean": frozenset({"scripts/build_norm_verify.py"}),
+    "results/norm_verify_article_conclusions.json": frozenset(
+        {"scripts/build_norm_verify.py", "scripts/generation/build_norm_verify.py"}
+    ),
+    "CnLaw/Generated/NormVerify.lean": frozenset(
+        {"scripts/build_norm_verify.py", "scripts/generation/build_norm_verify.py"}
+    ),
 }
 
 # Paired auto-sync markers synced with scripts/sync_registry.py & scripts/sync_contributors.py.

@@ -1910,7 +1910,7 @@ class DuplicatePrecisionAndPaginationTests(unittest.TestCase):
         # 3. Verify CnLaw/Findings/ is content tier and root aggregate NormVerify.lean is ignored.
         self.assertEqual(pg._classify_overlap_path("CnLaw/Findings/Criminal/Demo.lean"), "content")
         self.assertEqual(pg._classify_overlap_path("CnLaw/Generated/NormVerify.lean"), "generated_aggregate")
-        self.assertEqual(pg._classify_overlap_path("reports/norm_verify_article_conclusions.json"), "generated_aggregate")
+        self.assertEqual(pg._classify_overlap_path("results/norm_verify_article_conclusions.json"), "generated_aggregate")
         self.assertEqual(pg._classify_overlap_path("CnLaw/Generated/Constitutional/S054/NormVerify.lean"), "content")
 
         # 4. >3000-file monster PR must NOT starve smaller >100-file PR pagination.

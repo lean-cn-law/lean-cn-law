@@ -1076,7 +1076,7 @@ PHASE1_THEOREMS = 91
 
 def compute_repo_metrics() -> dict[str, int]:
     """Compute live repository coverage and theorem statistics from single-source files."""
-    audit_json = json.loads((ROOT / "reports" / "skeleton_audit.json").read_text(encoding="utf-8"))
+    audit_json = json.loads((ROOT / "results" / "skeleton_audit.json").read_text(encoding="utf-8"))
     totals = audit_json.get("totals", {})
 
     total_corpora = int(totals.get("corpora_count", 0))

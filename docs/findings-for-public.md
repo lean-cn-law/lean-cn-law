@@ -8,7 +8,7 @@
 
 ## 一、全量语料结构“编译器体检”结论
 
-我们首先对 6 部试点规范性文本（共 **284 条、410 款、199 项**）执行了类似“软件编译器静态检查”的全量结构体检（详见 [`reports/skeleton_audit.json`](../reports/skeleton_audit.json) 与 [`CnLaw/Generated/SkeletonProofs.lean`](../CnLaw/Generated/SkeletonProofs.lean)）：
+我们首先对 6 部试点规范性文本（共 **284 条、410 款、199 项**）执行了类似“软件编译器静态检查”的全量结构体检（详见 [`results/skeleton_audit.json`](../results/skeleton_audit.json) 与 [`CnLaw/Generated/SkeletonProofs.lean`](../CnLaw/Generated/SkeletonProofs.lean)）：
 
 | 法律/法规/司法解释 | 层级 | 条文数 | 款数 | 项数 | 含“开放纹理”条文数 | 括号/编号错误 |
 |---|---|---:|---:|---:|---:|---:|
@@ -127,7 +127,7 @@
 
 ## 三、第二阶段（v0.2）新增语料结构“编译器体检”结论
 
-下表列出第一期试点之后收录的法律、部门规章与司法解释，以及每部文本的结构核验结果。[全库审计](../reports/skeleton_audit.json) · [Lean 骨架证明](../CnLaw/Generated/SkeletonProofs.lean)
+下表列出第一期试点之后收录的法律、部门规章与司法解释，以及每部文本的结构核验结果。[全库审计](../results/skeleton_audit.json) · [Lean 骨架证明](../CnLaw/Generated/SkeletonProofs.lean)
 
 | 法律/法规/司法解释 | 层级 | 条文数 | 款数 | 项数 | 含“开放纹理”条文数 | 括号/编号错误 |
 |---|---|---:|---:|---:|---:|---:|

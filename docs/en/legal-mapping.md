@@ -510,7 +510,7 @@ The adoption exceptions in Articles 1099 and 1103 cite chains of articles qualif
 
 ## Civil Code references to books, chapters and sections
 
-The structural audit follows the printed headings. Article 497(1)(1) refers to Book I, Chapter VI, Section 3 (Articles 143–157). Article 1001 refers to both Books I and V. Article 20 of the SPC interpretation on temporal effect refers to Chapters IV and V of Book III (Articles 509–534 and 535–542). The register lists 15 target occurrences within the seven books and 23 in five judicial interpretations, retaining the source paragraph, line, wording and article range. A qualifier can restrict the relevant provisions within a division: Article 285, for example, concerns property service contracts. [Generated reference register](https://github.com/lean-cn-law/lean-cn-law/blob/main/reports/civil_structure_refs.json)
+The structural audit follows the printed headings. Article 497(1)(1) refers to Book I, Chapter VI, Section 3 (Articles 143–157). Article 1001 refers to both Books I and V. Article 20 of the SPC interpretation on temporal effect refers to Chapters IV and V of Book III (Articles 509–534 and 535–542). The register lists 15 target occurrences within the seven books and 23 in five judicial interpretations, retaining the source paragraph, line, wording and article range. A qualifier can restrict the relevant provisions within a division: Article 285, for example, concerns property service contracts. [Generated reference register](https://github.com/lean-cn-law/lean-cn-law/blob/main/results/civil_structure_refs.json)
 
 ## Civil Code Book VII and multiple tortfeasors
 

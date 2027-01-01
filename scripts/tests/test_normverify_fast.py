@@ -595,7 +595,8 @@ class NormVerifyFastUnitTest(unittest.TestCase):
                 json.dumps({"sources": [], "groups": []}), encoding="utf-8"
             )
             # Stale empty conclusions.json!
-            (tmp_root / "reports/norm_verify_article_conclusions.json").write_text(
+            (tmp_root / "results").mkdir(parents=True, exist_ok=True)
+            (tmp_root / "results/norm_verify_article_conclusions.json").write_text(
                 json.dumps({"schema": 1, "articles": []}), encoding="utf-8"
             )
             (tmp_root / "corpus/national/cn_04_888/articles").mkdir(parents=True)

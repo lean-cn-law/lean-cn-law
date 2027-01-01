@@ -219,7 +219,7 @@ class OutdatedReferenceScanTests(unittest.TestCase):
         report_path = self.root / scan.DEFAULT_REPORT_REL
         base_report = report_path.read_text(encoding="utf-8")
 
-        # Topic PR adds a corpus/manifest.d/<id>.json shard without editing global reports/outdated_references.json.
+        # Topic PR adds a corpus/manifest.d/<id>.json shard without editing global results/outdated_references.json.
         shard_corpus = self.root / "corpus" / "topic_shard_law.md"
         _write(
             shard_corpus,
@@ -316,7 +316,7 @@ class RealCorpusOutdatedReferenceTests(unittest.TestCase):
                 self.assertIn(needle, row["context"])
 
     def test_generated_report_is_checked_in_and_up_to_date(self) -> None:
-        # Topic PRs adding corpus/manifest.d/*.json shards leave global reports/outdated_references.json
+        # Topic PRs adding corpus/manifest.d/*.json shards leave global results/outdated_references.json
         # untouched for post-merge sync-status.yml to refresh with strict --check.
         self.assertEqual(scan.check_topic_report(ROOT), 0)
 

@@ -80,7 +80,7 @@ class CompleteCivilCodeTests(unittest.TestCase):
                          {(466, 142), (474, 137), (475, 141), (484, 137), (485, 141)})
 
     def test_no_civil_code_targets_remain_external_in_repository_audit(self):
-        audit = json.loads((ROOT / "reports/skeleton_audit.json").read_text(encoding="utf8"))
+        audit = json.loads((ROOT / "results/skeleton_audit.json").read_text(encoding="utf8"))
         self.assertTrue(all(not row["target"].startswith("civil_code")
                             for row in audit["external_ref_details"]))
 

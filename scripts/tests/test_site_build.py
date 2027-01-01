@@ -180,7 +180,7 @@ class BuildTests(unittest.TestCase):
             "scripts/law_departments.py", "scripts/national_batch_audit.py", "scripts/topic_base.py",
             "scripts/china_law_mirror.py", "scripts/parsers.py", "scripts/civil_sources.py",
             "scripts/court_sources.py", "scripts/civil_source_specs.json",
-            "scripts/review_ledger.py", "reports/skeleton_audit.json", "reports/national_310_benchmarks.json",
+            "scripts/review_ledger.py", "results/skeleton_audit.json", "reports/national_310_benchmarks.json",
             "data/semantic_coverage/example.json", "corpus/manifest.json", "CnLaw/Kernel/Basic.lean",
             "data/norm_verify_required_regressions.json",
             "CnLaw.lean", "Main.lean", "CnLawNational/S/Index.lean", "docs/review/links/example.jsonl",

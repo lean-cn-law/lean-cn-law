@@ -38,7 +38,7 @@ from parsers import (  # noqa: E402
 from topic_base import TopicBaseError, read_base_file  # noqa: E402
 
 MANIFEST_REL = pathlib.Path("corpus") / "manifest.json"
-DEFAULT_REPORT_REL = pathlib.Path("reports") / "outdated_references.json"
+DEFAULT_REPORT_REL = pathlib.Path("results") / "outdated_references.json"
 
 REPEAL_AUTHORITY_CORPUS = "civil_code_supplementary"
 REPEAL_AUTHORITY_ARTICLE = 1260
@@ -391,11 +391,11 @@ def check_topic_report(
     """Validate outdated-reference report deterministically in topic isolation.
 
     Topic PRs adding ``corpus/manifest.d/*.json`` shards do not need to edit the global
-    ``reports/outdated_references.json`` hotspot (post-merge ``sync-status.yml`` refreshes
+    ``results/outdated_references.json`` hotspot (post-merge ``sync-status.yml`` refreshes
     it centrally and verifies strict ``--check``). Always verifies checksum integrity and
     deterministic report generation across all current corpora (including shards), plus
     UTF-8/LF JSON validity of the checked-in file; when ``base`` is given, rejects stale
-    partial hand-edits to ``reports/outdated_references.json``.
+    partial hand-edits to ``results/outdated_references.json``.
     """
     out_path = root / report_rel
     if not out_path.is_file():
@@ -477,7 +477,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Verify reports/outdated_references.json is up to date without writing.",
+        help="Verify results/outdated_references.json is up to date without writing.",
     )
     parser.add_argument(
         "--check-topic",

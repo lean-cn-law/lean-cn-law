@@ -9,14 +9,14 @@
 
 - 唯一的废止权威来源是 `corpus/civil_code_supplementary.md` 第一千二百六十条；
 - 仅扫描 `corpus/manifest.json` 中 `corpora` 列出的现行文本，**不扫描** `historical_editions`；
-- 输出机器可读的候选清单 `reports/outdated_references.json`。
+- 输出机器可读的候选清单 `results/outdated_references.json`。
 
 **本工具只产出候选，不作法律定性。** 每一条候选都标注 `review_status=needs_legal_review`，必须经法学人工复核后，才可由审查者判断其究竟属于 `legislativeDefect`（立法技术瑕疵）、`interpretiveGap`（待解释填补）还是 `constructiveLeave`（有意留白）。引用已废止法律未必是缺陷：过渡条款、时间效力规定、沿革说明或对旧法的有意援引，都可能正当。工具不得直接断言立法缺陷。
 
 ## 二、命令行
 
 ```bash
-python3 scripts/scan_outdated_references.py          # 生成/刷新 reports/outdated_references.json
+python3 scripts/scan_outdated_references.py          # 生成/刷新 results/outdated_references.json
 python3 scripts/scan_outdated_references.py --check  # 校验报告与当前语料一致，不写盘
 ```
 

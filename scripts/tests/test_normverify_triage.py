@@ -332,7 +332,7 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
 
         # Conclusions JSON
         self._write_utf8(
-            "reports/norm_verify_article_conclusions.json",
+            "results/norm_verify_article_conclusions.json",
             json.dumps(
                 {
                     "schema": 1,
@@ -773,7 +773,7 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
                 self.assertEqual(triage.scan_summary(root=self.root)["conclusions"]["complete"], 1)
 
     def test_readiness_ignores_historical_and_stale_conclusions(self) -> None:
-        path = self.root / "reports/norm_verify_article_conclusions.json"
+        path = self.root / "results/norm_verify_article_conclusions.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         for change in ({"currentSnapshot": False}, {"snapshotSha256": "e" * 64}):
             with self.subTest(change=change):

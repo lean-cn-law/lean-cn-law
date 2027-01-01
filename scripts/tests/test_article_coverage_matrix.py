@@ -391,9 +391,10 @@ class ArticleCoverageMatrixTests(unittest.TestCase):
         )
 
         # Layer 3 (NormVerify):
+        (self.root / "results").mkdir(parents=True, exist_ok=True)
         # cn_03_001 art 1 complete, art 2 partial, art 4 sourceUnavailable, preamble art 0 ignored;
         # cn_06_001 body (art 0) complete!
-        (self.root / "reports/norm_verify_article_conclusions.json").write_text(
+        (self.root / "results/norm_verify_article_conclusions.json").write_text(
             json.dumps({
                 "articles": [
                     {"law": "cn_03_001", "article": 0, "suffix": 0, "currentSnapshot": True, "status": "sourceUnavailable"},
@@ -415,7 +416,7 @@ class ArticleCoverageMatrixTests(unittest.TestCase):
         # - cn_05_001 art 2: unmodeled + tension candidate -> unproved_defect_lead
         # - cn_05_001 art 3: new proved shard finding in data/defect_findings/ -> proved_defect_candidate
         results_dir = self.root / "results"
-        results_dir.mkdir(parents=True)
+        results_dir.mkdir(parents=True, exist_ok=True)
         (results_dir / "unified_defects_ledger.json").write_text(
             json.dumps({
                 "items": [
