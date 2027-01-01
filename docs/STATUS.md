@@ -11,10 +11,10 @@
 <!-- status:start -->
 | 指标 | 数值 | 数据源 |
 |---|---:|---|
-| 现行语料条目（民法典分编、单条节录分列）/ 另存历史版本 | **171 份（对应 145 部法律法规：含 22 部全国性法律、36 件司法解释、35 部行政法规、52 件部门规章与地方细则）/ 2 个历史版本** | [语料清单](../corpus/manifest.json) |
-| 现行编号条文 / 款 / 项 | **6,873 条 + 10 处无条号正文节点 / 10,401 款 / 4,021 项** | [结构核验](../reports/skeleton_audit.json) |
-| 库内已解析条号互引 / 历史定位 / 库外 | **1,589 / 1 / 1**（0 编号错误、0 括号失衡、0 未解析体内互引） | [引用证明](../CnLaw/Generated/SkeletonProofs.lean) |
-| 核心精证库 Lean 源文件 / 公开定理（`CnLaw`，零 `sorry` / 零自定义公理） | **3952 个 / 54,184 条** | [公理审计](../CnLaw/AxiomAudit.lean) |
+| 现行语料条目（民法典分编、单条节录分列）/ 另存历史版本 | **172 份（对应 146 部法律法规：含 22 部全国性法律、36 件司法解释、35 部行政法规、53 件部门规章与地方细则）/ 2 个历史版本** | [语料清单](../corpus/manifest.json) |
+| 现行编号条文 / 款 / 项 | **6,907 条 + 10 处无条号正文节点 / 10,452 款 / 4,045 项** | [结构核验](../reports/skeleton_audit.json) |
+| 库内已解析条号互引 / 历史定位 / 库外 | **1,600 / 1 / 1**（0 编号错误、0 括号失衡、0 未解析体内互引） | [引用证明](../CnLaw/Generated/SkeletonProofs.lean) |
+| 核心精证库 Lean 源文件 / 公开定理（`CnLaw`，零 `sorry` / 零自定义公理） | **3953 个 / 54,186 条** | [公理审计](../CnLaw/AxiomAudit.lean) |
 | 深度精证登记发现与法学定性 | **23 项（16 项沿用定性、7 项待复核；沿用定性中含 4 项立法技术瑕疵）** | [现行分类统计](../results/summary.json) |
 | 300 部全国性法律静态体检（零大模型） | **300/300 部现行法 · 23,257 条 · 137 处高信号发现（24 项 Lean 证成）** | [全网静态体检报告](../reports/national_310_static_audit.md) |
 | 300 部全国性法律双模型语义对照排查与复筛 | **300 部 / 854 单元 · 复筛留存 393 项（高优先 148 项，已筛除 799 项）· 首批 Lean 新证成 10 项** | [全量语义对照排查总览](../reports/national_300_semantic_audit/README.md) |
@@ -31,7 +31,7 @@
 
 | 工作方向 | 已核验成果 |
 |---|---|
-| 法学复核与多解释内核 | 同时死亡推定模型比较双方有无其他继承人，三人情形另列两种解释；32 件配套司法文本已与全库登记逐项对照；回应 [#160](https://github.com/lean-cn-law/lean-cn-law/issues/160) 与 [#169](https://github.com/lean-cn-law/lean-cn-law/issues/169)，新增通用多解释内核 `CnLaw/Kernel/Interpretation/Core.lean`，对照国市监注发〔2026〕5号（2026-05-01 施行）修正公司法失权减资表决模型并将 `98879a7ec5f6` 移入待复核。[模型修订](https://github.com/lean-cn-law/lean-cn-law/pull/25) · [司法解释复核清单](interpretation-crosscheck.md) · [现行勘误](https://github.com/lean-cn-law/lean-cn-law/pull/49) · [项目决策](decisions.md) |
+| 法学复核与多解释内核 | 同时死亡推定模型比较双方有无其他继承人，三人情形另列两种解释；32 件配套司法文本已与全库登记逐项对照；回应 [#160](https://github.com/lean-cn-law/lean-cn-law/issues/160) 与 [#169](https://github.com/lean-cn-law/lean-cn-law/issues/169)，新增通用多解释内核 `CnLaw/Kernel/Interpretation.lean`，对照国市监注发〔2026〕5号（2026-05-01 施行）修正公司法失权减资表决模型并将 `98879a7ec5f6` 移入待复核。[模型修订](https://github.com/lean-cn-law/lean-cn-law/pull/25) · [司法解释复核清单](interpretation-crosscheck.md) · [现行勘误](https://github.com/lean-cn-law/lean-cn-law/pull/49) · [项目决策](decisions.md) |
 | 破产与公司 | 公司法核验六类股份回购、存量出资期限及多类别减资表决。破产法第 87 条的六项强批条件已连到同一现金重整草案，另核反对者的个别清算利益、职工债权分层和撤销期间起点。2026 年二审稿另有四组对照。[商事专题](commercial-rules.md) · [二审稿对照](amendment-proposals.md) |
 | 民法典 | 七编及附则第 1–1260 条连续入库，条号引用可跨编定位，正文的编号编章节引用可查到具体条文区间。代表性证明包括宣告死亡与继承开始、担保顺位、合同清偿、肖像许可、协议离婚期间、数人侵权及诉讼时效与撤销权。[法条映射](legal-mapping.md) · [编章节引用](../reports/civil_structure_refs.json) |
 | 刑法总则 | 核验刑责年龄、从旧兼从轻、追诉时效的起算与中断、不受追诉期限限制的条件、同种与异种刑并罚，以及减刑、假释专题。[刑法总则专题](https://github.com/lean-cn-law/lean-cn-law/pull/71) |

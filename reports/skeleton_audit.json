@@ -2187,6 +2187,21 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "drug_medical_food_ad_review_measures",
+      "title_zh": "药品、医疗器械、保健食品、特殊医学用途配方食品广告审查管理暂行办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 34,
+      "paragraphs": 51,
+      "items": 24,
+      "open_texture_articles": 6,
+      "open_texture_breakdown": {
+        "discretionaryMay": 5,
+        "indeterminateStandard": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "earthquake_forecast_administration_regulation",
       "title_zh": "地震预报管理条例",
       "norm_level": "adminRegulation",
@@ -2693,15 +2708,15 @@
     }
   ],
   "totals": {
-    "corpora_count": 171,
-    "articles": 6873,
+    "corpora_count": 172,
+    "articles": 6907,
     "unnumbered_sections": 10,
-    "paragraphs": 10401,
-    "items": 4021,
-    "open_texture_articles": 2343,
+    "paragraphs": 10452,
+    "items": 4045,
+    "open_texture_articles": 2349,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1589,
-    "in_scope_resolved_refs": 1589,
+    "resolved_refs": 1600,
+    "in_scope_resolved_refs": 1600,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,

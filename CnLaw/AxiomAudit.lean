@@ -981,6 +981,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.detention_center_regulation_numbering_ok
 #print axioms CnLaw.Generated.disability_allowance_measures_increasing_ok
 #print axioms CnLaw.Generated.disability_allowance_measures_numbering_ok
+#print axioms CnLaw.Generated.drug_medical_food_ad_review_measures_increasing_ok
+#print axioms CnLaw.Generated.drug_medical_food_ad_review_measures_numbering_ok
 #print axioms CnLaw.Generated.earthquake_forecast_administration_regulation_increasing_ok
 #print axioms CnLaw.Generated.earthquake_forecast_administration_regulation_numbering_ok
 #print axioms CnLaw.Generated.ecological_punitive_interp_increasing_ok

@@ -52,6 +52,7 @@ def editionVersion_credit_reporting_regulation : Version := ⟨"credit_reporting
 def editionVersion_criminal_law_general : Version := ⟨"criminal_law_general", "criminal_law_general", "0128ce021a6855201cf43d80729eecd80dd25be0210b4a8afc84df6e5f310527", 20240301, none⟩
 def editionVersion_detention_center_regulation : Version := ⟨"detention_center_regulation", "detention_center_regulation", "91eff192088642ef76afdfbd957b5f126c8517312c182de83c6d9bf3928c1895", 20120401, none⟩
 def editionVersion_disability_allowance_measures : Version := ⟨"disability_allowance_measures", "disability_allowance_measures", "76b8d461d5352502cd2e3977aa91fac3c0b0468246d1d8687363adcf06dca0c4", 20250101, none⟩
+def editionVersion_drug_medical_food_ad_review_measures : Version := ⟨"drug_medical_food_ad_review_measures", "drug_medical_food_ad_review_measures", "abaf7effbdc8028b051b53d3f6632166f883aad89c93cd607f9b95bdb31f2f76", 20200301, none⟩
 def editionVersion_earthquake_forecast_administration_regulation : Version := ⟨"earthquake_forecast_administration_regulation", "earthquake_forecast_administration_regulation", "a1e5b5e6b41c6a917c6bb3cd8e6cc618e639c411d6fe1012cca35dc32278d86e", 19981217, none⟩
 def editionVersion_ecological_punitive_interp : Version := ⟨"ecological_punitive_interp", "ecological_punitive_interp", "c08b96845875f2b417069feec124525dae9005f472412931c05aceee18bce633", 20260815, none⟩
 def editionVersion_ecological_tort_interp : Version := ⟨"ecological_tort_interp", "ecological_tort_interp", "83a825a10a3574030d37295d97e0da71e4f6de586ffaeca7da09e5a67a5b223a", 20260815, none⟩
@@ -227,6 +228,7 @@ def versions : List Version := [
   editionVersion_criminal_law_general,
   editionVersion_detention_center_regulation,
   editionVersion_disability_allowance_measures,
+  editionVersion_drug_medical_food_ad_review_measures,
   editionVersion_earthquake_forecast_administration_regulation,
   editionVersion_ecological_punitive_interp,
   editionVersion_ecological_tort_interp,
