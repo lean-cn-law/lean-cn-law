@@ -44,6 +44,11 @@ class NormVerifyShardingTest(unittest.TestCase):
             original.parent.mkdir(parents=True)
             original.write_bytes(b"#guard true\n")
             target = "CnLaw.Generated.Sample.NormVerify"
+            # The synthetic rendered leaf is owned by a registered group;
+            # the temporary builder also consumes its witness metadata.
+            registrations = {"sources": [], "groups": [
+                {"module": target, "imports": [], "sources": [], "checks": [], "witnesses": []}
+            ]}
             seen = []
 
             def build(cmd, *, cwd, check):
@@ -62,15 +67,15 @@ class NormVerifyShardingTest(unittest.TestCase):
                     "verification.verify_norm_verify_audit.ROOT", root), patch.object(
                     nv.subprocess, "run", side_effect=build):
                 with self.assertRaises(subprocess.CalledProcessError):
-                    nv.build_temporary({}, [target])
+                    nv.build_temporary(registrations, [target])
                 self.assertEqual(len(seen), 1)
                 self.assertFalse(seen[0].exists())
                 self.assertEqual(original.read_bytes(), b"#guard true\n")
                 with self.assertRaisesRegex(ValueError, "Unknown NormVerify"):
-                    nv.build_temporary({}, ["CnLaw.Generated.Unregistered.NormVerify"])
+                    nv.build_temporary(registrations, ["CnLaw.Generated.Unregistered.NormVerify"])
                 with patch.object(nv, "render", return_value={original: "theorem missing : True := trivial\n"}):
                     with self.assertRaisesRegex(ValueError, "audited public interface"):
-                        nv.build_temporary({}, [target])
+                        nv.build_temporary(registrations, [target])
 
     def _base_registrations(self) -> dict:
         return json.loads(nv.REGISTRATIONS.read_text(encoding="utf-8"))

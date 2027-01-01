@@ -521,7 +521,7 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn("if: ${{ " + prefix + "!(" + guard + ") }}", header)
             self.assertIn("name: ${{ " + guard + " && 'inactive-" + name + "' || '" + name + "' }}", header)
             if name == "verify":
-                self.assertIn("needs: [partition_producer, partition_left, partition_right]", header)
+                self.assertIn("needs: [partition_producer, partition_left, partition_right, core_trial_aggregate]", header)
         labels = (workflows / "triage-and-label.yml").read_text()
         self.assertNotIn("workflow_run:", labels)
         governance = (workflows / "pr-governance.yml").read_text()
