@@ -111,7 +111,7 @@ def plan_registries(author_records, author_modules, independent_modules,
     return plans, unavailable
 
 
-def render_driver(plan: RegistryPlan) -> str:
+def render_driver(plan: RegistryPlan, norm_provider=None) -> str:
     """Generate imports and actual compiled declaration selection only."""
     names = [plan.provider, plan.family, plan.family_module] + [n for a in plan.authors for n in a]
     if not all(valid_module_name(n) for n in names) or not plan.authors:
@@ -122,12 +122,18 @@ def render_driver(plan: RegistryPlan) -> str:
     if len(prepared)!=2 or prepared[1]!="editionFamily":
         raise ValueError("missing standard edition-family declaration")
     prepared=prepared[0]+".articlePreparedWindows"
-    imports = dict.fromkeys(["CnLawNormVerify.ReviewCompetitionSelection", plan.provider,
-                             plan.family_module, *(m for m,_ in plan.authors)])
+    if norm_provider is not None and (norm_provider.law,norm_provider.edition)!=(plan.law,plan.edition):
+        raise ValueError("Norm provider selects a different registered law/edition")
+    reader = "CnLawNormVerify.ReviewCompetitionSelection" if norm_provider is None else "CnLawNormVerify.ReviewNormSelection"
+    imports = dict.fromkeys([reader, plan.provider,
+                             plan.family_module, *(m for m,_ in plan.authors),
+                             *(() if norm_provider is None else norm_provider.modules())])
     declarations = ",\n     ".join(d for _,d in plan.authors)
     return ("".join(f"import {m}\n" for m in imports)
             + "\ndef main : IO Unit := do\n"
-              f"  CnLawNormVerify.ReviewCompetitionSelection.emit {plan.provider}.archive\n"
+            + ("" if norm_provider is None else f"  let normProvider ← {norm_provider.expression()}\n")
+            + f"  {reader}.emit {plan.provider}.archive\n"
               f"    {plan.family}.reference?\n"
               f"    ({prepared}.windowIndex {plan.provider}.archive.editions)\n"
-              f"    [{declarations}] {json.dumps(plan.edition,ensure_ascii=False)} none\n")
+              f"    [{declarations}] {json.dumps(plan.edition,ensure_ascii=False)} none"
+              + ("\n" if norm_provider is None else " normProvider\n"))

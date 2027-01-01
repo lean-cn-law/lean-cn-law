@@ -16,6 +16,8 @@ on:
       - "scripts/native_review_bundle.py"
       - "scripts/review_registry_plan.py"
       - "scripts/review_competition.py"
+      - "scripts/review_norm_candidates.py"
+      - "scripts/review_norm_provider.py"
       - "scripts/review_source_explanations.py"
       - "scripts/export_selected_review.py"
       - "scripts/verification/generate_national_corpus_shards.py"

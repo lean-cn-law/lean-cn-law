@@ -108,7 +108,7 @@ def revision(root):
     return git("rev-parse", "HEAD")
 
 
-def select_packet(directory, source, artifact, edition, provision, index, language, root=ROOT):
+def select_packet(directory, source, artifact, edition, provision, index, language, root=ROOT, *, norm_provider=None):
     head = revision(root)
     owners = catalog(root)
     current = snapshot(root, owners, generate(owners))
@@ -119,11 +119,20 @@ def select_packet(directory, source, artifact, edition, provision, index, langua
     # Seal the exact approved bytes in a fresh private directory before invoking Lean.
     # No law author file or per-edition generated module is compiled here.
     env = {**os.environ, "LEAN_NUM_THREADS": "1"}
-    subprocess.run(["lake", "build", "CnLawNormVerify.ReviewCompetitionSelection", "CnLaw.Generated.Corpus.Constitution"], cwd=root, env=env, check=True)
+    targets=["CnLawNormVerify.ReviewCompetitionSelection","CnLawNormVerify.ReviewPacketSelection","CnLaw.Generated.Corpus.Constitution"]
+    if norm_provider is not None:
+        require(norm_provider.edition==edition,"Norm edition mismatch")
+        targets += ["CnLawNormVerify.ReviewNormSelection",*norm_provider.modules()]
+    subprocess.run(["lake","build",*targets],cwd=root,env=env,check=True)
     with tempfile.TemporaryDirectory(prefix="cnlaw-selected-review-") as temp:
         packet = Path(temp) / "law.bin"
         packet.write_bytes(data)
-        result = subprocess.run(["lake", "env", "lean", "-j1", "--run", "CnLawNormVerify/SelectedReviewCommand.lean", str(packet), str(count), edition, provision if provision is not None else "--all-provisions"],
+        driver="CnLawNormVerify/SelectedReviewCommand.lean"
+        if norm_provider is not None:
+            from review_norm_provider import render_packet_driver
+            driver=str(Path(temp)/"NormSelected.lean")
+            Path(driver).write_text(render_packet_driver(norm_provider),"utf8")
+        result = subprocess.run(["lake", "env", "lean", "-j1", "--run", driver, str(packet), str(count), edition, provision if provision is not None else "--all-provisions"],
                                 cwd=root, env=env, check=True, stdout=subprocess.PIPE, encoding="utf-8")
         rows = checked_edition(result.stdout, edition) if provision is None else [checked_row(result.stdout, edition, provision)]
     now = catalog(root)
@@ -131,6 +140,11 @@ def select_packet(directory, source, artifact, edition, provision, index, langua
     require(revision(root) == head and snapshot(root, now, generate(now)) == current, "sources changed during review")
     workbench = dict(sourceRef=head, groups=[dict(syntaxRows=rows)],
                      staticSelection=dict(source=source, artifact=artifact))
+    from review_norm_candidates import validate_norm_rows
+    validate_norm_rows(rows,norm_provider)
+    if norm_provider is not None:
+        from review_norm_provider import descriptor
+        workbench["normSelection"]=descriptor(norm_provider)
     project(workbench, index, language)
     return workbench
 

@@ -74,7 +74,8 @@ def validate_packet(root: Path, bundle: Path, m: dict):
     """Existing approved-packet boundary, unchanged in either envelope."""
     head, source, archive = source_identity(root)
     require(isinstance(m,dict),"expected packet receipt object")
-    require(set(m) == {"schema", "commit", "source", "archive", "artifact", "edition", "law", "rows", "workbench"},
+    required={"schema", "commit", "source", "archive", "artifact", "edition", "law", "rows", "workbench"}
+    require(set(m) in (required,required|{"normProvider"}),
             "unexpected review manifest fields")
     require(m["schema"] == SCHEMA and m["commit"] == head and
             m["source"] == source and m["archive"] == archive, "review manifest is stale")
@@ -84,6 +85,8 @@ def validate_packet(root: Path, bundle: Path, m: dict):
     path = bundle / WORKBENCH
     require(read_object(path) and sha(path) == m["workbench"], "review input digest mismatch")
     count = validate_workbench(path, head, source, artifact, m["edition"], m["law"])
+    from review_norm_candidates import validate_workbench_norm
+    validate_workbench_norm(root,read_object(path),m["law"],m["edition"],m.get("normProvider"))
     require(type(m["rows"]) is int and count == m["rows"], "review input row count mismatch")
     return path
 
@@ -112,7 +115,7 @@ def validate_bundle(root: Path, bundle: Path):
 
 
 def produce(root: Path, output: Path, approved_source, terminology: Path, approved_artifact=None,
-            *, native_inventory=None,native_commit=None,native_selection=None):
+            *, native_inventory=None,native_commit=None,native_selection=None,include_norms=False):
     head=revision(root)
     require(approved_source or native_selection,"select an approved packet or explicitly reviewed native registry")
     require(approved_artifact is None or approved_source,"packet artifact without approved source")
@@ -135,16 +138,21 @@ def produce(root: Path, output: Path, approved_source, terminology: Path, approv
             receipt=read_object(packet/"receipt.json")
             artifact=receipt["artifact"] if approved_artifact is None else approved_artifact
             edition=current_edition(root);law=current_instrument(root)
-            data=select_packet(packet,approved_source,artifact,edition,None,index,"zh",root)
+            norm_provider=None
+            if include_norms:
+                from review_norm_provider import select_provider
+                norm_provider=select_provider(root,law,edition)
+            data=select_packet(packet,approved_source,artifact,edition,None,index,"zh",root,norm_provider=norm_provider)
             path=stage/WORKBENCH
             path.write_text(json.dumps(data,ensure_ascii=False,separators=(",",":"))+"\n","utf8")
             rows=validate_workbench(path,head,source,artifact,edition,law)
             packet_manifest=dict(schema=SCHEMA,commit=head,source=source,archive=archive,
                                  artifact=artifact,edition=edition,law=law,rows=rows,workbench=sha(path))
+            if norm_provider is not None:packet_manifest["normProvider"]=data["normSelection"]
         if native_selection:
             from native_review_bundle import produce_native
             native_manifest=produce_native(root,stage,native_inventory,head,native_commit,native_selection,index,
-                                           {current_instrument(root)})
+                                           {current_instrument(root)},include_norms=include_norms)
             manifest=dict(schema=2,commit=head,packet=packet_manifest,native=native_manifest)
         else:
             manifest=packet_manifest
@@ -165,11 +173,12 @@ def main():
     p.add_argument("--native-inventory",type=Path)
     p.add_argument("--native-commit",help="explicit reviewed exact native source commit")
     p.add_argument("--native-editions",help="explicit JSON law to registered edition mapping")
+    p.add_argument("--norm-candidates",action="store_true",help="explicitly include independent registered Norm source candidates")
     a = p.parse_args()
     from native_review_bundle import parse_selection
     selection=parse_selection(a.native_editions) if a.native_editions is not None else None
     produce(ROOT,a.output,a.approved_source,a.terminology,a.approved_artifact,
-            native_inventory=a.native_inventory,native_commit=a.native_commit,native_selection=selection)
+            native_inventory=a.native_inventory,native_commit=a.native_commit,native_selection=selection,include_norms=a.norm_candidates)
 
 
 if __name__ == "__main__":

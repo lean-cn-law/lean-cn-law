@@ -67,6 +67,12 @@ on:
         default: ""
         type: string
 
+      review_norm_candidates:
+        description: "Optional independent Norm source candidates for explicitly selected review data"
+        required: false
+        default: false
+        type: boolean
+
       history_resident:
         description: "Optional reviewed native resident frontend for the original cold history build"
         required: false
@@ -1468,6 +1474,7 @@ jobs:
           APPROVED_REVIEW_SOURCE: ${{ inputs.review_packet_source }}
           REVIEW_NATIVE_COMMIT: ${{ inputs.review_native_commit }}
           REVIEW_NATIVE_EDITIONS: ${{ inputs.review_native_editions }}
+          REVIEW_NORM_CANDIDATES: ${{ inputs.review_norm_candidates }}
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
@@ -1483,6 +1490,9 @@ jobs:
             test -f "$RUNNER_TEMP/law-review-inventory.json"
             review_args+=(--native-commit "$REVIEW_NATIVE_COMMIT" --native-editions "$REVIEW_NATIVE_EDITIONS"
               --native-inventory "$RUNNER_TEMP/law-review-inventory.json")
+          fi
+          if [ "$REVIEW_NORM_CANDIDATES" = true ]; then
+            review_args+=(--norm-candidates)
           fi
           python3 scripts/review_site_bundle.py "$RUNNER_TEMP/law-review-current" \
             --terminology "$RUNNER_TEMP/terminology-index.json" "${review_args[@]}"

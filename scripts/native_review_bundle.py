@@ -71,7 +71,7 @@ def validate_workbench(path,head,plan,inventory_sha,emission):
     return len(checked)
 
 
-def produce_native(root,stage,inventory_path,head,approval,selection,index,packet_reserved):
+def produce_native(root,stage,inventory_path,head,approval,selection,index,packet_reserved,*,include_norms=False):
     require(approval==head==revision(root),"native source commit not explicitly reviewed")
     require(index.get("commit")==head and index.get("dirty") is False,"stale compiled terminology")
     inventory_sha=sha(inventory_path)
@@ -84,23 +84,37 @@ def produce_native(root,stage,inventory_path,head,approval,selection,index,packe
     # The Core proof worker already built the actual discovered source modules.
     # Only validate stock artifacts here. A stale target fails closed.
     subprocess.run(["lake","--no-cache","--no-build","build",*targets],cwd=root,env=env,check=True)
+    norm_providers={}
+    if include_norms:
+        from review_norm_provider import select_provider
+        norm_providers={p.law:select_provider(root,p.law,p.edition) for p in plans}
+        extra=list(dict.fromkeys(m for p in norm_providers.values() if p is not None for m in p.modules()))
+        if extra:
+            subprocess.run(["lake","build","CnLawNormVerify.ReviewNormSelection",*extra],cwd=root,env=env,check=True)
     entries=[]
     with tempfile.TemporaryDirectory(prefix="cnlaw-native-selected-") as tmp:
         for i,plan in enumerate(plans):
             driver=Path(tmp)/f"Read{i}.lean"
-            driver.write_text(render_driver(plan),"utf8")
+            provider=norm_providers.get(plan.law)
+            driver.write_text(render_driver(plan,provider),"utf8")
             raw=subprocess.check_output(["lake","env","lean","-j1","--run",str(driver)],cwd=root,env=env,encoding="utf8")
             emission=hashlib.sha256(raw.encode()).hexdigest()
             rows=checked_edition(raw,plan.edition)
             workbench=dict(sourceRef=head,groups=[dict(syntaxRows=rows)],
                            nativeSelection=dict(kind="registered-native-registry",law=plan.law,edition=plan.edition,
                              inventory=inventory_sha,plan=plan.digest(),emission=emission))
+            from review_norm_candidates import validate_norm_rows
+            validate_norm_rows(rows,provider)
+            if provider is not None:
+                from review_norm_provider import descriptor
+                workbench["normSelection"]=descriptor(provider)
             project(workbench,index,"zh")
             file=f"native-{i}.json";path=stage/file
             path.write_text(json.dumps(workbench,ensure_ascii=False,separators=(",",":"))+"\n","utf8")
             count=validate_workbench(path,head,plan,inventory_sha,emission)
             entries.append(dict(law=plan.law,edition=plan.edition,plan=plan.digest(),emission=emission,
                                 file=file,rows=count,workbench=sha(path)))
+            if provider is not None:entries[-1]["normProvider"]=workbench["normSelection"]
     require(revision(root)==head and sha(inventory_path)==inventory_sha,"native review source or inventory drift")
     return dict(reviewedCommit=approval,selection=selection,inventory=inventory_sha,entries=entries)
 
@@ -117,13 +131,16 @@ def validate_native(root,bundle,head,manifest,packet_reserved):
     outputs=[]
     for i,(plan,entry) in enumerate(zip(plans,entries)):
         file=f"native-{i}.json";path=bundle/file
-        require(set(entry)=={"law","edition","plan","emission","file","rows","workbench"}
+        required={"law","edition","plan","emission","file","rows","workbench"}
+        require(set(entry) in (required,required|{"normProvider"})
                 and entry["law"]==plan.law and entry["edition"]==plan.edition and entry["plan"]==plan.digest()
                 and entry["file"]==file and isinstance(entry["emission"],str)
                 and len(entry["emission"])==64 and all(c in "0123456789abcdef" for c in entry["emission"]),
                 "native workbench selects a different actual registry")
         require(sha(path)==entry["workbench"],"native workbench digest mismatch")
         count=validate_workbench(path,head,plan,manifest["inventory"],entry["emission"])
+        from review_norm_candidates import validate_workbench_norm
+        validate_workbench_norm(root,read(path),plan.law,plan.edition,entry.get("normProvider"))
         require(type(entry["rows"]) is int and count==entry["rows"],"native review row count mismatch")
         outputs.append(path)
     return outputs

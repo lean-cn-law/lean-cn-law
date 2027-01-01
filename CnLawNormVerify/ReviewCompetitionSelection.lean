@@ -5,7 +5,7 @@ import CnLaw.Kernel.Syntax.Reference.Competition.Proofs
 namespace CnLawNormVerify.ReviewCompetitionSelection
 open Lean CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.TemporalValidity
 
-private def augment [DecidableEq E] [LT Time]
+def augment [DecidableEq E] [LT Time]
     [DecidableRel ((· < ·) : Time → Time → Prop)] [BoundaryClock Time]
     (windows : Edition.WindowIndex E Time) (article : Article E Label Bindings)
     {db : Registry E} {key : ProvisionId}

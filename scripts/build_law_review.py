@@ -105,7 +105,7 @@ def build(root, dest, workbenches=(), historical=(), *, verified_native=False):
         add(law,resolved.title_zh,resolved.edition,resolved.effective_date,resolved.source_label,snap['sha256'],articles)
     # A current registered packet is accepted only on exact edition, physical
     # address, sentence quotation and source position, then canonical renderer.
-    def attach(row, rev, packet, *, diagnostic=False, native=None):
+    def attach(row, rev, packet, *, diagnostic=False, native=None, norm_provider=None):
         src=row.get('source',{}); key=(src.get('law'),src.get('edition'))
         if key not in paths:return False
         if key not in docs:docs[key]=json.loads(paths[key][0].read_text('utf8'))
@@ -132,6 +132,10 @@ def build(root, dest, workbenches=(), historical=(), *, verified_native=False):
         if facts is None:return False
         key=f"{article['article']}-{paragraph['address']}-{n}";file=f"{doc['law']}-{doc['edition']}-{key}-review-{rev[:12]}.json"
         item={'revision':rev,'packet':packet,'nativeRegistry':native,'source':src,'tree':row['tree'],'facts':facts,'current':not diagnostic and rev==revision}
+        from review_norm_candidates import validate_norm_rows
+        validate_norm_rows([row],norm_provider)
+        if norm_provider is not None:
+            item["normSourceCandidates"]=row["normSourceCandidates"]
         (out/file).write_text(dump(item),encoding='utf8');reviews=article.setdefault('reviews',{})
         slot=reviews.setdefault(key,{})
         lane='current' if not diagnostic and rev==revision else 'historical'
@@ -146,9 +150,15 @@ def build(root, dest, workbenches=(), historical=(), *, verified_native=False):
                 raise ValueError('native workbench requires exact validated CI bundle custody')
         elif not all(re.fullmatch(r'[0-9a-f]{64}',str((packet or {}).get(k,''))) for k in ('source','artifact')):
             raise ValueError('unapproved selected packet workbench')
-        for g in w.get('groups',[]):
-            for row in g.get('syntaxRows',[]):
-                if not attach(row,revision,packet,native=native):raise ValueError('selected row fails exact source join')
+        from review_norm_candidates import validate_workbench_norm
+        rows=[r for g in w.get('groups',[]) for r in g.get('syntaxRows',[])]
+        claimed=w.get("normSelection")
+        if claimed is not None and not verified_native:
+            raise ValueError("Norm data requires exact validated CI bundle custody")
+        actual=rows[0]["source"] if rows else {}
+        provider=validate_workbench_norm(root,w,actual.get("law"),actual.get("edition"),claimed)
+        for row in rows:
+            if not attach(row,revision,packet,native=native,norm_provider=provider):raise ValueError('selected row fails exact source join')
     # Historical audit snapshots explicitly separate from current author evidence.
     for p,rev in historical:
         if not attach(json.loads(p.read_text('utf8')),rev,None,diagnostic=True):raise ValueError('historical row fails source join')
