@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_008",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ImportExportInspection.FeeCollection",
+    "theorem": "CnLaw.Semantics.Economic.ImportExportInspection.FeeCollection.art37_fee_collection_iff"
+  }
+]
