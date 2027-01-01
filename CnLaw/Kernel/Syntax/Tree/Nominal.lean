@@ -275,6 +275,48 @@ def Cursor.nominalWithDependents (c : Cursor s) (keep : UD.DepRel → Bool)
   return (head,dependents)
 
 omit [DecidableEq E] in
+/-- A strict nominal with its actual immediate lexical head and verified
+dependents is two iterations of the original nominal-spine reader.
+A competing conjunct, direct core argument or unqualified head remains
+an error; the theorem does not read any semantic payload. -/
+theorem Cursor.nominalWithDependents_fromDirectHead
+    (nominal head : Cursor s) (keep : UD.DepRel → Bool) (fuel : Nat)
+    (room : nominal.id - nominal.node.start = fuel+1)
+    (parts : List (Cursor s)) (nonterminal : nominal.node.children ≠ [])
+    (children : nominal.children = some parts)
+    (single : parts.any (·.node.row.grammar.dependency == some .conj) = false)
+    (noCore : parts.any (fun c => c.node.row.grammar.dependency.any
+      (fun r => [UD.DepRel.obj,.iobj,.nsubj,.csubj].contains r)) = false)
+    (uniqueHead : parts.filter (fun p =>
+      let g := p.node.row.grammar
+      g.dependency.isNone && !g.adjunction &&
+        ![.lex .PUNCT,.lex .PART,.lex .CCONJ,.lex .DET].contains g.category) = [head])
+    (terminal : head.node.children = []) :
+    nominal.nominalWithDependents keep true =
+      .ok (head,parts.filter (fun child => child.node.row.grammar.dependency.any keep)) := by
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  -- Preserve the original checks after the range and ForIn state have
+  -- normalized their Boolean predicates to membership propositions.
+  have noConj : ¬ ∃ x, x ∈ parts ∧
+      x.node.row.grammar.dependency = some UD.DepRel.conj := by
+    intro ⟨x,member,dep⟩
+    exact (List.any_eq_false.mp single x member) (by simp [dep])
+  have noArguments : ¬ ∃ x, x ∈ parts ∧
+      x.node.row.grammar.dependency.any
+        (fun r => decide (r = UD.DepRel.obj) ||
+          (decide (r = UD.DepRel.iobj) ||
+            (decide (r = UD.DepRel.nsubj) || decide (r = UD.DepRel.csubj)))) = true := by
+    intro ⟨x,member,core⟩
+    apply List.any_eq_false.mp noCore x member
+    simpa using core
+  have normalizedHead := uniqueHead
+  simp at normalizedHead
+  simp [Cursor.nominalWithDependents,Cursor.nominalScopeWithDependents,Cursor.nominalSpine,
+    Std.Legacy.Range.forIn_eq_forIn_range',Std.Legacy.Range.size,room,List.range'_succ,
+    List.forIn_cons,nonterminal,children,noConj,noArguments,normalizedHead,terminal,pureOk,
+    bind,Except.bind] <;> rfl
+
+omit [DecidableEq E] in
 def Cursor.nominalDependents (c : Cursor s) (keep : UD.DepRel → Bool) :
     Except Failure (List (Cursor s)) := do
   return (← c.nominalWithDependents keep).2
@@ -569,6 +611,21 @@ def Cursor.numberUnitPair (phrase : Cursor s) (allowTemporalSuffix := false) :
       unit.node.row.grammar.dependency.isNone && number.node.children.isEmpty &&
       unit.node.children.isEmpty do throw .wrongSource
   return (number,unit,suffix)
+
+omit [DecidableEq E] in
+/-- The original number-unit reader on its verified two-child source.
+Neither a copied amount nor a source spelling can supply a missing unit. -/
+theorem Cursor.numberUnitPair_fromChildren (phrase number unit : Cursor s)
+    (children : phrase.children = some [number,unit])
+    (numberCategory : number.node.row.grammar.category = .lex .NUM)
+    (numberDependency : number.node.row.grammar.dependency = some .nummod)
+    (unitDependency : unit.node.row.grammar.dependency = none)
+    (numberTerminal : number.node.children = [])
+    (unitTerminal : unit.node.children = []) :
+    phrase.numberUnitPair = .ok (number,unit,none) := by
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  simp [Cursor.numberUnitPair,children,numberCategory,numberDependency,unitDependency,
+    numberTerminal,unitTerminal,pureOk,bind,Except.bind] <;> rfl
 
 structure IndefiniteMeasure (s : Selected db key) where
   private mk ::

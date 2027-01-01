@@ -24,6 +24,24 @@ def Cursor.measure (phrase : Cursor s) : Except Failure (Measure s) := do
   let some (.quantityUnit scale) := (← u.bound).meaning | throw .missingEvidence
   return ⟨n,u,amount,scale⟩
 
+omit [DecidableEq E] in
+/-- Reuse the actual selected number/unit payload and original paired
+constituent reader. No measured value is inferred from the nominal head. -/
+theorem Cursor.measure_fromComponents (phrase number unit : Cursor s) (amount : Nat)
+    (scale : CnLaw.Quantitative.Unit)
+    (pair : phrase.numberUnitPair = .ok (number,unit,none))
+    (numberBinding unitBinding : SourcePayloadBinding)
+    (numberBound : number.bound = .ok numberBinding)
+    (unitBound : unit.bound = .ok unitBinding)
+    (numberMeaning : numberBinding.meaning = some (.quantityMagnitude amount))
+    (unitMeaning : unitBinding.meaning = some (.quantityUnit scale)) :
+    ∃ measured, phrase.measure = .ok measured ∧
+      measured.number = number ∧ measured.unit = unit ∧
+      measured.amount = amount ∧ measured.scale = scale := by
+  refine ⟨⟨number,unit,amount,scale⟩,?_,rfl,rfl,rfl,rfl⟩
+  simp [Cursor.measure,pair,numberBound,unitBound,numberMeaning,unitMeaning,
+    bind,Except.bind] <;> rfl
+
 /-- A calendar position retains the genuine ordinal and calendar unit,
 not a number of elapsed units, an absolute day, a particular era, or the
 effective legal edition. A temporal suffix stays a lexical relation. -/
@@ -77,6 +95,35 @@ def Cursor.measuredBound (phrase : Cursor s) : Except Failure (MeasuredBound s) 
       measure.node.row.grammar.dependency.isNone do throw .wrongSource
   return ⟨phrase,operator,operation,← measure.measure⟩
 
+omit [DecidableEq E] in
+/-- The actual comparison marker and its unique measured dependent
+remain separate source occurrences, as in the existing measured reader. -/
+theorem Cursor.measuredBound_fromComponents (phrase operator measure : Cursor s)
+    (parts : List (Cursor s)) (operation : Comparison)
+    (binding : SourcePayloadBinding) (limit : Measure s)
+    (children : phrase.children = some parts)
+    (marker : parts.filter (fun part =>
+      let g := part.node.row.grammar
+      part.node.children.isEmpty && g.dependency.isNone &&
+        [PhraseStructure.Cat.lex .VERB,.lex .ADJ].contains g.category) = [operator])
+    (operatorBound : operator.bound = .ok binding)
+    (operatorMeaning : binding.meaning = some (.numericComparison operation))
+    (measuredChild : parts.filter (·.id != operator.id) = [measure])
+    (measureCategory : measure.node.row.grammar.category = .lex .NUM)
+    (measureDependency : measure.node.row.grammar.dependency = none)
+    (actualMeasure : measure.measure = .ok limit) :
+    ∃ bound, phrase.measuredBound = .ok bound ∧
+      bound.phrase = phrase ∧ bound.operator = operator ∧
+      bound.operation = operation ∧ bound.limit = limit := by
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  have comparisonExact : comparisonMarker phrase = .ok (operator,operation) := by
+    simp only [comparisonMarker,children]
+    rw [marker]
+    simp [operatorBound,operatorMeaning,pureOk,bind,Except.bind] <;> rfl
+  refine ⟨⟨phrase,operator,operation,limit⟩,?_,rfl,rfl,rfl,rfl⟩
+  simp [Cursor.measuredBound,comparisonExact,children,measuredChild,measureCategory,
+    measureDependency,actualMeasure,pureOk,bind,Except.bind] <;> rfl
+
 /-- An actual lower and upper quantity bound on one source nominal.
 Open-ended, competing, or differently measured constraints are not a band. -/
 structure BoundedQuantity (s : Selected db key) where
@@ -99,6 +146,43 @@ def Cursor.boundedQuantity (nominal : Cursor s) : Except Failure (BoundedQuantit
       (lower.limit.amount != upper.limit.amount ||
         (lower.operation == .ge && upper.operation == .le)) do throw .conflict
   return ⟨nominal,⟨head.id,← head.objectId⟩,lower,upper⟩
+
+/-- The original bounded quantity reader accepts precisely the two
+verified ordered source bounds (in either textual order), compatible
+units and the original nonempty interval check, and the actual target. -/
+theorem Cursor.boundedQuantity_fromComponents (nominal head : Cursor s)
+    (parts : List (Cursor s)) (lower upper : MeasuredBound s) (identity : ObjectId)
+    (spine : nominal.nominalWithDependents (· == .nummod) true = .ok (head,parts))
+    (measurements : parts.mapM Cursor.measuredBound = .ok [lower,upper] ∨
+      parts.mapM Cursor.measuredBound = .ok [upper,lower])
+    (lowerOperation : lower.operation = .ge ∨ lower.operation = .gt)
+    (upperOperation : upper.operation = .le ∨ upper.operation = .lt)
+    (sameScale : lower.limit.scale = upper.limit.scale)
+    (ordered : lower.limit.amount ≤ upper.limit.amount)
+    (nonempty : lower.limit.amount ≠ upper.limit.amount ∨
+      (lower.operation = .ge ∧ upper.operation = .le))
+    (actualObject : head.objectId = .ok identity) :
+    ∃ band, nominal.boundedQuantity = .ok band ∧
+      band.nominal = nominal ∧ band.target = ⟨head.id,identity⟩ ∧
+      band.lower = lower ∧ band.upper = upper := by
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  have scaleOk : (lower.limit.scale == upper.limit.scale) = true := by
+    rw [sameScale]
+    cases upper.limit.scale <;> rfl
+  have intervalOk : (lower.limit.scale == upper.limit.scale &&
+      lower.limit.amount ≤ upper.limit.amount &&
+      (lower.limit.amount != upper.limit.amount ||
+        (lower.operation == .ge && upper.operation == .le))) = true := by
+    rcases nonempty with different | inclusive
+    · simp [scaleOk,ordered,different]
+    · simp [scaleOk,ordered,inclusive.1,inclusive.2]
+  refine ⟨⟨nominal,⟨head.id,identity⟩,lower,upper⟩,?_,rfl,rfl,rfl,rfl⟩
+  rcases measurements with measured | measured <;>
+    rcases lowerOperation with lowerKind | lowerKind <;>
+    rcases upperOperation with upperKind | upperKind <;>
+    simp only [lowerKind,upperKind] at intervalOk <;>
+    simp only [Cursor.boundedQuantity,spine,measured,lowerKind,upperKind,
+      pureOk,bind,Except.bind,intervalOk,ite_true,actualObject] <;> rfl
 
 /-- A rational observation in a declared source unit. The denominator is
 the actual measurement convention (e.g. 100 integer hundredths per unit),
@@ -128,9 +212,8 @@ theorem BoundedQuantity.contains_inclusive (band : BoundedQuantity s) (sample : 
   by_cases valid : sample.unit = band.lower.limit.scale ∧ sample.unit = band.upper.limit.scale ∧
       0 < sample.denominator
   · have same : band.lower.limit.scale = band.upper.limit.scale := valid.1.symm.trans valid.2.1
-    simp [BoundedQuantity.contains,valid,lower,upper,FactStatus.ofBool_eq_established_iff,
-      valid.1,valid.2.1,valid.2.2,same]
-  · rw [BoundedQuantity.contains,if_neg valid]
+    simp [BoundedQuantity.contains,valid,lower,upper,FactStatus.ofBool_eq_established_iff,same]
+  · rw [BoundedQuantity.contains,ite_eq_right valid]
     constructor
     · intro impossible
       cases impossible

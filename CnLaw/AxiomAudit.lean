@@ -539,6 +539,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.collect_eq_of_roster_points
 #print axioms CnLaw.Syntax.Static.mapM_eq_some_of_roster_points
 -- CnLaw.Kernel.Syntax.Tree.Nominal
+#print axioms CnLaw.Syntax.Static.Cursor.nominalWithDependents_fromDirectHead
+#print axioms CnLaw.Syntax.Static.Cursor.numberUnitPair_fromChildren
 #print axioms CnLaw.Syntax.Static.Cursor.objectReference_fromExport
 #print axioms CnLaw.Syntax.Static.Cursor.objectReference_fromPayload
 #print axioms CnLaw.Syntax.Static.Cursor.objectReference_fromPureExport
@@ -565,6 +567,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.StatutoryDemand.established_iff
 -- CnLaw.Kernel.Syntax.Tree.Quantity
 #print axioms CnLaw.Syntax.Static.BoundedQuantity.contains_inclusive
+#print axioms CnLaw.Syntax.Static.Cursor.boundedQuantity_fromComponents
+#print axioms CnLaw.Syntax.Static.Cursor.measure_fromComponents
+#print axioms CnLaw.Syntax.Static.Cursor.measuredBound_fromComponents
 #print axioms CnLaw.Syntax.Static.MemberBound.with_basis
 #print axioms CnLaw.Syntax.Static.MemberBound.with_basisFor
 -- CnLaw.Kernel.Syntax.Tree.Reading
