@@ -76,7 +76,9 @@ private def identitiesAt (e : Edition) : Option Bool := do
   return true
 
 #guard shards.length == 13
-#guard (shards.flatMap (·.sentences)).length == 53
+-- Shared windowed nodes replace six repeated whole-sentence variants.
+-- The independent logical-owner and 218 realized-site counts below stay unchanged.
+#guard (shards.flatMap (·.sentences)).length == 47
 #guard (shards.flatMap (·.owners)).length == 37
 #guard (shards.flatMap (·.owners)).eraseDups.length == 37
 #guard shards.all (fun a => a.name == Paragraph01.preamble.name && a.instrument == Paragraph01.preamble.instrument)
