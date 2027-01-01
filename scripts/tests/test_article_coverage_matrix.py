@@ -110,7 +110,7 @@ class SemanticCoverageUpgradeTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-        # Edition family import + Pass-1 exact theorem name matching (art89 should claim art89_power, not art31)
+        # A multi-article module with only one article-named public theorem
         soc_ed = self.root / "CnLaw/Semantics/Social/Editions.lean"
         soc_ed.parent.mkdir(parents=True)
         soc_ed.write_text(
@@ -208,9 +208,16 @@ class SemanticCoverageUpgradeTests(unittest.TestCase):
         )
         self.assertEqual(disc["newly_covered_laws"], ["cn_06_001"])
         by_pair = {(r["law_id"], r["article"]): r for r in disc["articles"]}
-        # Pass-1 exact theorem matching ensures art 89 gets art89_power_iff and art 31 gets general_scope_sound
+        # The same module cites both articles. Its neutral theorem remains a manual lead.
         self.assertEqual(by_pair[("cn_06_001", "89")]["suggested_theorem"], "SampleSoc.art89_power_iff")
-        self.assertEqual(by_pair[("cn_06_001", "31")]["suggested_theorem"], "SampleSoc.general_scope_sound")
+        manual = by_pair[("cn_06_001", "31")]
+        self.assertFalse(manual["ready_to_register"])
+        self.assertEqual(manual["candidate_status"], "needs_manual_review")
+        self.assertIsNone(manual["suggested_theorem"])
+        self.assertIsNone(manual["suggested_module"])
+        self.assertEqual(manual["module_candidates"][0]["unused_theorems"], ["SampleSoc.general_scope_sound"])
+        self.assertEqual(disc["ready_to_backfill_articles"], 3)
+        self.assertEqual([r["article"] for r in disc["ready_shard_records"]], ["2", "2_1", "89"])
 
         # Write generated backfill shard directly into data/semantic_coverage/ and verify fail-closed collect_coverage!
         backfill_path = self.root / "data/semantic_coverage/backfill.json"
@@ -228,8 +235,56 @@ class SemanticCoverageUpgradeTests(unittest.TestCase):
         self.assertTrue(backfill_path.is_file())
         updated = sc.collect_coverage(self.root)
         self.assertEqual(updated["covered"], 2)
-        self.assertEqual(updated["covered_articles"], 5)
-        self.assertEqual(updated["uncovered_articles"], 2)
+        self.assertEqual(json.loads(out.getvalue()), disc)
+        self.assertEqual(json.loads(backfill_path.read_text(encoding="utf-8")), disc["ready_shard_records"])
+        self.assertEqual(updated["covered_articles"], 4)
+        self.assertEqual(updated["uncovered_articles"], 3)
+
+    def test_discovery_does_not_borrow_another_article_or_a_number(self) -> None:
+        mod = "CnLaw.Semantics.Economic.SampleModel"
+        names = ["SampleEcon.art1_registered", "SampleEcon.art2_1_bound",
+                 "SampleEcon.art20_other", "SampleEcon.limit_2_days", "Art2.unrelated"]
+        disc = sc.discover_unregistered(self.root, theorems={mod: names}, law_id="cn_05_001")
+        ordinary, inserted = disc["articles"]
+        self.assertEqual(ordinary["article"], "2")
+        self.assertEqual(ordinary["candidate_status"], "needs_manual_review")
+        self.assertFalse(ordinary["ready_to_register"])
+        self.assertIsNone(ordinary["suggested_theorem"])
+        self.assertEqual(inserted["candidate_status"], "article_name_match")
+        self.assertEqual(inserted["suggested_theorem"], "SampleEcon.art2_1_bound")
+        self.assertEqual([r["article"] for r in disc["ready_shard_records"]], ["2_1"])
+
+    def test_one_explicit_match_cannot_be_exported_for_two_articles(self) -> None:
+        mod = "CnLaw.Semantics.Social.Powers"
+        names = {
+            "CnLaw.Semantics.Economic.SampleModel": ["SampleEcon.art1_registered"],
+            mod: ["SampleSoc.Article_031_art89_scope"],
+        }
+        disc = sc.discover_unregistered(self.root, theorems=names, law_id="cn_06_001")
+        first, second = disc["articles"]
+        self.assertEqual(first["suggested_theorem"], names[mod][0])
+        self.assertEqual(second["candidate_status"], "needs_distinct_theorem")
+        self.assertFalse(second["ready_to_register"])
+        self.assertEqual(disc["ready_to_backfill_articles"], 1)
+
+    def test_manual_only_discovery_protects_output_and_explains_next_step(self) -> None:
+        path = self.root / "CnLaw/Semantics/Social/Powers.lean"
+        path.write_text(path.read_text(encoding="utf-8").replace("art89_power_iff", "art90_power_iff"),
+                        encoding="utf-8")
+        dest = self.root / "pending.json"
+        dest.write_text("preserve me", encoding="utf-8")
+        args = ["semantic_coverage.py", "--discover-unregistered", "--law-id", "cn_06_001"]
+        buf = io.StringIO()
+        with patch.object(sc, "ROOT", self.root), patch.object(sys, "argv", args), contextlib.redirect_stdout(buf):
+            sc.main()
+        self.assertEqual(buf.getvalue().count("\tneeds_manual_review\t"), 2)
+        err = io.StringIO()
+        with patch.object(sc, "ROOT", self.root), \
+                patch.object(sys, "argv", args + ["--write-shard", str(dest)]), \
+                contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+            sc.main()
+        self.assertIn("manual review", err.getvalue())
+        self.assertEqual(dest.read_text(encoding="utf-8"), "preserve me")
 
 
 class ArticleCoverageMatrixTests(unittest.TestCase):
@@ -646,6 +701,11 @@ class ArticleCoverageMatrixTests(unittest.TestCase):
                     acm.main(argv)
                 parsed = json.loads(buf.getvalue())
                 self.assertIsInstance(parsed, dict)
+
+            text = io.StringIO()
+            with contextlib.redirect_stdout(text):
+                acm.main(["--summary"])
+            self.assertIn("modeled_unregistered (review candidates)", text.getvalue())
 
             for bad_argv in (
                 ["--summary", "--law", "cn_03_001"],

@@ -1428,7 +1428,7 @@ def _print_summary(payload: dict[str, Any]) -> None:
     print(
         f"2. Deep Semantic Modeling Layer: {deep['registered']:,}/{tot:,} registered articles "
         f"({pct['deep_semantics_article_pct']:.2f}%) across {deep['registered_laws']}/{nat['total_laws']} laws | "
-        f"modeled_unregistered (ready to backfill): {deep['modeled_unregistered']:,} | "
+        f"modeled_unregistered (review candidates): {deep['modeled_unregistered']:,} | "
         f"unmodeled: {deep['unmodeled']:,}"
     )
     prof = deep["by_rule_profile"]
