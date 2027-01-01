@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_019",
+    "article": "1",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.Purpose",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.Purpose.art1_purpose_iff"
+  }
+]
