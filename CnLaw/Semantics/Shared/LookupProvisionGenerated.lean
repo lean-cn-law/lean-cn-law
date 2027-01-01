@@ -647,7 +647,6 @@ theorem legislation_edition_switch :
       some "legislation_law" := by decide
 
 -- The two genuine edition scopes stay separately addressable across the 2023 cutover.
--- As the corpus grows, reducing all four lookups in the elaborator can exhaust its recursion depth.
 example :
     let old : TemporalValidity.ProvisionWindow :=
       ⟨.corpus "legislation_law_2015", 20150315, some (20230315, .superseded)⟩
@@ -656,7 +655,7 @@ example :
     query "legislation_law_2015" 61 20230314 = some (.determined .inForce (.inherited old)) ∧
     query "legislation_law_2015" 61 20230315 = some (.determined .superseded (.inherited old)) ∧
     query "legislation_law" 65 20230314 = some (.determined .notYetInForce (.inherited current)) ∧
-    query "legislation_law" 65 20230315 = some (.determined .inForce (.inherited current)) := by decide +kernel
+    query "legislation_law" 65 20230315 = some (.determined .inForce (.inherited current)) := by decide
 
 @[legal_auxiliary "登记数据及结构位置的工程查询或性质证明，不新增具体法律解释或个案判断"]
 theorem legislation_renumbering_and_split :
