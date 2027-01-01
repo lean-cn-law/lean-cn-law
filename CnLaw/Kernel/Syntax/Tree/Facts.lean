@@ -333,6 +333,8 @@ inductive FactRole where
       (subjectQualifications objectQualifications : List SourceQualificationOccurrence)
   | adjunctObservation (predicate : SourcePredicationEvidence) (adjunct : SourceAdjunctEvidence)
   | participation (evidence : ParticipationEvidence)
+  /-- The concrete case actor is not the grammatical source category or beneficiary. -/
+  | actorParticipation (person : ObjectId) (evidence : ParticipationEvidence)
   | participationQualification (evidence : ParticipationQualification)
   | controlledPerformance (evidence : DirectControlPerformance)
   | causalLink (evidence : SourceCausalLink)

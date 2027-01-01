@@ -575,6 +575,42 @@ relative clause attached to the actual nominal head. -/
 def directRelativeMarker (host owner child : Syntax) : Bool :=
   directAttachmentMarker owner child `mark host
 
+/-- A clause-final grammatical particle may close an explicitly marked
+conditional constituent inside its actual governing predicate. This does
+not supply a condition, a temporal relation, or any factual observation.
+Require the real clause, an actual condition-bearing predicate, a unique
+final marker and a distinct matrix head; an arbitrary particle or free
+standing condition cannot supply this structural coverage. -/
+def directConditionalSuffix (host owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $[. $roles:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $parts:articleIndentedLine* $[, $_:term]?) :=
+    (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
+  unless tag.getId == `S && roles.map (·.getId) == #[`conditional] &&
+      !containsVersionedNode owner do return false
+  let `(articleIndentedLine| | $pos:ident $_:str . $role:ident) :=
+    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
+  unless pos.getId == `PART && role.getId == `mark do return false
+  let #[marker] := parts.filter (fun p => (directMarks p).contains `mark) | return false
+  unless syntaxSameOccurrence marker ⟨child⟩ &&
+      parts.back?.any (fun last => syntaxSameOccurrence last marker) do return false
+  unless parts.any (fun part =>
+    match part with
+    | `(articleIndentedLine| | $pred:ident $[. $_:ident]* $[$_:articleNodeWindow]?
+        $specs:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) =>
+      [`VERB,`ADJ].contains pred.getId && !children.isEmpty &&
+        (specs.filter (fun spec => spec.raw[0].getAtomVal == "condition")).size == 1
+    | _ => false) do return false
+  let `(articleIndentedLine| | $hostTag:ident $[. $hostRoles:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $hostParts:articleIndentedLine* $[, $_:term]?) :=
+    (⟨host⟩ : TSyntax `articleIndentedLine) | return false
+  unless hostTag.getId == `VERB && hostRoles.isEmpty && !containsVersionedNode host do return false
+  let #[actual] := hostParts.filter (fun part => part.raw[1].getId == `S &&
+    (directMarks part).contains `conditional) | return false
+  let #[_head] := hostParts.filter (fun part =>
+    [`VERB,`ADJ].contains part.raw[1].getId && (directMarks part).isEmpty &&
+      part.raw[2].isStrLit?.isSome) | return false
+  return syntaxSameOccurrence actual ⟨owner⟩
+
 /-- A structural paired delimiter belongs to one actual marked clause.
 A temporal delimiter has one checked lexical relation declaration at its
 other edge; an exception delimiter encloses an explicitly observed

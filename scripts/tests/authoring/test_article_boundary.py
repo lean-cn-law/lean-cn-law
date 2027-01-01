@@ -623,6 +623,49 @@ end FixtureCheck
                 self.assertEqual("marker" in bare, expected, file)
                 self.assertIn("relativeObject", bare)
 
+    def test_direct_conditional_suffix_requires_actual_matrix(self):
+        prefix = ('import CnLaw.Kernel.Syntax.Article\n'
+                  'formalized_article grammarConditional retained_from .enacted1982 where\n'
+                  '  | S sample source 1 "1"\n')
+        simple = ('    | VERB\n'
+                  '      | S .conditional\n'
+                  '        | VERB condition trigger\n'
+                  '          | VERB "antecedent" => model trigger : ObjectId := ⟨"fixture.trigger"⟩\n'
+                  '        | PART "marker" .mark\n'
+                  '      | VERB "matrix"\n')
+        variants = {
+            "conditional": (simple, "marker", False),
+            "Japanese": (simple.replace('"marker"', '"なら"'), "なら", False),
+            "wrongRole": (simple.replace(".mark", ".advmod"), "marker", True),
+            "wrongPOS": (simple.replace('PART "marker"', 'ADP "marker"'), "marker", True),
+            "wrongClause": (simple.replace(".conditional", ".purpose"), "marker", True),
+            "noInput": (simple.replace(" condition trigger", ""), "marker", True),
+            "wrongHost": (simple.replace("    | VERB\n", "    | NOUN\n", 1), "marker", True),
+            "noMatrix": (simple.replace('      | VERB "matrix"\n', ''), "marker", True),
+            "secondMatrix": (simple + '      | VERB "second"\n', "marker", True),
+            "doubleMarker": (simple.replace('        | PART', '        | PART "other" .mark\n        | PART'), "marker", True),
+            "notFinal": (simple.replace('        | PART "marker" .mark\n',
+                '        | PART "marker" .mark\n        | VERB "another"\n'), "marker", True),
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            files = {}
+            for label, (body, marker, expected) in variants.items():
+                p = root / f"{label}.lean"
+                p.write_text(prefix + body, encoding="utf8", newline="\n")
+                files[str(p)] = (marker, expected)
+            inputs = root / "files.txt"
+            inputs.write_text("\n".join(files), encoding="utf8", newline="\n")
+            parsed = run_article_layer_parser(inputs, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stdout + parsed.stderr)
+            docs = json.loads(parsed.stdout)
+            for file, (marker, expected) in files.items():
+                self.assertFalse(docs[file]["parseError"], docs[file])
+                bare = [x["text"] for x in check_article_style.findings(docs[file]) if x["kind"] == "spelling-only"]
+                self.assertEqual(marker in bare, expected, file)
+                if file.endswith("conditional.lean"):
+                    self.assertIn("matrix", bare)
+
     def test_phrase_model_accepts_applied_type_like_leaf(self):
         prefix = ('import CnLaw.Kernel.Syntax.Article\n'
                   'namespace NativeModelType\n'

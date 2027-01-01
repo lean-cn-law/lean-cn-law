@@ -1,4 +1,7 @@
 import CnLaw.Semantics.CivilCommercial.Contracts.BrokerJumpClause
+import CnLaw.Semantics.CivilCommercial.CivilCode.«3-Contracts».«965-Brokerage»
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLawNational.N.CivilCommercial.S001.Part011
 import CnLaw.Semantics.CivilCommercial.Company.CompanyVeil
 import CnLaw.Semantics.CivilCommercial.Property.SecurityDeposit
 import CnLaw.Semantics.CivilCommercial.Bankruptcy.Contracts
@@ -80,6 +83,112 @@ private theorem gc001_counterfactual_trading_opportunity_triggers :
 private theorem gc001_causal_pivot_only_contribution (c : BrokerContribution) :
     jumpClauseTriggered { gc001FinalFacts with contributionUsed := c } = true ↔ c ≠ .neither := by
   cases c <;> decide
+
+-- Current-law calibration only: GC1 predates the Civil Code.  Bind the new
+-- article to the independently archived law and exact national extraction.
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.CivilCommercial.CivilCode in
+private def native965Checks : Bool := (show Option Bool from do
+  let item := CnLawNational.N.CivilCommercial.S001.i_1329
+  let [norm] := item.rules | none
+  let source := (include_str "../../corpus/civil_code_contracts.md")
+  guard (item.loc.valid && item.loc.sec.articleId == ArticleId.ordinary 965 &&
+    item.loc.path == "1" && norm.kind == .duty &&
+    (source.splitOn "\n").count ("第九百六十五条 " ++ norm.quote) == 1)
+  let ref ← editionFamily.reference? .«enacted2020-05-28»
+  guard (ref == ⟨"cn_03_001", "2020-05-28"⟩)
+  let article := Brokerage.article965
+  let key := article.key `brokerage
+  let site : Site := ⟨key, ⟨"civil_code_contracts",
+    "364c933616570b699df229b796c8f6aa85d89587c9963d4c97fba6b80aa97363", 965, [1]⟩,
+    .paragraph "1", LawSource.SourceText.inEdition ref 965 "1" norm.quote⟩
+  let db ← (registry editionFamily.reference?
+    (fun k r => if k == key && r == ref then some site else none)
+    (fun k e => if k == key && e == .«enacted2020-05-28» then some site else none) [article]).toOption
+  let selected ← (db.atEdition key .«enacted2020-05-28»).toOption
+  let root ← (query selected `brokerage).toOption
+  let duty ← (query selected `brokerage.duty).toOption
+  let pay ← (query selected `brokerage.pay).toOption
+  let broker ← (query selected `brokerage.broker).toOption
+  let payee ← (query selected `brokerage.payee).toOption
+  guard (selected.record.site.source.quotation == norm.quote && duty.cursor.modality == some .duty &&
+    pay.cursor.identity == some ⟨"cn.action.pay"⟩ &&
+    broker.cursor.identity == some ⟨"cn.civilCode.broker"⟩ && payee.cursor.identity == broker.cursor.identity)
+  let person : ObjectId := ⟨"case.gc1.client"⟩
+  let event : Nat := 1
+  let d ← (root.locatedConditionDemands event person).toOption
+  let rule ← (root.conditionalPredicateRule pay.cursor event person .established).toOption
+  let expected := [`brokerage.accepted, `brokerage.opportunity, `brokerage.mediation,
+    `brokerage.bypassed, `brokerage.concluded]
+  let keys := d.demands
+  guard (d.plan.inputs == expected && keys.map Prod.fst == expected)
+  let [accepted,opportunity,mediation,bypassed,concluded] := keys.map Prod.snd | none
+  let .qualifiedCondition actor accept _ _ := accepted.role | none
+  let .actorParticipation who trade := opportunity.role | none
+  let .actorParticipation who' service := mediation.role | none
+  let .actorParticipation bypassActor bypass := bypassed.role | none
+  let .actorParticipation contractActor contract := concluded.role | none
+  guard (actor == person && accept.identity == some ⟨"cn.action.accept"⟩ &&
+    who == person && who' == person && bypassActor == person && contractActor == person &&
+    trade.predicate.identity == some ⟨"cn.action.use"⟩ && trade.predicate == service.predicate &&
+    trade.target.identity == ⟨"cn.civilCode.tradingOpportunity"⟩ &&
+    service.target.identity == ⟨"cn.civilCode.mediationService"⟩ &&
+    trade.relative.length == 1 && trade.relative == service.relative &&
+    trade.relative.all (fun rel => rel.actual.subject.any (·.identity == ⟨"cn.civilCode.broker"⟩) &&
+      rel.actual.predicate.identity == some ⟨"cn.action.provide"⟩) &&
+    bypass.target.identity == ⟨"cn.civilCode.broker"⟩ &&
+    contract.target.identity == ⟨"cn.civilCode.contract"⟩ &&
+    contract.manner.any (·.identity == ⟨"cn.action.directly"⟩))
+  let evaluate := fun values => rule.activeStatus ((keys.map Prod.snd).zip values)
+  let bound ← (d.sourcePlan.bind keys).toOption
+  guard (rule.effect.predicate.id == pay.id && rule.effect.modal.any (·.id == duty.id) &&
+    rule.effect.obliques.any (fun scope => (scope.adposition .obl).any (fun (_,nominal) =>
+      nominal.id == payee.id)) &&
+    rule.effect.object.any (fun target => target.identity == some ⟨"cn.civilCode.remuneration"⟩))
+  guard ((root.conditionalPredicateRule payee.cursor event person .established).toOption.isNone)
+  -- The legacy replay has no timestamps. Treat its acceptance flag as a
+  -- prior-acceptance premise only under a separately supplied observation.
+  -- Mere acceptance at an unspecified time never establishes "after".
+  let valuesOf := fun (x : BrokerJumpCase) (priorAcceptance : FactStatus) =>
+    [(FactStatus.ofBool x.acceptedService).and priorAcceptance,
+     FactStatus.ofBool (x.contributionUsed == .tradingOpportunity || x.contributionUsed == .both),
+     FactStatus.ofBool (x.contributionUsed == .intermediaryService || x.contributionUsed == .both),
+     FactStatus.ofBool x.bypassedBroker, FactStatus.ofBool x.concludedDirectly]
+  let states := [false,true]
+  let contributions := [BrokerContribution.tradingOpportunity,.intermediaryService,.both,.neither]
+  -- Compare the entire legacy Boolean domain, not just the two example facts.
+  guard (states.all fun a => contributions.all fun c => states.all fun b => states.all fun d =>
+    let x := { gc001FinalFacts with
+      acceptedService := a
+      contributionUsed := c
+      bypassedBroker := b
+      concludedDirectly := d }
+    -- Exact parity under the old model's premise that service was accepted
+    -- before the bypass/direct transaction; this is not a date proof.
+    evaluate (valuesOf x .established) == FactStatus.ofBool (jumpClauseTriggered x))
+  -- Independent source-bound evidence remains unknown when missing; a
+  -- verified false premise or true alternative determines the result.
+  let T := FactStatus.established
+  let F := FactStatus.negated
+  let U := FactStatus.undetermined
+  -- The actual old record lacks an independent timing observation; its
+  -- negative contribution alone still excludes the claim. The positive
+  -- counterfactual explicitly assumes a separately established prior status.
+  return evaluate (valuesOf gc001FinalFacts U) == F &&
+    evaluate (valuesOf gc001ReversedFirstInstanceFacts T) == T &&
+    evaluate (valuesOf gc001ReversedFirstInstanceFacts U) == U &&
+    evaluate (valuesOf gc001ReversedFirstInstanceFacts F) == F &&
+    evaluate [T,U,F,T,T] == U && evaluate [F,U,U,T,T] == F &&
+    evaluate [T,T,U,T,T] == T && bound.evaluate [] == U &&
+    rule.activeStatus [] == U &&
+    (rule.conclusion ((keys.map Prod.snd).zip [T,T,F,T,T])).toOption.isSome &&
+    (match rule.conclusion ((keys.map Prod.snd).zip [T,F,F,T,T]) with | .error .negated => true | _ => false) &&
+    (match rule.conclusion ((keys.map Prod.snd).zip [T,U,F,T,T]) with | .error .undetermined => true | _ => false) &&
+    rule.activeStatus (((keys.map Prod.snd).zip [T,T,F,T,T]).map
+      (fun (fact,status) => ({fact with instanceId := 2},status))) == U &&
+    rule.activeStatus (((keys.map Prod.snd).zip [T,T,F,T,T]).map
+      (fun (fact,status) => ({fact with role := .state person ⟨"case.wrong"⟩},status))) == U).getD false
+
+#guard native965Checks
 
 /-! ## 2. 指导性案例 15 号：关联公司人格混同横向刺破（2023 年《公司法》第 23 条第 2 款）
 
@@ -299,7 +408,7 @@ private def runChecks : IO Bool := do
   let r219 ← checkEq "指导性案例219号（知产惩罚性赔偿解释第12条）：600万×5倍+40万合理开支=3040万元精确吻合"
     ((computePunitiveAward 600_000_000 ⟨5, 1⟩ 40_000_000).map (fun a => (a.cappedDamages.num, a.grandTotal.num)))
     (some (3_000_000_000, 3_040_000_000))
-  return r1 && r1cf && r15 && r54 && r73 && r219
+  return native965Checks && r1 && r1cf && r15 && r54 && r73 && r219
 
 end CnLaw.Calibration.CivilCommercial
 

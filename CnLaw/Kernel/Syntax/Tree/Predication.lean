@@ -1588,6 +1588,19 @@ def Cursor.conditionalPredications (clause : Cursor s) : Except Failure (List (E
   unless clause.node.row.input.isSome || clause.node.row.group.isSome do throw .wrongSource
   clause.adverbialPredications
 
+/-- Read one actual direct verbal constituent of an explicitly conditional
+clause. No upper actor or another independent predicate enters this local
+projection; the enclosing normative reader checks the common actor. -/
+def Cursor.directConditionalContent (branch : Cursor s) :
+    Except Failure (PredicateContent s) := do
+  let some clause := branch.parent? | throw .wrongSource
+  unless clause.node.row.grammar.category == .S &&
+      clause.node.row.grammar.link == some .conditional &&
+      branch.governingPredicateProjection && !branch.node.children.isEmpty do throw .wrongSource
+  let [leaf] ← branch.governingLeaves (branch.id-branch.node.start+1) | throw .conflict
+  let frame ← embeddedAt branch leaf
+  return ⟨frame.predicate,frame.subject,frame.object,none,frame.modifiers,frame.obliques,frame.roleNodes⟩
+
 /-- A real clausal complement of an adposition, not an arbitrary
 descendant bearing matching text or an inferred subject. -/
 def Cursor.clausalModifierPredications (scope : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do

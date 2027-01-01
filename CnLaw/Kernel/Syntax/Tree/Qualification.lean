@@ -1463,18 +1463,6 @@ structure ConditionDemands (T : Type) (Result : Type := FactStatus) where
 
 def ConditionDemands.plan (d : ConditionDemands T Result) := d.sourcePlan.plan
 
-/-- A complete actual source condition binds every selected operand once.
-The same typed plan and evaluator also serve ascribed and beneficiary scopes. -/
-def Hit.locatedConditionDemands {name : Lean.Name} (root : Hit s name)
-    (event : T) (person : ObjectId) : Except Failure (ConditionDemands T) := do
-  let .ok located := root.conditionPlan | throw .invalidTree
-  let inputs := located.inputs
-  let demands ← inputs.mapM fun input => do
-    return (input.name,← input.observationDemand inputs event person)
-  let source ← located.certify (inputs.map (·.owner))
-  checkLocatedConditionBindings located.plan inputs (inputs.map (·.owner)) demands
-  return ⟨source,demands⟩
-
 /-- Bind the actual predicate of a distributed condition. A named lexical
 case alternative qualifies the object of the embedded action; it does not
 assert that the concrete subject belongs to that case category. All branches
@@ -1904,6 +1892,164 @@ private def BoundTarget.participationUsing {Frame : Type} [TargetFrame s Frame] 
   return groups.flatMap fun clause => actors.map fun actor => ⟨s.record.site,target.member.id,event,.participation {
     predicate := op, subject := actor, role := .grammaticalSubject,
     participant := actor, target := patient, nominalQualifications := qualifications, beneficiary, relative := clause, manner := manners }⟩
+
+/-- The ordinary conditional matrix owns one actual grammatical actor
+and a single marked subordinate condition. Do not infer control from any
+other nearby subject or another independent clause. -/
+private def Hit.directConditionalScope {name : Lean.Name} (root : Hit s name) :
+    Option (Cursor s × Cursor s × Cursor s) := do
+  guard (root.node.row.grammar.category == .S)
+  let parts ← root.cursor.children
+  let [actor] := parts.filter (·.node.row.grammar.dependency == some .nsubj) | none
+  let [body] := parts.filter (fun p => p.node.row.grammar.category == .lex .VERB &&
+    p.node.row.grammar.dependency.isNone && !p.node.row.grammar.adjunction) | none
+  let children ← body.children
+  let [condition] := children.filter (fun p => p.node.row.grammar.category == .S &&
+    p.node.row.grammar.link == some .conditional) | none
+  return (actor,body,condition)
+
+/-- A marked condition on an actual verb or its grouped patient is an
+observation of that action, not membership in the patient's nominal
+category. Reuse the same participation projection including relative
+clauses, source qualifications and manners. -/
+private def ConditionInput.directParticipation (input : ConditionInput s)
+    (siblings : List (ConditionInput s)) (actor branch : Cursor s)
+    (event : T) (person : ObjectId) : Except Failure (FactKey T) := do
+  let frame ← branch.directConditionalContent
+  unless frame.subject.isNone && frame.distributed.isEmpty && frame.obliques.isEmpty do
+    throw .wrongSource
+  let targets ← frame.targets
+  let selected ← if input.owner.id == branch.id && input.binding.id == frame.predicate.id then do
+      let [target] := targets | throw .conflict
+      pure target
+    else do
+      let some obj := frame.object | throw .missingField
+      let some group := obj.projectedGroup | throw .wrongSource
+      unless obj.node.start ≤ input.owner.id && input.owner.id ≤ obj.id &&
+        group.members.length > 1 &&
+        targets.length == (siblings.filter (fun other => includes obj other.owner || other.owner.id == obj.id)).length do
+        throw .wrongSource
+      let belongs := fun (target : BoundTarget s (PredicateContent s)) (other : ConditionInput s) =>
+        other.binding.id == target.head.id &&
+          [target.member.id,target.head.id].contains other.owner.id
+      for target in targets do
+        let [_] := siblings.filter (belongs target) | throw .conflict
+      let [target] := targets.filter (fun target => belongs target input) | throw .wrongSource
+      pure target
+  let actual ← (← actor.nominalHead).referenceOccurrence
+  let op ← frame.predicate.predicateOccurrence
+  let manners := (← frame.predicate.lexicalMannerEdges true).map (·.member)
+  let [key] ← selected.participationUsing op [actual] event none manners | throw .conflict
+  let .participation role := key.role | throw .wrongSource
+  return ⟨s.record.site,input.owner.id,event,.actorParticipation person role⟩
+
+/-- A complete actual source condition binds every selected operand once.
+Ordinary direct verbal members of an explicitly conditional clause share
+only its actual matrix actor. Other existing independent source readers
+retain their original binding and failure behaviour. -/
+def Hit.locatedConditionDemands {name : Lean.Name} (root : Hit s name)
+    (event : T) (person : ObjectId) : Except Failure (ConditionDemands T) := do
+  let .ok located := root.conditionPlan | throw .invalidTree
+  let inputs := located.inputs
+  let demands ← inputs.mapM fun input => do
+    if let some (actor,_,condition) := root.directConditionalScope then
+      let some parts := condition.children | throw .invalidTree
+      let branches := parts.filter (fun part =>
+        part.node.row.grammar.category == .lex .VERB && !part.node.row.grammar.adjunction &&
+        part.node.row.grammar.dependency.isNone &&
+        (includes part input.owner || part.id == input.owner.id))
+      match branches with
+      | [branch] =>
+        return (input.name,← input.directParticipation inputs actor branch event person)
+      | [] => pure ()
+      | _ => throw .conflict
+    return (input.name,← input.observationDemand inputs event person)
+  let source ← located.certify (inputs.map (·.owner))
+  checkLocatedConditionBindings located.plan inputs (inputs.map (·.owner)) demands
+  return ⟨source,demands⟩
+
+/-- Select the actual matrix predicate, modality, actors and affected
+objects. The verb cannot borrow the condition or operator of another
+clause. Every named operand must belong to the marked condition. -/
+def Hit.conditionalPredicateFrame {name : Lean.Name} (root : Hit s name)
+    (verb : Cursor s) : Except Failure (PredicateContent s) := do
+  let some (actor,body,condition) := root.directConditionalScope | throw .wrongSource
+  let some parent := verb.parent? | throw .wrongSource
+  unless parent.id == body.id do throw .wrongSource
+  let frame ← verb.predicateContentFor none
+  let some modal := frame.modal | throw .missingField
+  let some modalParent := modal.parent? | throw .wrongSource
+  unless modalParent.id == body.id && modal.normativeOperator &&
+      frame.subject.any (·.id == actor.id) do throw .wrongSource
+  let .ok located := root.conditionPlan | throw .wrongSource
+  unless !located.inputs.isEmpty && located.inputs.all (fun input => includes condition input.owner) do
+    throw .wrongSource
+  return frame
+
+/-- Ordinary normative effect from the checked actual matrix and the
+same compiler's typed observations. An absent fact is not a contrary
+fact; no effect is returned unless the source-bound condition is established. -/
+def Hit.conditionalPredicateRule {name : Lean.Name} (root : Hit s name)
+    (verb : Cursor s) [DecidableEq T] (event : T) (person : ObjectId)
+    (force : FactStatus) :
+    Except Failure (RulePair.Rule (Observations T) (PredicateContent s) FactStatus) := do
+  let frame ← root.conditionalPredicateFrame verb
+  let demands ← root.locatedConditionDemands event person
+  let bound ← demands.sourcePlan.bind demands.demands
+  return bound.toRule frame (fun _ => [force])
+
+/-- Arbitrary observations satisfy the very same compiled source plan;
+this is not a table of enumerated case combinations. -/
+theorem Hit.conditionalPredicateRule_active {name : Lean.Name} (root : Hit s name)
+    (verb : Cursor s) [DecidableEq T] (event : T) (person : ObjectId) (force : FactStatus)
+    (frame : PredicateContent s) (demands : ConditionDemands T)
+    (bound : CompiledCondition (Observations T))
+    (rule : RulePair.Rule (Observations T) (PredicateContent s) FactStatus)
+    (geometry : root.conditionalPredicateFrame verb = .ok frame)
+    (source : root.locatedConditionDemands event person = .ok demands)
+    (checked : demands.sourcePlan.bind demands.demands = .ok bound)
+    (built : root.conditionalPredicateRule verb event person force = .ok rule)
+    (facts : Observations T) :
+    rule.activeStatus facts = force.and (demands.plan.evaluate fun field =>
+      ((demands.demands.lookup field).map (·.readCondition facts)).getD .undetermined) := by
+  simp only [Hit.conditionalPredicateRule,geometry,source] at built
+  change ((fun a => a.toRule frame (fun _ => [force])) <$>
+    demands.sourcePlan.bind demands.demands) = Except.ok rule at built
+  rw [checked] at built
+  change Except.ok (bound.toRule frame (fun _ => [force])) = Except.ok rule at built
+  have exactRule := Except.ok.inj built
+  subst rule
+  rw [bindConditionObservations_exact demands.plan demands.demands bound
+    (demands.sourcePlan.bind_exact demands.demands bound checked)]
+  exact FactStatus.and_established _
+
+/-- Successful construction and arbitrary observations give precisely
+the selected normative effect, or the exact unresolved/adverse status. -/
+theorem Hit.conditionalPredicateRule_conclusion {name : Lean.Name} (root : Hit s name)
+    (verb : Cursor s) [DecidableEq T] (event : T) (person : ObjectId) (force : FactStatus)
+    (frame : PredicateContent s) (demands : ConditionDemands T)
+    (bound : CompiledCondition (Observations T))
+    (rule : RulePair.Rule (Observations T) (PredicateContent s) FactStatus)
+    (geometry : root.conditionalPredicateFrame verb = .ok frame)
+    (source : root.locatedConditionDemands event person = .ok demands)
+    (checked : demands.sourcePlan.bind demands.demands = .ok bound)
+    (built : root.conditionalPredicateRule verb event person force = .ok rule)
+    (facts : Observations T) :
+    rule.conclusion facts = (match force.and (demands.plan.evaluate fun field =>
+      ((demands.demands.lookup field).map (·.readCondition facts)).getD .undetermined) with
+      | .established => .ok frame
+      | status => .error status) := by
+  have active := root.conditionalPredicateRule_active verb event person force frame demands bound
+    rule geometry source checked built facts
+  simp only [Hit.conditionalPredicateRule,geometry,source] at built
+  change ((fun a => a.toRule frame (fun _ => [force])) <$>
+    demands.sourcePlan.bind demands.demands) = Except.ok rule at built
+  rw [checked] at built
+  change Except.ok (bound.toRule frame (fun _ => [force])) = Except.ok rule at built
+  have exactRule := Except.ok.inj built
+  unfold RulePair.Rule.conclusion
+  rw [active, ← exactRule]
+  rfl
 
 /-- One actual typed adpositional source observation, shared by ordinary
 predicate observations and qualified statutory member reports. -/

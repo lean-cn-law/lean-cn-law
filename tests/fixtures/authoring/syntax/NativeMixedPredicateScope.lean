@@ -346,12 +346,9 @@ private def checks (e : Edition) : Bool := (show Option Bool from do
 -- must still elaborate and resolve in every edition; this otherwise valid
 -- dependent source must be rejected specifically for its non-encodable model.
 /--
-error: failed to synthesize instance of type class
-  Encode (ObjectId → NKind)
-
-Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+dependent.governance: expected a registered closed type
 -/
-#guard_msgs in
+#guard_msgs (error, substring := true) in
 formalized_article rejectedDependent retained_from .enactedinitial where
   | S dependent source 1 "2"
     | NOUN .nsubj condition actor

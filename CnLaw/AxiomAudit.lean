@@ -519,6 +519,8 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Qualification
 #print axioms CnLaw.Syntax.Static.AscribedAction.conclusion_status
 #print axioms CnLaw.Syntax.Static.AscribedStatutoryConduct.fulfilled_iff
+#print axioms CnLaw.Syntax.Static.Hit.conditionalPredicateRule_active
+#print axioms CnLaw.Syntax.Static.Hit.conditionalPredicateRule_conclusion
 #print axioms CnLaw.Syntax.Static.Hit.procedure_fromChecks
 #print axioms CnLaw.Syntax.Static.Hit.procedure_plan_projection
 #print axioms CnLaw.Syntax.Static.PositionScope.incident_iff

@@ -568,7 +568,7 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
       else if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
       else (s[3].getArgs.isEmpty &&
         (if s[1].getId == `CCONJ then directCoordinationMarker parent s
-         else directGrammarMarker parent s[1].getId)) || directScopedDelimiter parent s || directCaseMarker parent s || directRelativeMarker grandparent parent s || directCopulaMarker parent s || directCopularDiscourse grandparent parent s
+         else directGrammarMarker parent s[1].getId)) || directScopedDelimiter parent s || directCaseMarker parent s || directRelativeMarker grandparent parent s || directConditionalSuffix grandparent parent s || directCopulaMarker parent s || directCopularDiscourse grandparent parent s
     if covered then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleNamedLeaf then
