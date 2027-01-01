@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_015",
+    "article": "30",
+    "module": "CnLaw.Semantics.Constitutional.Assembly.DisruptionPenalties",
+    "theorem": "CnLaw.Semantics.Constitutional.Assembly.DisruptionPenalties.art30_disruption_administrative_penalty_iff"
+  }
+]
