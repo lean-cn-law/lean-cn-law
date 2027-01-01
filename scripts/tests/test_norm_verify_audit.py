@@ -30,6 +30,8 @@ from verification import norm_verify_scope as scope  # noqa: E402
 from verification import verify_norm_verify_audit as gate  # noqa: E402
 
 EXPECTED_AUDITED = {
+    # Generic selected enumeration comparison preserves the exact independent list.
+    "CnLawNormVerify.ArticleAlignment.enumerationAgrees_exact",
     "NormSemanticsPilot.unavailableEdition_agreesWith",
     "NormSemanticsPilot.pairingReason_candidates_iff",
     "NormSemanticsPilot.pairingReason_emptyRules_iff",
