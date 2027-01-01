@@ -541,6 +541,7 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Nominal
 #print axioms CnLaw.Syntax.Static.Cursor.objectReference_fromExport
 #print axioms CnLaw.Syntax.Static.Cursor.objectReference_fromPayload
+#print axioms CnLaw.Syntax.Static.Cursor.objectReference_fromPureExport
 -- CnLaw.Kernel.Syntax.Tree.Operations
 #print axioms CnLaw.Syntax.Static.DefinitionCase.conclusion_iff
 -- CnLaw.Kernel.Syntax.Tree.Powers

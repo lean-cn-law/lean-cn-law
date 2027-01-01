@@ -106,6 +106,24 @@ theorem Cursor.objectReference_fromExport (c : Cursor s) (term : Lean.Name)
     sourceResolved,canonicalResolved,localBearing,canonicalBearing,reconciled,chosenBearing,
     pureOk,List.filter_cons,bind,Except.bind] <;> rfl
 
+/-- A pure exported occurrence carries no local semantic model. Its exact
+selected target supplies the unique identity-bearing payload, without
+inventing a local alias or inferring identity from spelling. -/
+theorem Cursor.objectReference_fromPureExport (c : Cursor s) (term : Lean.Name)
+    (reference : Reference c term) (canonical : SourcePayloadBinding)
+    (terms : (c.node.row.grammar.references.filterMap fun link =>
+      match link with | .exported n => some n | _ => none) = [term])
+    (noDirect : c.node.row.value.isNone = true)
+    (noAlias : (c.node.row.grammar.references.any fun link =>
+      match link with | .alias .. => true | _ => false) = false)
+    (sourceResolved : c.resolve term = .ok reference)
+    (canonicalResolved : reference.origin.semanticPayloads = .ok [canonical])
+    (bearing : (canonical.identity.isSome || canonical.referent.isSome) = true) :
+    c.objectReference = payloadReference canonical := by
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  simp [Cursor.objectReference,Cursor.objectReferenceUsing,terms,noDirect,noAlias,
+    sourceResolved,canonicalResolved,bearing,pureOk,List.filter_cons,bind,Except.bind] <;> rfl
+
 /-- A positive antecedent may be an ordinary cited object or category. Read
 the actual local payload and the verified exported origin exactly once;
 neither may itself carry a referential constraint. A pure citation need
