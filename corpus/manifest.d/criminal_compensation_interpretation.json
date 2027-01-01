@@ -1,0 +1,20 @@
+{
+  "id": "criminal_compensation_interpretation",
+  "department": "Constitutional",
+  "local_file": "corpus/criminal_compensation_interpretation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "http://gongbao.court.gov.cn/Details/e05fc8fd88e066c39587f06dafe9e7.html",
+  "title_zh": "最高人民法院、最高人民检察院关于办理刑事赔偿案件适用法律若干问题的解释",
+  "title_en": "Interpretation of the Supreme People's Court and the Supreme People's Procuratorate on Several Issues Concerning the Application of Law in the Handling of Criminal Compensation Cases",
+  "norm_level": "judicialInterpretation",
+  "enacted_date": "2015-12-28",
+  "amended_date": "2015-12-28",
+  "effective_date": "2016-01-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "2c5bc8316a31461b4aa3f6a27cf750d9e1cbe00a00c481267eb7919fb9f50688",
+  "bytes": 11586,
+  "lines": 137,
+  "document_number": "法释〔2015〕24号"
+}
