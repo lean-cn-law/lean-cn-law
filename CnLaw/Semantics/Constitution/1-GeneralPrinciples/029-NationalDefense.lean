@@ -133,7 +133,7 @@ formalized_article article29
                       { explanation := "复用第一款的对象；此处职责主体仍是国家。" }
               | PART "的",
                 { explanation := "三个方向均为武装力量建设方向。" }
-              , { description := "武装力量限定三项建设方向。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
             | NOUN
               | NOUN "革命化" =>
                   model revolutionary : ObjectId := ⟨"cn.constitution.art29.revolutionary"⟩ =>

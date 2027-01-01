@@ -101,7 +101,7 @@ formalized_article article62
                 model electPresident : ObjectId := ⟨"cn.action.elect"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
-                , { description := "国家分别限定主席和副主席。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | PROPN "中华人民共和国" => use_term stateNature.prcTerm as countryOfPresidency =>
                     { explanation := "限定主席与副主席职务所在的国家。" }
               | NOUN
@@ -159,7 +159,7 @@ formalized_article article62
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN .adjunction .nmod
-                  , { description := "国务院分别限定本分句各并列职务的所属。", adjunctDistribution := .distributive }
+                  , { adjunctDistribution := .distributive }
                   | PROPN "国务院" =>
                       model cabinetInstitution := powers.premierInstitution =>
                         { explanation := "国务院限定本分句各并列职务的所属。" }
@@ -316,7 +316,7 @@ formalized_article article62
                   model approveBudget : ObjectId := ⟨"cn.action.approve"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
-                , { description := "国家限定预算及其执行情况报告。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | NOUN "国家" =>
                     use_term stateNature.prcTerm =>
                       model stateOfBudget := stateNature.subject =>
@@ -395,7 +395,7 @@ formalized_article article62
                 model decideRegion : ObjectId := ⟨"cn.action.decide"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
-                , { description := "特别行政区分别限定设立与制度。", adjunctDistribution := .distributive }
+                , { adjunctDistribution := .distributive }
                 | NOUN "特别行政区" =>
                     use_term establishSpecialRegion.specialRegionTerm =>
                       model specialRegionKind := establishSpecialRegion.region =>

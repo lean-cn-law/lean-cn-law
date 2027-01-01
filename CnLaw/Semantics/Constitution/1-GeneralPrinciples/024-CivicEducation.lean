@@ -67,7 +67,7 @@ formalized_article article24
           { explanation := "第二组途径共同受城乡群众范围限定。" }
       | VERB .xcomp
         | ADP .adjunction .obl
-          , { description := "群众范围共同限定制定和执行。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
           | ADP "在",
               { explanation := "与中共同限定制定和执行的范围。" }
           | NOUN .obl

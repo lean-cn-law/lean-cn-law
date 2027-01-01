@@ -33,7 +33,7 @@ formalized_article article14
                   model workers : ObjectId := ⟨"cn.constitution.art14.productivityWorkers"⟩ =>
                     { explanation := "同时限定积极性和技术水平，以劳动者为归属者。" }
               | PART "的" .case, { explanation := "领属标记。" }
-              , { description := "共同归属。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
             | NOUN
               | NOUN "积极性" =>
                   model workerInitiative : ObjectId := ⟨"cn.constitution.art14.workerInitiative"⟩ =>
@@ -272,7 +272,7 @@ formalized_article article14
                 use_term popularSovereignty.peopleTerm as people =>
                   { explanation := "两类生活均属人民，复用第二条的主体概念。" }
             | PART "的" .case, { explanation := "人民共同限定两类生活。" }
-            , { description := "共同归属。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
           | NOUN
             | NOUN
               | ADJ "物质" .amod =>
