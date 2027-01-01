@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,371 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import preflight_pr  # noqa: E402
+import theorem_map_build  # noqa: E402
+
+
+class GitHygieneSnapshotTests(unittest.TestCase):
+    def setUp(self) -> None:
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name) / "repo"
+        self.root.mkdir()
+        self.git("init", "-q", "--template=", "--initial-branch=main")
+        self.git("config", "core.autocrlf", "false")
+        self.git("config", "core.quotePath", "true")
+        self.base = self.snapshot("base", initial=True)
+
+    def git(self, *args: str, data: bytes | None = None) -> bytes:
+        return subprocess.check_output(["git", "--literal-pathspecs", *args], cwd=self.root, input=data)
+
+    def snapshot(self, message: str, *, initial: bool = False) -> str:
+        parent = b"" if initial else b"parent " + self.git("rev-parse", "HEAD")
+        payload = (b"tree " + self.git("write-tree") + parent
+                   + b"author Synthetic Fixture <> 1000000000 +0000\n"
+                   + b"committer Synthetic Fixture <> 1000000000 +0000\n\n"
+                   + message.encode("ascii") + b"\n")
+        oid = self.git("hash-object", "-t", "commit", "-w", "--stdin", data=payload)
+        (self.root / ".git/refs/heads/main").write_bytes(oid)
+        return oid.decode("ascii").strip()
+
+    def unmerge(self, rel: str, stages: dict[int, bytes]) -> None:
+        path = os.fsencode(rel) + b"\0"
+        records = [b"0 " + b"0" * len(self.base) + b"\t" + path]
+        for stage, content in sorted(stages.items()):
+            oid = self.git("hash-object", "-w", "--stdin", data=content).strip()
+            records.append(b"100644 " + oid + f" {stage}\t".encode("ascii") + path)
+        self.git("update-index", "-z", "--index-info", data=b"".join(records))
+
+    def write(self, rel: str, content: bytes) -> Path:
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        return path
+
+    def hygiene(self) -> preflight_pr.CheckResult:
+        return preflight_pr.check_hygiene(
+            self.root, preflight_pr.collect_git_changes(self.root, self.base), base_sha=self.base,
+        )
+
+    def test_literal_backslash_does_not_invent_a_directory(self) -> None:
+        rel = " 中文\t草稿\\内 文.md "
+        self.write(rel, b"synthetic\n")
+        self.assertEqual(self.git("ls-files", "--others", "-z"), rel.encode() + b"\0")
+        changes = preflight_pr.collect_git_changes(self.root, self.base)
+        self.assertEqual(changes["all"], [rel])
+
+    def test_literal_backslash_and_slash_versions_remain_distinct(self) -> None:
+        literal, nested = "notes\\样例.md", "notes/样例.md"
+        self.write(literal, b"\xef\xbb\xbfSYNTHETIC_BODY\r\n")
+        self.write(nested, b"clean\n")
+        self.git("add", "--", literal, nested)
+        self.snapshot("topic")
+        records = self.git("diff", "--no-renames", "--name-only", "-z", self.base, "HEAD")
+        self.assertEqual(set(records.split(b"\0")), {literal.encode(), nested.encode(), b""})
+        changes = preflight_pr.collect_git_changes(self.root, self.base)
+        self.assertEqual(set(changes["committed"]), {literal, nested})
+        result = self.hygiene()
+        self.assertEqual(result.status, "FAIL")
+        self.assertTrue(all(f"{literal!r} (committed HEAD)" in item for item in result.items))
+        self.assertNotIn("SYNTHETIC_BODY", str(result))
+
+    def test_three_changed_snapshots_are_reported_independently(self) -> None:
+        rel = " 草稿\t样例\\甲.md "
+        path = self.write(rel, b"HEAD_SENTINEL\r\n")
+        self.git("add", "--", rel)
+        self.snapshot("dirty HEAD")
+        path.write_bytes(b"\xef\xbb\xbfINDEX_SENTINEL\n")
+        self.git("add", "--", rel)
+        self.assertEqual(self.hygiene().items, [
+            f"{rel!r} (committed HEAD): unexpected CR/CRLF line ending (must be LF)",
+            f"{rel!r} (staged content): unexpected UTF-8 BOM",
+        ])
+        path.write_bytes(b"WORKTREE_SENTINEL\r\n")
+        self.assertEqual(self.hygiene().items, [
+            f"{rel!r} (committed HEAD): unexpected CR/CRLF line ending (must be LF)",
+            f"{rel!r} (staged content): unexpected UTF-8 BOM",
+            f"{rel!r} (working tree): unexpected CR/CRLF line ending (must be LF)",
+        ])
+        self.assertEqual(self.git("show", f"HEAD:{rel}"), b"HEAD_SENTINEL\r\n")
+        self.assertEqual(self.git("show", f":{rel}"), b"\xef\xbb\xbfINDEX_SENTINEL\n")
+        self.assertEqual(path.read_bytes(), b"WORKTREE_SENTINEL\r\n")
+        path.write_bytes(b"clean intended text\n")
+        self.git("add", "--", rel)
+        self.snapshot("repair")
+        self.assertEqual(self.hygiene().status, "PASS")
+        self.assertEqual(self.hygiene().items, [])
+
+    def test_hygiene_only_cli_replays_failure_and_fix_without_review_gates(self) -> None:
+        rel = " 草稿\t\\版.md "
+        path = self.write(rel, b"\xef\xbb\xbfSTAGED_SENTINEL\n")
+        self.git("add", "--", rel)
+        path.write_bytes(b"clean worktree\n")
+        args = ["--base", self.base, "--hygiene-only"]
+        with (
+            patch.object(preflight_pr, "ROOT", self.root),
+            patch.object(preflight_pr, "_run_subprocess") as downstream,
+            patch("sys.stdout", new_callable=io.StringIO) as stdout,
+        ):
+            self.assertEqual(preflight_pr.main(args), 1)
+            self.assertIn(f"{rel!r} (staged content): unexpected UTF-8 BOM", stdout.getvalue())
+            self.assertNotIn("STAGED_SENTINEL", stdout.getvalue())
+            self.assertNotIn(str(self.root), stdout.getvalue())
+            self.git("add", "--", rel)
+            stdout.seek(0)
+            stdout.truncate()
+            self.assertEqual(preflight_pr.main(args), 0)
+            self.assertIn("[PASS] git_hygiene", stdout.getvalue())
+        downstream.assert_not_called()
+
+    def test_rename_endpoints_and_deletions_have_source_specific_absence(self) -> None:
+        origin, renamed = "旧\t稿.md", "新\\稿.md"
+        removed_index, removed_disk = "暂存删除.md", "工作树删除.md"
+        for rel in (origin, removed_index, removed_disk):
+            self.write(rel, b"line one\nline two\n")
+        self.git("add", "--", origin, removed_index, removed_disk)
+        self.snapshot("tracked files")
+        base = self.git("rev-parse", "HEAD").decode("ascii").strip()
+        self.git("mv", "--", origin, renamed)
+        self.assertEqual(self.git("diff", "--cached", "-M", "--name-status", "-z"),
+                         b"R100\0" + origin.encode() + b"\0" + renamed.encode() + b"\0")
+        self.snapshot("rename")
+        (self.root / removed_index).unlink()
+        self.git("add", "--", removed_index)
+        (self.root / removed_disk).unlink()
+        changes = preflight_pr.collect_git_changes(self.root, base)
+        self.assertEqual(set(changes["committed"]), {origin, renamed})
+        self.assertEqual(changes["staged"], [removed_index])
+        self.assertEqual(changes["unstaged"], [removed_disk])
+        result = preflight_pr.check_hygiene(self.root, changes, base_sha=base)
+        self.assertEqual(result.status, "PASS")
+        self.assertEqual(result.items, [
+            f"{origin!r} (committed HEAD): absent (deletion or rename source); content not checked",
+            f"{removed_index!r} (staged content): absent (deletion or rename source); content not checked",
+            f"{removed_disk!r} (working tree): no regular file (missing or deleted); content not checked",
+        ])
+
+    def test_unmerged_index_fails_without_attributing_worktree_markers_to_index(self) -> None:
+        rel = "冲突\t稿.md"
+        path = self.write(rel, b"common\n")
+        self.git("add", "--", rel)
+        self.snapshot("common")
+        self.unmerge(rel, {1: b"common\n", 2: b"OURS_SENTINEL\n", 3: b"THEIRS_SENTINEL\n"})
+        self.assertEqual(len(self.git("ls-files", "-u", "-z").split(b"\0")), 4)
+        path.write_bytes(b"WORKTREE_CONFLICT_SENTINEL\r\n")
+        result = self.hygiene()
+        self.assertEqual(result.status, "FAIL")
+        self.assertEqual(result.items, [
+            f"{rel!r} (staged content): unmerged; no single staged version (working tree not checked)",
+        ])
+        path.write_bytes(b"resolved\n")
+        self.git("add", "--", rel)
+        self.assertEqual(self.git("ls-files", "-u", "-z"), b"")
+        self.assertEqual(self.hygiene().status, "PASS")
+
+    def test_nested_repository_is_only_a_directory_record(self) -> None:
+        inner = self.root / "docs/README.md"
+        inner.mkdir(parents=True)
+        subprocess.check_output(["git", "init", "-q", "--template="], cwd=inner)
+        self.write("docs/README.md/not-inspected.md", b"\xef\xbb\xbfNESTED_BODY\r\n")
+        record = "docs/README.md/"
+        self.assertEqual(self.git("ls-files", "--others", "--exclude-standard", "-z"), os.fsencode(record) + b"\0")
+        changes = preflight_pr.collect_git_changes(self.root, self.base)
+        self.assertEqual(changes["all"], [record])
+        with patch.object(Path, "lstat", side_effect=AssertionError("directory record must not be inspected")), \
+             patch.object(preflight_pr, "_open_worktree_text") as opener:
+            result = preflight_pr.check_hygiene(self.root, changes, base_sha=self.base)
+        opener.assert_not_called()
+        self.assertEqual(result.status, "PASS")
+        self.assertEqual(result.items, [f"{record!r} (working tree): directory record; content not checked"])
+
+        self.write("docs/ordinary.md", b"ordinary\r\n")
+        result = self.hygiene()
+        self.assertEqual(result.status, "FAIL")
+        self.assertEqual(result.items, [
+            "'docs/ordinary.md' (working tree): unexpected CR/CRLF line ending (must be LF)",
+            f"{record!r} (working tree): directory record; content not checked",
+        ])
+
+    def test_hygiene_detects_content_not_stat_changes_and_keeps_index_read_only(self) -> None:
+        rel = "[draft] 中文\twith\nspace\\.md "
+        path = self.write(rel, b"original\n")
+        self.git("add", "--", rel)
+        self.base = self.snapshot("tracked")
+        index = self.root / ".git/index"
+
+        def index_state():
+            info = index.stat()
+            return (
+                index.read_bytes(), info.st_dev, info.st_ino, info.st_mode, info.st_size,
+                info.st_mtime_ns, info.st_ctime_ns, self.git("ls-files", "--stage", "-z"),
+            )
+
+        for seconds, payload, expected in ((2, None, []), (5, b"changed\r\n", [rel])):
+            with self.subTest(expected=expected), patch.dict(os.environ, {"GIT_OPTIONAL_LOCKS": "1"}):
+                if payload is not None:
+                    path.write_bytes(payload)
+                info = path.stat()
+                os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns - seconds * 1_000_000_000))
+                before = index_state()
+                changes = preflight_pr.collect_git_changes(self.root, self.base)
+                self.assertEqual(index_state(), before)
+                code, results = preflight_pr.run_preflight(self.root, self.base, hygiene_only=True)
+                self.assertEqual(index_state(), before)
+                self.assertEqual(changes["staged"], [])
+                self.assertEqual(changes["unstaged"], expected)
+                self.assertEqual(changes["all"], expected)
+                self.assertEqual(code, int(bool(expected)))
+                self.assertEqual(results[0].items, [
+                    f"{rel!r} (working tree): unexpected CR/CRLF line ending (must be LF)",
+                ] if expected else [])
+
+    def test_status_reports_both_rename_endpoints_without_parsing_path_characters(self) -> None:
+        source, target = "staged old.md", " R\t中文\\:new\n.md "
+        old_disk, new_disk = "disk only.md", "?? literal name.md"
+        for rel in (source, old_disk):
+            self.write(rel, b"base\n")
+        self.git("add", "--", source, old_disk)
+        self.base = self.snapshot("before renames")
+        self.git("config", "status.renames", "copies")
+        self.git("config", "status.branch", "true")
+        self.git("mv", "--", source, target)
+        self.write(target, b"real unstaged change\r\n")
+        (self.root / old_disk).rename(self.root / new_disk)
+
+        changes = preflight_pr.collect_git_changes(self.root, self.base)
+        self.assertEqual(changes["staged"], sorted([source, target]))
+        self.assertEqual(changes["unstaged"], sorted([old_disk, target]))
+        self.assertEqual(changes["untracked"], [new_disk])
+        self.assertEqual(changes["partially_staged"], [target])
+        self.assertEqual(changes["all"], sorted([source, target, old_disk, new_disk]))
+
+    def test_unmerged_hotspot_and_mapping_peer_skip_worktree_gates(self) -> None:
+        hotspot, peer = "docs/README.md", "docs/en/mapping/example.md"
+        block = b"<!-- topic-notes:start -->\nbase\n<!-- topic-notes:end -->\n"
+        self.write(hotspot, block)
+        self.write(peer, b"base\n")
+        self.git("add", "--", hotspot, peer)
+        self.base = self.snapshot("tracked")
+        self.unmerge(hotspot, {1: block, 2: block + b"ours\n", 3: b"theirs\n"})
+        self.unmerge(peer, {1: b"base\n", 2: b"ours\n"})
+        self.write(hotspot, b"content without hotspot markers\r\n")
+        (self.root / peer).unlink()
+        self.write("docs/mapping/example.md", b"clean\n")
+        self.write("other.md", b"bad\r\n")
+
+        expected = [
+            f"{rel!r} (staged content): unmerged; no single staged version (working tree not checked)"
+            for rel in (hotspot, peer)
+        ] + ["'other.md' (working tree): unexpected CR/CRLF line ending (must be LF)"]
+        with patch.object(preflight_pr, "_run_subprocess", return_value=(0, "")) as downstream:
+            for options in ({"hygiene_only": True}, {"fast": True}, {}):
+                with self.subTest(options=options):
+                    code, results = preflight_pr.run_preflight(self.root, self.base, **options)
+                    self.assertEqual(code, 1)
+                    self.assertEqual([(result.name, result.status) for result in results], [("git_hygiene", "FAIL")])
+                    self.assertEqual(results[0].items, expected)
+                    self.assertNotIn("re-stage", results[0].detail)
+        downstream.assert_not_called()
+
+    def test_binary_under_text_suffix_is_skipped_without_hiding_other_paths(self) -> None:
+        payload = b"\xef\xbb\xbfBINARY_SENTINEL\r\n" + b"x" * 65536 + b"\0\r"
+        self.write("binary.md", payload)
+        self.git("add", "--", "binary.md")
+        self.write("another.md", payload)
+        self.write("plain.md", b"TEXT_SENTINEL\r\n")
+        result = self.hygiene()
+        self.assertEqual(result.status, "FAIL")
+        self.assertEqual(result.items, [
+            "'plain.md' (working tree): unexpected CR/CRLF line ending (must be LF)",
+            "'binary.md' (staged content): binary (NUL byte); BOM and line endings not checked",
+            "'another.md' (working tree): binary (NUL byte); BOM and line endings not checked",
+        ])
+
+    def test_missing_local_blob_fails_without_falling_back_to_worktree(self) -> None:
+        self.write("missing.md", b"WORKTREE_SENTINEL\n")
+        self.git("update-index", "--add", "--cacheinfo", "100644", "1" * len(self.base), "missing.md")
+        self.git("update-index", "--skip-worktree", "--", "missing.md")
+        result = self.hygiene()
+        self.assertEqual(result.status, "FAIL")
+        self.assertIn("'missing.md' (staged content): local Git blob unavailable; content not checked", result.items)
+        self.assertNotIn("WORKTREE_SENTINEL", str(result))
+
+    def test_hotspot_guard_does_not_normalize_literal_backslashes(self) -> None:
+        self.write("reports\\citation_index.json", b"{}\n")
+        self.assertEqual(self.hygiene().status, "PASS")
+        self.write("CnLaw.lean", b"\n")
+        self.write("scripts\\sync_registry.py", b"\n")
+        result = self.hygiene()
+        self.assertEqual(result.status, "FAIL")
+        self.assertTrue(any("Class A" in item and "CnLaw.lean" in item for item in result.items))
+
+    def test_topic_path_consumers_keep_git_names_literal(self) -> None:
+        actual = "CnLaw/Semantics/SyntheticEvidence.lean"
+        disguised = "CnLaw\\Semantics\\SyntheticEvidence.lean"
+        mapping = "docs/mapping/ 中文\t改动.md"
+        self.write(actual, b"\n")
+        self.git("add", "--", actual)
+        self.snapshot("existing evidence path")
+        ancestor = self.git("rev-parse", "HEAD").decode("ascii").strip()
+        self.write(disguised, b"\n")
+        self.write(mapping, b"\n")
+        self.git("add", "--", mapping)
+        self.assertEqual(set(theorem_map_build._topic_changed_paths(self.root, ancestor)), {disguised, mapping})
+        with patch.object(Path, "is_file", autospec=True, side_effect=AssertionError("must not probe alias")):
+            self.assertEqual(preflight_pr.article_dedup_index.find_evidence_only_semantics_modules(self.root, [disguised]), [])
+            with patch.object(preflight_pr.afn, "_load_ledger_index_by_law_article", return_value={"sentinel": []}):
+                self.assertEqual(preflight_pr.afn.run_topic_check(self.root, ancestor, changed_paths=[disguised])["scanned_files"], 0)
+
+    def test_outside_symlink_and_symlink_parent_fail_closed_in_cli(self) -> None:
+        self.write("nested/removed.md", b"tracked\n")
+        self.git("add", "--", "nested/removed.md")
+        self.snapshot("tracked path behind replaced parent")
+        (self.root / "nested/removed.md").unlink()
+        (self.root / "nested").rmdir()
+        outside = self.root.parent / "outside-synthetic"
+        outside.mkdir()
+        target = outside / "removed.md"
+        target.write_bytes(b"\xef\xbb\xbfOUTSIDE_SENTINEL\r\n")
+        (self.root / "nested").symlink_to(outside, target_is_directory=True)
+        staged = self.write("shared.md", b"\xef\xbb\xbfSTAGED_SENTINEL\n")
+        self.git("add", "--", "shared.md")
+        staged.unlink()
+        staged.symlink_to(target)
+        summary = self.root.parent / "summary.json"
+        with (
+            patch.object(preflight_pr, "ROOT", self.root),
+            patch.object(preflight_pr, "_run_subprocess") as downstream,
+            patch.object(preflight_pr, "_open_worktree_text") as worktree_read,
+            patch.object(preflight_pr, "collect_local_evolution_cues") as local_cues,
+            patch("sys.stdout", new_callable=io.StringIO) as stdout,
+            patch("sys.stderr", new_callable=io.StringIO) as stderr,
+        ):
+            code = preflight_pr.main(["--base", self.base, "--fast", "--json-out", str(summary)])
+        self.assertEqual(code, 1)
+        downstream.assert_not_called()
+        worktree_read.assert_not_called()
+        local_cues.assert_not_called()
+        self.assertEqual(stderr.getvalue(), "")
+        serialized = summary.read_text(encoding="utf-8")
+        for output in (stdout.getvalue(), serialized):
+            self.assertIn("'shared.md' (staged content): unexpected UTF-8 BOM", output)
+            self.assertIn("'shared.md' (working tree): symlink; not followed or read", output)
+            self.assertIn("'nested/removed.md' (working tree): symlink; not followed or read", output)
+            for secret in ("OUTSIDE_SENTINEL", "STAGED_SENTINEL", str(outside), str(self.root)):
+                self.assertNotIn(secret, output)
+        self.assertEqual([row["name"] for row in json.loads(serialized)], ["git_hygiene"])
+
+    def test_ignored_mapping_counterpart_symlink_also_blocks_following(self) -> None:
+        self.write(".gitignore", b"/docs/en/mapping/\n")
+        self.write("docs/mapping/example.md", b"clean\n")
+        peer = self.root / "docs/en/mapping/example.md"
+        peer.parent.mkdir(parents=True)
+        peer.symlink_to(self.root.parent / "missing-outside.md")
+        self.assertNotIn(os.fsencode(peer.relative_to(self.root)), self.git("ls-files", "--others", "--exclude-standard", "-z"))
+        result = self.hygiene()
+        self.assertEqual(result.status, "FAIL")
+        self.assertIn("'docs/en/mapping/example.md' (working tree): symlink; not followed or read", result.items)
+        self.assertNotIn("missing-outside.md", str(result))
 
 
 class PreflightHygieneTests(unittest.TestCase):
@@ -107,7 +473,7 @@ class PreflightHygieneTests(unittest.TestCase):
             path.write_bytes(b"bad unstaged edit\r\n")
             result = hygiene()
             self.assertEqual(result.status, "FAIL")
-            self.assertEqual(result.items, [f"{rel}: unexpected CR/CRLF line ending (must be LF)"])
+            self.assertEqual(result.items, [f"{rel!r} (working tree): unexpected CR/CRLF line ending (must be LF)"])
 
             path.write_bytes(b"clean unstaged edit\n")
             git("restore", "--staged", "--", rel)

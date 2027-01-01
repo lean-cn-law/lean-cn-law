@@ -13,17 +13,27 @@
 python scripts/preflight_pr.py --base origin/main --fast
 ```
 
-预检收集从共同祖先到 `HEAD` 的提交差异，以及暂存、未暂存和未被忽略的未跟踪路径。收集时保留中文和路径中的空格（含首尾空格），仍将反斜杠转为 `/`，因此含字面反斜杠的文件名可能与其他路径合并。收集路径不等于逐份检查文件内容：部分检查只读取提交快照；BOM 和行尾检查仍读取工作树，并补查同时有暂存和未暂存改动的普通文本文件的暂存内容。
+只复查 Git 卫生（BOM、行尾、双语文件对和热点隔离）可用 `python scripts/preflight_pr.py --base origin/main --hygiene-only`，不运行后续 Lean 等审查门禁。`origin/main` 必须是已存在的本地引用，也可改用本地提交。
 
-若报告标注 `staged content`，先用 `git --literal-pathspecs diff --cached -- <path>`（替换 `<path>` 并按需加引号）确认已暂存的内容，修正 BOM 或行尾后，只重新暂存本次要提交的改动，再重跑预检。不必把其他工作树改动一并暂存。
+路径取自 Git 的 NUL 分隔输出；中文、首尾空格、制表符、换行和字面反斜杠不被改写。改名的两端分别记录；Git 报告的未跟踪嵌套仓（如 `vendor/`）只记为目录，不读取其中的文件。路径收集只在内存中刷新 Git 的文件状态，不回写暂存索引；内容未变的时间戳变化不算修改。
 
-`--fast` 只用于本地快查。提请审查前，按[贡献指南](../CONTRIBUTING.md)在变更进入本地 `HEAD` 后运行不带 `--fast` 的完整预检。若基线无法解析，先确认预期比较的提交或引用在本地存在，再用 `--base <commit-or-ref>` 重跑。
+BOM 和行尾检查分别读取有变化的三个版本：共同祖先至 `HEAD` 的提交结果、相对 `HEAD` 变更的暂存内容，以及未暂存或未被忽略的未跟踪文件。它不会逐条扫描中间提交；删除没有内容，含 NUL 字节的候选文本按二进制跳过。双语文件配对和需要读取 Class B 热点标记的检查只看工作树，不验证暂存版本。
 
-Preflight collects paths changed from the merge base to `HEAD`, plus staged, unstaged, and non-ignored untracked paths. It retains Chinese characters and spaces, including leading and trailing spaces, but still converts backslashes to `/`, so a literal backslash can cause two paths to be merged. Collecting paths does not check every version of a file. Some checks only read committed snapshots. The BOM and line-ending checks still read the working tree and also check the staged contents of regular text files with both staged and unstaged changes.
+暂存区有未解决的冲突时，预检失败，不读取冲突路径的工作树内容，也不判定涉及该路径的双语配对；无关文件仍做 Git 卫生检查，但不运行后续门禁。对于变更路径或对应双语文件的符号链接（包括目录分量），预检不跟随，停止后续工作树检查。
 
-If a diagnostic says `staged content`, inspect the index with `git --literal-pathspecs diff --cached -- <path>` (replace `<path>` and quote it as needed). Fix the BOM or line endings, re-stage only the changes you intend to commit, and rerun preflight. Leave unrelated working-tree edits unstaged.
+报告以带引号的仓库相对路径和来源定位；设置 `path` 时使用真实文件名（不要把报告中的 `\t` 或 `\\` 当作文件名原样复制）。以下命令只显示对象 ID 或路径状态，不打印正文：
 
-Use `--fast` for a quick local check only. Before requesting review, follow the [contribution guide](../CONTRIBUTING_EN.md) and run full preflight without `--fast` after the changes are in local `HEAD`. If the base cannot be resolved, make sure the intended comparison commit or ref exists locally, then rerun with `--base <commit-or-ref>`.
+| 来源 | 本地定位 |
+| --- | --- |
+| `staged content`（暂存） | `git rev-parse --verify ":0:$path"`；有冲突时用 `git --literal-pathspecs ls-files -u -- "$path"` |
+| `committed HEAD`（已提交） | `git rev-parse --verify "HEAD:$path"`；改名或删除可比较共同祖先与 `HEAD` 的 `--name-status -M` |
+| `working tree`（工作树） | `git --literal-pathspecs status --short -- "$path"`，然后在本地编辑器打开该路径 |
+
+先修报告所指版本：暂存问题只重新暂存预期的改动（部分暂存时按块选择），不要把无关的工作树改动也暂存；已提交问题需用本地修复提交等方式更新 `HEAD`，只改工作树不会消除该项。重跑同一条预检命令确认。`--hygiene-only` 和 `--fast` 都不替代提请审查前的[完整作者预检](../CONTRIBUTING.md)。
+
+Use `python scripts/preflight_pr.py --base origin/main --hygiene-only` to recheck Git hygiene without downstream review gates. The base must already exist locally. Git's NUL-delimited paths keep leading/trailing whitespace, tabs, and literal backslashes. BOM/LF checks read changed `committed HEAD`, `staged content`, and `working tree` versions independently, not intermediate commits. Both rename endpoints are accounted for; deletions have no content, unmerged index entries fail, and candidates containing NUL bytes are skipped as binary. Changed paths or mapping counterparts reached through symlinks are not read; downstream working-tree checks stop.
+
+Use the actual repo-relative path, not its printed escapes, in the commands in the table. Fix the indicated version, re-stage only the intended hunks when relevant, and rerun the same preflight. `--hygiene-only` and `--fast` do not replace the [full author preflight](../CONTRIBUTING_EN.md) before requesting review.
 
 ## 工具分工
 

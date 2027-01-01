@@ -535,11 +535,13 @@ def find_known_ledger_leads_for_paths(root: Path, changed_paths: Sequence[str]) 
         return []
 
     touched_pairs: dict[tuple[str, int], str] = {}
-    for raw_rel in sorted({p.strip().replace("\\", "/") for p in changed_paths}):
+    for raw_rel in sorted(set(changed_paths)):
+        coverage = raw_rel.startswith("data/semantic_coverage/") and raw_rel.endswith(".json")
+        semantics = raw_rel.startswith("CnLaw/Semantics/") and raw_rel.endswith(".lean")
         target = root / raw_rel
-        if not target.is_file():
+        if not (coverage or semantics) or not target.is_file():
             continue
-        if raw_rel.startswith("data/semantic_coverage/") and raw_rel.endswith(".json"):
+        if coverage:
             try:
                 rows = json.loads(target.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
@@ -553,7 +555,7 @@ def find_known_ledger_leads_for_paths(root: Path, changed_paths: Sequence[str]) 
                 m = re.search(r"(\d+)", str(row.get("article") or ""))
                 if lid and m:
                     touched_pairs.setdefault((lid, int(m.group(1))), raw_rel)
-        elif raw_rel.startswith("CnLaw/Semantics/") and raw_rel.endswith(".lean"):
+        else:
             text = target.read_text(encoding="utf-8", errors="replace")
             for m in re.finditer(
                 r'\.inEdition\s+⟨"(cn_\d{2}_\d{3})",\s*"[^"]+"⟩\s+(?:\(?(?:(?:ArticleId)?\.)?(?:ordinary|inserted)\s+)?(\d+)',
@@ -604,11 +606,11 @@ def run_topic_check(
     paths = list(changed_paths) if changed_paths is not None else collect_topic_git_paths(root, base_sha)["all"]
     sem_paths = sorted(
         {
-            p.strip().replace("\\", "/")
+            p
             for p in paths
-            if p.strip().replace("\\", "/").startswith("CnLaw/Semantics/")
-            and p.strip().replace("\\", "/").endswith(".lean")
-            and (root / p.strip().replace("\\", "/")).is_file()
+            if p.startswith("CnLaw/Semantics/")
+            and p.endswith(".lean")
+            and (root / p).is_file()
         }
     )
 
