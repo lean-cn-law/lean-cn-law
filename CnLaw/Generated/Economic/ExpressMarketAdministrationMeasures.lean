@@ -4,7 +4,7 @@ import CnLaw.Kernel.Basic
 # CnLaw.Generated.ExpressMarketAdministrationMeasures — 快递市场管理办法（自动生成结构骨架）
 
 来源：`corpus/express_market_administration_measures.md`
-共 57 条，88 款，51 项。
+共 57 条，87 款，51 项。
 请勿手工修改本文件；更新请运行 `python scripts/build_skeleton.py`。
 -/
 
@@ -587,7 +587,7 @@ def sec_57 : Sec :=
     lawId := "express_market_administration_measures"
     articleNo := 57
     status := Status.inForce
-    subs := [("1", Status.inForce), ("2", Status.inForce)]
+    subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/express_market_administration_measures.md"
     lineNo := 300 }
