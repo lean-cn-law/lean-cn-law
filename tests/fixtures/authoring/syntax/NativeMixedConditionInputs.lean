@@ -246,7 +246,10 @@ private def actualGroupingCompetition (edition : Edition) (instant : TemporalVal
   guard ((unrelated.declaredGroupingPlans holder).toOption.isNone &&
     (holder.declaredGroupingPlans unrelated).toOption.isNone &&
     group.roster.preferred.isNone &&
-    group.roster.alternatives.all (fun row => row.program.status == .unverified))
+    group.roster.alternatives.all (fun row => row.program.status == .unverified) &&
+    group.plans.all (fun (_,plan) =>
+      plan.inputs.map (fun input => (input.name,input.owner.id,input.binding.id)) ==
+        group.inputs.map (fun input => (input.name,input.owner.id,input.binding.id))))
   let event : DatedOccurrenceKey TemporalValidity.Day := ⟨⟨"hypothetical:group-event"⟩,instant⟩
   let person : ObjectId := ⟨"hypothetical:group-person"⟩
   let empty ← (group.prepareCase event person []).toOption

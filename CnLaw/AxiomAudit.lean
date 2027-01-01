@@ -386,6 +386,7 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Reference.Competition.Grouping
 #print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.candidates_keys
 #print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.certificates_complete
+#print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.sameAlternativeCoordinates
 -- CnLaw.Kernel.Syntax.Reference.Competition.Selected
 #print axioms CnLaw.Syntax.Static.Readings.candidate_key
 #print axioms CnLaw.Syntax.Static.Readings.candidates_keys
@@ -520,6 +521,7 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Facts
 #print axioms CnLaw.Syntax.Static.FactKey.read_single
 #print axioms CnLaw.Syntax.Static.Hit.conditionPlan_projection
+#print axioms CnLaw.Syntax.Static.LocatedConditionPlan.certifyCoordinates_sameInputs
 #print axioms CnLaw.Syntax.Static.LocatedConditionPlan.certify_plan
 #print axioms CnLaw.Syntax.Static.SourceConditionPlan.bind_exact
 #print axioms CnLaw.Syntax.Static.bindConditionObservations_exact

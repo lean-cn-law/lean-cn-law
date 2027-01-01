@@ -485,6 +485,19 @@ private def Cursor.readConditionLocations {E Result : Type} {db : Registry E} {k
     return ⟨name,owner,binding.cursor⟩
   return inputs
 
+-- Operand binding depends only on the ordered names and exact owner
+-- locations, never on the hypothetical evaluation supplied by a reading.
+private theorem Cursor.readConditionLocations_reuse {E A B : Type} {db : Registry E}
+    {key : ProvisionId} {s : Selected db key} (root : Cursor s)
+    (base : CompiledCondition Facts A) (alternative : CompiledCondition Facts B)
+    (locations : List (Lean.Name × Nat)) (inputs : List (ConditionInput s))
+    (same : alternative.inputs = base.inputs)
+    (checked : root.readConditionLocations base locations = .ok inputs) :
+    root.readConditionLocations alternative locations = .ok inputs := by
+  unfold Cursor.readConditionLocations at checked ⊢
+  rw [same]
+  exact checked
+
 private def Cursor.locatedConditionInputs {E Result : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} (h : Cursor s)
     (located : Except ConditionError (CompiledCondition Facts Result × List (Lean.Name × Nat))) :
@@ -527,16 +540,15 @@ def Hit.conditionPlan {E : Type} {db : Registry E} {key : ProvisionId}
   return ⟨plan,inputs⟩
 
 /-- One derived formula and its actual ordered source operands. -/
-structure PreparedGroupingAlternative {E : Type} {db : Registry E} {key : ProvisionId}
-    (s : Selected db key) where
+structure PreparedGroupingAlternative where
   private mk ::
   key : Lean.Name
   formula : ConditionFormula
-  inputs : List (ConditionInput s)
 
 def PreparedGroupingAlternative.located {E : Type} {db : Registry E} {key : ProvisionId}
-    {s : Selected db key} (a : PreparedGroupingAlternative s) : LocatedConditionPlan s :=
-  ⟨⟨fun facts => a.formula.evaluate facts,a.inputs.map (·.name)⟩,a.inputs⟩
+    {s : Selected db key} (a : PreparedGroupingAlternative)
+    (inputs : List (ConditionInput s)) : LocatedConditionPlan s :=
+  ⟨⟨fun facts => a.formula.evaluate facts,inputs.map (·.name)⟩,inputs⟩
 
 /-- A hypothetical grouping roster prepared from one actual selected source.
 Only the actual author declaration can produce this data. It certifies
@@ -547,12 +559,13 @@ structure PreparedGroupingReadings {E : Type} {db : Registry E} {key : Provision
   roster : GroupingReadings
   anchor : Nat
   governingScope : Nat
-  alternatives : List (PreparedGroupingAlternative s)
+  inputs : List (ConditionInput s)
+  alternatives : List PreparedGroupingAlternative
 
 def PreparedGroupingReadings.plans {E : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} (group : PreparedGroupingReadings s) :
     List (Lean.Name × LocatedConditionPlan s) :=
-  group.alternatives.map fun a => (a.key,a.located)
+  group.alternatives.map fun a => (a.key,a.located group.inputs)
 
 /-- The declared grouping is on the actual source node. A governing source
 scope can include additional common premises but cannot replace the group
@@ -567,21 +580,21 @@ def Hit.declaredGroupingPlans {E : Type} [DecidableEq E] {db : Registry E}
       anchor.id ≤ root.id do throw .wrongSource
   let .conditionGrouping roster := declaration | throw .wrongSource
   anchor.cursor.authenticateReadingDeclaration declaration
-  let .ok baseline := root.conditionPlan | throw .invalidTree
-  let positions := baseline.inputs.map (fun input => (input.name,input.owner.id,input.binding.id))
+  let .ok (baseline,positions) := interpretLocated root | throw .invalidTree
+  let .ok inputs := root.cursor.readConditionLocations baseline positions | throw .invalidTree
   let plans ← roster.alternatives.mapM fun alternative => do
     let spec := alternative.program.program
     let target ← query s spec.target
     unless target.id == anchor.id do throw .wrongSource
     let .ok (formula,locations) := interpretGroupReadingFormulaLocated root target spec.operation |
       throw .invalidTree
-    let plan : CompiledCondition Facts := ⟨fun facts => formula.evaluate facts,locations.map Prod.fst⟩
-    let .ok inputs := root.cursor.readConditionLocations plan locations | throw .invalidTree
-    unless plan.inputs == baseline.plan.inputs &&
-        inputs.map (fun input => (input.name,input.owner.id,input.binding.id)) == positions do
+    -- Exact owner coordinates and names determine the same checked
+    -- binding endpoints; no alternate source query or duplicate roster.
+    -- readConditionLocations_reuse proves this independent of evaluation.
+    unless locations == positions && locations.map Prod.fst == baseline.inputs do
       throw .wrongSource
-    return (⟨alternative.key,formula,inputs⟩ : PreparedGroupingAlternative s)
-  return ⟨roster,anchor.id,root.id,plans⟩
+    return (⟨alternative.key,formula⟩ : PreparedGroupingAlternative)
+  return ⟨roster,anchor.id,root.id,inputs,plans⟩
 
 /-- Reading the actual operand locations checks their identities and geometry,
 but does not change the compiled condition produced by the existing source fold. -/
@@ -654,6 +667,24 @@ def LocatedConditionPlan.certify {E Result : Type} {db : Registry E} {key : Prov
     (anchors : List (Cursor s)) : Except Failure (SourceConditionPlan Result) := do
   located.checkAnchors anchors
   return ⟨located.plan,s.record.site,(located.inputs.map (·.name)).zip (anchors.map (·.id))⟩
+
+/-- Replacing only the formula of an already checked operand roster
+preserves the exact source and anchor authentication. This is an equality
+of the existing reader results, including its failures; it is not
+a second certificate or a claim of a corresponding case observation. -/
+theorem LocatedConditionPlan.certifyCoordinates_sameInputs {E A B : Type} {db : Registry E}
+    {key : ProvisionId} {s : Selected db key}
+    (left : LocatedConditionPlan s A) (right : LocatedConditionPlan s B)
+    (anchors : List (Cursor s)) (names : left.plan.inputs = right.plan.inputs)
+    (inputs : left.inputs = right.inputs) :
+    (left.certify anchors).map (fun c => (c.site,c.anchors)) =
+      (right.certify anchors).map (fun c => (c.site,c.anchors)) := by
+  have checked : left.checkAnchors anchors = right.checkAnchors anchors := by
+    unfold LocatedConditionPlan.checkAnchors
+    rw [names,inputs]
+  unfold LocatedConditionPlan.certify
+  rw [checked,inputs]
+  cases right.checkAnchors anchors <;> rfl
 
 /-- The existing anchor certificate preserves the located compiler output. -/
 theorem LocatedConditionPlan.certify_plan {E Result : Type} {db : Registry E} {key : ProvisionId}

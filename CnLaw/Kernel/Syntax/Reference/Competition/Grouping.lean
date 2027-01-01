@@ -71,13 +71,26 @@ structure PreparedGroupingProgram where
   anchors : List (Lean.Name × Nat)
   formulas : List (Lean.Name × ConditionFormula)
 
+/-- All alternatives of the same prepared source share the exact
+certified coordinate result. Their formulas may disagree for the same
+facts; the proof authenticates no actual fact or adopted interpretation. -/
+theorem PreparedGroupingReadings.sameAlternativeCoordinates
+    (group : PreparedGroupingReadings s)
+    (left right : PreparedGroupingAlternative) (anchors : List (Cursor s)) :
+    ((left.located group.inputs).certify anchors).map (fun c => (c.site,c.anchors)) =
+      ((right.located group.inputs).certify anchors).map (fun c => (c.site,c.anchors)) :=
+  LocatedConditionPlan.certifyCoordinates_sameInputs _ _ anchors rfl rfl
+
 private def checkedGroupingProgram (group : PreparedGroupingReadings s)
     (anchors : List (Lean.Name × Nat)) : Except Failure PreparedGroupingProgram := do
-  let plans ← group.alternatives.mapM fun alternative => do
-    let plan := alternative.located
-    let source ← plan.certify (plan.inputs.map (·.owner))
-    unless source.site == s.record.site && source.anchors == anchors do throw .wrongSource
-    return (alternative.key,alternative.formula)
+  let some first := group.alternatives.head? | throw .missingEvidence
+  let plan := first.located group.inputs
+  let source ← plan.certify (group.inputs.map (·.owner))
+  unless source.site == s.record.site && source.anchors == anchors do throw .wrongSource
+  -- Every alternative has the same exact operand roster by construction.
+  -- certifyCoordinates_sameInputs establishes that its formula cannot change
+  -- the anchor/source authentication, so certify the shared roster once.
+  let plans := group.alternatives.map fun alternative => (alternative.key,alternative.formula)
   unless plans.map (·.1) == group.roster.keys do throw .wrongSource
   return ⟨anchors,plans⟩
 
