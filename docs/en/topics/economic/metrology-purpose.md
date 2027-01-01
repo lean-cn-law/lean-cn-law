@@ -16,7 +16,8 @@ Article 1 of the Metrology Law provides: 为了加强计量监督管理，保障
 
 ## Examples and boundaries
 
-- Five-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- All five elements must hold for a positive result. Any negated element makes the result negative. The result is undetermined only when none is negated and at least one remains undetermined.
+- If the first element is negated, the second is undetermined and the other three hold, the result is negative. Changing the first element to established changes the result to undetermined.
 
 ## Questions for legal review
 
@@ -29,5 +30,5 @@ Article 1 of the Metrology Law provides: 为了加强计量监督管理，保障
 - `lake build CnLaw.Semantics.Economic.Metrology.MetrologyPurpose` passes.
 - `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
 - The model carries both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Economic.Metrology.MetrologyPurpose.lean --check-downstream` generated 17 candidates (17 valid, 0 invalid), killed 17/17 and left 0 survivors.
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Economic/Metrology/MetrologyPurpose.lean --check-downstream` generated 17 candidates (17 valid, 0 invalid), killed 17/17 and left 0 survivors.
 - `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
