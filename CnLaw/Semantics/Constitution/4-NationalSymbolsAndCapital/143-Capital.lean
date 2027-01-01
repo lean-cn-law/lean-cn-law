@@ -47,5 +47,21 @@ private def chapterAt (e : Edition) : Option Bool := do
 
 #guard supportedEditions.all fun edition => chapterAt edition == some true
 #guard (checkedSites [article1,article141,article142,article143] article143).any (·.length == 6)
+
+-- Physical article 143 is absent from earlier editions, while the same
+-- legal text genuinely occupied article 138. Missing or forged source
+-- coordinates do not establish coverage.
+#guard supportedEditions.all fun e =>
+  let modern := e == .amended2018
+  let physical : ArticleId := .ordinary (if modern then 143 else 138)
+  Corpus.coversDocument archive [article143] e physical &&
+    (Corpus.coversDocument archive [] e (.ordinary 143) == !modern)
+
+#guard Id.run do
+  let [sentence] := article143.sentences | return false
+  let all := Interval.ofBounds article143.domain (some .enacted1982) none
+  let forged := {article143 with sentences := [{sentence with numbers := [(all,.ordinary 143)]}]}
+  return !(Corpus.indexed archive forged .enacted1982).isSome &&
+    !(Corpus.coversDocument archive [forged] .enacted1982 (.ordinary 143))
 end CheckCapital
 CNLAW-END-TESTS -/

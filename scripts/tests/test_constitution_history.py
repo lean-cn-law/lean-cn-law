@@ -88,32 +88,6 @@ class ConstitutionHistoryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 generator.collect_rows(expected, lambda _: rows)
 
-    def test_authored_addresses_cannot_claim_absent_or_wrong_archive_source(self):
-        import copy
-        sys.path.insert(0, str(HISTORY.parents[1] / "scripts"))
-        from verification.check_sentence_sources import verify_positions
-        from archive_addresses import sentence_source_evidence
-        def authored_rows(number):
-            return [dict(article=str(number), edition=row["edition"], paragraph=p["address"],
-                         ordinal=i, quotation=q)
-                    for row in sentence_source_evidence(number) for p in row["paragraphs"]
-                    for i, q in enumerate(p["sentences"], 1)]
-        actual = authored_rows(143)
-        self.assertEqual(verify_positions(actual, {"143"}, sentence_source_evidence), (1, 1))
-        forged = copy.deepcopy(actual)
-        forged.append(dict(actual[0], edition="1982-12-04"))
-        with self.assertRaisesRegex(ValueError, "Unexpected formal sentence parents"):
-            verify_positions(forged, {"143"}, sentence_source_evidence)
-        with self.assertRaisesRegex(ValueError, "Source mismatch"):
-            verify_positions([], {"143"}, sentence_source_evidence)
-        moved = authored_rows(129)
-        verify_positions(moved, {"129"}, sentence_source_evidence)
-        wrong = copy.deepcopy(moved)
-        current = next(row for row in wrong if row["edition"] == "2018-03-11")
-        current["quotation"] = moved[0]["quotation"]
-        with self.assertRaisesRegex(ValueError, "Source mismatch"):
-            verify_positions(wrong, {"129"}, sentence_source_evidence)
-
     def test_unnumbered_preamble_has_balanced_exact_sources(self):
         sys.path.insert(0, str(HISTORY.parents[1] / "scripts"))
         from verification import generate_constitution_historical_corpus as generator

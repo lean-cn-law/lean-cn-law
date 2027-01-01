@@ -106,6 +106,25 @@ private def sourceChecks : Bool := Id.run do
 
 #guard sourceChecks
 
+-- The physical article 129 changed meaning upon the 2018 renumbering.
+-- Its earlier archived wording cannot be reused for the present court article.
+#guard Id.run do
+  let .ok db := registryFor [article129] | return false
+  unless supportedEditions.all (fun e =>
+    Corpus.coversDocument archive [article129] e (.ordinary (if e == .amended2018 then 129 else 124))) do
+    return false
+  let some groups := archive.rows (.ordinary 129) | return false
+  let some old := ((groups.filter (fun group => group.1.contains .enacted1982)).flatMap (·.2)).head? | return false
+  let key := article129.key `courtEstablishment
+  let .ok selected := db.atEdition key .amended2018 | return false
+  unless old.quotation != selected.record.site.source.quotation do return false
+  let forged := {db with record := fun id e => do
+    let record ← db.record id e
+    if id != key || e != Edition.amended2018 then return record
+    let source := {record.site.source with quotation := old.quotation}
+    return {record with site := {record.site with source := source}}}
+  return !(forged.atEdition key .amended2018).isOk
+
 private def actualBindings : Option Bool := do
   let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [article1,article2,article3,article129]).toOption
   for e in supportedEditions do

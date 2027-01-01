@@ -57,6 +57,42 @@ private def checkSite (article : Article Edition Label Bindings) (owner : Lean.N
 #guard checkSite nested `phrase == some true
 #guard checkSite skippedParent `phrase2 == some false
 #guard checkSite wrongBranch `phrase3 == some false
+-- The independent deep roster specifies both parent and leaf ranges.
+-- Equal spelling cannot repair a different child path or sentence address.
+formalized_article nestedRoster retained_from .amended2018 source 7 where
+  | S roster source "1"
+    | NOUN source "1[1].3"
+      | NOUN source "1[1].3.5"
+        | NOUN source "1[1].3.5.1"
+          | NOUN "甲"
+        | NOUN source "1[1].3.5.2"
+          | NOUN "乙"
+    | PUNCT "。"
+
+private def numberedRoster : Option Bool := do
+  let ref ← editionFamily.reference? .amended2018
+  let key := nestedRoster.key `roster
+  let site : Site := ⟨key,⟨"fixture","digest",7,[1]⟩,.paragraph "1",
+    LawSource.SourceText.inEdition ref 7 "1" "甲乙。"⟩
+  let db ← (registry editionFamily.reference?
+    (fun id r => if id == key && r == ref then some site else none)
+    (fun id e => if id == key && e == .amended2018 then some site else none) [nestedRoster]).toOption
+  let actual ← (db.atEdition key .amended2018).toOption
+  let expected : List (LawSource.ArticlePosition × Nat × Nat) :=
+    [(.sentence "1" 1 [3],0,2),(.sentence "1" 1 [3,5],0,2),
+     (.sentence "1" 1 [3,5,1],0,1),(.sentence "1" 1 [3,5,2],1,2)]
+  let loc ← actual.locations.toOption
+  return !(db.atEdition key .enacted1982).isOk &&
+    (actual.auditNumberedRanges expected).isOk &&
+    (loc.source? (.sentence "1" 1 [3,5,1])).any (·.quotation == "甲") &&
+    (loc.source? (.sentence "1" 1 [3,5,2])).any (·.quotation == "乙") &&
+    [(.sentence "1" 1 [3,7,2],1,2),(.sentence "2" 1 [3,5,2],1,2),
+     (.sentence "1" 2 [3,5,2],1,2),(.sentence "1" 1 [3,5,2],0,1)].all
+      (fun wrong => !(actual.auditNumberedRanges (expected.dropLast ++ [wrong])).isOk) &&
+    !(actual.auditNumberedRanges expected.dropLast).isOk &&
+    !(actual.auditNumberedRanges (expected ++ expected)).isOk
+
+#guard numberedRoster == some true
 end NestedSourcePositions
 
 private def oldClause := "国家维护社会主义法制的统一和尊严。"
