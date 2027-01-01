@@ -22,7 +22,7 @@ formalized_article article13
       | NOUN .obj
         | NOUN .adjunction .nmod
           | NOUN .adjunction .nmod condition
-            , { adjunctDistribution := .distributive, description := "主体资格各类财产共用。" }
+            , { adjunctDistribution := .distributive }
             | NOUN "公民" export_term citizenTerm =>
                 model citizen : ObjectId := ⟨"cn.constitution.citizen"⟩ =>
                   { explanation := "本款使用公民身份作为适用条件，不在此另定国籍条件。" }
@@ -104,7 +104,7 @@ formalized_article article13
         { explanation := "保护义务的主体，不指定受理个案的机关。" }
     | VERB as protectionFrame model protectionKind := NKind.duty
       | ADP .adjunction .obl
-        , { adjunctDistribution := .distributive, description := "法律依据适用于每项受保护权利。" }
+        , { adjunctDistribution := .distributive }
         | ADP "依照" => model accordingTo : NormativeBasis := .sourceRequired =>
             { explanation := "法律规定约束整个保护行为。" }
         | NOUN .obl
@@ -124,7 +124,7 @@ formalized_article article13
                 model citizenScope := protectListedOwnership.citizen =>
                     { explanation := "历版共有的公民身份范围。" }
           | PART "的" .case, { explanation := "权利主体为公民，新版两项共用。" }
-          , { description := "公民限定当版各项权利。", adjunctDistribution := .distributive }
+          , { adjunctDistribution := .distributive }
         | NOUN through .amended1999
           | NOUN .adjunction .nmod
             | NOUN

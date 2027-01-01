@@ -50,7 +50,7 @@ formalized_article article104
           | NOUN .adjunction .nmod
             | NOUN .adjunction .nmod
               | NOUN "本级" => model same := executiveHeads.same => { explanation := "修饰整组机关。" }
-              , { description := "本级共同限定列举机关。", adjunctDistribution := .distributive }
+              , { adjunctDistribution := .distributive }
             | NOUN
               | NOUN "人民政府" =>
                   use_term ordinaryLocal.governmentTerm as government =>
@@ -74,7 +74,7 @@ formalized_article article104
         | VERB "撤销" => model revoke := powers.revokeBinding => { explanation := "撤销本级政府的决定和命令。" }
         | NOUN .obj
           | NOUN .adjunction .nmod
-            , { description := "本级政府限定两类文件。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
             | NOUN "本级" .nmod => model sameLevel := executiveHeads.same => { explanation := "限定政府。" }
             | NOUN "人民政府" =>
                 use_term ordinaryLocal.governmentTerm as governmentIssuer =>
@@ -82,7 +82,7 @@ formalized_article article104
             | PART "的", { explanation := "政府的两类文件。", value := .term standingPowers.governmentIssuer }
           | ADJ .adjunction .amod
             | ADJ "不适当的" => model unsuitable := countyOversight.defect => { explanation := "两个文种均要求不适当。" }
-            , { description := "不适当分别限定两类文件。", adjunctDistribution := .distributive }
+            , { adjunctDistribution := .distributive }
           | NOUN
             | NOUN "决定" => model decision : ObjectId := ⟨"cn.qualifier.decision"⟩ => { explanation := "此处为文件。" }
             | CCONJ "和"
