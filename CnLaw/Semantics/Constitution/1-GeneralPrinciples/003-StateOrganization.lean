@@ -523,7 +523,7 @@ private def authenticLinks3 (e : Edition) : Bool := (show Option Bool from do
   let [candidate] := ground.node.row.grammar.details.syntaxCandidates | none
   guard (candidate.key == some `divisionBackground && candidate.fromTargets == [`localExercisePhrase] &&
     candidate.target == `divisionTopic && !candidate.reason.isEmpty &&
-    exercise.node.row.grammar.details.syntaxRef == some `localExercisePhrase && topic.node.row.grammar.details.syntaxRef == some `divisionTopic)
+    exercise.node.row.grammar.details.syntaxRefs == [`localExercisePhrase] && topic.node.row.grammar.details.syntaxRefs == [`divisionTopic])
   return true).getD false
 #guard HistoricalCorpus.supportedEditions.all authenticLinks3
 

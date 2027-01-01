@@ -274,8 +274,8 @@ private def actual17 (e : Edition) : Bool := (show Option Bool from do
     -- declared target. Compare against the *original* selected record.
     let some decisionPhrase := decision.parent? | none
     let redirectedRows := s.record.tree.rows.zipIdx.map fun (row,i) =>
-      if i == choice.target.id then {row with grammar.details.syntaxRef := none}
-      else if i == decisionPhrase.id then {row with grammar.details.syntaxRef := some `personnelOperations}
+      if i == choice.target.id then {row with grammar.details.syntaxRefs := []}
+      else if i == decisionPhrase.id then {row with grammar.details.syntaxRefs := [`personnelOperations]}
       else row
     let redirected ← certify redirectedRows
     guard (redirected.index.text == s.record.tree.index.text &&

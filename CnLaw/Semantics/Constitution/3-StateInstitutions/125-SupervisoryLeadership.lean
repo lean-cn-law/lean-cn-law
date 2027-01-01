@@ -29,14 +29,16 @@ formalized_article article125
     | PUNCT "，"
     | S .conj
       | NOUN .nsubj
-        | NOUN "上级" .nmod => model upper : ObjectId := ⟨"cn.relation.superiorLevel"⟩
+        | NOUN "上级" .nmod => model upper : ObjectId := ⟨"cn.relation.superiorLevel"⟩ =>
+            { relationSlot := .participant ⟨"role.superior"⟩ }
         | NOUN "监察委员会" => use_term identity.supervisoryCommissionTerm as superior
       | VERB
         | VERB "领导" => model leadUpper := leadership.lead
         | NOUN .obj
           | NOUN .adjunction .nmod
             | NOUN
-              | NOUN "下级" .nmod => model lower : ObjectId := ⟨"cn.relation.subordinateLevel"⟩
+              | NOUN "下级" .nmod => model lower := leadership.upper =>
+                  { relationSlot := .participant ⟨"role.subordinate"⟩ }
               | NOUN "监察委员会" => use_term identity.supervisoryCommissionTerm as subordinate
             | PART "的" .case
           | NOUN "工作" => model upperWork := leadership.work

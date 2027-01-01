@@ -490,11 +490,12 @@ def Cursor.appositionGeometry (head : Cursor s) : Except Failure (AppositionGeom
   let some host := head.parent? | throw .missingField
   let g := host.node.row.grammar
   if g.details.confirmedApposition.isNone then return ← directApposition head
-  let some name := g.details.syntaxRef | throw .missingField
+  unless !g.details.syntaxRefs.isEmpty do throw .missingField
   let some edge := g.details.confirmedApposition | throw .missingEvidence
   let links ← s.syntaxLinks
-  unless (← links.endpoint name).id == host.id && apposNominal host &&
-      (← host.nominalHead).id == head.id do throw .wrongSource
+  for name in g.details.syntaxRefs do
+    unless (← links.endpoint name).id == host.id do throw .wrongSource
+  unless apposNominal host && (← host.nominalHead).id == head.id do throw .wrongSource
   let supplement ← links.endpoint edge.supplement
   let claimants := links.appositionClaims.filter (fun (_,claim) => claim.supplement == edge.supplement)
   unless claimants.map Prod.fst == [host.id] do throw .conflict

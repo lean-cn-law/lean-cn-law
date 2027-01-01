@@ -1126,9 +1126,9 @@ private def check (e : Edition) : Bool := (show Option Bool from do
       choice.target.spelling == outer.spelling)
     let changed := s.record.tree.rows.zipIdx.map fun (row,i) =>
       if i == choice.target.id then {row with grammar := {row.grammar with details :=
-        {row.grammar.details with syntaxRef := none}}}
+        {row.grammar.details with syntaxRefs := []}}}
       else if i == outer.id then {row with grammar := {row.grammar with details :=
-        {row.grammar.details with syntaxRef := some `firstAction}}}
+        {row.grammar.details with syntaxRefs := [`firstAction]}}}
       else row
     let tree ← certify changed
     guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)

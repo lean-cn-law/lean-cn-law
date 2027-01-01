@@ -19,25 +19,28 @@ formalized_article article126
       | VERB "负责" => model responsibility := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility
     | PUNCT "。"
   | S localAccountability source 126 "1"
-    | NOUN .nsubj
-      , { description := "它的实际先行词。", syntaxRef := some `localAccountableCommission }
+    | NOUN .nsubj as localAccountableCommission
+      , { description := "它的实际先行词。", relationSlot := .participant ⟨"role.subordinate"⟩ }
       | NOUN "地方各级监察委员会" => use_term establishment.localSupervisionTerm as localCommission
     | VERB model duty : NKind := .duty
       | ADP .adjunction .obl
         | ADP "对" => model recipient : ArgumentStructure.ThetaRole := .recipient
         | NOUN .obl
           | NOUN
-            | VERB .adjunction .acl
-              | VERB "产生" => model create : ObjectId := ⟨"cn.action.create"⟩
+            | S .adjunction .acl
+              | VERB "产生" => model create := stateOrganAccountability.formation
               | PRON "它" .obj =>
                   model antecedent : ReferentConstraint := (.sameFromSource `localAccountableCommission) =>
-                    { explanation := "指本句承担负责义务的地方各级监察委员会。" }
-              | PART "的" .mark
-            | NOUN "国家权力机关" =>
-                model authority := powerOrgans.organKind
+                    { explanation := "指本句承担负责义务的地方各级监察委员会。"
+                      relationSlot := .participant ⟨"role.created"⟩ }
+            | PART "的" .case
+            | NOUN "国家权力机关" => model authority : ObjectRef :=
+                (.category ⟨"cn.classification.state-organ"⟩ ⟨"cn.constitution.statePowerOrgan"⟩) =>
+                  { relationSlot := .participant ⟨"role.creator"⟩ }
           | CCONJ "和"
           | NOUN .conj
-            | NOUN "上一级" .nmod => model upper : ObjectId := ⟨"cn.relation.immediateSuperiorLevel"⟩
+            | NOUN "上一级" .nmod => model upper : ObjectId := ⟨"cn.relation.immediateSuperiorLevel"⟩ =>
+              { relationSlot := .participant ⟨"role.superior"⟩ }
             | NOUN "监察委员会" => use_term identity.supervisoryCommissionTerm as superior
       | VERB "负责" => model responsibility := nationalAccountability.responsibility
     | PUNCT "。"

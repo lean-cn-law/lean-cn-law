@@ -246,8 +246,8 @@ private def complementSource113 (e : Edition) : Option Bool := do
   -- from the actual qualified nominal to a different source node.
   for wrong in [residence.id, included.id] do
     let rows := s.record.tree.rows.zipIdx.map fun (row,i) =>
-      if i == endpoint.id then {row with grammar.details.syntaxRef := none}
-      else if i == wrong then {row with grammar.details.syntaxRef := some `autonomousCommunity}
+      if i == endpoint.id then {row with grammar.details.syntaxRefs := []}
+      else if i == wrong then {row with grammar.details.syntaxRefs := [`autonomousCommunity]}
       else row
     let tree ← certify rows
     guard (tree.index.text == s.record.tree.index.text)

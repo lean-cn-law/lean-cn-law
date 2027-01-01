@@ -204,14 +204,14 @@ private def marked (rows : Program Label Bindings) (kind : Nat) : Program Label 
   rows.flatMap fun row =>
     let g := row.grammar
     let n := g.details
-    let atAnchor := n.syntaxRef == some `actualPersonnel
-    let atTarget := n.syntaxRef == some `actualMembers
+    let atAnchor := n.syntaxRefs == [`actualPersonnel]
+    let atTarget := n.syntaxRefs == [`actualMembers]
     let atBoard := row.names.contains `displaced.board
     let atStaff := row.names.contains `displaced.staff
     let claim := fun target => some ({supplement := target,reading := .specifies} : ConfirmedApposition)
     let update := fun details => {row with grammar := {g with details := details}}
     if kind == 0 && atAnchor then [update {n with confirmedApposition := claim `missing}]
-    else if kind == 1 && atBoard then [update {n with syntaxRef := some `actualMembers}]
+    else if kind == 1 && atBoard then [update {n with syntaxRefs := [`actualMembers]}]
     else if kind == 2 && atTarget then [{row with grammar := {g with dependency := some .obj}}]
     else if kind == 3 && atTarget then
       let outer : Row Label Bindings :=
@@ -258,7 +258,7 @@ private def marked (rows : Program Label Bindings) (kind : Nat) : Program Label 
   let head ← anchor.nominalHead.toOption
   let rows := s.record.tree.rows.map fun row =>
     let n := row.grammar.details
-    if n.syntaxRef == some `markerAnchor then {row with grammar := {row.grammar with
+    if n.syntaxRefs == [`markerAnchor] then {row with grammar := {row.grammar with
       details := {n with confirmedApposition := some {supplement := `markerTarget,reading := .identifies}}}}
     else row
   let altered ← auditChange s rows
@@ -388,7 +388,7 @@ private def mutate (rows : Program Label Bindings) (mode : Nat) : Program Label 
   rows.map fun row =>
     let g := row.grammar
     let n := g.details
-    let left := n.syntaxRef == some `department
+    let left := n.syntaxRefs == [`department]
     let right := n.pairedWith == some `department
     let second := n.pairedWith == some `board
     let atObject := row.names.contains `roles.accountability
@@ -396,8 +396,8 @@ private def mutate (rows : Program Label Bindings) (mode : Nat) : Program Label 
     if mode == 0 && right then update {n with pairedWith := none}
     else if mode == 1 && right then update {n with pairedWith := some `missing}
     else if mode == 2 && right then update {n with pairedWith := some `board}
-    else if mode == 3 && atObject then update {n with syntaxRef := some `department}
-    else if mode == 4 && atObject then update {n with syntaxRef := some `foreign}
+    else if mode == 3 && atObject then update {n with syntaxRefs := [`department]}
+    else if mode == 4 && atObject then update {n with syntaxRefs := [`foreign]}
     else if mode == 4 && right then update {n with pairedWith := some `foreign}
     else if mode == 5 && left then {row with grammar := {g with dependency := some .obl}}
     else if mode == 6 && (right || second) then update {n with
@@ -457,7 +457,7 @@ private def mutateMany (rows : Program Label Bindings) (mode : Nat) : Program La
         if mode == 0 then none else if mode == 1 then some `missing else some `secondActor
       update {n with pairedWith := replacement}
     else if row.names.contains `arrangement.hearing && mode == 3 then
-      update {n with syntaxRef := some `firstActor}
+      update {n with syntaxRefs := [`firstActor]}
     else if row.names.contains `arrangement.hearing && mode == 4 then
       update {n with pairedWith := some `firstActor}
     else row

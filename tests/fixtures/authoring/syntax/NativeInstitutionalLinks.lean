@@ -24,7 +24,7 @@ namespace CheckInstitutionalLink
 open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 
 private def articles := [GeneralPrinciple.article1,GeneralPrinciple.article2,GeneralPrinciple.article3,
-  RuleOfLaw.article5,CongressStatus.article57,CongressTerm.article60,CongressPowers.article62,
+  RuleOfLaw.article5,CongressStatus.article57,CongressTerm.article60,StateInstitution.article62,
   StandingCommitteeAccountability.article69,StateCouncilTerm.article87,
   SupervisoryIdentity.article123,SupervisoryOrganization.article124,SupervisoryLeadership.article125,
   SupervisoryAccountability.article126,CourtEstablishmentTenure.article129,CourtSupervision.article132,

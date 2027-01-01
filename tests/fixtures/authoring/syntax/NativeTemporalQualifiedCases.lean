@@ -354,8 +354,8 @@ formalized_article referentFixture retained_from .enactedinitial where
             { explanation := "The specified actual source occurrence." }
     | PUNCT "."
   | S nested source 3 "1"
-    | NOUN .nsubj
-      , { description := "Actual outer antecedent group.", syntaxRef := some `outerGroup }
+    | NOUN .nsubj as outerGroup
+      , { description := "Actual outer antecedent group." }
       | NOUN "boards" => model board : ObjectId := ⟨"fixture.board"⟩ => { explanation := "First outer member." }
       | CCONJ "and"
       | NOUN "departments" .conj => model department : ObjectId := ⟨"fixture.department"⟩ => { explanation := "Second outer member." }
@@ -420,6 +420,12 @@ formalized_article referentFixture retained_from .enactedinitial where
           | PART "that" .mark
         | NOUN "bodies" => model bodies : ObjectId := ⟨"fixture.bodies"⟩
     | PUNCT "."
+  | S endpointNames source 9 "1"
+    | NOUN .nsubj as structural as alsoStructural model semanticOnly : ObjectId := ⟨"fixture.named.officer"⟩
+      , { syntaxRef := some `legacyAnchor }
+      | NOUN "officer"
+    | VERB "acts" => model act : ObjectId := ⟨"fixture.named.act"⟩
+    | PUNCT "."
 
 private def editions := [Edition.enactedinitial,.amendedlater]
 
@@ -431,7 +437,8 @@ private def occurrenceNames : List (Lean.Name × ArticleId × String) :=
    (`future,5,"theyconsultboards."),
    (`sibling,6,"boardacts;officerconsultsit."),
    (`categoryOrigin,7,"commissionsact."),
-   (`citedRelative,8,"commissionsrecognizeproducethemthatbodies.")]
+   (`citedRelative,8,"commissionsrecognizeproducethemthatbodies."),
+   (`endpointNames,9,"officeracts.")]
 
 private def pin (key : ProvisionId) (e : Edition) : Option Site := do
   let ref ← editionFamily.reference? e
@@ -488,8 +495,46 @@ private def auditedChange {db : Registry Edition} {key : ProvisionId}
   let s ← (db.atEdition (referentFixture.key `nested) e).toOption
   let reference ← locate s `nested.reference
   let actual ← reference.positiveReferent.toOption
+  let localAnchor ← (s.syntaxEndpoint `outerGroup).toOption
+  let exactAnchor ← (s.syntaxEndpoint `nested.outerGroup).toOption
   return actual.members.map Prod.snd == [.object ⟨"fixture.board"⟩,.object ⟨"fixture.department"⟩] &&
-    (actual.members.map (·.1.id)).eraseDups.length == 2).getD false
+    (actual.members.map (·.1.id)).eraseDups.length == 2 &&
+    actual.antecedent.id == localAnchor.id && localAnchor.id == exactAnchor.id &&
+    (s.syntaxEndpoint `explicitOne.actualOne).toOption.isNone).getD false
+
+-- Two explicit structural aliases and one old label identify the same
+-- occurrence. A co-located semantic model has no syntax-endpoint authority.
+#guard editions.all fun e => (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (referentFixture.key `endpointNames) e).toOption
+  let model ← locate s `endpointNames.semanticOnly
+  let aliases ← [`structural,`alsoStructural,`legacyAnchor,
+    `endpointNames.structural,`endpointNames.alsoStructural].mapM
+      (fun name => (s.syntaxEndpoint name).toOption)
+  return aliases.all (fun c => c.id == model.id) &&
+    model.objectId.toOption == some ⟨"fixture.named.officer"⟩ &&
+    model.node.row.grammar.details.syntaxRefs == [`structural,`alsoStructural,`legacyAnchor] &&
+    (s.syntaxEndpoint `semanticOnly).toOption.isNone &&
+    (s.syntaxEndpoint `endpointNames.semanticOnly).toOption.isNone).getD false
+
+-- Duplicate spellings at one occurrence do not create another endpoint.
+-- The same genuine structural or legacy alias on another source does.
+#guard [`structural,`legacyAnchor].all fun anchorName => [false,true].all fun conflicting => (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (referentFixture.key `endpointNames) .amendedlater).toOption
+  let target := if conflicting then `endpointNames.act else `endpointNames.semanticOnly
+  let altered ← auditedChange s (s.record.tree.rows.map fun row =>
+    if row.names.contains target then
+      {row with grammar.details.syntaxRefs := row.grammar.details.syntaxRefs ++ [anchorName]}
+    else row)
+  let fresh ← (altered.atEdition (referentFixture.key `endpointNames) .amendedlater).toOption
+  if conflicting then
+    let .error .conflict := fresh.syntaxEndpoint anchorName | none
+    return true
+  else
+    let chosen ← (fresh.syntaxEndpoint anchorName).toOption
+    let original ← locate fresh `endpointNames.semanticOnly
+    return chosen.id == original.id).getD false
 
 #guard [`foreign,`future,`sibling].all fun name => (show Option Bool from do
   let db ← database
@@ -501,13 +546,13 @@ private def mutateOne (rows : Program Label Bindings) (mode : Nat) : Program Lab
   rows.map fun row =>
     let g := row.grammar
     let n := g.details
-    let target := n.syntaxRef == some `actualOne
+    let target := n.syntaxRefs == [`actualOne]
     let predicate := row.names.contains `explicitOne.consult
     let reference := row.names.contains `explicitOne.reference
     let update := fun details => {row with grammar := {g with details := details}}
-    if target && (mode == 0 || mode == 2 || mode == 3) then update {n with syntaxRef := none}
-    else if predicate && (mode == 1 || mode == 2) then update {n with syntaxRef := some `actualOne}
-    else if reference && mode == 3 then update {n with syntaxRef := some `actualOne}
+    if target && (mode == 0 || mode == 2 || mode == 3) then update {n with syntaxRefs := []}
+    else if predicate && (mode == 1 || mode == 2) then update {n with syntaxRefs := [`actualOne]}
+    else if reference && mode == 3 then update {n with syntaxRefs := [`actualOne]}
     else if reference && mode == 4 then
       {row with value := row.value.map (List.map fun payload =>
         {payload with meaning := some (.referentConstraint (.sameFromDependency .iobj))})}

@@ -251,8 +251,9 @@ def decode (maxBytes : Nat) (input : String) : Except String Packet := do
   if bytes.size > maxBytes then throw "artifact exceeds byte limit"
   unless withinDepth 128 bytes do throw "invalid/excessive JSON nesting"
   let json ← Json.parse input
+  let schema ← json.getObjValAs? Nat "schema"
+  if schema != schemaVersion then throw "unsupported schema"
   let packet : Packet ← fromJson? json
-  if packet.schema != schemaVersion then throw "unsupported schema"
   if encode packet != input then throw "noncanonical or unsupported artifact fields"
   return packet
 

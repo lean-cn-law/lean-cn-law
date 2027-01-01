@@ -388,7 +388,7 @@ private def altered22 (e : Edition) (owner verbName : Lean.Name) (mode : Nat) : 
   let p ← v.predication.toOption
   let rows := if mode == 0 then s.record.tree.rows.zipIdx.map (fun (r,i) => if i == p.object.id then {r with grammar.dependency := some .obl} else r)
     else s.record.tree.rows.map fun r =>
-      if r.grammar.details.syntaxRef == some `literatureOnly then {r with grammar.details.syntaxRef := none} else r
+      if r.grammar.details.syntaxRefs == [`literatureOnly] then {r with grammar.details.syntaxRefs := []} else r
   let tree ← certify rows
   guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site rows)
   let override (id : ProvisionId) (epoch : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
@@ -411,8 +411,8 @@ private def altered22 (e : Edition) (owner verbName : Lean.Name) (mode : Nat) : 
     choice.host.spelling == "为人民服务、为社会主义服务的" && choice.target.spelling == "文学艺术事业")
   let publishing := (← (query s `developCulture.publishing).toOption).cursor
   let publication ← publishing.parent?
-  let changed := s.record.tree.rows.zipIdx.map fun (r,i) => if i == choice.target.id then {r with grammar.details.syntaxRef := none}
-    else if i == publication.id then {r with grammar.details.syntaxRef := some `literatureOnly} else r
+  let changed := s.record.tree.rows.zipIdx.map fun (r,i) => if i == choice.target.id then {r with grammar.details.syntaxRefs := []}
+    else if i == publication.id then {r with grammar.details.syntaxRefs := [`literatureOnly]} else r
   let tree ← certify changed
   return tree.index.text == s.record.tree.index.text && !validate s s.record.site changed).getD false
 
@@ -447,11 +447,11 @@ private def altered22 (e : Edition) (owner verbName : Lean.Name) (mode : Nat) : 
   let publishing := (← (query s `developCulture.publishing).toOption).cursor
   let publication ← publishing.parent?
   let changed := s.record.tree.rows.zipIdx.map fun (r,i) => if i == choice.target.id then
-    {r with grammar.details.syntaxRef := none}
-    else if i == publication.id then {r with grammar.details.syntaxRef := some `literatureOnly} else r
+    {r with grammar.details.syntaxRefs := []}
+    else if i == publication.id then {r with grammar.details.syntaxRefs := [`literatureOnly]} else r
   let tree ← certify changed
   guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
-  let refs := changed.filter (fun row => row.grammar.details.syntaxRef == some `literatureOnly)
+  let refs := changed.filter (fun row => row.grammar.details.syntaxRefs == [`literatureOnly])
   guard (refs.length == 1)
   let original := (← (query s `developCulture.developServices).toOption).cursor
   let frame ← original.predication.toOption

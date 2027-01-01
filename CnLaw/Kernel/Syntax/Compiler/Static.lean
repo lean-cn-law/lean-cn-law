@@ -260,6 +260,14 @@ structure Fields where
   input : Option Name := none
   distribution : Option AdjunctDistribution := none
 
+private def addSyntaxRef (f : Fields) (name : Name) : Fields :=
+  { f with details.syntaxRefs := (f.details.syntaxRefs ++ [name]).eraseDups }
+
+/-- Only the native structural name declares a syntax endpoint. A named
+semantic model remains a typed field, not an attachment alias. -/
+private def namedSyntaxField (f : Fields) (owner name : Name) : Fields :=
+  addSyntaxRef { f with names := f.names.push (owner ++ name) } name
+
 def bound (d : Domain) (f : Fields) (key : Name) (ty : Option Term) (value : Term) :
     Result Fields := do
   let next := { f with names := f.names.push key }
@@ -324,7 +332,8 @@ private def annotations (domain : Domain) (owner : Name) (f : Fields) (note : Te
     | `referentReadings => result := {result with readings := ← Closed.items Closed.referentReading v}
     | `scopeFacets => result := {result with facets := ← Closed.items qualifier v}
     | `relationSlot => result := {result with slot := some (← slotValue v)}
-    | `syntaxRef => result := {result with details.syntaxRef := ← Closed.optName v}
+    | `syntaxRef =>
+      if let some name := ← Closed.optName v then result := addSyntaxRef result name
     | `syntaxCandidates => result := {result with details.syntaxCandidates := ← Closed.items localCandidate v}
     | `confirmedApposition => result := {result with details.confirmedApposition := some (← Closed.apposition v)}
     | `pairedWith => result := {result with details.pairedWith := ← Closed.optName v}
@@ -524,8 +533,11 @@ private def specField (domain : Domain) (owner : Name) (f : Fields) (spec : TSyn
   | `(articlePhraseExport| as $id:ident : $ty:term) =>
     let key := owner ++ id.getId
     let expected := (key, ← projection ty)
-    return { f with names := f.names.push key, expected := f.expected.push expected }
-  | `(articlePhraseExport| as $id:ident) | `(articlePhraseExport| model $id:ident) =>
+    let named := namedSyntaxField f owner id.getId
+    return { named with expected := f.expected.push expected }
+  | `(articlePhraseExport| as $id:ident) =>
+    return namedSyntaxField f owner id.getId
+  | `(articlePhraseExport| model $id:ident) =>
     return { f with names := f.names.push (owner ++ id.getId) }
   | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $v:term) =>
     bound domain f (owner ++ id.getId) ty v
@@ -645,7 +657,7 @@ private partial def emit (domain : Domain) (owner : Name) (raw : TSyntax `articl
     leaf tag text none fields w
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]?) => leaf tag text d {}
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $[$window:articleNodeWindow]? as $id:ident $[, $note:term]?) =>
-    let f : Fields := { names := #[owner ++ id.getId] }
+    let f := namedSyntaxField {} owner id.getId
     let fields ← match note with
       | some n => annotations domain owner f n
       | none => pure f

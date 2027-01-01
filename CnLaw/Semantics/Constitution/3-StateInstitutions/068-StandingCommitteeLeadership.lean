@@ -149,7 +149,7 @@ private def check68 : Option Bool := do
       if i == branch.id then {row with grammar := {row.grammar with details :=
         {row.grammar.details with controlledSubjectFrom := some `individualOffices}}}
       else if i == form.subject.id then {row with grammar := {row.grammar with details :=
-        {row.grammar.details with syntaxRef := some `individualOffices}}}
+        {row.grammar.details with syntaxRefs := [`individualOffices]}}}
       else row
     let tree ← certify altered
     guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site altered)

@@ -115,7 +115,8 @@ deriving instance DecidableEq for ConfirmedApposition
 
 /-- Optional attachment facts are independent of a review rendering. -/
 structure Attachment where
-  syntaxRef : Option Lean.Name := none
+  /-- Explicit structural names on this actual occurrence, not semantic model fields. -/
+  syntaxRefs : List Lean.Name := []
   syntaxCandidates : List LocalSyntaxCandidate := []
   confirmedApposition : Option ConfirmedApposition := none
   pairedWith : Option Lean.Name := none

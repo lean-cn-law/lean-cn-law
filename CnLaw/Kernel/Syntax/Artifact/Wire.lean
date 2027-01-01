@@ -64,9 +64,10 @@ structure Packet where
   articles : List ArticleData
   deriving DecidableEq
 
-/-- Version 3 additionally carries sparse typed constructor origins on their
-actual sentences. Earlier packets without this evidence are not accepted. -/
-def schemaVersion : Nat := 3
+/-- Version 4 keeps exact structural endpoint names on their actual
+occurrences, in addition to version 3's typed constructor origins.
+Earlier packets cannot establish this distinction and are rejected. -/
+def schemaVersion : Nat := 4
 
 def ArticleData.ofArticle (a : Article E Label Bindings) : ArticleData :=
   ⟨a.instrument,a.name,a.scope,a.sentences,a.symbols⟩

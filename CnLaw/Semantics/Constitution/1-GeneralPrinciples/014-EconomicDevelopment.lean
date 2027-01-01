@@ -499,7 +499,7 @@ private def productivity14 (e : Edition) : Bool := (show Option Bool from do
       changed == ([id14 "productivity",id14 "economicBenefit",id14 "productiveForces"],none))
   else return false
   let rows := s.record.tree.rows.zipIdx.map fun (row,i) =>
-    if i == choice.target.id then {row with grammar.details.syntaxRef := none} else row
+    if i == choice.target.id then {row with grammar.details.syntaxRefs := []} else row
   let wrongTree ← certify rows
   let replace (k : ProvisionId) (atEdition : Edition) : Except Failure (Record Label Bindings) :=
     if k == article14.key `developProductivity && atEdition == e then

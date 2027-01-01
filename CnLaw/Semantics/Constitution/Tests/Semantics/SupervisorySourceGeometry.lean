@@ -155,7 +155,9 @@ private def sourceCounts : List (Article Edition Label Bindings × Nat) :=
     ss.node.start ≤ upper.id && upper.id < ss.id &&
     sq.node.start ≤ lower.id && lower.id < sq.id &&
     upper.objectId.toOption == some ⟨"cn.relation.superiorLevel"⟩ &&
-    lower.objectId.toOption == some ⟨"cn.relation.subordinateLevel"⟩).getD false
+    lower.objectId.toOption == upper.objectId.toOption &&
+    upper.node.row.grammar.slot == some (.participant ⟨"role.superior"⟩) &&
+    lower.node.row.grammar.slot == some (.participant ⟨"role.subordinate"⟩)).getD false
 
 -- Actual duty towards both national bodies.
 #guard (show Option Bool from do
@@ -195,12 +197,16 @@ private def sourceCounts : List (Article Edition Label Bindings × Nat) :=
   return head.objectReference.toOption == some localCommission &&
     ref.antecedent.id == subject.id &&
     created.object.any (fun c => c.id == pronoun.id) &&
-    created.predicate.objectId.toOption == some ⟨"cn.action.create"⟩ &&
+    created.predicate.objectId.toOption == some ⟨"cn.constitution.art3.formedByCongress"⟩ &&
     marker.binding.bind (·.meaning) == some (.participantRole .recipient) &&
-    creator.head.objectId.toOption == some ⟨"cn.constitution.statePowerOrgan"⟩ &&
+    creator.head.objectReference.toOption == some (.category system ⟨"cn.constitution.statePowerOrgan"⟩) &&
+    creator.head.node.row.grammar.slot == some (.participant ⟨"role.creator"⟩) &&
+    pronoun.node.row.grammar.slot == some (.participant ⟨"role.created"⟩) &&
+    subject.node.row.grammar.slot == some (.participant ⟨"role.subordinate"⟩) &&
     superior.head.objectReference.toOption == some supervision &&
     superior.member.node.start ≤ upper.id && upper.id < superior.member.id &&
-    upper.objectId.toOption == some ⟨"cn.relation.immediateSuperiorLevel"⟩).getD false
+    upper.objectId.toOption == some ⟨"cn.relation.immediateSuperiorLevel"⟩ &&
+    upper.node.row.grammar.slot == some (.participant ⟨"role.superior"⟩)).getD false
 
 
 -- Shared directed source: national concrete compatibility and typed view
@@ -241,7 +247,8 @@ private def sourceCounts : List (Article Edition Label Bindings × Nat) :=
     creator.head.occurrence != superior.head.occurrence &&
     creator.qualifiers.nominal.isEmpty && superior.qualifiers.relative.isEmpty &&
     acl.governor.occurrence == creator.head.occurrence &&
-    acl.frame.predicate.objectId.toOption == some ⟨"cn.action.create"⟩ &&
+    acl.frame.predicate.objectId.toOption == some ⟨"cn.constitution.art3.formedByCongress"⟩ &&
+    creator.head.identity == .category system ⟨"cn.constitution.statePowerOrgan"⟩ &&
     acl.frame.object.any (fun obj => obj.id == pronoun.id) &&
     ref.antecedent.id == source.subject.id &&
     upper.governor == superior.head.occurrence &&

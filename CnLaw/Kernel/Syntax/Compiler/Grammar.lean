@@ -663,6 +663,13 @@ lookup. Both the source audit and expansion still require a real collection. -/
 def lexicalCoordinator (c : TSyntax `articleIndentedLine) : TSyntax `articleIndentedLine :=
   if (conditionLink? c).isNone then c else ⟨c.raw.setArg 3 (mkNullNode #[])⟩
 
+/-- A structural source name is the native `as` projection, never a
+semantic `model` field or a cited term's name. -/
+def structuralExportIdent? (spec : TSyntax `articlePhraseExport) : Option (TSyntax `ident) :=
+  match spec with
+  | `(articlePhraseExport| as $id:ident $[: $_:term]?) => some id
+  | _ => none
+
 /-- A bare coordinator can refer only to the unique fixed collection
 on its immediate parent. Never search through a nested or versioned phrase.
 The source audit uses the same decision as the model expander. -/
@@ -674,9 +681,7 @@ def collectionLink? (parent child : TSyntax `articleIndentedLine) :
     | _ => none
   guard (pos.getId == `CCONJ)
   let `(articleIndentedLine| | $_:ident $[. $_:ident]* $exports:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) := parent | none
-  let #[id] := exports.filterMap (fun spec => match spec with
-    | `(articlePhraseExport| as $id:ident $[: $_:term]?) => some id
-    | _ => none) | none
+  let #[id] := exports.filterMap structuralExportIdent? | none
   unless flatCollection parent.raw do
     guard (!containsVersionedNode parent.raw && children.any directConjunct)
     guard (explicit || simpleCoordination children)

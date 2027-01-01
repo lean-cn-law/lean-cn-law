@@ -62,7 +62,7 @@ private def corruptions (e : Edition) : Option Bool := do
   for change in [none] ++ corruptions.map some do
     let rows := s.record.tree.rows.zipIdx.map fun (row,i) =>
       match change with
-      | none => if i == marker.id then {row with grammar.details.syntaxRef := none} else row
+      | none => if i == marker.id then {row with grammar.details.syntaxRefs := []} else row
       | some bad => if i == choice.host.id then
           {row with grammar.details.syntaxCandidates := [bad]} else row
     guard (!validate s s.record.site rows)

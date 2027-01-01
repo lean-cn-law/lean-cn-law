@@ -16,9 +16,14 @@ private def examplePacket : Packet := ⟨schemaVersion,"fixture",[],[]⟩
 #guard (decode 1024 (encode examplePacket)).isOk
 #guard !(decode 1024 (encode {examplePacket with schema := 1})).isOk
 #guard !(decode 1024 (encode {examplePacket with schema := 2})).isOk
+#guard (match decode 1024 (encode {examplePacket with schema := 3}) with
+  | .error msg => msg == "unsupported schema"
+  | .ok _ => false)
 #guard !(decode 1 (encode examplePacket)).isOk
-#guard !(decode 1024 ("{\"schema\":3,\"schema\":3,\"instrument\":\"fixture\",\"editions\":[],\"articles\":[]}")).isOk
-#guard !(decode 1024 ("{\"schema\":3,\"instrument\":\"fixture\",\"editions\":[],\"articles\":[],\"unknown\":1}")).isOk
+#guard !(decode 1024 ("{\"schema\":" ++ toString schemaVersion ++ ",\"schema\":" ++
+  toString schemaVersion ++ ",\"instrument\":\"fixture\",\"editions\":[],\"articles\":[]}")).isOk
+#guard !(decode 1024 ("{\"schema\":" ++ toString schemaVersion ++
+  ",\"instrument\":\"fixture\",\"editions\":[],\"articles\":[],\"unknown\":1}")).isOk
 #guard !(decode 1024 (encode examplePacket ++ "\n")).isOk
 
 
@@ -225,7 +230,7 @@ run_cmd do
   let someEmpty : TimedRow Label Bindings :=
     { bare with row := { bare.row with value := some [] } }
   let details : Attachment :=
-    { syntaxRef := some `anchor
+    { syntaxRefs := [`anchor]
       controlledSubject := true
       scope := [("scope","actual")] }
   let richLabel : Label :=
@@ -322,6 +327,13 @@ private def checks : Bool := Id.run do
       !(PacketDomain.prepare "fixture" articleOrdinals (fun _ => none)).isOk do
     return false
   let input := encode packet
+  let old := {packet with schema := 3}
+  let oldWire := encode old
+  unless (match decode (64*1024*1024) oldWire with
+      | .error msg => msg == "unsupported schema"
+      | .ok _ => false) &&
+      !(verify (64*1024*1024) packet oldWire).isOk &&
+      !(old.toArticles "fixture" articleOrdinals (some ∘ reference)).isOk do return false
   -- The same spelling is not authority to change the typed variant.
   -- Malformed JSON constructors/fields must fail actual packet decoding.
   let wrongTag := input.replace "\"registered\"" "\"unrecognized-law-identity\""

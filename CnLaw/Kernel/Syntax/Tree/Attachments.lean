@@ -22,22 +22,40 @@ structure SyntaxLinks (source : Selected db key) where
   endpoints : Std.TreeMap Lean.Name (List Nat) Lean.Name.cmp
   appositionClaims : List (Nat × ConfirmedApposition)
 
+/-- Query the already certified named index, but only the specific names
+declared as structural endpoints on that actual node. A semantic model
+name sharing the node does not inherit endpoint authority. -/
+private def namedSyntaxEndpoints (index : Index Label V) (name : Lean.Name) : List Nat :=
+  let owner := index.nodes.back?.bind (·.row.names.head?)
+  let namedExact := index.named[name]?
+  let namedScoped := if name.getPrefix.isAnonymous then
+    owner.bind (fun o => index.named[o ++ name]?)
+  else none
+  ([namedExact,namedScoped].filterMap id).filter fun i =>
+    (index.nodes[i]?).any fun node =>
+      node.row.grammar.details.syntaxRefs.any fun anchorName =>
+        anchorName == name || owner.any (fun o => o ++ anchorName == name)
+
 def Selected.syntaxLinks (source : Selected db key) (allowTerms := false) :
     Except Failure (SyntaxLinks source) := do
   let mut endpoints : Std.TreeMap Lean.Name (List Nat) Lean.Name.cmp := {}
   let mut claims := []
-  for i in [:source.record.tree.index.nodes.size] do
+  let index := source.record.tree.index
+  for i in [:index.nodes.size] do
     let some node := Cursor.at? source i | throw .invalidTree
     let details := node.node.row.grammar.details
     let terms := if allowTerms then node.node.row.exports.filterMap (fun term =>
       match term with | .str _ suffix => some (Lean.Name.mkSimple suffix) | _ => none) else []
-    for name in (details.syntaxRef.toList ++ terms).eraseDups do
+    -- Native structural aliases are already in Index.named. Only aliases
+    -- absent at this exact position and optional term spellings need entries.
+    let remaining := details.syntaxRefs.filter fun name => !(namedSyntaxEndpoints index name).contains i
+    for name in (remaining ++ terms).eraseDups do
       endpoints := endpoints.insert name (i :: endpoints.getD name [])
     if let some edge := details.confirmedApposition then claims := (i,edge) :: claims
   return ⟨endpoints,claims.reverse⟩
 
 def SyntaxLinks.endpoint (links : SyntaxLinks s) (name : Lean.Name) : Except Failure (Cursor s) := do
-  match links.endpoints.getD name [] with
+  match (links.endpoints.getD name [] ++ namedSyntaxEndpoints s.record.tree.index name).eraseDups with
   | [] => throw .missingField
   | [id] =>
     let some node := Cursor.at? s id | throw .invalidTree
