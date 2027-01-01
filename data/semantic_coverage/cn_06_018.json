@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_06_018",
+    "article": "82",
+    "module": "CnLaw.Semantics.Social.LaborContract.FirstHireDoubleWage",
+    "theorem": "CnLaw.Semantics.FirstHireDoubleWage.anniversary_example"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "82",
+    "module": "CnLaw.Semantics.Social.LaborContract.FirstHireDoubleWage",
+    "theorem": "CnLaw.Semantics.FirstHireDoubleWage.assess_none_iff"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "82",
+    "module": "CnLaw.Semantics.Social.LaborContract.FirstHireDoubleWage",
+    "theorem": "CnLaw.Semantics.FirstHireDoubleWage.legacy_aligned_cutoff"
+  }
+]
