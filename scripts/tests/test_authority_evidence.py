@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from authority_evidence import edition_gap, mention, registration, report
-from citation_index import INDEX_PATH, article_key, target_key
+from citation_index import article_key, render_citation_index, target_key
+from corpus_manifest import load_corpus_manifest
+from dated_references import collect_repeal_rows
 from norm_sources import CorpusIndex
 from parsers import ArticleId, extract_refs_for_corpus
 
@@ -29,13 +31,19 @@ class AuthorityEvidenceTests(unittest.TestCase):
         cls.index = CorpusIndex()
         cls.data = report(cls.index)
         cls.rows = {r["source"]["edition"]: r for r in cls.data["interpretations"]}
+        current = {key: articles for key, articles in cls.index.parsed.items()
+                   if "historical_edition_of" not in cls.index.meta[key]}
+        refs = extract_refs_for_corpus(current)
+        editions = list(cls.index.meta.values())
+        _, repealed = collect_repeal_rows(editions, cls.index.parsed, current.keys())
+        cls.live_citation_index = json.loads(render_citation_index(editions, cls.index.parsed, refs, repealed))
 
     def test_cli_is_stable_and_covers_each_current_interpretation_once(self):
         cmd = [sys.executable, str(ROOT / "scripts/authority_evidence.py")]
         result = subprocess.check_output(cmd)
         self.assertEqual(result, subprocess.check_output(cmd))
         self.assertEqual(json.loads(result.decode("utf-8")), self.data)
-        manifest = json.loads((ROOT / "corpus/manifest.json").read_text(encoding="utf-8"))
+        manifest = load_corpus_manifest(ROOT)
         expected = sorted(m["id"] for m in manifest["corpora"] if m["norm_level"] == "judicialInterpretation")
         self.assertTrue(expected)
         self.assertEqual([r["source"]["edition"] for r in self.data["interpretations"]], expected)
@@ -45,7 +53,7 @@ class AuthorityEvidenceTests(unittest.TestCase):
             self.assertIn("procedure_and_document_number", row["unverified"])
 
     def test_account_for_indexed_edges_and_check_both_ends(self):
-        index = json.loads((ROOT / INDEX_PATH).read_text(encoding="utf-8"))
+        index = self.live_citation_index
         expected = {
             (r["source"]["corpus"], r["source"]["article"], r["source"]["paragraph"], t, address)
             for t, targets in index["incoming"].items()
