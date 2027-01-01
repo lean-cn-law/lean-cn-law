@@ -1,0 +1,80 @@
+[
+  {
+    "law_id": "cn_04_020",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.public_gap_iff"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.encouragement_target"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.further_gap_iff"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.general_gap_iff"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.training_without_preparation"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.scholarship_right_iff"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.same_school"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.host_scope_iff"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.practice_gap_iff"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.practice_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.survey_at_enterprise"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.social_practice_boundaries"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.preparation_practice_sources"
+  }
+]
