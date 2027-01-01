@@ -2,32 +2,22 @@
 
 [中文](../../../topics/economic/metrology-scope-compliance.md) · [Lean model](../../../../CnLaw/Semantics/Economic/Metrology/ApplicationScopeAndCompliance.lean) · [Mapping](../../mapping/economic/metrology-scope-compliance.md)
 
-Article 2 of the Metrology Law provides: 在中华人民共和国境内，建立计量基准器具、计量标准器具，进行计量检定，制造、修理、销售、使用计量器具，必须遵守本法。
+[Article 2 of the Metrology Law of the PRC](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_53e03a5515914e73a65e2f370907271e.html) (`cn_05_005`, amended 2018-10-26) requires compliance with the Law when any listed activity takes place within the territory of the PRC.
 
-## Sources and scope
+## Scope and duty
 
-- The Metrology Law of the PRC (`cn_05_005`, fifth amendment effective 2018-10-26).
-- Distinct from the existing `Metrology` modules; no duplication.
-- Not covered: specific assessment of territory, metrology activities and the duty of compliance.
+The five inputs are location and four groups of activity. The duty arises within the PRC if any one group applies.
 
-## Boundaries proved by the model
+The four groups are setting up a measurement standard of the highest order (计量基准器具), setting up another measurement standard (计量标准器具), carrying out metrological verification, and manufacturing, repairing, selling or using a measuring instrument. Any one of those last four acts suffices for the last group. That group is ruled out only when all four acts are ruled out.
 
-- **Article 2**: within the territory of the PRC ∧ establishes metrology benchmark instruments ∧ establishes metrology standard instruments ∧ conducts metrology verification ∧ manufactures, repairs, sells or uses measuring instruments ∧ must comply with this Law.
+A location outside the PRC or the absence of every listed activity rules out the trigger under Article 2. All remaining cases are undetermined unless both the location and at least one activity are confirmed. The output concerns the duty. It does not say whether the person complied.
 
 ## Examples and boundaries
 
-- Five-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- A person who only uses a measuring instrument within the PRC has the duty. Uncertainty about a different activity cannot cancel that result.
+- If all activities are ruled out, an unknown location does not change the negative result. A confirmed location outside the PRC also rules out the trigger even if an activity is unknown.
+- Within the PRC, if no activity is confirmed but at least one remains open, the result is undetermined. The same holds when an activity is confirmed but the location is unknown.
 
-## Questions for legal review
+## How to verify
 
-1. **“Within the territory”**: application in bonded zones, HK/Macau/Taiwan, etc.
-2. **“Metrology verification”**: scope of compulsory verification.
-
-## Scope and verification
-
-- Proofs establish logical consequences of the conditions in Article 2 on given facts; element and fact determination are external, and the model does not replace individual adjudication.
-- `lake build CnLaw.Semantics.Economic.Metrology.ApplicationScopeAndCompliance` passes.
-- `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
-- The model carries both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Economic.Metrology.ApplicationScopeAndCompliance.lean --check-downstream` generated 22 candidates (22 valid, 0 invalid), killed 22/22 and left 0 survivors.
-- `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+`lake build CnLaw.Semantics.Economic.Metrology.ApplicationScopeAndCompliance`

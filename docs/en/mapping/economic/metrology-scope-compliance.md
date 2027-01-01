@@ -1,17 +1,15 @@
 ## Metrology Law Art. 2: scope of application and duty of compliance
 
-The Metrology Law of the PRC (`cn_05_005`, fifth amendment effective 2018-10-26), Article 2: within the territory of the PRC, establishing metrology benchmark instruments or metrology standard instruments, conducting metrology verification, and manufacturing, repairing, selling or using measuring instruments must comply with this Law.
+[Article 2 of the Metrology Law of the PRC](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_53e03a5515914e73a65e2f370907271e.html) (`cn_05_005`, amended 2018-10-26) requires compliance with the Law when any listed activity takes place within the territory of the PRC.
 
 Module `CnLaw.Semantics.Economic.Metrology.ApplicationScopeAndCompliance`, namespace `CnLaw.Semantics.Economic.Metrology.ApplicationScopeAndCompliance`. Distinct from the existing `Metrology` modules; no duplication.
 
 | Provision | Conditions, consequences and limits | Proofs |
 | --- | --- | --- |
-| Article 2 (scope) | Within territory ∧ benchmark instruments ∧ standard instruments ∧ verification ∧ manufacture/repair/sale/use ∧ comply with Law → Article 2 satisfied. | `art2_application_scope_compliance_iff`, `art2_application_scope_compliance_negated_iff`, `art2_application_scope_compliance_edges` |
+| Article 2 (scope) | The five inputs are location and four groups of activity. The duty arises within the PRC if any one group applies. | `art2_application_scope_compliance_iff`, `art2_application_scope_compliance_negated_iff`, `art2_application_scope_compliance_edges` |
 
-**Outside this module.** The assessment of territory, metrology activities and the duty of compliance — all determined by external norms or facts.
+The four groups are setting up a measurement standard of the highest order (计量基准器具), setting up another measurement standard (计量标准器具), carrying out metrological verification, and manufacturing, repairing, selling or using a measuring instrument. Any one of those last four acts suffices for the last group. That group is ruled out only when all four acts are ruled out.
 
-**Scope note.** Article 2 is a five-way conjunction. The model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
-
-**Verification.** `lake build CnLaw.Semantics.Economic.Metrology.ApplicationScopeAndCompliance`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Economic.Metrology.ApplicationScopeAndCompliance.lean --check-downstream` (22 candidates: 22 valid, 0 invalid; killed 22/22, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+A location outside the PRC or the absence of every listed activity rules out the trigger under Article 2. All remaining cases are undetermined unless both the location and at least one activity are confirmed. The output concerns the duty. It does not say whether the person complied.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_05_005/articles/第002条.md`; national coverage entries are in [`data/semantic_coverage/metrology-scope-compliance.json`](../../../../data/semantic_coverage/metrology-scope-compliance.json).

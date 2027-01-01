@@ -2,32 +2,22 @@
 
 [English](../../en/topics/economic/metrology-scope-compliance.md) · [Lean 模型](../../../CnLaw/Semantics/Economic/Metrology/ApplicationScopeAndCompliance.lean) · [映射分片](../../mapping/economic/metrology-scope-compliance.md)
 
-《计量法》第2条规定：在中华人民共和国境内，建立计量基准器具、计量标准器具，进行计量检定，制造、修理、销售、使用计量器具，必须遵守本法。
+[《中华人民共和国计量法》第二条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_53e03a5515914e73a65e2f370907271e.html)（`cn_05_005`，2018-10-26 第五次修正）规定了何时必须遵守本法。
 
-## 法源与范围
+## 适用范围与遵守义务
 
-- 《中华人民共和国计量法》（cn_05_005，2018-10-26 第五次修正施行）。
-- 与既有 `Metrology` 模块不重复。
-- 未纳入：适用地域、各类计量活动与遵守本法义务的具体认定。
+五项输入包括地域和四类活动。地域在境内且任一类活动成立，就触发遵守本法的义务。
 
-## 模型核到的边界
+四类活动分别为建立计量基准器具、建立计量标准器具、进行计量检定和从事计量器具的制造、修理、销售或使用。最后一类中，任一行为成立就足够，四种行为都被排除才否定这一类。
 
-- **第2条**：在境内 ∧ 建立基准器具 ∧ 建立标准器具 ∧ 进行检定 ∧ 制造修理销售使用器具 ∧ 必须遵守本法。
+地域确定在境外，或者四类活动均被排除时，本条不触发义务。既不能确认境内有列举活动、又不能排除义务时，结论待核。判断对象是是否负有义务，实际履行情况另行查明。
 
 ## 算例与边界
 
-- 五要件合取：任一要件否定 → 否定；有未定 → 未定；全部成立 → 成立。
+- 在境内仅使用计量器具，即触发义务。其余活动即使还有待核项，也不影响结果。
+- 四类活动均被排除，地域待核也不触发本条。地域已确定在境外，某类活动待核也不触发。
+- 地域在境内，四类活动无一确定成立且至少一项待核，结果待核。活动已成立但地域待核，结果也待核。
 
-## 待法学复核的问题
+## 如何核验
 
-1. **“境内”**：保税区、港澳台等地域适用。
-2. **“计量检定”**：强制检定范围。
-
-## 范围与验证
-
-- 模型证明的是第2条所写条件在给定事实输入下的逻辑后果；要件与事实的认定由外部核定，不代替个案裁判。
-- `lake build CnLaw.Semantics.Economic.Metrology.ApplicationScopeAndCompliance`：通过。
-- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
-- 模型给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Economic/Metrology/ApplicationScopeAndCompliance.lean --check-downstream`：生成 22 个候选（22 有效、0 无效），拦截 22/22，存活 0 个。
-- 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
+`lake build CnLaw.Semantics.Economic.Metrology.ApplicationScopeAndCompliance`
