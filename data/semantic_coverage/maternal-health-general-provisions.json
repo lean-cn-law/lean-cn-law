@@ -1,0 +1,56 @@
+[
+  {
+    "law_id": "cn_06_011",
+    "article": "1",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions.art1_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "2",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions.art2_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "2",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions.art2_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions.art3_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions.art3_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "4",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions.art4_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "4",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions.art4_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions.art5_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions.art6_iff"
+  }
+]
