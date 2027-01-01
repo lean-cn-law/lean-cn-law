@@ -107,6 +107,23 @@
           ]
         },
         {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel",
+          "checks": [
+            "selectionItem4Review",
+            "selectionItem5Review",
+            "selectionItem6Review",
+            "selectionItem7Review",
+            "selectionItem8Review",
+            "selectionItem9Review",
+            "removalItem1Review",
+            "removalItem2Review",
+            "removalItem3Review",
+            "removalItem4Review",
+            "removalItem5Review",
+            "removalItem6Review"
+          ]
+        },
+        {
           "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers",
           "checks": [
             "listedItem10Review",
