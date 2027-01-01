@@ -1369,6 +1369,12 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
         self.assertEqual(len(report["articles"]), 1)
         art66 = report["articles"][0]
         self.assertEqual((art66["law"], art66["article"], art66["status"]), ("cn_01_001", 66, "complete"))
+        # Combined coverage retains the genuine independent legacy proof until
+        # the native owner has its own complete checked projection.
+        self.assertCountEqual(art66["owners"], [
+            "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm",
+            "CnLaw.Semantics.Constitution.«3-StateInstitutions».«066-StandingCommitteeDuration»",
+        ])
         self.assertEqual(art66["mapped"], art66["material"])
         self.assertEqual(art66["extracted"], art66["material"])
 
@@ -1380,7 +1386,9 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
     def test_real_constitution_native_tree_reports_unchecked_source(self):
         report = nf.run_fast_verification(
             "CnLaw/Semantics/Constitution/3-StateInstitutions/066-StandingCommitteeDuration.lean",
-            root=ROOT, articles=["66"])
+            # Audit native source alone here; combined co-owner coverage is
+            # checked above and cannot count as its independent projection.
+            root=ROOT, articles=["66"], include_co_owners=False)
         self.assertEqual(report["conformanceErrors"], [])
         self.assertEqual(report["projectionFailures"], [])
         self.assertEqual(report["missingArticles"], [])
