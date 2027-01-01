@@ -241,6 +241,36 @@ class HistoryQualificationTests(unittest.TestCase):
                     runner.main()
                 qualify.assert_not_called()
 
+    def test_profile_requires_separate_reviewed_mode(self):
+        from verification import history_qualification as runner, history_frontend_profile
+        env={"APPROVED_HISTORY_SHA":"a"*40,"CNLAW_HISTORY_PROFILE":"true","CNLAW_HISTORY_RESIDENT":"true"}
+        with patch.dict(os.environ,env,clear=True), patch.object(runner,"require_reviewed_source") as gate, \
+             patch.object(history_frontend_profile,"main") as qualify, patch.object(runner,"measure_history_compilation") as full:
+            runner.main();gate.assert_called_once();qualify.assert_called_once();full.assert_not_called()
+        for overrides in ({"CNLAW_HISTORY_RESIDENT":"false"},{"CNLAW_HISTORY_FULL_AB":"true"},
+                          {"CNLAW_HISTORY_SHARED_SEAL":"true"},{"CNLAW_HISTORY_PROFILE":"unknown"}):
+            with patch.dict(os.environ,{**env,**overrides},clear=True), patch.object(runner,"require_reviewed_source"), \
+                 patch.object(history_frontend_profile,"main") as qualify:
+                with self.assertRaisesRegex(ValueError,"profile"):
+                    runner.main()
+                qualify.assert_not_called()
+
+    def test_profile_cumulative_categories_and_actual_args(self):
+        from verification.history_frontend_profile import parse_exclusive_profile, profile_options
+        raw=b"cumulative profiling times:\n\tparsing 12.5ms\n\telaboration 0.5s\n\tlinting 1.25e-3s\n"
+        self.assertEqual(parse_exclusive_profile(raw),{"parsing":.0125,"elaboration":.5,"linting":.00125})
+        for bad in (b"parsing took 12ms",raw+raw,raw+b"\tparsing 1ms\n",
+                    b"cumulative profiling times:\n\tparsing 3ms\n",
+                    raw+b"unrecognized timing\n"):
+            with self.assertRaises(ValueError):
+                parse_exclusive_profile(bad)
+        self.assertEqual(profile_options(["-DmaxRecDepth=1000","/src.lean","-o","/out.olean"]),
+                         ["maxRecDepth=1000","profiler=true","profiler.threshold=1000000"])
+        for args in (["--plugin","/src.lean","-o","/out.olean"],
+                     ["-Dprofiler=false","/src.lean","-o","/out.olean"]):
+            with self.assertRaises(ValueError):
+                profile_options(args)
+
     def test_full_ab_requires_explicit_mode(self):
         from verification import history_qualification as runner
         for env, resident in (({}, False), ({}, True),

@@ -194,7 +194,7 @@ def resident_cpu_limit():
     import resident_broker
     return resident_broker.cpu_capacity(maximum=3)
 
-def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,compiler,workers=2,trim_header=False,shared=None):
+def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,compiler,workers=2,trim_header=False,shared=None,profile=False):
     # Same exact compiler adapter and same already-qualified private broker.
     # The actual Lake launcher owns all output, traces and build hashes.
     prepared_start=time.monotonic()
@@ -212,6 +212,7 @@ def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,
     if shared is not None:policy['sharedSourceSeal']=shared_policy
     check(not trim_header or resident,'trimmed header requires resident mode')
     if trim_header:policy['trimmedHeaderReuse']=True
+    if profile:policy['profileQualification']=True
     shim=private/'compile';env=dict(env)
     if resident:
         binary=root/'.lake/build/bin/cnlaw-static-resident'
@@ -313,7 +314,7 @@ def cold_receipts(paths,chosen,files,reports):
         else:warm+=1
     return dict(native_profile=native_phase_profile(reports),context_detail_seconds={k:sum(r["contextSeconds"][k] for r in reports) for k in ("resolve","region_prepare","other")},adapter_seconds={k:sum(r["adapterSeconds"][k] for r in reports) for k in ("context","queue","beforeLoad","afterLoad","outputs","other")},native_phase_seconds={k:sum(r["phaseNs"][i] for r in reports)/1e9 for i,k in enumerate(("frontend","olean","ilean","c"))},requested=len(paths),eligible=len(eligible),resident=len(names),ordinary_fallback=len(paths)-len(names),ordinary_comparisons=ordinary,warm_only=warm,trace_sha=fingerprint(traces),resident_receipts_sha=fingerprint(sorted(reports,key=lambda r:r['module'])),phase_seconds={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','resident')})
 
-def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False,shared=None):
+def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False,shared=None,profile=False):
     """Reviewed exact cold roster, no prewarmed or externally supplied native artifacts.
 
     Caller prepares actual dependencies, verifies absent outputs, then retains
@@ -327,6 +328,8 @@ def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False,
           (approval=="APPROVED_HISTORY_SHA" and os.getenv("CNLAW_HISTORY_RESIDENT")=="true") or
           (approval=="APPROVED_CORE_RESIDENT_SHA" and os.getenv("CNLAW_CORE_RESIDENT_REQUEST")=="true"))),
           "trimmed header requires reviewed Linux resident history/Core mode")
+    check(not profile or (approval=="APPROVED_HISTORY_SHA" and os.getenv("CNLAW_HISTORY_PROFILE")=="true"
+          and trim_header and shared is None and len(paths)==12),"explicit separate reviewed profile required")
     ctx=trusted_trial_context(os.environ,approval=approval)
     check(paths and len(paths)==len(set(paths)),'empty or duplicate cold source roster')
     started=time.monotonic()
@@ -343,7 +346,7 @@ def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False,
     with tempfile.TemporaryDirectory(prefix='lean-local-') as temp:
         private=P(temp).resolve();env=dict(os.environ,STATIC_JOB=str(private));chosen,headers,compiler=discover(paths,files,private,env,run_native);recognized=len(chosen);chosen=large_cohorts(grouped(chosen,headers,resident=trim_header));order=cold_order(paths,chosen)
         detection_done=time.monotonic()
-        launched=launch(private,env,files,seal,chosen,headers,order,'--cold',True,run_native,compiler,workers=workers,trim_header=trim_header,shared=shared)
+        launched=launch(private,env,files,seal,chosen,headers,order,'--cold',True,run_native,compiler,workers=workers,trim_header=trim_header,shared=shared,profile=profile)
         reports=[json.loads(q.read_bytes()) for q in private.glob('*.record.json')]
         receipt_started=time.monotonic()
         receipt=cold_receipts(paths,chosen,files,reports)
@@ -361,6 +364,9 @@ def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False,
                             final_detail_seconds=dict(receipts=receipts_ready-receipt_started,source_reseal_and_context=time.monotonic()-receipts_ready),
                             launch_preparation_detail_seconds=launched['preparation_detail_seconds'],launch_preparation_seconds=launched['preparation_seconds'],lake_seconds=launched['lake_seconds'],total_seconds=time.monotonic()-started,commit=ctx['candidate'],source=seal,adopted=False,trimmed_header_reuse=trim_header))
         print('Cold resident actual author build '+json.dumps(receipt,sort_keys=True),flush=True)
+        if profile:
+            from verification.history_frontend_profile import profile_actual
+            receipt['profile']=profile_actual(root,private,paths,files,reports,launched,compiler)
         return receipt
 
 def main():

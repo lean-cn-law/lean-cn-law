@@ -41,6 +41,7 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertRegex(header, r"history_resident:\n(?:        .+\n){2}        default: false\n        type: boolean")
         self.assertRegex(header, r"history_full_ab:\n(?:        .+\n){2}        default: false\n        type: boolean")
         self.assertRegex(header, r"history_shared_seal:\n(?:        .+\n){2}        default: false\n        type: boolean")
+        self.assertRegex(header, r"history_profile:\n(?:        .+\n){2}        default: false\n        type: boolean")
         self.assertEqual(workflow_permissions(header), ["permissions:\n  contents: read"])
         self.assertNotRegex(header, r"(?m)^  (pull_request|pull_request_target|push):")
         concurrency = header.split("\nconcurrency:\n", 1)[1].strip()
@@ -55,14 +56,18 @@ class ForkIsolationTests(unittest.TestCase):
             "cancel-in-progress: false")
         self.assertIn("resident_smoke_sha:", header)
         self.assertNotRegex(jobs["inventory"], r"(?m)^    needs:")
-        # Only the new sole exact official smoke mode runs independently;
-        # schedules and original manual/history/semantic requests retain inventory.
+        # Only sole exact official smoke/profile modes run independently;
+        # schedules and ordinary manual/history/semantic requests retain inventory.
         condition = jobs["inventory"].split("    if: >-", 1)[1].split("    runs-on:", 1)[0]
         self.assertEqual(" ".join(condition.split()),
             "${{ !(github.event_name == 'workflow_dispatch' && "
             "github.repository == 'lean-cn-law/lean-cn-law' && "
-            "inputs.resident_smoke_sha != '' && inputs.resident_smoke_sha == github.sha && "
-            "inputs.history_audit_sha == '' && inputs.semantic_audit_sha == '') }}")
+            "((inputs.resident_smoke_sha != '' && inputs.resident_smoke_sha == github.sha && "
+            "inputs.history_audit_sha == '' && inputs.semantic_audit_sha == '') || "
+            "(inputs.history_profile && inputs.history_resident && "
+            "!inputs.history_full_ab && !inputs.history_shared_seal && "
+            "inputs.history_audit_sha != '' && inputs.history_audit_sha == github.sha && "
+            "inputs.resident_smoke_sha == '' && inputs.semantic_audit_sha == ''))) }}")
         self.assertIn("scripts/check_semantics_conformance.py --inventory", jobs["inventory"])
         actual = jobs["history_qualification"].strip()
         expected = split_jobs(self.ci)[1]["history_qualification"].strip()
@@ -72,7 +77,8 @@ class ForkIsolationTests(unittest.TestCase):
                                     "github.event_name == 'workflow_dispatch' && github.repository == 'lean-cn-law/lean-cn-law' &&", 1)
         self.assertEqual(actual, expected.replace("    steps:",
             "      CNLAW_HISTORY_FULL_AB: ${{ inputs.history_full_ab }}\n"
-            "      CNLAW_HISTORY_SHARED_SEAL: ${{ inputs.history_shared_seal }}\n    steps:", 1))
+             "      CNLAW_HISTORY_SHARED_SEAL: ${{ inputs.history_shared_seal }}\n"
+            "      CNLAW_HISTORY_PROFILE: ${{ inputs.history_profile }}\n    steps:", 1))
         self.assertNotRegex(actual, r"(?i)\bsecrets\b|github\s*(?:\.\s*token|\[)|pull_request_target")
         self.assertNotIn("continue-on-error", actual)
         self.assertNotRegex(actual, r"(?m)^    (needs|environment):")
@@ -91,6 +97,7 @@ class ForkIsolationTests(unittest.TestCase):
             "      CNLAW_HISTORY_RESIDENT: ${{ inputs.history_resident }}\n", "").replace(
             "      CNLAW_HISTORY_FULL_AB: ${{ inputs.history_full_ab }}\n", "").replace(
             "      CNLAW_HISTORY_SHARED_SEAL: ${{ inputs.history_shared_seal }}\n", "").replace(
+            "      CNLAW_HISTORY_PROFILE: ${{ inputs.history_profile }}\n", "").replace(
             "    steps:", "      REGISTERED_SEMANTIC_TAGS: ${{ inputs.semantic_audit_tags }}\n"
             "      REGISTERED_SEMANTIC_SOURCES: ${{ inputs.semantic_audit_sources }}\n"
             "      REGISTERED_SEMANTIC_ORDINARY: ${{ inputs.semantic_audit_ordinary }}\n"

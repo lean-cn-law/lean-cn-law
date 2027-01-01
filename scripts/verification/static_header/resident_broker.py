@@ -350,7 +350,9 @@ class Broker:
             with self.region_lock:self.ledger.authenticate(plan)
             require(setup.resolve(strict=True)==setup and not setup.is_symlink() and compiler.bind(setup)==setup_receipt and source.resolve(strict=True)==source and compiler.h(source)==source_sha,'source/setup changed during call');after_seconds=time.monotonic()-post
             adapter=dict(context=queued-entered,queue=acquired-queued,beforeLoad=before_seconds,afterLoad=after_seconds,outputs=sum(r['outputSeconds'] for r in records));adapter['other']=max(0,time.monotonic()-entered-sum(adapter.values())-sum(r['seconds'] for r in records))
-            compiler.put(self.job/(compiler.sig(name)+'.record.json'),dict(module=name,key=key,argv=args,source=source_sha,setup=setup_receipt,records=records,adapterSeconds=adapter,phaseNs=info['phaseNs'],contextSeconds=dict(resolve=resolve_seconds,region_prepare=auth_seconds,other=max(0,queued-entered-resolve_seconds-auth_seconds))))
+            row=dict(module=name,key=key,argv=args,source=source_sha,setup=setup_receipt,records=records,adapterSeconds=adapter,phaseNs=info['phaseNs'],contextSeconds=dict(resolve=resolve_seconds,region_prepare=auth_seconds,other=max(0,queued-entered-resolve_seconds-auth_seconds)))
+            if self.policy.get('profileQualification') is True:row['profileLeanPath']=lean_path
+            compiler.put(self.job/(compiler.sig(name)+'.record.json'),row)
             return wire(0,sout,serr)
         except Exception as exc:
             with self.cv:self.failed=str(exc);self.cv.notify_all()

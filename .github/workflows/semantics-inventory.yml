@@ -34,6 +34,12 @@ on:
         default: false
         type: boolean
 
+      history_profile:
+        description: "Reviewed 12 real-author resident frontend exclusive profile only; separate diagnostic"
+        required: false
+        default: false
+        type: boolean
+
       semantic_audit_sha:
         description: "Reviewed exact commit SHA for registered Lean audit qualification (optional)"
         required: false
@@ -82,13 +88,17 @@ concurrency:
 jobs:
   inventory:
     # The existing advisory inventory still runs for all schedules, ordinary
-    # dispatches and history/semantic qualification. Only a sole, exact,
-    # reviewed smoke request selects the tiny independent job instead.
+    # dispatches and ordinary history/semantic qualification. Sole exact
+    # reviewed smoke or profile diagnostics select only their independent job.
     if: >-
       ${{ !(github.event_name == 'workflow_dispatch' &&
             github.repository == 'lean-cn-law/lean-cn-law' &&
-            inputs.resident_smoke_sha != '' && inputs.resident_smoke_sha == github.sha &&
-            inputs.history_audit_sha == '' && inputs.semantic_audit_sha == '') }}
+            ((inputs.resident_smoke_sha != '' && inputs.resident_smoke_sha == github.sha &&
+              inputs.history_audit_sha == '' && inputs.semantic_audit_sha == '') ||
+             (inputs.history_profile && inputs.history_resident &&
+              !inputs.history_full_ab && !inputs.history_shared_seal &&
+              inputs.history_audit_sha != '' && inputs.history_audit_sha == github.sha &&
+              inputs.resident_smoke_sha == '' && inputs.semantic_audit_sha == ''))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -156,6 +166,7 @@ jobs:
       CNLAW_HISTORY_RESIDENT: ${{ inputs.history_resident }}
       CNLAW_HISTORY_FULL_AB: ${{ inputs.history_full_ab }}
       CNLAW_HISTORY_SHARED_SEAL: ${{ inputs.history_shared_seal }}
+      CNLAW_HISTORY_PROFILE: ${{ inputs.history_profile }}
     steps:
       - uses: actions/checkout@v5
         with:

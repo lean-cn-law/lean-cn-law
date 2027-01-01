@@ -167,11 +167,16 @@ def stop_group(proc):
         except ProcessLookupError:pass
     proc.wait(timeout=10)
 
-def run_command(args,root,*,threads=1,allow_stale=False,soft=True,timeout=2400,label='build'):
+def run_command(args,root,*,threads=1,allow_stale=False,soft=True,timeout=2400,label='build',
+                max_group_rss=None,resource_floor=HARD_MEMORY,sample_interval=.5):
     if threads not in (1,2,3):raise ValueError('unsafe build thread admission')
+    if (type(resource_floor) is not int or resource_floor<HARD_MEMORY or
+            max_group_rss is not None and (type(max_group_rss) is not int or max_group_rss<=0) or
+            not .1<=sample_interval<=.5):
+        raise ValueError('invalid stricter resource limits')
     start=time.monotonic();memory=memory_snapshot()
     available=memory['available']
-    if available is None or available<ADMISSION:
+    if available is None or available<max(ADMISSION,2*resource_floor):
         print('Partition admission stop',json.dumps(memory),flush=True)
         raise ResourceStop('memory-admission',memory)
     # Only ordinary build diagnostics can stop a mixed proof/resource failure.
@@ -204,7 +209,8 @@ def run_command(args,root,*,threads=1,allow_stale=False,soft=True,timeout=2400,l
             if reader_errors:raise RuntimeError('cannot preserve ordinary diagnostic stream') from reader_errors[0]
             if observer and observer.actual is not None:reason='ordinary-lean-error'
             elif avail is None:reason='memory-metric-unavailable'
-            elif avail<HARD_MEMORY:reason='hard-memory'
+            elif avail<resource_floor:reason='hard-memory'
+            elif max_group_rss is not None and group['rss_sum']>max_group_rss:reason='hard-rss-cap'
             elif soft and threads>1:
                 low_samples=low_samples+1 if avail<SOFT_MEMORY else 0
                 if low_samples>=2:reason='soft-memory'
@@ -227,7 +233,7 @@ def run_command(args,root,*,threads=1,allow_stale=False,soft=True,timeout=2400,l
                 if reason in ('hard-memory','soft-memory','compiler-concurrency-overrun'):
                     raise ResourceStop(reason,detail)
                 raise RuntimeError(reason)
-            time.sleep(.5)
+            time.sleep(sample_interval)
     finally:
         if proc.poll() is None:stop_group(proc)
         if reader:reader.join(timeout=10)

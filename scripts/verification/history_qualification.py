@@ -143,8 +143,10 @@ def require_ab_parity(ordinary, candidate):
 
 
 def measure_history_compilation(targets: list[str], *, root: Path = ROOT, resident: bool = False,
-                                full_ab: bool = False) -> dict:
+                                full_ab: bool = False, profile: bool = False) -> dict:
     """Separate exact actual author compilation from its dependency/support build."""
+    if profile and (full_ab or not resident or os.environ.get("CNLAW_HISTORY_PROFILE")!="true"):
+        raise ValueError("explicit separate reviewed profile required")
     if full_ab and (not resident or os.environ.get("CNLAW_HISTORY_FULL_AB") != "true"):
         raise ValueError("full A/B requires explicit reviewed resident history mode")
     authors = [m for m in targets if m not in HISTORY_SUPPORT]
@@ -229,6 +231,11 @@ def measure_history_compilation(targets: list[str], *, root: Path = ROOT, reside
                     candidate_actual_trace_sha=seal(actual["traces"]),
                     ordinary_diagnostic_comparisons=resident_receipt["ordinary_comparisons"],
                     shared_source_seal=frontend.fingerprint(files))
+        elif profile:
+            resident_receipt=frontend.cold_resident_build(paths,execute,approval="APPROVED_HISTORY_SHA",
+                workers=workers,trim_header=True,profile=True)
+            if "profile" not in resident_receipt:
+                raise ValueError("missing actual exclusive profile receipt")
         else:
             # The exact protected Linux resident history path has passed full-roster
             # artifact/setup/diagnostic A/B. The ordinary path remains unchanged.
@@ -245,12 +252,14 @@ def measure_history_compilation(targets: list[str], *, root: Path = ROOT, reside
                "source_roster_sha": seal({p: digest(root / p) for p in paths}),
                "artifact_sha": seal({name: digest(path) for name, path in artifacts.items()}),
                "artifact_count": len(artifacts), "preparation_seconds": prepared - start,
-               "author_compile_wall_seconds": compiled - ready,
+               "author_compile_wall_seconds": resident_receipt["total_seconds"] if profile else compiled - ready,
                }
     if resident_receipt is not None:
         receipt["resident"] = resident_receipt
     if ab_receipt is not None:
         receipt["full_ab"] = ab_receipt
+    if profile:
+        receipt["profile_diagnostic_seconds"]=resident_receipt["profile"]["profile_total_seconds"]
     verified = time.monotonic()
     receipt["author_stock_and_inventory_seconds"] = verified - compiled
     # The original support and complete stock build remain mandatory.
@@ -263,6 +272,17 @@ def measure_history_compilation(targets: list[str], *, root: Path = ROOT, reside
 
 def main() -> None:
     require_reviewed_source(os.environ["APPROVED_HISTORY_SHA"], root=ROOT)
+    profile_mode=os.getenv("CNLAW_HISTORY_PROFILE","false")
+    if profile_mode not in ("true","false"):
+        raise ValueError("invalid reviewed profile qualification mode")
+    if profile_mode=="true":
+        if (os.getenv("CNLAW_HISTORY_RESIDENT")!="true" or
+                os.getenv("CNLAW_HISTORY_FULL_AB","false")!="false" or
+                os.getenv("CNLAW_HISTORY_SHARED_SEAL","false")!="false"):
+            raise ValueError("separate reviewed resident profile required")
+        from verification.history_frontend_profile import main as qualify_profile
+        qualify_profile()
+        return
     shared_mode=os.getenv("CNLAW_HISTORY_SHARED_SEAL","false")
     if shared_mode not in ("true","false"):
         raise ValueError("invalid reviewed shared history qualification mode")

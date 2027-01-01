@@ -138,6 +138,23 @@ class ResourceTests(unittest.TestCase):
  def test_ordinary_nonzero_return_cannot_become_success(self):
   with self.assertRaises(RuntimeError):
    r.recover_batch(['a','b'],2,lambda *_:3)
+ def test_stricter_profile_admission_without_invocation(self):
+  with patch.object(r,'memory_snapshot',return_value={'available':7*r.GIB}), patch.object(r.sp,'Popen') as spawn:
+   with self.assertRaises(r.ResourceStop):
+    r.run_command(['profile'],Path('.'),resource_floor=4*r.GIB,max_group_rss=5*r.GIB,sample_interval=.1)
+   spawn.assert_not_called()
+  with self.assertRaises(ValueError):
+   r.run_command(['profile'],Path('.'),resource_floor=0)
+ def test_profile_owned_rss_cap_is_fatal(self):
+  from unittest.mock import Mock
+  proc=Mock(pid=99);proc.poll.return_value=None
+  group={'rss_sum':6*r.GIB,'lean_count':1,'compiler_count':0}
+  with patch.object(r,'memory_snapshot',return_value={'available':10*r.GIB}), \
+       patch.object(r,'group_processes',return_value=group),patch.object(r.sp,'Popen',return_value=proc), \
+       patch.object(r,'stop_group') as stop:
+   with self.assertRaisesRegex(RuntimeError,'hard-rss-cap'):
+    r.run_command(['profile'],Path('.'),resource_floor=4*r.GIB,max_group_rss=5*r.GIB,sample_interval=.1)
+   stop.assert_called_with(proc)
  def test_reused_process_group_is_never_killed(self):
   from unittest.mock import Mock
   proc=Mock(pid=99)

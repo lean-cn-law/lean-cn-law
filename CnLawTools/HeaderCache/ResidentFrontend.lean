@@ -213,11 +213,23 @@ unsafe def serve : IO Unit := do
 
 end ResidentFrontend
 public unsafe def main (args : List String) : IO Unit := do
-  let [sysroot, manifest] := args | throw (IO.userError "expected trusted sysroot and reviewed pilot manifest or --stream")
+  let (sysroot, manifest, profiling) ← match args with
+    | [sysroot, manifest] => pure (sysroot, manifest, false)
+    | [sysroot, manifest, mode] =>
+      if mode == "--profile" && manifest != "--stream" then pure (sysroot, manifest, true)
+      else throw (IO.userError "invalid private profiling mode")
+    | _ => throw (IO.userError "expected trusted sysroot and reviewed pilot manifest or --stream")
   Lean.initSearchPath sysroot
   if manifest == "--stream" then return ← ResidentFrontend.serve
   let raw ← IO.FS.readFile manifest
-  let requests ← match Json.parse raw >>= fromJson? with
+  let requests : Array ResidentFrontend.Request ← match Json.parse raw >>= fromJson? with
     | .ok requests => pure requests
     | .error e => throw (IO.userError e)
+  if profiling then
+    unless requests.size == 12 && requests.all (fun req =>
+        req.options.contains "profiler=true" && req.options.contains "profiler.threshold=1000000") do
+      throw (IO.userError "expected exact private twelve-author cumulative profile")
   ResidentFrontend.run requests
+  -- The pinned Lean Shell uses this same native cumulative exclusive timer.
+  -- Only the separate diagnostic manifest emits it; the normal stream is unchanged.
+  if profiling then Lean.displayCumulativeProfilingTimes
