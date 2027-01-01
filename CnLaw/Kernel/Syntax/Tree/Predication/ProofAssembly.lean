@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Proof.SourceEvidence
 import Lean
 
 /-! Mechanical proof assembly for the original predicate walk. The
@@ -168,6 +169,54 @@ private def similarPremise (a b : Expr) : Bool :=
     | _,_ => true
   else a.getAppFn == b.getAppFn
 
+
+-- Normalize only structural list constructors and local aliases.
+-- The proof carries the equality transport; no selected record, tree,
+-- source model, or semantic reader is unfolded by a simp theorem.
+private def structuralListReceipt (term : Expr) : TermElabM Simp.Result := do
+  let rules ← ({} : SimpTheorems).addConst ``List.map_cons
+  let rules ← rules.addConst ``List.map_nil
+  let context ← Simp.mkContext
+    (config := { zetaDelta := true, proj := false, iota := false })
+    (simpTheorems := #[rules])
+  return (← Meta.simp term context).1
+
+private def matchStructuralReceipt (goal type proof : Expr) : TermElabM (Option Expr) := do
+  let left ← structuralListReceipt type
+  let right ← structuralListReceipt goal
+  if left.expr == right.expr || (← withReducible (isDefEq left.expr right.expr)) then
+    let checked ← left.mkEqMP proof
+    return some (← right.mkEqMPR checked)
+  return none
+
+-- The same selected coordinate may be hydrated by a different checked
+-- row proof. Transport the original singleton role-reader receipt
+-- through Cursor.eq_of_id rather than reducing the selected index.
+private def singletonRoleCursor (equation : Expr) : Option Expr := do
+  unless equation.isAppOfArity ``Eq 3 do none
+  let read := equation.getAppArgs[1]!
+  unless read.isAppOf ``Cursor.roleMeaningsIn do none
+  let args := read.getAppArgs
+  let cursors ← args[args.size-3]?
+  unless cursors.isAppOfArity ``List.cons 3 do none
+  let parts := cursors.getAppArgs
+  unless parts[2]!.isAppOfArity ``List.nil 1 do none
+  return parts[1]!
+
+private def matchSelectedRoleReceipt (goal type proof : Expr) : TermElabM (Option Expr) := do
+  let some actual := singletonRoleCursor type | return none
+  let some requested := singletonRoleCursor goal | return none
+  let requestedId ← mkAppM ``Cursor.id #[requested]
+  let identity ← mkAppM ``Cursor.eq_of_id #[actual,requested,← mkEqRefl requestedId]
+  let cursorType ← inferType actual
+  let changed ← withLocalDeclD `selectedRoleCursor cursorType fun cursor => do
+    let replaced := type.replace fun term => if term == actual then some cursor else none
+    let motive ← mkLambdaFVars #[cursor] replaced
+    mkAppM ``congrArg #[motive,identity]
+  let checked ← Meta.mkEqMP changed proof
+  let inferred ← inferType checked
+  matchStructuralReceipt goal inferred checked
+
 private def exactGeometryFact (goal : Expr) (facts : Array Expr) : TermElabM (Option Expr) := do
   let goal ← instantiateMVars goal
   for proof in facts do
@@ -179,6 +228,14 @@ private def exactGeometryFact (goal : Expr) (facts : Array Expr) : TermElabM (Op
       let saved ← Term.saveState
       let matched ← try withReducible (isDefEq type goal) catch _ => pure false
       if matched then return some proof
+      saved.restore
+      let saved ← Term.saveState
+      let normalized ← try matchStructuralReceipt goal type proof catch _ => pure none
+      if let some checked := normalized then return some checked
+      saved.restore
+      let saved ← Term.saveState
+      let transported ← try matchSelectedRoleReceipt goal type proof catch _ => pure none
+      if let some checked := transported then return some checked
       saved.restore
   return none
 
@@ -351,7 +408,10 @@ syntax (name := assembleDiscoveredWalkTerm) "assemble_discovered_walk "
     | `(assemble_discovered_walk $route, $fuel, $verb, $ids, [$cursors,*], $coordinates, [$facts,*]) =>
       let routeExpr ← instantiateMVars (← elabTermEnsuringType route
         (toTypeExpr (Option (List (Nat × Nat × List Nat × Bool)))))
-      let idsExpr ← instantiateMVars (← elabTermEnsuringType ids (toTypeExpr (List Nat)))
+      let idsExpr ← elabTermEnsuringType ids (toTypeExpr (List Nat))
+      Term.synthesizeSyntheticMVarsNoPostponing
+      let routeExpr ← instantiateMVars routeExpr
+      let idsExpr ← instantiateMVars idsExpr
       if routeExpr.hasFVar || idsExpr.hasFVar || routeExpr.hasMVar || idsExpr.hasMVar then
         throwError "actual predicate discovery and coordinates must be closed hints"
       let some actual ← evalExpr (Option (List (Nat × Nat × List Nat × Bool)))
@@ -383,6 +443,83 @@ syntax (name := assembleDiscoveredWalkTerm) "assemble_discovered_walk "
       let guarded ← withLocalDeclD `coordinates coordinateType fun checked =>
         mkLambdaFVars #[checked] assembled (usedOnly := false)
       return mkApp guarded coordinateProof
+    | _ => throwUnsupportedSyntax
+
+
+-- Proof-only assembly from the actual selected source index. The
+-- discovery coordinates themselves supply the sparse roster; authors
+-- do not write a node list, branch list, or local field/role proofs.
+syntax (name := assembleSourceWalkTerm) "assemble_source_walk "
+  term:max ", " term:max ", " term:max ", " term:max ", " term:max : term
+@[term_elab assembleSourceWalkTerm] meta unsafe def elabAssembleSourceWalk : TermElab :=
+  fun stx _expected => do
+    match stx with
+    | `(assemble_source_walk $route, $fuel, $selected, $index, $same) =>
+      let routeExpr ← elabTermEnsuringType route
+        (toTypeExpr (Option (List (Nat × Nat × List Nat × Bool))))
+      let indexExpr ← elabTermEnsuringType index
+        (mkApp2 (Lean.mkConst ``Index) (toTypeExpr Label) (toTypeExpr Bindings))
+      let source ← elabTerm selected none
+      let identity ← elabTerm same none
+      Term.synthesizeSyntheticMVarsNoPostponing
+      let routeExpr ← instantiateMVars routeExpr
+      let indexExpr ← instantiateMVars indexExpr
+      if routeExpr.hasFVar || routeExpr.hasMVar || indexExpr.hasFVar || indexExpr.hasMVar then
+        throwError "source proof discovery requires a closed actual trace and index"
+      let some actual ← evalExpr (Option (List (Nat × Nat × List Nat × Bool)))
+        (toTypeExpr (Option (List (Nat × Nat × List Nat × Bool)))) routeExpr |
+        throwError "original predicate reader did not discover a successful walk"
+      let some first := actual.head? | throwError "original predicate reader discovered no step"
+      let ids := (actual.flatMap fun (current,parent,children,_) =>
+        current :: parent :: children).eraseDups
+      let rows ← sourceCursorRoster indexExpr (toExpr ids) source identity
+      let points := rows.map fun (id,_,cursor) => (id,cursor)
+      let verb ← cursorForDiscovery points first.1
+      let accept ← elabTerm (← `(fun meaning : SourceAtomicMeaning =>
+        meaning.isPredicateMarker || meaning.isLinguisticModal)) none
+      let mut facts ← sourceGeometryReceipts indexExpr identity rows accept
+      -- Existing terminal scope theorem only gives an empty inherited
+      -- scope when the selected root really has no parent. No default.
+      for (_,_,cursor) in rows do
+        let parent ← mkAppM ``Cursor.parent? #[cursor]
+        let cursorType ← inferType cursor
+        let noneCursor ← mkAppOptM ``Option.none #[some cursorType]
+        let absent ← mkEq parent noneCursor
+        if let some checked ← exactGeometryFact absent facts then
+          let attachment ← mkAppM ``AttachmentChoice #[source]
+          let noneAttachment ← mkAppOptM ``Option.none #[some attachment]
+          let inherited ← mkAppM ``Cursor.inheritedDistributiveClauseScopes_noParent
+            #[cursor,verb,noneAttachment,checked]
+          facts := facts.push inherited
+      let spare ← elabTerm fuel (some (Lean.mkConst ``Nat))
+      let steps ← generateWalkReceipts verb actual points facts
+      let some last := steps.back? | throwError "original predicate discovery returned no steps"
+      unless last.finished do throwError "original predicate discovery did not finish"
+      assembleChecked spare last (steps.toList.reverse.drop 1)
+    | _ => throwUnsupportedSyntax
+
+
+-- Other proof consumers may request a specific checked source field or
+-- role proposition from the very same generated receipt inventory.
+syntax (name := assembleSourceFactTerm) "assemble_source_fact "
+  term:max ", " term:max ", " term:max ", " term:max ", " term:max : term
+@[term_elab assembleSourceFactTerm] meta unsafe def elabAssembleSourceFact : TermElab :=
+  fun stx expected => do
+    match stx with
+    | `(assemble_source_fact $index, $ids, $selected, $same, $accept) =>
+      let some goal := expected | throwError "source fact requires an explicit checked proposition"
+      let indexExpr ← elabTermEnsuringType index
+        (mkApp2 (Lean.mkConst ``Index) (toTypeExpr Label) (toTypeExpr Bindings))
+      let idsExpr ← elabTermEnsuringType ids (toTypeExpr (List Nat))
+      let source ← elabTerm selected none
+      let identity ← elabTerm same none
+      let roleFilter ← elabTermEnsuringType accept (some (← elabType (← `(SourceAtomicMeaning → Bool))))
+      Term.synthesizeSyntheticMVarsNoPostponing
+      let indexExpr ← instantiateMVars indexExpr
+      let idsExpr ← instantiateMVars idsExpr
+      let rows ← sourceCursorRoster indexExpr idsExpr source identity
+      let facts ← sourceGeometryReceipts indexExpr identity rows roleFilter
+      solveGeometryPremise goal facts
     | _ => throwUnsupportedSyntax
 
 end CnLaw.Syntax.Static

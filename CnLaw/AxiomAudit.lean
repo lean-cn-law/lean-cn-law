@@ -571,6 +571,22 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.predicateWalkStep_subjectlessSentence
 #print axioms CnLaw.Syntax.Static.predicateWalk_fromDone
 #print axioms CnLaw.Syntax.Static.predicateWalk_fromNext
+-- CnLaw.Kernel.Syntax.Tree.Proof.SourceEvidence
+#print axioms CnLaw.Syntax.Static.Corpus.registryFor_checkedLocalRecords
+#print axioms CnLaw.Syntax.Static.Corpus.registryFor_checkedTemplatePoints
+#print axioms CnLaw.Syntax.Static.Corpus.registryFor_selectedPoint
+#print axioms CnLaw.Syntax.Static.Cursor.annotationAbsent
+#print axioms CnLaw.Syntax.Static.Cursor.annotationFromModality
+#print axioms CnLaw.Syntax.Static.Cursor.annotationFromNoMeaning
+#print axioms CnLaw.Syntax.Static.Cursor.auxiliaryAbsentFromCategory
+#print axioms CnLaw.Syntax.Static.Cursor.auxiliaryAbsentFromKnownCategory
+#print axioms CnLaw.Syntax.Static.Cursor.parentAbsentFromIndex
+#print axioms CnLaw.Syntax.Static.Cursor.parentFromIndex
+#print axioms CnLaw.Syntax.Static.Index.CheckedSparseRows.locatedAt
+#print axioms CnLaw.Syntax.Static.Index.CheckedSparseRows.lookupAt
+#print axioms CnLaw.Syntax.Static.Index.CheckedSparseRows.project
+#print axioms CnLaw.Syntax.Static.Index.CheckedSparseRows.single
+#print axioms CnLaw.Syntax.Static.Selected.cursors_fromProjection
 -- CnLaw.Kernel.Syntax.Tree.Qualification
 #print axioms CnLaw.Syntax.Static.AscribedAction.conclusion_status
 #print axioms CnLaw.Syntax.Static.AscribedStatutoryConduct.fulfilled_iff

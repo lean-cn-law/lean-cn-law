@@ -73,6 +73,7 @@
     {"file": "tests/fixtures/authoring/syntax/StaticComputedReadingStrings.lean", "tag": "static-computed-reading-strings", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/NativeBodySource.lean", "tag": "native-body-source", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/NativePredicateViewpoint.lean", "tag": "native-predicate-viewpoint", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeSourceEvidence.lean", "tag": "native-source-evidence", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/NativeGeometryRegression.lean", "tag": "native-geometry-regression", "replay": false},
     {"file": "tests/fixtures/authoring/editions/EditionCommencementGaps.lean", "tag": "edition-commencement-gaps", "replay": false},
     {"file": "tests/fixtures/authoring/editions/RetainedWindows.lean", "tag": "retained-windows", "replay": false},

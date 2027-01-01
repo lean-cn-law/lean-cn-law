@@ -717,9 +717,13 @@ example {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
   have generatedControls (coordinates :
       ([verb,parent,marker,target,root,punctuation] : List (Cursor s)).map (·.id) =
         [10,11,12,13,14,15]) : True := by
+    let sameParent := parent
+    have mappedChildren : sameParent.children =
+        some ([marker,verb,target].map (fun c : Cursor s => c)) := by
+      simpa only [sameParent,List.map_cons,List.map_nil] using children
     have generated := assemble_discovered_walk discoveredTrace, 0, verb, [10,11,12,13,14,15],
       [verb,parent,marker,target,root,punctuation], coordinates,
-      [verbCategory,verbDependency,verbAdjunction,noController,noModal,parentFound,parentCategory,children,
+      [verbCategory,verbDependency,verbAdjunction,noController,noModal,parentFound,parentCategory,mappedChildren,
        markerCategory,markerDependency,markerAdjunction,targetCategory,targetDependency,targetAdjunction,
        roleRead,parentDependency,parentAdjunction,parentController,parentModal,rootFound,rootCategory,
        rootDependency,rootModal,rootChildren,punctCategory,punctDependency,punctAdjunction,noInherited]
@@ -759,6 +763,13 @@ example {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
          markerCategory,markerDependency,markerAdjunction,targetCategory,targetDependency,targetAdjunction,
          roleRead,parentDependency,parentAdjunction,parentController,parentModal,rootFound,rootCategory,
          rootDependency,rootModal,rootChildren,punctCategory,punctDependency,punctAdjunction]
+    fail_if_success
+      have invalid := assemble_discovered_walk discoveredWrongShape, 0, verb, [10,11,12,13,14,15],
+        [verb,parent,marker,target,root,punctuation], coordinates,
+        [verbCategory,verbDependency,verbAdjunction,noController,noModal,parentFound,parentCategory,mappedChildren,
+         markerCategory,markerDependency,markerAdjunction,targetCategory,targetDependency,targetAdjunction,
+         roleRead,parentDependency,parentAdjunction,parentController,parentModal,rootFound,rootCategory,
+         rootDependency,rootModal,rootChildren,punctCategory,punctDependency,punctAdjunction,noInherited]
     trivial
   trivial
 
