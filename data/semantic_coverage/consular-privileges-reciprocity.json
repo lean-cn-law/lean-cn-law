@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_019",
+    "article": "26",
+    "module": "CnLaw.Semantics.Constitutional.ConsularPrivileges.Reciprocity",
+    "theorem": "CnLaw.Semantics.Constitutional.ConsularPrivileges.Reciprocity.art26_reciprocity_iff"
+  }
+]
