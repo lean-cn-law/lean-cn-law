@@ -1,0 +1,56 @@
+[
+  {
+    "law_id": "cn_04_030",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms.art16_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms.art16_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms.art16_paragraph3_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms.art17_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms.art18_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms.art18_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms.art21_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "22",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms.art22_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.CivilianFirearms.art24_iff"
+  }
+]
