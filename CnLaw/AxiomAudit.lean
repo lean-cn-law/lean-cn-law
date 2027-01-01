@@ -241,6 +241,8 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Normative.Conditions
 #print axioms CnLaw.Syntax.ConditionAssessment.exception_status
 #print axioms CnLaw.Syntax.ConditionAssessment.group_status
+#print axioms CnLaw.Syntax.ConditionFormula.evaluate_exception
+#print axioms CnLaw.Syntax.ConditionFormula.evaluate_group
 -- CnLaw.Kernel.Normative.Norm
 #print axioms CnLaw.Coverage.complete_of_readComplete
 #print axioms CnLaw.Coverage.exists_read_of_readComplete

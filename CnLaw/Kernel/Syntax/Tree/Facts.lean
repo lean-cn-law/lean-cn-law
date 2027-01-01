@@ -526,6 +526,18 @@ def Hit.conditionPlan {E : Type} {db : Registry E} {key : ProvisionId}
   let (plan,inputs) ← h.conditionInputs
   return ⟨plan,inputs⟩
 
+/-- One derived formula and its actual ordered source operands. -/
+structure PreparedGroupingAlternative {E : Type} {db : Registry E} {key : ProvisionId}
+    (s : Selected db key) where
+  private mk ::
+  key : Lean.Name
+  formula : ConditionFormula
+  inputs : List (ConditionInput s)
+
+def PreparedGroupingAlternative.located {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (a : PreparedGroupingAlternative s) : LocatedConditionPlan s :=
+  ⟨⟨fun facts => a.formula.evaluate facts,a.inputs.map (·.name)⟩,a.inputs⟩
+
 /-- A hypothetical grouping roster prepared from one actual selected source.
 Only the actual author declaration can produce this data. It certifies
 source/operand identity, not adoption of a reading or a case fact. -/
@@ -535,7 +547,12 @@ structure PreparedGroupingReadings {E : Type} {db : Registry E} {key : Provision
   roster : GroupingReadings
   anchor : Nat
   governingScope : Nat
-  plans : List (Lean.Name × LocatedConditionPlan s)
+  alternatives : List (PreparedGroupingAlternative s)
+
+def PreparedGroupingReadings.plans {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (group : PreparedGroupingReadings s) :
+    List (Lean.Name × LocatedConditionPlan s) :=
+  group.alternatives.map fun a => (a.key,a.located)
 
 /-- The declared grouping is on the actual source node. A governing source
 scope can include additional common premises but cannot replace the group
@@ -556,13 +573,14 @@ def Hit.declaredGroupingPlans {E : Type} [DecidableEq E] {db : Registry E}
     let spec := alternative.program.program
     let target ← query s spec.target
     unless target.id == anchor.id do throw .wrongSource
-    let .ok located := root.cursor.locatedConditionInputs
-        (interpretGroupReadingLocated root target spec.operation) | throw .invalidTree
-    let (plan,inputs) := located
+    let .ok (formula,locations) := interpretGroupReadingFormulaLocated root target spec.operation |
+      throw .invalidTree
+    let plan : CompiledCondition Facts := ⟨fun facts => formula.evaluate facts,locations.map Prod.fst⟩
+    let .ok inputs := root.cursor.readConditionLocations plan locations | throw .invalidTree
     unless plan.inputs == baseline.plan.inputs &&
         inputs.map (fun input => (input.name,input.owner.id,input.binding.id)) == positions do
       throw .wrongSource
-    return (alternative.key, (⟨plan,inputs⟩ : LocatedConditionPlan s))
+    return (⟨alternative.key,formula,inputs⟩ : PreparedGroupingAlternative s)
   return ⟨roster,anchor.id,root.id,plans⟩
 
 /-- Reading the actual operand locations checks their identities and geometry,

@@ -545,9 +545,28 @@ def interpretAssessmentLocatedAt (id : Nat) (node : Occurrence Grammar Value)
     ConditionAssessment.group ConditionAssessment.withException id node located true).map
       (Option.map fun plan => (plan.active ConditionAssessment.withException,plan.inputLocations))
 
+private def CompiledCondition.formulaStatus (formula : CompiledCondition Facts ConditionFormula) :
+    CompiledCondition Facts :=
+  let actual := formula.evaluate (fun _ => .undetermined)
+  ⟨fun facts => actual.evaluate facts,formula.inputs⟩
+
+private def ConditionScope.formulaStatus (scope : ConditionScope ConditionFormula) :
+    ConditionScope FactStatus :=
+  ⟨CompiledCondition.formulaStatus scope.premise,scope.exceptionPlan.map CompiledCondition.formulaStatus,
+    scope.inputLocations⟩
+
+private def formulaScopeAt (index : Index Grammar Value) (id : Nat)
+    (node : Occurrence Grammar Value) (located : index.nodes[id]? = some node)
+    (collectLocations : Bool := false) (branch : Option Nat := none)
+    (groupReading : Option (Nat × ConditionGrouping) := none) :
+    Except ConditionError (ConditionScope ConditionFormula) := do
+  let some scope ← scopeAtUsingLocated index (fun input _ => ConditionFormula.atom input)
+      ConditionFormula.group ConditionFormula.withException id node located collectLocations
+      branch groupReading | throw .missingRoot
+  return scope
+
 private def scopeAt (hit : Hit s name) : Except ConditionError (ConditionScope FactStatus) :=
-  scopeAtUsing (fun input facts => facts input) ConditionGrouping.evaluate
-    (fun premise exception => premise.and exception.not) hit
+  (formulaScopeAt s.record.tree.index hit.id hit.node hit.located).map ConditionScope.formulaStatus
 
 /-- The same one-fold condition preparation retains the ordinary premise
 and exception separately. The active result is the usual shared algebra. -/
@@ -561,11 +580,8 @@ def interpret (hit : Hit s name) : Except ConditionError (CompiledCondition Fact
 No second traversal or guess from the lexical binding locates an operand. -/
 private def interpretScopeLocatedAt (index : Index Grammar Value) (id : Nat)
     (node : Occurrence Grammar Value) (located : index.nodes[id]? = some node) :
-    Except ConditionError (ConditionScope FactStatus) := do
-  let some scope ← scopeAtUsingLocated index (fun input facts => facts input) ConditionGrouping.evaluate
-      (fun premise exception => premise.and exception.not) id node located true |
-    throw .missingRoot
-  return scope
+    Except ConditionError (ConditionScope FactStatus) :=
+  (formulaScopeAt index id node located true).map ConditionScope.formulaStatus
 
 def interpretScopeLocated (hit : Hit s name) : Except ConditionError (ConditionScope FactStatus) :=
   interpretScopeLocatedAt s.record.tree.index hit.id hit.node hit.located
@@ -616,15 +632,13 @@ def compileConditionStatusIndex (index : Index Grammar Value) (name : Lean.Name)
   match located : index.nodes[id]? with
   | none => throw .invalidScope
   | some node =>
-    let some scope ← scopeAtUsingLocated index (fun input facts => facts input) ConditionGrouping.evaluate
-      (fun premise exception => premise.and exception.not) id node located |
-      throw .missingRoot
-    return scope.activeStatusPlan
+    let scope ← formulaScopeAt index id node located
+    return scope.formulaStatus.activeStatusPlan
 
 theorem interpret_status_index (hit : Hit s name) :
     interpret hit = compileConditionStatusIndex s.record.tree.index name := by
   symm
-  simp [interpret,interpretScope,scopeAt,scopeAtUsing,compileConditionStatusIndex,
+  simp [interpret,interpretScope,scopeAt,compileConditionStatusIndex,
     hit.bound,ConditionScope.activeStatusPlan,Except.map,bind,Except.bind]
   split
   · rename_i outside
@@ -635,11 +649,9 @@ theorem interpret_status_index (hit : Hit s name) :
   · rename_i node found
     have sameNode := Option.some.inj (found.symm.trans hit.located)
     subst node
-    cases folded : scopeAtUsingLocated s.record.tree.index (fun input facts => facts input)
-        ConditionGrouping.evaluate (fun premise exception => premise.and exception.not)
-        hit.id hit.node hit.located with
+    cases folded : formulaScopeAt s.record.tree.index hit.id hit.node hit.located with
     | error issue => rfl
-    | ok scope => cases scope <;> rfl
+    | ok scope => rfl
 
 /-- Select one actual positive condition alternative, retaining its common
 ancestors, unrelated alternatives and exceptions. The branch must be a
@@ -658,22 +670,29 @@ private def branchUsing {Result : Type} {branchName : Lean.Name}
 
 def interpretBranchLocated {branchName : Lean.Name} (root : Hit s name) (branch : Hit s branchName) :
     Except ConditionError (CompiledCondition Facts × List (Lean.Name × Nat)) := do
-  let scope ← branchUsing (fun input facts => facts input) ConditionGrouping.evaluate
-    (fun premise exception => premise.and exception.not) root branch
-  return (scope.active (fun premise exception => premise.and exception.not),scope.inputLocations)
+  let scope ← branchUsing (fun input _ => ConditionFormula.atom input)
+    ConditionFormula.group ConditionFormula.withException root branch
+  return (scope.formulaStatus.activeStatusPlan,scope.inputLocations)
 
 /-- Hypothetical grouping reading at one actual selected occurrence. This
 does not authenticate a reading declaration or confer a legal judgment.
 The common fold supplies the original source operands and exact locations. -/
+def interpretGroupReadingFormulaLocated {groupName : Lean.Name} (root : Hit s name)
+    (target : Hit s groupName) (operation : ConditionGrouping) :
+    Except ConditionError (ConditionFormula × List (Lean.Name × Nat)) := do
+  unless root.node.start ≤ target.node.start && target.id ≤ root.id do throw .invalidScope
+  let scope ← formulaScopeAt s.record.tree.index root.id root.node root.located true
+    none (some (target.id,operation))
+  let plan := scope.active ConditionFormula.withException
+  return (plan.evaluate (fun _ => .undetermined),scope.inputLocations)
+
+/-- Existing query interface, now evaluated from the same canonical
+first-order source program rather than an opaque per-reading closure. -/
 def interpretGroupReadingLocated {groupName : Lean.Name} (root : Hit s name)
     (target : Hit s groupName) (operation : ConditionGrouping) :
     Except ConditionError (CompiledCondition Facts × List (Lean.Name × Nat)) := do
-  unless root.node.start ≤ target.node.start && target.id ≤ root.id do throw .invalidScope
-  let some scope ← scopeAtUsingLocated s.record.tree.index (fun input facts => facts input)
-    ConditionGrouping.evaluate (fun premise exception => premise.and exception.not)
-    root.id root.node root.located true none (some (target.id,operation)) |
-    throw .missingRoot
-  return (scope.active (fun premise exception => premise.and exception.not),scope.inputLocations)
+  let (formula,locations) ← interpretGroupReadingFormulaLocated root target operation
+  return (⟨fun facts => formula.evaluate facts,locations.map Prod.fst⟩,locations)
 
 def interpretBranch {branchName : Lean.Name} (root : Hit s name) (branch : Hit s branchName) :
     Except ConditionError (CompiledCondition Facts) :=

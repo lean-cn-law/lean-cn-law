@@ -33,6 +33,72 @@ def ConditionGrouping.evaluate (group : ConditionGrouping)
   | .all => rest.foldl FactStatus.and first
   | .any => rest.foldl FactStatus.or first
 
+/-- A source condition is immutable first-order data. A grouping reading
+can therefore be compared symbolically without re-evaluating the selected
+archive or enumerating any factual domain. -/
+inductive ConditionFormula where
+  | atom (name : Lean.Name)
+  | conjunction (left right : ConditionFormula)
+  | disjunction (left right : ConditionFormula)
+  | negation (value : ConditionFormula)
+  deriving DecidableEq, Repr
+
+namespace ConditionFormula
+
+def evaluate (facts : Lean.Name → FactStatus) : ConditionFormula → FactStatus
+  | .atom name => facts name
+  | .conjunction a b => (evaluate facts a).and (evaluate facts b)
+  | .disjunction a b => (evaluate facts a).or (evaluate facts b)
+  | .negation a => (evaluate facts a).not
+
+def group : ConditionGrouping → ConditionFormula → List ConditionFormula → ConditionFormula
+  | .all, head, rest => rest.foldl .conjunction head
+  | .any, head, rest => rest.foldl .disjunction head
+  | .not inner, head, rest => .negation (group inner head rest)
+
+def withException (premise exception : ConditionFormula) : ConditionFormula :=
+  .conjunction premise (.negation exception)
+
+private theorem evaluate_conjunction_fold (facts : Lean.Name → FactStatus)
+    (head : ConditionFormula) (rest : List ConditionFormula) :
+    evaluate facts (rest.foldl .conjunction head) =
+      (rest.map (evaluate facts)).foldl FactStatus.and (evaluate facts head) := by
+  induction rest generalizing head with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.foldl_cons, List.map_cons]
+    rw [ih]
+    rfl
+
+private theorem evaluate_disjunction_fold (facts : Lean.Name → FactStatus)
+    (head : ConditionFormula) (rest : List ConditionFormula) :
+    evaluate facts (rest.foldl .disjunction head) =
+      (rest.map (evaluate facts)).foldl FactStatus.or (evaluate facts head) := by
+  induction rest generalizing head with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.foldl_cons, List.map_cons]
+    rw [ih]
+    rfl
+
+/-- Symbolic construction commutes with the original three-valued group
+algebra for arbitrary facts and any operand list. -/
+theorem evaluate_group (facts : Lean.Name → FactStatus) (operation : ConditionGrouping)
+    (head : ConditionFormula) (rest : List ConditionFormula) :
+    evaluate facts (group operation head rest) =
+      operation.evaluate (evaluate facts head) (rest.map (evaluate facts)) := by
+  induction operation with
+  | all => exact evaluate_conjunction_fold facts head rest
+  | any => exact evaluate_disjunction_fold facts head rest
+  | not inner ih =>
+    simp only [group, evaluate, ConditionGrouping.evaluate, ih]
+
+theorem evaluate_exception (facts : Lean.Name → FactStatus) (premise exception : ConditionFormula) :
+    evaluate facts (withException premise exception) =
+      (evaluate facts premise).and (evaluate facts exception).not := rfl
+
+end ConditionFormula
+
 /-- Status and the source observations needed to explain an unresolved
 condition. Resolved subgroups contribute no pending premises. -/
 structure ConditionAssessment where

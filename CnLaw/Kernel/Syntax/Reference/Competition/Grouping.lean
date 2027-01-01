@@ -63,19 +63,43 @@ structure PreparedGroupingCase (group : PreparedGroupingReadings s) (T : Type) w
   single-event API; a composite case records its typed raw evidence here. -/
   scopedEvidence : Option (ScopedGroupingEvidence T) := none
 
-/-- The same original compiled source fold, checked against each actual
-alternative's exact owner roster. Statuses come only from the private
-canonical input readers, not from caller-supplied input-name truth values. -/
+/-- Freeze the selected source fold and exact input-owner roster once.
+This mathematical program cannot construct a case certificate or assert
+that hypothetical statuses are actual observed evidence. -/
+structure PreparedGroupingProgram where
+  private mk ::
+  anchors : List (Lean.Name × Nat)
+  formulas : List (Lean.Name × ConditionFormula)
+
+private def checkedGroupingProgram (group : PreparedGroupingReadings s)
+    (anchors : List (Lean.Name × Nat)) : Except Failure PreparedGroupingProgram := do
+  let plans ← group.alternatives.mapM fun alternative => do
+    let plan := alternative.located
+    let source ← plan.certify (plan.inputs.map (·.owner))
+    unless source.site == s.record.site && source.anchors == anchors do throw .wrongSource
+    return (alternative.key,alternative.formula)
+  unless plans.map (·.1) == group.roster.keys do throw .wrongSource
+  return ⟨anchors,plans⟩
+
+/-- The one original compiled source fold on an ordered exact input roster. -/
+def PreparedGroupingProgram.evaluate (program : PreparedGroupingProgram)
+    (values : List FactStatus) : Except Failure (List (Lean.Name × FactStatus)) := do
+  unless program.anchors.length == values.length do throw .conflict
+  let inputs := (program.anchors.map (·.1)).zip values
+  let value := fun field => ((inputs.find? fun input => input.1 == field).map (·.2)).getD .undetermined
+  return program.formulas.map fun (name,formula) => (name,formula.evaluate value)
+
 private def evaluateGroupingInputs (group : PreparedGroupingReadings s)
     (inputs : List GroupingInputStatus) : Except Failure (List (Lean.Name × FactStatus)) := do
-  let statuses ← group.plans.mapM fun (name,plan) => do
-    let source ← plan.certify (plan.inputs.map (·.owner))
-    unless source.site == s.record.site &&
-        source.anchors == inputs.map (fun input => (input.name,input.anchor)) do throw .wrongSource
-    let value := fun field => ((inputs.find? fun input => input.name == field).map (·.status)).getD .undetermined
-    return (name,source.plan.evaluate value)
-  unless statuses.map (·.1) == group.roster.keys do throw .wrongSource
-  return statuses
+  let prepared ← checkedGroupingProgram group (inputs.map (fun input => (input.name,input.anchor)))
+  prepared.evaluate (inputs.map (·.status))
+
+/-- The same source program for mathematical equivalence, without the case
+evidence API. The first canonical plan fixes the exact source anchor roster. -/
+def PreparedGroupingReadings.mathematicalProgram (group : PreparedGroupingReadings s) :
+    Except Failure PreparedGroupingProgram := do
+  let some (_,first) := group.plans.head? | throw .missingEvidence
+  checkedGroupingProgram group (first.inputs.map fun operand => (operand.name,operand.owner.id))
 
 /-- Same existing evidence and source certificate readers for every
 alternative. A changed input, owner, event or role cannot be hidden by
@@ -212,10 +236,7 @@ construct PreparedGroupingCase or a competition certificate. It exists for
 legacy mathematical equivalence theorems, not for legal case judgments. -/
 def PreparedGroupingReadings.abstractStatuses (group : PreparedGroupingReadings s)
     (values : List FactStatus) : Except Failure (List (Lean.Name × FactStatus)) := do
-  let some (_,first) := group.plans.head? | throw .missingEvidence
-  unless first.inputs.length == values.length do throw .conflict
-  evaluateGroupingInputs group ((first.inputs.zip values).map (fun (operand,status) =>
-    ⟨operand.name,operand.owner.id,status⟩))
+  (← group.mathematicalProgram).evaluate values
 
 /-- A bounded quantitative result of the actual same conditional source.
 A quantitative phrase somewhere in the sentence is not enough: both
