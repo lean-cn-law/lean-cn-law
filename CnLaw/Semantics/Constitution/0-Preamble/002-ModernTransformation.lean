@@ -8,53 +8,11 @@ formalized_article preamble
   retained_from .enacted1982
   source body
   where
-  | S paragraph2.sentence1 source "2[1]" retained_from .enacted1982 through .amended1999
+  | S paragraph2.sentence1 source "2[1]" retained_from .enacted1982
     | NOUN .obl
-      | NUM "一八四〇" .nummod => model historicalNumber : CnLaw.Quantitative.OrdinalIndex := ⟨1840⟩
-      | NOUN "年" => model yearUnit : CnLaw.Quantitative.Unit := .calendarYear
-      | ADP "以后" .case => model afterReference : Tense.Connective.Relation := .after
-    | PUNCT "，"
-    | NOUN .nsubj
-      | ADJ "封建" .amod => model feudalQualifier : ObjectId := ⟨"cn.preamble.feudalPoliticalStructure"⟩
-      | PART "的" .case
-      | PROPN "中国" => use_term preamble.paragraph1.sentence1.historicalChinaTerm as historicalChina
-    | VERB
-      | ADV "逐渐" .advmod => model gradualChange : LexicalPredicateModifier := .gradualChange
-      | VERB "变成" => model transformPoliticalStructure : ObjectId := ⟨"cn.preamble.transformPoliticalStructure"⟩
-      | NOUN
-        | ADJ .amod
-          | ADJ "半殖民地" => model semiColonial : ObjectId := ⟨"cn.preamble.semiColonialCondition"⟩
-          | PUNCT "、"
-          | ADJ "半封建" .conj => model semiFeudal : ObjectId := ⟨"cn.preamble.semiFeudalCondition"⟩
-        | PART "的" .case
-        | NOUN "国家" => use_term preamble.paragraph1.sentence1.stateTerm as stateType
-    | PUNCT "。"
-
-  | S paragraph2.sentence1 source "2[1]" retained_from .amended2004 through .amended2004
-    | NOUN .obl
-      | NUM "一八四０" .nummod => model historicalNumber : CnLaw.Quantitative.OrdinalIndex := ⟨1840⟩
-      | NOUN "年" => model yearUnit : CnLaw.Quantitative.Unit := .calendarYear
-      | ADP "以后" .case => model afterReference : Tense.Connective.Relation := .after
-    | PUNCT "，"
-    | NOUN .nsubj
-      | ADJ "封建" .amod => model feudalQualifier : ObjectId := ⟨"cn.preamble.feudalPoliticalStructure"⟩
-      | PART "的" .case
-      | PROPN "中国" => use_term preamble.paragraph1.sentence1.historicalChinaTerm as historicalChina
-    | VERB
-      | ADV "逐渐" .advmod => model gradualChange : LexicalPredicateModifier := .gradualChange
-      | VERB "变成" => model transformPoliticalStructure : ObjectId := ⟨"cn.preamble.transformPoliticalStructure"⟩
-      | NOUN
-        | ADJ .amod
-          | ADJ "半殖民地" => model semiColonial : ObjectId := ⟨"cn.preamble.semiColonialCondition"⟩
-          | PUNCT "、"
-          | ADJ "半封建" .conj => model semiFeudal : ObjectId := ⟨"cn.preamble.semiFeudalCondition"⟩
-        | PART "的" .case
-        | NOUN "国家" => use_term preamble.paragraph1.sentence1.stateTerm as stateType
-    | PUNCT "。"
-
-  | S paragraph2.sentence1 source "2[1]" retained_from .amended2018
-    | NOUN .obl
-      | NUM "一八四○" .nummod => model historicalNumber : CnLaw.Quantitative.OrdinalIndex := ⟨1840⟩
+      | NUM "一八四〇" .nummod through .amended1999 => model historicalNumber : CnLaw.Quantitative.OrdinalIndex := ⟨1840⟩
+      | NUM "一八四０" .nummod retained_from .amended2004 through .amended2004 => model historicalNumber : CnLaw.Quantitative.OrdinalIndex := ⟨1840⟩
+      | NUM "一八四○" .nummod retained_from .amended2018 => model historicalNumber : CnLaw.Quantitative.OrdinalIndex := ⟨1840⟩
       | NOUN "年" => model yearUnit : CnLaw.Quantitative.Unit := .calendarYear
       | ADP "以后" .case => model afterReference : Tense.Connective.Relation := .after
     | PUNCT "，"

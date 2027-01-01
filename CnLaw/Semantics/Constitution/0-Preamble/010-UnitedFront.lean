@@ -39,8 +39,9 @@ formalized_article preamble
             | NOUN "力量" => model eligibleForces : ObjectId := ⟨"cn.preamble.unitableForces"⟩
     | PUNCT "。"
 
-  | S paragraph10.sentence2 source "10[2]" retained_from .enacted1982 through .amended1999
-    | NOUN "在长期的革命和建设过程中" .obl => model historicalPeriod : ObjectId := ⟨"cn.preamble.revolutionConstructionPeriod"⟩
+  | S paragraph10.sentence2 source "10[2]" retained_from .enacted1982
+    | NOUN "在长期的革命和建设过程中" .obl through .amended2004 => model historicalPeriod : ObjectId := ⟨"cn.preamble.revolutionConstructionPeriod"⟩
+    | NOUN "在长期的革命、建设、改革过程中" .obl retained_from .amended2018 => model historicalPeriod : ObjectId := ⟨"cn.preamble.revolutionConstructionReformPeriod"⟩
     | PUNCT "，"
     | S
       | VERB
@@ -66,95 +67,9 @@ formalized_article preamble
           | PUNCT "，"
           | VERB .adjunction .acl
             | VERB "包括" => model includeParticipants : ObjectId := ⟨"cn.preamble.includePatrioticUnitedFrontParticipants"⟩
-            | NOUN "全体社会主义劳动者、拥护社会主义的爱国者和拥护祖国统一的爱国者" .obj => model memberScope : ObjectId := ⟨"cn.preamble.frontMembershipScope1982"⟩
-            | PART "的" .case
-          | ADJ "广泛" .amod => model broadScope : LexicalModifier := .broadScope
-          | PART "的" .case
-          | NOUN "爱国统一战线" => model unitedFront : ObjectId := ⟨"cn.preamble.patrioticUnitedFront"⟩
-    | PUNCT "，"
-    | S .conj
-      | NOUN "这个统一战线" .nsubj => model referredFront := preamble.paragraph10.sentence2.unitedFront
-      | VERB
-        | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
-        | ADV "继续" .advmod => model continuation1 : Aspect.Phasal := .continuation
-        | VERB
-          | VERB "巩固" => model consolidateFront : ObjectId := ⟨"cn.preamble.consolidatePatrioticUnitedFront"⟩
-          | CCONJ "和"
-          | VERB "发展" .conj => model developFront : ObjectId := ⟨"cn.preamble.developPatrioticUnitedFront"⟩
-    | PUNCT "。"
-
-  | S paragraph10.sentence2 source "10[2]" retained_from .amended2004 through .amended2004
-    | NOUN "在长期的革命和建设过程中" .obl => model historicalPeriod : ObjectId := ⟨"cn.preamble.revolutionConstructionPeriod"⟩
-    | PUNCT "，"
-    | S
-      | VERB
-        | ADV "已经" .advmod => model perfect1 : Aspect.ViewpointType := .perfect
-        | VERB "结成" => model formFront : ObjectId := ⟨"cn.preamble.formPatrioticUnitedFront"⟩
-        | NOUN .obj
-          | VERB .adjunction .acl
-            | ADP .adjunction .obl
-              | ADP "由"
-              | PROPN "中国共产党" .obl => use_term preamble.paragraph5.sentence1.cpcTerm as party
-            | VERB "领导" => model leadFront : ObjectId := ⟨"cn.preamble.leadPatrioticUnitedFront"⟩
-            | PART "的" .case
-          | PUNCT "，"
-          | VERB .adjunction .acl
-            | VERB "有" => model participationExists : CnLaw.LegalModel.ScopeQuantifier := .existential
-            | S .ccomp
-              | NOUN .nsubj
-                | NOUN "各民主党派" => model democraticParties : ObjectId := ⟨"cn.preamble.democraticParties"⟩
-                | CCONJ "和"
-                | NOUN "各人民团体" .conj => model peoplesGroups : ObjectId := ⟨"cn.preamble.peoplesGroups"⟩
-              | VERB "参加" => model participateFront : ObjectId := ⟨"cn.preamble.participatePatrioticUnitedFront"⟩
-            | PART "的" .case
-          | PUNCT "，"
-          | VERB .adjunction .acl
-            | VERB "包括" => model includeParticipants : ObjectId := ⟨"cn.preamble.includePatrioticUnitedFrontParticipants"⟩
-            | NOUN "全体社会主义劳动者、社会主义事业的建设者、拥护社会主义的爱国者和拥护祖国统一的爱国者" .obj => model memberScope : ObjectId := ⟨"cn.preamble.frontMembershipScope2004"⟩
-            | PART "的" .case
-          | ADJ "广泛" .amod => model broadScope : LexicalModifier := .broadScope
-          | PART "的" .case
-          | NOUN "爱国统一战线" => model unitedFront : ObjectId := ⟨"cn.preamble.patrioticUnitedFront"⟩
-    | PUNCT "，"
-    | S .conj
-      | NOUN "这个统一战线" .nsubj => model referredFront := preamble.paragraph10.sentence2.unitedFront
-      | VERB
-        | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
-        | ADV "继续" .advmod => model continuation1 : Aspect.Phasal := .continuation
-        | VERB
-          | VERB "巩固" => model consolidateFront : ObjectId := ⟨"cn.preamble.consolidatePatrioticUnitedFront"⟩
-          | CCONJ "和"
-          | VERB "发展" .conj => model developFront : ObjectId := ⟨"cn.preamble.developPatrioticUnitedFront"⟩
-    | PUNCT "。"
-
-  | S paragraph10.sentence2 source "10[2]" retained_from .amended2018
-    | NOUN "在长期的革命、建设、改革过程中" .obl => model historicalPeriod : ObjectId := ⟨"cn.preamble.revolutionConstructionReformPeriod"⟩
-    | PUNCT "，"
-    | S
-      | VERB
-        | ADV "已经" .advmod => model perfect1 : Aspect.ViewpointType := .perfect
-        | VERB "结成" => model formFront : ObjectId := ⟨"cn.preamble.formPatrioticUnitedFront"⟩
-        | NOUN .obj
-          | VERB .adjunction .acl
-            | ADP .adjunction .obl
-              | ADP "由"
-              | PROPN "中国共产党" .obl => use_term preamble.paragraph5.sentence1.cpcTerm as party
-            | VERB "领导" => model leadFront : ObjectId := ⟨"cn.preamble.leadPatrioticUnitedFront"⟩
-            | PART "的" .case
-          | PUNCT "，"
-          | VERB .adjunction .acl
-            | VERB "有" => model participationExists : CnLaw.LegalModel.ScopeQuantifier := .existential
-            | S .ccomp
-              | NOUN .nsubj
-                | NOUN "各民主党派" => model democraticParties : ObjectId := ⟨"cn.preamble.democraticParties"⟩
-                | CCONJ "和"
-                | NOUN "各人民团体" .conj => model peoplesGroups : ObjectId := ⟨"cn.preamble.peoplesGroups"⟩
-              | VERB "参加" => model participateFront : ObjectId := ⟨"cn.preamble.participatePatrioticUnitedFront"⟩
-            | PART "的" .case
-          | PUNCT "，"
-          | VERB .adjunction .acl
-            | VERB "包括" => model includeParticipants : ObjectId := ⟨"cn.preamble.includePatrioticUnitedFrontParticipants"⟩
-            | NOUN "全体社会主义劳动者、社会主义事业的建设者、拥护社会主义的爱国者、拥护祖国统一和致力于中华民族伟大复兴的爱国者" .obj => model memberScope : ObjectId := ⟨"cn.preamble.frontMembershipScope2018"⟩
+            | NOUN "全体社会主义劳动者、拥护社会主义的爱国者和拥护祖国统一的爱国者" .obj through .amended1999 => model memberScope : ObjectId := ⟨"cn.preamble.frontMembershipScope1982"⟩
+            | NOUN "全体社会主义劳动者、社会主义事业的建设者、拥护社会主义的爱国者和拥护祖国统一的爱国者" .obj retained_from .amended2004 through .amended2004 => model memberScope : ObjectId := ⟨"cn.preamble.frontMembershipScope2004"⟩
+            | NOUN "全体社会主义劳动者、社会主义事业的建设者、拥护社会主义的爱国者、拥护祖国统一和致力于中华民族伟大复兴的爱国者" .obj retained_from .amended2018 => model memberScope : ObjectId := ⟨"cn.preamble.frontMembershipScope2018"⟩
             | PART "的" .case
           | ADJ "广泛" .amod => model broadScope : LexicalModifier := .broadScope
           | PART "的" .case
