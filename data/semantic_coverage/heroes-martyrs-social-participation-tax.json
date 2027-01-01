@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_02_045",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.SocialParticipationAndTaxPreference",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.SocialParticipationAndTaxPreference.art20_social_participation_iff"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.SocialParticipationAndTaxPreference",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.SocialParticipationAndTaxPreference.art20_social_participation_negated_iff"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.SocialParticipationAndTaxPreference",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.SocialParticipationAndTaxPreference.art20_independent_of_participation"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.SocialParticipationAndTaxPreference",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.SocialParticipationAndTaxPreference.art20_donation_tax_preference_iff"
+  }
+]
