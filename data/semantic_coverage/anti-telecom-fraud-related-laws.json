@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "49",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.RelatedLaws",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.RelatedLaws.art49_related_laws_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "49",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.RelatedLaws",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.RelatedLaws.art49_candidate_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "49",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.RelatedLaws",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.RelatedLaws.art49_gap_without_target"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "49",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.RelatedLaws",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.RelatedLaws.art49_no_gap"
+  }
+]
