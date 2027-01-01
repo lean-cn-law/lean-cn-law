@@ -96,6 +96,8 @@ def edition_meteorological_facilities_protection_regulation_2016_02_06 : CnLaw.E
 
 def edition_migrant_worker_wage_payment_regulation_2019_12_30 : CnLaw.Edition.Reference := ⟨"migrant_worker_wage_payment_regulation", "2019-12-30"⟩
 
+def edition_minor_online_protection_regulation_2023_10_16 : CnLaw.Edition.Reference := ⟨"minor_online_protection_regulation", "2023-10-16"⟩
+
 def edition_museum_regulation_2015_02_09 : CnLaw.Edition.Reference := ⟨"museum_regulation", "2015-02-09"⟩
 
 def edition_network_data_security_regulation_2024_09_24 : CnLaw.Edition.Reference := ⟨"network_data_security_regulation", "2024-09-24"⟩
@@ -159,6 +161,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_medical_security_fund_regulation_2021_01_15,
   edition_meteorological_facilities_protection_regulation_2016_02_06,
   edition_migrant_worker_wage_payment_regulation_2019_12_30,
+  edition_minor_online_protection_regulation_2023_10_16,
   edition_museum_regulation_2015_02_09,
   edition_network_data_security_regulation_2024_09_24,
   edition_online_consumer_interp1_2022_02_15,
@@ -294,6 +297,9 @@ def review_meteorological_facilities_protection_regulation_2016_02_06_26_1 : Rev
 def review_migrant_worker_wage_payment_regulation_2019_12_30_64_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_migrant_worker_wage_payment_regulation_2019_12_30 ⟨64, 0⟩ "1" "本条例自2020年5月1日起施行。"), ⟨[⟨.corpus "migrant_worker_wage_payment_regulation", 20200501, .commencement⟩]⟩, true⟩
 
+def review_minor_online_protection_regulation_2023_10_16_60_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_minor_online_protection_regulation_2023_10_16 ⟨60, 0⟩ "1" "本条例自2024年1月1日起施行。"), ⟨[⟨.corpus "minor_online_protection_regulation", 20240101, .commencement⟩]⟩, true⟩
+
 def review_museum_regulation_2015_02_09_47_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_museum_regulation_2015_02_09 ⟨47, 0⟩ "1" "本条例自2015年3月20日起施行。"), ⟨[⟨.corpus "museum_regulation", 20150320, .commencement⟩]⟩, true⟩
 
@@ -368,6 +374,7 @@ def reviewed : List ReviewedValidity := [
   review_medical_security_fund_regulation_2021_01_15_50_1,
   review_meteorological_facilities_protection_regulation_2016_02_06_26_1,
   review_migrant_worker_wage_payment_regulation_2019_12_30_64_1,
+  review_minor_online_protection_regulation_2023_10_16_60_1,
   review_museum_regulation_2015_02_09_47_1,
   review_network_data_security_regulation_2024_09_24_64_1,
   review_online_consumer_interp1_2022_02_15_20_1,

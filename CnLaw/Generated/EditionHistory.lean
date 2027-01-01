@@ -19,6 +19,7 @@ def editionVersion_beijing_social_insurance_bases_2026 : Version := ⟨"beijing_
 def editionVersion_beneficial_ownership_measures : Version := ⟨"beneficial_ownership_measures", "beneficial_ownership_measures", "38cc3aafbfa4605f6e1b92bf10385f4864b54e90ae259eca4cb19eccfe6fb425", 20241101, none⟩
 def editionVersion_bride_price_rules : Version := ⟨"bride_price_rules", "bride_price_rules", "f36d2b6017fba3b17f2946870a7e9348947f01425528120204aa45bb61590067", 20240201, none⟩
 def editionVersion_cac_cross_border_flows_2024 : Version := ⟨"cac_cross_border_flows_2024", "cac_cross_border_flows_2024", "abc89b1b431b0763a362c263bebe9204f7cb54ba8a54bbc50552389b07d55770", 20240322, none⟩
+def editionVersion_certified_public_accountants_law_2027 : Version := ⟨"certified_public_accountants_law_2027", "certified_public_accountants_law_2027", "b772d52bc8fb98baa43b1fedb1037c18ec2e3a44ae571a48ce742a4a005c0eed", 19940101, none⟩
 def editionVersion_child_labor_prohibition : Version := ⟨"child_labor_prohibition", "child_labor_prohibition", "7929bfd2a46ff2e937fb247ff6d322c2a2f8a66f5b55ffe151e2a83de34d2cf0", 20021201, none⟩
 def editionVersion_civil_code_contract_general_interp : Version := ⟨"civil_code_contract_general_interp", "civil_code_contract_general_interp", "9a15da3cb76ee45cdd967d18c28cf3222a7fec0cf07752fb5486e3a29249e7d8", 20231205, none⟩
 def editionVersion_civil_code_contracts : Version := ⟨"civil_code_contracts", "civil_code_contracts", "364c933616570b699df229b796c8f6aa85d89587c9963d4c97fba6b80aa97363", 20210101, none⟩
@@ -52,6 +53,7 @@ def editionVersion_credit_reporting_regulation : Version := ⟨"credit_reporting
 def editionVersion_criminal_law_general : Version := ⟨"criminal_law_general", "criminal_law_general", "0128ce021a6855201cf43d80729eecd80dd25be0210b4a8afc84df6e5f310527", 20240301, none⟩
 def editionVersion_detention_center_regulation : Version := ⟨"detention_center_regulation", "detention_center_regulation", "91eff192088642ef76afdfbd957b5f126c8517312c182de83c6d9bf3928c1895", 20120401, none⟩
 def editionVersion_disability_allowance_measures : Version := ⟨"disability_allowance_measures", "disability_allowance_measures", "76b8d461d5352502cd2e3977aa91fac3c0b0468246d1d8687363adcf06dca0c4", 20250101, none⟩
+def editionVersion_drug_medical_food_ad_review_measures : Version := ⟨"drug_medical_food_ad_review_measures", "drug_medical_food_ad_review_measures", "abaf7effbdc8028b051b53d3f6632166f883aad89c93cd607f9b95bdb31f2f76", 20200301, none⟩
 def editionVersion_earthquake_forecast_administration_regulation : Version := ⟨"earthquake_forecast_administration_regulation", "earthquake_forecast_administration_regulation", "a1e5b5e6b41c6a917c6bb3cd8e6cc618e639c411d6fe1012cca35dc32278d86e", 19981217, none⟩
 def editionVersion_ecological_punitive_interp : Version := ⟨"ecological_punitive_interp", "ecological_punitive_interp", "c08b96845875f2b417069feec124525dae9005f472412931c05aceee18bce633", 20260815, none⟩
 def editionVersion_ecological_tort_interp : Version := ⟨"ecological_tort_interp", "ecological_tort_interp", "83a825a10a3574030d37295d97e0da71e4f6de586ffaeca7da09e5a67a5b223a", 20260815, none⟩
@@ -76,6 +78,7 @@ def editionVersion_government_procurement_query_complaint_measures : Version := 
 def editionVersion_government_procurement_regulation : Version := ⟨"government_procurement_regulation", "government_procurement_regulation", "54a88edc94c7d719752ca966726ccdcb8edd23b23ee9e8e7ec5d84a07471801b", 20150301, none⟩
 def editionVersion_gradual_retirement_decision : Version := ⟨"gradual_retirement_decision", "gradual_retirement_decision", "6329e98d80b0f91a3ce0ac2b235acdc88633dddb7bf767a5029da7152e59540f", 20250101, none⟩
 def editionVersion_heat_prevention_measures : Version := ⟨"heat_prevention_measures", "heat_prevention_measures", "31936bc6750db090f456b7654a114ca02148a7fa964ed3a219e54250a03645f9", 20120629, none⟩
+def editionVersion_highway_safety_protection_regulation : Version := ⟨"highway_safety_protection_regulation", "highway_safety_protection_regulation", "3077135218d5952436b60c8bb75dcb5095725427d66456e2f6ffa52f448bb129", 20110701, none⟩
 def editionVersion_iit_transition_notice : Version := ⟨"iit_transition_notice", "iit_transition_notice", "0507edc23dae7ba9acdf9219229a9ef35e0ec310d40a58cc36909396f67acb3e", 20190101, none⟩
 def editionVersion_illegal_employment_compensation : Version := ⟨"illegal_employment_compensation", "illegal_employment_compensation", "108e613da01b8e3717a78d6c094e9b5793a958dbe3fa0ecef3a4274979fed23f", 20110101, none⟩
 def editionVersion_income_tax_impl : Version := ⟨"income_tax_impl", "income_tax_impl", "a446e421817436caf81febc10edf2b320f9a74a7c30779f57624f47803003b43", 20190101, none⟩
@@ -104,6 +107,7 @@ def editionVersion_medical_security_fund_regulation : Version := ⟨"medical_sec
 def editionVersion_meteorological_facilities_protection_regulation : Version := ⟨"meteorological_facilities_protection_regulation", "meteorological_facilities_protection_regulation", "08ae1cc6751333c604c22fb36a048277233ab137e16c8679eb21adca9891d5a7", 20121201, none⟩
 def editionVersion_migrant_worker_wage_payment_regulation : Version := ⟨"migrant_worker_wage_payment_regulation", "migrant_worker_wage_payment_regulation", "90a68184ecd110661fad81bbf472e0375eb0f3520f008afd6b16ce46dac734a1", 20200501, none⟩
 def editionVersion_mineral_resources_interp : Version := ⟨"mineral_resources_interp", "mineral_resources_interp", "04a399788b506e07d37b96a09001e407d2556050babe70f0f76820b450695de8", 20260201, none⟩
+def editionVersion_minor_online_protection_regulation : Version := ⟨"minor_online_protection_regulation", "minor_online_protection_regulation", "9ebcfaa63f0709bdfff66c1b6f2ca62cc5a6f79efe3c2981e6ed7e45dcd8443a", 20240101, none⟩
 def editionVersion_museum_regulation : Version := ⟨"museum_regulation", "museum_regulation", "c6faa500246711b4435b10b291ae72d84f190d11031e6ae7e705ea80516e7ef4", 20150320, none⟩
 def editionVersion_network_data_security_regulation : Version := ⟨"network_data_security_regulation", "network_data_security_regulation", "6ad4c1309f8b533e5c3d26162293d71ca84bdcecabd22080360afcb3bf43b300", 20250101, none⟩
 def editionVersion_occupational_annuity_measures : Version := ⟨"occupational_annuity_measures", "occupational_annuity_measures", "d2e198a14ea17c5bf74330f0e8a9bff44d4925c252830150dda97144391ae5c8", 20141001, none⟩
@@ -193,6 +197,7 @@ def versions : List Version := [
   editionVersion_beneficial_ownership_measures,
   editionVersion_bride_price_rules,
   editionVersion_cac_cross_border_flows_2024,
+  editionVersion_certified_public_accountants_law_2027,
   editionVersion_child_labor_prohibition,
   editionVersion_civil_code_contract_general_interp,
   editionVersion_civil_code_contracts,
@@ -226,6 +231,7 @@ def versions : List Version := [
   editionVersion_criminal_law_general,
   editionVersion_detention_center_regulation,
   editionVersion_disability_allowance_measures,
+  editionVersion_drug_medical_food_ad_review_measures,
   editionVersion_earthquake_forecast_administration_regulation,
   editionVersion_ecological_punitive_interp,
   editionVersion_ecological_tort_interp,
@@ -250,6 +256,7 @@ def versions : List Version := [
   editionVersion_government_procurement_regulation,
   editionVersion_gradual_retirement_decision,
   editionVersion_heat_prevention_measures,
+  editionVersion_highway_safety_protection_regulation,
   editionVersion_iit_transition_notice,
   editionVersion_illegal_employment_compensation,
   editionVersion_income_tax_impl,
@@ -278,6 +285,7 @@ def versions : List Version := [
   editionVersion_meteorological_facilities_protection_regulation,
   editionVersion_migrant_worker_wage_payment_regulation,
   editionVersion_mineral_resources_interp,
+  editionVersion_minor_online_protection_regulation,
   editionVersion_museum_regulation,
   editionVersion_network_data_security_regulation,
   editionVersion_occupational_annuity_measures,

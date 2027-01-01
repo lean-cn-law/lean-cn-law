@@ -530,6 +530,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.bride_price_rules_numbering_ok
 #print axioms CnLaw.Generated.cac_cross_border_flows_2024_increasing_ok
 #print axioms CnLaw.Generated.cac_cross_border_flows_2024_numbering_ok
+#print axioms CnLaw.Generated.certified_public_accountants_law_2027_increasing_ok
+#print axioms CnLaw.Generated.certified_public_accountants_law_2027_numbering_ok
 #print axioms CnLaw.Generated.child_labor_prohibition_increasing_ok
 #print axioms CnLaw.Generated.child_labor_prohibition_numbering_ok
 #print axioms CnLaw.Generated.civil_code_contract_general_interp_increasing_ok
@@ -596,6 +598,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.detention_center_regulation_numbering_ok
 #print axioms CnLaw.Generated.disability_allowance_measures_increasing_ok
 #print axioms CnLaw.Generated.disability_allowance_measures_numbering_ok
+#print axioms CnLaw.Generated.drug_medical_food_ad_review_measures_increasing_ok
+#print axioms CnLaw.Generated.drug_medical_food_ad_review_measures_numbering_ok
 #print axioms CnLaw.Generated.earthquake_forecast_administration_regulation_increasing_ok
 #print axioms CnLaw.Generated.earthquake_forecast_administration_regulation_numbering_ok
 #print axioms CnLaw.Generated.ecological_punitive_interp_increasing_ok
@@ -644,6 +648,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.gradual_retirement_decision_numbering_ok
 #print axioms CnLaw.Generated.heat_prevention_measures_increasing_ok
 #print axioms CnLaw.Generated.heat_prevention_measures_numbering_ok
+#print axioms CnLaw.Generated.highway_safety_protection_regulation_increasing_ok
+#print axioms CnLaw.Generated.highway_safety_protection_regulation_numbering_ok
 #print axioms CnLaw.Generated.iit_transition_notice_increasing_ok
 #print axioms CnLaw.Generated.iit_transition_notice_numbering_ok
 #print axioms CnLaw.Generated.illegal_employment_compensation_increasing_ok
@@ -699,6 +705,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.migrant_worker_wage_payment_regulation_numbering_ok
 #print axioms CnLaw.Generated.mineral_resources_interp_increasing_ok
 #print axioms CnLaw.Generated.mineral_resources_interp_numbering_ok
+#print axioms CnLaw.Generated.minor_online_protection_regulation_increasing_ok
+#print axioms CnLaw.Generated.minor_online_protection_regulation_numbering_ok
 #print axioms CnLaw.Generated.museum_regulation_increasing_ok
 #print axioms CnLaw.Generated.museum_regulation_numbering_ok
 #print axioms CnLaw.Generated.network_data_security_regulation_increasing_ok
