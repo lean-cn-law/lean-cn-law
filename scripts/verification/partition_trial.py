@@ -178,10 +178,11 @@ def identity():
             'package_identity':pkg.identity(ROOT),'runtime':{f.relative_to(prefix).as_posix():digest(f) for f in runtime},
             'version':sp.check_output(['lean','--version'],cwd=ROOT).decode().strip(),
             'abi':runtime_abi(prefix,runtime)}
-from verification.ci_build_resources import run_command, recover_batch, wait_admission, verify_stock
+from verification.ci_build_resources import ADMISSION, ResourceStop, memory_snapshot, run_command, recover_batch, wait_admission, verify_stock
 
-def run(args, *, label="build", threads=1, allow_stale=False):
-    return run_command(args,ROOT,label=label,threads=threads,allow_stale=allow_stale)
+def run(args, *, label="build", threads=1, allow_stale=False, completed=None):
+    extra = {} if completed is None else {"completed":completed}
+    return run_command(args,ROOT,label=label,threads=threads,allow_stale=allow_stale,**extra)
 
 def batches(modules, *, limit=48):
     row=[];used=0
@@ -216,18 +217,40 @@ def build(modules, *, stock=False, label='build', maximum_threads=2, limit=48, r
         return
     started=time.monotonic();threads=maximum_threads;deadline=started+40*60
     stale_checks=ordinary_calls=0
+    promoted=False;resource_stops=0;clean=[];sample={}
     def execute(row,cap,check):
-        nonlocal stale_checks,ordinary_calls
-        if check:
-            rc=run(['lake','--no-build','--no-cache','--rehash','build',*row],
-                   label=label+'-resume-check',threads=1,allow_stale=True)
-            if rc==3:stale_checks+=1
-            return rc
-        ordinary_calls+=1
-        return run(['lake','--no-cache','build',*row],label=label,threads=cap)
+        nonlocal stale_checks,ordinary_calls,resource_stops
+        try:
+            if check:
+                rc=run(['lake','--no-build','--no-cache','--rehash','build',*row],
+                       label=label+'-resume-check',threads=1,allow_stale=True)
+                if rc==3:stale_checks+=1
+                return rc
+            ordinary_calls+=1
+            extra = {"completed":sample} if not resume and not promoted and cap==1 and maximum_threads>1 else {}
+            return run(['lake','--no-cache','build',*row],label=label,threads=cap,**extra)
+        except ResourceStop:
+            resource_stops+=1
+            raise
     for row in batches(modules,limit=limit):
         wait_admission()
+        # Only fresh ordinary batches can re-admit the original ceiling. Two
+        # actual serial successes (not stock replay or recovery) must leave
+        # enough headroom for the conservatively scaled observed entire group.
+        # A second stop never receives another promotion in this phase.
+        if threads==1 and not promoted and resource_stops==1 and len(clean)==2:
+            budget=ADMISSION+maximum_threads*max(x["peak_rss_sum"] for x in clean)
+            available=memory_snapshot()["available"]
+            if (available is not None and available>=budget and
+                    all(x["min_free_bytes"]>=budget for x in clean)):
+                threads=maximum_threads;promoted=True
+                print("Partition re-admitted original thread ceiling",threads,"available",available,"budget",budget,flush=True)
+        previous=threads;calls=ordinary_calls;sample.clear()
         threads=recover_batch(row,threads,execute,resume=resume,deadline=deadline)
+        if (not promoted and previous==threads==1 and ordinary_calls==calls+1 and
+                sample.get("peak_compiler_count")==1 and sample.get("peak_rss_sum",0)>0):
+            clean=(clean+[dict(sample)])[-2:]
+        else:clean=[]
     if resume:
         print('Partition verified seed local completion',json.dumps(dict(
             label=label,stale_checks=stale_checks,ordinary_calls=ordinary_calls,

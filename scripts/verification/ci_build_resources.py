@@ -168,7 +168,7 @@ def stop_group(proc):
     proc.wait(timeout=10)
 
 def run_command(args,root,*,threads=1,allow_stale=False,soft=True,timeout=2400,label='build',
-                max_group_rss=None,resource_floor=HARD_MEMORY,sample_interval=.5):
+                max_group_rss=None,resource_floor=HARD_MEMORY,sample_interval=.5,completed=None):
     if threads not in (1,2,3):raise ValueError('unsafe build thread admission')
     if (type(resource_floor) is not int or resource_floor<HARD_MEMORY or
             max_group_rss is not None and (type(max_group_rss) is not int or max_group_rss<=0) or
@@ -245,7 +245,11 @@ def run_command(args,root,*,threads=1,allow_stale=False,soft=True,timeout=2400,l
           'threads',threads,'min_free_bytes',minimum,'peak_rss_sum',peak,'peak_lean_count',peak_lean,'peak_compiler_count',peak_compilers,flush=True)
     # Exit 3 is the official Lake --no-build stale/missing result. It never
     # excuses an actual ordinary build/proof failure.
-    if rc==0 or (allow_stale and rc==3):return rc
+    if rc==0:
+        if completed is not None:
+            completed.update(peak_rss_sum=peak,min_free_bytes=minimum,peak_compiler_count=peak_compilers)
+        return rc
+    if allow_stale and rc==3:return rc
     if rc==124:raise RuntimeError(f'{label}: actual command timed out (GNU timeout 124)')
     raise RuntimeError(f'{label}: actual command failed {rc}; no synthesized resource retry')
 

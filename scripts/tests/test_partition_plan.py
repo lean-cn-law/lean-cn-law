@@ -5,6 +5,31 @@ from unittest.mock import patch
 from scripts.verification import partition_plan as p, partition_wait as wait, partition_trial as trial, national_trial as national
 from verification import ci_build_resources as resources
 class PartitionTests(unittest.TestCase):
+ def test_partition_readmits_original_cap_once_on_fresh_serial_successes(self):
+  # Actual recover_batch logic, including stock retry; caps never exceed the
+  # original configured ceiling. Right lane previously stayed serial forever.
+  from verification.ci_build_resources import GIB,ResourceStop
+  for available,minimum,compiler,expected in [
+      (20*GIB,13*GIB,1,[2,1,1,1,2,1,1,1,1]),
+      (3*GIB,13*GIB,1,[2,1,1,1,1,1,1,1]),
+      (20*GIB,3*GIB,1,[2,1,1,1,1,1,1,1]),
+      (None,13*GIB,1,[2,1,1,1,1,1,1,1]),
+      (20*GIB,13*GIB,0,[2,1,1,1,1,1,1,1])]:
+   calls=[];stops=[]
+   def execute(args,*,label,threads,allow_stale=False,completed=None):
+    if allow_stale:return 3
+    target=args[-1];calls.append(threads)
+    if threads==2 and target in ('+A:olean','+D:olean'):
+     stops.append(target)
+     raise ResourceStop("soft-memory",{})
+    if completed is not None:
+     completed.update(peak_rss_sum=2*GIB,min_free_bytes=minimum,peak_compiler_count=compiler)
+    return 0
+   with patch.object(trial,'run',side_effect=execute),patch.object(trial,'wait_admission'),patch.object(resources,'wait_admission'),patch.object(trial,'memory_snapshot',return_value={"available":available}):
+    trial.build(list("ABCDEFG"),maximum_threads=2,limit=1)
+   self.assertEqual(calls,expected)
+   self.assertEqual(stops,['+A:olean','+D:olean'] if len(expected)==9 else ['+A:olean'])
+
  def test_binutils_diagnostic_matches_resolved_path_and_keeps_exact_digest(self):
   from subprocess import CalledProcessError, TimeoutExpired
   path=P("/usr/bin/x86_64-linux-gnu-as");digest="a"*64
