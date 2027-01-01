@@ -767,7 +767,9 @@ def scan_modeled_articles(
     return discovered
 
 
-_OTHER_ART_IN_THM_RE = re.compile(r"(?:^|[._])art(?:icle)?_?0*([1-9]\d*(?:_\d+)?)(?:$|[._A-Z])", re.IGNORECASE)
+# Match a full article key in the declaration's own name. In particular, art2_1
+# names an inserted article and must not be consumed by the earlier art2 row.
+_ARTICLE_IN_NAME = re.compile(r"(?:^|_)art(?:icle)?_?0*([1-9]\d*(?:_\d+)?)(?!_\d)(?=$|_|[A-Z])", re.I)
 
 
 def _pick_theorem_witness(
@@ -775,25 +777,14 @@ def _pick_theorem_witness(
     candidates: list[str],
     used_witnesses: set[tuple[str, str]],
     mod: str,
-    *,
-    exact_only: bool = False,
 ) -> str | None:
-    unused = [thm for thm in candidates if (mod, thm) not in used_witnesses]
-    if not unused:
-        return None
-    art_pat = re.compile(rf"(?:^|[._])art(?:icle)?_?0*{re.escape(article)}(?:$|[._A-Z])", re.IGNORECASE)
-    num_pat = re.compile(rf"(?:^|[._]){re.escape(article)}(?:$|[._])")
-    for rx in (art_pat, num_pat):
-        for thm in unused:
-            if rx.search(thm):
-                return thm
-    if exact_only:
-        return None
-    neutral = [
-        thm for thm in unused
-        if not any(m.group(1) != article for m in _OTHER_ART_IN_THM_RE.finditer(thm))
-    ]
-    return neutral[0] if neutral else unused[0]
+    for thm in candidates:
+        if (mod, thm) in used_witnesses:
+            continue
+        name = thm.rsplit(".", 1)[-1]
+        if any(match[1] == article for match in _ARTICLE_IN_NAME.finditer(name)):
+            return thm
+    return None
 
 
 def discover_unregistered(
@@ -840,11 +831,11 @@ def discover_unregistered(
             continue
         filtered_pairs.append((lid, art))
 
-    # Pass 1: lock exact article-named theorem witnesses first so art89 claims art89* before art31
+    # Reserve article-named candidates before listing remaining leads for manual review.
     preassigned: dict[tuple[str, str], tuple[str, str]] = {}
     for lid, art in filtered_pairs:
         for mod in modeled[(lid, art)]:
-            pick = _pick_theorem_witness(art, theorems.get(mod, []), assigned_witnesses, mod, exact_only=True)
+            pick = _pick_theorem_witness(art, theorems.get(mod, []), assigned_witnesses, mod)
             if pick is not None:
                 preassigned[(lid, art)] = (mod, pick)
                 assigned_witnesses.add((mod, pick))
@@ -854,14 +845,6 @@ def discover_unregistered(
         meta = statutes[lid]
         mods = modeled[(lid, art)]
         chosen_mod, chosen_thm = preassigned.get((lid, art), (None, None))
-        if chosen_thm is None:
-            for mod in mods:
-                pick = _pick_theorem_witness(art, theorems.get(mod, []), assigned_witnesses, mod)
-                if pick is not None:
-                    chosen_mod = mod
-                    chosen_thm = pick
-                    assigned_witnesses.add((chosen_mod, chosen_thm))
-                    break
         available_by_mod: list[dict] = []
         for mod in mods:
             mod_thms = theorems.get(mod, [])
@@ -874,12 +857,17 @@ def discover_unregistered(
                 "unused_theorems": unused[:10],
             })
         if chosen_mod is not None and chosen_thm is not None:
+            status = "article_name_match"
             ready_shard_records.append({
                 "law_id": lid,
                 "article": art,
                 "module": chosen_mod,
                 "theorem": chosen_thm,
             })
+        elif any(m["unused_theorems"] for m in available_by_mod):
+            status = "needs_manual_review"
+        else:
+            status = "needs_distinct_theorem"
         items.append({
             "law_id": lid,
             "short_title": meta["short_title"],
@@ -888,6 +876,7 @@ def discover_unregistered(
             "modules": mods,
             "suggested_module": chosen_mod,
             "suggested_theorem": chosen_thm,
+            "candidate_status": status,
             "ready_to_register": chosen_thm is not None,
             "module_candidates": available_by_mod,
         })
@@ -902,8 +891,9 @@ def discover_unregistered(
         "articles": items,
         "ready_shard_records": ready_shard_records,
         "note": (
-            "Static AST discovery only. Verify that each suggested theorem substantively models the target "
-            "article (no shallow placeholders) and passes semantic_mutation_check.py before registering."
+            "Only unused theorems with an explicit article key in their name enter the candidate shard. "
+            "Other leads in module_candidates require manual review. Even a name match is provisional. "
+            "Check the law, article, proposition and semantic_mutation_check.py before registering."
         ),
     }
 
@@ -963,7 +953,7 @@ def main() -> None:
     parser.add_argument(
         "--write-shard",
         metavar="PATH",
-        help="Write non-colliding candidate coverage records from --discover-unregistered to PATH",
+        help="Write article-named candidates from --discover-unregistered to PATH for review",
     )
     parser.add_argument("--department", help="Filter the statute list by national department ID, e.g. Economic")
     parser.add_argument("--law-id", help="List live articles and registered proofs for one national law")
@@ -985,7 +975,7 @@ def main() -> None:
             if args.write_shard:
                 records = discovery["ready_shard_records"]
                 if not records:
-                    raise ValueError("No ready-to-backfill coverage records with unused public theorem witnesses")
+                    raise ValueError("No article-named candidates to write. Inspect module_candidates for manual review.")
                 out_path = Path(args.write_shard)
                 out_path.parent.mkdir(parents=True, exist_ok=True)
                 out_path.write_text(
@@ -999,7 +989,7 @@ def main() -> None:
             print(
                 f"Unregistered modeled articles discovered: {discovery['unregistered_modeled_articles']} "
                 f"across {discovery['distinct_laws']} laws "
-                f"({discovery['ready_to_backfill_articles']} with distinct unused public theorem witnesses)"
+                f"({discovery['ready_to_backfill_articles']} with article name matches for review)"
             )
             if discovery["newly_covered_laws"]:
                 print("Uncovered laws with existing modeled articles: " + ", ".join(discovery["newly_covered_laws"]))
@@ -1008,7 +998,7 @@ def main() -> None:
             print(discovery["note"])
             print("law_id\tdepartment\tarticle\tstatus\tsuggested_module\tsuggested_theorem\ttitle")
             for row in discovery["articles"]:
-                state = "ready" if row["ready_to_register"] else "needs_distinct_theorem"
+                state = row["candidate_status"]
                 mod = row["suggested_module"] or ",".join(row["modules"])
                 thm = row["suggested_theorem"] or "-"
                 print(
