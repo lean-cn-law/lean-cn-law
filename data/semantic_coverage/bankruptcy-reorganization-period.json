@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_020",
+    "article": "72",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorganizationPeriod",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorganizationPeriod.art72_reorganization_period_iff"
+  }
+]
