@@ -98,6 +98,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-Administrative
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -108,20 +109,15 @@ namespace SelectedScope31
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open GeneralPrinciple
 
-private def states : List FactStatus := [.established,.negated,.undetermined]
-
 private def check31 (epoch : Edition) : Option Bool := do
   let db ← (HistoricalCorpus.registryFor [article30,article31]).toOption
   let s ← (db.atEdition (article31.key `establishSpecialRegion) epoch).toOption
   let region ← (query s `establishSpecialRegion.establishmentFrame).toOption
   let endpoint ← (query s `establishSpecialRegion.power).toOption
   guard (endpoint.cursor.modality == some .power)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`establishSpecialRegion.requirement])
-  guard (states.all fun a =>
-    plan.evaluate (fun key =>
-      if key == `establishSpecialRegion.requirement then a else
-      .undetermined) == a)
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`establishSpecialRegion.requirement] &&
+    decide (plan.1 = (.atom `establishSpecialRegion.requirement)))
 
   let subject ← (query s `establishSpecialRegion.state).toOption
   let act ← (query s `establishSpecialRegion.establish).toOption
@@ -133,24 +129,19 @@ private def check31 (epoch : Edition) : Option Bool := do
   guard (category.cursor.identity == some ⟨"cn.category.administrative-division.special-administrative-region"⟩ &&
     category.cursor.objectReference.toOption == some (.category ⟨"cn.classification.administrative-division"⟩
       ⟨"cn.category.administrative-division.special-administrative-region"⟩) && category.cursor.objectId.toOption.isNone)
-  guard (plan.evaluate (fun key => if key == `prescribeSpecialRegionSystem.circumstances
+  guard (plan.1.evaluate (fun key => if key == `prescribeSpecialRegionSystem.circumstances
     then .established else .undetermined) == .undetermined)
   let s ← (db.atEdition (article31.key `prescribeSpecialRegionSystem) epoch).toOption
   let region ← (query s `prescribeSpecialRegionSystem).toOption
   let endpoint ← (query s `prescribeSpecialRegionSystem.prescribe).toOption
   guard endpoint.cursor.identity.isSome
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`prescribeSpecialRegionSystem.circumstances, `prescribeSpecialRegionSystem.legislator, `prescribeSpecialRegionSystem.law])
-  guard (states.all fun a => states.all fun b => states.all fun c =>
-    plan.evaluate (fun key =>
-      if key == `prescribeSpecialRegionSystem.circumstances then a else
-      if key == `prescribeSpecialRegionSystem.legislator then b else
-      if key == `prescribeSpecialRegionSystem.law then c else
-      .undetermined) == a.and (b.and c))
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`prescribeSpecialRegionSystem.circumstances, `prescribeSpecialRegionSystem.legislator, `prescribeSpecialRegionSystem.law] &&
+    decide (plan.1 = (.conjunction (.conjunction (.atom `prescribeSpecialRegionSystem.circumstances) (.atom `prescribeSpecialRegionSystem.legislator)) (.atom `prescribeSpecialRegionSystem.law))))
 
-  guard (plan.evaluate (fun key => if key == `establishSpecialRegion.requirement
+  guard (plan.1.evaluate (fun key => if key == `establishSpecialRegion.requirement
     then .established else .undetermined) == .undetermined)
-  guard (!plan.inputs.contains `prescribeSpecialRegionSystem.prescribe)
+  guard (!plan.2.contains `prescribeSpecialRegionSystem.prescribe)
   let first ← (db.atEdition (article31.key `establishSpecialRegion) epoch).toOption
   let term ← (first.term `establishSpecialRegion.specialRegionTerm).toOption
   guard (term.spelling == "特别行政区" && first.record.site != s.record.site)
@@ -164,8 +155,21 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.LocalOrgans CnLaw.Semantics.Constitution.Tests
 open CnLaw.Semantics.OrganizationAuthority (npcOrgId)
-private def articles31 := [article1,article2,article4,article5,article30,article31]
+private def articles31 := Preamble.Paragraph05.preamble :: [article1,article2,article4,article5,article30,article31]
 private def registry31 := (HistoricalCorpus.registryFor articles31).toOption
+
+-- The actual country's first source is needed in addition to the Art4
+-- relay. A selected power's actor cannot be supplied by an omitted owner.
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let present ← registry31
+  let absent ← (HistoricalCorpus.registryFor articles31.tail).toOption
+  let source ← (present.atEdition (article31.key `establishSpecialRegion) e).toOption
+  let missing ← (absent.atEdition (article31.key `establishSpecialRegion) e).toOption
+  let actual ← (query source `establishSpecialRegion.state).toOption
+  let unavailable ← (query missing `establishSpecialRegion.state).toOption
+  return actual.cursor.objectId.toOption == some ⟨"cn-prc"⟩ &&
+    unavailable.cursor.objectId.toOption.isNone &&
+    source.record.site == missing.record.site).getD false
 private def classification31 (db : Registry Edition) (e : Edition) : Option ObjectId := do
   let selected ← (db.atEdition (article30.key `divisionOutline) e).toOption
   let system ← (query selected `divisionOutline.system).toOption

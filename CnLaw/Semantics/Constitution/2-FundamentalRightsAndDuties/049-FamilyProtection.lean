@@ -156,6 +156,7 @@ end CnLaw.Semantics.Constitution.FamilyProtection
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«025-PopulationPolicy»
@@ -170,20 +171,15 @@ namespace SelectedScope49
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open FamilyProtection
 
-private def states : List FactStatus := [.established,.negated,.undetermined]
-
 private def check49 (epoch : Edition) : Option Bool := do
   let db ← (HistoricalCorpus.registryFor [article49]).toOption
   let s ← (db.atEdition (article49.key `spousalPlanning) epoch).toOption
   let region ← (query s `spousalPlanning).toOption
   let endpoint ← (query s `spousalPlanning.planningDuty).toOption
   guard (endpoint.cursor.modality == some .duty)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`spousalPlanning.spouses])
-  guard (states.all fun a =>
-    plan.evaluate (fun key =>
-      if key == `spousalPlanning.spouses then a else
-      .undetermined) == a)
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`spousalPlanning.spouses] &&
+    decide (plan.1 = (.atom `spousalPlanning.spouses)))
   let s ← (db.atEdition (article49.key `familyCare) epoch).toOption
   let region ← (query s `familyCare.raising).toOption
   let endpoint ← (query s `familyCare.raiseDuty).toOption
@@ -191,13 +187,9 @@ private def check49 (epoch : Edition) : Option Bool := do
   let wrong ← (query s `familyCare.supportDuty).toOption
   guard (region.node.start ≤ endpoint.id && endpoint.id < region.id)
   guard (wrong.id < region.node.start || region.id < wrong.id)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`familyCare.minor, `familyCare.child])
-  guard (states.all fun a => states.all fun b =>
-    plan.evaluate (fun key =>
-      if key == `familyCare.minor then a else
-      if key == `familyCare.child then b else
-      .undetermined) == a.and b)
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`familyCare.minor, `familyCare.child] &&
+    decide (plan.1 = (.conjunction (.atom `familyCare.minor) (.atom `familyCare.child))))
 
   let subject ← region.cursor.role .nsubj
   let who ← (query s `familyCare.parent).toOption
@@ -213,13 +205,9 @@ private def check49 (epoch : Edition) : Option Bool := do
   let wrong ← (query s `familyCare.raiseDuty).toOption
   guard (region.node.start ≤ endpoint.id && endpoint.id < region.id)
   guard (wrong.id < region.node.start || region.id < wrong.id)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`familyCare.adult, `familyCare.adultChild])
-  guard (states.all fun a => states.all fun b =>
-    plan.evaluate (fun key =>
-      if key == `familyCare.adult then a else
-      if key == `familyCare.adultChild then b else
-      .undetermined) == a.and b)
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`familyCare.adult, `familyCare.adultChild] &&
+    decide (plan.1 = (.conjunction (.atom `familyCare.adult) (.atom `familyCare.adultChild))))
 
   let subject ← region.cursor.role .nsubj
   let who ← (query s `familyCare.adultChild).toOption
@@ -243,7 +231,21 @@ open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.FamilyProtection
-private def inputs49 := [GeneralPrinciple.article1,EthnicRelations.article4,PopulationPolicy.article25,EducationRights.article46,EqualRights.article48,article49]
+private def inputs49 := Preamble.Paragraph05.preamble ::
+  [GeneralPrinciple.article1,EthnicRelations.article4,PopulationPolicy.article25,EducationRights.article46,EqualRights.article48,article49]
+
+-- The passive nominal's actor is the same authenticated country, not
+-- a new provider identity inferred from the word 国家.
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let present ← (HistoricalCorpus.registryFor inputs49).toOption
+  let absent ← (HistoricalCorpus.registryFor inputs49.tail).toOption
+  let source ← (present.atEdition (article49.key `protectFamily) e).toOption
+  let missing ← (absent.atEdition (article49.key `protectFamily) e).toOption
+  let actual ← (query source `protectFamily.state).toOption
+  let unavailable ← (query missing `protectFamily.state).toOption
+  return actual.cursor.objectId.toOption == some ⟨"cn-prc"⟩ &&
+    unavailable.cursor.objectId.toOption.isNone &&
+    source.record.site == missing.record.site).getD false
 private def id49 (n : String) : ObjectId := ⟨"cn.constitution.art49." ++ n⟩
 private def child46 : ObjectId := ⟨"cn.constitution.art46.children"⟩
 private def woman48 : ObjectId := ⟨"cn.constitution.art48.women"⟩
