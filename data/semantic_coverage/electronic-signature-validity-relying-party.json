@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_019",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ValidityAndRelyingPartyAccess",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ValidityAndRelyingPartyAccess.art22_validity_and_relying_party_access_iff"
+  }
+]
