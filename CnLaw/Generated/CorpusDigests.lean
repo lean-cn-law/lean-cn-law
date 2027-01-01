@@ -141,6 +141,7 @@ def corpusDigest? : String → Option String
   | "cac_cross_border_flows_2024" => some "abc89b1b431b0763a362c263bebe9204f7cb54ba8a54bbc50552389b07d55770"
   | "archives_law_implementation_regulation" => some "eb5dfd579e4a5cdfd2ee58f43a58209aca2dd3e77ad477e8b0d2c41feb19395b"
   | "auction_law" => some "806254fd312d9288fa4b82bccbf4a12d59a676a2a3a74e74a8c3dee3adfc3675"
+  | "certified_public_accountants_law_2027" => some "b772d52bc8fb98baa43b1fedb1037c18ec2e3a44ae571a48ce742a4a005c0eed"
   | "competitive_consultation_measures" => some "e2a6acb7b3801ae4abcbc84ccd0efc0c43bd1c7a8c1f815ab7f601e0ad52175c"
   | "credit_reporting_regulation" => some "cb35bc1d141ff68e75a2044857a1f9190c9739c0d8e8a821b55b8d2fe8a36245"
   | "detention_center_regulation" => some "91eff192088642ef76afdfbd957b5f126c8517312c182de83c6d9bf3928c1895"

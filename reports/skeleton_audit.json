@@ -2137,6 +2137,24 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "certified_public_accountants_law_2027",
+      "title_zh": "中华人民共和国注册会计师法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "",
+      "articles": 60,
+      "paragraphs": 86,
+      "items": 40,
+      "open_texture_articles": 21,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 3,
+        "discretionaryMay": 17,
+        "indeterminateStandard": 2,
+        "reasonableScope": 2,
+        "severityThreshold": 4
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "competitive_consultation_measures",
       "title_zh": "政府采购竞争性磋商采购方式管理暂行办法",
       "norm_level": "normativeDocument",
@@ -2708,15 +2726,15 @@
     }
   ],
   "totals": {
-    "corpora_count": 172,
-    "articles": 6907,
+    "corpora_count": 173,
+    "articles": 6967,
     "unnumbered_sections": 10,
-    "paragraphs": 10452,
-    "items": 4045,
-    "open_texture_articles": 2349,
+    "paragraphs": 10538,
+    "items": 4085,
+    "open_texture_articles": 2370,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1600,
-    "in_scope_resolved_refs": 1600,
+    "resolved_refs": 1625,
+    "in_scope_resolved_refs": 1625,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,
