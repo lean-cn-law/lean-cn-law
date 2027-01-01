@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueInstructionCompliance",
+    "theorem": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueInstructionCompliance.art77_rescue_compliance_iff"
+  }
+]
