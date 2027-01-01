@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "4",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EqualityBeforeLawCrime",
+    "theorem": "CnLaw.Semantics.CriminalEqualityBeforeLaw.art4_equal_application_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "4",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EqualityBeforeLawCrime",
+    "theorem": "CnLaw.Semantics.CriminalEqualityBeforeLaw.art4_no_privilege_beyond_law_iff"
+  }
+]
