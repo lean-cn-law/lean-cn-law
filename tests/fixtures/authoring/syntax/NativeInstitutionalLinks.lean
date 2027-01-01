@@ -32,9 +32,9 @@ private def articles := [GeneralPrinciple.article1,GeneralPrinciple.article2,Gen
   ProcuratorateLeadership.article137,ProcuratorateAccountability.article138]
 
 private def system : ObjectId := ⟨"cn.classification.state-organ"⟩
-private def category (id : String) : ObjectRef := .category system ⟨id⟩
+def category (id : String) : ObjectRef := .category system ⟨id⟩
 private def superior : ObjectId := ⟨"cn.relation.superiorLevel"⟩
-private def immediate : ObjectId := ⟨"cn.relation.immediateSuperiorLevel"⟩
+def immediate : ObjectId := ⟨"cn.relation.immediateSuperiorLevel"⟩
 private def creatorRelation : ObjectId := ⟨"cn.constitution.art3.formedByCongress"⟩
 private def responsible : ObjectId := ⟨"cn.constitution.art69.responsibility"⟩
 
@@ -74,7 +74,7 @@ private def relationPair (id : ObjectId) (firstRole secondRole : String) (first 
     (answer : Bool := true) : Claim :=
   ⟨id,[(⟨firstRole⟩,first),(⟨secondRole⟩,second)],answer⟩
 
-private def workCheck (article : Article Edition Label Bindings) (owner nationalName higherName : Lean.Name)
+def workCheck (article : Article Edition Label Bindings) (owner nationalName higherName : Lean.Name)
     (edition : Edition) (principal action work : ObjectId) (targets : List ObjectRef)
     (institutionClass : ObjectRef) (military : Option ObjectRef := none) : Option Bool := do
   let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor articles).toOption
@@ -142,7 +142,7 @@ private def workCheck (article : Article Edition Label Bindings) (owner national
     (hierarchy.evaluate request articlePreparedWindows {missingClass with instant := day+1}).toOption.isNone)
   return true
 
-private def accountabilityCheck (article : Article Edition Label Bindings) (nationalOwner localOwner nationalName localName : Lean.Name)
+def accountabilityCheck (article : Article Edition Label Bindings) (nationalOwner localOwner nationalName localName : Lean.Name)
     (edition : Edition) (principal : ObjectId) (localClass : ObjectRef)
     (upperClass : Option ObjectRef) (hierarchyId : Option ObjectId) : Option Bool := do
   let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor articles).toOption
