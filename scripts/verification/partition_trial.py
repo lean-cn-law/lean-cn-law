@@ -390,7 +390,36 @@ def verify_restored_projects(rec):
     """All transported project pieces must remain the exact producer bytes."""
     shared=project_rows(rec['plan']['groups'][rec['phase']])
     expected={q:v['sha'] for q,v in rec['files'].items() if q.startswith('project/')}
-    if {q:digest(p) for q,p in shared.items()}!=expected:
+    actual={q:digest(p) for q,p in shared.items()}
+    if actual!=expected:
+        # Distinguish actual compiler products from Lake bookkeeping in the
+        # diagnostic only. Either kind still fails the identical byte gate.
+        changed=[]
+        owners={'project/'+rel:module for module in rec['plan']['groups'][rec['phase']]
+                for rel in allowed(module)}
+        for q in sorted(expected.keys()|actual.keys()):
+            if expected.get(q)==actual.get(q):continue
+            kind='lake-metadata' if q.endswith(('.trace','.hash')) else 'compiler-artifact'
+            changed.append(dict(path=q,kind=kind,expected=expected.get(q),actual=actual.get(q)))
+        for row in changed[:64]:
+            module=owners.get(row['path'])
+            if module is None:continue
+            relative=source_path_for_module(module)
+            source=ROOT/relative
+            row.update(module=module,source=relative.as_posix(),source_expected=None,source_actual=None)
+            # Bind diagnostics to the unchanged verified source commit. The
+            # source text itself is never printed. Missing diagnostic input
+            # cannot turn an artifact rejection into success.
+            if pkg.no_links(ROOT,source) and source.is_file():
+                row['source_actual']=digest(source)
+            commit=rec.get('identity',{}).get('commit')
+            if isinstance(commit,str) and re.fullmatch(r'[0-9a-f]{40}',commit):
+                try:row['source_expected']=sha(git('show',commit+':'+relative.as_posix()))
+                except (OSError,sp.CalledProcessError):pass
+        from collections import Counter
+        print('Partition restored project byte drift',json.dumps(dict(
+            phase=rec['phase'],counts=dict(Counter(row['kind'] for row in changed)),
+            differences=changed[:64],omitted=max(0,len(changed)-64)),sort_keys=True),flush=True)
         raise ValueError(rec['phase']+' build output changed')
 
 def complete_restored_targets(modules,receipts):
@@ -443,12 +472,23 @@ def assemble_partition(stage,rec,common_usable,parts,*,common_stage=None,plan_ch
     if missing and not plan_checked and discover()!=plan:
         raise ValueError('different actual local partition plan')
     parent_stage=common_stage if common_stage is not None else stage/'common'
-    install_packages(parent_stage,rec);install_projects(parent_stage,rec)
+    install_packages(parent_stage,rec)
+    external=set(package_targets(plan))
+    if common_stage is not None and external:
+        # In the recovered-parent lane, finish omitted *local* package
+        # native libraries before any project packet is installed. Otherwise
+        # the first mixed ordinary build may invalidate project traces by
+        # building a package's native dependencies after project import.
+        # No native artifacts are transported. Same pinned package source,
+        # actual ordinary build and final stock remain mandatory.
+        complete_restored_targets(sorted(external),[])
+        if set(package_targets(plan))!=external or identity()!=rec['identity']:
+            raise ValueError('source runtime changed during local package completion')
+    install_projects(parent_stage,rec)
     retained=[rec]
     for sr,part,usable in parts:
         if usable:
             install_projects(sr,part);retained.append(part)
-    external=set(package_targets(plan))
     warm=sorted(external.union(*(plan['groups'][part['phase']] for part in retained)))
     complete_restored_targets(warm,retained)
     if missing:

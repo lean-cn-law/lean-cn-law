@@ -653,4 +653,81 @@ class PartitionRuntimeTests(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,'cross-run/source/runtime receipt'):trial.main()
    trial.install_projects.assert_not_called();trial.build.assert_not_called()
 
+ def test_recovered_parent_completes_local_package_before_project_install(self):
+  from contextlib import ExitStack
+  plan={'groups':{'common':['Shared'],'left':['Left'],'right':['Right']},
+        'graph':{'Shared':[],'Left':['Shared'],'Right':['Shared']}}
+  ident={'commit':'exact-reviewed-source'}
+  common={'phase':'common','plan':plan,'identity':ident}
+  left={'phase':'left'};right={'phase':'right'}
+  stage=P('isolated');replacement=stage/'left-common'
+  parts=[(stage/'left',left,True),(stage/'right',right,False)]
+  events=[]
+  with ExitStack() as stack:
+   for name,side_effect in (
+    ('install_packages',lambda s,r:events.append(('package-install',s,r['phase']))),
+    ('package_targets',lambda p:['UnicodeRoot']),
+    ('identity',lambda:ident),
+    ('install_projects',lambda s,r:events.append(('project-install',s,r['phase']))),
+    ('complete_restored_targets',lambda modules,receipts:events.append(('ordinary-stock',modules,[r['phase'] for r in receipts]))),
+    ('build',lambda modules,**kw:events.append(('build',modules,kw.get('stock',False)))),
+    ('verify_restored_projects',lambda r:events.append(('exact-byte-check',r['phase'])))):
+    stack.enter_context(patch.object(trial,name,side_effect=side_effect))
+   trial.assemble_partition(stage,common,True,parts,common_stage=replacement,plan_checked=True)
+   self.assertEqual(events,[
+    ('package-install',replacement,'common'),
+    ('ordinary-stock',['UnicodeRoot'],[]),
+    ('project-install',replacement,'common'),
+    ('project-install',stage/'left','left'),
+    ('ordinary-stock',['Left','Shared','UnicodeRoot'],['common','left']),
+    ('build',['Right'],False),
+    ('build',['Left','Right','Shared','UnicodeRoot'],True),
+    ('exact-byte-check','common'),('exact-byte-check','left')])
+   self.assertEqual(trial.package_targets.call_count,2)
+   # A failed external ordinary or stock check must never import project files.
+   events.clear();trial.install_projects.reset_mock()
+   trial.complete_restored_targets.side_effect=RuntimeError('actual package proof failure')
+   with self.assertRaisesRegex(RuntimeError,'actual package proof failure'):
+    trial.assemble_partition(stage,common,True,parts,common_stage=replacement,plan_checked=True)
+   trial.install_projects.assert_not_called()
+   # Even a successful ordinary package step cannot hide a changed pinned
+   # source/ABI identity, or a changed actual locked-package root inventory.
+   trial.complete_restored_targets.side_effect=lambda *a:None
+   trial.identity.side_effect=lambda:{'commit':'changed'}
+   with self.assertRaisesRegex(ValueError,'source runtime changed'):
+    trial.assemble_partition(stage,common,True,parts,common_stage=replacement,plan_checked=True)
+   trial.install_projects.assert_not_called()
+   trial.identity.side_effect=lambda:ident
+   trial.package_targets.side_effect=[['UnicodeRoot'],['ForeignRoot']]
+   with self.assertRaisesRegex(ValueError,'source runtime changed'):
+    trial.assemble_partition(stage,common,True,parts,common_stage=replacement,plan_checked=True)
+   trial.install_projects.assert_not_called()
+
+ def test_project_byte_drift_logs_actual_hashes_without_admitting_any_kind(self):
+  from contextlib import redirect_stdout
+  from io import StringIO
+  with tempfile.TemporaryDirectory() as td:
+   root=P(td)
+   names=['project/lib/lean/Shared.olean','project/lib/lean/Shared.trace']
+   files={}
+   for name in names:
+    file=root/P(name).name;file.write_bytes(b'actual producer '+name.encode());files[name]=file
+   source=root/'Shared.lean';original=b'def sample := 1\n';source.write_bytes(original)
+   rec={'phase':'common','plan':{'groups':{'common':['Shared']}},
+        'identity':{'commit':'a'*40},'files':{name:{'sha':trial.digest(file)} for name,file in files.items()}}
+   for name in names:
+    file=files[name];old=file.read_bytes();file.write_bytes(b'changed actual bytes')
+    actual=trial.digest(file);out=StringIO()
+    with patch.object(trial,'ROOT',root),patch.object(trial,'git',return_value=original) as git,patch.object(trial,'project_rows',return_value=files),redirect_stdout(out):
+     with self.assertRaisesRegex(ValueError,'common build output changed'):trial.verify_restored_projects(rec)
+    git.assert_called_once_with('show','a'*40+':Shared.lean')
+    log=json.loads(out.getvalue().split('Partition restored project byte drift ',1)[1])
+    expected_kind='lake-metadata' if name.endswith('.trace') else 'compiler-artifact'
+    self.assertEqual(log['counts'],{expected_kind:1})
+    self.assertEqual(log['differences'],[dict(path=name,kind=expected_kind,
+                        expected=rec['files'][name]['sha'],actual=actual,module='Shared',source='Shared.lean',
+                        source_expected=trial.sha(original),source_actual=trial.sha(original))])
+    self.assertEqual(log['omitted'],0);file.write_bytes(old)
+   with patch.object(trial,'project_rows',return_value=files):trial.verify_restored_projects(rec)
+
 if __name__=='__main__':unittest.main()
