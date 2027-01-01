@@ -118,6 +118,9 @@ private inductive FactKind where
   | dependency (role : UD.DepRel)
   | sharedAdjunct (distribution : AdjunctDistribution)
   | sharedPredicateAdjunct
+  | targetMembers
+  | targetModifier (predicate : Nat)
+  | targetAdjunct (predicate : Nat) (multiple : Bool)
   | predicate
   | argument (role : ArgumentRole)
   | nominalQualifier (role : UD.DepRel)
@@ -196,6 +199,10 @@ private def FactKind.code : FactKind → String × Option String
   | .dependency role => ("dependency",some (dependencyCode role))
   | .sharedAdjunct mode => ("sharedAdjunct",some (distributionCode mode))
   | .sharedPredicateAdjunct => ("sharedAdjunct",some "distributive")
+  | .targetMembers => ("targetMembers",none)
+  | .targetModifier _ => ("targetModifier",none)
+  | .targetAdjunct _ true => ("sharedAdjunct",some "distributive")
+  | .targetAdjunct _ false => ("scopedAdjunct",some "singleTarget")
   | .predicate => ("predicate",none)
   | .argument role => ("argument",some role.code)
   | .nominalQualifier role => ("nominalQualifier",some (dependencyCode role))
@@ -270,6 +277,7 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
   let mut out : List Fact := []
   let mut verbalGroups : List (Nat × List (Cursor s)) := []
   let mut distributedPredicates : List (Nat × Nat) := []
+  let mut boundModifiers : List (Nat × Nat × Nat) := []
   for i in [:s.record.tree.index.nodes.size] do
     let some c := Cursor.at? s i | continue
     let row := c.node.row
@@ -359,6 +367,20 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
         for (role,targets) in roles do
           unless targets.isEmpty do
             out := {node := i,kind := .argument role,targets := targets.map (·.id)} :: out
+        -- Actual member-bound modifiers may be shared by different objects
+        -- of one predicate. Preserve the selected member and governing
+        -- predicate, never infer expansion from the object spelling.
+        if let some object := p.object then
+          if let .ok targets := p.targets then
+            if targets.all (fun t => object.node.start ≤ t.member.id && t.member.id ≤ object.id) then
+              out := {node := i,kind := .targetMembers,targets := targets.map (·.member.id)} :: out
+              for target in targets do
+                let modifiers := (target.modifiers.filter fun m =>
+                  m.node.row.grammar.distribution == .distributive).map (·.id) |>.eraseDups
+                unless modifiers.isEmpty do
+                  out := {node := target.member.id,kind := .targetModifier i,targets := modifiers} :: out
+                  for modifier in modifiers do
+                    boundModifiers := (modifier,i,target.member.id) :: boundModifiers
         -- A recipient/time declaration is displayed only after the same
         -- directed-action reader validates the complete actual roles.
         if !p.obliques.isEmpty then
@@ -371,6 +393,20 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
               out := {node := i,kind := .argument .duringScope,targets := [period.source.id]} :: out
               out := {node := i,kind := .argument .duringActor,targets := [period.actorSource.id]} :: out
               out := {node := i,kind := .argument .duringEvent,targets := [period.eventSource.id]} :: out
+      else if let .ok p := c.openComplement then
+        -- Controlled purpose/instrument predicates have their own exact
+        -- source scope. The existing open-complement reader rejects an
+        -- absent or mismatched controller; do not borrow matrix roles.
+        out := {node := i,kind := .predicate} :: out
+        for modifier in p.distributed do
+          if modifier.node.row.grammar.distribution == .distributive then
+            distributedPredicates := (modifier.id,i) :: distributedPredicates
+        let roles : List (ArgumentRole × List (Cursor s)) :=
+          [(.subject,p.subject.toList),(.object,[p.object]),(.oblique,p.obliques),
+           (.modifier,p.distributed)]
+        for (role,targets) in roles do
+          unless targets.isEmpty do
+            out := {node := i,kind := .argument role,targets := targets.map (·.id)} :: out
     -- Nominal qualifiers are only projected through the actual common nominal
     -- spine, never merely from the surface role of a sibling.
     if [.lex .NOUN,.lex .PROPN,.lex .PRON,.lex .NUM].contains g.category &&
@@ -392,6 +428,17 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
     let predicates := ((distributedPredicates.filter (·.1 == marker)).map Prod.snd).reverse.eraseDups
     if predicates.length > 1 then
       out := {node := marker,kind := .sharedPredicateAdjunct,targets := predicates} :: out
+  -- An already established direct group or predicate distribution has
+  -- priority. Only one governing predicate may support a target scope.
+  -- A lone effective member is a scoped attachment, not a plural group.
+  for marker in (boundModifiers.map Prod.fst).eraseDups do
+    if out.any (fun f => f.node == marker &&
+        (decide (f.kind = .sharedAdjunct .distributive) || decide (f.kind = .sharedPredicateAdjunct))) then continue
+    let links := boundModifiers.filter (·.1 == marker)
+    let [predicate] := (links.map (·.2.1)).eraseDups | continue
+    let targets := (links.map (·.2.2)).reverse.eraseDups
+    unless targets.isEmpty do
+      out := {node := marker,kind := .targetAdjunct predicate (decide (targets.length > 1)),targets} :: out
   -- Group only predicates already proved to have the exact same object
   -- occurrence. The distinct actual coordination members own the predicate
   -- scope; equal words or equal semantic object keys cannot supply this edge.
@@ -450,6 +497,10 @@ private def factJson (positions : Array (Option (List Nat))) (f : Fact) : Except
   let (kind,mode) := f.kind.code
   let extra : List (String × Json) ← match f.kind with
     | .sharedPredicateAdjunct => pure [("basis",toJson "predicateProjection")]
+    | .targetAdjunct predicate _ | .targetModifier predicate => do
+      let some predicatePath := positions[predicate]?.join | throw .invalidTree
+      pure [("basis",toJson "targetProjection"),("predicateId",toJson predicate),
+        ("predicatePath",toJson predicatePath)]
     | .termReuse term site origin parts => do
       let some registered := site.source.provision.registeredKey? | throw .wrongSource
       let spelling := if parts.isEmpty then origin.text else String.join (parts.map (·.text))

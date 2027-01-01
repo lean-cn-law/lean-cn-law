@@ -196,6 +196,56 @@ class GrammarProjectionTests(unittest.TestCase):
             else:facts.pop(1)
             self.assertFalse(any(f["kind"] in ("distributive","collective","unresolved") for f in grammar_review_rows(bad,bad["grammarReview"],"en")))
 
+    def test_member_bound_target_scope_and_single_effective_target(self):
+        for count in (1,2):
+            with self.subTest(count=count):
+                _,_,row=fixture()
+                # Actual predicate, object with independent members, and
+                # source modifier are separate positions in this fixture.
+                row["tree"]={"children":[leaf("限定"),leaf("保护"),copy.deepcopy(group)]}
+                row["source"]["quotation"]="限定保护前、后"
+                bundle=row["grammarReview"]
+                bundle["quotation"]=row["source"]["quotation"]
+                bundle["shape"]=shape(row["tree"])
+                members=[[2,0],[2,2]][:count]
+                shared={"kind":"scopedAdjunct" if count==1 else "sharedAdjunct",
+                        "mode":"singleTarget" if count==1 else "distributive",
+                        "basis":"targetProjection","path":[0],"targets":members}
+                edges=[{"kind":"targetModifier","path":p,"targets":[[0]],"mode":None,
+                        "basis":"targetProjection"} for p in members]
+                bundle["facts"]=[
+                    {"kind":"predicate","path":[1],"targets":[]},
+                    {"kind":"argument","mode":"object","path":[1],"targets":[[2]]},
+                    {"kind":"targetMembers","path":[1],"targets":members},
+                    *edges,shared]
+                checked_fixture_bundle(row)
+                for fact in [*edges,shared]:
+                    fact.update(predicatePath=[1],predicateId=row["tree"]["children"][1]["nodeId"])
+                selected=lambda r,l:[f for f in grammar_review_rows(r,r["grammarReview"],l)
+                                     if f["kind"] in ("singleTarget","distributive")]
+                expected="singleTarget" if count==1 else "distributive"
+                for lang in ("zh","en","fr"):
+                    result=selected(row,lang)
+                    self.assertEqual([r["kind"] for r in result],[expected])
+                    self.assertEqual(result[0]["sourceFacts"],[shared])
+                    self.assertIn("前",result[0]["text"])
+                    self.assertEqual("后" in result[0]["text"],count==2)
+                for failure in ("missingEdge","wrongPredicate","wrongMember","wrongObject",
+                                "badId","wrongMode","duplicateEdge","wrongRoster"):
+                    bad=copy.deepcopy(row)
+                    facts=bad["grammarReview"]["facts"]
+                    if failure=="missingEdge":facts.pop(3)
+                    elif failure=="wrongPredicate":facts[-1]["predicatePath"]=[0]
+                    elif failure=="wrongMember":
+                        facts[-1]["targets"]=[[2,1]]
+                        facts[-1]["targetIds"]=[bad["tree"]["children"][2]["children"][1]["nodeId"]]
+                    elif failure=="wrongObject":facts.pop(1)
+                    elif failure=="badId":facts[-1]["predicateId"]=-1
+                    elif failure=="wrongMode":facts[-1]["mode"]="collective"
+                    elif failure=="duplicateEdge":facts.insert(-1,copy.deepcopy(facts[3]))
+                    else:facts.pop(2)
+                    self.assertEqual(selected(bad,"en"),[])
+
     def test_unknown_and_collective_remain_group(self):
         for mode in ("collective","unresolved"):
             work,index,row=fixture()

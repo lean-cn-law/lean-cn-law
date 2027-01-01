@@ -36,6 +36,7 @@ LABELS = {
     "zh": {
         "coordination": "并列结构：{targets}。",
         "distributive": "共同修饰并分别指向：{targets}。",
+        "singleTarget": "在此有效句中修饰：{targets}。",
         "collective": "修饰整体：{targets}。",
         "unresolved": "修饰整体：{targets}；是否逐项适用未确定。",
         "dependency": "句法标记：{targets}。",
@@ -44,6 +45,7 @@ LABELS = {
     "en": {
         "coordination":"Coordination: {targets}.",
         "distributive":"Shared modifier, attached to each: {targets}.",
+        "singleTarget":"Modifier of the effective target in this sentence: {targets}.",
         "collective":"Modifier of the group: {targets}.",
         "unresolved":"Modifier of the group: {targets}; individual distribution is unresolved.",
         "dependency":"Syntactic label: {targets}.",
@@ -52,6 +54,7 @@ LABELS = {
     "fr": {
         "coordination":"Coordination : {targets}.",
         "distributive":"Modifieur commun, rattaché à chacun : {targets}.",
+        "singleTarget":"Modifieur de la cible effective dans cette phrase : {targets}.",
         "collective":"Modifieur du groupe : {targets}.",
         "unresolved":"Modifieur du groupe : {targets} ; la distribution individuelle reste indéterminée.",
         "dependency":"Étiquette syntaxique : {targets}.",
@@ -481,6 +484,38 @@ def grammar_review_result(row,bundle,language):
         checked.append((fact,path,kind,mode,targets,target_ids))
         if isinstance(kind,str) and (mode is None or isinstance(mode,str)):
             evidence[kind,mode,tuple(path)].append((targets,target_ids))
+    def projection_predicate(fact):
+        path=fact.get("predicatePath")
+        pid=fact.get("predicateId")
+        if (not isinstance(path,list) or not all(type(i) is int for i in path)
+                or type(pid) is not int or tuple(path) not in node_index
+                or node_index[tuple(path)]["nodeId"]!=pid
+                or not evidence.get(("predicate",None,tuple(path)))):
+            return None
+        return tuple(path),pid
+
+    def target_projection(fact,path,targets,target_ids):
+        predicate=projection_predicate(fact)
+        if predicate is None:return False
+        pp,pid=predicate
+        rosters=evidence.get(("targetMembers",None,pp),[])
+        objects=evidence.get(("argument","object",pp),[])
+        if len(rosters)!=1 or len(objects)!=1 or len(objects[0][0])!=1:return False
+        members,ids=rosters[0]
+        object_path=objects[0][0][0]
+        if not members or len(set(ids))!=len(ids) or any(t[:len(object_path)]!=object_path for t in members):return False
+        # Exactly those actual selected target members that carry this
+        # modifier for the same predicate, in the original member order.
+        scoped=[]
+        for member,mid in zip(members,ids):
+            edges=[(ts,ti) for f,p,k,m,ts,ti in checked
+                   if k=="targetModifier" and m is None and p==member
+                   and f.get("basis")=="targetProjection" and projection_predicate(f)==predicate]
+            if len(edges)>1:return False
+            if edges and any(t==path and i==fact["nodeId"] for t,i in zip(*edges[0])):
+                scoped.append((member,mid))
+        return scoped==list(zip(targets,target_ids)) and bool(scoped)
+
     for fact,path,kind,mode,targets,target_ids in checked:
         if kind=="syntacticCategory":
             if targets or not isinstance(mode,str) or mode not in CATEGORY_CODES: continue
@@ -491,10 +526,16 @@ def grammar_review_result(row,bundle,language):
         elif kind=="coordination":
             if len(targets)<2 or any(t[:-1]!=path for t in targets): continue
             key="coordination"
-        elif kind=="sharedAdjunct":
-            if mode not in ("distributive","collective","unresolved") or not targets: continue
+        elif kind in ("sharedAdjunct","scopedAdjunct"):
+            if not targets:continue
             basis=fact.get("basis")
-            if basis is not None:
+            if basis=="targetProjection":
+                if kind=="scopedAdjunct":
+                    if mode!="singleTarget" or len(targets)!=1:continue
+                elif mode!="distributive" or len(targets)<2:continue
+                if not target_projection(fact,path,targets,target_ids):continue
+            elif kind!="sharedAdjunct" or mode not in ("distributive","collective","unresolved"):continue
+            elif basis is not None:
                 if basis!="predicateProjection" or mode!="distributive" or len(targets)<2 or len(set(target_ids))!=len(target_ids):continue
                 # Each claimed target must have an actual predicate and
                 # the very same validated modifier occurrence as its edge.
@@ -608,7 +649,7 @@ def grammar_review_result(row,bundle,language):
         else:
             values = [source_text(n) for n in actual]
         grouped[tuple(path),key].extend(values)
-        if key in ("definitionOrigin","declaredBinding","declaredMeaning","termReuse","sharedArgument","relativePredicate","directedAction","directedActor","directedRecipient","duringScope","duringActor","duringEvent") or fact.get("basis")=="predicateProjection":
+        if key in ("definitionOrigin","declaredBinding","declaredMeaning","termReuse","sharedArgument","relativePredicate","directedAction","directedActor","directedRecipient","duringScope","duringActor","duringEvent") or fact.get("basis") in ("predicateProjection","targetProjection"):
             details[tuple(path),key].append(fact)
     result=[]
     richer = {path for path,key in grouped if key!="syntacticCategory"}
