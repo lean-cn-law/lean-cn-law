@@ -977,10 +977,17 @@ def Cursor.universalGroupWithMarker (c : Cursor source) : Option (Cursor source 
     [none,some UD.DepRel.det].contains quantifier.node.row.grammar.dependency &&
     (← quantifier.binding).meaning == some (.quantifier .universal))
   let group ← (c.groupOf rest).orElse fun _ => do
-    let [nested] := rest | none
+    -- The same adjunct predicate used by directLayout: a contiguous,
+    -- explicitly attached prefix may precede one nested marked group.
+    -- No competing head or unmatched case particle is skipped.
+    let shared := rest.takeWhile Cursor.adjunct
+    let [nested] := rest.drop shared.length | none
+    let pos := c.node.row.grammar.pos
+    let parent := if [UD.UPOS.PROPN,.PRON].contains pos then UD.UPOS.NOUN else pos
     guard (nested.node.row.grammar.dependency.isNone && !nested.node.row.grammar.adjunction &&
-      nested.node.row.group.isSome)
-    nested.projectedGroup
+      nested.node.row.group.isSome && coordinationCompatible parent nested.node.row.grammar.pos)
+    let group ← nested.projectedGroup
+    return { group with modifiers := shared ++ group.modifiers }
   return (quantifier,group)
 
 def Cursor.universalGroup (c : Cursor source) : Option (Group source) :=

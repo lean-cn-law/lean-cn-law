@@ -283,7 +283,7 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
     -- coordination. Reuse the same checked projection as nominal/argument
     -- selection; emit it only from its own attachment host, never once
     -- for every outer projection that happens to reach the same group.
-    if let some group := c.projectedGroup then
+    if let some group := c.universalGroup.orElse (fun _ => c.projectedGroup) then
       for modifier in group.modifiers do
         unless modifier.parent?.any (·.id == i) do continue
         let mode := modifier.node.row.grammar.distribution

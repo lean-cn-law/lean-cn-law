@@ -134,6 +134,47 @@ def landUse10 (e : Edition) : Bool := (show Option Bool from do
   let h ← (query s `useLandReasonably).toOption
   let [subject,predicate,_] ← h.cursor.children | none
   let [anyone,relative,users] ← subject.children | none
+  let (marker,group) ← subject.universalGroupWithMarker
+  let organization ← (query s `useLandReasonably.organization).toOption
+  let individual ← (query s `useLandReasonably.person).toOption
+  let members ← subject.nominalSelections.toOption
+  guard (marker.id == anyone.id && group.members.map (·.id) == [organization.id,individual.id] &&
+    group.modifiers.map (·.id) == [relative.id] &&
+    members.map (·.member.id) == [organization.id,individual.id] &&
+    members.all (fun member => !member.collective && member.shared.map (·.id) == [relative.id]) &&
+    group.members.all (fun member => (group.modifiersFor member).map (List.map (·.id)) == some [relative.id]))
+  -- Corrupt only typed source roles (never the printed text): a wrong
+  -- quantifier, a competing head, an unmatched case, an unmarked group,
+  -- or wrong nested category cannot supply the same quantified membership.
+  for fault in [0,1,2,3,4,5] do
+    let rows := s.record.tree.rows.zipIdx.map fun (row,i) =>
+      if fault == 0 && i == anyone.id then
+        {row with grammar := {row.grammar with dependency := some .advmod}}
+      else if fault == 1 && i == relative.id then
+        {row with grammar := {row.grammar with category := .lex .NOUN,dependency := none,adjunction := false}}
+      else if fault == 2 && i == relative.id then
+        {row with grammar := {row.grammar with category := .lex .PART,dependency := some .case,adjunction := false}}
+      else if fault == 3 && i == users.id then {row with group := none}
+      else if fault == 4 && i == users.id then
+        {row with grammar := {row.grammar with category := .lex .VERB}}
+      else if fault == 5 && i == relative.id then
+        {row with grammar := {row.grammar with distribution := .collective}}
+      else row
+    let tree ← certify rows
+    guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site rows)
+    let replacement (k : ProvisionId) (ed : Edition) : Except Failure (Record Label Bindings) :=
+      if k == article10.key `useLandReasonably && ed == e then .ok ⟨s.record.site,tree⟩ else db.record k ed
+    let changed : Registry Edition := {db with record := replacement}
+    let selected ← (changed.atEdition (article10.key `useLandReasonably) e).toOption
+    let changedSubject ← Cursor.at? selected subject.id
+    if fault == 5 then
+      let (actualMarker,actualGroup) ← changedSubject.universalGroupWithMarker
+      guard (actualMarker.id == anyone.id &&
+        actualGroup.members.map (·.id) == [organization.id,individual.id] &&
+        actualGroup.modifiers.map (·.id) == [relative.id] &&
+        actualGroup.members.all (fun member => (actualGroup.modifiersFor member).map (List.map (·.id)) == some []))
+    else
+      guard (changedSubject.universalGroupWithMarker.isNone)
   let [modal,manner,verb,object] ← predicate.children | none
   let [used,parcel,_] ← relative.children | none
   let [degree,_] ← manner.children | none
