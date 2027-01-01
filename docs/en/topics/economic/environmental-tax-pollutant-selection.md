@@ -2,37 +2,22 @@
 
 [中文](../../../topics/economic/environmental-tax-pollutant-selection.md) · [Lean model](../../../../CnLaw/Semantics/Economic/Taxation/EnvironmentalTaxPollutantSelection.lean) · [Mapping shard](../../mapping/economic/environmental-tax-pollutant-selection.md)
 
-Article 9 has three paragraphs covering taxation of the top three air pollutants, top five/top three water pollutants by class, and conditions and procedure for provincial increases in item counts.
+[Environmental Protection Tax Law of the PRC, Article 9](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193032/content.html) (`cn_05_049`, as amended on 2025-10-28).
 
-## Source and scope
+## Rule and limits
 
-- PRC Environmental Protection Tax Law (`cn_05_049`, consolidated text as amended and effective 2025-10-28).
-- Does not duplicate existing `EnvironmentalTaxDischarge` and other modules.
-- Not included: specific findings on ranking, equivalent quantities, available counts, decisions and filings.
+Check each outlet separately. Paragraph 1 also covers air pollutants without an outlet. The first two paragraphs use the ordinary limits. Paragraph 3 checks the conditions and procedure for an increase separately. It does not supply an adjusted local limit.
 
-## Boundary checked by the model
+`RankedGroup.ranked` lists all taxable pollutant IDs in a group. `taxed` lists the IDs actually taxed. IDs identify pollutants and carry no quantity information. External evidence supplies the complete inventory, classification under the annexed table and descending order by pollution equivalent quantity. Water groups share one ID system. Neither list can contain duplicates. The taxed list must stay within the group and have length equal to the smaller of the limit and the group size.
 
-- **Art. 9 para. 1**: ranking ∧ taxed count = `min 3` available count.
-- **Art. 9 para. 2**: ranking ∧ Class I count = `min 5` available ∧ other class count = `min 3` available.
-- **Art. 9 para. 3**: increasing item count requires special need ∧ decision by same-level people's congress standing committee ∧ filing with NPC Standing Committee and State Council.
+Once the ranking is established, `List.Perm` compares the taxed IDs with the leading IDs, allowing a different enumeration order. A disproved ranking fails. Unresolved ordering, including an unresolved tie, stays pending without a tie-break by ID. An incorrect count, a repeated ID or an out-of-group ID still fails independently of the ranking.
 
 ## Examples and boundaries
 
-- Para. 1: 4 available, 3 taxed holds; 4 available, 4 taxed negated; 2 available, 1 taxed negated; ranking negated yields negation.
-- Para. 2: Class I 6 available, 5 taxed holds; 6 taxed negated; other class 4 available, 4 taxed negated; other class 2 taxed negated.
-- Para. 3: no increase is treated as not triggered and holds; increase with all three conditions holds; any condition negated yields negation.
+- Air pollutants A, B, C and D have pollution equivalent quantities of 100, 80, 60 and 40. With this order established, both A, B, C and C, A, B pass. Selecting B, C, D omits A and fails despite the count of three.
+- For Class I IDs ranked 1 through 6 and other IDs ranked 11 through 14, tax 1 through 5 and 11 through 13. Changing only one group to 2 through 6 or 12 through 14 fails. An ID shared by the two groups also fails.
+- When only two items are available, take both. No increase triggers no further procedure under paragraph 3. An increase with confirmed missing filings fails.
 
-## Questions for legal review
+## Verification
 
-1. **Whether all items are taxed when fewer than three/five exist**: modelled by `min`; authoritative interpretation may be needed.
-2. **"Class I and other water pollutants"**: correspondence with the attached Taxable Pollutants and Equivalent Values Table.
-3. **"May increase" in para. 3**: upper limit and scope of authorization.
-
-## Scope and validation
-
-- The model proves the logical consequence of the conditions in Art. 9 for given fact inputs; determining elements and facts is external and does not replace adjudication.
-- `lake build CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection`: passed.
-- `python scripts/check_semantics_conformance.py --base origin/main`: 0 architectural issues for this module.
-- The model provides dual iff characterisations (`.established` and `.negated` via `*_negated_iff`), which together exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Economic/Taxation/EnvironmentalTaxPollutantSelection.lean --check-downstream`: 24 candidates (24 valid, 0 invalid), 24/24 killed, 0 survived.
-- `#print axioms` for public theorems uses only `propext`, `Classical.choice`, `Quot.sound`.
+`lake build CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection`

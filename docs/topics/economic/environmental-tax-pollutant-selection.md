@@ -2,37 +2,22 @@
 
 [English](../../en/topics/economic/environmental-tax-pollutant-selection.md) · [Lean 模型](../../../CnLaw/Semantics/Economic/Taxation/EnvironmentalTaxPollutantSelection.lean) · [映射分片](../../mapping/economic/environmental-tax-pollutant-selection.md)
 
-《环境保护税法》第9条分三款规定大气污染物前三项征税、水污染物分类前五项/前三项征税，以及省级增加项目数的条件与程序。
+[《中华人民共和国环境保护税法》第九条](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193032/content.html)（`cn_05_049`，2025-10-28 修正文本）。
 
-## 法源与范围
+## 规则与范围
 
-- 《中华人民共和国环境保护税法》（cn_05_049，2025-10-28 修正并施行文本）。
-- 与既有 `EnvironmentalTaxDischarge` 等模块不重复。
-- 未纳入：排序、当量数、可征项数及决定、备案事实的具体认定。
+对每一个排放口分别核对。大气污染物还包括没有排放口的情形。第一、二款使用通常限额，第三款单独核对增加项目数的条件与程序。程序成立也不会自动算出当地的新限额。
 
-## 模型核到的边界
+`RankedGroup.ranked` 列出本组全部应税污染物的编号，`taxed` 列出实际征税的编号。编号标识污染物，不表示当量数。名单完整性、按附表分组及按污染当量数从大到小排列的证据由外部提供。水污染物两类共用一套编号。两份名单各自不得重复，征税名单不得含组外编号。应征数为限额与本组项数中的较小值。
 
-- **第9条第1款**：排序 ∧ 征税项数 = min 3 可征项数。
-- **第9条第2款**：排序 ∧ 第一类项数 = min 5 可征项数 ∧ 其他类项数 = min 3 可征项数。
-- **第9条第3款**：增加项目数须具备特殊需要 ∧ 报同级人大常委会决定 ∧ 报全国人大常委会和国务院备案。
+排序成立后，模型取名单的前若干项，用 `List.Perm` 核对实际成员，允许列举顺序不同。排序被否定时不成立。遇到并列等情形，证据不足以确定排序时保留待定，不按编号决定先后。即使排序待定，数量错误、编号重复或组外征税仍可直接排除。
 
 ## 算例与边界
 
-- 第1款：可征 4 项征税 3 项成立；征 4 项否定；可征 2 项征 1 项否定；排序否定则否定。
-- 第2款：第一类可征 6 项征 5 项成立；征 6 项否定；其他类可征 4 项征 4 项否定；其他类征 2 项否定。
-- 第3款：未增加视为未触发而成立；增加且三项条件均成立时成立；任一项否定时否定。
+- 大气污染物 A、B、C、D 的污染当量数为 100、80、60、40。排序成立后，征收 A、B、C 或 C、A、B 均通过。征收 B、C、D 漏了 A，虽有三项也不通过。
+- 第一类水污染物依次为 1 至 6，其他类依次为 11 至 14。应征 1 至 5 和 11 至 13。保持另一组不变，改征 2 至 6 或 12 至 14 均不通过。若两组共用同一个污染物编号，也不通过。
+- 只有两项时取两项。未增加项目数时，第三款的程序不触发。已增加而缺少法定备案时，第三款核验不通过。
 
-## 待法学复核的问题
+## 如何核验
 
-1. **不足三项/五项时是否全部征收**：本模块按 `min` 处理，是否需有权解释确认。
-2. **“第一类水污染物和其他类水污染物”**：与所附《应税污染物和当量值表》的对应。
-3. **第3款“可以增加”**：增加项目数的上限及授权范围。
-
-## 范围与验证
-
-- 模型证明的是第9条所写条件在给定事实输入下的逻辑后果；要件与事实的认定由外部核定，不代替个案裁判。
-- `lake build CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection`：通过。
-- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
-- 模型给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Economic/Taxation/EnvironmentalTaxPollutantSelection.lean --check-downstream`：生成 24 个候选（24 有效、0 无效），拦截 24/24，存活 0 个。
-- 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
+`lake build CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection`

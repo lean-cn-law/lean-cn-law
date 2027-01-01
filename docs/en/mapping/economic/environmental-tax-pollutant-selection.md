@@ -1,19 +1,19 @@
 ## Environmental Protection Tax Law Art. 9: Ranking by Pollution Equivalent Quantity and Adjustment of Taxed Item Count
 
-Article 9 of the PRC Environmental Protection Tax Law (`cn_05_049`, consolidated text as amended and effective 2025-10-28) has three paragraphs: paragraph 1 ranks taxable air pollutants by pollution equivalent quantity descending and taxes the top three; paragraph 2 distinguishes Class I and other water pollutants and taxes the top five and top three respectively; paragraph 3 allows provincial governments, based on special needs, to increase the number of taxable pollutant items at the same outlet, subject to decision by the same-level people's congress standing committee and filing with the NPC Standing Committee and the State Council.
+[Environmental Protection Tax Law of the PRC, Article 9](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5193032/content.html) (`cn_05_049`, as amended on 2025-10-28).
 
-Module `CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection`, namespace `CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection`. It does not duplicate existing `EnvironmentalTaxDischarge` and other modules.
+Module `CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection` · namespace `CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection`
 
-| Provision | Premises, result and boundary | Proof |
+| Provision | Rule and limits | Proofs |
 | --- | --- | --- |
-| Art. 9 para. 1 | Ranking holds ∧ taxed count = `Nat.min 3 available count` → para. 1 holds. | `art9_paragraph1_iff`, `art9_paragraph1_negated_iff`, `art9_paragraph1_edges` |
-| Art. 9 para. 2 | Ranking holds ∧ Class I count = `Nat.min 5 available` ∧ other class count = `Nat.min 3 available` → para. 2 holds. | `art9_paragraph2_iff`, `art9_paragraph2_negated_iff`, `art9_paragraph2_edges` |
-| Art. 9 para. 3 | Where the item count is increased, special need ∧ decision by same-level people's congress standing committee ∧ filing with NPC Standing Committee and State Council are required; no increase is treated as not triggered. | `art9_paragraph3_iff`, `art9_paragraph3_negated_iff`, `art9_paragraph3_edges` |
+| Art. 9(1) | Check the top three air pollutants. Success implies the exact count and membership for every ID. | `art9_paragraph1_iff`, `art9_paragraph1_negated_iff`, `art9_paragraph1_selection`, `art9_paragraph1_edges` |
+| Art. 9(2) | Take the top five Class I water pollutants and the top three in the other group. Prove counts and membership separately and reject overlap. | `art9_paragraph2_iff`, `art9_paragraph2_negated_iff`, `art9_paragraph2_selection`, `art9_paragraph2_edges` |
+| Art. 9(3) | For a provincial increase at the same outlet, check special emission reduction needs, submission for a decision by the same-level standing committee and filing with both the NPC Standing Committee and the State Council. | `art9_paragraph3_iff`, `art9_paragraph3_negated_iff`, `art9_paragraph3_edges` |
 
-**Not included.** Pollutant ranking, equivalent quantities, available counts, Class I/other class distinction and decision/filing facts are left to external facts or authoritative interpretation; where fewer than the statutory number exist, all available items are taxed; exact `Nat` captures the thresholds 3 and 5.
+Check each outlet separately. Paragraph 1 also covers air pollutants without an outlet. The first two paragraphs use the ordinary limits. Paragraph 3 checks the conditions and procedure for an increase separately. It does not supply an adjusted local limit.
 
-**Usage note.** The model gives dual iff characterisations for `.established` and `.negated` (#3066), which together exhaust the three values; undetermined values propagate only where they can affect the result and never collapse into negation. Nothing here characterises a legislative defect.
+`RankedGroup.ranked` lists all taxable pollutant IDs in a group. `taxed` lists the IDs actually taxed. IDs identify pollutants and carry no quantity information. External evidence supplies the complete inventory, classification under the annexed table and descending order by pollution equivalent quantity. Water groups share one ID system. Neither list can contain duplicates. The taxed list must stay within the group and have length equal to the smaller of the limit and the group size.
 
-**Validation.** `lake build CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection`; `python scripts/check_semantics_conformance.py --base origin/main` (0 architectural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Economic/Taxation/EnvironmentalTaxPollutantSelection.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; 24/24 killed, 0 survived). Public theorems depend only on `propext`, `Classical.choice`, `Quot.sound`.
+Once the ranking is established, `List.Perm` compares the taxed IDs with the leading IDs, allowing a different enumeration order. A disproved ranking fails. Unresolved ordering, including an unresolved tie, stays pending without a tie-break by ID. An incorrect count, a repeated ID or an out-of-group ID still fails independently of the ranking.
 
-**Source quotation check.** Every quotation in this module was checked verbatim against `corpus/national/cn_05_049/articles/第009条.md`; national coverage registration is in [`data/semantic_coverage/environmental-tax-pollutant-selection.json`](../../../../data/semantic_coverage/environmental-tax-pollutant-selection.json).
+[`data/semantic_coverage/environmental-tax-pollutant-selection.json`](../../../../data/semantic_coverage/environmental-tax-pollutant-selection.json).
