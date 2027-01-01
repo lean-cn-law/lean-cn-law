@@ -1,0 +1,20 @@
+{
+  "id": "surveying_mark_protection_regulation",
+  "department": "Administrative",
+  "local_file": "corpus/surveying_mark_protection_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.gov.cn/gongbao/content/2011/content_1860789.htm",
+  "title_zh": "中华人民共和国测量标志保护条例",
+  "title_en": "Regulation on the Protection of Surveying and Mapping Marks",
+  "norm_level": "adminRegulation",
+  "enacted_date": "1996-09-04",
+  "amended_date": "2011-01-08",
+  "effective_date": "2011-01-08",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "e57ec6f998b3d02844e018975be2d9c08d4238913031a3245291df2606674ced",
+  "bytes": 8824,
+  "lines": 111,
+  "document_number": "中华人民共和国国务院令第203号"
+}
