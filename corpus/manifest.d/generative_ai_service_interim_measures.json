@@ -1,0 +1,20 @@
+{
+  "id": "generative_ai_service_interim_measures",
+  "department": "Economic",
+  "local_file": "corpus/generative_ai_service_interim_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.gov.cn/zhengce/zhengceku/202307/content_6891752.htm",
+  "title_zh": "生成式人工智能服务管理暂行办法",
+  "title_en": "Interim Measures for the Administration of Generative Artificial Intelligence Services",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2023-07-10",
+  "amended_date": "2023-07-10",
+  "effective_date": "2023-08-15",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "3df56a091010fa3a80137c4b6e541b3006a29bda56403a9ed3b15cf40bf168c5",
+  "bytes": 9917,
+  "lines": 112,
+  "document_number": "国家互联网信息办公室等七部门令第15号"
+}
