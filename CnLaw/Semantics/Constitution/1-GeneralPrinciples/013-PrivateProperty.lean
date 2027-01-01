@@ -56,7 +56,7 @@ formalized_article article13
               | NOUN "财产" =>
                   model assetDomain := inviolability.propertyDomain =>
                     { explanation := "复用第十二条的财产中心概念，不把公共权属带入。" }
-          | PART "的", { explanation := "把前列财产作为所有权客体，同时保留具体权利人。", value := .term protectListedOwnership.ownership }
+          | PART "的" .case, { explanation := "把前列财产作为所有权客体，同时保留具体权利人。", value := .term protectListedOwnership.ownership }
         | NOUN "所有权" =>
             model ownership : ObjectId := ⟨"cn.constitution.art13.historicalOwnership"⟩ =>
               { explanation := "所有权是本句保护的权利，需要单独查明财产与权利人的关系。" }

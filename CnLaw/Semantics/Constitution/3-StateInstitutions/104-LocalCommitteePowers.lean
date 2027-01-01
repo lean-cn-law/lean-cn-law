@@ -67,7 +67,7 @@ formalized_article article104
               | NOUN "人民检察院" .conj =>
                   model prosecution := stateOrganAccountability.procuratorate =>
                     { explanation := "不等同法院。" }
-            | PART "的", { explanation := "各机关工作。", value := .term standingPowers.inspect }
+            | PART "的" .case, { explanation := "各机关工作。", value := .term standingPowers.work }
           | NOUN "工作" => model work : ObjectId := ⟨"cn.subject.agencyWork"⟩
       | PUNCT "；"
       | VERB .conj as governmentCancellation
@@ -266,6 +266,14 @@ private def period {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
     let rank ← loc s `standingPowers.threshold
     let group ← oversight.object.role .nmod
     let [level,organs,particle] ← group.children | none
+    let projected ← group.projectedGroup
+    let direct ← organs.coordination
+    let [_,work] ← oversight.object.children | none
+    let .occurrence actual ← particle.termTarget.toOption | none
+    guard (actual.id == work.id && actual.id != oversight.predicate.id &&
+      projected.members.map (·.id) == direct.members.map (·.id) &&
+      projected.members.all (fun member => (projected.modifiersFor member).any fun mods =>
+        mods.any (·.id == level.id)) && (projected.modifiersFor work).isNone)
     guard (level.node.row.grammar.dependency == some .nmod && idAt level == some same &&
       particle.node.row.grammar.category == .lex .PART &&
       (← (pieces organs).mapM refAt) == agencies &&

@@ -220,9 +220,30 @@ def propertyRights13 (e : Edition) : Bool := (show Option Bool from do
     let [state,predicate,_] ← q.cursor.children | none
     let [protect,object] ← predicate.children | none
     let [assets,ownership] ← object.children | none
-    let [citizen,lawful,classes,_] ← assets.children | none
+    let [citizen,lawful,classes,particle] ← assets.children | none
     let p ← protect.predication.toOption
     let group ← classes.coordination
+    let projected ← assets.projectedGroup
+    let .occurrence actual ← particle.termTarget.toOption | none
+    guard (actual.id == ownership.id && actual.id != protect.id &&
+      projected.members.map (·.id) == group.members.map (·.id) &&
+      projected.members.all (fun member => (projected.modifiersFor member).map (List.map (·.id)) ==
+        some [citizen.id,lawful.id]) && (projected.modifiersFor ownership).isNone)
+    -- A syntactically valid term elsewhere is not a case attachment to
+    -- the actual governing nominal. Preserve text, edition and source.
+    for wrong in [`protectListedOwnership.protectionKind,`protectListedOwnership.income,
+        `protectListedOwnership.lawfulAsset] do
+      let rows := s.record.tree.rows.zipIdx.map fun (row,i) =>
+        if i == particle.id then {row with grammar := {row.grammar with references := [.term wrong]}}
+        else row
+      let tree ← certify rows
+      guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site rows)
+      let replacement (k : ProvisionId) (ed : Edition) : Except Failure (Record Label Bindings) :=
+        if k == article13.key `protectListedOwnership && ed == e then .ok ⟨s.record.site,tree⟩ else db.record k ed
+      let changed : Registry Edition := {db with record := replacement}
+      let selected ← (changed.atEdition (article13.key `protectListedOwnership) e).toOption
+      let changedAssets ← Cursor.at? selected assets.id
+      guard changedAssets.projectedGroup.isNone
     let [income,savings,house,other] := group.members | none
     let [openCat,lawfulAgain,domain] ← other.children | none
     let law1 ← lawful.nominalHead.toOption

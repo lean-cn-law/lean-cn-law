@@ -73,6 +73,20 @@ private def Cursor.groupOf (c : Cursor selected) (children : List (Cursor select
 def Cursor.coordination (c : Cursor selected) : Option (Group selected) := do
   c.groupOf (← c.children)
 
+/-- A case-marked nominal qualifier may name its actual governing
+nominal head outside that qualifier. Require the exact direct attachment
+host and unique head, not an arbitrary ancestor, sibling or predicate. -/
+private def Cursor.nominalHostHead (qualifier : Cursor selected) : Option (Cursor selected) := do
+  let grammar := qualifier.node.row.grammar
+  guard (qualifier.adjunct && grammar.dependency == some .nmod)
+  let host ← qualifier.parent?
+  guard (host.node.row.grammar.category == grammar.category)
+  let [modifier,head] ← host.children | none
+  let g := head.node.row.grammar
+  guard (modifier.id == qualifier.id && !head.adjunct &&
+    g.dependency.isNone && g.category == grammar.category)
+  return head
+
 /-- Follow only an unambiguous same-category projection. A local object,
 another competing head or unattached punctuation stops this descent. -/
 def Cursor.projectedGroup (c : Cursor selected) : Option (Group selected) := do
@@ -88,15 +102,16 @@ def Cursor.projectedGroup (c : Cursor selected) : Option (Group selected) := do
     let markers := parts.filter fun part =>
       let row := part.node.row
       let g := row.grammar
-      -- A term link may identify the actual head of this case phrase.
-      -- It is transparent only for that exact selected direct sibling,
-      -- never for a foreign source, alternative reading or another role.
+      -- A term link may identify the actual head of this case phrase,
+      -- or the unique nominal head of its immediate attachment host.
+      -- Never reach a foreign source, alternative reading or other role.
       let structuralReference := match g.references with
         | [] => true
         | [.term name] => (query selected name).toOption.any fun hit =>
-          parts.any fun sibling => sibling.id == hit.id &&
+          (parts.any fun sibling => sibling.id == hit.id &&
             sibling.node.row.grammar.dependency.isNone && !sibling.adjunct &&
-            sibling.node.row.grammar.category == current.node.row.grammar.category
+            sibling.node.row.grammar.category == current.node.row.grammar.category) ||
+          current.nominalHostHead.any (·.id == hit.id)
         | _ => false
       nominal && g.dependency == some .case && [UD.UPOS.PART,.ADP].contains g.pos &&
         (match row.shape with | .token _ => true | _ => false) &&
