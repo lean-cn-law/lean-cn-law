@@ -10,11 +10,11 @@
   "norm_level": "adminRegulation",
   "enacted_date": "1978-05-24",
   "amended_date": "1978-05-24",
-  "effective_date": "1978-05-24",
+  "effective_date": "1978-06-02",
   "expected_start_article": 1,
   "parent_law_id": null,
-  "sha256": "7ec6f7231d26971ddd1622e229898a7e121ed6305693c1cbf684a81bd352d7d8",
-  "bytes": 8623,
+  "sha256": "cbf8eb91c990709314a6d2d3c70b4ea8256f5479f5316d7062a6aaaab84cddff",
+  "bytes": 8705,
   "lines": 59,
-  "document_number": null
+  "document_number": "国发〔1978〕104号"
 }
