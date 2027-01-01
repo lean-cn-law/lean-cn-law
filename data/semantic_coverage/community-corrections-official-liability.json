@@ -3,6 +3,12 @@
     "law_id": "cn_04_072",
     "article": "61",
     "module": "CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.OfficialLiability.art61_listed_acts_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "61",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability",
     "theorem": "CnLaw.Semantics.CommunityCorrections.OfficialLiability.art61_disciplinary_liability_iff"
   },
   {
@@ -15,6 +21,24 @@
     "law_id": "cn_04_072",
     "article": "61",
     "module": "CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability",
-    "theorem": "CnLaw.Semantics.CommunityCorrections.OfficialLiability.art61_listed_acts_iff"
+    "theorem": "CnLaw.Semantics.CommunityCorrections.OfficialLiability.art61_no_listed_act"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "61",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.OfficialLiability.art61_listed_act_undetermined"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "61",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.OfficialLiability.art61_criminal_implies_discipline"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "61",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.OfficialLiability.art61_performance_iff"
   }
 ]

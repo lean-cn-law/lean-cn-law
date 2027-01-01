@@ -1,19 +1,19 @@
 ## Community Corrections Law Art. 61: misconduct of staff and other State functionaries, disciplinary action and criminal liability
 
-The [Community Corrections Law of the PRC](https://www.szns.gov.cn/nsqsfj/gkmlpt/content/7/7126/post_7126759.html) (`cn_04_072`, adopted 2019-12-28, effective 2020-07-01), Article 61: staff and other State functionaries who commit any of the listed acts shall be given disciplinary action; if constituting a crime, criminal liability shall be pursued according to law. Listed acts: (1) soliciting or accepting bribes using position; (2) failing to perform statutory duties; (3) corporal punishment, abuse, or unlawful restriction of liberty; (4) leaking secrets; (5) retaliating against complainants; (6) other disciplinary or illegal acts.
+[Community Corrections Law of the PRC](https://www.szns.gov.cn/nsqsfj/gkmlpt/content/7/7126/post_7126759.html) (`cn_04_072`, adopted 2019-12-28, effective 2020-07-01), Article 61. The six items cover using a position or work opportunity to solicit or accept bribes, neglecting statutory duties, corporal punishment, abuse or unlawful direct or disguised restrictions of personal liberty, disclosure of protected information, retaliation against persons under community correction for lawful petitions, accusations or reports, and other disciplinary violations or unlawful acts.
 
-Module `CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability`, namespace `CnLaw.Semantics.CommunityCorrections.OfficialLiability`. Distinct from the existing `CommunityCorrections` modules; no duplication.
+Module `CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability` · namespace `CnLaw.Semantics.CommunityCorrections.OfficialLiability`
 
-| Provision | Conditions, consequences and limits | Proofs |
+| Provision | Rule and limits | Proofs |
 | --- | --- | --- |
-| Article 61 (disciplinary action) | Staff/other State functionary ∧ commits one of listed acts ∧ disciplinary action imposed → requirement satisfied. | `art61_disciplinary_liability_iff`, `art61_disciplinary_liability_negated_iff`, `art61_disciplinary_liability_edges` |
-| Article 61 (criminal liability) | Staff/other State functionary ∧ commits one of listed acts ∧ constitutes crime ∧ criminal liability pursued → requirement satisfied. | `art61_criminal_liability_iff`, `art61_criminal_liability_negated_iff`, `art61_criminal_liability_edges` |
-| Article 61 (listed acts (1)–(6)) | Any of acts (1)–(6) established → “one of the following acts” established. | `art61_listed_acts_iff`, `art61_listed_acts_negated_iff`, `art61_listed_acts_edges` |
+| Art. 61 items 1–6 | Any established act suffices. All six negatives exclude coverage. | `art61_listed_acts_iff`, `art61_listed_acts_negated_iff`, `art61_listed_acts_edges` |
+| Discipline | Both identity and conduct must be established. | `art61_disciplinary_liability_iff`, `art61_disciplinary_liability_negated_iff`, `art61_disciplinary_liability_edges` |
+| Criminal liability | The same identity and conduct findings plus criminality. | `art61_criminal_liability_iff`, `art61_criminal_liability_negated_iff`, `art61_criminal_liability_edges` |
+| Shared findings | A negative or unresolved conduct finding prevents a positive conclusion on either route. Criminal liability here entails the grounds for discipline. | `art61_no_listed_act`, `art61_listed_act_undetermined`, `art61_criminal_implies_discipline` |
+| Performance | For each measure, check both applicability and actual enforcement. | `art61_performance_iff`, `art61_performance_negated_iff`, `art61_performance_edges` |
 
-**Outside this module.** The assessment of specific listed acts — all determined by external norms or facts.
+One record holds all six findings for the same person and incident. One established act suffices. Only six negative findings rule out the conduct requirement. With no positive finding and at least one unresolved item, the requirement remains undetermined. Identity, conduct and criminality are external findings.
 
-**Scope note.** Disciplinary action and criminal liability of Article 61 are conjunctions; listed acts (1)–(6) are a disjunction. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
-
-**Verification.** `lake build CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+Staff of a community correction institution and other state functionaries are subject to disciplinary action for any listed act. If that act constitutes a crime, criminal liability must also be pursued according to law. Both results use the same conduct record and are independent of actual enforcement. The two performance results check applicability and implementation, first for discipline and then for criminal liability. A negative result can reflect either inapplicability or lack of enforcement.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_04_072/articles/第061条.md`; national coverage entries are in [`data/semantic_coverage/community-corrections-official-liability.json`](../../../../data/semantic_coverage/community-corrections-official-liability.json).
