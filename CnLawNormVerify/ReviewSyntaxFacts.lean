@@ -48,6 +48,26 @@ private def dependencyCode : UD.DepRel → String
   | .vocative => "vocative"
   | .xcomp => "xcomp"
 
+private def categoryCode : PhraseStructure.Cat → String
+  | .S => "S"
+  | .lex .NOUN => "NOUN"
+  | .lex .PROPN => "PROPN"
+  | .lex .VERB => "VERB"
+  | .lex .AUX => "AUX"
+  | .lex .ADJ => "ADJ"
+  | .lex .DET => "DET"
+  | .lex .NUM => "NUM"
+  | .lex .ADV => "ADV"
+  | .lex .PRON => "PRON"
+  | .lex .ADP => "ADP"
+  | .lex .CCONJ => "CCONJ"
+  | .lex .SCONJ => "SCONJ"
+  | .lex .INTJ => "INTJ"
+  | .lex .PART => "PART"
+  | .lex .X => "X"
+  | .lex .SYM => "SYM"
+  | .lex .PUNCT => "PUNCT"
+
 private def distributionCode : AdjunctDistribution → String
   | .distributive => "distributive"
   | .collective => "collective"
@@ -93,6 +113,7 @@ private def segment {E : Type} {db : Registry E} {key : ProvisionId} {s : Select
   ⟨c.id,c.node.first,c.node.stop,c.spelling⟩
 
 private inductive FactKind where
+  | syntacticCategory (category : PhraseStructure.Cat)
   | coordination
   | dependency (role : UD.DepRel)
   | sharedAdjunct (distribution : AdjunctDistribution)
@@ -169,6 +190,7 @@ private def meaningCode : SourceAtomicMeaning → String
   | .linguisticModalFlavor _ => "linguisticModalFlavor"
 
 private def FactKind.code : FactKind → String × Option String
+  | .syntacticCategory category => ("syntacticCategory",some (categoryCode category))
   | .coordination => ("coordination",none)
   | .dependency role => ("dependency",some (dependencyCode role))
   | .sharedAdjunct mode => ("sharedAdjunct",some (distributionCode mode))
@@ -249,11 +271,18 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
     let some c := Cursor.at? s i | continue
     let row := c.node.row
     let g := row.grammar
+    out := {node := i,kind := .syntacticCategory g.category} :: out
     if let some role := g.dependency then out := {node := i,kind := .dependency role} :: out
     if let some group := c.coordination then
       out := {node := i,kind := .coordination,targets := group.members.map (·.id)} :: out
       if g.category == .lex .VERB then verbalGroups := (i,group.members) :: verbalGroups
+    -- A shared modifier may belong to a wrapper around the actual
+    -- coordination. Reuse the same checked projection as nominal/argument
+    -- selection; emit it only from its own attachment host, never once
+    -- for every outer projection that happens to reach the same group.
+    if let some group := c.projectedGroup then
       for modifier in group.modifiers do
+        unless modifier.parent?.any (·.id == i) do continue
         let mode := modifier.node.row.grammar.distribution
         let targets := if mode == .distributive then group.members.map (·.id) else [i]
         out := {node := modifier.id,kind := .sharedAdjunct mode,targets} :: out

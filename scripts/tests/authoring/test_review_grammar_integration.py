@@ -78,6 +78,39 @@ class GrammarProjectionTests(unittest.TestCase):
         self.assertEqual(group["explanation"],"后来作者编辑")
         self.assertNotIn("generatedGrammarReview",group)
 
+    def test_category_fallback_and_independent_review(self):
+        work,index,row=fixture()
+        # Equal written tokens can occupy different typed source categories.
+        # The existing source bundle, not word spelling, supplies this label.
+        row["tree"]["children"][0]["scopeFacets"]=[{"label":"Scope","description":"Independent legal caveat"}]
+        row["tree"]["children"][0]["review"]=["Distinct interpretation"]
+        row["grammarReview"]["facts"]=[
+            {"kind":"syntacticCategory","path":[0],"mode":"NOUN","targets":[]},
+            {"kind":"syntacticCategory","path":[1,0],"mode":"VERB","targets":[]},
+            {"kind":"syntacticCategory","path":[1,2],"mode":"NOUN","targets":[]},
+            {"kind":"declaredMeaning","path":[1,2],"mode":"lexicalModifier","targets":[],
+             "meaning":{"lexicalModifier":{"value":"coerciveExecution"}}}]
+        checked_fixture_bundle(row)
+        for lang, category, manner in [("zh","名词","非权限判断"),("en","noun","not legal authority"),("fr","nom","sans jugement de compétence")]:
+            rows=grammar_review_rows(row,row["grammarReview"],lang)
+            self.assertEqual(len(rows),3)
+            self.assertIn(category,rows[0]["text"])
+            self.assertTrue(any(manner in r["text"] for r in rows))
+            project(work,index,lang)
+            self.assertEqual(row["tree"]["children"][0]["review"],["Distinct interpretation"])
+            self.assertEqual(row["tree"]["children"][0]["scopeFacets"][0]["description"],"Independent legal caveat")
+            project(work,index)
+        forged=copy.deepcopy(row)
+        forged["grammarReview"]["facts"][0]["mode"]="unknown"
+        self.assertFalse(any(r["path"]==[0] for r in grammar_review_rows(forged,forged["grammarReview"],"en")))
+        forged=copy.deepcopy(row)
+        f=dict(forged["grammarReview"]["facts"][0],mode="VERB")
+        forged["grammarReview"]["facts"].append(f)
+        self.assertFalse(any(r["path"]==[0] for r in grammar_review_rows(forged,forged["grammarReview"],"en")))
+        forged=copy.deepcopy(row)
+        forged["grammarReview"]["facts"][0]["nodeId"]=10000
+        self.assertFalse(any(r["path"]==[0] for r in grammar_review_rows(forged,forged["grammarReview"],"en")))
+
     def test_edition_and_shape_must_match(self):
         work,index,row=fixture()
         row["source"]["edition"]="1982"

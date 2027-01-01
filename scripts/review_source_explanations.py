@@ -64,6 +64,19 @@ LABELS['zh'].update({'acl': '从句修饰', 'advcl': '状语从句', 'advmod': '
 LABELS['en'].update({'acl': 'adnominal clause', 'advcl': 'adverbial clause', 'advmod': 'adverbial modifier', 'amod': 'adjectival modifier', 'appos': 'apposition', 'aux': 'auxiliary', 'case': 'case marker', 'cc': 'coordinating conjunction', 'ccomp': 'clausal complement', 'clf': 'classifier', 'compound': 'compound', 'conj': 'conjunct', 'cop': 'copula', 'csubj': 'clausal subject', 'dep': 'unspecified dependency', 'det': 'determiner', 'discourse': 'discourse marker', 'dislocated': 'dislocated constituent', 'expl': 'expletive', 'fixed': 'fixed expression', 'flat': 'flat structure', 'goeswith': 'split word', 'iobj': 'indirect object', 'list': 'list', 'mark': 'subordinator', 'nmod': 'nominal modifier', 'nsubj': 'subject', 'nummod': 'numeral modifier', 'obj': 'object', 'obl': 'oblique', 'orphan': 'ellipsis remnant', 'parataxis': 'parataxis', 'punct': 'punctuation', 'reparandum': 'repair', 'root': 'root', 'vocative': 'vocative', 'xcomp': 'controlled complement'})
 LABELS['fr'].update({'acl': 'proposition adnominale', 'advcl': 'proposition adverbiale', 'advmod': 'modifieur adverbial', 'amod': 'modifieur adjectival', 'appos': 'apposition', 'aux': 'auxiliaire', 'case': 'marqueur de cas', 'cc': 'conjonction de coordination', 'ccomp': 'complément propositionnel', 'clf': 'classificateur', 'compound': 'mot composé', 'conj': 'élément coordonné', 'cop': 'copule', 'csubj': 'sujet propositionnel', 'dep': 'dépendance non précisée', 'det': 'déterminant', 'discourse': 'marqueur discursif', 'dislocated': 'élément disloqué', 'expl': 'explétif', 'fixed': 'expression figée', 'flat': 'structure plate', 'goeswith': 'mot scindé', 'iobj': 'objet indirect', 'list': 'liste', 'mark': 'subordonnant', 'nmod': 'modifieur nominal', 'nsubj': 'sujet', 'nummod': 'modifieur numéral', 'obj': 'objet', 'obl': 'oblique', 'orphan': 'reste elliptique', 'parataxis': 'parataxe', 'punct': 'ponctuation', 'reparandum': 'réparation', 'root': 'racine', 'vocative': 'vocatif', 'xcomp': 'complément contrôlé'})
 
+# Categories come directly from the selected native Label.category.
+# No word spelling is consulted; even identical tokens can have different POS.
+CATEGORY_LABELS = {
+    "zh": ("句法类别：{targets}。", ("分句","名词","专名","动词","助动词","形容词","限定词","数词","副词","代词","介词或后置词","并列连词","从属连词","感叹词","助词","其他词","符号","标点")),
+    "en": ("Syntactic category: {targets}.", ("clause","noun","proper noun","verb","auxiliary","adjective","determiner","numeral","adverb","pronoun","adposition","coordinating conjunction","subordinating conjunction","interjection","particle","other word","symbol","punctuation")),
+    "fr": ("Catégorie syntaxique : {targets}.", ("proposition","nom","nom propre","verbe","auxiliaire","adjectif","déterminant","numéral","adverbe","pronom","adposition","conjonction de coordination","conjonction de subordination","interjection","particule","autre mot","symbole","ponctuation")),
+}
+CATEGORY_CODES = ("S","NOUN","PROPN","VERB","AUX","ADJ","DET","NUM","ADV","PRON","ADP","CCONJ","SCONJ","INTJ","PART","X","SYM","PUNCT")
+for language, (template, categories) in CATEGORY_LABELS.items():
+    LABELS[language]["syntacticCategory"] = template
+    LABELS[language].update(zip(CATEGORY_CODES, categories, strict=True))
+
+
 def shape(tree):
     return ["token", tree["text"]] if "text" in tree else ["phrase",[shape(c) for c in tree["children"]]]
 
@@ -155,6 +168,7 @@ VALUE_LABELS = {
     "continuingRelevance": ("尚仍适用", "continuing relevance", "pertinence persistante"),
     "additiveFocus": ("追加焦点", "additive focus", "foyer additif"),
     "parallelApplication": ("并行适用", "parallel application", "application parallèle"),
+    "coerciveExecution": ("强制执行方式（非权限判断）", "coercive execution (not legal authority)", "mode coercitif (sans jugement de compétence)"),
     "unifiedDirection": ("统一领导方式", "unified direction", "direction unifiée"),
     "substantiveFocus": ("实质指向", "substantive focus", "objet substantiel"),
     "necessity": ("必要性", "necessity", "nécessité"),
@@ -169,6 +183,7 @@ VALUE_LABELS = {
     "comparisonDomain": ("比较范围", "comparison domain", "domaine de comparaison"),
     "underEventContext": ("事件情境下（非时间界点）", "under the event context (not a temporal boundary)", "dans le contexte de l’événement (pas une borne temporelle)"),
     "precedingSentence": ("真实前句指称", "preceding source sentence", "phrase source précédente"),
+    "discoursePerspective": ("未确定具体时间的语篇时间视角", "discourse-time perspective (time unresolved)", "perspective temporelle du discours (temps indéterminé)"),
     "comparisonScale": ("比较尺度", "comparison scale", "échelle de comparaison"),
     "cohortMember": ("群组成员选择", "cohort member selection", "sélection d’un membre de cohorte"),
     "unspecifiedDomain": ("范围受限但边界未明确", "restricted domain with unspecified bounds", "domaine restreint aux limites non précisées"),
@@ -279,7 +294,7 @@ ENUM_VALUES={
     "relationDirection": {"oneWay","mutual"},
     "viewpoint": {"imperfective","perfective","perfect","prospective"},
     "phase": {"cessation","inception","continuation"},
-    "lexicalModifier": {"gradualChange","stagedChange","persistentProgression","extendedDuration","eventualCulmination","furtherProgression","approximateExtent","markedDegree","increasedRate","autonomousDetermination","closeAssociation","principalFocus","transformativeCharacter","evaluativeGreatness","broadScope","sacredCharacter","continuingRelevance","additiveFocus","parallelApplication","unifiedDirection","substantiveFocus","grassrootsCharacter","massCharacter","selfGovernanceCharacter","localCharacter"},
+    "lexicalModifier": {"gradualChange","stagedChange","persistentProgression","extendedDuration","eventualCulmination","furtherProgression","approximateExtent","markedDegree","increasedRate","autonomousDetermination","closeAssociation","principalFocus","transformativeCharacter","evaluativeGreatness","broadScope","sacredCharacter","continuingRelevance","additiveFocus","parallelApplication","unifiedDirection","substantiveFocus","coerciveExecution","grassrootsCharacter","massCharacter","selfGovernanceCharacter","localCharacter"},
     "linguisticModalForce": {"necessity","weakNecessity","possibility"},
     "linguisticModalFlavor": {"epistemic","deontic","bouletic","circumstantial"},
     "eventTimeRelation": {"before","after","asSoonAs","when_","whenever","while_","asLongAs","until_","since"},
@@ -448,7 +463,13 @@ def grammar_review_rows(row,bundle,language):
         if isinstance(kind,str) and (mode is None or isinstance(mode,str)):
             evidence[kind,mode,tuple(path)].append((targets,target_ids))
     for fact,path,kind,mode,targets,target_ids in checked:
-        if kind=="coordination":
+        if kind=="syntacticCategory":
+            if targets or not isinstance(mode,str) or mode not in CATEGORY_CODES: continue
+            # A conflicting category on the exact occurrence is malformed.
+            categories = {m for k,m,p in evidence if k=="syntacticCategory" and p==tuple(path)}
+            if len(categories)!=1:continue
+            key=kind
+        elif kind=="coordination":
             if len(targets)<2 or any(t[:-1]!=path for t in targets): continue
             key="coordination"
         elif kind=="sharedAdjunct":
@@ -531,7 +552,7 @@ def grammar_review_rows(row,bundle,language):
             continue
         actual=[node_index[tuple(t)] for t in targets]
         if any(n is None for n in actual): continue
-        if key == "dependency":
+        if key in ("dependency","syntacticCategory"):
             values = [label[mode]]
         elif key in ("predicate","directedAction"):
             values = [source_text(node_index[tuple(path)])]
@@ -561,9 +582,12 @@ def grammar_review_rows(row,bundle,language):
         if key in ("definitionOrigin","declaredBinding","declaredMeaning","termReuse","sharedArgument","relativePredicate","directedAction","directedActor","directedRecipient","duringScope","duringActor","duringEvent"):
             details[tuple(path),key].append(fact)
     result=[]
+    richer = {path for path,key in grouped if key!="syntacticCategory"}
     for (path,key),targets in grouped.items():
+        if key=="syntacticCategory" and path in richer:
+            continue
         node=at_path(tree,path)
-        if any(node.get(f) for f in ("explanation","description","review","scope","scopeFacets","summary","note")):
+        if any(node.get(f) for f in ("explanation","description","summary","note")):
             continue
         joined = ("、" if language=="zh" else "; ").join(dict.fromkeys(targets))
         text = joined if key=="termReuse" else label[key].format(targets=joined)
