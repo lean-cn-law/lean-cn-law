@@ -3,6 +3,24 @@
     "law_id": "cn_03_010",
     "article": "26",
     "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods.art26_timing_iff"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods.art26_timing_unknown_iff"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods",
     "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods.art26_non_life_limitation_iff"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods.art26_life_limitation_iff"
   }
 ]

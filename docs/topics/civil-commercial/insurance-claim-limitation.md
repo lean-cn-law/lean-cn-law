@@ -2,34 +2,24 @@
 
 [English](../../en/topics/civil-commercial/insurance-claim-limitation.md) · [Lean 模型](../../../CnLaw/Semantics/CivilCommercial/Insurance/ClaimLimitationPeriods.lean) · [映射分片](../../mapping/civil-commercial/insurance-claim-limitation.md)
 
-《保险法》第26条规定人寿保险以外其他保险的二年诉讼时效和人寿保险的五年诉讼时效，均自其知道或者应当知道保险事故发生之日起计算。
+[《中华人民共和国保险法》第二十六条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4c715a53f3d4402c89f62ae77809f638.html)（`cn_03_010`，2015-04-24 修正并施行）。期间计算参照[《民法典》第二百至二百零三条](https://www.court.gov.cn/zixun/xiangqing/233181.html)。
 
-## 法源与范围
+## 规则与范围
 
-- 《中华人民共和国保险法》（cn_03_010，2015-04-24 修正并施行）。
-- 分款建模，彼此不重复。
-- 未纳入：险种、请求主体及知道或者应当知道之日的具体认定；期间以精确整数年数表达。
+本专题按保险法第二十六条明文核对期间。人寿保险以外的其他保险，核对被保险人或受益人向保险人请求赔偿或给付保险金的二年期间。人寿保险核对上述主体请求给付保险金的五年期间。险种、请求内容和请求主体分别依证据确认。
 
-## 模型核到的边界
+先核定知道或应当知道保险事故发生之日。按公历年计算，开始日不计入。取到期月的对应日，没有对应日取月末日。末日是法定休假日的，顺延至休假结束的次日。末日按二十四时截止，有业务时间则以停止业务时间截止。请求时刻与截止时刻按当日分钟输入，等于截止时刻仍在期内。
 
-- **第26条第1款**：人寿保险以外的其他保险 ∧ 被保险人或者受益人请求 ∧ `yearsSinceKnowingAccident ≤ 2`。
-- **第26条第2款**：人寿保险 ∧ 被保险人或者受益人请求给付保险金 ∧ `yearsSinceKnowingAccident ≤ 5`。
+日历由调用方逐日核实，周末和调休按适用安排录入。日期无效、请求早于起算事实、日历缺失或冲突、末日时刻不明、顺延超出内核检索范围，时间项均待核。该项须与险种及请求要件合看。未处理时效中止、中断、延长或适用哪一时效规范的争议。不能由期间核验直接推断给付义务或胜诉结果。
 
 ## 算例与边界
 
-- 第1款：第2年成立、第3年否定；第2款：第5年成立、第6年否定。
-- 险种或请求主体否定时否定；部分未定时未定。
+以下使用假设日历，不代表实际放假安排。
 
-## 待法学复核的问题
+- 非人寿保险于 2024-03-11、人寿保险于 2021-03-11 知道或应当知道事故。假设 2026-03-11 是工作日，两类请求均在这天届满。当天 17 时停止业务，17 时提出仍在期内，17 时 01 分已过期。12 日、13 日也已过期。
+- 假设 11 日是法定休假日、12 日恢复工作，12 日截止前请求仍在期内，13 日已过期。
+- 起算事实发生在 2024-02-29 时，二年或五年后的二月都没有 29 日。假设月末为工作日，到期日分别落在 2026-02-28 和 2029-02-28。
 
-1. **“知道或者应当知道保险事故发生之日”**：起算事实的认定与举证。
-2. **年数计算**：期间中止、中断及最后一日规则。
+## 如何核验
 
-## 范围与验证
-
-- 模型证明的是第26条所写条件在给定事实输入下的逻辑后果；要件与事实的认定由外部核定，不代替个案裁判。
-- `lake build CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods`：通过。
-- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
-- 模型给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/CivilCommercial/Insurance/ClaimLimitationPeriods.lean --check-downstream`：生成 24 个候选（24 有效、0 无效），拦截 24/24，存活 0 个。
-- 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
+`lake build CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods`

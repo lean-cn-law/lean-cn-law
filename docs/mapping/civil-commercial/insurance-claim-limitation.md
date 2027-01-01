@@ -1,18 +1,19 @@
 ## 《保险法》第二十六条：保险金请求的诉讼时效期间
 
-《中华人民共和国保险法》（cn_03_010，2015-04-24 修正并施行）第二十六条规定人寿保险以外其他保险与寿险保险金请求的二年、五年诉讼时效期间及起算规则。
+[《中华人民共和国保险法》第二十六条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4c715a53f3d4402c89f62ae77809f638.html)（`cn_03_010`，2015-04-24 修正并施行）。期间计算参照[《民法典》第二百至二百零三条](https://www.court.gov.cn/zixun/xiangqing/233181.html)。
 
-模块 `CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods`，命名空间 `CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods`。与既有 `Insurance` 模块不重复。
+模块 `CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods` · 命名空间 `CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods`
 
-| 条款 | 前提、结果与边界 | 证明 |
+| 条款 | 前提、结论与边界 | 证明 |
 | --- | --- | --- |
-| 第26条第1款（二年诉讼时效） | 人寿保险以外的其他保险 ∧ 被保险人或者受益人请求 ∧ 自其知道或者应当知道保险事故发生之日起未超过二年（`yearsSinceKnowingAccident ≤ 2`）→ 第1款要求成立。 | `art26_non_life_limitation_iff`, `art26_non_life_limitation_negated_iff`, `art26_non_life_limitation_edges` |
-| 第26条第2款（五年诉讼时效） | 人寿保险 ∧ 被保险人或者受益人请求给付保险金 ∧ 自其知道或者应当知道保险事故发生之日起未超过五年（`yearsSinceKnowingAccident ≤ 5`）→ 第2款要求成立。 | `art26_life_limitation_iff`, `art26_life_limitation_negated_iff`, `art26_life_limitation_edges` |
+| 两款共用的时间核验 | 计算公历末日，顺延后核对请求时刻。保留时间待核的原因。 | `art26_timing_iff`, `art26_timing_unknown_iff` |
+| 第一款 | 非人寿保险，被保险人或受益人请求赔偿或者给付，二年。 | `art26_non_life_limitation_iff`, `art26_non_life_limitation_negated_iff`, `art26_non_life_limitation_edges` |
+| 第二款 | 人寿保险，被保险人或受益人请求给付，五年。 | `art26_life_limitation_iff`, `art26_life_limitation_negated_iff`, `art26_life_limitation_edges` |
 
-**未纳入本模块。** 险种、请求主体、知道或者应当知道保险事故发生之日的认定，均由外部事实或有权解释核定；期间以精确整数年数（`Nat`）表达并检查 2/3 年与 5/6 年边界。
+本专题按保险法第二十六条明文核对期间。人寿保险以外的其他保险，核对被保险人或受益人向保险人请求赔偿或给付保险金的二年期间。人寿保险核对上述主体请求给付保险金的五年期间。险种、请求内容和请求主体分别依证据确认。
 
-**适用说明。** 分款建模。模型给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+先核定知道或应当知道保险事故发生之日。按公历年计算，开始日不计入。取到期月的对应日，没有对应日取月末日。末日是法定休假日的，顺延至休假结束的次日。末日按二十四时截止，有业务时间则以停止业务时间截止。请求时刻与截止时刻按当日分钟输入，等于截止时刻仍在期内。
 
-**验证。** `lake build CnLaw.Semantics.CivilCommercial.Insurance.ClaimLimitationPeriods`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/CivilCommercial/Insurance/ClaimLimitationPeriods.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+日历由调用方逐日核实，周末和调休按适用安排录入。日期无效、请求早于起算事实、日历缺失或冲突、末日时刻不明、顺延超出内核检索范围，时间项均待核。该项须与险种及请求要件合看。未处理时效中止、中断、延长或适用哪一时效规范的争议。不能由期间核验直接推断给付义务或胜诉结果。
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_03_010/articles/第026条.md`；全国覆盖登记见 [`data/semantic_coverage/insurance-claim-limitation.json`](../../../data/semantic_coverage/insurance-claim-limitation.json)。
