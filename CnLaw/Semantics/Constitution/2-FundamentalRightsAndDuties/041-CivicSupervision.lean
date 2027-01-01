@@ -288,22 +288,15 @@ namespace SelectedScope41
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open CivicSupervision
 
-private def states : List FactStatus := [.established,.negated,.undetermined]
-
 private def check41 (epoch : Edition) : Option Bool := do
   let db ← (HistoricalCorpus.registryFor [article41]).toOption
   let s ← (db.atEdition (article41.key `prohibitRetaliation) epoch).toOption
   let region ← (query s `prohibitRetaliation).toOption
   let endpoint ← (query s `prohibitRetaliation.ban).toOption
   guard (endpoint.cursor.modality == some .prohibition)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`prohibitRetaliation.person, `prohibitRetaliation.suppress, `prohibitRetaliation.retaliate])
-  guard (states.all fun a => states.all fun b => states.all fun c =>
-    plan.evaluate (fun key =>
-      if key == `prohibitRetaliation.person then a else
-      if key == `prohibitRetaliation.suppress then b else
-      if key == `prohibitRetaliation.retaliate then c else
-      .undetermined) == a.and (b.or c))
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`prohibitRetaliation.person, `prohibitRetaliation.suppress, `prohibitRetaliation.retaliate] &&
+    decide (plan.1 = (.conjunction (.atom `prohibitRetaliation.person) (.disjunction (.atom `prohibitRetaliation.suppress) (.atom `prohibitRetaliation.retaliate)))))
 
   let subject ← region.cursor.role .nsubj
   let det ← subject.role .det

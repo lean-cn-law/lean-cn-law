@@ -123,20 +123,15 @@ namespace SelectedScope53
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open CivicDuties
 
-private def states : List FactStatus := [.established,.negated,.undetermined]
-
 private def check53 (epoch : Edition) : Option Bool := do
   let db ← (HistoricalCorpus.registryFor [article53]).toOption
   let s ← (db.atEdition (article53.key `civicDuties) epoch).toOption
   let region ← (query s `civicDuties).toOption
   let endpoint ← (query s `civicDuties.modality).toOption
   guard (endpoint.cursor.modality == some .duty)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`civicDuties.citizen])
-  guard (states.all fun a =>
-    plan.evaluate (fun key =>
-      if key == `civicDuties.citizen then a else
-      .undetermined) == a)
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`civicDuties.citizen] &&
+    decide (plan.1 = (.atom `civicDuties.citizen)))
   return true
 #guard HistoricalCorpus.supportedEditions.all fun e => check53 e == some true
 end SelectedScope53

@@ -286,21 +286,15 @@ namespace SelectedScope27
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open PublicService
 
-private def states : List FactStatus := [.established,.negated,.undetermined]
-
 private def check27 (epoch : Edition) : Option Bool := do
   let db ← (HistoricalCorpus.registryFor [article27]).toOption
   let s ← (db.atEdition (article27.key `serveAndAnswer) epoch).toOption
   let region ← (query s `serveAndAnswer.coveredPersons).toOption
   let endpoint ← (query s `serveAndAnswer.obligatory).toOption
   guard (endpoint.cursor.modality == some .duty)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`serveAndAnswer.stateOrgan, `serveAndAnswer.stateStaff])
-  guard (states.all fun a => states.all fun b =>
-    plan.evaluate (fun key =>
-      if key == `serveAndAnswer.stateOrgan then a else
-      if key == `serveAndAnswer.stateStaff then b else
-      .undetermined) == a.or b)
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`serveAndAnswer.stateOrgan, `serveAndAnswer.stateStaff] &&
+    decide (plan.1 = (.disjunction (.atom `serveAndAnswer.stateOrgan) (.atom `serveAndAnswer.stateStaff))))
   return true
 #guard HistoricalCorpus.supportedEditions.all fun e => check27 e == some true
 end SelectedScope27

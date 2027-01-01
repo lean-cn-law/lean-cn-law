@@ -1146,13 +1146,9 @@ private def nestedPremises : Bool := Id.run do
     | return false
   let .ok s := select db k (.unique false (ref false)) | return false
   let .ok hit := query s `rule | return false
-  let .ok plan := interpret hit | return false
-  let keys := [`rule.first,`rule.second,`rule.required]
-  unless plan.inputs == keys do return false
-  let values : List CnLaw.Organization.FactStatus := [.established,.negated,.undetermined]
-  return values.all fun a => values.all fun b => values.all fun required =>
-    let obs := fun name => ((keys.zip [a,b,required]).lookup name).getD .undetermined
-    plan.evaluate obs == ((a.or b).and required).not
+  let .ok plan := interpretFormula hit | return false
+  return decide (plan = (.negation (.conjunction (.disjunction (.atom `rule.first)
+    (.atom `rule.second)) (.atom `rule.required)), [`rule.first,`rule.second,`rule.required]))
 
 #guard nestedPremises
 
@@ -1287,11 +1283,9 @@ private def exceptionScope : Bool := Id.run do
     [wrappedException] | return false
   let .ok selected := select db id (.unique false (ref false)) | return false
   let .ok hit := query selected `defaultRule | return false
-  let .ok plan := interpret hit | return false
-  let values : List Organization.FactStatus := [.established,.negated,.undetermined]
-  return plan.inputs == [`defaultRule.base,`defaultRule.excluded] &&
-    values.all fun a => values.all fun b =>
-      plan.evaluate (fun k => if k == `defaultRule.base then a else b) == a.and b.not
+  let .ok plan := interpretFormula hit | return false
+  return decide (plan = (.conjunction (.atom `defaultRule.base) (.negation (.atom `defaultRule.excluded)),
+    [`defaultRule.base,`defaultRule.excluded]))
 
 #guard exceptionScope
 

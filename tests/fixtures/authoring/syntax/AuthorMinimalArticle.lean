@@ -432,8 +432,8 @@ private def middleMemberFacts : Bool := Id.run do
 
 #guard middleMemberFacts
 
--- The connective and agent are not premises. Check all 27 combinations,
--- including unknown, for the nested middleChoice and common requirement.
+-- Exact condition formula: the connective and agent are not premises.
+-- interpret_eq_formula covers arbitrary three-valued facts.
 formalized_article middleNestedScope retained_from .enacted2020 where
   | S middleRule source 7 "1"
     | S .conditional .not
@@ -459,13 +459,9 @@ private def middleNestedPremises : Bool := Id.run do
     | return false
   let .ok s := select db k (.unique .enacted2020 middleRef) | return false
   let .ok hit := query s `middleRule | return false
-  let .ok plan := interpret hit | return false
-  let keys := [`middleRule.first,`middleRule.second,`middleRule.required]
-  unless plan.inputs == keys do return false
-  let values : List CnLaw.Organization.FactStatus := [.established,.negated,.undetermined]
-  return values.all fun a => values.all fun b => values.all fun required =>
-    let obs := fun name => ((keys.zip [a,b,required]).lookup name).getD .undetermined
-    plan.evaluate obs == ((a.or b).and required).not
+  let .ok plan := interpretFormula hit | return false
+  return decide (plan = (.negation (.conjunction (.disjunction (.atom `middleRule.first)
+    (.atom `middleRule.second)) (.atom `middleRule.required)), [`middleRule.first,`middleRule.second,`middleRule.required]))
 
 #guard middleNestedPremises
 
@@ -783,7 +779,7 @@ private def ruleChecks : Bool := Id.run do
   let .ok root := query later `laterRule | return false
   let .ok word := query later `laterRule.eligibility | return false
   let .ok ruleHit := query later `laterRule.kind | return false
-  let .ok plan := interpret root | return false
+  let .ok plan := interpretFormula root | return false
   -- A different attachment or missing name cannot validate the selected source.
   let wrong := later.record.tree.rows.map fun row =>
     if row.input.isSome then {row with grammar := {row.grammar with dependency := some .obj}} else row
@@ -791,9 +787,7 @@ private def ruleChecks : Bool := Id.run do
     if row.names.contains `laterRule.eligibility then {row with names := []} else row
   return word.cursor.spelling == "eligible" && word.cursor.identity == some ⟨"fixture.eligible"⟩ &&
     ruleHit.cursor.modality == some .duty && later.ref == ref .amended2021 &&
-    plan.inputs == [`laterRule.eligibility] &&
-    [FactStatus.established,.negated,.undetermined].all (fun status =>
-      plan.evaluate (fun n => if n == `laterRule.eligibility then status else .negated) == status) &&
+    decide (plan = (.atom `laterRule.eligibility,[`laterRule.eligibility])) &&
     validate later later.record.site later.record.tree.rows &&
     !validate later later.record.site wrong && !validate later later.record.site missing
 
@@ -960,12 +954,9 @@ private def sharedScopeChecks : Bool := Id.run do
   let .ok db := registry editionFamily.reference? (fun _ _ => some site) (fun _ _ => some site) [classScopeFixture] | return false
   let .ok s := db.atEdition key .enacted2020 | return false
   let .ok root := query s `scopedFixture | return false
-  let .ok plan := interpret root | return false
-  let ks := [`scopedFixture.place, `scopedFixture.first, `scopedFixture.second, `scopedFixture.third]
-  unless plan.inputs == ks do return false
-  let statuses : List FactStatus := [.established,.negated,.undetermined]
-  return statuses.all fun place => statuses.all fun a => statuses.all fun b => statuses.all fun c =>
-    let obs := fun name => ((ks.zip [place,a,b,c]).lookup name).getD .undetermined
-    plan.evaluate obs == place.and (a.or (b.or c))
+  let .ok plan := interpretFormula root | return false
+  return decide (plan = (.conjunction (.atom `scopedFixture.place) (.disjunction
+    (.disjunction (.atom `scopedFixture.first) (.atom `scopedFixture.second)) (.atom `scopedFixture.third)),
+    [`scopedFixture.place,`scopedFixture.first,`scopedFixture.second,`scopedFixture.third]))
 #guard sharedScopeChecks
 end ScopeFixture

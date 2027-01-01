@@ -379,21 +379,15 @@ namespace SelectedScope42
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open LaborAndEmployment
 
-private def states : List FactStatus := [.established,.negated,.undetermined]
-
 private def check42 (epoch : Edition) : Option Bool := do
   let db ← (HistoricalCorpus.registryFor [article42]).toOption
   let s ← (db.atEdition (article42.key `promoteAndReward) epoch).toOption
   let region ← (query s `promoteAndReward.rewardClause).toOption
   let endpoint ← (query s `promoteAndReward.reward).toOption
   guard (endpoint.cursor.modality == some .other)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`promoteAndReward.modelWorker, `promoteAndReward.advancedWorker])
-  guard (states.all fun a => states.all fun b =>
-    plan.evaluate (fun key =>
-      if key == `promoteAndReward.modelWorker then a else
-      if key == `promoteAndReward.advancedWorker then b else
-      .undetermined) == a.or b)
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`promoteAndReward.modelWorker, `promoteAndReward.advancedWorker] &&
+    decide (plan.1 = (.disjunction (.atom `promoteAndReward.modelWorker) (.atom `promoteAndReward.advancedWorker))))
 
   let target ← region.cursor.role .obj
   guard (target.id == (← (query s `promoteAndReward.recipients).toOption).id)

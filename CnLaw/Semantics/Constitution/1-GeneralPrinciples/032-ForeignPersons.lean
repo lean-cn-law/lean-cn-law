@@ -161,33 +161,22 @@ namespace SelectedScope32
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open ForeignPersons
 
-private def states : List FactStatus := [.established,.negated,.undetermined]
-
 private def check32 (epoch : Edition) : Option Bool := do
   let db ← (HistoricalCorpus.registryFor [article32]).toOption
   let s ← (db.atEdition (article32.key `protectAndComply) epoch).toOption
   let region ← (query s `protectAndComply.obligedPersons).toOption
   let endpoint ← (query s `protectAndComply.mandatory).toOption
   guard (endpoint.cursor.modality == some .duty)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`protectAndComply.complianceTerritory, `protectAndComply.compliancePerson])
-  guard (states.all fun a => states.all fun b =>
-    plan.evaluate (fun key =>
-      if key == `protectAndComply.complianceTerritory then a else
-      if key == `protectAndComply.compliancePerson then b else
-      .undetermined) == a.and b)
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`protectAndComply.complianceTerritory, `protectAndComply.compliancePerson] &&
+    decide (plan.1 = (.conjunction (.atom `protectAndComply.complianceTerritory) (.atom `protectAndComply.compliancePerson))))
   let s ← (db.atEdition (article32.key `asylum) epoch).toOption
   let region ← (query s `asylum.applicants).toOption
   let endpoint ← (query s `asylum.discretion).toOption
   guard (endpoint.cursor.modality == some .permission)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`asylum.politicalGround, `asylum.asylumRequest, `asylum.applicant])
-  guard (states.all fun a => states.all fun b => states.all fun c =>
-    plan.evaluate (fun key =>
-      if key == `asylum.politicalGround then a else
-      if key == `asylum.asylumRequest then b else
-      if key == `asylum.applicant then c else
-      .undetermined) == a.and (b.and c))
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`asylum.politicalGround, `asylum.asylumRequest, `asylum.applicant] &&
+    decide (plan.1 = (.conjunction (.conjunction (.atom `asylum.politicalGround) (.atom `asylum.asylumRequest)) (.atom `asylum.applicant))))
   return true
 #guard HistoricalCorpus.supportedEditions.all fun e => check32 e == some true
 end SelectedScope32

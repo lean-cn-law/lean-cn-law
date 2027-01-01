@@ -167,20 +167,15 @@ namespace SelectedScope33
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open CitizenshipAndRights
 
-private def states : List FactStatus := [.established,.negated,.undetermined]
-
 private def check33 (epoch : Edition) : Option Bool := do
   let db ← (HistoricalCorpus.registryFor [article33]).toOption
   let s ← (db.atEdition (article33.key `rightsAndDuties) epoch).toOption
   let region ← (query s `rightsAndDuties.dutyClause).toOption
   let endpoint ← (query s `rightsAndDuties.mandatory).toOption
   guard (endpoint.cursor.modality == some .duty)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`rightsAndDuties.sourcedDuty])
-  guard (states.all fun a =>
-    plan.evaluate (fun key =>
-      if key == `rightsAndDuties.sourcedDuty then a else
-      .undetermined) == a)
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`rightsAndDuties.sourcedDuty] &&
+    decide (plan.1 = (.atom `rightsAndDuties.sourcedDuty)))
   return true
 #guard HistoricalCorpus.supportedEditions.all fun e => check33 e == some true
 end SelectedScope33

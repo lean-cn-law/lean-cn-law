@@ -282,37 +282,23 @@ namespace SelectedScope36
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open ReligiousFreedom
 
-private def states : List FactStatus := [.established,.negated,.undetermined]
-
 private def check36 (epoch : Edition) : Option Bool := do
   let db ← (HistoricalCorpus.registryFor [article36]).toOption
   let s ← (db.atEdition (article36.key `prohibitReligiousAbuse) epoch).toOption
   let region ← (query s `prohibitReligiousAbuse).toOption
   let endpoint ← (query s `prohibitReligiousAbuse.banAbuse).toOption
   guard (endpoint.cursor.modality == some .prohibition)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`prohibitReligiousAbuse.person, `prohibitReligiousAbuse.means, `prohibitReligiousAbuse.disruption, `prohibitReligiousAbuse.harm, `prohibitReligiousAbuse.impedance])
-  guard (states.all fun a => states.all fun b => states.all fun c => states.all fun d => states.all fun e =>
-    plan.evaluate (fun key =>
-      if key == `prohibitReligiousAbuse.person then a else
-      if key == `prohibitReligiousAbuse.means then b else
-      if key == `prohibitReligiousAbuse.disruption then c else
-      if key == `prohibitReligiousAbuse.harm then d else
-      if key == `prohibitReligiousAbuse.impedance then e else
-      .undetermined) == a.and (b.and (c.or (d.or e))))
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`prohibitReligiousAbuse.person, `prohibitReligiousAbuse.means, `prohibitReligiousAbuse.disruption, `prohibitReligiousAbuse.harm, `prohibitReligiousAbuse.impedance] &&
+    decide (plan.1 = (.conjunction (.atom `prohibitReligiousAbuse.person) (.conjunction (.atom `prohibitReligiousAbuse.means) (.disjunction (.disjunction (.atom `prohibitReligiousAbuse.disruption) (.atom `prohibitReligiousAbuse.harm)) (.atom `prohibitReligiousAbuse.impedance))))))
   let s ← (db.atEdition (article36.key `religiousIndependence) epoch).toOption
   let region ← (query s `religiousIndependence).toOption
   let endpoint ← (query s `religiousIndependence.banControl).toOption
   guard (endpoint.cursor.modality == some .prohibition)
-  let plan ← (interpret region).toOption
-  guard (plan.inputs == [`religiousIndependence.religiousGroup, `religiousIndependence.religiousAffair, `religiousIndependence.domination])
-  guard (states.all fun a => states.all fun b => states.all fun c =>
-    plan.evaluate (fun key =>
-      if key == `religiousIndependence.religiousGroup then a else
-      if key == `religiousIndependence.religiousAffair then b else
-      if key == `religiousIndependence.domination then c else
-      .undetermined) == (a.or b).and c)
-  guard (FactStatus.negated.and (plan.evaluate (fun _ => .established)) == .negated)
+  let plan ← (interpretFormula region).toOption
+  guard (plan.2 == [`religiousIndependence.religiousGroup, `religiousIndependence.religiousAffair, `religiousIndependence.domination] &&
+    decide (plan.1 = (.conjunction (.disjunction (.atom `religiousIndependence.religiousGroup) (.atom `religiousIndependence.religiousAffair)) (.atom `religiousIndependence.domination))))
+  guard (FactStatus.negated.and (plan.1.evaluate (fun _ => .established)) == .negated)
   return true
 #guard HistoricalCorpus.supportedEditions.all fun e => check36 e == some true
 end SelectedScope36
