@@ -18,7 +18,7 @@ open CnLaw.Syntax CnLaw.Semantics.Constitution in
     Personnel.officeBody .premier != country).getD false
 
 #print axioms CnLaw.Semantics.Constitution.Personnel.officeBody
-#print axioms CnLaw.Semantics.Constitution.CongressRemoval.current
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.removalAt?
 #print axioms CnLaw.Semantics.Constitution.Personnel.selectionForOffice
 #print axioms CnLaw.Semantics.Constitution.Personnel.removalForOffice
 #print axioms CnLaw.Semantics.Constitution.Personnel.Power.nominationEvidence

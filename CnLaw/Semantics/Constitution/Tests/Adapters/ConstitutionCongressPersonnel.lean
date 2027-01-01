@@ -226,18 +226,6 @@ namespace CnLaw.Semantics.Constitution.Personnel
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.LegalModel
 open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel
 
--- Until the retired total lookup is replaced, retain its arbitrary
--- independent-entry theorem. This finite equality uses the already
--- certified literal compatibility rows, not another selected-tree pass.
-private theorem selectionItemRowsMatch :
-    independentSelectionRows = selectionItemRoutes := by decide +kernel
-
-theorem selectionOfEntry (office : Office) (route : Power)
-    (found : independentSelectionRows.flatten.find? (·.office == office) = some route) :
-    selectionForOffice office = route := by
-  rw [selectionItemRowsMatch, selectionForOffice_find] at found
-  exact Option.some.inj found
-
 @[legal_auxiliary "保留独立 Norm 解码所用的原文与职位记录"]
 private def selectionEntries : List (String × List Power) :=
   [("中华人民共和国主席、副主席",[⟨npcOrgId,.elect,.president,none⟩,⟨npcOrgId,.elect,.vicePresident,none⟩]),

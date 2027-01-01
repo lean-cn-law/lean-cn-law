@@ -39,8 +39,6 @@ ADVISORY_PROGRAMS = {"scripts/verification/PrintArticleLayers.lean"}
 # Exact producer/artifact pairs: an unreviewed generator may not opt out of
 # the inventory merely by sitting in this directory.
 STABLE_DATA_EXPORTS = {
-    "scripts/generation/CongressPersonnelStableDataExport.lean":
-        "CnLaw/Semantics/Constitution/Compatibility/CongressPersonnel/Data.lean",
     "scripts/generation/StableDataExport.lean":
         "CnLaw/Semantics/Constitution/StateInstitutions/StateCouncil/StableData.lean",
     "scripts/generation/AdministrativeDivisionDataExport.lean":

@@ -1575,7 +1575,6 @@ import CnLaw.Semantics.CivilCommercial.Trust.TrustEnforcementNormVerify
 import CnLaw.Semantics.Constitution.Compatibility.AdministrativeDivisions.Data
 import CnLaw.Semantics.Constitution.Compatibility.AdministrativeDivisions.Source
 import CnLaw.Semantics.Constitution.Compatibility.AdministrativeDivisions.Vocabulary
-import CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Data
 import CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Source
 import CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Vocabulary
 import CnLaw.Semantics.Constitution.Compatibility.Presidency.Data
