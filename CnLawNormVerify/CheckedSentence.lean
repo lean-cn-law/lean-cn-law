@@ -17,28 +17,28 @@ structure Binding (E : Type) where
 
 def Binding.source (b : Binding E) := b.review.source
 
-def Binding.address (b : Binding E) : Option String :=
-  match b.review.scope with
-  | .enumerationAt address _ _ _ => some address.key
-  | _ => none
-
-/-- Inventory reports the contract tested, independently of how many
-national records actually agree. A discrepancy earns no typed coverage. -/
-def Binding.describe (b : Binding E) : Option (Lean.Name × String × LawSource.SourceText × String) :=
+/-- A comparison carries its exact source and canonical selected occurrence.
+An aspect has its own semantic contract, not a second printed position. -/
+def Binding.describe (b : Binding E) :
+    Option (Lean.Name × String × LawSource.SourceText × String × Option String × Option Nat × Bool) :=
   letI := b.article.domain.equal
-  match b.review.check b.article with
+  match b.review.checkWithOccurrence b.article with
   | .error _ => none
-  | .ok _ =>
-    let contract := match b.review.scope with
-      | .sentence => "typedSentence"
-      | .enumeration _ | .enumerationAt .. => "enumeration"
-      | .discrepancy .. => "discrepancy"
-    some (b.article.symbols ++ b.review.owner, b.review.site.identity.key, b.source, contract)
+  | .ok (_,occurrence) =>
+    let (contract,address,aspect,introduction) := match b.review.scope with
+      | .sentence => ("typedSentence",none,none,false)
+      | .enumeration _ => ("enumeration",none,none,false)
+      | .enumerationAt address .. => ("enumeration",some address.key,none,false)
+      | .enumerationAspect address .. => ("enumeration",address.map (·.key),some occurrence,false)
+      | .enumerationIntroduction .. => ("enumeration",none,some occurrence,true)
+      | .discrepancy .. => ("discrepancy",none,none,false)
+    some (b.article.symbols ++ b.review.owner, b.review.site.identity.key, b.source, contract,
+      address,aspect,introduction)
 
 private def scopeSourceMatches (scope : ComparisonScope) (source : LawSource.SourceText)
     (snapshot : Snapshot) : Bool :=
   match scope with
-  | .enumerationAt _ child _ _ =>
+  | .enumerationAt _ child _ _ | .enumerationAspect (some _) child _ _ _ =>
     child == source && snapshot.itemSources.filter (·.provision == source.provision) == [source]
   | _ => true
 
@@ -46,7 +46,8 @@ private def matchesScope (scope : ComparisonScope) (source : LawSource.SourceTex
     (snapshot : Snapshot) : Option RecordEvidence := do
   let target := match scope with
     | .sentence => expected
-    | .enumeration k | .enumerationAt _ _ k _ => { expected with kind := k }
+    | .enumeration k | .enumerationAt _ _ k _ | .enumerationAspect _ _ _ k _ => { expected with kind := k }
+    | .enumerationIntroduction .. => expected
     | .discrepancy k actor => { expected with kind := k, who := actor }
   -- The independent registered child index cannot be replaced by a quote.
   guard (scopeSourceMatches scope source snapshot)
@@ -56,17 +57,43 @@ private def matchesScope (scope : ComparisonScope) (source : LawSource.SourceTex
   match scope with
   | .sentence => return { row with aspect := .typedSentence }
   | .enumeration _ | .enumerationAt .. => return { row with aspect := .enumeration }
+  | .enumerationAspect .. => return row -- no full-record semantic credit from one subaspect
+  | .enumerationIntroduction .. => none
   | .discrepancy _ _ =>
     guard (target != expected)
     return row
+
+-- The lead has no independent extracted child record of its own. Reuse
+-- the existing independent parent/first-child agreement, not a second verifier.
+private def compareIntroduction (source : LawSource.SourceText) (expected : Norm)
+    (kind : NKind) (snapshot : Snapshot) (rows : List Norm) : Option Bool := do
+  guard (!expected.who.isEmpty && !expected.what.isEmpty &&
+    expected == {kind := expected.kind, who := expected.who, what := expected.what, quote := source.quotation} &&
+    expected.who ++ expected.what == source.quotation)
+  introductionRecordAgreement source expected.who kind snapshot rows
+
+private def introductionRows (source : LawSource.SourceText) (snapshot : Snapshot) : Option (List Norm) := do
+  let .found rows := NormSemanticsPilot.lookup source.provision snapshot | none
+  return rows
 
 def verdict (binding : Binding E) (snapshot : Snapshot) : Result :=
   match binding.review.check binding.article with
   | .error _ => .unavailable
   | .ok expected =>
-    if scopeSourceMatches binding.review.scope binding.source snapshot then
-      compareRecord snapshot binding.source expected
-    else .unavailable
+    match binding.review.scope with
+    | .enumerationIntroduction _ source kind =>
+      match introductionRows source snapshot >>= compareIntroduction source expected kind snapshot with
+      | some true => .agrees
+      | some false => .differs
+      | none => .unavailable
+    | .enumerationAspect _ _ _ kind _ =>
+      if scopeSourceMatches binding.review.scope binding.source snapshot then
+        compareRecord snapshot binding.source {expected with kind := kind}
+      else .unavailable
+    | _ =>
+      if scopeSourceMatches binding.review.scope binding.source snapshot then
+        compareRecord snapshot binding.source expected
+      else .unavailable
 
 def checkedEvidence (binding : Binding E)
     (snapshot : Snapshot) : List RecordEvidence :=
@@ -74,13 +101,21 @@ def checkedEvidence (binding : Binding E)
   | .error _ => []
   | .ok expected =>
     match binding.review.scope with
-    | .discrepancy .. => []
+    | .discrepancy .. | .enumerationIntroduction .. => []
     | scope => (matchesScope scope binding.source expected snapshot).toList
 
 def regressions (binding : Binding E)
     (snapshot : Snapshot) : List Bool := Id.run do
   let .ok expected := binding.review.check binding.article | return [false]
   let source := binding.source
+  if let .enumerationIntroduction _ _ kind := binding.review.scope then
+    let compare := fun base edit => introductionRows source base >>= fun rows =>
+      compareIntroduction source expected kind base (rows.map edit)
+    return introductionFieldRegressions (compare snapshot) ++ [
+      compare {snapshot with items := []} id == none,
+      compare {snapshot with items := snapshot.items ++ snapshot.items} id == none,
+      compare {snapshot with edition := ""} id == none,
+      compare {snapshot with itemSources := []} id == none]
   let check := fun (base : Snapshot) => (matchesScope binding.review.scope source expected base).isSome
   let itemPath := match NormSemanticsPilot.lookup source.provision snapshot with
     | .foundThroughParent parent _ => parent
@@ -103,12 +138,14 @@ def regressions (binding : Binding E)
     !check (edit fun r => { r with amt := "额外数量" }),
     !check (edit fun r => { r with «when» := "额外时点" })] ++
     (match binding.review.scope with
-    | .enumerationAt _ child _ variants =>
+    | .enumerationAt _ child _ variants | .enumerationAspect (some _) child _ _ variants =>
       let missing := snapshot.itemSources.filter (·.provision != child.provision)
       [!check {snapshot with itemSources := missing},
        !check {snapshot with itemSources := child :: snapshot.itemSources}] ++
       variants.map fun change =>
         !check (edit fun r => {r with what := change r.what})
+    | .enumerationAspect none _ _ _ variants =>
+      variants.map fun change => !check (edit fun r => {r with what := change r.what})
     | _ => [])
 
 end CnLawNormVerify.CheckedSentence

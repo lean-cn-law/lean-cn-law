@@ -1187,6 +1187,52 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             attach_reviews([], [review, review], [deepcopy(parent)], reviewers=reviewers)
 
+        # Reuse the exact original parent/child fixture; source prefix uses
+        # actual token boundaries rather than textual slicing inside a token.
+        from verification.norm_verify_generation import static_review_bindings, render_article_coverage, text_mapping_inventory
+        parent = dict(parent,quotation="leadfirstsecond",mappedText=[dict(kind="ordered",terms=[],
+                      pieces=[["lead",True],["first",True],["second",True]])])
+        first = review
+        a = dict(first,staticOccurrence=2,declaration="Fixture.Adapter.aspectA")
+        b = dict(first,staticOccurrence=3,declaration="Fixture.Adapter.aspectB")
+        intro = dict(first,paragraph="1",quotation="lead",staticOccurrence=9,
+                     staticIntroduction=True,declaration="Fixture.Adapter.lead")
+        intro.pop("staticAddress")
+        rows = [first,a,b,intro]
+        reviewers = {r["declaration"]: ("fixture","v1") for r in rows}
+        positions = [deepcopy(parent)]
+        attach_reviews([], rows, positions, reviewers=reviewers)
+        self.assertEqual(len(positions), 3) # parent, first child, true introduction
+        child = next(p for p in positions if p.get("staticAddress"))
+        self.assertEqual([r["checkedReader"]["declaration"] for r in static_review_bindings(child)],
+                         [first["declaration"],a["declaration"],b["declaration"]])
+        checked = [sentence_projection(r,"Fixture.snapshot") for p in positions for r in static_review_bindings(p)]
+        self.assertEqual(len(checked),4)
+        self.assertEqual(len({tuple(r["projectionKey"]) for r in checked}),4)
+        typed = text_mapping_inventory(positions)
+        self.assertEqual(len([r for r in typed if r["key"][4:]==["1.1","first"]]),1)
+        source = dict(declaration="Fixture.snapshot", law="fixture", edition="v1", effective="2000-01-01",
+                      sha256="1"*64, items="Fixture.N.items", statute="Fixture.S.statute", fingerprint="Fixture.S.sha256")
+        driver, _, count = render_article_coverage(positions,{"Fixture":checked},
+                            {"Fixture.snapshot":source},{parent["module"]})
+        self.assertEqual(count,1)
+        self.assertIn('CheckedSentence.verdict Fixture.Adapter.aspectA Fixture.snapshot == .agrees',driver)
+        self.assertIn('CheckedSentence.verdict Fixture.Adapter.aspectB Fixture.snapshot == .agrees',driver)
+        self.assertIn('CheckedSentence.verdict Fixture.Adapter.lead Fixture.snapshot == .agrees',driver)
+        self.assertEqual(driver.count('quotationEvidence Fixture.Adapter.first.source'),1)
+        self.assertNotIn('quotationEvidence Fixture.Adapter.aspectA.source',driver)
+        self.assertNotIn('CheckedSentence.checkedEvidence Fixture.Adapter.aspectA Fixture.snapshot',driver)
+        self.assertNotIn('CheckedSentence.checkedEvidence Fixture.Adapter.aspectB Fixture.snapshot',driver)
+        self.assertNotIn('CheckedSentence.checkedEvidence Fixture.Adapter.lead Fixture.snapshot',driver)
+        for change in (dict(staticOccurrence=2),dict(staticOccurrence=-1),dict(staticOccurrence=True),
+                       dict(staticAddress="1[1].2"),dict(staticArticle="Other.article"),dict(edition="v2")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                attach_reviews([], [first,a,dict(b,**change)], [deepcopy(parent)], reviewers=reviewers)
+        for change in (dict(quotation="lea"),dict(quotation="first"),dict(staticAddress="1[1].1"),
+                       dict(staticOccurrence=None),dict(edition="v2")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                attach_reviews([], [dict(intro,**change)], [deepcopy(parent)], reviewers=reviewers)
+
     def test_unreviewed_static_article_is_reported_without_evidence(self):
         from verification.norm_verify_generation import render_article_coverage, relocated_owners
         row = dict(kind="realized_positions", registration="registered", law="fixture",

@@ -124,24 +124,42 @@ private def introductionRows (model : LegalModel (List α)) (snapshot : Snapshot
   let .found rows := lookup model.provision snapshot | none
   return rows
 
+/-- Shared independent lead agreement. The caller has selected the exact
+parent records (or a controlled mutation of them). This checks the registered
+source boundary and common actor/effect, never child semantic coverage. -/
+def introductionRecordAgreement (source : SourceText) (actor : String) (kind : NKind)
+    (snapshot : Snapshot) (rows : List Norm) : Option Bool := do
+  let .registered law := source.provision.law | none
+  guard (snapshot.acceptsLaw law && source.provision.edition == snapshot.edition && !actor.isEmpty)
+  let [parent] := snapshot.items.filter (fun item =>
+    item.loc.sec.lawId == snapshot.law && item.loc.sec.articleId == source.provision.article &&
+      item.loc.path == source.provision.paragraph && item.loc.valid) | none
+  guard (snapshot.matchesIntroduction parent source.quotation rows)
+  return rows.all (fun r => r.who == actor && r.kind == kind)
+
+/-- Both old enumeration projections and native source reviews exercise the
+same independent positive and field-mutation controls. -/
+def introductionFieldRegressions (compare : (Norm → Norm) → Option Bool) : List Bool :=
+  [compare id == some true,
+   compare (fun r => {r with who := r.who ++ "synthetic-other"}) == some false,
+   compare (fun r => {r with kind := if r.kind == .power then .duty else .power}) == some false,
+   compare (fun r => {r with quote := "synthetic-no-item"}) == none]
+
 private def compareIntroduction [DecidableEq α] (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot)
     (rows : List Norm) : Option Bool := do
   let suffix ← projection.introductionSuffix
-  let [parent] := snapshot.items.filter (fun item =>
-    item.loc.sec.lawId == snapshot.law && item.loc.sec.articleId == model.provision.article &&
-      item.loc.path == model.provision.paragraph && item.loc.valid) | none
   guard (!projection.actor.isEmpty && !suffix.isEmpty &&
     model.quotation == projection.actor ++ suffix &&
     projection.focus == .statement && projection.paragraphRelations == [projection.relation] &&
     projection.prerequisites.isEmpty && projection.exceptions.isEmpty &&
     projection.territorialScope.isNone && projection.proceduralTiming.isNone &&
     projection.quantityConstraint.isNone && !projection.joinPrintedLines &&
-    projection.recordSeparators.isEmpty &&
-    snapshot.matchesIntroduction parent model.quotation rows)
+    projection.recordSeparators.isEmpty)
+  let agreed ← introductionRecordAgreement model.reading.source projection.actor
+    (relationKind projection.relation) snapshot rows
   let values ← projection.decode (projection.actor ++ suffix)
-  return rows.all (fun r => r.who == projection.actor && r.kind == relationKind projection.relation) &&
-    decide (values.Perm model.expected)
+  return agreed && decide (values.Perm model.expected)
 
 -- Generated drivers invoke these entry points with hundreds of distinct
 -- DecidableEq instances. Compile each body once for the interpreter.
@@ -155,11 +173,8 @@ private def introductionRegressions [DecidableEq α] (model : LegalModel (List �
   let rows := introductionRows model snapshot
   let compare (edit : Norm → Norm) :=
     rows.bind (fun records => compareIntroduction model projection snapshot (records.map edit))
-  [compare id == some true,
-    compare (fun r => {r with who := r.who ++ "synthetic-other"}) == some false,
-    compare (fun r => {r with kind := if r.kind == .power then .duty else .power}) == some false,
-    compare (fun r => {r with quote := "synthetic-no-item"}) == none,
-    !introductionVerified model projection {snapshot with items := []}] ++
+  introductionFieldRegressions compare ++
+    [!introductionVerified model projection {snapshot with items := []}] ++
   (if projection.auditModelOmissions then model.expected.map fun value =>
     (projection.introductionSuffix.bind (fun suffix => projection.decode (projection.actor ++ suffix))).any
       (fun actual => !decide (actual.Perm (model.expected.filter (fun x => decide (x ≠ value))))) else [])

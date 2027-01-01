@@ -57,11 +57,10 @@ unsafe def discoverCheckedReader (decl : Name) : MetaM Json := do
       throwError "Expected a registered static article: {article}"
     let some idx := env.getModuleIdxFor? article | throwError "Missing owner: {article}"
     let expr ← Meta.mkAppM ``CnLawNormVerify.CheckedSentence.Binding.describe #[mkConst decl]
-    let some (owner,key,source,contract) ← Meta.evalExpr (Option (Name × String × SourceText × String))
+    let some (owner,key,source,contract,address,occurrence,introduction) ← Meta.evalExpr
+        (Option (Name × String × SourceText × String × Option String × Option Nat × Bool))
         (← Meta.inferType expr) expr | throwError "Unverified static reader: {decl}"
     let p := source.provision
-    let addressExpr ← Meta.mkAppM ``CnLawNormVerify.CheckedSentence.Binding.address #[mkConst decl]
-    let address ← Meta.evalExpr (Option String) (← Meta.inferType addressExpr) addressExpr
     return Json.mkObj (identityFields p.law ++ [
       ("kind", toJson "checked_reader"), ("declaration", toJson decl.toString),
       ("module", toJson env.header.moduleNames[idx.toNat]!.toString),
@@ -69,7 +68,9 @@ unsafe def discoverCheckedReader (decl : Name) : MetaM Json := do
       ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation),
       ("reader", toJson owner.toString), ("edition", toJson p.edition),
       ("staticKey", toJson key), ("staticArticle", toJson article.toString),
-      ("contract", toJson contract)] ++ (address.toList.map fun a => ("staticAddress",toJson a)))
+      ("contract", toJson contract)] ++ (address.toList.map fun a => ("staticAddress",toJson a)) ++
+      (occurrence.toList.map fun n => ("staticOccurrence",toJson n)) ++
+      (if introduction then [("staticIntroduction",toJson true)] else []))
   let model := decl
   let some (.defnInfo defn) := env.find? model | throwError "Missing definition: {model}"
   unless defn.type.isAppOf ``LegalModel do throwError "Expected LegalModel: {model}"

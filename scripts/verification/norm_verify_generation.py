@@ -1799,7 +1799,9 @@ def reviewed_sentence(binding: dict) -> str | None:
                 or review.get("contract") not in ("typedSentence", "enumeration", "discrepancy")
                 or review.get("staticKey") != binding["staticKey"]
                 or review.get("staticArticle") != binding.get("declaration")
-                or review.get("reader") != binding.get("sentence")):
+                or review.get("reader") != binding.get("sentence")
+                or review.get("staticAddress") != binding.get("staticAddress")
+                or bool(review.get("staticIntroduction")) != bool(binding.get("staticIntroduction"))):
             return None
         return review["declaration"]
     if binding.get("kind") == "realized_positions" and binding.get("retainedReader"):
@@ -1816,6 +1818,17 @@ def reviewed_sentence(binding: dict) -> str | None:
     if history in (review["reader"], review.get("selected")):
         return review["declaration"]
     return None
+
+
+def static_review_bindings(binding: dict):
+    """One geometry can have independently checked semantic aspects."""
+    if reviewed_sentence(binding):
+        yield binding
+    for review in binding.get("checkedScopedAspects", []):
+        candidate = dict(binding, checkedReader=review)
+        if not reviewed_sentence(candidate):
+            raise ValueError(f"Stale scoped comparison: {review['declaration']}")
+        yield candidate
 
 
 def sentence_projection(binding: dict, snapshot: str) -> dict | None:
@@ -1849,36 +1862,65 @@ def attach_reviews(bindings, rows, positions=(), *, reviewers):
     # get their own comparison row; do not count every raw child twice.
     parent_fields = ("module", "registration", "law", "edition", "article",
                      "suffix", "staticKey")
-    nested = []
+    nested = {}
     for row in rows:
         address = row.get("staticAddress")
-        if not address:
+        introduction = bool(row.get("staticIntroduction"))
+        occurrence = row.get("staticOccurrence")
+        if occurrence is not None and (type(occurrence) is not int or occurrence < 0):
+            raise ValueError(f"Invalid checked occurrence: {row['declaration']}")
+        if introduction and (address or occurrence is None):
+            raise ValueError(f"Invalid checked introduction: {row['declaration']}")
+        if not address and not introduction:
             continue
         parents = [b for b in positions if b.get("kind") == "realized_positions"
                    and b.get("declaration") == row.get("staticArticle")
                    and b.get("sentence") == row.get("reader")
                    and all(b.get(k) == row.get(k) for k in parent_fields)]
-        matches = [(b, child) for b in parents for child in b.get("staticChildren", [])
-                   if child.get("address") == address
-                   and child.get("paragraph") == row.get("paragraph")
-                   and child.get("quotation") == row.get("quotation")]
-        if len(matches) != 1:
-            raise ValueError(f"Missing or ambiguous checked child: {row['declaration']}")
-        parent, child = matches[0]
-        candidate = dict(parent, paragraph=child["paragraph"], quotation=child["quotation"],
-                         staticAddress=address,
-                         mappedText=[dict(kind="ordered", terms=[], pieces=child["pieces"])])
+        if introduction:
+            matches = [b for b in parents if b["paragraph"] == row["paragraph"]
+                       and row["quotation"] and b["quotation"].startswith(row["quotation"])]
+            if len(matches) != 1:
+                raise ValueError(f"Missing or ambiguous checked introduction: {row['declaration']}")
+            parent = matches[0]
+            ordered = [m for m in parent["mappedText"] if m["kind"] == "ordered"]
+            if len(ordered) != 1:
+                raise ValueError(f"Missing ordered source: {row['declaration']}")
+            pieces, consumed = [], ""
+            for piece in ordered[0]["pieces"]:
+                if consumed == row["quotation"]:
+                    break
+                pieces.append(piece)
+                consumed += piece[0]
+            if consumed != row["quotation"]:
+                raise ValueError(f"Introduction is not a complete source prefix: {row['declaration']}")
+            candidate = dict(parent, quotation=row["quotation"], staticIntroduction=True,
+                             mappedText=[dict(kind="ordered", terms=[], pieces=pieces)])
+        else:
+            matches = [(b, child) for b in parents for child in b.get("staticChildren", [])
+                       if child.get("address") == address
+                       and child.get("paragraph") == row.get("paragraph")
+                       and child.get("quotation") == row.get("quotation")]
+            if len(matches) != 1:
+                raise ValueError(f"Missing or ambiguous checked child: {row['declaration']}")
+            parent, child = matches[0]
+            candidate = dict(parent, paragraph=child["paragraph"], quotation=child["quotation"],
+                             staticAddress=address,
+                             mappedText=[dict(kind="ordered", terms=[], pieces=child["pieces"])])
         candidate.pop("staticChildren", None)
-        nested.append(candidate)
+        identity = (review_address(candidate),candidate["staticKey"],address,introduction)
+        if nested.setdefault(identity,candidate) != candidate:
+            raise ValueError(f"Conflicting checked geometry: {row['declaration']}")
     # Reuse all ordinary checked-reader matching/coverage and gate paths.
     if nested:
         if not isinstance(positions, list):
             raise ValueError("Checked child inventory must use the actual mutable discovery rows")
-        positions.extend(nested)
+        positions.extend(nested.values())
     indexed = {}
     for b in [*bindings, *positions]:
         indexed.setdefault(review_address(b), []).append(b)
     retained = {}
+    scoped = set()
     for row in rows:
         name = row["declaration"]
         if row.get("registration") != "registered" or reviewers.get(name) != (row["law"], row["edition"]):
@@ -1893,9 +1935,21 @@ def attach_reviews(bindings, rows, positions=(), *, reviewers):
             for b in indexed.get(review_address(row), []):
                 if reviewed_sentence(dict(b, checkedReader=row)):
                     matches.append(b)
-            if len(matches) != 1 or "checkedReader" in matches[0]:
+            if len(matches) != 1:
                 raise ValueError(f"Missing or ambiguous checked sentence: {name}")
-            matches[0]["checkedReader"] = row
+            target = matches[0]
+            occurrence = row.get("staticOccurrence")
+            if occurrence is not None:
+                identity = (row["module"],row["staticKey"],row["edition"],occurrence)
+                if identity in scoped:
+                    raise ValueError(f"Duplicate checked occurrence: {name}")
+                scoped.add(identity)
+            if occurrence is not None and not row.get("staticIntroduction"):
+                target.setdefault("checkedScopedAspects", []).append(row)
+            else:
+                if "checkedReader" in target:
+                    raise ValueError(f"Missing or ambiguous checked sentence: {name}")
+                target["checkedReader"] = row
 
     for b in bindings:
         reader = b.get("declaration")
@@ -2015,7 +2069,7 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
         if b.get("kind") == "realized_positions":
             # Only explicitly reviewed checked readers enter semantic dispatch.
             # All other positions remain available for text coverage alone.
-            if not reviewed_sentence(b) and not b.get("checkedAspects"):
+            if not reviewed_sentence(b) and not b.get("checkedAspects") and not b.get("checkedScopedAspects"):
                 continue
         if b.get("kind") == "historical_projection":
             for i, claim in enumerate(b["sources"]):
@@ -2113,10 +2167,11 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
                             "ownerImport": module_import(b["module"])})
                         matched_validity = True
                         print(f"MATCHED [commencement projection] {b['declaration']} (only exact whole-instrument date)")
-                if sentence := sentence_projection(b, source["declaration"]):
-                    if source["declaration"] not in groups.get(owner, {}).get("sources", []):
-                        raise ValueError(f"Missing reviewed sentence owner: {owner}")
-                    checks.setdefault(owner, []).append(sentence)
+                for review_binding in static_review_bindings(b):
+                    if sentence := sentence_projection(review_binding, source["declaration"]):
+                        if source["declaration"] not in groups.get(owner, {}).get("sources", []):
+                            raise ValueError(f"Missing reviewed sentence owner: {owner}")
+                        checks.setdefault(owner, []).append(sentence)
                 for name in b.get("checkedAspects", []):
                     if source["declaration"] not in groups.get(owner, {}).get("sources", []):
                         raise ValueError(f"Missing reviewed comparison owner: {owner}")
@@ -2592,7 +2647,7 @@ def model_argument(binding: dict) -> dict:
 
 def covered_selection(binding: dict) -> bool:
     return bool(binding.get("directModel") or binding.get("retainedReader") or
-                (binding.get("staticKey") and reviewed_sentence(binding)))
+                (binding.get("staticKey") and (reviewed_sentence(binding) or binding.get("checkedScopedAspects"))))
 
 
 def coverage_target(binding: dict) -> bool:
@@ -2633,7 +2688,8 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
     for b in models:
         if b.get("kind") != "realized_positions":
             continue
-        identity = (b["module"], b.get("staticKey") or b["retainedReader"], b["edition"])
+        identity = (b["module"], b.get("staticKey") or b["retainedReader"], b["edition"],
+                    b.get("staticAddress"),bool(b.get("staticIntroduction")))
         if identity in selected:
             raise ValueError(f"Ambiguous retained model selection: {identity}")
         selected.add(identity)
@@ -2665,13 +2721,15 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
         name = source["declaration"]
         snapshots[name] = source
         imports.extend(source[k].rsplit(".", 1)[0] for k in ("items", "statute", "fingerprint"))
-        rows = [b for b in models if article_key(b) == key and covered_selection(b)]
+        rows = [candidate for b in models if article_key(b) == key and covered_selection(b)
+                for candidate in (list(static_review_bindings(b)) if b.get("staticKey") else [b])]
         claims = []
         verified_bindings = []
         verified_introductions = []
         diagnoses = []
         reports = set()
         static_reports = []
+        quoted_geometry = set()
         if rows:
             first = coverage_model(rows[0])
             article = first + (".source.provision.article" if rows[0].get("staticKey") else ".provision.article")
@@ -2683,7 +2741,10 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
             imports.append(module_import(b["module"]))
             if b.get("staticKey"):
                 imports.append(module_import(model.rsplit(".", 1)[0]))
-                claims.append(f"(CnLawNormVerify.quotationEvidence {model}.source {name})")
+                geometry = (b["staticKey"],b.get("staticAddress"),bool(b.get("staticIntroduction")),b["quotation"])
+                if geometry not in quoted_geometry:
+                    claims.append(f"(CnLawNormVerify.quotationEvidence {model}.source {name})")
+                    quoted_geometry.add(geometry)
             else:
                 claims.append(f"(CnLawNormVerify.quotationEvidence ({model}.reading.source) {name})")
             for check in projections.get(model, []):
@@ -2694,8 +2755,16 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                     imports.append(comparator)
                     if check["function"] == STATIC_REGRESSION:
                         claim = f"(CnLawNormVerify.CheckedSentence.checkedEvidence {model} {name})"
-                        claims.append(claim)
-                        verified_bindings.append(f'({json.dumps(model)}, !{claim}.isEmpty)')
+                        if not b.get("staticIntroduction") and b.get("checkedReader", {}).get("staticOccurrence") is None:
+                            claims.append(claim)
+                        verified = f"(CnLawNormVerify.CheckedSentence.verdict {model} {name} == .agrees)"
+                        if b.get("staticIntroduction"):
+                            verified_introductions.append(f'({json.dumps(model)}, {verified})')
+                            verified_bindings.append(f'({json.dumps(model)}, {verified})')
+                        elif b.get("checkedReader", {}).get("staticOccurrence") is not None:
+                            verified_bindings.append(f'({json.dumps(model)}, {verified})')
+                        else:
+                            verified_bindings.append(f'({json.dumps(model)}, !{claim}.isEmpty)')
                         static_reports.append(model)
                         continue
                     if adapters.get(comparator) == "binding":

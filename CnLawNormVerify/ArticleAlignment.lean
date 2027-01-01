@@ -106,6 +106,49 @@ def modalities (s : Selected db key) : Option (List (Lean.Name × NKind)) := do
       | _ => pure ()
   return effects.reverse
 
+/-- The exact selected occurrence containing all requested semantic anchors.
+The anchors are actual cursors in the same selected record, not printed names
+or caller-supplied positions. Return the smallest common ancestor; a repeated
+anchor or a region reaching the whole comparison root is not a distinct
+proper aspect. Aliases resolving to the same node share its occurrence id. -/
+def properAspect {s : Selected db key} (root : Cursor s) (anchors : List (Cursor s)) :
+    Except Failure (Cursor s) := do
+  let some first := anchors.head? | throw .missingField
+  unless (anchors.map (·.id)).Nodup do throw .conflict
+  let contains := fun (outer inner : Cursor s) => outer.node.start ≤ inner.id && inner.id ≤ outer.id
+  unless anchors.all (contains root) do throw .wrongSource
+  let mut current := first
+  for _ in [:root.id-root.node.start+1] do
+    unless contains root current do throw .wrongSource
+    if anchors.all (contains current) then
+      unless current.id != root.id do throw .wrongSource
+      return current
+    let some parent := current.parent? | throw .wrongSource
+    current := parent
+  throw .invalidTree
+
+/-- The lead of a selected, independently addressable item roster is its
+actual source prefix, not a fictional child position. All listed members
+must be direct registered items and the first one must start the roster.
+This establishes source geometry only; the independent extraction must
+still corroborate the lead using Snapshot.matchesIntroduction. -/
+def enumerationIntroduction {s : Selected db key} (root list : Cursor s) :
+    Except Failure SourceText := do
+  unless root.id+1 == s.record.tree.index.nodes.size && root.node.first == 0 &&
+      root.node.start ≤ list.id && list.id < root.id &&
+      root.node.first < list.node.first && list.node.stop == root.node.stop do throw .wrongSource
+  let group ← list.enumerationGroup
+  unless group.modifiers.isEmpty && group.members.all (fun member =>
+      member.node.row.grammar.address.isSome && member.parent?.any (·.id == list.id)) do
+    throw .wrongSource
+  let some first := group.members.head? | throw .missingField
+  let some address := first.node.row.grammar.address | throw .wrongSource
+  let (exact,_) ← s.structuralChildSource address
+  unless first.id == exact.id && first.node.first == list.node.first do throw .wrongSource
+  let quote := String.ofList (s.record.tree.index.text.toList.take list.node.first)
+  unless !quote.isEmpty do throw .missingField
+  return SourceText.inEdition s.ref s.record.site.position.article s.record.site.address.key quote
+
 /-- An enumeration compares a restricted aspect of the extraction. A known
 discrepancy must reproduce the independent fields but contributes no coverage.
 Neither changes the legal modality or the complete-record verdict. -/
@@ -114,6 +157,9 @@ inductive ComparisonScope where
   | enumeration (extracted : NKind)
   | enumerationAt (address : ArticlePosition) (source : SourceText)
       (extracted : NKind) (variants : List (String → String))
+  | enumerationAspect (address : Option ArticlePosition) (source : SourceText)
+      (anchors : List Lean.Name) (extracted : NKind) (variants : List (String → String))
+  | enumerationIntroduction (list : Lean.Name) (source : SourceText) (extracted : NKind)
   | discrepancy (extracted : NKind) (actor : String)
 
 /-- The verifier owns this review. The syntax tree stores no projector.
@@ -133,7 +179,8 @@ structure Review (E : Type) where
 the authoritative corpus pin. -/
 def Review.source (review : Review E) : SourceText :=
   match review.scope with
-  | .enumerationAt _ source _ _ => source
+  | .enumerationAt _ source _ _ | .enumerationAspect _ source _ _ _ |
+    .enumerationIntroduction _ source _ => source
   | _ => review.site.source
 
 /-- Independent enumerated meanings and every omitted-value negative use
@@ -151,8 +198,8 @@ theorem enumerationAgrees_exact [DecidableEq α] (actual expected : List α)
 /-- Resolve the registered record once. Reconstruct only the selected
 rows of the supplied author data and compare them to the certified program.
 An untrusted article cannot borrow a review by using the same wording. -/
-def Review.check [DecidableEq E] (review : Review E) (article : Article E Label Bindings) :
-    Except Failure Norm := do
+def Review.checkWithOccurrence [DecidableEq E] (review : Review E) (article : Article E Label Bindings) :
+    Except Failure (Norm × Nat) := do
   let key := review.site.identity
   unless article.key review.owner == key do throw .wrongSource
   let some i := article.domain.ordinal? review.edition | throw .missingEvidence
@@ -173,21 +220,43 @@ def Review.check [DecidableEq E] (review : Review E) (article : Article E Label 
       review.effects.all (fun n => actual.contains (n, review.kind)) do throw .conflict
   let root ← query selected review.owner
   unless root.id + 1 == selected.record.tree.index.nodes.size do throw .wrongSource
+  let checkParent : Except Failure Unit := do
+    let .paragraph label := selected.record.site.address | throw .wrongSource
+    let owners := (article.activeSentences i).filter fun sentence =>
+      sentence.addresses.any fun window => window.1.contains i &&
+        match window.2 with
+        | .paragraph p | .sentence p _ _ => p == label
+        | .article => false
+    unless owners.length == 1 do throw .conflict
+  let childAt := fun (address : ArticlePosition) (source : SourceText) => do
+    checkParent
+    let (child,actual) ← selected.structuralChildSource address
+    unless source == actual do throw .wrongSource
+    pure child
   let cursor ← match review.scope with
-    | .enumerationAt address source _ _ => do
-      let .paragraph label := selected.record.site.address | throw .wrongSource
-      let owners := (article.activeSentences i).filter fun sentence =>
-        sentence.addresses.any fun window => window.1.contains i &&
-          match window.2 with
-          | .paragraph p | .sentence p _ _ => p == label
-          | .article => false
-      unless owners.length == 1 do throw .conflict
-      let (child,actual) ← selected.structuralChildSource address
-      unless source == actual do throw .wrongSource
-      pure child
+    | .enumerationAt address source _ _ => childAt address source
+    | .enumerationAspect address source names _ _ => do
+      let region ← match address with
+        | some address => childAt address source
+        | none => do
+          unless source == selected.record.site.source do throw .wrongSource
+          pure root.cursor
+      let anchors ← names.mapM fun name => (query selected name).map (·.cursor)
+      properAspect region anchors
+    | .enumerationIntroduction name source _ => do
+      checkParent
+      let list ← query selected name
+      let lead ← enumerationIntroduction root.cursor list.cursor
+      unless source == lead do throw .wrongSource
+      pure list.cursor
     | _ => pure root.cursor
   let some norm := review.project cursor review.kind | throw .missingField
   unless norm.kind == review.kind && norm.quote == review.source.quotation do throw .wrongSource
-  return norm
+  return (norm,cursor.id)
+
+/-- Ordinary callers keep the same checked source and comparison result. -/
+def Review.check [DecidableEq E] (review : Review E) (article : Article E Label Bindings) :
+    Except Failure Norm :=
+  (review.checkWithOccurrence article).map Prod.fst
 
 end CnLawNormVerify.ArticleAlignment
