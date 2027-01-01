@@ -250,6 +250,36 @@ private def localCandidate (s : Term) : Result LocalSyntaxCandidate := do
   let some r := reason | bad s "missing reason"
   return ⟨key,modifiers,refs,t,r⟩
 
+private def argumentSource (s : Term) : Result ArgumentSource := do
+  let `({ $fields:structInstField,* }) := s | bad s "expected a named argument reference"
+  let mut seen : NameSet := {}
+  let mut role : Option UD.DepRel := none
+  let mut target : Option Name := none
+  for field in fields.getElems do
+    let `(Lean.Parser.Term.structInstField| $n:ident := $v:term) := field | bad field "invalid argument reference"
+    if seen.contains n.getId then bad n "duplicate argument reference field"
+    seen := seen.insert n.getId
+    match n.getId with
+    | `role =>
+      let `(.obj) := v | bad v "only explicit omitted object sources are supported"
+      role := some .obj
+    | `target => target := some (← Closed.nameLit v)
+    | _ => bad n "unknown argument reference field"
+  let some r := role | bad s "missing argument reference role"
+  let some t := target | bad s "missing argument reference endpoint"
+  if t.isAnonymous then bad s "anonymous argument reference endpoint"
+  return ⟨r,t⟩
+
+private def deadlineSource (s : Term) : Result DeadlineSource := do
+  let result ← match s with
+    | `(.specifiedBy $n:term) => pure (DeadlineSource.specifiedBy (← Closed.nameLit n))
+    | `(.expiredFrom $n:term) => pure (DeadlineSource.expiredFrom (← Closed.nameLit n))
+    | _ => bad s "expected a closed deadline source reference"
+  let name := match result with
+    | .specifiedBy name | .expiredFrom name => name
+  if name.isAnonymous then bad s "anonymous deadline reference"
+  return result
+
 private def qualifier (s : Term) : Result LegalModel.ReviewScopeFacet := do
   let `(⟨$k:str, $v:str⟩) := s | bad s "expected literal facet"
   return ⟨k.getString,v.getString⟩
@@ -376,6 +406,8 @@ private def annotations (domain : Domain) (owner : Name) (f : Fields) (note : Te
     | `confirmedApposition => result := {result with details.confirmedApposition := some (← Closed.apposition v)}
     | `pairedWith => result := {result with details.pairedWith := ← Closed.optName v}
     | `controlledSubjectFrom => result := {result with details.controlledSubjectFrom := ← Closed.optName v}
+    | `argumentSources => result := {result with details.argumentSources := ← Closed.items argumentSource v}
+    | `deadlineSource => result := {result with details.deadlineSource := some (← deadlineSource v)}
     | `controlledSubject =>
       let b ← match v with
         | `(true) => pure true
@@ -523,6 +555,15 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
       bad tag "invalid relative event time marker role"
   if let some (.not _) := group then bad tag "invalid nested negation"
   let op := if negated then group.map ConditionGrouping.not else group
+  unless f.details.argumentSources.isEmpty do
+    let .token _ := shape | bad tag "an omitted argument refers from its actual lexical predicate"
+    unless pos == .lex .VERB && !attachment && f.details.argumentSources.length == 1 &&
+        f.details.argumentSources.all (fun source => source.role == .obj && !source.target.isAnonymous) do
+      bad tag "invalid omitted argument source"
+  unless f.details.deadlineSource.isNone do
+    let .token _ := shape | bad tag "deadline source marker must be lexical"
+    unless pos == .lex .ADV && !attachment && relation == some .advmod do
+      bad tag "deadline source marker requires an actual adverbial role"
   let label : Label := ⟨pos,relation,attachment,f.distribution.getD .unresolved,
       f.references.toList,f.facets,f.slot,f.readings,f.details,linking,
       f.address.join,f.segments.toList,f.expected.toList⟩

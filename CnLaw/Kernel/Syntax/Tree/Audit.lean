@@ -2,6 +2,7 @@ import CnLaw.Kernel.Syntax.Tree.Corpus
 import CnLaw.Kernel.Syntax.Source.Lineage
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Syntax.Tree.Attachments
+import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Reference.Competition.Selected
 
 /-! Exhaustive checks for a supplied article. Point selection never calls
@@ -79,6 +80,13 @@ def Selected.auditLocal (s : Selected db key) : Except Failure Unit := do
   for i in [:s.record.tree.index.nodes.size] do
     let some c := Cursor.at? s i | throw .invalidTree
     let label := c.node.row.grammar
+    if !label.details.argumentSources.isEmpty then
+      let frame ← c.predicateContentFor none
+      discard <| frame.sourceObject
+    match label.details.deadlineSource with
+    | none => pure ()
+    | some (.specifiedBy _) => discard <| c.specifiedDeadline
+    | some (.expiredFrom _) => discard <| c.expiredDeadline
     if !checkedAttachments && !label.details.syntaxCandidates.isEmpty then
       discard <| s.attachments
       checkedAttachments := true

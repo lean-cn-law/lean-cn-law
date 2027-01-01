@@ -22,6 +22,9 @@ private def examplePacket : Packet := ⟨schemaVersion,"fixture",[],[]⟩
 #guard (match decode 1024 (encode {examplePacket with schema := 4}) with
   | .error msg => msg == "unsupported schema"
   | .ok _ => false)
+#guard (match decode 1024 (encode {examplePacket with schema := 5}) with
+  | .error msg => msg == "unsupported schema"
+  | .ok _ => false)
 #guard !(decode 1 (encode examplePacket)).isOk
 #guard !(decode 1024 ("{\"schema\":" ++ toString schemaVersion ++ ",\"schema\":" ++
   toString schemaVersion ++ ",\"instrument\":\"fixture\",\"editions\":[],\"articles\":[]}")).isOk

@@ -936,6 +936,74 @@ def Cursor.activity (verb : Cursor s) : Except Failure (Activity s)  := do
     let some operator := p.modal | throw .missingField
     return ⟨verb,subject,operator,p.distributed⟩
 
+/-- Read an explicit omitted direct object from an actual prior object
+occurrence of a unique governing predicate in this selected sentence.
+The source marker, not the spelling or closeness of a noun, selects it. -/
+def Cursor.referencedObject (verb : Cursor s) : Except Failure (Cursor s) := do
+  let g := verb.node.row.grammar
+  let [reference] := g.details.argumentSources | throw .missingField
+  unless verb.node.children.isEmpty && g.category == .lex .VERB && !g.adjunction &&
+      reference.role == .obj && !reference.target.isAnonymous do throw .wrongSource
+  let target := (← query s reference.target).cursor
+  unless target.id < verb.node.start && target.node.stop ≤ verb.node.first &&
+      target.node.row.grammar.dependency == some .obj do throw .wrongSource
+  let some owner := target.parent? | throw .wrongSource
+  let prior ← owner.owningPredicateContent
+  unless prior.predicate.id < verb.id && prior.object.any (·.id == target.id) do throw .wrongSource
+  let selected ← target.nominalSelections
+  unless !selected.isEmpty do throw .missingEvidence
+  return target
+
+/-- Overt source geometry remains separate. An explicit omitted argument
+can only supply the otherwise absent actual role, never replace an overt
+object or select an unrelated occurrence. -/
+def PredicateContent.sourceObject (frame : PredicateContent s) : Except Failure (Option (Cursor s)) := do
+  if frame.predicate.node.row.grammar.details.argumentSources.isEmpty then return frame.object
+  unless frame.object.isNone do throw .conflict
+  return some (← frame.predicate.referencedObject)
+
+/-- An externally set deadline is anchored to an actual governing predicate
+and the actual controlled clause it governs. This is structural source
+geometry, not proof that an order occurred or a date was lawfully set. -/
+structure SpecifiedDeadline (s : Selected db key) where
+  private mk ::
+  governor : Cursor s
+  content : Cursor s
+  marker : Cursor s
+
+def Cursor.specifiedDeadline (marker : Cursor s) : Except Failure (SpecifiedDeadline s) := do
+  let g := marker.node.row.grammar
+  let some (.specifiedBy governorName) := g.details.deadlineSource | throw .wrongSource
+  unless marker.node.children.isEmpty && g.category == .lex .ADV &&
+      g.dependency == some .advmod && !g.adjunction do throw .wrongSource
+  let governor := (← query s governorName).cursor
+  unless governor.id < marker.id && governor.node.stop ≤ marker.node.first do throw .wrongSource
+  let some owner := governor.parent? | throw .wrongSource
+  let frame ← owner.owningPredicateContent
+  unless frame.predicate.id == governor.id do throw .wrongSource
+  let some children := owner.children | throw .invalidTree
+  let [content] := children.filter (·.node.row.grammar.dependency == some .xcomp) | throw .conflict
+  unless content.node.start ≤ marker.id && marker.id < content.id do throw .wrongSource
+  return ⟨governor,content,marker⟩
+
+/-- A later expiry expression references the same actual earlier deadline,
+not a nearby time phrase with similar spelling. -/
+structure ExpiredDeadline (s : Selected db key) where
+  private mk ::
+  marker : Cursor s
+  source : SpecifiedDeadline s
+
+def Cursor.expiredDeadline (marker : Cursor s) : Except Failure (ExpiredDeadline s) := do
+  let g := marker.node.row.grammar
+  let some (.expiredFrom deadlineName) := g.details.deadlineSource | throw .wrongSource
+  unless marker.node.children.isEmpty && g.category == .lex .ADV &&
+      g.dependency == some .advmod && !g.adjunction do throw .wrongSource
+  let prior ← s.syntaxEndpoint deadlineName
+  unless prior.id < marker.id && prior.node.stop ≤ marker.node.first do throw .wrongSource
+  let source ← prior.specifiedDeadline
+  unless source.content.id < marker.id do throw .wrongSource
+  return ⟨marker,source⟩
+
 /-- A bound target retains its source occurrence. In particular, two
 objects governed by one verb need not have the same evidence. -/
 structure BoundTarget (s : Selected db key) (Frame : Type := Predication s) where
@@ -1000,8 +1068,9 @@ private def bindTargets {Frame : Type} [TargetFrame s Frame] (frame : Frame)
 def Predication.targets (frame : Predication s) : Except Failure (List (BoundTarget s)) :=
   bindTargets frame
 
-def PredicateContent.targets (frame : PredicateContent s) : Except Failure (List (BoundTarget s (PredicateContent s))) :=
-  bindTargets frame
+def PredicateContent.targets (frame : PredicateContent s) : Except Failure (List (BoundTarget s (PredicateContent s))) := do
+  let some object ← frame.sourceObject | throw .missingField
+  bindTargetObject frame object none
 
 /-- Controlled purposes and instruments keep their own object and source scope. -/
 def OpenComplement.targets (frame : OpenComplement s) : Except Failure (List (BoundTarget s (OpenComplement s))) :=
@@ -1011,7 +1080,9 @@ def Predication.targetsFor (frame : Predication s) (choice : Option Lean.Name) :
     Except Failure (List (BoundTarget s)) := bindTargets frame choice
 
 def PredicateContent.targetsFor (frame : PredicateContent s) (choice : Option Lean.Name) :
-    Except Failure (List (BoundTarget s (PredicateContent s))) := bindTargets frame choice
+    Except Failure (List (BoundTarget s (PredicateContent s))) := do
+  let some object ← frame.sourceObject | throw .missingField
+  bindTargetObject frame object none choice
 
 /-- Select a participant introduced by an actual overt thematic marker.
 It remains a thematic target; it is never relabeled as a direct object. -/
@@ -1586,7 +1657,15 @@ def PredicateContent.eventBoundaries (frame : PredicateContent s) :
 /-- A marked condition is one use of the shared actual adverbial geometry. -/
 def Cursor.conditionalPredications (clause : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
   unless clause.node.row.input.isSome || clause.node.row.group.isSome do throw .wrongSource
-  clause.adverbialPredications
+  if clause.node.row.grammar.adjunction then return ← clause.adverbialPredications
+  -- A marked bare predicate inside an actual logical group is its own
+  -- local operand, not the grammatical subject or object of its parent.
+  let some parent := clause.parent? | throw .wrongSource
+  unless parent.node.row.group.isSome && clause.governingPredicateProjection &&
+      clause.node.row.grammar.category == .lex .VERB && !clause.node.children.isEmpty &&
+      clause.node.row.input.isSome do throw .wrongSource
+  let [leaf] ← clause.governingLeaves (clause.id-clause.node.start+1) | throw .conflict
+  return [← embeddedAt clause leaf]
 
 /-- Read one actual direct verbal constituent of an explicitly conditional
 clause. No upper actor or another independent predicate enters this local

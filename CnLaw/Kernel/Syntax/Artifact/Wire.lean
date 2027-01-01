@@ -68,7 +68,8 @@ structure Packet where
 occurrences, in addition to version 3's typed constructor origins.
 Earlier packets cannot establish this distinction and are rejected. -/
 -- Version 5 carries the typed reading-declaration family in one source link.
-def schemaVersion : Nat := 5
+-- Version 6 preserves explicit omitted-argument and deadline source links.
+def schemaVersion : Nat := 6
 
 def ArticleData.ofArticle (a : Article E Label Bindings) : ArticleData :=
   ⟨a.instrument,a.name,a.scope,a.sentences,a.symbols⟩

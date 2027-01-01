@@ -85,6 +85,19 @@ structure SourceQualificationOccurrence (Identity : Type := ObjectId) where
   referring : Option (Nat × ReferentConstraint) := none
   deriving DecidableEq
 
+/-- An actual governing predicate and its observed clausal argument.
+The overt thematic participant is not a manufactured grammatical subject.
+Case parties are distinct from source actor identities or categories. -/
+structure SourceClausalGovernance where
+  governor : SourcePredicateOccurrence
+  role : UD.DepRel
+  thematicRole : ArgumentStructure.ThetaRole
+  participant : SourceObjectOccurrence ObjectRef
+  participantQualifications : List SourceQualificationOccurrence
+  concreteParticipant : ObjectId
+  concreteRecipient : ObjectId
+  deriving DecidableEq
+
 /-- A source-bound observation. The source subject can be a legal class;
 a concrete case beneficiary does not change the source subject's identity. -/
 structure ParticipationEvidence where
@@ -332,11 +345,14 @@ inductive FactRole where
   | predicateObservation (evidence : SourcePredicationEvidence)
   | clauseObservation (evidence : SourceClauseOccurrence)
       (subjectQualifications objectQualifications : List SourceQualificationOccurrence)
+      (governance : Option SourceClausalGovernance := none)
   | adjunctObservation (predicate : SourcePredicationEvidence) (adjunct : SourceAdjunctEvidence)
   | participation (evidence : ParticipationEvidence)
   /-- The concrete case actor is not the grammatical source category or beneficiary. -/
   | actorParticipation (person : ObjectId) (evidence : ParticipationEvidence)
   | participationQualification (evidence : ParticipationQualification)
+  /-- A due-date value is independent of any reported completion status. -/
+  | specifiedDeadlineDate (governor : SourcePredicateOccurrence) (commandedContent : Nat)
   | controlledPerformance (evidence : DirectControlPerformance)
   | causalLink (evidence : SourceCausalLink)
   deriving DecidableEq

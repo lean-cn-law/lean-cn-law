@@ -151,7 +151,7 @@ private def relativePlan {db : Registry Edition} {key : ProvisionId} (s : Select
   let rows ← inputs.mapM fun input => do
     let bound ← input.binding.objectId.toOption
     let role ← if input.binding.id == source.predicate.occurrence then
-      some (FactRole.clauseObservation source subjectQualifications objectQualifications)
+      some (FactRole.clauseObservation source subjectQualifications objectQualifications none)
     else if source.object.any (·.occurrence == input.binding.id) || source.obliques.any (fun o => o.members.any (·.occurrence == input.binding.id)) then
       some (FactRole.state (fid "relative.case") bound)
     else none
@@ -499,7 +499,7 @@ private def rootDemand {db : Registry Edition} {key : ProvisionId} (s : Selected
   let [input] := inputs | none
   let verb ← field s `prohibition.conflict
   let demand ← (input.owner.clauseObservationDemand (1 : Nat)).toOption
-  let .clauseObservation source _ _ := demand.role | none
+  let .clauseObservation source _ _ none := demand.role | none
   let actor ← source.subject
   let [oblique] := source.obliques | none
   let [standard] := oblique.members | none

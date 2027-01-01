@@ -1103,8 +1103,11 @@ private def sourceClauseUsing (clause : Nat) (predicate : Cursor s)
 
 private def EmbeddedPredication.sourceOccurrenceUsing (p : EmbeddedPredication s)
     (nominal : Cursor s → Except Failure (SourceObjectOccurrence × List SourceQualificationOccurrence)) :
-    Except Failure (SourceClauseOccurrence × List SourceQualificationOccurrence × List SourceQualificationOccurrence) :=
-  sourceClauseUsing p.clause.id p.predicate p.subject p.object p.obliques nominal
+    Except Failure (SourceClauseOccurrence × List SourceQualificationOccurrence × List SourceQualificationOccurrence) := do
+  let object ← if p.predicate.node.row.grammar.details.argumentSources.isEmpty then pure p.object else do
+    unless p.object.isNone do throw .conflict
+    pure (some (← p.predicate.referencedObject))
+  sourceClauseUsing p.clause.id p.predicate p.subject object p.obliques nominal
 
 /-- The observed qualified class uses the same nominal geometry and
 source-clause observation as ordinary qualified premises. An overt
@@ -1194,7 +1197,11 @@ private def Cursor.verbalConditionDemand (scope binding : Cursor s)
   unless predicate.subject.isNone && predicate.obliques.isEmpty &&
       predicate.modifiers.isEmpty &&
       (binding.id == scope.id || binding.id == predicate.predicate.id) do throw .wrongSource
-  let some obj := predicate.object | throw .missingField
+  let obj ← match predicate.object with
+    | some obj =>
+      unless predicate.predicate.node.row.grammar.details.argumentSources.isEmpty do throw .conflict
+      pure obj
+    | none => predicate.predicate.referencedObject
   let (target,qualifiers) ← obj.qualifiedConditionObject
   let manner ← predicate.predicate.lexicalMannerEdges
   let occurrence ← predicate.predicate.predicateOccurrence
@@ -1211,8 +1218,10 @@ private def ConditionInput.observationDemand (input : ConditionInput s)
   let owner := input.owner
   let site := s.record.site
   let g := owner.node.row.grammar
-  if g.adjunction && g.category == .lex .VERB &&
-      [some UD.DepRel.advmod,some .advcl].contains g.dependency then
+  if g.category == .lex .VERB &&
+      ((g.adjunction && [some UD.DepRel.advmod,some .advcl].contains g.dependency) ||
+       (!g.adjunction && [none,some UD.DepRel.conj].contains g.dependency &&
+        owner.parent?.any (·.node.row.group.isSome))) then
     return ← owner.verbalConditionDemand input.binding event person
   if owner.predicativeAdjectiveModifier then
     let some nominal := owner.parent? | throw .wrongSource
@@ -1737,7 +1746,7 @@ def Cursor.clauseObservationDemand (owner : Cursor s) (event : T) : Except Failu
   -- while reading the actual oblique members once.
   let (clause,subjectQualifications,objectQualifications) ← sourceClauseUsing owner.id frame.predicate
     frame.subject frame.object frame.obliques Cursor.qualifiedConditionObject true
-  return ⟨s.record.site,frame.predicate.id,event,.clauseObservation clause subjectQualifications objectQualifications⟩
+  return ⟨s.record.site,frame.predicate.id,event,.clauseObservation clause subjectQualifications objectQualifications none⟩
 
 def EmbeddedPredication.sourceOccurrence (p : EmbeddedPredication s) :
     Except Failure SourceClauseOccurrence := do
@@ -2206,6 +2215,32 @@ private def Cursor.participatingActors (actor : Cursor s) :
           referring := edge.referring }
       return occurrence
     return (member.head,edges)
+
+/-- Observe each actual commanded or otherwise governed clausal argument
+under one actual matrix event and its overt thematic actor. No lexical
+subject is invented for a clause whose recipient is left implicit.
+The keys concern issuance/content, not performance of the commanded acts
+or legal competence of the issuer. -/
+def PredicateContent.clausalGovernanceDemands (frame : PredicateContent s)
+    (role : UD.DepRel) (event : T) (issuer recipient : ObjectId) :
+    Except Failure (List (FactKey T)) := do
+  unless frame.object.isNone && frame.obliques.length == 1 do throw .wrongSource
+  let [thematic] ← frame.thematicTargets .agent | throw .conflict
+  let some (attachment,_,_) := thematic.thematic | throw .wrongSource
+  unless frame.distributed.all (·.id == attachment.id) do throw .wrongSource
+  let [(participant,qualifications)] ← thematic.member.participatingActors | throw .conflict
+  let governor ← frame.predicate.predicateOccurrence
+  let content ← frame.predicate.embeddedComplement role
+  unless !content.isEmpty do throw .missingField
+  let governance : SourceClausalGovernance :=
+    ⟨governor,role,.agent,participant,qualifications,issuer,recipient⟩
+  content.mapM fun clause => do
+    let (source,subjectQualifications,objectQualifications) ← clause.qualifiedSourceOccurrence
+    -- This reader concerns an implicit recipient in the commanded content.
+    -- An overt different subject requires its own independently bound role.
+    unless source.subject.isNone do throw .wrongSource
+    return ⟨s.record.site,clause.predicate.id,event,
+      .clauseObservation source subjectQualifications objectQualifications (some governance)⟩
 
 private def PredicateContent.wholeClausalParticipation (frame : PredicateContent s)
     (role : UD.DepRel) (event : T) (beneficiary : Option ObjectId) :

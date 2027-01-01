@@ -2,6 +2,8 @@ import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Facts
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.DeadlineEvidence
 import CnLaw.Kernel.Syntax.Reference.Competition.Grouping
 import CnLaw.Kernel.Syntax.Artifact.Codec
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
@@ -110,7 +112,7 @@ private def groupingPacketChecks : Option Bool := do
   guard (editions.all fun edition =>
     (selectedGroupingIn fixture edition).isSome &&
       selectedGroupingIn fixture edition == selectedGroupingIn article edition)
-  guard ([3,4].all fun schema =>
+  guard ([3,4,5].all fun schema =>
     let old := {packet with schema}
     !(decode maxBytes (encode old)).isOk && !(verify maxBytes packet (encode old)).isOk)
   let wrongTarget := mutateGrouping packet fun roster =>
@@ -485,6 +487,283 @@ private def allChecks (edition : Edition) : Option Bool := do
         other.status == (a.and b).and c && other.observations == shared.zip [a,b,c]
 
 #guard [Edition.enactedinitial,.amendedlater].all fun e => allChecks e == some true
+
+-- Actual omitted object source, not a synthetic extra word or actor.
+-- The explicit link is necessary to settle an otherwise absent argument.
+formalized_article omittedObjectFixture retained_from .enactedinitial where
+  | S priorObject source 6 "1"
+    | S .adjunction .advcl
+      | VERB
+        | VERB "install " => model install : ObjectId := ⟨"fixture.action.install"⟩
+        | NOUN "outlet" .obj => model outlet : ObjectId := ⟨"fixture.outlet"⟩
+    | PUNCT "; "
+    | VERB
+      | VERB "remove" => model remove : ObjectId := ⟨"fixture.action.remove"⟩ =>
+          { argumentSources := [{role := .obj, target := `priorObject.outlet}] }
+    | PUNCT "."
+  | S laterObject source 6 "2"
+    | S .adjunction .advcl
+      | VERB
+        | VERB "remove" => model remove : ObjectId := ⟨"fixture.action.remove"⟩ =>
+            { argumentSources := [{role := .obj, target := `laterObject.outlet}] }
+    | PUNCT "; "
+    | VERB
+      | VERB "install " => model install : ObjectId := ⟨"fixture.action.install"⟩
+      | NOUN "outlet" .obj => model outlet : ObjectId := ⟨"fixture.outlet"⟩
+    | PUNCT "."
+  | S wrongRole source 6 "3"
+    | S .adjunction .advcl
+      | NOUN "outlet" .nsubj => model outlet : ObjectId := ⟨"fixture.outlet"⟩
+      | VERB " opens" => model openAction : ObjectId := ⟨"fixture.action.open"⟩
+    | PUNCT "; "
+    | VERB "remove" => model remove : ObjectId := ⟨"fixture.action.remove"⟩ =>
+        { argumentSources := [{role := .obj, target := `wrongRole.outlet}] }
+    | PUNCT "."
+  | S overtObject source 6 "4"
+    | S .adjunction .advcl
+      | VERB
+        | VERB "install " => model install : ObjectId := ⟨"fixture.action.install"⟩
+        | NOUN "outlet" .obj => model outlet : ObjectId := ⟨"fixture.outlet"⟩
+    | PUNCT "; "
+    | VERB
+      | VERB "remove " => model remove : ObjectId := ⟨"fixture.action.remove"⟩ =>
+          { argumentSources := [{role := .obj, target := `overtObject.outlet}] }
+      | NOUN "another object" .obj => model other : ObjectId := ⟨"fixture.other"⟩
+    | PUNCT "."
+
+  | S nestedCondition source 6 "5"
+    | S .adjunction .advcl
+      | VERB
+        | VERB "install " => model install : ObjectId := ⟨"fixture.action.install"⟩
+        | NOUN "outlet" .obj => model outlet : ObjectId := ⟨"fixture.outlet"⟩
+    | PUNCT "; "
+    | VERB .not
+      | ADV "not " .advmod
+      | VERB condition remove
+        | VERB "remove" => model remove : ObjectId := ⟨"fixture.action.remove"⟩ =>
+            { argumentSources := [{role := .obj, target := `nestedCondition.outlet}] }
+    | PUNCT "."
+
+private def omittedObjectRegistry := selectedRegistry omittedObjectFixture fun n =>
+  if n == `priorObject then some (6,"1","install outlet; remove.")
+  else if n == `laterObject then some (6,"2","remove; install outlet.")
+  else if n == `wrongRole then some (6,"3","outlet opens; remove.")
+  else if n == `overtObject then some (6,"4","install outlet; remove another object.")
+  else if n == `nestedCondition then some (6,"5","install outlet; not remove.")
+  else none
+
+private def omittedObjectChecks (edition : Edition) : Option Bool := do
+  let db ← omittedObjectRegistry
+  let s ← (db.atEdition (omittedObjectFixture.key `priorObject) edition).toOption
+  let verb ← (query s `priorObject.remove).toOption
+  let target ← (query s `priorObject.outlet).toOption
+  let frame ← (verb.cursor.predicateContentFor none).toOption
+  let some resolved ← frame.sourceObject.toOption | none
+  let [bound] ← frame.targets.toOption | none
+  guard (frame.object.isNone && resolved.id == target.id &&
+    bound.head.id == target.id && bound.frame.predicate.id == verb.id &&
+    (s.auditLocal).isOk)
+  return [`laterObject,`wrongRole,`overtObject].all fun owner =>
+    ((do
+      let bad ← (db.atEdition (omittedObjectFixture.key owner) edition).toOption
+      let remove ← (query bad (owner ++ `remove)).toOption
+      let action ← (remove.cursor.predicateContentFor none).toOption
+      return action.sourceObject.toOption.isNone && !bad.auditLocal.isOk) : Option Bool) == some true
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition => omittedObjectChecks edition == some true
+
+private def nestedConditionChecks (edition : Edition) : Option Bool := do
+  let db ← omittedObjectRegistry
+  let s ← (db.atEdition (omittedObjectFixture.key `nestedCondition) edition).toOption
+  let root ← (query s `nestedCondition).toOption
+  let remove ← (query s `nestedCondition.remove).toOption
+  let outlet ← (query s `nestedCondition.outlet).toOption
+  let person : ObjectId := ⟨"hypothetical:case-person"⟩
+  let demands ← (root.locatedConditionDemands (1 : Nat) person).toOption
+  let [(_,key)] := demands.demands | none
+  let .qualifiedCondition actual predicate target _ := key.role | none
+  return actual == person && predicate.occurrence == remove.id &&
+    target.occurrence == outlet.id &&
+    demands.evaluate .established [(key,.established)] == .negated &&
+    demands.evaluate .established [(key,.negated)] == .established &&
+    demands.evaluate .established [] == .undetermined &&
+    demands.evaluate .established [({key with instanceId := 2},.negated)] == .undetermined
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition => nestedConditionChecks edition == some true
+
+-- An externally specified deadline is tied to the actual command clause.
+-- No dates or factual order are implied by these lexical markers.
+formalized_article orderDeadlineFixture retained_from .enactedinitial where
+  | S priorDeadline source 7 "1"
+    | VERB
+      | VERB "order " => model order : ObjectId := ⟨"fixture.action.order"⟩
+      | VERB .xcomp
+        | ADV "within time " .advmod as deadline,
+            { deadlineSource := .specifiedBy `priorDeadline.order }
+        | VERB "act" => model act : ObjectId := ⟨"fixture.action.act"⟩
+    | PUNCT "; "
+    | VERB
+      | ADV "overdue " .advmod as late,
+          { deadlineSource := .expiredFrom `priorDeadline.deadline }
+      | VERB "enforce" => model enforce : ObjectId := ⟨"fixture.action.enforce"⟩
+    | PUNCT "."
+  | S laterDeadline source 7 "2"
+    | VERB
+      | ADV "overdue " .advmod as late,
+          { deadlineSource := .expiredFrom `laterDeadline.deadline }
+      | VERB "enforce" => model enforce : ObjectId := ⟨"fixture.action.enforce"⟩
+    | PUNCT "; "
+    | VERB
+      | VERB "order " => model order : ObjectId := ⟨"fixture.action.order"⟩
+      | VERB .xcomp
+        | ADV "within time " .advmod as deadline,
+            { deadlineSource := .specifiedBy `laterDeadline.order }
+        | VERB "act" => model act : ObjectId := ⟨"fixture.action.act"⟩
+    | PUNCT "."
+  | S wrongGovernor source 7 "3"
+    | VERB
+      | VERB "order " => model order : ObjectId := ⟨"fixture.action.order"⟩
+      | VERB .xcomp
+        | VERB "act" => model act : ObjectId := ⟨"fixture.action.act"⟩
+    | PUNCT "; "
+    | VERB
+      | ADV "within time " .advmod as deadline,
+          { deadlineSource := .specifiedBy `wrongGovernor.order }
+      | VERB "enforce" => model enforce : ObjectId := ⟨"fixture.action.enforce"⟩
+    | PUNCT "."
+
+private def orderDeadlineRegistry := selectedRegistry orderDeadlineFixture fun n =>
+  if n == `priorDeadline then some (7,"1","order within time act; overdue enforce.")
+  else if n == `laterDeadline then some (7,"2","overdue enforce; order within time act.")
+  else if n == `wrongGovernor then some (7,"3","order act; within time enforce.")
+  else none
+
+private def orderDeadlineChecks (edition : Edition) : Option Bool := do
+  let db ← orderDeadlineRegistry
+  let s ← (db.atEdition (orderDeadlineFixture.key `priorDeadline) edition).toOption
+  let order ← (query s `priorDeadline.order).toOption
+  let deadline ← (query s `priorDeadline.deadline).toOption
+  let late ← (query s `priorDeadline.late).toOption
+  let source ← deadline.cursor.specifiedDeadline.toOption
+  let expiry ← late.cursor.expiredDeadline.toOption
+  guard (source.governor.id == order.id && source.marker.id == deadline.id &&
+    expiry.source.governor.id == order.id && expiry.source.marker.id == deadline.id &&
+    expiry.marker.id == late.id && source.content.id < late.id && s.auditLocal.isOk)
+  let bad ← (db.atEdition (orderDeadlineFixture.key `laterDeadline) edition).toOption
+  let badLate ← (query bad `laterDeadline.late).toOption
+  let unrelated ← (db.atEdition (orderDeadlineFixture.key `wrongGovernor) edition).toOption
+  let badDeadline ← (query unrelated `wrongGovernor.deadline).toOption
+  return badLate.cursor.expiredDeadline.toOption.isNone && !bad.auditLocal.isOk &&
+    badDeadline.cursor.specifiedDeadline.toOption.isNone && !unrelated.auditLocal.isOk
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition => orderDeadlineChecks edition == some true
+
+private def deadlineEvidenceChecks (edition : Edition) : Option Bool := do
+  let db ← orderDeadlineRegistry
+  let s ← (db.atEdition (orderDeadlineFixture.key `priorDeadline) edition).toOption
+  let late ← (query s `priorDeadline.late).toOption
+  let expiry ← late.cursor.expiredDeadline.toOption
+  let order : DeadlineOrderInstance :=
+    ⟨⟨⟨"hypothetical:order"⟩,⟨2027,1,1⟩⟩,⟨"hypothetical:recipient"⟩,⟨"hypothetical:matter"⟩⟩
+  let key ← (expiry.dateKey order).toOption
+  let day : CnLaw.TimePeriod.Ymd := ⟨2027,1,10⟩
+  let dates := [(key,day)]
+  let observation := fun date minutes =>
+    ({event := date, schedule := fun _ => .unknown, clock := minutes} : NodeCompetition.DeadlineObservation)
+  let after := observation ⟨2027,1,11⟩ none
+  let before := observation ⟨2027,1,9⟩ none
+  let same := observation day none
+  let clockBefore := observation day (some (1000,1200))
+  let clockAfter := observation day (some (1300,1200))
+  let wrongOrder := {order with order := {order.order with event := ⟨"hypothetical:other-order"⟩}}
+  let wrongRecipient := {order with recipient := ⟨"hypothetical:other-recipient"⟩}
+  let wrongMatter := {order with matter := ⟨"hypothetical:other-matter"⟩}
+  let status := fun order observation dates => (expiry.overdueStatus order observation dates).toOption
+  return status order after dates == some .established &&
+    status order before dates == some .negated &&
+    status order same dates == some .undetermined &&
+    status order clockBefore dates == some .negated &&
+    status order clockAfter dates == some .established &&
+    status order after [] == some .undetermined &&
+    status order after [(key,day),(key,⟨2027,1,12⟩)] == some .undetermined &&
+    [wrongOrder,wrongRecipient,wrongMatter].all fun other =>
+      status other after dates == some .undetermined
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition => deadlineEvidenceChecks edition == some true
+
+
+-- All actual new attachment variants (including deliberately invalid source
+-- references) survive the common typed packet unchanged. The guards above
+-- distinguish valid and invalid geometry before any evidentiary judgment.
+open CnLaw.Syntax.Static.Artifact in
+private def attachmentPacketChecks : Option Bool := do
+  let articles := [omittedObjectFixture,orderDeadlineFixture]
+  let packet ← (Packet.fromArticles "native-mixed-condition-inputs" articleOrdinals
+    editionFamily.reference? articles).toOption
+  let wire := encode packet
+  let checked ← (verify (64*1024*1024) packet wire).toOption
+  let decoded ← (checked.decoded.toArticles "native-mixed-condition-inputs"
+    articleOrdinals editionFamily.reference?).toOption
+  return agrees checked.decoded packet &&
+    decoded.map ArticleData.ofArticle == articles.map ArticleData.ofArticle
+
+#guard attachmentPacketChecks == some true
+
+
+-- Two distinct items of one actual commanded clause are observed under
+-- the same order event, not as two completed acts or a manufactured subject.
+formalized_article governedContentFixture retained_from .enactedinitial where
+  | S command source 8 "1"
+    | VERB
+      | ADP .adjunction .obl
+        | ADP "by " => model issuerRole : ArgumentStructure.ThetaRole := .agent
+        | NOUN "agency " .obl => model agency : ObjectId := ⟨"fixture.agency"⟩
+      | VERB "orders " => model order : ObjectId := ⟨"fixture.action.order"⟩
+      | VERB .xcomp
+        | VERB
+          | VERB "remove " => model remove : ObjectId := ⟨"fixture.action.remove"⟩
+          | NOUN "outlet" .obj => model outlet : ObjectId := ⟨"fixture.outlet"⟩
+        | CCONJ " and "
+        | VERB .conj
+          | VERB "restore " => model restore : ObjectId := ⟨"fixture.action.restore"⟩
+          | NOUN "state" .obj => model formerState : ObjectId := ⟨"fixture.formerState"⟩
+    | PUNCT "."
+
+private def governedContentRegistry := selectedRegistry governedContentFixture fun n =>
+  if n == `command then some (8,"1","by agency orders remove outlet and restore state.") else none
+
+private def governedContentChecks (edition : Edition) : Option Bool := do
+  let db ← governedContentRegistry
+  let s ← (db.atEdition (governedContentFixture.key `command) edition).toOption
+  let order ← (query s `command.order).toOption
+  let agency ← (query s `command.agency).toOption
+  let remove ← (query s `command.remove).toOption
+  let restore ← (query s `command.restore).toOption
+  let outlet ← (query s `command.outlet).toOption
+  let state ← (query s `command.formerState).toOption
+  let frame ← (order.cursor.predicateContentFor none).toOption
+  let issuer : ObjectId := ⟨"hypothetical:issuer"⟩
+  let recipient : ObjectId := ⟨"hypothetical:recipient"⟩
+  let keys ← (frame.clausalGovernanceDemands .xcomp (1 : Nat) issuer recipient).toOption
+  let [first,second] := keys | none
+  let .clauseObservation a _ _ (some ag) := first.role | none
+  let .clauseObservation b _ _ (some bg) := second.role | none
+  guard (ag == bg && ag.governor.occurrence == order.id && ag.participant.occurrence == agency.id &&
+    ag.role == .xcomp && ag.thematicRole == .agent && ag.concreteParticipant == issuer &&
+    ag.concreteRecipient == recipient && a.subject.isNone && b.subject.isNone &&
+    a.predicate.occurrence == remove.id && b.predicate.occurrence == restore.id &&
+    a.object.any (·.occurrence == outlet.id) && b.object.any (·.occurrence == state.id))
+  let truth := [(first,.established),(second,.established)]
+  let wrongEvent ← (frame.clausalGovernanceDemands .xcomp (2 : Nat) issuer recipient).toOption
+  let wrongActor ← (frame.clausalGovernanceDemands .xcomp (1 : Nat) ⟨"hypothetical:other-issuer"⟩ recipient).toOption
+  let wrongRecipient ← (frame.clausalGovernanceDemands .xcomp (1 : Nat) issuer ⟨"hypothetical:other-recipient"⟩).toOption
+  return FactStatus.all (keys.map (·.read truth)) == .established &&
+    FactStatus.all (keys.map (·.read [(first,.established)])) == .undetermined &&
+    FactStatus.all (keys.map (·.read [(first,.established),(second,.negated)])) == .negated &&
+    [wrongEvent,wrongActor,wrongRecipient].all fun wrong =>
+      wrong.length == 2 && wrong.all fun key => key.read truth == .undetermined
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition => governedContentChecks edition == some true
 
 end NativeMixedConditionInputs
 

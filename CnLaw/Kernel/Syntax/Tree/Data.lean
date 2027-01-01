@@ -161,6 +161,20 @@ structure ReferentReading where
 deriving instance DecidableEq for LocalSyntaxCandidate
 deriving instance DecidableEq for ConfirmedApposition
 
+/-- A genuinely omitted grammatical argument is an explicit reference to
+an actual earlier source occurrence. It is not a fabricated lexical node. -/
+structure ArgumentSource where
+  role : UD.DepRel
+  target : Lean.Name
+  deriving DecidableEq
+
+/-- A deadline set by a source predicate and a later source expression
+referring to its expiry. Neither marker supplies a calendar value. -/
+inductive DeadlineSource where
+  | specifiedBy (governor : Lean.Name)
+  | expiredFrom (deadline : Lean.Name)
+  deriving DecidableEq
+
 /-- Optional attachment facts are independent of a review rendering. -/
 structure Attachment where
   /-- Explicit structural names on this actual occurrence, not semantic model fields. -/
@@ -170,6 +184,8 @@ structure Attachment where
   pairedWith : Option Lean.Name := none
   controlledSubject : Bool := false
   controlledSubjectFrom : Option Lean.Name := none
+  argumentSources : List ArgumentSource := []
+  deadlineSource : Option DeadlineSource := none
   scope : List (String × String) := []
   deriving DecidableEq
 

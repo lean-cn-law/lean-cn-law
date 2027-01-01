@@ -98,6 +98,8 @@ deriving instance ToExpr for CnLaw.Syntax.Static.ReadingDeclaration
 deriving instance ToExpr for CnLaw.Syntax.Static.AliasView
 deriving instance ToExpr for CnLaw.Syntax.Static.Link
 deriving instance ToExpr for CnLaw.Syntax.Static.ReferentReading
+deriving instance ToExpr for CnLaw.Syntax.Static.ArgumentSource
+deriving instance ToExpr for CnLaw.Syntax.Static.DeadlineSource
 deriving instance ToExpr for CnLaw.Syntax.Static.Attachment
 
 instance (priority := 1100) compactAttachmentToExpr : ToExpr Attachment where

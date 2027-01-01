@@ -155,6 +155,7 @@ import CnLaw.Kernel.Syntax.Tree.Coordination.Basic
 import CnLaw.Kernel.Syntax.Tree.Core
 import CnLaw.Kernel.Syntax.Tree.Corpus
 import CnLaw.Kernel.Syntax.Tree.Data
+import CnLaw.Kernel.Syntax.Tree.DeadlineEvidence
 import CnLaw.Kernel.Syntax.Tree.Decision
 import CnLaw.Kernel.Syntax.Tree.DirectExport
 import CnLaw.Kernel.Syntax.Tree.Enumeration

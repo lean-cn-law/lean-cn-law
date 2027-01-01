@@ -186,6 +186,8 @@ deriving instance ToJson, FromJson for CnLaw.Syntax.Static.ReadingDeclaration
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.AliasView
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.Link
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.ReferentReading
+deriving instance ToJson, FromJson for CnLaw.Syntax.Static.ArgumentSource
+deriving instance ToJson, FromJson for CnLaw.Syntax.Static.DeadlineSource
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.Attachment
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.Projection
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.Label

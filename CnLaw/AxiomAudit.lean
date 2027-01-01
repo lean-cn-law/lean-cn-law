@@ -504,6 +504,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_templates_complete
 #print axioms CnLaw.Syntax.Static.Corpus.registryOwnerPin
 #print axioms CnLaw.Syntax.Static.Corpus.uniqueOwnerOfCardinality
+-- CnLaw.Kernel.Syntax.Tree.DeadlineEvidence
+#print axioms CnLaw.Syntax.Static.ExpiredDeadline.overdue_missing
 -- CnLaw.Kernel.Syntax.Tree.Decision
 #print axioms CnLaw.Syntax.Static.DecisionBranch.established_iff
 -- CnLaw.Kernel.Syntax.Tree.Facts
