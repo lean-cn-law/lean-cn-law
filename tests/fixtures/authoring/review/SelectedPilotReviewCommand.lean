@@ -1,4 +1,4 @@
-import CnLawNormVerify.ReviewEditionSelection
+import CnLawNormVerify.ReviewCompetitionSelection
 import CnLaw.Semantics.CivilCommercial.CivilCode.«3-Contracts».«965-Brokerage»
 import CnLaw.Semantics.CivilCommercial.CivilCode.«6-Succession».«1124-LegacyAcceptance»
 import CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.Article67
@@ -15,13 +15,15 @@ open CnLaw
 def emit (law edition : String) : IO Unit :=
   match law with
   | "cn_03_001" =>
-    ReviewEditionSelection.emit CnLaw.Generated.Corpus.National.cn_03_001.archive
+    ReviewCompetitionSelection.emit CnLaw.Generated.Corpus.National.cn_03_001.archive
       CnLaw.Semantics.CivilCommercial.CivilCode.editionFamily.reference?
+      (CnLaw.Semantics.CivilCommercial.CivilCode.articlePreparedWindows.windowIndex CnLaw.Generated.Corpus.National.cn_03_001.archive.editions)
       [CnLaw.Semantics.CivilCommercial.CivilCode.Brokerage.article965,
        CnLaw.Semantics.CivilCommercial.CivilCode.LegacyAcceptance.article1124] edition none
   | "cn_07_007" =>
-    ReviewEditionSelection.emit CnLaw.Generated.Corpus.National.cn_07_007.archive
+    ReviewCompetitionSelection.emit CnLaw.Generated.Corpus.National.cn_07_007.archive
       CnLaw.Semantics.FixedFine.WaterOutlet.editionFamily.reference?
+      (CnLaw.Semantics.FixedFine.WaterOutlet.articlePreparedWindows.windowIndex CnLaw.Generated.Corpus.National.cn_07_007.archive.editions)
       [CnLaw.Semantics.FixedFine.WaterOutlet.article67] edition none
   | _ => throw (IO.userError "unsupported registered pilot instrument")
 

@@ -156,11 +156,21 @@ class SelectedReviewCommandTests(unittest.TestCase):
                                          "2018-03-11", exact[1][2]), supported[exact[1][2]])
             invoke(selected_command, packet, "3", "2018-03-11", "--all-provisions", reject="wrong accepted article roster")
             invoke(selected_command, packet, "2", "not-registered", "--all-provisions", reject="missing or ambiguous edition reference")
-        rows(invoke(pilot_fixture, "cn_03_001", "2020-05-28"), "cn_03_001", "2020-05-28",
+        civil = rows(invoke(pilot_fixture, "cn_03_001", "2020-05-28"), "cn_03_001", "2020-05-28",
              [("965", (1,1), "9:cn_03_00110:article965brokerage"),
               ("1124", (2,1), "9:cn_03_00111:article1124acceptance")])
-        rows(invoke(pilot_fixture, "cn_07_007", "2016-07-02"), "cn_07_007", "2016-07-02",
+        water = rows(invoke(pilot_fixture, "cn_07_007", "2016-07-02"), "cn_07_007", "2016-07-02",
              [("67", (1,1), "9:cn_07_0079:article67outletPenalty")])
+        self.assertFalse(civil["9:cn_03_00110:article965brokerage"]["competitionReview"])
+        [deadline] = civil["9:cn_03_00111:article1124acceptance"]["competitionReview"]
+        self.assertEqual(deadline["status"], "conditional-theorem")
+        self.assertEqual(deadline["conditionalDifference"]["measure"]["amount"], 60)
+        self.assertEqual(deadline["conditionalDifference"]["measure"]["scale"], "calendarDay")
+        self.assertNotIn("pairs", deadline)  # no actual case certificate
+        [grouping] = water["9:cn_07_0079:article67outletPenalty"]["competitionReview"]
+        self.assertEqual(grouping["status"], "logical-certified")
+        self.assertEqual(len(grouping["logicalDifference"]["pairs"]), 1)
+        self.assertNotIn("pairs", grouping)
 
     def test_existing_workbench_renderer(self):
         # Same renderer path and source geometry as a production selected row.

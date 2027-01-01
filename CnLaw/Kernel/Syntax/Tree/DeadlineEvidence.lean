@@ -76,6 +76,17 @@ structure PreparedDeadlineReadings (s : Selected db key) where
   holder : SourceObjectOccurrence ObjectRef
   duration : PeriodSpec
 
+/-- Shared conversion of the actual source-bound measurement, without
+documentary, case, or calendar evidence. -/
+def DeadlinePeriodSource.periodSpec (geometry : DeadlinePeriodSource s) : Except Failure PeriodSpec :=
+  let measured := geometry.measure
+  match measured.scale with
+  | .calendarDay => pure (.days measured.amount)
+  | .workingDay => pure (.workingDays measured.amount)
+  | .calendarMonth => pure (.months measured.amount)
+  | .calendarYear => pure (.years measured.amount)
+  | _ => throw .wrongSource
+
 /-- An upper-bound period on an actual governing predicate. The existing
 adposition, nominal quantity and embedded-predicate readers check the
 legal measure, temporal connector and actor; no lexical spelling is used.
@@ -91,13 +102,7 @@ def Cursor.declaredDeadline [DecidableEq E] (scope : Cursor s)
       roster.alternatives.all (fun alt => alt.program.program.support.presentIn documents) do
     throw .missingEvidence
   let geometry ← scope.deadlinePeriodSource
-  let measured := geometry.measure
-  let spec ← match measured.scale with
-    | .calendarDay => pure (PeriodSpec.days measured.amount)
-    | .workingDay => pure (.workingDays measured.amount)
-    | .calendarMonth => pure (.months measured.amount)
-    | .calendarYear => pure (.years measured.amount)
-    | _ => throw .wrongSource
+  let spec ← geometry.periodSpec
   let governor ← geometry.predicate.predicateOccurrence
   return ⟨roster,scope.id,geometry.knowledge.id,governor,⟨geometry.holder.id,geometry.holderRef⟩,spec⟩
 

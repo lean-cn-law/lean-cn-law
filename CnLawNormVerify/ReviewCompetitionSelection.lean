@@ -1,5 +1,7 @@
 import CnLawNormVerify.ReviewEditionSelection
 import CnLaw.Kernel.Syntax.Reference.Competition.Proofs
+import CnLawNormVerify.ReviewGroupingLogic
+import CnLawNormVerify.ReviewDeadlineLogic
 
 /-! Optional typed competition projection. Only review consumers import it. -/
 namespace CnLawNormVerify.ReviewCompetitionSelection
@@ -58,7 +60,25 @@ def augment [DecidableEq E] [LT Time]
             ("pairs",toJson certified),("context",context)]))
         else result := result.push (Json.mkObj (initial ++ [("status",toJson "different-certified-edition")]))
       | .error _ => result := result.push (Json.mkObj (initial ++ [("status",toJson "unresolved-certificate")]))
-    | _ => result := result.push (Json.mkObj (initial ++ [("status",toJson "unexported-proof-kind")]))
+    | .conditionGrouping _ =>
+      -- The sentence owner's actual governing scope is the only selected
+      -- source used here. An unsupported nesting stays unresolved instead
+      -- of borrowing an unrelated condition or trying arbitrary parents.
+      let logical := do
+        let root ← query selected owner.owner
+        let prepared ← root.declaredGroupingPlans hit
+        ReviewGroupingLogic.project prepared
+      match logical with
+      | .ok (some evidence) =>
+        result := result.push (Json.mkObj (initial ++ [("status",toJson "logical-certified"),
+          ("logicalDifference",evidence)]))
+      | _ => result := result.push (Json.mkObj (initial ++ [("status",toJson "unresolved-logical-difference")]))
+    | .eventDeadline roster =>
+      match ReviewDeadlineLogic.project anchor roster with
+      | .ok (some evidence) =>
+        result := result.push (Json.mkObj (initial ++ [("status",toJson "conditional-theorem"),
+          ("conditionalDifference",evidence)]))
+      | _ => result := result.push (Json.mkObj (initial ++ [("status",toJson "unresolved-logical-difference")]))
   return row.setObjVal! "competitionReview" (toJson result)
 
 def emit [DecidableEq E] [LT Time]

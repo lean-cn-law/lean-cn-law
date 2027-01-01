@@ -38,7 +38,7 @@ def project_competition(row, context_check=None):
         seen.add(node_id);node=matches[0]
         need((entry.get("first"),entry.get("stop"))==(node.get("first"),node.get("stop")),"competition span differs")
         status=entry.get("status")
-        need(status in ("certified","different-certified-edition","unresolved-certificate","unexported-proof-kind"),"unknown competition status")
+        need(status in ("certified","different-certified-edition","unresolved-certificate","unexported-proof-kind","logical-certified","unresolved-logical-difference","conditional-theorem"),"unknown competition status")
         d=entry.get("declaration")
         need(isinstance(d,dict) and len(d)==1,"invalid competition declaration")
         kind,payload=next(iter(d.items()))
@@ -70,6 +70,72 @@ def project_competition(row, context_check=None):
                 need(isinstance(context,dict) and all(k in context for k in ("sourceKey","identity","quotation","position")),"invalid competition context")
                 if context_check is not None:need(context_check(context),"competition context differs from independent source")
             projected["pairs"]=projected_pairs
-        else:need("pairs" not in entry and "context" not in entry,"unresolved competition claims certificate")
+        elif status=="logical-certified":
+            need(kind=="conditionGrouping" and "pairs" not in entry and "context" not in entry,
+                 "logical proof cannot claim case certificate")
+            logical=entry.get("logicalDifference")
+            need(isinstance(logical,dict) and set(logical)=={"governingNodeId","anchorIds","pairs"},
+                 "invalid logical proof scope")
+            by_id={n.get("nodeId"):n for n in nodes}
+            scope=logical["governingNodeId"]; anchors=logical["anchorIds"]
+            need(type(scope) is int and scope in by_id and isinstance(anchors,list) and anchors
+                 and all(type(i) is int and i in by_id for i in anchors),"invalid logical source anchors")
+            descendants={n.get("nodeId") for n in walk(by_id[scope])}
+            need(node_id in descendants and set(anchors)<=descendants,"logical proof outside scope")
+            need(isinstance(logical["pairs"],list),"invalid logical pairs")
+            indices=[];pairs=[]
+            for pair in logical["pairs"]:
+                need(isinstance(pair,dict) and set(pair)=={"leftIndex","rightIndex","hypotheses","leftStatus","rightStatus"},
+                     "invalid logical pair fields")
+                left,right=pair["leftIndex"],pair["rightIndex"]
+                need(type(left) is int and type(right) is int and 0<=left<right<len(keys),
+                     "invalid logical proof indices")
+                need({pair["leftStatus"],pair["rightStatus"]}=={"established","negated"},
+                     "unknown or same status is not a logical distinction")
+                hyps=pair["hypotheses"]
+                need(isinstance(hyps,list) and all(isinstance(h,dict) and set(h)=={"nodeId","status"}
+                     and isinstance(h["status"],str) and h["status"] in ("established","negated","undetermined") for h in hyps)
+                     and [h["nodeId"] for h in hyps]==anchors,"logical hypotheses differ from actual anchors")
+                indices.append((left,right))
+                pairs.append({**pair,"leftLabel":name_label(alts[left]["key"]),"rightLabel":name_label(alts[right]["key"])})
+            expected={(i,j) for i in range(len(keys)) for j in range(i+1,len(keys))}
+            need(len(indices)==len(set(indices)) and set(indices)==expected,"incomplete logical pair coverage")
+            projected["logicalDifference"]={**logical,"pairs":pairs}
+        elif status=="conditional-theorem":
+            need(kind=="eventDeadline" and all(k not in entry for k in ("pairs","context","logicalDifference")),
+                 "conditional implication cannot claim case or existence certificate")
+            conditional=entry.get("conditionalDifference")
+            need(isinstance(conditional,dict) and set(conditional)=={"theorem","pairs","measure","knowledgeNodeId","governingNodeId","holderNodeId"}
+                 and conditional["theorem"]=="deadline-anchor-opposition","invalid conditional theorem")
+            policy=roster.get("context")
+            need(isinstance(policy,list) and len(policy)==1 and policy[0].get("holidayPolicy")=="rolloverToNextWorkday",
+                 "unsupported conditional period policy")
+            by_id={n.get("nodeId"):n for n in nodes}; measure=conditional["measure"]
+            need(isinstance(measure,dict) and set(measure)=={"numberNodeId","unitNodeId","amount","scale"}
+                 and type(measure["amount"]) is int and measure["amount"]>0
+                 and measure["scale"] in ("calendarDay","workingDay","calendarMonth","calendarYear"),
+                 "invalid source measure")
+            for loc in ("knowledgeNodeId","governingNodeId","holderNodeId"):
+                need(type(conditional[loc]) is int and conditional[loc] in by_id,"missing conditional source endpoint")
+            for loc in ("numberNodeId","unitNodeId"):
+                need(type(measure[loc]) is int and measure[loc] in by_id,"missing source duration endpoint")
+            facts=row.get("grammarReview",{}).get("facts",[])
+            for field,loc,value in (("quantityMagnitude","numberNodeId",measure["amount"]),("quantityUnit","unitNodeId",measure["scale"])):
+                matches=[f["meaning"] for f in facts if f.get("nodeId")==measure[loc] and f.get("kind")=="declaredMeaning" and f.get("mode")==field]
+                need(matches==[{field:{"value":value}}],"conditional theorem measure not from actual typed source")
+            pairs=conditional["pairs"]
+            need(isinstance(pairs,list) and len(pairs)==1 and len(keys)==2,"unknown conditional roster")
+            pair=pairs[0]
+            need(isinstance(pair,dict) and set(pair)=={"leftIndex","rightIndex"},"invalid conditional pair")
+            left,right=pair["leftIndex"],pair["rightIndex"]
+            need(type(left) is int and type(right) is int and {left,right}=={0,1}
+                 and alts[left]["program"]["program"]["priorAnchor"]=="opening"
+                 and alts[right]["program"]["program"]["priorAnchor"]=="openingNotice","wrong conditional anchor pair")
+            projected["conditionalDifference"]={**conditional,"pairs":[{**pair,
+                "leftLabel":name_label(alts[left]["key"]),"rightLabel":name_label(alts[right]["key"])}]}
+        else:need(all(k not in entry for k in ("pairs","context","logicalDifference","conditionalDifference")),
+                  "unresolved competition claims proof")
+        if status=="certified":need(all(k not in entry for k in ("logicalDifference","conditionalDifference")),"mixed proof kinds")
+        if status=="logical-certified":need("conditionalDifference" not in entry,"mixed proof kinds")
         node["typedCompetition"]=projected
     return len(entries)
