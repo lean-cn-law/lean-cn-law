@@ -90,7 +90,7 @@ example (military need publicOrder approved : FactStatus) :
       "民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。"
       (fun source => { source := source, methods := [.literal,.systematic]
                        conclusion := "执行职务时依本民族自治地方自治条例使用当地通用的一种或几种语言文字。"
-                       scopeNote := "不能仅凭一种语言当地通用推出条例授权；现行抽取结构的条件字段未单列自治条例。" }) ()
+                       scopeNote := "不能仅凭一种语言当地通用推出条例授权；执行职务、当地通用与依自治条例三项前提分别核实。" }) ()
   ] (namedProjections := [(.amended2018,"languageUseBinding")])
 
 /-- 穷尽执行职务、当地通用和自治条例允许三类证据，共二十七种组合。
@@ -113,27 +113,29 @@ example : languageUse .autonomousRegion localCongressType 2 .established .establ
   LegalModel.HistoricalQuotationProjection.ofModels languageUseVersions.rules
 
 
-/-- 将语言文字许可的适用前提分开登记。条例适用性不由当地通用事实推出。
-本条真实 Norm 漏抽依自治条例的前提，故该前提仅有法源映射、没有通过的结构化投影。 -/
+/-- 将语言文字许可的适用前提分开登记。条例适用性不由当地通用事实推出。 -/
 @[legal_model, legal_non_action] inductive LanguageUseRequirement where
   | executingDuty | locallyCommon | atLeastOne | applicableOrdinance
   deriving DecidableEq
 
 @[legal_model] def languageUseStructuredRequirements : LegalModel (List LanguageUseRequirement) :=
-  ⟨languageUseBinding.reading,[.executingDuty,.locallyCommon,.atLeastOne]⟩
+  ⟨languageUseBinding.reading,[.executingDuty,.applicableOrdinance,.locallyCommon,.atLeastOne]⟩
 
 @[legal_model] def languageUseStructuredMapping : LegalModel.EnumerationMapping languageUseStructuredRequirements :=
   { entries := [("在执行职务的时候",[.executingDuty]),
+    ("依照本民族自治地方自治条例的规定",[.applicableOrdinance]),
     ("使用当地通用的一种或者几种语言文字",[.locallyCommon,.atLeastOne])] }
 
 @[norm_projection] def languageUseStructuredProjection : LegalModel.EnumerationProjection languageUseStructuredRequirements :=
-  { relation := .permission,actor := "民族自治地方的自治机关",prerequisites := ["在执行职务的时候"]
+  { relation := .permission,actor := "民族自治地方的自治机关"
+    prerequisites := ["在执行职务的时候","依照本民族自治地方自治条例的规定"]
     auditModelOmissions := true
     decode := fun text => do
       let phrase ← text.dropSuffix? "执行职务"
       let duty ← languageUseStructuredMapping.decode "在执行职务的时候"
+      let ordinance ← languageUseStructuredMapping.decode "依照本民族自治地方自治条例的规定"
       let languages ← languageUseStructuredMapping.decode phrase.toString
-      return duty ++ languages }
+      return duty ++ ordinance ++ languages }
 
 @[legal_model] def languageUseOrdinanceRequirement : LegalModel (List LanguageUseRequirement) :=
   ⟨languageUseBinding.reading,[.applicableOrdinance]⟩
@@ -155,7 +157,7 @@ example : languageUse .autonomousRegion localCongressType 2 .established .establ
 
 @[norm_projection] def languageUseActorsProjection : LegalModel.EnumerationProjection languageUseActors :=
   { relation := .permission,focus := .subject "使用当地通用的一种或者几种语言文字执行职务"
-    prerequisites := ["在执行职务的时候"],decode := languageUseActorsMapping.decode }
+    prerequisites := ["在执行职务的时候","依照本民族自治地方自治条例的规定"],decode := languageUseActorsMapping.decode }
 
 /-! ## 第122条：国家扶助的开放列举与人才培养 -/
 

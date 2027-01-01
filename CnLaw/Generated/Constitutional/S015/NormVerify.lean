@@ -141,6 +141,14 @@ def NormSemanticsPilot.snapshot_cn_02_015 : CnLawNormVerify.Snapshot :=
     CnLaw.Semantics.Assembly.Participation.staffProjection
     NormSemanticsPilot.snapshot_cn_02_015)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",23,0,"1.4","（四）航空港、火车站和港口。","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Assembly.Permits.nvart23p1i4TruncItemModel
+    CnLaw.Semantics.Assembly.Permits.nvart23p1i4TruncItemProjection
+    NormSemanticsPilot.snapshot_cn_02_015)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",8,0,"1","举行集会、游行、示威，必须有负责人。","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -165,12 +173,36 @@ def NormSemanticsPilot.snapshot_cn_02_015 : CnLawNormVerify.Snapshot :=
     CnLaw.Semantics.Assembly.Permits.nvart23p1r0Projection
     NormSemanticsPilot.snapshot_cn_02_015)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",7,0,"2.1","（一）国家举行或者根据国家决定举行的庆祝、纪念等活动；","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Assembly.Permits.nvart7p2i1TruncItemModel
+    CnLaw.Semantics.Assembly.Permits.nvart7p2i1TruncItemProjection
+    NormSemanticsPilot.snapshot_cn_02_015)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",11,0,"1","主管机关认为按照申请的时间、地点、路线举行集会、游行、示威，将对交通秩序和社会秩序造成严重影响的，在决定许可时或者决定许可后，可以变更举行集会、游行、示威的时间、地点、路线，并及时通知其负责人。","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Assembly.Permits.nvart11p1r0Model
     CnLaw.Semantics.Assembly.Permits.nvart11p1r0Projection
+    NormSemanticsPilot.snapshot_cn_02_015)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",8,0,"2","申请书中应当载明集会、游行、示威的目的、方式、标语、口号、人数、车辆数、使用音响设备的种类与数量、起止时间、地点（包括集合地和解散地）、路线和负责人的姓名、职业、住址。","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Assembly.Permits.nvart8p2TruncSeg1Model
+    CnLaw.Semantics.Assembly.Permits.nvart8p2TruncSeg1Projection
+    NormSemanticsPilot.snapshot_cn_02_015)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",7,0,"2.2","（二）国家机关、政党、社会团体、企业事业组织依照法律、组织章程举行的集会。","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Assembly.Permits.nvart7p2i2TruncItemModel
+    CnLaw.Semantics.Assembly.Permits.nvart7p2i2TruncItemProjection
     NormSemanticsPilot.snapshot_cn_02_015)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",9,0,"2","确因突然发生的事件临时要求举行集会、游行、示威的，必须立即报告主管机关；主管机关接到报告后，应当立即审查决定许可或者不许可。","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
@@ -195,6 +227,14 @@ def NormSemanticsPilot.snapshot_cn_02_015 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Assembly.Permits.nvart13p1r1Model
     CnLaw.Semantics.Assembly.Permits.nvart13p1r1Projection
+    NormSemanticsPilot.snapshot_cn_02_015)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",23,0,"1.3","（三）重要军事设施；","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Assembly.Permits.nvart23p1i3TruncItemModel
+    CnLaw.Semantics.Assembly.Permits.nvart23p1i3TruncItemProjection
     NormSemanticsPilot.snapshot_cn_02_015)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",10,0,"1","申请举行集会、游行、示威要求解决具体问题的，主管机关接到申请书后，可以通知有关机关或者单位同集会、游行、示威的负责人协商解决问题，并可以将申请举行的时间推迟五日。","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
@@ -227,6 +267,22 @@ def NormSemanticsPilot.snapshot_cn_02_015 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Assembly.Permits.nvart13p1r0Model
     CnLaw.Semantics.Assembly.Permits.nvart13p1r0Projection
+    NormSemanticsPilot.snapshot_cn_02_015)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",23,0,"1.1","（一）全国人民代表大会常务委员会、国务院、中央军事委员会、最高人民法院、最高人民检察院的所在地；","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Assembly.Permits.nvart23p1i1TruncItemModel
+    CnLaw.Semantics.Assembly.Permits.nvart23p1i1TruncItemProjection
+    NormSemanticsPilot.snapshot_cn_02_015)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",23,0,"1.2","（二）国宾下榻处；","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Assembly.Permits.nvart23p1i2TruncItemModel
+    CnLaw.Semantics.Assembly.Permits.nvart23p1i2TruncItemProjection
     NormSemanticsPilot.snapshot_cn_02_015)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",14,0,"1","参加人已经集合的，应当负责解散。","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
@@ -267,4 +323,12 @@ def NormSemanticsPilot.snapshot_cn_02_015 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Assembly.Permits.nvart9p1r0Model
     CnLaw.Semantics.Assembly.Permits.nvart9p1r0Projection
+    NormSemanticsPilot.snapshot_cn_02_015)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Assembly.Permits","key":["cn_02_015","2009-08-27",9,0,"1","不许可的，应当说明理由。逾期不通知的，视为许可。","List CnLaw.Semantics.Assembly.Permits.AssemblyPermitsNormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Assembly.Permits.nvart9p1TruncSeg1Model
+    CnLaw.Semantics.Assembly.Permits.nvart9p1TruncSeg1Projection
     NormSemanticsPilot.snapshot_cn_02_015)

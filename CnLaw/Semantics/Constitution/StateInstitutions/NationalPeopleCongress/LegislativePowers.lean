@@ -23,7 +23,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Con
 ## 计算及可核验的结论
 第64条第一款的提议是机关提出与代表比例条件的析取，通过则是另一法律条件；分母均按该条所定全体代表而非出席者。
 第二款的过半数为严格不等式，不能改作半数以上。计数口径只有在总数非零且赞成票合法范围时才成立。
-当前第一款修宪通过门槛在真实 Norm 的完整引句中保留，但并未成为该记录的结构化通过字段，因此独立对照明确区分引句见证和结构字段。
+当前第一款修宪提议路径与三分之二以上表决通过门槛分别由独立类型化投影核验。
 普通议案的半数边界实际模型变异已由核验发现；不由这些计算得出会议已达到出席要求或议案已经生效。
 -/
 namespace CnLaw.Semantics.Constitution.LegislativePowers
@@ -183,7 +183,7 @@ open CnLaw.VotingThreshold
       let phrase ← text.dropSuffix? "："
       congressPowerIntroductionMapping.decode phrase.toString }
 
-/-! ### 第64条：分别核验修宪提议、普通议案赞成票及真实 Norm 漏抽
+/-! ### 第64条：分别核验修宪提议、修宪通过门槛及普通议案赞成票
 使用共享比例值表达法定门槛，现有 adoptedByVote 仍为独立的全体代表
 赞成票判断，不引入出席门槛或任何人数扣减。 -/
 
@@ -200,8 +200,14 @@ open CnLaw.VotingThreshold
     termsPresent := by simp }
 
 @[norm_projection] def amendmentProposerProjection : EnumerationProjection amendmentProposerAlternatives :=
-  { relation := .procedure,focus := .subject "提议修改宪法",prerequisites := [],quantityConstraint := some "五分之一以上"
-    auditModelOmissions := true,decode := fun text => amendmentProposerMapping.decode ("宪法的修改，由" ++ text ++ "提议") }
+  { relation := .procedure
+    focus := .subject "提议修改宪法，并由全国人民代表大会以全体代表的三分之二以上的多数通过"
+    prerequisites := []
+    quantityConstraint := some "五分之一以上；三分之二以上"
+    auditModelOmissions := true
+    decode := fun text => do
+      let proposer ← text.dropSuffix? "；全国人民代表大会"
+      amendmentProposerMapping.decode ("宪法的修改，由" ++ proposer.toString ++ "提议") }
 
 /-- 第64条赞成票的法定比例，基数为全体代表。共享计算本身没有法律
 分母；这里约定基数恰为全体法定代表数，不能扣减或换成出席人数。 -/
@@ -247,12 +253,21 @@ example : amendmentProposal true 0 12 = true ∧
       guard (text == "以全体代表的过半数通过法律和其他议案")
       ordinaryMotionVoteMapping.decode "法律和其他议案由全国人民代表大会以全体代表的过半数通过" }
 
-/-- 修宪通过门槛虽在真实引句中明示，当前实际抽取只给出提议路径。
-保留独立法源与比例映射，不能用提议投影替代表决通过核验。 -/
+/-- 修宪通过门槛与提议路径分开登记，独立核验全体代表三分之二以上的多数通过条件。 -/
 @[legal_model] def constitutionalAmendmentVote : CnLaw.LegalModel (List (Motion × RatioThreshold)) :=
   ⟨adoptionThresholdBinding.reading,[(.constitutionalAmendment,adoptionThreshold .constitutionalAmendment)]⟩
 
 @[legal_model] def constitutionalAmendmentVoteMapping : EnumerationMapping constitutionalAmendmentVote :=
   { entries := [("并由全国人民代表大会以全体代表的三分之二以上的多数通过",[(.constitutionalAmendment,⟨2,3,.atLeast⟩)])] }
+
+@[norm_projection] def constitutionalAmendmentVoteProjection : EnumerationProjection constitutionalAmendmentVote :=
+  { relation := .procedure
+    actor := "全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表；全国人民代表大会"
+    prerequisites := []
+    quantityConstraint := some "五分之一以上；三分之二以上"
+    auditModelOmissions := true
+    decode := fun text => do
+      let adoption ← text.dropPrefix? "提议修改宪法，"
+      constitutionalAmendmentVoteMapping.decode adoption.toString }
 
 end CnLaw.Semantics.Constitution.LegislativePowers
