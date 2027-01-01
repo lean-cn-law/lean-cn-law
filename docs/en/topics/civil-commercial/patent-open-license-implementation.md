@@ -2,36 +2,21 @@
 
 [中文](../../../topics/civil-commercial/patent-open-license-implementation.md) · [Lean model](../../../../CnLaw/Semantics/CivilCommercial/IntellectualProperty/PatentOpenLicenseImplementation.lean) · [Mapping shard](../../mapping/civil-commercial/patent-open-license-implementation.md)
 
-Article 51 has three paragraphs covering notice and payment for open licence use, annual fee reduction, and ordinary licence negotiation with restrictions on exclusive/sole licences.
+[Patent Law of the PRC, Article 51](https://www.cnipa.gov.cn/art/2020/11/23/art_97_155167.html) (`cn_03_003`, amended 2020-10-17, effective 2021-06-01).
 
-## Source and scope
+## Rule and limits
 
-- PRC Patent Law (`cn_03_003`, amended 2020-10-17, effective 2021-06-01).
-- Does not duplicate existing `PatentOpenLicense`, `PatentOpenLicenseDeclarations` and other modules.
-- Not included: specific findings on willingness, written notice, fee payment, annual fee reduction and licence types.
+Paragraph 1 concerns the same party and the same patent under an open licence. Its inputs are willingness to implement the patent, written notice to the patentee and payment using the published method and rate. Together they establish acquisition under this paragraph. No additional confirmation or prior finding of acquisition is required. A missing element defeats this route alone. That outcome implies neither wrongdoing nor exclusion of other licences. If no element is disproved but at least one is uncertain, acquisition remains undetermined.
 
-## Boundary checked by the model
-
-- **Art. 51 para. 1**: where a person is willing to implement an open-licensed patent, written notice ∧ payment per announced method/standard ∧ obtaining implementation licence.
-- **Art. 51 para. 2**: during open licence implementation, annual fees paid by patentee are reduced accordingly.
-- **Art. 51 para. 3**: negotiable ordinary licence ∧ no exclusive licence ∧ no sole licence.
+Paragraph 2 checks compliance with annual fee relief. Paragraph 3 asks separately whether the negotiated ordinary licence route is available and whether a grant falls within the prohibition. Negotiations impose no duty to grant and do not lift the restrictions on exclusive or sole licences. Evidence is supplied externally. The model determines neither the amount of relief nor contract validity.
 
 ## Examples and boundaries
 
-- Paras. 1–2: unestablished condition is treated as not triggered and holds; established condition with consequence holds; established condition without consequence is negated; undetermined facts propagate under strong Kleene semantics.
-- Para. 3: holds where all three hold; negated where any is negated; undetermined where any is undetermined.
+- A firm comparing options without notice or payment has not triggered acquisition. Lack of willingness also defeats this route.
+- A willing party that has notified the patentee in writing and paid as announced acquires the licence even without a separate confirmation. Uncertain payment alone leaves acquisition pending.
+- Confirmed absence of required annual fee relief during implementation fails paragraph 2. Outside that period, the condition passes without proving actual relief.
+- After negotiating the fee with the licensee, a patentee implementing the open licence may grant an ordinary licence. An exclusive or sole grant for the same patent falls within the prohibition.
 
-## Questions for legal review
+## Verification
 
-1. **"Immediately obtains patent implementation licence" in para. 1**: whether patentee confirmation or registration is required.
-2. **Annual fee reduction extent in para. 2**: whether period and ratio are set by departmental rules.
-3. **"Ordinary licence" in para. 3**: whether filing is required under open licensing.
-
-## Scope and validation
-
-- The model proves the logical consequence of the conditions in Art. 51 for given fact inputs; determining elements and facts is external and does not replace adjudication.
-- `lake build CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentOpenLicenseImplementation`: passed.
-- `python scripts/check_semantics_conformance.py --base origin/main`: 0 architectural issues for this module.
-- The model provides dual iff characterisations (`.established` and `.negated` via `*_negated_iff`), which together exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/CivilCommercial/IntellectualProperty/PatentOpenLicenseImplementation.lean --check-downstream`: 24 candidates (24 valid, 0 invalid), 24/24 killed, 0 survived.
-- `#print axioms` for public theorems uses only `propext`, `Classical.choice`, `Quot.sound`.
+`lake build CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentOpenLicenseImplementation`

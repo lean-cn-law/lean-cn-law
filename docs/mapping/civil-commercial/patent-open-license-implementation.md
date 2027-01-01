@@ -1,19 +1,18 @@
 ## 《专利法》第五十一条：开放许可的实施、年费减免与许可类型限制
 
-《中华人民共和国专利法》（cn_03_003，2020-10-17 修正，2021-06-01 施行）第五十一条分三款规定开放许可使用的通知缴费与获得许可、年费减免以及普通许可协商与独占、排他许可限制。
+[《中华人民共和国专利法》第五十一条](https://www.cnipa.gov.cn/art/2020/11/23/art_97_155167.html)（`cn_03_003`，2020-10-17 修正，2021-06-01 施行）。
 
-模块 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentOpenLicenseImplementation`，命名空间 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentOpenLicenseImplementation`。与既有 `PatentOpenLicense`、`PatentOpenLicenseDeclarations` 等模块不重复。
+模块 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentOpenLicenseImplementation` · 命名空间 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentOpenLicenseImplementation`
 
-| 条款 | 前提、结果与边界 | 证明 |
+| 条款 | 前提、结论与边界 | 证明 |
 | --- | --- | --- |
-| 第51条第1款 | 有意愿实施开放许可专利时，须书面通知 ∧ 按公告方式标准支付许可费 ∧ 获得实施许可；无意愿视为未触发。 | `art51_paragraph1_iff`, `art51_paragraph1_negated_iff`, `art51_paragraph1_edges` |
-| 第51条第2款 | 开放许可实施期间，对专利权人缴纳年费相应给予减免；非实施期间视为未触发。 | `art51_paragraph2_iff`, `art51_paragraph2_negated_iff`, `art51_paragraph2_edges` |
-| 第51条第3款 | 可协商给予普通许可 ∧ 不得给予独占许可 ∧ 不得给予排他许可 → 第3款要求成立。 | `art51_paragraph3_iff`, `art51_paragraph3_negated_iff`, `art51_paragraph3_edges` |
+| 第五十一条第一款 | 推导取得效果。仅有意愿不触发。书面通知与按公告付款也齐备时取得。 | `art51_paragraph1_iff`, `art51_paragraph1_negated_iff`, `art51_paragraph1_edges`, `art51_paragraph1_acquisition` |
+| 第五十一条第二款 | 检查开放许可实施期间的年费减免。 | `art51_paragraph2_iff`, `art51_paragraph2_negated_iff`, `art51_paragraph2_edges` |
+| 第五十一条第三款前段 | 开放许可与使用费协商齐备时，可以给予普通许可。 | `art51_paragraph3_ordinary_iff`, `art51_paragraph3_ordinary_negated_iff`, `art51_paragraph3_ordinary_edges` |
+| 第五十一条第三款但书 | 成立表示开放许可中的同一专利被授予独占或排他许可，落入禁止范围。 | `art51_paragraph3_iff`, `art51_paragraph3_negated_iff`, `art51_paragraph3_edges` |
 
-**未纳入本模块。** 意向、书面通知、许可费支付、年费减免及许可类型的具体认定，由外部事实或有权解释核定。
+第一款核对同一单位或个人、同一项开放许可专利。模型以实施意愿、书面通知专利权人、按公告的方式和标准支付许可使用费为输入。三项齐备即依本款取得实施许可，无须另填“已取得许可”或“权利人已确认”。有一项确定欠缺，表示这条取得路径未触发。它不判定违法，也不排除其他许可路径。无确定欠缺而有待核事实时，结果待定。
 
-**适用说明。** 第1、2款为条件规范 `condition.not.or consequence`，第3款为强克莱尼合取。模型给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+第二款检查年费减免的履行。第三款的两个问题分别是能否依协商途径给予普通许可，以及某项授予行为是否落入禁止范围。协商不要求实际授予，也不解除同一专利上的独占、排他许可限制。事实由外部证据核实，模型不计算减免幅度，不判定合同效力。
 
-**验证。** `lake build CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentOpenLicenseImplementation`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/CivilCommercial/IntellectualProperty/PatentOpenLicenseImplementation.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
-
-**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_03_003/articles/第051条.md`；全国覆盖登记见 [`data/semantic_coverage/patent-open-license-implementation.json`](../../../data/semantic_coverage/patent-open-license-implementation.json)。
+[`data/semantic_coverage/patent-open-license-implementation.json`](../../../data/semantic_coverage/patent-open-license-implementation.json)。

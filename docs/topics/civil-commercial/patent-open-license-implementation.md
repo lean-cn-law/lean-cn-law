@@ -2,36 +2,21 @@
 
 [English](../../en/topics/civil-commercial/patent-open-license-implementation.md) · [Lean 模型](../../../CnLaw/Semantics/CivilCommercial/IntellectualProperty/PatentOpenLicenseImplementation.lean) · [映射分片](../../mapping/civil-commercial/patent-open-license-implementation.md)
 
-《专利法》第51条分三款规定开放许可实施的通知缴费、年费减免及普通许可与独占排他许可限制。
+[《中华人民共和国专利法》第五十一条](https://www.cnipa.gov.cn/art/2020/11/23/art_97_155167.html)（`cn_03_003`，2020-10-17 修正，2021-06-01 施行）。
 
-## 法源与范围
+## 规则与范围
 
-- 《中华人民共和国专利法》（cn_03_003，2020-10-17 修正，2021-06-01 施行）。
-- 与既有 `PatentOpenLicense`、`PatentOpenLicenseDeclarations` 等模块不重复。
-- 未纳入：意向、书面通知、许可费支付、年费减免及许可类型的具体认定。
+第一款核对同一单位或个人、同一项开放许可专利。模型以实施意愿、书面通知专利权人、按公告的方式和标准支付许可使用费为输入。三项齐备即依本款取得实施许可，无须另填“已取得许可”或“权利人已确认”。有一项确定欠缺，表示这条取得路径未触发。它不判定违法，也不排除其他许可路径。无确定欠缺而有待核事实时，结果待定。
 
-## 模型核到的边界
-
-- **第51条第1款**：有意愿实施开放许可专利时，须书面通知 ∧ 按公告方式标准支付许可费 ∧ 获得实施许可。
-- **第51条第2款**：开放许可实施期间，对专利权人缴纳年费相应减免。
-- **第51条第3款**：可协商给予普通许可 ∧ 不得给予独占许可 ∧ 不得给予排他许可。
+第二款检查年费减免的履行。第三款的两个问题分别是能否依协商途径给予普通许可，以及某项授予行为是否落入禁止范围。协商不要求实际授予，也不解除同一专利上的独占、排他许可限制。事实由外部证据核实，模型不计算减免幅度，不判定合同效力。
 
 ## 算例与边界
 
-- 第1、2款：条件不成立视为未触发而成立；条件成立且后果成立时成立；条件成立而后果否定时否定；未定按强克莱尼语义传播。
-- 第3款：三项全成立时成立；任一项否定时否定；任一项未定时未定。
+- 企业仅在比较方案，尚未通知、付款，第一款的取得效果未触发。没有实施意愿也不能由此取得许可。
+- 企业有实施意愿，已书面通知并依公告付款，即使尚无单独确认，取得效果成立。若仅付款证据未明，结果待定。
+- 开放许可实施期间，确定未相应减免年费，第二款核验不通过。处于期间之外时不触发，条件式通过并不证明实际减免。
+- 专利权人实行开放许可，已与被许可人协商使用费，可给予普通许可。若就同一专利给予独占许可或排他许可，第三款禁止范围的判断成立。
 
-## 待法学复核的问题
+## 如何核验
 
-1. **第1款“即获得专利实施许可”**：是否需专利权人确认或登记。
-2. **第2款年费减免幅度**：减免期限与比例是否由部门规章确定。
-3. **第3款“普通许可”**：开放许可下普通许可是否需备案。
-
-## 范围与验证
-
-- 模型证明的是第51条所写条件在给定事实输入下的逻辑后果；要件与事实的认定由外部核定，不代替个案裁判。
-- `lake build CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentOpenLicenseImplementation`：通过。
-- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
-- 模型给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/CivilCommercial/IntellectualProperty/PatentOpenLicenseImplementation.lean --check-downstream`：生成 24 个候选（24 有效、0 无效），拦截 24/24，存活 0 个。
-- 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
+`lake build CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentOpenLicenseImplementation`
