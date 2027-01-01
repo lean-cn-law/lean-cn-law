@@ -1379,7 +1379,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
   for row in plan.members do
     let .participation value := row.participation.role | none
     let .adjunctObservation actual source := row.basis.role | none
-    guard (source.meaning == .legalBasis .sourceRequired && source.nominal.occurrence == basis.id &&
+    guard (source.meaning == .atomic (.legalBasis .sourceRequired) && source.nominal.occurrence == basis.id &&
       source.qualifications.any (fun edge => edge.member.occurrence == statute.id) &&
       actual.predicate.occurrence == main.id && actual.target == value.target &&
       value.nominalQualifications.any (fun edge => edge.member.occurrence == citizen.id) &&

@@ -1667,6 +1667,22 @@ def Cursor.conditionalPredications (clause : Cursor s) : Except Failure (List (E
   let [leaf] ← clause.governingLeaves (clause.id-clause.node.start+1) | throw .conflict
   return [← embeddedAt clause leaf]
 
+/-- An independently marked adjunct and its predicate are siblings in one
+explicit logical source group. The ordinary embedded predicate path must
+confirm that this exact adjunct belongs to the unique governing head. -/
+def Cursor.adjunctConditionPredicate (scope : Cursor s) : Except Failure (EmbeddedPredication s) := do
+  let g := scope.node.row.grammar
+  unless scope.node.row.input.isSome && g.category == .lex .ADP &&
+      g.adjunction && g.dependency == some .obl do throw .wrongSource
+  let some owner := scope.parent? | throw .wrongSource
+  unless owner.governingPredicateProjection && owner.node.row.group.isSome do throw .wrongSource
+  let some parts := owner.children | throw .invalidTree
+  let [branch] := parts.filter Cursor.governingPredicateProjection | throw .conflict
+  let [leaf] ← branch.governingLeaves (branch.id-branch.node.start+1) | throw .conflict
+  let frame ← embeddedAt owner leaf
+  unless frame.obliques.any (·.id == scope.id) do throw .wrongSource
+  return frame
+
 /-- Read one actual direct verbal constituent of an explicitly conditional
 clause. No upper actor or another independent predicate enters this local
 projection; the enclosing normative reader checks the common actor. -/

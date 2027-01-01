@@ -1187,6 +1187,40 @@ def PredicateContent.qualifiedClassComplement (frame : PredicateContent s)
   return ⟨⟨s.record.site,selected.head.occurrence,event,
     .qualifiedMembership person selected.head []⟩,included,omitted⟩
 
+/-- One actual typed adpositional source observation, shared by ordinary
+predicate observations and qualified statutory member reports. -/
+private def Cursor.adjunctObservationKey (scope : Cursor s) (frame : SourcePredicationEvidence)
+    (event : T) (caseActor : Option ObjectId := none) : Except Failure (FactKey T) := do
+  let some (marker,nominal) := scope.adposition .obl | throw .wrongSource
+  let meaning : SourceAdjunctMeaning ← match marker.binding.bind (·.meaning), marker.node.row.grammar.slot with
+    | some m, none =>
+      if m == .legalBasis .sourceRequired || m == .participantRole .agent then pure (.atomic m)
+      else throw .wrongSource
+    | none, some (.participant role) => pure (.namedRole role)
+    | _, _ => throw .wrongSource
+  let (head,edges) ← nominal.qualifiedConditionObject
+  let quantifiers ← (← nominal.nominalDependents (· == .det)).mapM fun q => do
+    let some (.quantifier kind) := q.binding.bind (·.meaning) | throw .missingEvidence
+    return (q.id,kind)
+  let evidence : SourceAdjunctEvidence := ⟨scope.id,marker.id,meaning,head,edges,quantifiers,caseActor⟩
+  return ⟨s.record.site,scope.id,event,.adjunctObservation frame evidence⟩
+
+/-- Bind the actual adjunct's independent condition to the same source
+predicate, target and concrete case actor. It is not a class-membership
+claim about that actor, nor an observation that the action occurred. -/
+private def Cursor.adjunctConditionDemand (scope binding : Cursor s) (event : T)
+    (person : ObjectId) : Except Failure (FactKey T) := do
+  let some (marker,nominal) := scope.adposition .obl | throw .wrongSource
+  let some (.participant _) := marker.node.row.grammar.slot | throw .missingEvidence
+  let (head,_) ← nominal.nominalStructure
+  unless [scope.id,marker.id,head.id].contains binding.id do throw .wrongSource
+  let frame ← scope.adjunctConditionPredicate
+  unless frame.subject.isNone && frame.obliques.map (·.id) == [scope.id] do throw .wrongSource
+  let some target := frame.object | throw .missingField
+  let (actual,qualifications) ← target.qualifiedConditionObject
+  let predicate ← frame.predicate.predicateOccurrence
+  scope.adjunctObservationKey ⟨none,predicate,actual,qualifications,none⟩ event (some person)
+
 /-- A named or lexical input owns one actual local predicate projection.
 The marked phrase fixes the observation boundary, not a nearby matrix
 action. Both standalone condition and ascribed-circumstance readers use
@@ -1218,6 +1252,10 @@ private def ConditionInput.observationDemand (input : ConditionInput s)
   let owner := input.owner
   let site := s.record.site
   let g := owner.node.row.grammar
+  if g.category == .lex .ADP && g.adjunction && g.dependency == some .obl &&
+      (owner.adposition .obl).any (fun pair =>
+        match pair.1.node.row.grammar.slot with | some (.participant _) => true | _ => false) then
+    return ← owner.adjunctConditionDemand input.binding event person
   if g.category == .lex .VERB &&
       ((g.adjunction && [some UD.DepRel.advmod,some .advcl].contains g.dependency) ||
        (!g.adjunction && [none,some UD.DepRel.conj].contains g.dependency &&
@@ -2066,23 +2104,9 @@ theorem Hit.conditionalPredicateRule_conclusion {name : Lean.Name} (root : Hit s
   rw [active, ← exactRule]
   rfl
 
-/-- One actual typed adpositional source observation, shared by ordinary
-predicate observations and qualified statutory member reports. -/
-private def Cursor.adjunctObservationKey (scope : Cursor s) (frame : SourcePredicationEvidence)
-    (event : T) : Except Failure (FactKey T) := do
-  let some (marker,nominal) := scope.adposition .obl | throw .wrongSource
-  let some meaning := marker.binding.bind (·.meaning) | throw .missingEvidence
-  unless meaning == .legalBasis .sourceRequired || meaning == .participantRole .agent do throw .wrongSource
-  let (head,edges) ← nominal.qualifiedConditionObject
-  let quantifiers ← (← nominal.nominalDependents (· == .det)).mapM fun q => do
-    let some (.quantifier kind) := q.binding.bind (·.meaning) | throw .missingEvidence
-    return (q.id,kind)
-  let evidence : SourceAdjunctEvidence := ⟨scope.id,marker.id,meaning,head,edges,quantifiers⟩
-  return ⟨s.record.site,scope.id,event,.adjunctObservation frame evidence⟩
-
 /-- Source-bound target observations use the same member and scope
-projection for strict and subjectless predications. Only actual typed
-statutory or agent adjuncts enter this particular evidence interface. -/
+projection for strict and subjectless predications. Typed lexical adjuncts
+and explicitly named source roles enter this evidence interface. -/
 def BoundTarget.observationDemands {Frame : Type} [TargetFrame s Frame]
     (target : BoundTarget s Frame) (event : T) :
     Except Failure (FactKey T × List (Nat × FactKey T)) := do

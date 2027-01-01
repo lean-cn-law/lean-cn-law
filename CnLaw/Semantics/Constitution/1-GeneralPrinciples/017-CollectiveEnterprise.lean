@@ -295,7 +295,7 @@ private def actual17 (e : Edition) : Bool := (show Option Bool from do
       let [(_,key)] := contexts | none
       let .adjunctObservation _ scope := key.role | none
       let [(_,quantifier)] := scope.quantifiers | none
-      guard (scope.meaning == .participantRole .agent && quantifier == .universal &&
+      guard (scope.meaning == .atomic (.participantRole .agent) && quantifier == .universal &&
         scope.nominal.identity == ⟨"cn.constitution.art17.allWorkersOfOrganization"⟩)
   return true).getD false
 #guard HistoricalCorpus.supportedEditions.all actual17
@@ -419,12 +419,12 @@ private def governance17With (e : Edition) (choice : Option Lean.Name) (scope : 
       let .adjunctObservation governed adjunct := key.role | none
       guard (governed == evidence)
       let observed ← match adjunct.meaning with
-        | .participantRole .agent => do
+        | .atomic (.participantRole .agent) => do
           let [owner] := adjunct.qualifications | none
           let [(_,quantifier)] := adjunct.quantifiers | none
           guard (owner.governor == adjunct.nominal.occurrence && owner.relation == .nmod)
           pure (body owner.member.identity adjunct.nominal.identity quantifier)
-        | .legalBasis .sourceRequired => do
+        | .atomic (.legalBasis .sourceRequired) => do
           let [statute] := adjunct.qualifications | none
           guard (adjunct.quantifiers.isEmpty && statute.governor == adjunct.nominal.occurrence && statute.relation == .nmod)
           pure (legal statute.member.identity adjunct.nominal.identity)

@@ -765,6 +765,53 @@ private def governedContentChecks (edition : Edition) : Option Bool := do
 
 #guard [Edition.enactedinitial,.amendedlater].all fun edition => governedContentChecks edition == some true
 
+
+-- Actual locative attachment and the predicate it qualifies are distinct
+-- independently observed operands. This synthetic case is not legal advice.
+formalized_article locatedActionFixture retained_from .enactedinitial where
+  | S located source 9 "1"
+    | VERB .all
+      | ADP .adjunction .obl condition place
+        | ADP "in ", { relationSlot := .participant ⟨"role.location"⟩ }
+        | NOUN "area " .obl => model place : ObjectId := ⟨"fixture.area"⟩
+      | VERB condition install
+        | VERB "install " => model install : ObjectId := ⟨"fixture.action.install"⟩
+        | NOUN "outlet" .obj => model outlet : ObjectId := ⟨"fixture.outlet"⟩
+    | PUNCT "."
+
+private def locatedActionRegistry := selectedRegistry locatedActionFixture fun n =>
+  if n == `located then some (9,"1","in area install outlet.") else none
+
+private def locatedActionChecks (edition : Edition) : Option Bool := do
+  let db ← locatedActionRegistry
+  let s ← (db.atEdition (locatedActionFixture.key `located) edition).toOption
+  let root ← (query s `located).toOption
+  let place ← (query s `located.place).toOption
+  let install ← (query s `located.install).toOption
+  let outlet ← (query s `located.outlet).toOption
+  let actor : ObjectId := ⟨"hypothetical:actor"⟩
+  let demands ← (root.locatedConditionDemands (1 : Nat) actor).toOption
+  let [(p,location),(i,conduct)] := demands.demands | none
+  let .adjunctObservation frame whereAt := location.role | none
+  let .qualifiedCondition person predicate target _ := conduct.role | none
+  guard (p == `located.place && i == `located.install &&
+    frame.subject.isNone && frame.predicate == predicate && frame.target == target &&
+    frame.predicate.occurrence == install.id && frame.target.occurrence == outlet.id &&
+    whereAt.meaning == .namedRole ⟨"role.location"⟩ && whereAt.nominal.occurrence == place.id &&
+    whereAt.caseActor == some actor && person == actor)
+  let wrongActor := { location with
+    role := .adjunctObservation frame {whereAt with caseActor := some ⟨"hypothetical:other-actor"⟩} }
+  let wrongObject := { location with
+    role := .adjunctObservation {frame with target := {frame.target with identity := ⟨"fixture.other-outlet"⟩}} whereAt }
+  guard (demands.evaluate .established [(wrongActor,.established),(conduct,.established)] == .undetermined &&
+    demands.evaluate .established [(wrongObject,.established),(conduct,.established)] == .undetermined &&
+    demands.evaluate .established [({location with instanceId := 2},.established),(conduct,.established)] ==
+      .undetermined)
+  return states.all fun a => states.all fun b =>
+    demands.evaluate .established [(location,a),(conduct,b)] == a.and b
+
+#guard [Edition.enactedinitial,.amendedlater].all fun e => locatedActionChecks e == some true
+
 end NativeMixedConditionInputs
 
 

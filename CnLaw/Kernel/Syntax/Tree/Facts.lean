@@ -161,13 +161,21 @@ structure SourcePredicationEvidence where
   thematic : Option SourceThematicTargetOccurrence := none
   deriving DecidableEq
 
+/-- Either an actual typed lexical meaning or an explicitly named participant
+role at the same source marker. No role is inferred from its spelling. -/
+inductive SourceAdjunctMeaning where
+  | atomic (meaning : SourceAtomicMeaning)
+  | namedRole (role : ObjectId)
+  deriving DecidableEq
+
 structure SourceAdjunctEvidence where
   attachment : Nat
   marker : Nat
-  meaning : SourceAtomicMeaning
+  meaning : SourceAdjunctMeaning
   nominal : SourceObjectOccurrence
   qualifications : List SourceQualificationOccurrence
   quantifiers : List (Nat × CnLaw.LegalModel.ScopeQuantifier)
+  caseActor : Option ObjectId := none
   deriving DecidableEq
 
 /-- A means and the intended result are separate observed questions.
