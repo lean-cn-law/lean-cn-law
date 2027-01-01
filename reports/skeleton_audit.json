@@ -2137,6 +2137,24 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "certified_public_accountants_law_2027",
+      "title_zh": "中华人民共和国注册会计师法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "",
+      "articles": 60,
+      "paragraphs": 86,
+      "items": 40,
+      "open_texture_articles": 21,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 3,
+        "discretionaryMay": 17,
+        "indeterminateStandard": 2,
+        "reasonableScope": 2,
+        "severityThreshold": 4
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "competitive_consultation_measures",
       "title_zh": "政府采购竞争性磋商采购方式管理暂行办法",
       "norm_level": "normativeDocument",
@@ -2154,6 +2172,22 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "credit_reporting_regulation",
+      "title_zh": "征信业管理条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 47,
+      "paragraphs": 79,
+      "items": 32,
+      "open_texture_articles": 14,
+      "open_texture_breakdown": {
+        "reasonableScope": 3,
+        "discretionaryMay": 9,
+        "severityThreshold": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "detention_center_regulation",
       "title_zh": "拘留所条例",
       "norm_level": "adminRegulation",
@@ -2167,6 +2201,21 @@
         "reasonableScope": 5,
         "publicOrderGoodMorals": 1,
         "discretionaryMay": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "drug_medical_food_ad_review_measures",
+      "title_zh": "药品、医疗器械、保健食品、特殊医学用途配方食品广告审查管理暂行办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 34,
+      "paragraphs": 51,
+      "items": 24,
+      "open_texture_articles": 6,
+      "open_texture_breakdown": {
+        "discretionaryMay": 5,
+        "indeterminateStandard": 1
       },
       "parenthesis_issues": 0
     },
@@ -2199,6 +2248,23 @@
         "discretionaryMay": 13,
         "publicOrderGoodMorals": 1,
         "indeterminateStandard": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "generative_ai_service_interim_measures",
+      "title_zh": "生成式人工智能服务管理暂行办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 24,
+      "paragraphs": 35,
+      "items": 13,
+      "open_texture_articles": 7,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 2,
+        "indeterminateStandard": 1,
+        "reasonableScope": 3,
+        "severityThreshold": 1
       },
       "parenthesis_issues": 0
     },
@@ -2356,6 +2422,24 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "highway_safety_protection_regulation",
+      "title_zh": "公路安全保护条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 77,
+      "paragraphs": 121,
+      "items": 44,
+      "open_texture_articles": 21,
+      "open_texture_breakdown": {
+        "fairnessOrGoodFaith": 1,
+        "reasonableScope": 9,
+        "discretionaryMay": 11,
+        "indeterminateStandard": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "investor_suitability_measures",
       "title_zh": "证券期货投资者适当性管理办法",
       "norm_level": "departmentalRule",
@@ -2400,6 +2484,25 @@
         "reasonableScope": 3,
         "discretionaryMay": 2,
         "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "minor_online_protection_regulation",
+      "title_zh": "未成年人网络保护条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 60,
+      "paragraphs": 85,
+      "items": 9,
+      "open_texture_articles": 26,
+      "open_texture_breakdown": {
+        "reasonableScope": 15,
+        "fairnessOrGoodFaith": 2,
+        "publicOrderGoodMorals": 2,
+        "discretionaryMay": 5,
+        "indeterminateStandard": 1,
+        "severityThreshold": 7
       },
       "parenthesis_issues": 0
     },
@@ -2505,6 +2608,23 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "savings_administration_regulation",
+      "title_zh": "储蓄管理条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 40,
+      "paragraphs": 47,
+      "items": 26,
+      "open_texture_articles": 15,
+      "open_texture_breakdown": {
+        "discretionaryMay": 13,
+        "indeterminateStandard": 1,
+        "reasonableScope": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "securities_futures_investment_consulting",
       "title_zh": "证券、期货投资咨询管理暂行办法",
       "norm_level": "adminRegulation",
@@ -2588,18 +2708,51 @@
         "severityThreshold": 5
       },
       "parenthesis_issues": 0
+    },
+    {
+      "id": "tobacco_monopoly_implementation_regulation",
+      "title_zh": "中华人民共和国烟草专卖法实施条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 66,
+      "paragraphs": 77,
+      "items": 30,
+      "open_texture_articles": 13,
+      "open_texture_breakdown": {
+        "reasonableScope": 3,
+        "discretionaryMay": 10,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "veterans_resettlement_regulation_2024",
+      "title_zh": "退役军人安置条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 93,
+      "paragraphs": 154,
+      "items": 35,
+      "open_texture_articles": 35,
+      "open_texture_breakdown": {
+        "fairnessOrGoodFaith": 1,
+        "reasonableScope": 10,
+        "discretionaryMay": 28,
+        "indeterminateStandard": 1
+      },
+      "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 165,
-    "articles": 6543,
+    "corpora_count": 174,
+    "articles": 7044,
     "unnumbered_sections": 10,
-    "paragraphs": 9924,
-    "items": 3876,
-    "open_texture_articles": 2233,
+    "paragraphs": 10659,
+    "items": 4129,
+    "open_texture_articles": 2391,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1520,
-    "in_scope_resolved_refs": 1520,
+    "resolved_refs": 1635,
+    "in_scope_resolved_refs": 1635,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,

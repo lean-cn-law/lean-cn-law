@@ -54,11 +54,15 @@ def edition_construction_wage_guarantee_2021_08_17 : CnLaw.Edition.Reference := 
 
 def edition_consumer_protection_impl_2024_03_15 : CnLaw.Edition.Reference := ⟨"consumer_protection_impl", "2024-03-15"⟩
 
+def edition_credit_reporting_regulation_2013_01_21 : CnLaw.Edition.Reference := ⟨"credit_reporting_regulation", "2013-01-21"⟩
+
 def edition_detention_center_regulation_2012_02_23 : CnLaw.Edition.Reference := ⟨"detention_center_regulation", "2012-02-23"⟩
 
 def edition_facial_recognition_rules_2021_06_08 : CnLaw.Edition.Reference := ⟨"facial_recognition_rules", "2021-06-08"⟩
 
 def edition_foreign_related_civil_law_2010_10_28 : CnLaw.Edition.Reference := ⟨"foreign_related_civil_law", "2010-10-28"⟩
+
+def edition_generative_ai_service_interim_measures_2023_07_10 : CnLaw.Edition.Reference := ⟨"generative_ai_service_interim_measures", "2023-07-10"⟩
 
 def edition_gov_procurement_non_tender_measures_2013_12_19 : CnLaw.Edition.Reference := ⟨"gov_procurement_non_tender_measures", "2013-12-19"⟩
 
@@ -91,6 +95,8 @@ def edition_medical_security_fund_regulation_2021_01_15 : CnLaw.Edition.Referenc
 def edition_meteorological_facilities_protection_regulation_2016_02_06 : CnLaw.Edition.Reference := ⟨"meteorological_facilities_protection_regulation", "2016-02-06"⟩
 
 def edition_migrant_worker_wage_payment_regulation_2019_12_30 : CnLaw.Edition.Reference := ⟨"migrant_worker_wage_payment_regulation", "2019-12-30"⟩
+
+def edition_minor_online_protection_regulation_2023_10_16 : CnLaw.Edition.Reference := ⟨"minor_online_protection_regulation", "2023-10-16"⟩
 
 def edition_museum_regulation_2015_02_09 : CnLaw.Edition.Reference := ⟨"museum_regulation", "2015-02-09"⟩
 
@@ -134,9 +140,11 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_construction_contract_interp2_2026_03_17,
   edition_construction_wage_guarantee_2021_08_17,
   edition_consumer_protection_impl_2024_03_15,
+  edition_credit_reporting_regulation_2013_01_21,
   edition_detention_center_regulation_2012_02_23,
   edition_facial_recognition_rules_2021_06_08,
   edition_foreign_related_civil_law_2010_10_28,
+  edition_generative_ai_service_interim_measures_2023_07_10,
   edition_gov_procurement_non_tender_measures_2013_12_19,
   edition_government_procurement_framework_measures_2022_01_14,
   edition_government_procurement_innovation_measures_2024_04_24,
@@ -153,6 +161,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_medical_security_fund_regulation_2021_01_15,
   edition_meteorological_facilities_protection_regulation_2016_02_06,
   edition_migrant_worker_wage_payment_regulation_2019_12_30,
+  edition_minor_online_protection_regulation_2023_10_16,
   edition_museum_regulation_2015_02_09,
   edition_network_data_security_regulation_2024_09_24,
   edition_online_consumer_interp1_2022_02_15,
@@ -225,6 +234,9 @@ def review_construction_wage_guarantee_2021_08_17_29_1 : ReviewedValidity :=
 def review_consumer_protection_impl_2024_03_15_53_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_consumer_protection_impl_2024_03_15 ⟨53, 0⟩ "1" "本条例自2024年7月1日起施行。"), ⟨[⟨.corpus "consumer_protection_impl", 20240701, .commencement⟩]⟩, true⟩
 
+def review_credit_reporting_regulation_2013_01_21_47_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_credit_reporting_regulation_2013_01_21 ⟨47, 0⟩ "1" "本条例自2013年3月15日起施行。"), ⟨[⟨.corpus "credit_reporting_regulation", 20130315, .commencement⟩]⟩, true⟩
+
 def review_detention_center_regulation_2012_02_23_35_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_detention_center_regulation_2012_02_23 ⟨35, 0⟩ "1" "本条例自2012年4月1日起施行。"), ⟨[⟨.corpus "detention_center_regulation", 20120401, .commencement⟩]⟩, true⟩
 
@@ -233,6 +245,9 @@ def review_facial_recognition_rules_2021_06_08_16_1 : ReviewedValidity :=
 
 def review_foreign_related_civil_law_2010_10_28_52_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_foreign_related_civil_law_2010_10_28 ⟨52, 0⟩ "1" "本法自2011年4月1日起施行。"), ⟨[⟨.corpus "foreign_related_civil_law", 20110401, .commencement⟩]⟩, true⟩
+
+def review_generative_ai_service_interim_measures_2023_07_10_24_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_generative_ai_service_interim_measures_2023_07_10 ⟨24, 0⟩ "1" "本办法自2023年8月15日起施行。"), ⟨[⟨.corpus "generative_ai_service_interim_measures", 20230815, .commencement⟩]⟩, true⟩
 
 def review_gov_procurement_non_tender_measures_2013_12_19_62_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_gov_procurement_non_tender_measures_2013_12_19 ⟨62, 0⟩ "1" "本办法自2014年2月1日起施行。"), ⟨[⟨.corpus "gov_procurement_non_tender_measures", 20140201, .commencement⟩]⟩, true⟩
@@ -281,6 +296,9 @@ def review_meteorological_facilities_protection_regulation_2016_02_06_26_1 : Rev
 
 def review_migrant_worker_wage_payment_regulation_2019_12_30_64_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_migrant_worker_wage_payment_regulation_2019_12_30 ⟨64, 0⟩ "1" "本条例自2020年5月1日起施行。"), ⟨[⟨.corpus "migrant_worker_wage_payment_regulation", 20200501, .commencement⟩]⟩, true⟩
+
+def review_minor_online_protection_regulation_2023_10_16_60_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_minor_online_protection_regulation_2023_10_16 ⟨60, 0⟩ "1" "本条例自2024年1月1日起施行。"), ⟨[⟨.corpus "minor_online_protection_regulation", 20240101, .commencement⟩]⟩, true⟩
 
 def review_museum_regulation_2015_02_09_47_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_museum_regulation_2015_02_09 ⟨47, 0⟩ "1" "本条例自2015年3月20日起施行。"), ⟨[⟨.corpus "museum_regulation", 20150320, .commencement⟩]⟩, true⟩
@@ -335,9 +353,11 @@ def reviewed : List ReviewedValidity := [
   review_construction_contract_interp2_2026_03_17_23_1,
   review_construction_wage_guarantee_2021_08_17_29_1,
   review_consumer_protection_impl_2024_03_15_53_1,
+  review_credit_reporting_regulation_2013_01_21_47_1,
   review_detention_center_regulation_2012_02_23_35_1,
   review_facial_recognition_rules_2021_06_08_16_1,
   review_foreign_related_civil_law_2010_10_28_52_1,
+  review_generative_ai_service_interim_measures_2023_07_10_24_1,
   review_gov_procurement_non_tender_measures_2013_12_19_62_1,
   review_government_procurement_framework_measures_2022_01_14_52_1,
   review_government_procurement_innovation_measures_2024_04_24_42_1,
@@ -354,6 +374,7 @@ def reviewed : List ReviewedValidity := [
   review_medical_security_fund_regulation_2021_01_15_50_1,
   review_meteorological_facilities_protection_regulation_2016_02_06_26_1,
   review_migrant_worker_wage_payment_regulation_2019_12_30_64_1,
+  review_minor_online_protection_regulation_2023_10_16_60_1,
   review_museum_regulation_2015_02_09_47_1,
   review_network_data_security_regulation_2024_09_24_64_1,
   review_online_consumer_interp1_2022_02_15_20_1,
