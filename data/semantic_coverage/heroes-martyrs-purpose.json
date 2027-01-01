@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_045",
+    "article": "1",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.Purpose",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.Purpose.art1_purpose_iff"
+  }
+]
