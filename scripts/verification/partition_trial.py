@@ -288,11 +288,15 @@ def project_rows(modules):
             if not pkg.no_links(ROOT,p):raise ValueError('linked artifact')
             rows['project/'+q]=p
     return rows
-def packet(path,ident,phase,plan,files,producer=None):
+def packet(path,ident,phase,plan,files,producer=None,actual_parent=None):
     entries={q:{'sha':digest(p),'size':p.stat().st_size} for q,p in files.items()}
     if sum(x['size'] for x in entries.values())>MAX:raise ValueError('artifact budget exceeded')
     rec={'identity':ident,'phase':phase,'plan':plan,'files':entries,'producer_sha':producer,
          'runner_image':os.environ['ImageOS']+'@'+os.environ['ImageVersion']}
+    if actual_parent is not None:
+        if phase not in ('left','right') or not re.fullmatch(r'[0-9a-f]{64}',actual_parent):
+            raise ValueError('invalid actual parent digest')
+        rec['parent_sha']=actual_parent
     with zipfile.ZipFile(path,'x',compression=zipfile.ZIP_DEFLATED,compresslevel=1) as z:
         z.writestr('receipt.json',json.dumps(rec,sort_keys=True))
         for q,p in sorted(files.items()):z.write(p,q)
@@ -307,6 +311,9 @@ def read_packet(path,ident,phase,stage,*,plan_validator=None):
         if sum(i.file_size for i in info)>MAX or z.getinfo('receipt.json').file_size>32*2**20:
             raise ValueError('archive expands beyond budget')
         rec=json.loads(z.read('receipt.json'));plan=rec['plan']
+        if 'parent_sha' in rec and (phase not in ('left','right') or
+                not isinstance(rec['parent_sha'],str) or not re.fullmatch(r'[0-9a-f]{64}',rec['parent_sha'])):
+            raise ValueError('invalid actual parent digest')
         print('Partition source image',rec['runner_image'],'local image',
               os.environ['ImageOS']+'@'+os.environ['ImageVersion'],flush=True)
         incompatible=None
@@ -424,7 +431,7 @@ def complete_local_partition(plan,phases):
     build(targets,stock=True,label='partition-abi-local-stock')
 
 
-def assemble_partition(stage,rec,common_usable,parts):
+def assemble_partition(stage,rec,common_usable,parts,*,common_stage=None,plan_checked=False):
     """Reuse a child only with its authenticated, compatible common parent."""
     plan=rec['plan'];phases=('common','left','right')
     if not common_usable:
@@ -433,9 +440,10 @@ def assemble_partition(stage,rec,common_usable,parts):
     missing=[part['phase'] for _,part,usable in parts if not usable]
     # A mixed ABI assembly is still ordinary local compilation of the
     # missing exact source owners. Independently rediscover before installation.
-    if missing and discover()!=plan:
+    if missing and not plan_checked and discover()!=plan:
         raise ValueError('different actual local partition plan')
-    install_packages(stage/'common',rec);install_projects(stage/'common',rec)
+    parent_stage=common_stage if common_stage is not None else stage/'common'
+    install_packages(parent_stage,rec);install_projects(parent_stage,rec)
     retained=[rec]
     for sr,part,usable in parts:
         if usable:
@@ -453,13 +461,79 @@ def assemble_partition(stage,rec,common_usable,parts):
         for part in retained:verify_restored_projects(part)
 
 
+def export_common(path,ident,plan,stage,origin=None):
+    """Seal the already ordinary-stock-checked common projects and packages."""
+    external=package_targets(plan)
+    files=project_rows(plan['groups']['common'])
+    modules=pkg.query_modules(ROOT,external+plan['groups']['common'])|{source_path_for_module(m).with_suffix('').as_posix() for m in external}
+    print('Partition package closure candidates',len(modules),flush=True)
+    snapshot=stage/'packages';count=pkg.save_snapshot(ROOT,snapshot,modules)
+    if count==0:raise ValueError('no verified reusable package artifacts')
+    print('Partition verified package artifact count',count,flush=True)
+    files.update({'packages/'+q.relative_to(snapshot).as_posix():q for q in snapshot.rglob('*') if q.is_file()})
+    packet(path,ident,'common',plan,files,origin)
+
+
+def actual_parent(part,origin):
+    # Older packets are admissible only against the original parent. New
+    # replacement chains must explicitly name the exact bytes used to build.
+    return part.get('parent_sha',origin)
+
+
+def receive_children(common_path, lanes, replacements, ident, stage):
+    """Validate all envelopes and actual parent chains before any install."""
+    origin=digest(common_path)
+    rec,compatible=receive_partition(common_path,ident,'common',stage/'common')
+    plan=rec['plan'];parts=[];eligible=[]
+    for phase,path in lanes:
+        sr=stage/phase;part,usable=receive_partition(path,ident,phase,sr)
+        if part['plan']!=plan or part['producer_sha']!=origin:
+            raise ValueError('different dependency plan/producer')
+        parent=actual_parent(part,origin)
+        replacement=replacements.get(phase)
+        parent_verified=parent==origin
+        if replacement is not None:
+            replacement_stage=stage/(phase+'-common')
+            local,local_usable=receive_partition(replacement,ident,'common',replacement_stage)
+            replacement_sha=digest(replacement)
+            if (local['plan']!=plan or local['producer_sha']!=origin or
+                    part.get('parent_sha')!=replacement_sha or
+                    part['identity']!=local['identity']):
+                raise ValueError('different actual replacement parent')
+            parent_verified=local_usable
+            if usable and local_usable:
+                eligible.append((replacement_stage,local,replacement_sha))
+        parts.append((sr,part,usable and parent_verified,parent))
+    if compatible:
+        return rec,True,stage/'common',[(sr,part,usable and parent==origin)
+            for sr,part,usable,parent in parts],False
+    if eligible:
+        # Each side is admitted only against the exact selected common bytes.
+        # A second independently rebuilt parent is not interchangeable, even
+        # with the same image, source, plan or declared ABI.
+        parent_stage,local,chosen=eligible[0]
+        if discover()!=plan:raise ValueError('different actual local partition plan')
+        if identity()!=ident:raise ValueError('source runtime changed')
+        print('Partition selected exact rebuilt common parent',chosen,flush=True)
+        return local,True,parent_stage,[(sr,part,usable and parent==chosen)
+            for sr,part,usable,parent in parts],True
+    return rec,False,stage/'common',[(sr,part,False) for sr,part,_,_ in parts],False
+
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('phase',choices=('common','left','right','assemble'))
     p.add_argument('paths',nargs='+',type=P)
     p.add_argument('--optional-core-seed',action='store_true',
                    help='reject an incompatible common parent instead of rebuilding it before ordinary Core')
+    p.add_argument('--replacement-common',type=P,help='seal a child locally rebuilt common parent')
+    p.add_argument('--left-common',type=P)
+    p.add_argument('--right-common',type=P)
     a=p.parse_args()
     if a.optional_core_seed and a.phase!='assemble':p.error('optional Core seed requires assemble')
+    if a.replacement_common is not None and a.phase not in ('left','right'):
+        p.error('replacement common requires a child build')
+    if (a.left_common is not None or a.right_common is not None) and a.phase!='assemble':
+        p.error('replacement parents require assemble')
     ident=identity();resolve_packages()
     stage=P(tempfile.mkdtemp(prefix='partition-',dir=ROOT/'.lake'))
     if a.phase=='common':
@@ -473,14 +547,7 @@ def main():
         build(ordered_modules(plan['groups']['common'],plan),
               label='shared-project',maximum_threads=2,limit=48)
         build(sorted(set(external)|set(plan['groups']['common'])),stock=True)
-        files=project_rows(plan['groups']['common'])
-        modules=pkg.query_modules(ROOT,external+plan['groups']['common'])|{source_path_for_module(m).with_suffix('').as_posix() for m in external}
-        print('Partition package closure candidates',len(modules),flush=True)
-        snapshot=stage/'packages';count=pkg.save_snapshot(ROOT,snapshot,modules)
-        if count==0:raise ValueError('no verified reusable package artifacts')
-        print('Partition verified package artifact count',count,flush=True)
-        files.update({'packages/'+q.relative_to(snapshot).as_posix():q for q in snapshot.rglob('*') if q.is_file()})
-        packet(out,ident,'common',plan,files)
+        export_common(out,ident,plan,stage)
         try:read_packet(out,{**ident,'tree':'incorrect-source-control'},'common',stage/'negative')
         except ValueError as error:
             if str(error)!='cross-run/source/runtime receipt':raise
@@ -496,14 +563,20 @@ def main():
             verify_restored_projects(rec)
         else:
             complete_local_partition(plan,('common',a.phase))
-        packet(out,ident,a.phase,plan,project_rows(plan['groups'][a.phase]),digest(incoming))
+            if a.replacement_common is not None:
+                export_common(a.replacement_common,ident,plan,stage,digest(incoming))
+        if a.replacement_common is not None:
+            parent=digest(incoming) if compatible else digest(a.replacement_common)
+            packet(out,ident,a.phase,plan,project_rows(plan['groups'][a.phase]),digest(incoming),parent)
+        else:
+            packet(out,ident,a.phase,plan,project_rows(plan['groups'][a.phase]),digest(incoming))
     else:
         common,left,right=a.paths
-        rec,compatible=receive_partition(common,ident,'common',stage/'common');plan=rec['plan'];parts=[]
-        for phase,path in [('left',left),('right',right)]:
-            sr=stage/phase;part,usable=receive_partition(path,ident,phase,sr)
-            if part['plan']!=plan or part['producer_sha']!=digest(common):raise ValueError('different dependency plan/producer')
-            parts.append((sr,part,usable))
+        replacements={phase:path for phase,path in [('left',a.left_common),('right',a.right_common)]
+                      if path is not None}
+        rec,compatible,parent_stage,parts,replaced=receive_children(
+            common,[('left',left),('right',right)],replacements,ident,stage)
+        plan=rec['plan']
         if a.optional_core_seed and not compatible:
             # The original validation has rejected the common ABI, checked
             # all envelopes and parent identities, and installed no payload.
@@ -513,7 +586,10 @@ def main():
             if discover()!=plan:raise ValueError('different actual local partition plan')
             if identity()!=ident:raise ValueError('source runtime changed')
             raise PartitionABIIncompatible('optional Core seed rejected: incompatible common ABI; use ordinary Core cache and verification')
-        assemble_partition(stage,rec,compatible,parts)
+        if replaced:
+            assemble_partition(stage,rec,compatible,parts,common_stage=parent_stage,plan_checked=True)
+        else:
+            assemble_partition(stage,rec,compatible,parts)
         print('PARTITION SEED VERIFIED; ordinary full core verification must still run',flush=True)
     if identity()!=ident:raise ValueError('source runtime changed')
 if __name__=='__main__':main()

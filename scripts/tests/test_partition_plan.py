@@ -575,4 +575,82 @@ class PartitionRuntimeTests(unittest.TestCase):
   for name in ("Example.o","Example.c.o","Example.so","Example.a","Example.dll","Example.exe","Example.dynlib"):
    self.assertFalse(any(p.endswith("/"+name) for p in actual),name)
 
+ def test_replacement_common_actual_archive_chain(self):
+  import os,zipfile
+  from contextlib import ExitStack
+  ident=dict(repo="1",run="2",attempt="1",commit="c",tree="t",package_identity="p",
+             runtime={"bin/lean":"lean-hash"},version="v",
+             abi={"native_tools":{"ar":"a"*64,"as":"b"*64,"ld":"c"*64}})
+  other=copy.deepcopy(ident);other['abi']['native_tools']={'ar':'d'*64,'as':'e'*64,'ld':'f'*64}
+  plan={'groups':{'common':['Shared'],'left':['Left'],'right':['Right']},
+        'graph':{'Shared':[],'Left':['Shared'],'Right':['Shared']}}
+  with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,ImageOS='ubuntu26',ImageVersion='20261214.36.1'),ExitStack() as stack:
+   root=P(td);(root/'.lake').mkdir()
+   paths={name:root/(name+'.zip') for name in ('common','left','right','left-common','right-common')}
+   def write(name,abi,origin=None,parent=None,contents=b'local artifact'):
+    phase=name.split('-')[-1]; rows={}
+    for suffix in ('.olean','.olean.hash','.trace'):
+     q=root/(name+suffix);q.write_bytes(contents+suffix.encode())
+     rows['project/lib/lean/'+plan['groups'][phase][0]+suffix]=q
+    if paths[name].exists():paths[name].unlink()
+    trial.packet(paths[name],abi,phase,plan,rows,origin,parent)
+   with patch.dict(os.environ,ImageVersion='20261220.41.1'):
+    write('common',other,contents=b'original incompatible artifact')
+   origin=trial.digest(paths['common'])
+   write('left-common',ident,origin,contents=b'actual left common')
+   paths['right-common'].write_bytes(paths['left-common'].read_bytes())
+   left=trial.digest(paths['left-common'])
+   write('left',ident,origin,left);write('right',ident,origin,left)
+   stack.enter_context(patch.object(trial,'ROOT',root))
+   argv=['partition_trial.py','assemble',*(str(paths[p]) for p in ('common','left','right')),
+         '--optional-core-seed','--left-common',str(paths['left-common']),'--right-common',str(paths['right-common'])]
+   stack.enter_context(patch.object(trial.sys,'argv',argv))
+   for name,options in (('identity',{'return_value':ident}),('resolve_packages',{}),('validate_plan',{}),
+     ('discover',{'return_value':plan}),('package_targets',{'return_value':[]}),('install_packages',{}),
+     ('install_projects',{}),('complete_restored_targets',{}),('verify_restored_projects',{}),('build',{})):
+    stack.enter_context(patch.object(trial,name,**options))
+   trial.main()
+   self.assertEqual(trial.install_packages.call_args.args[0].name,'left-common')
+   self.assertEqual([c.args[1]['phase'] for c in trial.install_projects.call_args_list],['common','left','right'])
+   self.assertEqual(trial.complete_restored_targets.call_args.args[0],['Left','Right','Shared'])
+   trial.build.assert_not_called()
+   # The same ABI and plan are insufficient when actual parent archives differ.
+   write('right-common',ident,origin,contents=b'independently rebuilt other common')
+   right=trial.digest(paths['right-common']);self.assertNotEqual(left,right)
+   write('right',ident,origin,right)
+   def reset():
+    for name in ('install_packages','install_projects','complete_restored_targets','build','verify_restored_projects'):
+     getattr(trial,name).reset_mock()
+   reset();trial.main()
+   self.assertEqual([c.args[1]['phase'] for c in trial.install_projects.call_args_list],['common','left'])
+   self.assertEqual([c.args[0] for c in trial.build.call_args_list],[['Right'],['Left','Right','Shared']])
+   self.assertTrue(trial.build.call_args_list[-1].kwargs['stock'])
+   # A claimed parent digest that points at another actual archive is rejected;
+   # it is not enough to set the string to an already compatible parent.
+   write('right',ident,origin,left);reset()
+   with self.assertRaisesRegex(ValueError,'different actual replacement parent'):trial.main()
+   trial.install_projects.assert_not_called();trial.build.assert_not_called()
+   # A missing replacement is not permission to borrow its sibling's parent.
+   argv[-2:]=[];reset();trial.main()
+   self.assertEqual([c.args[1]['phase'] for c in trial.install_projects.call_args_list],['common','left'])
+   self.assertTrue(trial.build.call_args_list[-1].kwargs['stock'])
+   argv.extend(['--right-common',str(paths['right-common'])])
+   write('right',ident,origin,right)
+   # Corrupt the actual archive bytes, retaining the producer receipt.
+   with zipfile.ZipFile(paths['right-common']) as z:
+    entries={q:z.read(q) for q in z.namelist()}
+   q=next(q for q in entries if q.endswith('.olean'));entries[q]=b'x'*len(entries[q])
+   paths['right-common'].unlink()
+   with zipfile.ZipFile(paths['right-common'],'w') as z:
+    for name,value in entries.items():z.writestr(name,value)
+   reset()
+   with self.assertRaisesRegex(ValueError,'artifact digest mismatch'):trial.main()
+   trial.install_projects.assert_not_called();trial.build.assert_not_called()
+   # Even a perfectly hashed actual replacement from a foreign run is rejected.
+   write('right-common',{**ident,'run':'foreign'},origin)
+   write('right',ident,origin,trial.digest(paths['right-common']))
+   reset()
+   with self.assertRaisesRegex(ValueError,'cross-run/source/runtime receipt'):trial.main()
+   trial.install_projects.assert_not_called();trial.build.assert_not_called()
+
 if __name__=='__main__':unittest.main()

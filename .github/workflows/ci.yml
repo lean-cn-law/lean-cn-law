@@ -463,6 +463,8 @@ jobs:
     outputs:
       artifact_id: ${{ steps.artifact.outputs.artifact-id }}
       artifact_digest: ${{ steps.artifact.outputs.artifact-digest }}
+      replacement_id: ${{ steps.replacement.outputs.artifact-id }}
+      replacement_digest: ${{ steps.replacement.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -492,16 +494,31 @@ jobs:
           set -euo pipefail
           bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
       - name: Actual ordinary Lake partition build
+        id: build
         run: |
           set -euo pipefail
-          mkdir "$RUNNER_TEMP/partition-output"
-          python3 scripts/verification/partition_trial.py left "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-output/packet.zip"
+          mkdir -p "$RUNNER_TEMP/partition-output/replacement"
+          python3 scripts/verification/partition_trial.py left "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-output/packet.zip" --replacement-common "$RUNNER_TEMP/partition-output/replacement/packet.zip"
+          if [[ -f "$RUNNER_TEMP/partition-output/replacement/packet.zip" ]]; then
+            echo "replacement=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Upload immutable verified private partition packet
         id: artifact
         uses: actions/upload-artifact@v6
         with:
           name: partition-left-${{ github.run_attempt }}
           path: ${{ runner.temp }}/partition-output/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+      - name: Upload actual rebuilt common parent when required
+        if: steps.build.outputs.replacement == 'true'
+        id: replacement
+        uses: actions/upload-artifact@v6
+        with:
+          name: partition-left-common-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/partition-output/replacement/packet.zip
           if-no-files-found: error
           retention-days: 1
           overwrite: false
@@ -526,6 +543,8 @@ jobs:
     outputs:
       artifact_id: ${{ steps.artifact.outputs.artifact-id }}
       artifact_digest: ${{ steps.artifact.outputs.artifact-digest }}
+      replacement_id: ${{ steps.replacement.outputs.artifact-id }}
+      replacement_digest: ${{ steps.replacement.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -555,16 +574,31 @@ jobs:
           set -euo pipefail
           bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
       - name: Actual ordinary Lake partition build
+        id: build
         run: |
           set -euo pipefail
-          mkdir "$RUNNER_TEMP/partition-output"
-          python3 scripts/verification/partition_trial.py right "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-output/packet.zip"
+          mkdir -p "$RUNNER_TEMP/partition-output/replacement"
+          python3 scripts/verification/partition_trial.py right "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-output/packet.zip" --replacement-common "$RUNNER_TEMP/partition-output/replacement/packet.zip"
+          if [[ -f "$RUNNER_TEMP/partition-output/replacement/packet.zip" ]]; then
+            echo "replacement=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Upload immutable verified private partition packet
         id: artifact
         uses: actions/upload-artifact@v6
         with:
           name: partition-right-${{ github.run_attempt }}
           path: ${{ runner.temp }}/partition-output/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+      - name: Upload actual rebuilt common parent when required
+        if: steps.build.outputs.replacement == 'true'
+        id: replacement
+        uses: actions/upload-artifact@v6
+        with:
+          name: partition-right-common-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/partition-output/replacement/packet.zip
           if-no-files-found: error
           retention-days: 1
           overwrite: false
@@ -751,12 +785,22 @@ jobs:
           LEFT_DIGEST: ${{ needs.partition_left.outputs.artifact_digest }}
           RIGHT_ID: ${{ needs.partition_right.outputs.artifact_id }}
           RIGHT_DIGEST: ${{ needs.partition_right.outputs.artifact_digest }}
+          LEFT_COMMON_ID: ${{ needs.partition_left.outputs.replacement_id }}
+          LEFT_COMMON_DIGEST: ${{ needs.partition_left.outputs.replacement_digest }}
+          RIGHT_COMMON_ID: ${{ needs.partition_right.outputs.replacement_id }}
+          RIGHT_COMMON_DIGEST: ${{ needs.partition_right.outputs.replacement_digest }}
         run: |
           set -euo pipefail
           test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
           bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
           bash scripts/verification/partition_download.sh "$LEFT_ID" "$LEFT_DIGEST" "partition-left-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left.zip"
           bash scripts/verification/partition_download.sh "$RIGHT_ID" "$RIGHT_DIGEST" "partition-right-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right.zip"
+          if [[ -n "$LEFT_COMMON_ID" || -n "$LEFT_COMMON_DIGEST" ]]; then
+            bash scripts/verification/partition_download.sh "$LEFT_COMMON_ID" "$LEFT_COMMON_DIGEST" "partition-left-common-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left-common.zip"
+          fi
+          if [[ -n "$RIGHT_COMMON_ID" || -n "$RIGHT_COMMON_DIGEST" ]]; then
+            bash scripts/verification/partition_download.sh "$RIGHT_COMMON_ID" "$RIGHT_COMMON_DIGEST" "partition-right-common-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right-common.zip"
+          fi
 
       - name: Stock Lake verify and seed complete partition artifacts
         id: partition-seed
@@ -769,7 +813,14 @@ jobs:
           # If the common ABI is incompatible and no artifact was installed,
           # leave this optional seed unsuccessful. The original Core cache
           # restore and all required ordinary proofs follow unchanged.
-          python3 scripts/verification/partition_trial.py assemble "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-left.zip" "$RUNNER_TEMP/partition-right.zip" --optional-core-seed
+          parents=()
+          if [[ -f "$RUNNER_TEMP/partition-left-common.zip" ]]; then
+            parents+=(--left-common "$RUNNER_TEMP/partition-left-common.zip")
+          fi
+          if [[ -f "$RUNNER_TEMP/partition-right-common.zip" ]]; then
+            parents+=(--right-common "$RUNNER_TEMP/partition-right-common.zip")
+          fi
+          python3 scripts/verification/partition_trial.py assemble "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-left.zip" "$RUNNER_TEMP/partition-right.zip" --optional-core-seed "${parents[@]}"
           echo "seeded=true" >> "$GITHUB_OUTPUT"
 
       # Exact pinned third-party artifacts, separate from source checkouts.
