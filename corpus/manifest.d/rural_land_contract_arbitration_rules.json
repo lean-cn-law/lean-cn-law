@@ -1,0 +1,20 @@
+{
+  "id": "rural_land_contract_arbitration_rules",
+  "department": "Procedural",
+  "local_file": "corpus/rural_land_contract_arbitration_rules.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.moj.gov.cn/pub/sfbgw/flfggz/flfggzbmgz/201004/t20100428_144828.html",
+  "title_zh": "农村土地承包经营纠纷仲裁规则",
+  "title_en": "Rules for Arbitration of Rural Land Contract Management Disputes",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2009-12-29",
+  "amended_date": "2009-12-29",
+  "effective_date": "2010-01-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "cd8c105900dbcb34ed942b6698e428909a7e8db51a6c3e9a4033fcf60d697ea0",
+  "bytes": 21558,
+  "lines": 349,
+  "document_number": "农业部、林业局令2010第1号"
+}
