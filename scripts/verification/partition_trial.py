@@ -75,6 +75,30 @@ def loader_fingerprint(prefix, runtime, roots):
     if not result:raise ValueError("no authenticated ELF runtime")
     return result
 
+def native_package_diagnostic(path, file_sha):
+    """Installed package metadata only; never changes the ABI fingerprint."""
+    row={"path":str(path),"sha":file_sha,"packages":[]}
+    try:
+        owners=sp.check_output(["dpkg-query","-S",str(path)],text=True,
+                               stderr=sp.DEVNULL,timeout=3)
+        packages=set()
+        for line in owners.splitlines():
+            names,sep,owned_path=line.partition(": ")
+            if sep and owned_path==str(path):
+                packages.update(name for name in names.split(", ")
+                                if re.fullmatch(r"[a-z0-9][a-z0-9+.-]*(?::[a-z0-9-]+)?",name))
+        for name in sorted(packages):
+            version=sp.check_output(["dpkg-query","-W",
+                "-f=${binary:Package}\t${Version}\t${Architecture}\t${db:Status-Abbrev}",name],
+                text=True,stderr=sp.DEVNULL,timeout=3).strip().split("\t")
+            if len(version)==4:
+                row["packages"].append(dict(zip(("package","version","architecture","status"),version)))
+        row["metadata"]="reported" if row["packages"] else "unowned"
+    except (OSError,sp.SubprocessError):
+        row["metadata"]="unavailable"
+    return row
+
+
 def runtime_abi(prefix, runtime):
     env=os.environ
     if platform.system()!="Linux":raise ValueError("unsupported partition platform")
@@ -87,9 +111,17 @@ def runtime_abi(prefix, runtime):
     # These binaries are local, never transferred. Include actual compiler
     # and linker bytes when present, without recording runner-local paths.
     tools={}
+    package_diagnostics={}
     for name in ("cc","c++","clang","clang++","ld","ar","as","ld.lld","leanc"):
         p=shutil.which(name)
-        if p:tools[name]=digest(P(p).resolve(strict=True))
+        if p:
+            path=P(p).resolve(strict=True)
+            tools[name]=digest(path)
+            if name in {"ar","as","ld"}:
+                package_diagnostics[name]=native_package_diagnostic(path,tools[name])
+    print("Partition native tool package diagnostics",json.dumps(
+        {"image":env["ImageOS"]+"@"+env["ImageVersion"],"tools":package_diagnostics},
+        sort_keys=True),flush=True)
     return {"os":env["ImageOS"],"os_release":digest(P("/etc/os-release")),
             "system":platform.system(),"machine":platform.machine(),
             "libc":list(platform.libc_ver()),"loader":loader_fingerprint(prefix,runtime,roots),

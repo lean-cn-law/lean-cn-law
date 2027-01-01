@@ -5,6 +5,23 @@ from unittest.mock import patch
 from scripts.verification import partition_plan as p, partition_wait as wait, partition_trial as trial, national_trial as national
 from verification import ci_build_resources as resources
 class PartitionTests(unittest.TestCase):
+ def test_binutils_diagnostic_matches_resolved_path_and_keeps_exact_digest(self):
+  from subprocess import CalledProcessError, TimeoutExpired
+  path=P("/usr/bin/x86_64-linux-gnu-as");digest="a"*64
+  rows=["binutils-common: /elsewhere\nbinutils-x86-64-linux-gnu:amd64: "+str(path)+"\n",
+        "binutils-x86-64-linux-gnu:amd64\t2.45-1ubuntu1\tamd64\tii "]
+  with patch.object(trial.sp,"check_output",side_effect=rows) as command:
+   row=trial.native_package_diagnostic(path,digest)
+   self.assertEqual(row["sha"],digest)
+   self.assertEqual(row["metadata"],"reported")
+   self.assertEqual(row["packages"],[{"package":"binutils-x86-64-linux-gnu:amd64","version":"2.45-1ubuntu1","architecture":"amd64","status":"ii"}])
+   self.assertEqual(command.call_args_list[0].args[0],["dpkg-query","-S",str(path)])
+   self.assertEqual(command.call_args_list[1].args[0][-1],"binutils-x86-64-linux-gnu:amd64")
+  for exc in [FileNotFoundError(),CalledProcessError(1,["dpkg-query"]),TimeoutExpired(["dpkg-query"],3)]:
+   with patch.object(trial.sp,"check_output",side_effect=exc):
+    self.assertEqual(trial.native_package_diagnostic(path,digest),{"path":str(path),"sha":digest,"packages":[],"metadata":"unavailable"})
+  with patch.object(trial.sp,"check_output",return_value="other: /different"):
+   self.assertEqual(trial.native_package_diagnostic(path,digest)["metadata"],"unowned")
  def test_restored_native_dependencies_require_ordinary_local_completion_and_final_stock(self):
   modules=['Package.Module','Shared.Module'];receipts=[{'phase':'common'},{'phase':'left'}]
   probe=['lake','--no-build','--no-cache','--rehash','build','+Package.Module:olean','+Shared.Module:olean']
