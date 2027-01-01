@@ -132,6 +132,7 @@ formalized_article article71
 end CnLaw.Semantics.Constitution.InvestigationCommittees
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
@@ -151,15 +152,7 @@ namespace VerifiedScope71
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 open InstitutionEvidence InvestigationCommittees
-private def inputs := [
-  Preamble.Paragraph13.preamble,
-  GeneralPrinciple.article1,
-  GeneralPrinciple.article2,
-  EthnicRelations.article4,
-  RuleOfLaw.article5,
-  PrivateProperty.article13,
-  CongressStatus.article57,
-  InvestigationCommittees.article71]
+private def inputs : List (CnLaw.Syntax.Static.Article CnLaw.Semantics.Constitution.Edition CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings) := registered_articles%
 private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩

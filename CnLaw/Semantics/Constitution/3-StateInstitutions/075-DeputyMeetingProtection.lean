@@ -55,6 +55,7 @@ formalized_article article75
 end CnLaw.Semantics.Constitution.DeputyMeetingProtection
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -71,13 +72,7 @@ namespace VerifiedScope75
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 open InstitutionEvidence DeputyMeetingProtection
-private def inputs := [
-  GeneralPrinciple.article1,
-  GeneralPrinciple.article2,
-  RuleOfLaw.article5,
-  CongressComposition.article59,
-  CongressSessions.article61,
-  DeputyMeetingProtection.article75]
+private def inputs : List (CnLaw.Syntax.Static.Article CnLaw.Semantics.Constitution.Edition CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings) := registered_articles%
 private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article75] article75).getD []

@@ -128,6 +128,7 @@ formalized_article article102
 end CnLaw.Semantics.Constitution.LocalDeputySupervision
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -154,21 +155,7 @@ namespace DelegationTest102
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 open InstitutionEvidence LocalDeputySupervision
-private def inputs := [
-  GeneralPrinciple.article1,
-  GeneralPrinciple.article2,
-  EthnicRelations.article4,
-  RuleOfLaw.article5,
-  GeneralPrinciple.article30,
-  GeneralPrinciple.article31,
-  CongressStatus.article57,
-  CongressComposition.article59,
-  DeputyDuties.article76,
-  DeputySupervisionAndRecall.article77,
-  LocalInstitutions.article95,
-  LocalDeputyElections.article97,
-  LocalDeputySupervision.article102,
-  StateInstitution.article112]
+private def inputs : List (CnLaw.Syntax.Static.Article CnLaw.Semantics.Constitution.Edition CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings) := registered_articles%
 private def registry := (HistoricalCorpus.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 

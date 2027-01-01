@@ -166,6 +166,7 @@ end CnLaw.Semantics.Constitution.LocalCongressTerms
 
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -189,20 +190,7 @@ namespace AssemblyTest98
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 open InstitutionEvidence LocalCongressTerms
-private def inputs := [
-  GeneralPrinciple.article1,
-  GeneralPrinciple.article2,
-  EthnicRelations.article4,
-  RuleOfLaw.article5,
-  GeneralPrinciple.article30,
-  GeneralPrinciple.article31,
-  CongressStatus.article57,
-  CongressComposition.article59,
-  CongressTerm.article60,
-  CongressLegislativeReservation.article78,
-  LocalInstitutions.article95,
-  LocalCongressTerms.article98,
-  StateInstitution.article112]
+private def inputs : List (CnLaw.Syntax.Static.Article CnLaw.Semantics.Constitution.Edition CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings) := registered_articles%
 private def registry := (HistoricalCorpus.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 #guard Id.run do

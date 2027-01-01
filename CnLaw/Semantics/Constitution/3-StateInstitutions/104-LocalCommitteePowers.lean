@@ -162,6 +162,7 @@ formalized_article article104
 end CnLaw.Semantics.Constitution.LocalCommitteePowers
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
@@ -195,29 +196,7 @@ namespace AssemblyTest104
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 open InstitutionEvidence LocalCommitteePowers
-private def inputs := [
-  GeneralPrinciple.article1,
-  GeneralPrinciple.article2,
-  GeneralPrinciple.article3,
-  EthnicRelations.article4,
-  RuleOfLaw.article5,
-  PublicService.article27,
-  GeneralPrinciple.article30,
-  GeneralPrinciple.article31,
-  CongressStatus.article57,
-  LegislativePower.article58,
-  StateInstitution.article62,
-  StateInstitution.article63,
-  StandingCommitteePowers.article67,
-  CongressLegislativeReservation.article78,
-  PresidentialElection.article79,
-  LocalInstitutions.article95,
-  LocalCongressStatus.article96,
-  LocalDeputyElections.article97,
-  LocalCongressPowers.article99,
-  LocalPersonnel.article101,
-  LocalCommitteePowers.article104,
-  StateInstitution.article112]
+private def inputs : List (CnLaw.Syntax.Static.Article CnLaw.Semantics.Constitution.Edition CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings) := registered_articles%
 private def registry := (HistoricalCorpus.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 

@@ -121,6 +121,7 @@ formalized_article article81
 end CnLaw.Semantics.Constitution.PresidentialForeignPowers
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
@@ -142,16 +143,7 @@ namespace VerifiedScope81
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 open InstitutionEvidence PresidentialForeignPowers
-private def inputs := [
-  CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,
-  GeneralPrinciple.article2,
-  RuleOfLaw.article5,
-  CongressStatus.article57,
-  LegislativePower.article58,
-  StateInstitution.article62,
-  StandingCommitteePowers.article67,
-  PresidentialElection.article79,
-  PresidentialForeignPowers.article81]
+private def inputs : List (CnLaw.Syntax.Static.Article CnLaw.Semantics.Constitution.Edition CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings) := registered_articles%
 private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩

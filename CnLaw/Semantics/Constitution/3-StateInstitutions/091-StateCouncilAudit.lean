@@ -146,6 +146,7 @@ formalized_article article91
 end CnLaw.Semantics.Constitution.StateCouncilAudit
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -166,17 +167,7 @@ namespace VerifiedScope91
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 open InstitutionEvidence StateCouncilAudit
-private def inputs := [
-  GeneralPrinciple.article1,
-  GeneralPrinciple.article2,
-  EthnicRelations.article4,
-  RuleOfLaw.article5,
-  PrivateProperty.article13,
-  StateInstitution.article62,
-  PresidentialElection.article79,
-  StateCouncilIdentity.article85,
-  StateCouncilOrganization.article86,
-  StateCouncilAudit.article91]
+private def inputs : List (CnLaw.Syntax.Static.Article CnLaw.Semantics.Constitution.Edition CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings) := registered_articles%
 private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article91] article91).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_194.rules ++ CnLawNational.N.Constitution.S001.i_195.rules

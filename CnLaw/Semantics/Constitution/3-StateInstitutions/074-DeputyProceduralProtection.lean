@@ -70,6 +70,7 @@ formalized_article article74
 end CnLaw.Semantics.Constitution.DeputyProceduralProtection
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -90,17 +91,7 @@ namespace DelegationTest74
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 open InstitutionEvidence DeputyProceduralProtection
-private def inputs := [
-  GeneralPrinciple.article1,
-  GeneralPrinciple.article2,
-  EthnicRelations.article4,
-  RuleOfLaw.article5,
-  GeneralPrinciple.article30,
-  GeneralPrinciple.article31,
-  CongressStatus.article57,
-  CongressComposition.article59,
-  CongressSessions.article61,
-  DeputyProceduralProtection.article74]
+private def inputs : List (CnLaw.Syntax.Static.Article CnLaw.Semantics.Constitution.Edition CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings) := registered_articles%
 private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩

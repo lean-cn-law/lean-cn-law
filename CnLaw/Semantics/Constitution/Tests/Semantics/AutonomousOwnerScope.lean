@@ -1,4 +1,5 @@
 -- @audit-tag autonomous-owner-scope
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Kernel.Syntax.Tree.NominalEligibility
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»
@@ -32,33 +33,7 @@ namespace NativeAutonomousOwnerScope
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Quantitative CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution StateInstitution Tests.Sources.HistoricalCorpus
 
-private def inputs := [
-  CnLaw.Semantics.Constitution.Preamble.Paragraph01.preamble,
-  CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,
-  CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble,
-  CnLaw.Semantics.Constitution.Preamble.Paragraph11.preamble,
-  CnLaw.Semantics.Constitution.Preamble.Paragraph13.preamble,
-  CnLaw.Semantics.Constitution.GeneralPrinciple.article1,
-  CnLaw.Semantics.Constitution.GeneralPrinciple.article2,
-  CnLaw.Semantics.Constitution.EthnicRelations.article4,
-  CnLaw.Semantics.Constitution.RuleOfLaw.article5,
-  CnLaw.Semantics.Constitution.EconomicSystem.article6,
-  CnLaw.Semantics.Constitution.CollectiveEconomy.article8,
-  CnLaw.Semantics.Constitution.Land.article10,
-  CnLaw.Semantics.Constitution.PublicProperty.article12,
-  CnLaw.Semantics.Constitution.PrivateProperty.article13,
-  CnLaw.Semantics.Constitution.GeneralPrinciple.article30,
-  CnLaw.Semantics.Constitution.CongressStatus.article57,
-  CnLaw.Semantics.Constitution.CongressLegislativeReservation.article78,
-  CnLaw.Semantics.Constitution.LocalInstitutions.article95,
-  CnLaw.Semantics.Constitution.LocalCongressStatus.article96,
-  CnLaw.Semantics.Constitution.LocalDeputyElections.article97,
-  CnLaw.Semantics.Constitution.StateInstitution.article112,
-  CnLaw.Semantics.Constitution.StateInstitution.article113,
-  CnLaw.Semantics.Constitution.StateInstitution.article114,
-  CnLaw.Semantics.Constitution.StateInstitution.article115,
-  CnLaw.Semantics.Constitution.StateInstitution.article116,
-  CnLaw.Semantics.Constitution.StateInstitution.article121]
+private def inputs : List (CnLaw.Syntax.Static.Article CnLaw.Semantics.Constitution.Edition CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings) := registered_articles%
 private def database := (registryFor inputs).toOption
 private def territorySystem : ObjectId := ⟨"cn.classification.administrative-division"⟩
 private def territory (suffix : String) : ObjectRef :=
