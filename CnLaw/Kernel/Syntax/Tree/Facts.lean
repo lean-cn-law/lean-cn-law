@@ -625,6 +625,23 @@ def PreparedGroupingReadings.plans {E : Type} {db : Registry E} {key : Provision
     List (Lean.Name × LocatedConditionPlan s) :=
   group.alternatives.map fun a => (a.key,a.located group.inputs)
 
+-- The same selected target, source fold and ordered input coordinates
+-- prepare each alternative. Keep this check shared by the actual reader
+-- and its proof from independently established source components.
+private def Hit.prepareGroupingAlternative {E : Type} {db : Registry E}
+    {key : ProvisionId} {s : Selected db key} {name : Lean.Name}
+    (root : Hit s name) (anchorId : Nat) (names : List Lean.Name)
+    (positions : List (Lean.Name × Nat))
+    (alternative : ReadingAlternative (SupportedReadingProgram GroupingReadingSpec)) :
+    Except Failure PreparedGroupingAlternative := do
+  let spec := alternative.program.program
+  let target ← query s spec.target
+  unless target.id == anchorId do throw .wrongSource
+  let .ok (formula,locations) := interpretGroupReadingFormulaLocated root target spec.operation |
+    throw .invalidTree
+  unless locations == positions && locations.map Prod.fst == names do throw .wrongSource
+  return ⟨alternative.key,formula⟩
+
 /-- The declared grouping is on the actual source node. A governing source
 scope can include additional common premises but cannot replace the group
 by an identically named or unrelated source occurrence. All alternatives
@@ -640,19 +657,80 @@ def Hit.declaredGroupingPlans {E : Type} [DecidableEq E] {db : Registry E}
   anchor.cursor.authenticateReadingDeclaration declaration
   let .ok (baseline,positions) := interpretLocated root | throw .invalidTree
   let .ok inputs := root.cursor.readConditionLocations baseline positions | throw .invalidTree
-  let plans ← roster.alternatives.mapM fun alternative => do
-    let spec := alternative.program.program
-    let target ← query s spec.target
-    unless target.id == anchor.id do throw .wrongSource
-    let .ok (formula,locations) := interpretGroupReadingFormulaLocated root target spec.operation |
-      throw .invalidTree
-    -- Exact owner coordinates and names determine the same checked
-    -- binding endpoints; no alternate source query or duplicate roster.
-    -- readConditionLocations_reuse proves this independent of evaluation.
-    unless locations == positions && locations.map Prod.fst == baseline.inputs do
-      throw .wrongSource
-    return (⟨alternative.key,formula⟩ : PreparedGroupingAlternative)
+  -- Exact ordered coordinates determine the same checked binding
+  -- endpoints (readConditionLocations_reuse), independent of evaluation.
+  let plans ← roster.alternatives.mapM
+    (root.prepareGroupingAlternative anchor.id baseline.inputs positions)
   return ⟨roster,anchor.id,root.id,inputs,plans⟩
+
+private theorem groupingMapM_exact {A B F : Type} (rows : List A)
+    (read : A → Except F B) (project : A → B)
+    (checked : ∀ row ∈ rows, read row = .ok (project row)) :
+    rows.mapM read = .ok (rows.map project) := by
+  induction rows with
+  | nil => rfl
+  | cons head tail ih =>
+    have first := checked head (by simp)
+    have rest := ih (fun row member => checked row (List.mem_cons_of_mem _ member))
+    simp [List.mapM_cons,first,rest,bind,Except.bind] <;> rfl
+
+/-- Assemble the original selected grouping preparation from separately
+proved *actual* declaration, source authentication, base input reader
+and each actual alternative's selected target and formula. The theorem
+does not create an independent grouping interpretation and its premises
+cannot be replaced by same-name declarations or hypothetical evidence. -/
+theorem Hit.declaredGroupingPlans_fromComponents {E : Type} [DecidableEq E]
+    {db : Registry E} {key : ProvisionId} {s : Selected db key}
+    {name anchorName : Lean.Name} (root : Hit s name) (anchor : Hit s anchorName)
+    (roster : GroupingReadings)
+    (declared : anchor.cursor.selectedReadingDeclaration =
+      .ok (anchor.cursor,.conditionGrouping roster))
+    (authenticated : anchor.cursor.authenticateReadingDeclaration (.conditionGrouping roster) = .ok ())
+    (within : root.node.start ≤ anchor.node.start ∧ anchor.id ≤ root.id)
+    (plan : CompiledCondition Facts) (positions : List (Lean.Name × Nat))
+    (inputs : List (ConditionInput s))
+    (compiled : interpretLocated root = .ok (plan,positions))
+    (bound : root.conditionInputs = .ok (plan,inputs))
+    (names : positions.map Prod.fst = plan.inputs)
+    (formula : ReadingAlternative (SupportedReadingProgram GroupingReadingSpec) → ConditionFormula)
+    (alternatives : ∀ alternative ∈ roster.alternatives,
+      ∃ target : Hit s alternative.program.program.target,
+        query s alternative.program.program.target = .ok target ∧
+        target.id = anchor.id ∧
+        interpretGroupReadingFormulaLocated root target alternative.program.program.operation =
+          .ok (formula alternative,positions)) :
+    ∃ group, root.declaredGroupingPlans anchor = .ok group ∧
+      group.roster = roster ∧ group.anchor = anchor.id ∧ group.governingScope = root.id ∧
+      group.inputs = inputs ∧ group.alternatives.map (fun a => (a.key,a.formula)) =
+        roster.alternatives.map (fun a => (a.key,formula a)) := by
+  have checked : root.cursor.readConditionLocations plan positions = .ok inputs := by
+    have actual := bound
+    unfold Hit.conditionInputs Cursor.locatedConditionInputs at actual
+    rw [compiled] at actual
+    cases result : root.cursor.readConditionLocations plan positions with
+    | error issue => simp [result,bind,Except.bind] at actual
+    | ok values =>
+      have same : values = inputs := by
+        simp only [result,bind,Except.bind] at actual
+        change Except.ok (plan,values) = Except.ok (plan,inputs) at actual
+        have pair : (plan,values) = (plan,inputs) := Except.ok.inj actual
+        exact (Prod.mk.inj pair).2
+      rw [same]
+  let project := fun alternative : ReadingAlternative (SupportedReadingProgram GroupingReadingSpec) =>
+    (⟨alternative.key,formula alternative⟩ : PreparedGroupingAlternative)
+  have all : roster.alternatives.mapM
+      (root.prepareGroupingAlternative anchor.id plan.inputs positions) =
+      .ok (roster.alternatives.map project) := by
+    apply groupingMapM_exact
+    intro alternative member
+    obtain ⟨target,found,identity,fold⟩ := alternatives alternative member
+    simp [Hit.prepareGroupingAlternative,found,identity,fold,names,project,bind,Except.bind] <;> rfl
+  refine ⟨⟨roster,anchor.id,root.id,inputs,roster.alternatives.map project⟩,
+    ?_,rfl,rfl,rfl,rfl,?_⟩
+  · simp only [Hit.cursor] at declared authenticated checked
+    simp [Hit.declaredGroupingPlans,declared,authenticated,within.1,within.2,
+      compiled,checked,all,Hit.cursor,bind,Except.bind] <;> rfl
+  · simp [project,List.map_map,Function.comp_def]
 
 /-- Reading the actual operand locations checks their identities and geometry,
 but does not change the compiled condition produced by the existing source fold. -/

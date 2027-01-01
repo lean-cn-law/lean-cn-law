@@ -525,6 +525,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.FactKey.read_single
 #print axioms CnLaw.Syntax.Static.Hit.conditionInputs_fromIndex
 #print axioms CnLaw.Syntax.Static.Hit.conditionPlan_projection
+#print axioms CnLaw.Syntax.Static.Hit.declaredGroupingPlans_fromComponents
 #print axioms CnLaw.Syntax.Static.LocatedConditionPlan.certifyCoordinates_sameInputs
 #print axioms CnLaw.Syntax.Static.LocatedConditionPlan.certify_plan
 #print axioms CnLaw.Syntax.Static.SourceConditionPlan.bind_exact
