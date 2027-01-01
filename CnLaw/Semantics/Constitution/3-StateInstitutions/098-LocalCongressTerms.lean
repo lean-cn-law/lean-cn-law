@@ -37,7 +37,7 @@ formalized_article article98
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
       | NOUN .nmod
         | NUM "五" .nummod => model years : Nat := 5
-        | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
+        | NOUN "年" => model year := termLength.year
     | PUNCT "。"
 
   | S originalThree source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .enacted1982 through .amended1988
@@ -82,7 +82,7 @@ formalized_article article98
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
       | NOUN .nmod
         | NUM "三" .nummod => model years : Nat := 3
-        | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
+        | NOUN "年" => model year := termLength.year
     | PUNCT "。"
 
   | S revisedFive source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .amended1993 through .amended1999
@@ -117,7 +117,7 @@ formalized_article article98
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
       | NOUN .nmod
         | NUM "五" .nummod => model years : Nat := 5
-        | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
+        | NOUN "年" => model year := termLength.year
     | PUNCT "。"
 
   | S revisedThree source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .amended1993 through .amended1999
@@ -144,7 +144,7 @@ formalized_article article98
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
       | NOUN .nmod
         | NUM "三" .nummod => model years : Nat := 3
-        | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
+        | NOUN "年" => model year := termLength.year
     | PUNCT "。"
 
   | S uniformTerm source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .amended2004
@@ -157,7 +157,7 @@ formalized_article article98
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
       | NOUN .nmod
         | NUM "五" .nummod => model years : Nat := 5
-        | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
+        | NOUN "年" => model year := termLength.year
     | PUNCT "。"
 
 

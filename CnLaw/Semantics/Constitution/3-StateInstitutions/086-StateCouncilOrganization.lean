@@ -38,8 +38,7 @@ formalized_article article86
               model viceSeat : ObjectId := ⟨"cn.office.vicePremier"⟩
           | NOUN .nummod
             | NUM "若干" .nummod =>
-                model viceCardinality : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
-                  { explanation := "不规定明确人数。" }
+                model viceCardinality : CnLaw.Quantitative.IndefiniteCardinality := .unspecified
             | NOUN "人" =>
                 model viceUnit : CnLaw.Quantitative.Unit := .count
         | PUNCT "，"
@@ -48,8 +47,7 @@ formalized_article article86
               model councillorSeat : ObjectId := ⟨"cn.office.stateCouncillor"⟩
           | NOUN .nummod
             | NUM "若干" .nummod =>
-                model councillorCardinality : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
-                  { explanation := "不规定明确人数。" }
+                model councillorCardinality : CnLaw.Quantitative.IndefiniteCardinality := .unspecified
             | NOUN "人" =>
                 model councillorUnit : CnLaw.Quantitative.Unit := .count
         | PUNCT "，"
