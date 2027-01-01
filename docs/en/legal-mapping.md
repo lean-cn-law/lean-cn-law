@@ -61241,6 +61241,29 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.CommunicationFreedomCrime` ·
 
 ---
 
+## Criminal Law Art. 403: abuse of power in company and securities administration
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 403 (two paragraphs): paragraph 1 — personnel of state organs in the competent state departments who engage in favouritism and malpractice and abuse their power by approving or registering company establishment or registration applications, or stock or bond issuance or listing applications, that do not meet the conditions prescribed by law, causing major losses to public property, state and people's interests: up to five years or criminal detention. Paragraph 2 — where a superior department orders a registration authority and its personnel to carry out the act of the preceding paragraph, the directly responsible persons in charge are punished according to the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.CompanySecuritiesApprovalAbuseCrime` · namespace `CnLaw.Semantics.CriminalCompanySecuritiesApprovalAbuse`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 403 para. 1 (elements) | State organ personnel engage in favouritism and abuse of power ∧ approve or register ineligible company establishment or registration applications or stock or bond issuance or listing applications ∧ cause major losses to public property, state and people's interests → elements established. | `art403_para1_elements_iff`, `art403_para1_elements_negated_iff`, `art403_para1_elements_edges` |
+| Article 403 para. 1 fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art403_para1_fixed_term_bounds_iff`, `art403_para1_fixed_term_bounds_negated_iff`, `art403_para1_fixed_term_bounds_edges` |
+| Article 403 para. 2 (elements) | Superior department orders the registration authority and its personnel to carry out the para. 1 act ∧ directly responsible person in charge → punished according to the preceding paragraph. | `art403_para2_elements_iff`, `art403_para2_elements_negated_iff`, `art403_para2_elements_edges` |
+| Article 403 para. 2 fixed-term bounds | Punished according to the preceding paragraph (para. 1): up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art403_para2_fixed_term_bounds_iff`, `art403_para2_fixed_term_bounds_negated_iff`, `art403_para2_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “personnel of state organs in the competent state departments”, “favouritism and malpractice”, “abuse of power”, “applications that do not meet the conditions prescribed by law”, “major losses to public property, state and people's interests”, “superior department” and “directly responsible persons in charge”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The two paragraphs of Article 403 are modeled separately: para. 1 has a three-way conjunction and up to five years or criminal detention; para. 2 consists of “superior department orders the para. 1 act ∧ directly responsible person in charge”, punishing the directly responsible persons according to the preceding paragraph; fixed-term months follow Articles 45 and 99 (6–60). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.CompanySecuritiesApprovalAbuseCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/CompanySecuritiesApprovalAbuseCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第403条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-company-securities-approval-abuse.json`](../../data/semantic_coverage/criminal-company-securities-approval-abuse.json).
+
+---
+
 ## Family shares and repayment on confiscation of all property (Criminal Law Arts. 59–60)
 
 `CriminalConfiscation.allocate` implements both paragraphs of Article 59 and Article 60 of the [Criminal Law as amended in 2023, effective 1 March 2024](https://czt.ln.gov.cn/czt/attachDir/2026/05/2026050715041524122.pdf). Ownership is settled and amounts use integer fen. At finality the offender lawfully owns CNY 200,000. The family owns or is entitled to a separate CNY 100,000, all excluded. Reserving CNY 30,000 for the offender and dependent family members leaves CNY 170,000. Paying a qualifying CNY 50,000 debt first leaves CNY 120,000 for confiscation (`sample_allocation`).
@@ -61248,6 +61271,29 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.CommunicationFreedomCrime` ·
 - Under [SPC Interpretation No. 45 of 2000, Art. 7, effective 19 December 2000 (national database mirror)](https://github.com/LawRefBook/Laws/blob/8cb05f0dfd02c442b28e3fa1299014246aa7d3da/司法解释/最高人民法院关于适用财产刑若干问题的规定%282000-12-13%29.md), a lawful debt to another must predate the judgment taking effect. Debts incurred after pronouncement but before finality meet the timing test. Those incurred at or after finality fail it. [Item 10 of SPC Decision No. 2 of 2015](https://www.court.gov.cn/fabu/xiangqing/13243.html) repealed Interpretation No. 4 of 2010 effective 19 January 2015.
 - Under [SPC Interpretation No. 13 of 2014, Arts. 9 and 13, effective 6 November 2014](https://www.court.gov.cn/zixun/xiangqing/6880.html), living expenses are assessed externally with reference to the previous year's local minimum living expenses published by the government at the dependent's domicile. The model covers one debt and excludes competing civil debts, priority claims, restitution, fines, partial confiscation and recovery under Article 64.
 - `family_isolated` and `reclassification` show that extra family cash leaves confiscation unchanged and reallocating a fixed total toward the family cannot increase it. `conserved` and `living_exhausts_cash` account for all personal cash and reserve it all when needs meet or exceed it. `paid_positive_iff`, `before_effective` and `at_or_after_effective` check timing, lawfulness, necessity of repayment from this property and creditor request. Payment equals the lesser of the available balance and qualifying amount. Nonpayment here implies no conclusion about discharge.
+
+---
+
+## Criminal Law Art. 406: state organ personnel defrauded through gross negligence in concluding or performing contracts
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 406: state organ personnel who, in the course of concluding or performing a contract, are defrauded because of gross negligence and thereby cause major losses to state interests: up to three years or criminal detention; causing especially major losses: three to seven years. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ContractNegligenceFraudCrime` · namespace `CnLaw.Semantics.CriminalContractNegligenceFraud`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 406 (elements) | State organ personnel in the course of concluding or performing a contract ∧ defrauded because of gross negligence ∧ cause major losses to state interests → elements established. | `art406_elements_iff`, `art406_elements_negated_iff`, `art406_elements_edges` |
+| Article 406 (two penalty tiers) | Elements established ∧ no especially major losses → basic tier (up to three years or criminal detention); elements established ∧ especially major losses → aggravated tier (three to seven years); the tiers are exclusive. | `art406_penalty_tiers_iff`, `art406_penalty_tiers_negated_iff`, `art406_penalty_tiers_exclusive`, `art406_penalty_tiers_edges` |
+| Article 406 basic fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art406_basic_fixed_term_bounds_iff`, `art406_basic_fixed_term_bounds_negated_iff`, `art406_basic_fixed_term_bounds_edges` |
+| Article 406 aggravated fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 inclusive). | `art406_aggravated_fixed_term_bounds_iff`, `art406_aggravated_fixed_term_bounds_negated_iff`, `art406_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “state organ personnel”, “in the course of concluding or performing a contract”, “gross negligence”, “defrauded”, “major losses” and “especially major losses”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 406 are a three-way conjunction (state organ personnel in contract process ∧ defrauded through gross negligence ∧ major losses to state interests); the penalty has a basic and an especially-major-losses tier (mutually exclusive); fixed-term months follow Articles 45 and 99 (6–36, 36–84). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ContractNegligenceFraudCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ContractNegligenceFraudCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第406条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-contract-negligence-fraud.json`](../../data/semantic_coverage/criminal-contract-negligence-fraud.json).
 
 ---
 
