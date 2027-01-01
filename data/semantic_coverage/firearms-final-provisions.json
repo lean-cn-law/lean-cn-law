@@ -1,0 +1,44 @@
+[
+  {
+    "law_id": "cn_04_030",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions.art46_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions.art47_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions.art47_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions.art47_paragraph3_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions.art48_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions.art49_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.FinalProvisions.art50_effective_iff"
+  }
+]
