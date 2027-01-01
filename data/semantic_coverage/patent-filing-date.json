@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_003",
+    "article": "28",
+    "module": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentFilingDate",
+    "theorem": "CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentFilingDate.art28_iff"
+  }
+]
