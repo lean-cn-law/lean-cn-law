@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 import json
 from lean_module_path import valid_module_name
-from verification.generate_national_corpus_shards import discover_requirements, _reference
+from verification.generate_national_corpus_shards import discover_catalog, provider_references
 from verify_static_batch import signature
 
 
@@ -22,33 +22,6 @@ class RegistryPlan:
         return signature(asdict(self))
 
 
-def provider_references(records, expected_modules, *, provider_only=False):
-    """Unique actual independent provider per registered reference."""
-    by_module = {}
-    for row in records:
-        if row["kind"] != "provider":
-            if provider_only:
-                raise ValueError("foreign row in generated-provider discovery")
-            continue
-        module = row["module"]
-        refs = [_reference(r) for r in row["references"]]
-        if module not in expected_modules or not refs or len(set(refs)) != len(refs):
-            raise ValueError("unexpected or ambiguous independent provider")
-        refs = frozenset(refs)
-        if module in by_module and by_module[module] != refs:
-            raise ValueError("conflicting repeated provider metadata")
-        by_module[module] = refs
-    if set(by_module) != set(expected_modules):
-        raise ValueError("missing actual independent provider")
-    owners = {}
-    for module, refs in by_module.items():
-        for ref in refs:
-            if ref in owners:
-                raise ValueError("overlapping provider reference")
-            owners[ref] = module
-    return owners
-
-
 def plan_registries(author_records, author_modules, independent_modules,
                     generated_provider_records, generated_modules, *,
                     as_of_day: int, packet_reserved: set[str], selected=None):
@@ -58,25 +31,13 @@ def plan_registries(author_records, author_modules, independent_modules,
     adapter(s), including laws with no current approved packet. These laws
     cannot be silently substituted by a native-registry publication.
     """
-    requirements = discover_requirements(author_records, author_modules, independent_modules)
-    old = provider_references(author_records, independent_modules)
+    families, old = discover_catalog(author_records, author_modules, independent_modules)
     new = provider_references(generated_provider_records, generated_modules, provider_only=True)
-    expected = {(law,key) for law,r in requirements.items() for key,_ in r["identity"][2]}
+    expected = {(law,key) for law,row in families.items() if not row["covered"]
+                for key,_ in row["identity"][2]}
     if set(new) != expected or old.keys() & new.keys():
         raise ValueError("generated provider references disagree with verified corpus requirements")
     providers = {**old, **new}
-    families = {}
-    for row in author_records:
-        if row["kind"] != "author":
-            continue
-        law = row["law"]
-        decl, module = row["declaration"], row["module"]
-        if not valid_module_name(decl) or not valid_module_name(module):
-            raise ValueError("unsafe actual author name in discovery")
-        entry = families.setdefault(law, {"family": row["family"], "family_module": row["familyModule"],
-             "basis": row["basis"], "editions": {r["reference"]["edition"]:r["effectiveDay"] for r in row["editions"]},
-             "authors": []})
-        entry["authors"].append((module,decl))
     if selected is not None and not set(selected) <= families.keys():
         raise ValueError("requested law has no actual compiled author family")
     plans, unavailable = [], {}
@@ -86,13 +47,15 @@ def plan_registries(author_records, author_modules, independent_modules,
         if law in packet_reserved:
             unavailable[law] = "reserved for its approved packet adapter"
             continue
+        family,family_module,edition_rows,basis = f["identity"]
+        editions = dict(edition_rows)
         explicit = None if selected is None else selected[law]
         if explicit is not None:
-            if explicit not in f["editions"]:
+            if explicit not in editions:
                 raise ValueError("requested edition has no actual registered family")
             key = explicit
         else:
-            eligible = [(day,key) for key,day in f["editions"].items() if day <= as_of_day]
+            eligible = [(day,key) for key,day in editions.items() if day <= as_of_day]
             if not eligible:
                 unavailable[law] = "no registered effective edition on requested day"
                 continue
@@ -106,8 +69,8 @@ def plan_registries(author_records, author_modules, independent_modules,
         if provider is None:
             unavailable[law] = "registered edition lacks an independent archive"
             continue
-        plans.append(RegistryPlan(law,key,f["editions"][key],f["basis"],provider,
-                                  f["family"],f["family_module"],tuple(sorted(f["authors"]))))
+        plans.append(RegistryPlan(law,key,editions[key],basis,provider,
+                                  family,family_module,tuple(sorted(f["authors"]))))
     return plans, unavailable
 
 

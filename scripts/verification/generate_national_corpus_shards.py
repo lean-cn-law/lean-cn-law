@@ -90,36 +90,57 @@ def _article_key(raw: str) -> str:
     return canonical_article_key(rows[0])
 
 
-def discover_requirements(records: list[dict], authors: list[str], providers: list[str]) -> dict:
-    provider_refs: dict[str,set[tuple[str,str]]] = {}
+def provider_references(records, expected_modules, *, provider_only=False):
+    """Unique actual independent provider per registered reference."""
+    by_module = {}
+    for row in records:
+        if row["kind"] != "provider":
+            if provider_only:
+                raise ValueError("foreign row in generated-provider discovery")
+            continue
+        module = row["module"]
+        refs = [_reference(r) for r in row["references"]]
+        if module not in expected_modules:
+            raise ValueError(f"foreign provider {module}")
+        if not refs or len(set(refs)) != len(refs):
+            raise ValueError(f"empty or duplicate provider references {module}")
+        refs = frozenset(refs)
+        if module in by_module and by_module[module] != refs:
+            raise ValueError(f"inconsistent provider {module}")
+        by_module[module] = refs
+    if set(by_module) != set(expected_modules):
+        raise ValueError("incomplete actual author/provider discovery")
+    owners = {}
+    for module, refs in by_module.items():
+        for ref in refs:
+            if ref in owners:
+                raise ValueError("overlapping independent archive providers")
+            owners[ref] = module
+    return owners
+
+
+def discover_catalog(records: list[dict], authors: list[str], providers: list[str]) -> tuple[dict,dict]:
+    """Authenticate the same discovered providers, authors and family roster for
+    all corpus generation and review consumers."""
+    references = provider_references(records, providers)
+    covered = set(references)
     owner_rows: dict[str,list[dict]] = defaultdict(list)
     declarations: set[str] = set()
     for row in records:
         module = row["module"]
         if row["kind"] == "provider":
-            if module not in providers:
-                raise ValueError(f"foreign provider {module}")
-            refs = [_reference(item) for item in row["references"]]
-            if not refs or len(set(refs)) != len(refs):
-                raise ValueError(f"empty or duplicate provider references {module}")
-            # Each native batch imports providers. Repeated identical provider
-            # receipts are expected; differing receipts are never accepted.
-            if module in provider_refs and provider_refs[module] != set(refs):
-                raise ValueError(f"inconsistent provider {module}")
-            provider_refs[module] = set(refs)
-        elif row["kind"] == "author":
-            if module not in authors or row["declaration"] in declarations:
-                raise ValueError(f"foreign or duplicate actual static author {module}")
-            declarations.add(row["declaration"])
-            owner_rows[module].append(row)
-        else:
+            continue
+        if row["kind"] != "author":
             raise ValueError(f"unknown discovery row {row['kind']}")
-    if set(owner_rows) != set(authors) or set(provider_refs) != set(providers):
+        declaration = row["declaration"]
+        if module not in authors or declaration in declarations:
+            raise ValueError(f"foreign or duplicate actual static author {module}")
+        if not all(map(valid_module_name,[module,declaration])):
+            raise ValueError("unsafe actual author name in discovery")
+        declarations.add(declaration)
+        owner_rows[module].append(row)
+    if set(owner_rows) != set(authors):
         raise ValueError("incomplete actual author/provider discovery")
-    provider_sets = list(provider_refs.values())
-    if len(set().union(*provider_sets)) != sum(map(len,provider_sets)):
-        raise ValueError("overlapping independent archive providers")
-    covered = set().union(*provider_sets)
     result: dict[str,dict] = {}
     family_owners: dict[str,tuple] = {}
     for module, rows in sorted(owner_rows.items()):
@@ -141,9 +162,10 @@ def discover_requirements(records: list[dict], authors: list[str], providers: li
             if family in family_owners and family_owners[family] != (law,identity):
                 raise ValueError(f"inconsistent family owner {family}")
             family_owners[family] = (law,identity)
-            requirements = result.setdefault(law, {"identity":identity,"documents":set(),"byEdition":defaultdict(set),"covered":False})
+            requirements = result.setdefault(law, {"identity":identity,"documents":set(),"byEdition":defaultdict(set),"covered":False,"authors":[]})
             if requirements["identity"] != identity:
                 raise ValueError(f"ambiguous edition family for {law}")
+            requirements["authors"].append((module,row["declaration"]))
             refs = {(law,key) for key,_ in editions}
             provided = refs & covered
             if provided:
@@ -177,7 +199,13 @@ def discover_requirements(records: list[dict], authors: list[str], providers: li
                     raise ValueError(f"foreign edition or absent actual position for {module}")
                 requirements["documents"].add(article)
                 requirements["byEdition"][key].add(article)
-    return {law: row for law,row in result.items() if not row["covered"]}
+    return result,references
+
+
+def discover_requirements(records: list[dict], authors: list[str], providers: list[str]) -> dict:
+    catalog,_ = discover_catalog(records,authors,providers)
+    return {law: {k:v for k,v in row.items() if k != "authors"}
+            for law,row in catalog.items() if not row["covered"]}
 
 
 def _rows(article) -> tuple[tuple[int,int,str],...]:
@@ -318,7 +346,6 @@ def main(argv=None):
         # compiled provider references. No duplicate author traversal.
         generated=[module_name_for_path(path) for path in sorted(rendered)]
         generated_rows=native_discovery(ROOT, [], generated, providers_only=True) if generated else []
-        from review_registry_plan import provider_references
         actual=provider_references(generated_rows,generated,provider_only=True)
         expected={(law,key) for law,r in requirements.items() for key,_ in r["identity"][2]}
         if set(actual)!=expected or revision(ROOT)!=head:
