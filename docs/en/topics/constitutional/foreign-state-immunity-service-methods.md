@@ -2,32 +2,25 @@
 
 [中文](../../../topics/constitutional/foreign-state-immunity-service-methods.md) · [Lean model](../../../../CnLaw/Semantics/Constitutional/Immunity/ServiceOfProcessMethods.lean) · [Mapping](../../mapping/constitutional/foreign-state-immunity-service-methods.md)
 
-Article 17 of the Foreign State Immunity Law provides: 中华人民共和国的法院向外国国家送达传票或者其他诉讼文书，应当按照下列方式进行：（一）该外国国家与中华人民共和国缔结或者共同参加的国际条约规定的方式；（二）该外国国家接受且中华人民共和国法律不禁止的其他方式。
+[Law of the PRC on Foreign State Immunity, Article 17(1)–(3)](https://www.fmprc.gov.cn/web./wjb_673085/zfxxgk_674865/zcfg/fl/202309/t20230901_11137076.shtml) (`cn_02_052`, adopted 2023-09-01, effective 2024-01-01). See also [Supreme People’s Court notice No. 39 of 2025, items 3–4](https://www.court.gov.cn/zixun/xiangqing/460071.html).
 
-## Sources and scope
+## Rule and limits
 
-- The Foreign State Immunity Law of the PRC (`cn_02_052`, adopted 2023-09-01, effective 2024-01-01).
-- Distinct from the existing `Immunity` modules; no duplication.
-- Not covered: specific assessment of each service method.
+The model covers paragraphs 1–3 when a Chinese court serves a summons or another litigation document on a foreign state. The two ordinary methods have no order of priority. The method may be prescribed by a treaty between the two states or one to which both are parties. Another method must be accepted by the foreign state and not prohibited by Chinese law. Item 3 of the court notice excludes service by public announcement.
 
-## Boundaries proved by the model
+A rejected method or a single unsuccessful attempt does not establish that neither method can complete service. Only when both are unavailable may the court use a diplomatic note. The procedure check looks for submission up the judicial hierarchy to the Supreme People’s Court and dispatch by that court through the Ministry of Foreign Affairs to the foreign state’s foreign ministry.
 
-- **Article 17**: method per international treaty ∨ other method accepted by the foreign state and not prohibited by PRC law.
+For a verified diplomatic route the dispatch day is the deemed completion day. Supply an established day number. The function returns no date if the route is unavailable or unresolved, or the day is unknown. Consult the route status to distinguish these cases. Article 18 time limits and the treatment of certificates under Article 19 are separate questions.
+
+Check translations on both routes. A relevant treaty controls the required language. Only in its absence does the foreign state’s official language govern. Uncertainty about the treaty cannot trigger that default. The checks do not decide all consequences of procedural defects. The notice to defend in paragraph 4 and the objection rule in paragraph 5 are outside this coverage.
 
 ## Examples and boundaries
 
-- Disjunctive: either one suffices; negated if both negated; undetermined if any element undetermined.
+- Neither ordinary route can complete service. The documents go up the judicial hierarchy and the Supreme People’s Court dispatches a note through the ministry to the designated recipient on day 32. The deemed completion day is 32.
+- If the treaty route remains available, dispatch alone cannot establish the diplomatic route. No date is returned. If availability is unresolved, permission remains open.
+- Both ordinary methods are unavailable but no note has been sent. Permission holds and there is no completion date yet.
+- Without a relevant treaty an attached official-language translation suffices. A different translation alone cannot satisfy an applicable treaty requirement.
 
-## Questions for legal review
+## Verification
 
-1. **“Method provided by international treaty”**: treaty application and reservations.
-2. **“Accepted by the foreign state”**: standard of proof of acceptance.
-
-## Scope and verification
-
-- Proofs establish logical consequences of the conditions in Article 17 on given facts; element and fact determination are external, and the model does not replace individual adjudication.
-- `lake build CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods` passes.
-- `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
-- The model carries both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods.lean --check-downstream` generated 6 candidates (6 valid, 0 invalid), killed 6/6 and left 0 survivors.
-- `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+`lake build CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods`

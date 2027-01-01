@@ -2,32 +2,25 @@
 
 [English](../../en/topics/constitutional/foreign-state-immunity-service-methods.md) · [Lean 模型](../../../CnLaw/Semantics/Constitutional/Immunity/ServiceOfProcessMethods.lean) · [映射分片](../../mapping/constitutional/foreign-state-immunity-service-methods.md)
 
-《外国国家豁免法》第17条规定：中华人民共和国的法院向外国国家送达传票或者其他诉讼文书，应当按照下列方式进行：（一）该外国国家与中华人民共和国缔结或者共同参加的国际条约规定的方式；（二）该外国国家接受且中华人民共和国法律不禁止的其他方式。
+[《中华人民共和国外国国家豁免法》第十七条第一至三款](https://www.fmprc.gov.cn/web./wjb_673085/zfxxgk_674865/zcfg/fl/202309/t20230901_11137076.shtml)（`cn_02_052`，2023-09-01 通过，2024-01-01 施行）。程序参照[最高人民法院法〔2025〕39号第三、四项](https://www.court.gov.cn/zixun/xiangqing/460071.html)。
 
-## 法源与范围
+## 规则与范围
 
-- 《中华人民共和国外国国家豁免法》（cn_02_052，2023-09-01 通过，2024-01-01 施行）。
-- 与既有 `Immunity` 模块不重复。
-- 未纳入：各送达方式的具体认定。
+本专题只核对第十七条前三款。场景是中国法院向外国国家送达传票或其他诉讼文书。第一款的两种方式没有先后顺序。可依两国缔结或共同参加的国际条约规定的方式送达，也可用该外国国家接受且中国法律不禁止的其他方式。按最高人民法院通知第三项，排除公告送达。
 
-## 模型核到的边界
+所选一般方式不符合规定，不能证明两种方式都无法完成送达。只有分别确认两种方式均无法完成，才可以通过外交照会送达。一次尝试未成功也不能单独证明这一点。再查文书是否逐级报最高人民法院，以及最高人民法院是否通过外交部向该外国国家外交部门发出照会。
 
-- **第17条**：条约规定方式 ∨ 外国接受且中国法律不禁止的其他方式。
+上述照会路径核实后，发出日视为完成送达之日。输入经核实的发出日序号，返回同一天。路径待核、不适用或发出日不明均不返回日期，应对照路径状态辨别原因。此项不计算第十八条的期限，外交部证明文件的采信另依第十九条处理。
+
+两种路径均须核对译本。有相关条约时核对条约要求的语言，没有相关条约时才核对该国官方语言。条约适用情况未明，不能默认转入后一项。各项单独判断，不推论程序瑕疵的全部后果。第四款的答辩通知和第五款的异议限制未登记。
 
 ## 算例与边界
 
-- 两项择一成立即成立；两项均否定才否定；有未定则未定。
+- 两种一般方式都无法完成，文书逐级上报，最高人民法院通过外交部向该国外交部门发出照会。发出日为第 32 日，完成日即第 32 日。
+- 条约方式仍可完成，其他事实不变。照会条件为否定，不返回照会完成日。条约方式能否完成待核时，条件待核。
+- 两种一般方式均不可行，但尚未发出照会。可以使用照会方式，尚不能据此确定送达日。
+- 无相关条约且已附该国官方语言译本，译本要求满足。有相关条约而未附条约要求的译本，不能仅凭附有其他语言译本判为满足。
 
-## 待法学复核的问题
+## 如何核验
 
-1. **“国际条约规定的方式”**：条约适用与保留。
-2. **“外国国家接受”**：接受的证明标准。
-
-## 范围与验证
-
-- 模型证明的是第17条所写条件在给定事实输入下的逻辑后果；要件与事实的认定由外部核定，不代替个案裁判。
-- `lake build CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods`：通过。
-- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
-- 模型给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Constitutional/Immunity/ServiceOfProcessMethods.lean --check-downstream`：生成 6 个候选（6 有效、0 无效），拦截 6/6，存活 0 个。
-- 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
+`lake build CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods`
