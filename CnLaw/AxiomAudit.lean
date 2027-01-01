@@ -511,6 +511,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Corpus.ownerPin_exact
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_model_usesDeclarations
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_record_complete
+#print axioms CnLaw.Syntax.Static.Corpus.registryFor_sourceModel_usesDeclarations
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_sourceOwners_exact
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_stableTemplate_complete
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_stableTemplates_complete
@@ -535,6 +536,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.bindConditionObservations_exact
 -- CnLaw.Kernel.Syntax.Tree.Locations
 #print axioms CnLaw.Syntax.Static.Cursor.enumerationGroupAt_eq
+#print axioms CnLaw.Syntax.Static.Cursor.enumerationGroup_fromPositioned
+#print axioms CnLaw.Syntax.Static.Selected.locationCursor_fromRecord
 #print axioms CnLaw.Syntax.Static.Selected.locations_fromRecord
 #print axioms CnLaw.Syntax.Static.collect_eq_of_roster_points
 #print axioms CnLaw.Syntax.Static.mapM_eq_some_of_roster_points
@@ -547,6 +550,7 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Operations
 #print axioms CnLaw.Syntax.Static.DefinitionCase.conclusion_iff
 -- CnLaw.Kernel.Syntax.Tree.Powers
+#print axioms CnLaw.Syntax.Static.Cursor.governedPowerRoster_fromGeometry
 #print axioms CnLaw.Syntax.Static.PowerRoster.readWithSubject_eq
 -- CnLaw.Kernel.Syntax.Tree.Predication
 #print axioms CnLaw.Syntax.Static.BoundTarget.evaluate_established_iff
@@ -556,6 +560,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Cursor.governingLeaves_terminal
 #print axioms CnLaw.Syntax.Static.Cursor.predicateContentFor_none_fromWalk
 #print axioms CnLaw.Syntax.Static.Cursor.predicationFor_default
+#print axioms CnLaw.Syntax.Static.predicateWalkStep_initialObjectAndAdverb
+#print axioms CnLaw.Syntax.Static.predicateWalkStep_rightProjection
 #print axioms CnLaw.Syntax.Static.predicateWalkStep_subjectlessSentence
 #print axioms CnLaw.Syntax.Static.predicateWalk_fromDone
 #print axioms CnLaw.Syntax.Static.predicateWalk_fromNext
@@ -605,14 +611,23 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.ClauseTree.coordinatedClauseSubject_none_of_localSubject
 #print axioms CnLaw.Syntax.ClauseTree.coordinatedClauseSubject_none_of_nonClause
 -- CnLaw.Kernel.Syntax.Tree.Static
+#print axioms CnLaw.Syntax.Static.Cursor.at_exact
+#print axioms CnLaw.Syntax.Static.Cursor.children_fromExact
+#print axioms CnLaw.Syntax.Static.Cursor.eq_of_id
+#print axioms CnLaw.Syntax.Static.Cursor.field_fromLocated
 #print axioms CnLaw.Syntax.Static.Cursor.head_fromAlias
 #print axioms CnLaw.Syntax.Static.Cursor.head_fromDirect
+#print axioms CnLaw.Syntax.Static.Cursor.head_fromUniqueDirectChild
 #print axioms CnLaw.Syntax.Static.Cursor.modality_fromDirectPayload
+#print axioms CnLaw.Syntax.Static.Cursor.modality_fromHeadDirectPayload
+#print axioms CnLaw.Syntax.Static.Cursor.parent_fromExact
 #print axioms CnLaw.Syntax.Static.Cursor.resolveIn_fromOccurrence
+#print axioms CnLaw.Syntax.Static.Cursor.roleMeaningsIn_directLeaf
 #print axioms CnLaw.Syntax.Static.Cursor.semanticPayloads_fromAlias
 #print axioms CnLaw.Syntax.Static.Cursor.semanticPayloads_fromDirect
 #print axioms CnLaw.Syntax.Static.ProjectedAliasWitness.model
 #print axioms CnLaw.Syntax.Static.Reference.exact
+#print axioms CnLaw.Syntax.Static.Selected.cursors_fromNodes
 #print axioms CnLaw.Syntax.Static.Selected.term_checkedContiguous
 #print axioms CnLaw.Syntax.Static.Selected.term_fromContiguousOccurrence
 #print axioms CnLaw.Syntax.Static.Selected.term_fromOccurrence
@@ -620,6 +635,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.declarations_complete
 #print axioms CnLaw.Syntax.Static.declarations_projection
 #print axioms CnLaw.Syntax.Static.modelFromDeclarations_fromProjectedAliasAtom
+#print axioms CnLaw.Syntax.Static.modelFromDeclarations_fromProjectedCitation
 #print axioms CnLaw.Syntax.Static.modelFromDeclarations_fromProjectedDirect
 #print axioms CnLaw.Syntax.Static.projectedTargets_exact
 #print axioms CnLaw.Syntax.Static.registry_compiled
@@ -627,6 +643,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.registry_model_fromComponents
 #print axioms CnLaw.Syntax.Static.registry_model_usesDeclarations
 #print axioms CnLaw.Syntax.Static.registry_record_complete
+#print axioms CnLaw.Syntax.Static.registry_sourceModel_usesDeclarations
 #print axioms CnLaw.Syntax.Static.registry_sourceOwners_exact
 #print axioms CnLaw.Syntax.Static.registry_targets_usesDeclarations
 #print axioms CnLaw.Syntax.Static.resolveAtom_fromDirect

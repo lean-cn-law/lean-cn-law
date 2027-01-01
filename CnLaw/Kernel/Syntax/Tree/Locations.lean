@@ -77,6 +77,21 @@ def Locations.cursor? (index : Locations s) (address : ArticlePosition) : Option
   guard (address == index.sentence || c.node.row.grammar.address == some address)
   return c
 
+/-- Use the ordinary checked location table and actual located cursor
+witness to prove an exact location lookup. Neither equal spelling nor
+an unchecked caller-supplied index suffices. -/
+theorem Selected.locationCursor_fromRecord (selected : Selected db key)
+    (record : Record Label V) (sentence : ArticlePosition) (table : Std.TreeMap String Nat)
+    (same : selected.record = record)
+    (computed : record.locationData = .ok (sentence,table))
+    (address : ArticlePosition) (cursor : Cursor selected)
+    (indexed : table[address.key]? = some cursor.id)
+    (location : (address == sentence || cursor.node.row.grammar.address == some address) = true) :
+    (selected.locationsFromRecord record sentence table same computed).cursor? address = some cursor := by
+  have actual : (address == sentence) = true ∨
+      (cursor.node.row.grammar.address == some address) = true := by simpa using location
+  simp [Selected.locationsFromRecord,Locations.cursor?,indexed,cursor.at_exact,actual,guard,bind,Option.bind] <;> rfl
+
 def Locations.source? (index : Locations s) (address : ArticlePosition) : Option SourceText := do
   let cursor ← index.cursor? address
   return SourceText.inEdition s.ref s.record.site.position.article address.key cursor.spelling
@@ -159,6 +174,115 @@ theorem Cursor.enumerationGroupAt_eq (list : Cursor s) (index : Locations s)
     list.enumerationGroupAt index checked = list.enumerationGroup := by
   unfold Cursor.enumerationGroupAt Cursor.enumerationGroup
   rw [checked]
+
+-- Prove the original member-address loop over exactly the actual roster.
+private theorem checkedMemberLocationLoop (list : Cursor s) (index : Locations s)
+    (addressed : List (ArticlePosition × Cursor s))
+    (checked : ∀ pair ∈ addressed, list.checkNumberedAddress pair.1 = .ok () ∧
+      index.cursor? pair.1 = some pair.2) :
+    (forIn addressed PUnit.unit fun (address,member) _ => do
+      list.checkNumberedAddress address
+      let some exact := index.cursor? address | throw Failure.wrongSource
+      unless exact.id == member.id do throw Failure.wrongSource
+      return ForInStep.yield PUnit.unit) = (Except.ok PUnit.unit : Except Failure PUnit) := by
+  induction addressed with
+  | nil => rfl
+  | cons first rest ih =>
+    obtain ⟨address,member⟩ := first
+    have here := checked (address,member) (by simp)
+    have tail : ∀ pair ∈ rest, list.checkNumberedAddress pair.1 = .ok () ∧
+        index.cursor? pair.1 = some pair.2 := by
+      intro pair present
+      exact checked pair (List.mem_cons_of_mem _ present)
+    have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+    simp only [List.forIn_cons,here.1,here.2,beq_self_eq_true,ite_true,
+      pureOk,bind,Except.bind]
+    exact ih tail
+
+private theorem checkNumberedAddress_fromPosition (list : Cursor s) (paragraph : String)
+    (ordinal : Nat) (path : List Nat)
+    (nonempty : path.isEmpty = false) (positive : path.any (· == 0) = false)
+    (sameParagraph : ∀ declared, s.record.site.address = .paragraph declared →
+      declared = paragraph) :
+    list.checkNumberedAddress (.sentence paragraph ordinal path) = .ok () := by
+  simp only [Cursor.checkNumberedAddress,nonempty,positive,Bool.false_or,
+    Bool.false_eq_true,ite_false]
+  split
+  · rename_i declared found
+    simp [sameParagraph declared found] <;> rfl
+  · rfl
+
+/-- Transport the ordinary fully positioned enumeration form using one
+checked location table and its actual children. No alternative grouping
+or address model. Duplicate, wrong-paragraph, missing or relocated members
+cannot satisfy these source premises. -/
+theorem Cursor.enumerationGroup_fromPositioned (list : Cursor s)
+    (members : List (Cursor s)) (index : Locations s)
+    (checked : s.locations = .ok index)
+    (children : list.children = some members)
+    (nonempty : members.isEmpty = false)
+    (positioned : members.all (·.node.row.grammar.address.isSome) = true)
+    (constituents : members.all (fun c => !(c.node.children.isEmpty &&
+      [(.lex .PUNCT),(.lex .CCONJ)].contains c.node.row.grammar.category)) = true)
+    (unique : ((members.filterMap fun member =>
+      member.node.row.grammar.address.map fun address => (address,member)).map (·.1)).Nodup)
+    (memberExact : ∀ pair ∈ members.filterMap (fun member =>
+      member.node.row.grammar.address.map fun address => (address,member)),
+      (∃ paragraph ordinal path, pair.1 = .sentence paragraph ordinal path ∧
+        path.isEmpty = false ∧ path.any (· == 0) = false ∧
+        (∀ declared, s.record.site.address = .paragraph declared → declared = paragraph)) ∧
+        index.cursor? pair.1 = some pair.2) :
+    list.enumerationGroup = .ok ({ members := members, modifiers := [] } : Group s) := by
+  let delimiter (c : Cursor s) := c.node.children.isEmpty &&
+    [(.lex .PUNCT),(.lex .CCONJ)].contains c.node.row.grammar.category
+  have allPositioned : members.filter (·.node.row.grammar.address.isSome) = members :=
+    List.filter_eq_self.mpr (List.all_eq_true.mp positioned)
+  have allConstituents : members.filter (!delimiter ·) = members :=
+    List.filter_eq_self.mpr (List.all_eq_true.mp constituents)
+  let addressed : List (ArticlePosition × Cursor s) := members.filterMap fun member =>
+    member.node.row.grammar.address.map fun address => (address,member)
+  have located : ∀ pair ∈ addressed, list.checkNumberedAddress pair.1 = .ok () ∧
+      index.cursor? pair.1 = some pair.2 := by
+    intro pair present
+    obtain ⟨⟨paragraph,ordinal,path,address,nonempty,positive,sameParagraph⟩,location⟩ :=
+      memberExact pair present
+    refine ⟨?_,location⟩
+    rw [address]
+    exact checkNumberedAddress_fromPosition list paragraph ordinal path nonempty positive sameParagraph
+  have loop := checkedMemberLocationLoop list index addressed located
+  have locationsExact :
+      list.checkMemberLocations ({ members := members, modifiers := [] } : Group s)
+        (fun _ => .ok index) = .ok () := by
+    change (show Except Failure Unit from do
+      if addressed.isEmpty then return ()
+      let selectedIndex ← (Except.ok index : Except Failure (Locations s))
+      unless (addressed.map (·.1)).Nodup do throw Failure.conflict
+      for (address,member) in addressed do
+        list.checkNumberedAddress address
+        let some exact := selectedIndex.cursor? address | throw Failure.wrongSource
+        unless exact.id == member.id do throw Failure.wrongSource) = _
+    by_cases empty : addressed.isEmpty = true
+    · simp [empty] <;> rfl
+    · have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+      have localUnique : (addressed.map (·.1)).Nodup := unique
+      simp [pureOk,bind,Except.bind] at loop
+      simp [empty,localUnique,pureOk,bind,Except.bind]
+      have wrongSourceError {A : Type} : (throw Failure.wrongSource : Except Failure A) =
+          .error Failure.wrongSource := rfl
+      simp only [wrongSourceError] at loop ⊢
+      rw [loop]
+  rw [← list.enumerationGroupAt_eq index checked]
+  unfold Cursor.enumerationGroupAt Cursor.enumerationGroupUsing
+  simp only [delimiter] at allConstituents
+  simp only [children,allPositioned,allConstituents]
+  have ready : (!members.isEmpty && members.all (·.node.row.grammar.address.isSome) &&
+      members.all (fun c => !(c.node.children.isEmpty &&
+        [(.lex .PUNCT),(.lex .CCONJ)].contains c.node.row.grammar.category))) = true := by
+    rw [nonempty,positioned,constituents]
+    rfl
+  simp only [ready,ite_true]
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  simp [locationsExact,pureOk,bind,Except.bind] <;> rfl
 
 /-- Exact positional selection is a projection of the ordinary roster,
 not a second member parser or a legal judgment. A nested member cannot

@@ -170,6 +170,7 @@ import CnLaw.Kernel.Syntax.Tree.Operations
 import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Predication.Basic
+import CnLaw.Kernel.Syntax.Tree.Predication.ProofAssembly
 import CnLaw.Kernel.Syntax.Tree.Projection
 import CnLaw.Kernel.Syntax.Tree.PurposeObservation
 import CnLaw.Kernel.Syntax.Tree.Qualification

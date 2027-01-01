@@ -87,6 +87,45 @@ private def Cursor.bindPowerGroup (list : Cursor s) (group : Group s) :
 def Cursor.governedPowerRoster (list : Cursor s) : Except Failure (PowerRoster s) := do
   list.bindPowerGroup (← list.enumerationGroup)
 
+/-- Compose the ordinary checked group with its actual governing header.
+Every premise is a read of this selection: direct parent, modal sibling
+uniqueness, clause type and unique subject. A matching subject somewhere
+else in the sentence is insufficient, and actual source addresses still
+come from the ordinary enumeration group. -/
+theorem Cursor.governedPowerRoster_fromGeometry
+    (list pred clause header modality actor : Cursor s)
+    (group : Group s) (siblings parts : List (Cursor s))
+    (groupExact : list.enumerationGroup = .ok group)
+    (noModifiers : group.modifiers.isEmpty = true)
+    (nonempty : group.members.isEmpty = false)
+    (listParent : list.parent? = some pred)
+    (predParent : pred.parent? = some clause)
+    (clauseCat : clause.node.row.grammar.category = .S)
+    (predCat : pred.node.row.grammar.category = .lex .VERB)
+    (siblingsExact : pred.children = some siblings)
+    (headers : siblings.filter (fun child => child.id < list.node.start &&
+      child.node.row.grammar.category == .lex .NOUN &&
+      child.modality == some .power) = [header])
+    (headExact : header.head = some modality)
+    (partsExact : clause.children = some parts)
+    (subjects : parts.filter (·.node.row.grammar.dependency == some .nsubj) = [actor]) :
+    ∃ roster : PowerRoster s, list.governedPowerRoster = .ok roster ∧
+      roster.subject = some actor ∧ roster.items.map (·.item) = group.members := by
+  have headerExact : list.powerHeader = .ok (modality,some actor) := by
+    simp [Cursor.powerHeader,listParent,predParent,clauseCat,predCat,siblingsExact,
+      headers,headExact,partsExact,subjects,bind,Except.bind] <;> rfl
+  let itemFor (member : Cursor s) : PowerItem s := ⟨list,member,modality,some actor⟩
+  let roster : PowerRoster s := ⟨some actor,group.members.map itemFor,by
+    intro item member
+    obtain ⟨node,_,rfl⟩ := List.mem_map.mp member
+    rfl⟩
+  refine ⟨roster,?_,rfl,?_⟩
+  · simp [Cursor.governedPowerRoster,groupExact,Cursor.bindPowerGroup,noModifiers,
+      nonempty,headerExact,roster,itemFor,bind,Except.bind] <;> rfl
+  · simp only [roster,itemFor,List.map_map]
+    change group.members.map (@_root_.id (Cursor s)) = group.members
+    exact List.map_id _
+
 /-- Read actual governed members independently of textual numbering, using
 the same checked roster as shared-subject readers. -/
 def Cursor.governedPowers (list : Cursor s) : Except Failure (List (PowerItem s)) :=

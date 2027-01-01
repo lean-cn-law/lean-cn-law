@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
-import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Predication.ProofAssembly
 import CnLaw.Kernel.Syntax.Tree.Comparison
 import CnLaw.Kernel.Syntax.Artifact.Codec
 
@@ -645,5 +645,65 @@ private def codecChecks : Bool := (show Option Bool from do
   guard (badFlavor != wire && (Artifact.decode (badFlavor.toUTF8.size + 1) badFlavor).toOption.isNone)
   return true).getD false
 #guard codecChecks
+
+
+-- Mechanical assembly accepts only a connected original step sequence.
+-- Arbitrary cursors, not a particular law or a fixed source ID.
+private def unrelatedStep (n : Nat) : Except Nat (Sum Nat Nat) := .ok (.inr n)
+
+example {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
+    (verb other parent marker target root punctuation : Cursor s)
+    (verbCategory : verb.node.row.grammar.category = .lex .VERB)
+    (verbDependency : verb.node.row.grammar.dependency = none)
+    (verbAdjunction : verb.node.row.grammar.adjunction = false)
+    (noController : verb.node.row.grammar.details.controlledSubjectFrom = none)
+    (noModal : verb.annotatedModal = false)
+    (parentFound : verb.parent? = some parent)
+    (parentCategory : parent.node.row.grammar.category = .lex .VERB)
+    (children : parent.children = some [marker,verb,target])
+    (markerCategory : marker.node.row.grammar.category = .lex .ADV)
+    (markerDependency : marker.node.row.grammar.dependency = some .advmod)
+    (markerAdjunction : marker.node.row.grammar.adjunction = false)
+    (targetCategory : target.node.row.grammar.category = .lex .NOUN)
+    (targetDependency : target.node.row.grammar.dependency = some .obj)
+    (targetAdjunction : target.node.row.grammar.adjunction = false)
+    (roleRead : Cursor.roleMeaningsIn [marker] .advmod
+      (fun meaning => meaning.isPredicateMarker || meaning.isLinguisticModal) = .ok [])
+    (parentDependency : parent.node.row.grammar.dependency = none)
+    (parentAdjunction : parent.node.row.grammar.adjunction = false)
+    (parentController : parent.node.row.grammar.details.controlledSubjectFrom = none)
+    (parentModal : parent.annotatedModal = false)
+    (rootFound : parent.parent? = some root)
+    (rootCategory : root.node.row.grammar.category = .S)
+    (rootDependency : root.node.row.grammar.dependency = none)
+    (rootModal : root.annotatedModal = false)
+    (rootChildren : root.children = some [parent,punctuation])
+    (punctCategory : punctuation.node.row.grammar.category = .lex .PUNCT)
+    (punctDependency : punctuation.node.row.grammar.dependency = none)
+    (punctAdjunction : punctuation.node.row.grammar.adjunction = false) : True := by
+  have next := predicateWalkStep_initialObjectAndAdverb verb parent marker target verbCategory
+    verbDependency verbAdjunction noController noModal parentFound parentCategory children
+    markerCategory markerDependency markerAdjunction targetCategory targetDependency
+    targetAdjunction [] roleRead
+  have terminal := fun (v : Cursor s) (obj : Option (Cursor s)) =>
+    predicateWalkStep_subjectlessSentence v parent root punctuation none obj none [] [] [marker]
+      parentCategory parentDependency parentAdjunction parentController parentModal rootFound
+      rootCategory rootDependency rootModal rootChildren punctCategory punctDependency punctAdjunction
+  have done := terminal verb (some target)
+  have differentVerb := terminal other (some target)
+  have differentObject := terminal verb none
+  have valid := assemble_predicate_walk 0, [next,done]
+  have notStep : (1 : Nat) = 1 := rfl
+  have wrongReader : unrelatedStep 1 = .ok (.inr 1) := rfl
+  fail_if_success have bad := assemble_predicate_walk 0, []
+  fail_if_success have bad := assemble_predicate_walk 0, [notStep]
+  fail_if_success have bad := assemble_predicate_walk 0, [wrongReader]
+  fail_if_success have bad := assemble_predicate_walk 0, [next,wrongReader]
+  fail_if_success have bad := assemble_predicate_walk 0, [next]
+  fail_if_success have bad := assemble_predicate_walk 0, [done,next]
+  fail_if_success have bad := assemble_predicate_walk 0, [done,done]
+  fail_if_success have bad := assemble_predicate_walk 0, [next,differentVerb]
+  fail_if_success have bad := assemble_predicate_walk 0, [next,differentObject]
+  trivial
 
 end NativePredicateViewpoint

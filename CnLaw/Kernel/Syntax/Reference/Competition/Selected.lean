@@ -83,18 +83,7 @@ theorem Cursor.selectedReadingDeclaration_fromIndex (c : Cursor s)
     (declaration : ReadingDeclaration)
     (checked : s.record.tree.index.readingDeclarationAt c.id = .ok (c.id,declaration)) :
     c.selectedReadingDeclaration = .ok (c,declaration) := by
-  have same : Cursor.at? s c.id = some c := by
-    cases c with
-    | mk id node located =>
-      simp only [Cursor.at?]
-      split
-      · rename_i missing
-        rw [located] at missing
-        contradiction
-      · rename_i actualNode actualLocated
-        have sameNode := Option.some.inj (actualLocated.symm.trans located)
-        subst actualNode
-        rfl
+  have same := c.at_exact
   simp [Cursor.selectedReadingDeclaration,checked,same,bind,Except.bind] <;> rfl
 
 def Cursor.readingDeclaration (c : Cursor s) : Except Failure (Cursor s × Readings) := do

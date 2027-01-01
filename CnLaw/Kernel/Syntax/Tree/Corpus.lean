@@ -211,17 +211,32 @@ theorem registryFor_sourceOwners_exact [DecidableEq E] (archive : CorpusData E)
 /-- The exact successful indexed registry shares its declared model resolver
 with the actual registered source base. No model is inferred from mere
 source ownership or from another registry. -/
+theorem registryFor_sourceModel_usesDeclarations [DecidableEq E] (archive : CorpusData E)
+    (reference : E → Option Edition.Reference) (first : Input E) (rest : List (Input E))
+    (owners : Std.TreeMap String (OwnerRow E))
+    (indexed : ownerIndex (first :: rest) = .ok owners)
+    (db : Registry E) (built : registryFor archive reference (first :: rest) = .ok db) :
+    ∃ base, db.model = modelFromDeclarations base first rest ∧
+      base.reference = db.reference ∧ base.record = db.record ∧
+      base.corpus = db.corpus ∧ base.targets = db.targets := by
+  have actual : registry reference (readCorpus archive (ownerPin archive owners))
+      (ownerPin archive owners) (first :: rest) = .ok db := by
+    simpa [registryFor,indexed,bind,Except.bind] using built
+  exact registry_sourceModel_usesDeclarations reference (readCorpus archive (ownerPin archive owners))
+    (ownerPin archive owners) first rest (fun _ _ _ => []) db actual
+
+/-- The exact successful indexed registry shares its declared model resolver
+with the actual registered source base. No model is inferred from mere
+source ownership or from another registry. -/
 theorem registryFor_model_usesDeclarations [DecidableEq E] (archive : CorpusData E)
     (reference : E → Option Edition.Reference) (first : Input E) (rest : List (Input E))
     (owners : Std.TreeMap String (OwnerRow E))
     (indexed : ownerIndex (first :: rest) = .ok owners)
     (db : Registry E) (built : registryFor archive reference (first :: rest) = .ok db) :
     ∃ base, db.model = modelFromDeclarations base first rest := by
-  have actual : registry reference (readCorpus archive (ownerPin archive owners))
-      (ownerPin archive owners) (first :: rest) = .ok db := by
-    simpa [registryFor,indexed,bind,Except.bind] using built
-  exact registry_model_usesDeclarations reference (readCorpus archive (ownerPin archive owners))
-    (ownerPin archive owners) first rest (fun _ _ _ => []) db actual
+  obtain ⟨base,model,_,_,_,_⟩ :=
+    registryFor_sourceModel_usesDeclarations archive reference first rest owners indexed db built
+  exact ⟨base,model⟩
 
 /-- The exact checked exported-name lookup of the successful owner-index
 registry, before any selected target occurrence is materialized. -/

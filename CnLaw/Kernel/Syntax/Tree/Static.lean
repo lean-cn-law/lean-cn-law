@@ -24,6 +24,81 @@ def Cursor.at? (s : Selected db key) (id : Nat) : Option (Cursor s) :=
   | none => none
   | some node => some ⟨id,node,h⟩
 
+/-- Transport an already checked raw index occurrence to this very
+selection. No source, edition, node or resolution is synthesized. -/
+def Cursor.fromIndex (s : Selected db key) (index : Index Label Value)
+    (same : s.record.tree.index = index) (id : Nat) (node : Occurrence Label Value)
+    (located : index.nodes[id]? = some node) : Cursor s :=
+  ⟨id,node,by rw [same]; exact located⟩
+
+/-- The already located source cursor is exactly the ordinary indexed
+lookup. This is also the primitive used by proof-only source evidence. -/
+theorem Cursor.at_exact (cursor : Cursor selected) :
+    Cursor.at? selected cursor.id = some cursor := by
+  cases cursor with
+  | mk id node located =>
+    simp only [Cursor.at?]
+    split
+    · rename_i missing
+      rw [located] at missing
+      contradiction
+    · rename_i actual actualLocated
+      have equal := Option.some.inj (actualLocated.symm.trans located)
+      subst actual
+      rfl
+
+/-- A proved field of the same actual raw occurrence can be transported
+to an existing selected cursor without reducing a concrete legal record. -/
+theorem Cursor.field_fromLocated {A : Type} (cursor : Cursor selected)
+    (node : Occurrence Label Value)
+    (located : selected.record.tree.index.nodes[cursor.id]? = some node)
+    (field : Occurrence Label Value → A) (expected : A)
+    (actual : field node = expected) : field cursor.node = expected := by
+  have equal : cursor.node = node := Option.some.inj (cursor.located.symm.trans located)
+  exact (congrArg field equal).trans actual
+
+/-- Within one real Selected record, an index identifies at most one
+cursor. Equal spelling or a cursor from another selection is insufficient. -/
+theorem Cursor.eq_of_id (left right : Cursor selected) (same : left.id = right.id) :
+    left = right := by
+  cases left with
+  | mk leftId leftNode leftLocated =>
+    cases right with
+    | mk rightId rightNode rightLocated =>
+      change leftId = rightId at same
+      subst rightId
+      have nodes := Option.some.inj (leftLocated.symm.trans rightLocated)
+      subst rightNode
+      rfl
+
+/-- Transport the ordinary indexed cursor lookup from exact raw node reads.
+All actual rows and indices are preserved in order, and a missing index
+cannot be substituted by a different source row. -/
+theorem Selected.cursors_fromNodes (s : Selected db key)
+    (ids : List Nat) (rows : List (Occurrence Label Value))
+    (data : ids.mapM (fun i => s.record.tree.index.nodes[i]?) = some rows) :
+    ∃ cursors : List (Cursor s), ids.mapM (Cursor.at? s) = some cursors ∧
+      cursors.map (·.id) = ids ∧ cursors.map (·.node) = rows := by
+  induction ids generalizing rows with
+  | nil =>
+    simp at data
+    subst rows
+    exact ⟨[],rfl,rfl,rfl⟩
+  | cons i rest ih =>
+    cases found : s.record.tree.index.nodes[i]? with
+    | none => simp [List.mapM_cons,found] at data
+    | some node =>
+      cases tail : rest.mapM (fun j => s.record.tree.index.nodes[j]?) with
+      | none => simp [List.mapM_cons,found,tail] at data
+      | some raw =>
+        have rowEq : node :: raw = rows := by simpa [List.mapM_cons,found,tail] using data
+        obtain ⟨cursors,read,idsExact,nodesExact⟩ := ih raw tail
+        let cursor : Cursor s := ⟨i,node,found⟩
+        have current : Cursor.at? s i = some cursor := cursor.at_exact
+        refine ⟨cursor :: cursors,?_,?_,?_⟩
+        · simp [List.mapM_cons,current,read]
+        · simp [cursor,idsExact]
+        · simp [cursor,nodesExact,rowEq]
 /-- The parent column is built once with the checked selected source tree.
 The final root and an out-of-range id have no parent. -/
 def Cursor.parent? (c : Cursor selected) : Option (Cursor selected) := do
@@ -33,6 +108,29 @@ def Cursor.parent? (c : Cursor selected) : Option (Cursor selected) := do
 def Cursor.children (c : Cursor selected) : Option (List (Cursor selected)) :=
   c.node.children.mapM (Cursor.at? selected)
 
+private theorem cursorsAtExact (children : List (Cursor selected)) :
+    (children.map (·.id)).mapM (Cursor.at? selected) = some children := by
+  induction children with
+  | nil => rfl
+  | cons child rest ih =>
+    simp [List.mapM_cons,child.at_exact,ih,bind,Option.bind] <;> rfl
+
+/-- Checked source child positions produce exactly these already
+located cursors. The original children reader remains the only walk. -/
+theorem Cursor.children_fromExact (parent : Cursor selected)
+    (children : List (Cursor selected))
+    (geometry : parent.node.children = children.map (·.id)) :
+    parent.children = some children := by
+  unfold Cursor.children
+  rw [geometry]
+  exact cursorsAtExact children
+
+/-- The real checked parent column proves the original selected parent
+lookup; no caller-provided alternative parent is permitted. -/
+theorem Cursor.parent_fromExact (child parent : Cursor selected)
+    (actual : ParentColumn.at? selected.record.tree.index.parents child.id = some parent.id) :
+    child.parent? = some parent := by
+  simp [Cursor.parent?,actual,parent.at_exact,bind,Option.bind]
 def Cursor.role (c : Cursor selected) (relation : UD.DepRel) : Option (Cursor selected) := do
   let [child] := (← c.children).filter (·.node.row.grammar.dependency == some relation) | none
   return child
@@ -838,6 +936,26 @@ private theorem Cursor.head_ofLocal (c : Cursor source)
   simp [Cursor.head,Std.Legacy.Range.forIn_eq_forIn_range',Std.Legacy.Range.size,
     List.range'_succ,List.forIn_cons,stop] <;> rfl
 
+/-- Two exact iterations of the ordinary head walk: a local unmodeled
+constituent with one legitimate head child, whose actual payload is direct.
+No arbitrary descendant, dependent or local declaration is bypassed. -/
+theorem Cursor.head_fromUniqueDirectChild (c child : Cursor source)
+    (fuel : 2 ≤ c.id - c.node.start + 1)
+    (noDirect : c.node.row.value.isSome = false)
+    (noReferences : c.node.row.grammar.references = [])
+    (parts : List (Cursor source)) (actualParts : c.children = some parts)
+    (unique : parts.filter (fun part =>
+      let g := part.node.row.grammar
+      g.dependency.isNone && !g.adjunction &&
+        ![UD.UPOS.PUNCT,.CCONJ,.PART].contains g.pos) = [child])
+    (direct : child.node.row.value.isSome = true) : c.head = some child := by
+  obtain ⟨remaining,extent⟩ := Nat.exists_eq_add_of_le fuel
+  have steps : c.id - c.node.start + 1 = remaining + 2 := by omega
+  simp at unique
+  simp [Cursor.head,Std.Legacy.Range.forIn_eq_forIn_range',Std.Legacy.Range.size,
+    steps,Nat.add_assoc,List.range'_succ,List.forIn_cons,noDirect,noReferences,
+    namedCitations,actualParts,unique,direct] <;> rfl
+
 theorem Cursor.head_fromDirect (c : Cursor source) (present : c.node.row.value.isSome = true) :
     c.head = some c :=
   c.head_ofLocal (by simp [present])
@@ -973,6 +1091,23 @@ def Cursor.roleMeaningsIn (nodes : List (Cursor source)) (role : UD.DepRel)
     return entries.flatten
   return groups.flatten
 
+/-- Reuse a verified local payload at its actual terminal role
+occurrence in the original role reader. The caller's predicate still
+decides whether the typed meaning is retained. -/
+theorem Cursor.roleMeaningsIn_directLeaf (c : Cursor source) (role : UD.DepRel)
+    (accept : SourceAtomicMeaning → Bool) (value : SourcePayloadBinding)
+    (dependency : c.node.row.grammar.dependency = some role)
+    (terminal : c.node.children = [])
+    (declared : c.node.row.value.isSome = true)
+    (resolved : c.semanticPayloads = .ok [value]) :
+    Cursor.roleMeaningsIn [c] role accept =
+      .ok (([value].filter (fun binding => binding.meaning.any accept)).map
+        (fun binding => (c,binding))) := by
+  have children : c.children = some [] := by simp [Cursor.children,terminal]
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  simp [Cursor.roleMeaningsIn,Cursor.localRolePayloads,dependency,children,declared,
+    resolved,List.mapM_cons,pureOk,bind,Except.bind] <;> rfl
+
 def Cursor.uniqueRoleMeaningIn (nodes : List (Cursor source)) (role : UD.DepRel)
     (accept : SourceAtomicMeaning → Bool) : Except Failure (Option (Cursor source × SourcePayloadBinding)) := do
   match ← Cursor.roleMeaningsIn nodes role accept with
@@ -1016,6 +1151,20 @@ def Cursor.modality (c : Cursor source) : Option NKind := do
   | some (.modality kind) | some (.simpleEffect kind) | some (.relationalEffect kind _) => some kind
   | _ => none
 
+/-- Exact selected head payload supplies the same modality for its
+governing syntactic constituent. No default inference from a nearby word. -/
+theorem Cursor.modality_fromHeadDirectPayload (c head : Cursor source)
+    (value : SourcePayloadBinding) (kind : NKind)
+    (actualHead : c.head = some head)
+    (aliases : (head.node.row.grammar.references.filterMap fun link =>
+      match link with | .alias n .. => some n | _ => none) = [])
+    (direct : head.node.row.value = some [value])
+    (meaning : value.meaning = some (.modality kind)) : c.modality = some kind := by
+  have payload := c.semanticPayloads_fromDirect head value actualHead aliases direct
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  simp [Cursor.modality,Cursor.binding,Cursor.bound,payload,meaning,Except.toOption,
+    pureOk,bind,Except.bind,Option.bind] <;> rfl
+
 /-- Read an explicitly modeled modality from the same actual direct payload.
 The local head and absence of alias evidence are required; no registry
 model, additional candidate, or inferred effect can replace the payload. -/
@@ -1026,10 +1175,7 @@ theorem Cursor.modality_fromDirectPayload (c : Cursor source) (value : SourcePay
     (direct : c.node.row.value = some [value])
     (meaning : value.meaning = some (.modality kind)) : c.modality = some kind := by
   have head := c.head_fromDirect (by rw [direct]; rfl)
-  have payload := c.semanticPayloads_fromDirect c value head aliases direct
-  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
-  simp [Cursor.modality,Cursor.binding,Cursor.bound,payload,meaning,Except.toOption,
-    pureOk,bind,Except.bind,Option.bind] <;> rfl
+  exact c.modality_fromHeadDirectPayload c value kind head aliases direct meaning
 
 def Cursor.operation (c : Cursor source) : Except Failure SourceOperation := do
   let some (.operation op) := (← c.bound).meaning | throw .missingField
@@ -1915,6 +2061,32 @@ theorem registry_sourceOwners_exact (reference : E → Option Edition.Reference)
             rfl
     · simp [registry,registryUsing,instrument,bind,Except.bind] at built
 
+/-- The exact registered source base is preserved by construction. The model
+and source-owner callbacks are the only replaced fields. -/
+private theorem registry_fromComponents_exact {E : Type}
+    (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (pin : ProvisionId → E → Option Site) (first : Article E Label Bindings)
+    (rest : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (table : Definitions E) (exports : Exports E) (scopes : Scopes)
+    (entries : List (List (Entry E Label Bindings))) (base db : Registry E)
+    (instrument : (first :: rest).all (·.instrument == first.instrument) = true)
+    (declared : declarations (first :: rest) = .ok (table,exports,scopes))
+    (sourceEntries : (first :: rest).mapM (·.entries pin) = .ok entries)
+    (registered : register reference corpus entries.flatten (registryTargets exports scopes targets) = .ok base)
+    (built : registry reference corpus pin (first :: rest) targets = .ok db) :
+    db = { base with
+      model := @resolveDefinition E first.domain.equal base scopes table
+      modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal base scopes table)
+      sourceOwners := addressOwnerLookup (first :: rest) } := by
+  simp [registry,registryUsing,rawDeclarationReaders,instrument,declared,sourceEntries,registered,bind,Except.bind] at built
+  change Except.ok { base with
+    model := @resolveDefinition E first.domain.equal base scopes table
+    modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal base scopes table)
+    sourceOwners := addressOwnerLookup (first :: rest) } = Except.ok db at built
+  exact (Except.ok.inj built).symm
+
 /-- The actual model callback is the same checked resolver over the registered
 source base and actual declarations. A record certificate cannot be mistaken
 for a proof that an arbitrary role binding resolved. -/
@@ -1932,14 +2104,8 @@ theorem registry_model_fromComponents {E : Type}
     (registered : register reference corpus entries.flatten (registryTargets exports scopes targets) = .ok base)
     (built : registry reference corpus pin (first :: rest) targets = .ok db) :
     db.model = @resolveDefinition E first.domain.equal base scopes table := by
-  simp [registry,registryUsing,rawDeclarationReaders,instrument,declared,sourceEntries,registered,bind,Except.bind] at built
-  change Except.ok { base with
-    model := @resolveDefinition E first.domain.equal base scopes table
-    modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal base scopes table)
-    sourceOwners := addressOwnerLookup (first :: rest) } = Except.ok db at built
-  have exactDb := Except.ok.inj built
-  subst db
-  rfl
+  rw [registry_fromComponents_exact reference corpus pin first rest targets table exports scopes
+    entries base db instrument declared sourceEntries registered built]
 
 /-- One checked atomic resolution lifts to the same top-level model payload.
 The actual fuel and visited set are unchanged. -/
@@ -1963,14 +2129,16 @@ def modelFromDeclarations {E : Type} (base : Registry E)
 /-- An actual successful registry uses precisely the same resolver over its
 registered source base. This separates proofs of local declared atoms/aliases
 from normalization of the whole source registry. -/
-theorem registry_model_usesDeclarations {E : Type}
+theorem registry_sourceModel_usesDeclarations {E : Type}
     (reference : E → Option Edition.Reference)
     (corpus : ProvisionId → Edition.Reference → Option Site)
     (pin : ProvisionId → E → Option Site) (first : Article E Label Bindings)
     (rest : List (Article E Label Bindings))
     (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
     (db : Registry E) (built : registry reference corpus pin (first :: rest) targets = .ok db) :
-    ∃ base, db.model = modelFromDeclarations base first rest := by
+    ∃ base, db.model = modelFromDeclarations base first rest ∧
+      base.reference = db.reference ∧ base.record = db.record ∧
+      base.corpus = db.corpus ∧ base.targets = db.targets := by
   by_cases instrument : (first :: rest).all (·.instrument == first.instrument) = true
   · cases declared : declarations (first :: rest) with
     | error issue => simp [registry,registryUsing,instrument,declared,bind,Except.bind] at built
@@ -1982,12 +2150,27 @@ theorem registry_model_usesDeclarations {E : Type}
         cases registered : register reference corpus rows.flatten (registryTargets exports scopes targets) with
         | error issue => simp [registry,registryUsing,rawDeclarationReaders,instrument,declared,entries,registered,bind,Except.bind] at built
         | ok base =>
-          refine ⟨base,?_⟩
-          rw [registry_model_fromComponents reference corpus pin first rest targets table exports scopes
+          rw [registry_fromComponents_exact reference corpus pin first rest targets table exports scopes
             rows base db instrument declared entries registered built]
+          refine ⟨base,?_,rfl,rfl,rfl,rfl⟩
           funext caller edition name
           simp [modelFromDeclarations,declared,bind,Except.bind] <;> rfl
   · simp [registry,registryUsing,instrument,bind,Except.bind] at built
+
+/-- An actual successful registry uses precisely the same resolver over its
+registered source base. This separates proofs of local declared atoms/aliases
+from normalization of the whole source registry. -/
+theorem registry_model_usesDeclarations {E : Type}
+    (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (pin : ProvisionId → E → Option Site) (first : Article E Label Bindings)
+    (rest : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (db : Registry E) (built : registry reference corpus pin (first :: rest) targets = .ok db) :
+    ∃ base, db.model = modelFromDeclarations base first rest := by
+  obtain ⟨base,model,_,_,_,_⟩ :=
+    registry_sourceModel_usesDeclarations reference corpus pin first rest targets db built
+  exact ⟨base,model⟩
 
 /-- The actual declaration-target projection for proofs. This uses the
 same scoped exported-name lookup as the production registry, and preserves
@@ -2098,6 +2281,37 @@ theorem modelFromDeclarations_fromProjectedDirect {E : Type} (base : Registry E)
   have found := Except.ok.inj ((projectedModelDefinitions_exact _ _ _ _ declared caller edition resolved).symm.trans atom)
   have read := @resolveAtom_fromDirect E first.domain.equal base edition scopes table caller owner
     written resolved {} table.size value scopeExact (by rw [Std.TreeSet.contains_emptyc]; decide) found
+  have model := @resolveDefinition_fromAtom E first.domain.equal base scopes table caller edition written value read
+  simpa [modelFromDeclarations,declared,bind,Except.bind] using model
+
+/-- A named citation is not an alias to an arbitrary atom. Preserve the
+actual source-base selection, named source occurrence, exported resolution,
+and exact direct target payload when composing its projected declaration. -/
+theorem modelFromDeclarations_fromProjectedCitation {E : Type} (base : Registry E)
+    (first : Article E Label Bindings) (rest : List (Article E Label Bindings))
+    (caller owner : ProvisionId) (edition : E) (written resolved localName term : Lean.Name)
+    (value : SourcePayloadBinding) (ref : Edition.Reference)
+    (origin : Selected base owner) (hit : Hit origin localName)
+    (citation : Reference hit.cursor term) (head : Cursor citation.target)
+    (geometry : declarationGeometryValid (first :: rest) = true)
+    (lookup : projectedModelName (first :: rest) caller written = .ok resolved)
+    (declaration : projectedModelDefinitions (first :: rest) caller edition resolved =
+      .ok [(owner,.citation localName term)])
+    (referenced : base.reference edition = some ref)
+    (selected : select base owner (.unique edition ref) = .ok origin)
+    (located : query origin localName = .ok hit)
+    (cited : letI : DecidableEq E := first.domain.equal; hit.cursor.resolve term = .ok citation)
+    (lexical : citation.origin.head = some head)
+    (binding : head.node.row.value = some [value])
+    (noAliases : (head.node.row.grammar.references.filterMap fun link =>
+      match link with | .alias n .. => some n | _ => none) = []) :
+    modelFromDeclarations base first rest caller edition written = .ok [value] := by
+  obtain ⟨⟨table,exports,scopes⟩,declared⟩ := declarations_complete (first :: rest) geometry
+  have scopeExact := Except.ok.inj ((projectedModelName_exact _ _ _ _ declared caller written).symm.trans lookup)
+  have found := Except.ok.inj ((projectedModelDefinitions_exact _ _ _ _ declared caller edition resolved).symm.trans declaration)
+  have read := @resolveAtom_fromDirectCitation E first.domain.equal base edition scopes table
+    caller owner written resolved localName term {} table.size value ref origin hit citation head
+    scopeExact (by rw [Std.TreeSet.contains_emptyc]; decide) found referenced selected located cited lexical binding noAliases
   have model := @resolveDefinition_fromAtom E first.domain.equal base scopes table caller edition written value read
   simpa [modelFromDeclarations,declared,bind,Except.bind] using model
 

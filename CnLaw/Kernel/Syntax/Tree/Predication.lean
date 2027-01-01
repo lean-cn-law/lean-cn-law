@@ -528,6 +528,85 @@ theorem predicateWalkStep_subjectlessSentence (verb current parent punctuation :
     Cursor.governingPredicateProjection,Cursor.localAuxiliaryModal,governingModal,
     List.forIn_cons,guard,bind,Except.bind,Option.bind,pureOk,preserved] <;> rfl
 
+-- The initial step of an actual lexical predicate with a single
+-- preposed adverb and direct object. Even this ordinary shape must
+-- successfully run the original role reader on the actual adverb;
+-- its source identity and original scope are retained.
+theorem predicateWalkStep_initialObjectAndAdverb (verb parent marker target : Cursor s)
+    (verbCategory : verb.node.row.grammar.category = .lex .VERB)
+    (verbDependency : verb.node.row.grammar.dependency = none)
+    (verbAdjunction : verb.node.row.grammar.adjunction = false)
+    (noController : verb.node.row.grammar.details.controlledSubjectFrom = none)
+    (noModal : verb.annotatedModal = false)
+    (parentFound : verb.parent? = some parent)
+    (parentCategory : parent.node.row.grammar.category = .lex .VERB)
+    (children : parent.children = some [marker,verb,target])
+    (markerCategory : marker.node.row.grammar.category = .lex .ADV)
+    (markerDependency : marker.node.row.grammar.dependency = some .advmod)
+    (markerAdjunction : marker.node.row.grammar.adjunction = false)
+    (targetCategory : target.node.row.grammar.category = .lex .NOUN)
+    (targetDependency : target.node.row.grammar.dependency = some .obj)
+    (targetAdjunction : target.node.row.grammar.adjunction = false)
+    (markers : List (Cursor s × SourcePayloadBinding))
+    (roleRead : Cursor.roleMeaningsIn [marker] .advmod
+      (fun meaning => meaning.isPredicateMarker || meaning.isLinguisticModal) = .ok markers) :
+    predicateWalkStep verb none true none true ⟨verb,none,none,none,[],[],[]⟩ =
+      .ok (.inl ⟨parent,none,some target,none,[],[],[marker]⟩) := by
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  cases markers <;>
+    simp [predicateWalkStep,verbCategory,verbDependency,verbAdjunction,noController,noModal,
+      parentFound,parentCategory,children,markerCategory,markerDependency,markerAdjunction,
+      targetCategory,targetDependency,targetAdjunction,roleRead,Cursor.governingPredicateProjection,
+      Cursor.localAuxiliaryModal,List.forIn_cons,pureOk,bind,Except.bind] <;> rfl
+
+-- A projection step through an actual non-clausal owner with a prior
+-- non-adjoined constituent, separate punctuation and its current direct
+-- verbal projection. No new role or object can be introduced by these
+-- three actual non-argument children; a local modal must still be unique.
+theorem predicateWalkStep_rightProjection (verb left punctuation current parent : Cursor s)
+    (controlled object modal : Option (Cursor s)) (scopes obliques roleNodes : List (Cursor s))
+    (currentCategory : current.node.row.grammar.category = .lex .VERB)
+    (currentDependency : current.node.row.grammar.dependency = none ∨
+      current.node.row.grammar.dependency = some .conj)
+    (currentAdjunction : current.node.row.grammar.adjunction = false)
+    (noController : current.node.row.grammar.details.controlledSubjectFrom = none)
+    (freshModal : current.annotatedModal = true → modal = none)
+    (parentFound : current.parent? = some parent)
+    (parentCategory : parent.node.row.grammar.category = .lex .VERB)
+    (children : parent.children = some [left,punctuation,current])
+    (leftDependency : left.node.row.grammar.dependency = none)
+    (leftAdjunction : left.node.row.grammar.adjunction = false)
+    (leftAuxiliary : left.localAuxiliaryModal = false)
+    (punctuationCategory : punctuation.node.row.grammar.category = .lex .PUNCT)
+    (punctuationDependency : punctuation.node.row.grammar.dependency = none)
+    (punctuationAdjunction : punctuation.node.row.grammar.adjunction = false) :
+    predicateWalkStep verb none true none true
+      ⟨current,controlled,object,modal,scopes,obliques,roleNodes⟩ =
+      .ok (.inl ⟨parent,controlled,object,(if current.annotatedModal then some current else modal),
+        scopes,obliques,roleNodes⟩) := by
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  have currentAux : current.localAuxiliaryModal = false := by
+    rcases currentDependency with dep | dep <;>
+      simp [Cursor.localAuxiliaryModal,currentCategory,dep]
+  have punctuationAux : punctuation.localAuxiliaryModal = false := by
+    simp [Cursor.localAuxiliaryModal,punctuationCategory,punctuationDependency]
+  rcases currentDependency with currentDep | currentDep <;>
+    by_cases localModal : current.annotatedModal = true
+  all_goals
+    first
+    | have absent := freshModal localModal
+      simp [predicateWalkStep,currentCategory,currentDep,currentAdjunction,noController,localModal,absent,
+        parentFound,parentCategory,children,leftDependency,leftAdjunction,leftAuxiliary,
+        punctuationCategory,punctuationDependency,punctuationAdjunction,
+        Cursor.governingPredicateProjection,currentAux,punctuationAux,List.forIn_cons,pureOk,
+        bind,Except.bind] <;> rfl
+    | have absent : current.annotatedModal = false := by simpa using localModal
+      simp [predicateWalkStep,currentCategory,currentDep,currentAdjunction,noController,absent,
+        parentFound,parentCategory,children,leftDependency,leftAdjunction,leftAuxiliary,
+        punctuationCategory,punctuationDependency,punctuationAdjunction,
+        Cursor.governingPredicateProjection,currentAux,punctuationAux,List.forIn_cons,pureOk,
+        bind,Except.bind] <;> rfl
+
 -- Proof rules for the actual step sequence. Neither rule supplies a
 -- transition; the premise is the checked original predicateWalkStep.
 theorem predicateWalk_fromDone (verb : Cursor s) (boundary : Option (Cursor s))
