@@ -89,6 +89,8 @@ boundary together. It is not a source or artifact certificate. -/
 structure DiscoveredHeader where
   imports : Array Import
   headerBytes : Nat
+  /-- Lean frontend reuse excludes only the final parsed trailing trivia. -/
+  reuseBytes : Nat
 
 private def discoverHeader (env : Environment) (expected : Option (Array Import))
     (path s : String) : IO (Option DiscoveredHeader) := do
@@ -99,7 +101,12 @@ private def discoverHeader (env : Environment) (expected : Option (Array Import)
       !(expected.all (· == imports)) then return none
   unless imports.any (fun dep => dep.module == `CnLaw.Kernel.Syntax.Article) do return none
   match parseFile env none input ps msgs with
-  | .ok _ => return some ⟨imports,ps.pos.byteIdx⟩
+  | .ok _ =>
+    -- Same source-info convention as Lean.Language.Lean.process. Keep the
+    -- complete raw parser extent separately for source authentication.
+    let reuse := (header.raw.unsetTrailing.getTailPos?).map (·.byteIdx)
+    let n := reuse.getD ps.pos.byteIdx
+    return some ⟨imports,ps.pos.byteIdx,if 0 < n && n ≤ ps.pos.byteIdx then n else ps.pos.byteIdx⟩
   | .error _ => return none
 
 /-- Automatic eligibility for the official header-cache optimization only.

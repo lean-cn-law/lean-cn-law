@@ -47,8 +47,12 @@ supportInterpreter = true
         # distinct namespaces, private names, a numbered module path and proof.
         prefix='import Lean.Elab.Frontend\n'
         names=['A','12-Marked','C'];values=[3,4,5];modules=['Trial.A','Trial.«12-Marked»','Trial.C']
+        # Real independent source files sharing the same trimmed syntax,
+        # with different raw trailing whitespace. All three are still
+        # independently ordinarily compiled and compared in the --ab lane.
+        actual_headers={stem:prefix+suffix for stem,suffix in zip(names,['','\n',' \t\n'])}
         for stem,value,n in zip(names,values,['A','Marked','C']):
-            (fixture/f'Trial/{stem}.lean').write_text(prefix+f'namespace Trial{n}\ndef a : Nat := {value}\nprivate def b := a + 2\ntheorem good : b = {value+2} := rfl\nend Trial{n}\n')
+            (fixture/f'Trial/{stem}.lean').write_text(actual_headers[stem]+f'namespace Trial{n}\ndef a : Nat := {value}\nprivate def b := a + 2\ntheorem good : b = {value+2} := rfl\nend Trial{n}\n')
         (fixture/'Trial/Bad.lean').write_text(prefix+'namespace TrialBad\ndef a : Nat := 5\nprivate def b := a + 2\ntheorem bad : b = 8 := rfl\nend TrialBad\n')
         env={**os.environ,'LEAN_NUM_THREADS':'2'}
         # Do not carry the real legal workspace's search paths or snapshot
@@ -61,8 +65,11 @@ supportInterpreter = true
         def setup(stem):return fixture/f'.lake/build/ir/Trial/{stem}.setup.json'
         original={str(p):compiler.h(p) for stem in names for p in artifacts(stem).values()};paths=[fixture/f'Trial/{n}.lean' for n in names]
         native=fixture/'.lake/build/bin/resident-pilot';loader=fixture/'.lake/build/bin/native-lake';private=base/'job';private.mkdir(mode=0o700);relay_source=base/'resident_relay.c';relay_source.write_bytes(source['scripts/verification/static_header/resident_relay.c']);shim=private/'compile';relay=job.build_relay(relay_source,shim,source_sha['scripts/verification/static_header/resident_relay.c'])
-        headers={str(f):dict(imports=['Lean.Elab.Frontend'],headerBytes=len(prefix.encode()),rawSHA=hashlib.sha256(prefix.encode()).hexdigest()) for f in paths}
-        policy=dict(lean=str(lean),lean_sha=compiler.h(lean),root=str(fixture),job=job.fingerprint([commit,source_sha]),ab=True,headers=headers,sources={str(f):compiler.h(f) for f in paths},resident=dict(native=str(native),sha=compiler.h(native),workers=1,**relay));(private/'policy.json').write_text(json.dumps(policy));(private/'names').write_text('\n'.join(f.relative_to(fixture).as_posix() for f in paths)+'\n')
+        trimmed=prefix.rstrip().encode()
+        headers={str(f):dict(imports=['Lean.Elab.Frontend'],headerBytes=len(actual_headers[f.stem].encode()),
+                    rawSHA=hashlib.sha256(actual_headers[f.stem].encode()).hexdigest(),
+                    reuseBytes=len(trimmed),reuseSHA=hashlib.sha256(trimmed).hexdigest()) for f in paths}
+        policy=dict(lean=str(lean),lean_sha=compiler.h(lean),root=str(fixture),job=job.fingerprint([commit,source_sha]),ab=True,trimmedHeaderReuse=True,headers=headers,sources={str(f):compiler.h(f) for f in paths},resident=dict(native=str(native),sha=compiler.h(native),workers=1,**relay));(private/'policy.json').write_text(json.dumps(policy));(private/'names').write_text('\n'.join(f.relative_to(fixture).as_posix() for f in paths)+'\n')
         # Actual Lake independently rejects even a well-formed but wrong
         # compiler receipt before clearing any ordinary output or using a shim.
         (private/'policy.json').write_text(json.dumps(dict(policy,lean=str(native))))

@@ -22,6 +22,12 @@ on:
         default: false
         type: boolean
 
+      history_full_ab:
+        description: "Reviewed full cold history ordinary vs candidate resident comparison; requires history resident and exact SHA"
+        required: false
+        default: false
+        type: boolean
+
       semantic_audit_sha:
         description: "Reviewed exact commit SHA for registered Lean audit qualification (optional)"
         required: false
@@ -142,6 +148,7 @@ jobs:
     env:
       APPROVED_HISTORY_SHA: ${{ inputs.history_audit_sha }}
       CNLAW_HISTORY_RESIDENT: ${{ inputs.history_resident }}
+      CNLAW_HISTORY_FULL_AB: ${{ inputs.history_full_ab }}
     steps:
       - uses: actions/checkout@v5
         with:

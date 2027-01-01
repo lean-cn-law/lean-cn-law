@@ -97,6 +97,38 @@ with tempfile.TemporaryDirectory() as folder:
     except RuntimeError:pass
     else:raise AssertionError('body drift accepted')
 print('Streaming offsets, partial marker, UTF-8, invalid extents and source drift passed')
+with tempfile.TemporaryDirectory() as folder:
+    j.root=Path(folder).resolve()
+    prefix=b'actual import bytes'
+    raws=[prefix+b'\n',prefix+b'\n\n',prefix+b' /- different doc -/\n',b'other import bytes\n']
+    chosen=[];files={}
+    for i,raw in enumerate(raws):
+        source=j.root/f'Case{i}.lean';source.write_bytes(raw+b'body')
+        files[str(source)]=j.h(source)
+        chosen.append(dict(path=source.name,imports=['A'] if i<3 else ['B'],
+                           headerBytes=len(raw),reuseBytes=len(prefix)))
+    receipts=j.headers_for(chosen,files)
+    keys=[m.header_reuse_key(receipts[str(j.root/row['path'])]) for row in chosen]
+    assert keys[0]==keys[1] and keys[0]!=keys[2] and keys[0]!=keys[3]
+    assert len(j.grouped(chosen,receipts,resident=True))==3
+    assert len(j.grouped(chosen,receipts))==4
+    # The production default remains exact, even though the detector
+    # now supplies a candidate trimmed extent.
+    assert m.full_header_key(receipts[str(j.root/chosen[0]['path'])]) != m.full_header_key(receipts[str(j.root/chosen[1]['path'])])
+    first=receipts[str(j.root/chosen[0]['path'])]
+    assert m.verified_header_reuse(raws[0]+b'body',first)==keys[0]
+    assert m.verified_header_reuse(raws[1]+b'body',first)==keys[0]  # body is separately source-sealed
+    assert m.verified_header_reuse(prefix+b'X'+b'body',first) is None
+    malformed=dict(first,reuseBytes=0)
+    try:m.header_reuse_key(malformed)
+    except RuntimeError:pass
+    else:raise AssertionError('invalid trimmed extent accepted')
+    # A malicious receipt cannot hide comment bytes from the reuse digest.
+    doc=dict(receipts[str(j.root/chosen[2]['path'])],reuseBytes=len(prefix),
+             reuseSHA=hashlib.sha256(prefix).hexdigest())
+    assert m.verified_header_reuse(raws[2]+b'body',doc) is None
+print('Native reported tail whitespace grouping, raw seal and differing doc/import controls passed')
+
 
 # The actual detector's installation and executable must agree. Reject
 # malformed, wrong-runtime, non-executable, and changed binary receipts

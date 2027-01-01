@@ -56,7 +56,14 @@ def headers_for(chosen, files):
         check(hashlib.sha256(raw).hexdigest()==files[str(path)],'source drift after discovery')
         n=item['headerBytes']
         check(type(n) is int and 0<n<=len(raw),'invalid parser byte extent')
-        headers[str(path)]=dict(imports=item['imports'],headerBytes=n,rawSHA=hashlib.sha256(raw[:n]).hexdigest())
+        # Native actual parser reports the end of the trimmed syntax. Only
+        # whitespace may be excluded by this host; any comments or other
+        # trailing bytes retain the original full exact-header grouping.
+        reuse=item.get('reuseBytes',n)
+        check(type(reuse) is int and 0<reuse<=n,'invalid parser reuse extent')
+        if any(c not in b' \t\r\n' for c in raw[reuse:n]):reuse=n
+        headers[str(path)]=dict(imports=item['imports'],headerBytes=n,rawSHA=hashlib.sha256(raw[:n]).hexdigest(),
+                                reuseBytes=reuse,reuseSHA=hashlib.sha256(raw[:reuse]).hexdigest())
     return headers
 
 def manifest(candidates=None):
@@ -115,11 +122,14 @@ def discover(possible,files,private,env,run_native):
     check(len(chosen)==len(set(x['path'] for x in chosen)),'duplicate source')
     return chosen,headers_for(chosen,files),compiler
 
-def grouped(chosen,headers):
+def grouped(chosen,headers,*,resident=False):
+    sys.path.insert(0,str(tools))
+    import compiler
     cohorts={}
     for x in chosen:
         header=headers[str(root/x['path'])]
-        cohorts.setdefault(fingerprint([x['imports'],header['rawSHA']]),[]).append(x)
+        identity=compiler.header_reuse_key(header) if resident else [x['imports'],header['rawSHA']]
+        cohorts.setdefault(fingerprint(identity),[]).append(x)
     return cohorts
 
 def large_cohorts(cohorts):
@@ -144,7 +154,7 @@ def resident_cpu_limit():
     import resident_broker
     return resident_broker.cpu_capacity(maximum=3)
 
-def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,compiler,workers=2):
+def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,compiler,workers=2,trim_header=False):
     # Same exact compiler adapter and same already-qualified private broker.
     # The actual Lake launcher owns all output, traces and build hashes.
     prepared_start=time.monotonic()
@@ -155,6 +165,8 @@ def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,
     policy=dict(lean=str(lean),lean_sha=compiler['sha'],root=str(root),job=fingerprint([seal,uuid.uuid4().hex]),ab=mode=="--ab",
                 headers={str(root/x['path']):headers[str(root/x['path'])] for x in chosen},
                 sources={str(root/x['path']):files[str(root/x['path'])] for x in chosen})
+    check(not trim_header or resident,'trimmed header requires resident mode')
+    if trim_header:policy['trimmedHeaderReuse']=True
     shim=private/'compile';env=dict(env)
     if resident:
         binary=root/'.lake/build/bin/cnlaw-static-resident'
@@ -250,7 +262,7 @@ def cold_receipts(paths,chosen,files,reports):
         else:warm+=1
     return dict(native_profile=native_phase_profile(reports),context_detail_seconds={k:sum(r["contextSeconds"][k] for r in reports) for k in ("resolve","region_prepare","other")},adapter_seconds={k:sum(r["adapterSeconds"][k] for r in reports) for k in ("context","queue","beforeLoad","afterLoad","outputs","other")},native_phase_seconds={k:sum(r["phaseNs"][i] for r in reports)/1e9 for i,k in enumerate(("frontend","olean","ilean","c"))},requested=len(paths),eligible=len(eligible),resident=len(names),ordinary_fallback=len(paths)-len(names),ordinary_comparisons=ordinary,warm_only=warm,trace_sha=fingerprint(traces),resident_receipts_sha=fingerprint(sorted(reports,key=lambda r:r['module'])),phase_seconds={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','resident')})
 
-def cold_resident_build(paths,run_native,*,approval,workers=2):
+def cold_resident_build(paths,run_native,*,approval,workers=2,trim_header=False):
     """Reviewed exact cold roster, no prewarmed or externally supplied native artifacts.
 
     Caller prepares actual dependencies, verifies absent outputs, then retains
@@ -260,6 +272,8 @@ def cold_resident_build(paths,run_native,*,approval,workers=2):
     check(os.name=='posix' and sys.version_info>=(3,11),'POSIX CI required')
     check(not any(os.getenv(k) for k in ('LEAN_PATH','LEAN_SRC_PATH','LEAN_OPTS','STATIC_JOB')),'start from clean shell')
     check((approval=="APPROVED_HISTORY_SHA" and os.getenv("CNLAW_HISTORY_RESIDENT")=="true") or (approval=="APPROVED_STATIC_HEADER_SHA" and os.getenv("CNLAW_DISPOSABLE_TRUSTED_JOB")=="1"),"explicit reviewed resident mode required")
+    check(not trim_header or (approval=="APPROVED_HISTORY_SHA" and os.getenv("CNLAW_HISTORY_FULL_AB")=="true"),
+          "trimmed header requires explicit reviewed full A/B")
     ctx=trusted_trial_context(os.environ,approval=approval)
     check(paths and len(paths)==len(set(paths)),'empty or duplicate cold source roster')
     started=time.monotonic();files=manifest();seal=fingerprint(files);initial_sealed=time.monotonic()
@@ -267,9 +281,9 @@ def cold_resident_build(paths,run_native,*,approval,workers=2):
     for p in paths:
         q=P(p);check(not q.is_absolute() and q.as_posix()==p and source_path_for_module(module_name_for_path(q)).as_posix()==p and str(root/q) in files,'unreviewed cold source')
     with tempfile.TemporaryDirectory(prefix='lean-local-') as temp:
-        private=P(temp).resolve();env=dict(os.environ,STATIC_JOB=str(private));chosen,headers,compiler=discover(paths,files,private,env,run_native);recognized=len(chosen);chosen=large_cohorts(grouped(chosen,headers));order=cold_order(paths,chosen)
+        private=P(temp).resolve();env=dict(os.environ,STATIC_JOB=str(private));chosen,headers,compiler=discover(paths,files,private,env,run_native);recognized=len(chosen);chosen=large_cohorts(grouped(chosen,headers,resident=trim_header));order=cold_order(paths,chosen)
         detection_done=time.monotonic()
-        launched=launch(private,env,files,seal,chosen,headers,order,'--cold',True,run_native,compiler,workers=workers)
+        launched=launch(private,env,files,seal,chosen,headers,order,'--cold',True,run_native,compiler,workers=workers,trim_header=trim_header)
         reports=[json.loads(q.read_bytes()) for q in private.glob('*.record.json')]
         receipt_started=time.monotonic()
         receipt=cold_receipts(paths,chosen,files,reports)

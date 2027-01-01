@@ -147,6 +147,77 @@ class HistoryQualificationTests(unittest.TestCase):
                     runner.measure_history_compilation([*authors,*support],root=root,resident=True)
                 self.assertEqual([c.args[0] for c in build.call_args_list],[[dep],[dep]])
 
+    def test_full_ab_actual_output_inventory_and_parity(self):
+        import tempfile
+        import json
+        from verification import history_qualification as runner
+        authors = ["CnLaw.Semantics.Example.One", "CnLaw.Semantics.Example.Two"]
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td).resolve()
+            def populate(synthetic=False):
+                for module in authors:
+                    stem = runner.source_path_for_module(module).with_suffix('').as_posix()
+                    for tree, suffix in (("lib/lean", ".olean"), ("lib/lean", ".ilean"),
+                                         ("lib/lean", ".trace"), ("ir", ".c"), ("ir", ".setup.json"),
+                                         ("ir", ".bc.hash"), ("lib/lean", ".ltar")):
+                        path = root / ".lake/build" / (tree+"/"+stem+suffix)
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_text(json.dumps({"synthetic":synthetic,"outputs":{"o":"actual"},"log":[
+                            {"level":"trace","message":".> LEAN_PATH=/sealed lean "+str(root/runner.source_path_for_module(module))+" --json"},
+                            {"level":"warning","message":"actual semantic warning"}]})
+                                        if suffix==".trace" else module+suffix)
+            populate(synthetic=True)
+            with self.assertRaisesRegex(ValueError, "compiler trace"):
+                runner.actual_author_outputs(authors, root=root)
+            populate()
+            ordinary = runner.actual_author_outputs(authors, root=root)
+            self.assertEqual(len(ordinary["artifacts"]), 6)
+            self.assertEqual(len(ordinary["traces"]), 2)
+            self.assertEqual(len(ordinary["inventory"]), 14)
+            backup = root/".lake"/"private"
+            backup.mkdir()
+            runner.preserve_author_outputs(authors, ordinary, backup, root=root)
+            self.assertEqual(sum(p.is_file() for p in backup.rglob("*")),14)
+            self.assertFalse(any(p.is_file() for p in (root/".lake/build").rglob("*")))
+            with self.assertRaisesRegex(ValueError, "missing actual author"):
+                runner.actual_author_outputs(authors, root=root)
+            populate()
+            actual = runner.actual_author_outputs(authors, root=root)
+            runner.require_ab_parity(ordinary, actual)
+            first = root/".lake/build"/next(iter(actual["artifacts"]))
+            first.write_bytes(b"changed compiler byte")
+            with self.assertRaisesRegex(ValueError, "artifacts differ"):
+                runner.require_ab_parity(ordinary, runner.actual_author_outputs(authors, root=root))
+            populate()
+            setup = next((root/".lake/build").rglob("*.setup.json"))
+            setup.write_bytes(b"wrong setup")
+            with self.assertRaisesRegex(ValueError, "setups differ"):
+                runner.require_ab_parity(ordinary, runner.actual_author_outputs(authors, root=root))
+            populate()
+            trace = next((root/".lake/build").rglob("*.trace"))
+            altered = json.loads(trace.read_bytes())
+            altered["log"][0]["message"] = altered["log"][0]["message"].replace(" lean ", " shim ")
+            trace.write_text(json.dumps(altered))
+            runner.require_ab_parity(ordinary, runner.actual_author_outputs(authors, root=root))
+            altered["log"][1]["message"] = "changed real warning"
+            trace.write_text(json.dumps(altered))
+            with self.assertRaisesRegex(ValueError, "diagnostics differ"):
+                runner.require_ab_parity(ordinary, runner.actual_author_outputs(authors, root=root))
+            populate()
+            first.unlink()
+            first.symlink_to(backup/next(iter(actual["artifacts"])))
+            with self.assertRaisesRegex(ValueError, "linked"):
+                runner.actual_author_outputs(authors, root=root)
+
+    def test_full_ab_requires_explicit_mode(self):
+        from verification import history_qualification as runner
+        for env, resident in (({}, False), ({}, True),
+                              ({"CNLAW_HISTORY_FULL_AB":"true"}, False)):
+            with patch.dict(os.environ, env, clear=True), patch.object(runner, "build") as build:
+                with self.assertRaisesRegex(ValueError, "explicit reviewed"):
+                    runner.measure_history_compilation(["Example.Article"], resident=resident, full_ab=True)
+                build.assert_not_called()
+
     def test_exact_official_dispatch_and_dirty_source_gate(self):
         from verification import history_qualification as runner
         sha = "a" * 40

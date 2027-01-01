@@ -15,7 +15,7 @@ def detect : CommandElabM Unit := do
     try
       let raw ← IO.FS.readFile file
       if let some actual ← CnLaw.Syntax.Static.Direct.discoverFile env file raw then
-        selected := selected.push (Json.mkObj [("path",toJson file),("imports",toJson actual.imports),("headerBytes",toJson actual.headerBytes)])
+        selected := selected.push (Json.mkObj [("path",toJson file),("imports",toJson actual.imports),("headerBytes",toJson actual.headerBytes),("reuseBytes",toJson actual.reuseBytes)])
     catch _ => pure ()
   for row in selected[:1] do
     let path ← match row.getObjValAs? String "path" with | .ok p => pure p | .error e => throwError e

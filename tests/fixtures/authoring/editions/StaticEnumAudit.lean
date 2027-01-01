@@ -106,6 +106,19 @@ private def retainedPacket : Bool := Id.run do
   let some actual ← discoverActual source | throwError "single header discovery rejected author"
   unless actual.imports == imports && some actual.headerBytes == (← discover source) do
     throwError "discovered header changed the expected import roster or byte extent"
+  let whitespace := source.replace "import CnLaw.Kernel.Syntax.Article\n"
+    "import CnLaw.Kernel.Syntax.Article\n\n"
+  let some shifted ← discoverActual whitespace | throwError "whitespace-only source rejected"
+  unless shifted.imports == actual.imports && shifted.headerBytes == actual.headerBytes + 1 &&
+      shifted.reuseBytes == actual.reuseBytes do
+    throwError "native parser did not preserve trimmed header boundary"
+  let importsChanged := source.replace "import CnLaw.Kernel.Syntax.Article\n"
+    "import CnLaw.Kernel.Syntax.Article\nimport Lean\n"
+  let some extra ← discoverActual importsChanged | throwError "changed import not recognized"
+  unless extra.imports != actual.imports && (← discover importsChanged).isNone do
+    throwError "changed import was accepted under old exact roster"
+  let optionsChanged := source.replace "formalized_article" "set_option pp.universes true in\nformalized_article"
+  unless (← discoverActual optionsChanged).isNone do throwError "extra command accepted"
   unless (← CnLaw.Syntax.Static.Direct.discoverCommand env #[] "probe.lean" source).isNone do
     throwError "wrong expected imports accepted"
   unless (← discoverActual (source ++ "@[static_article] def forged := a\n")).isNone do

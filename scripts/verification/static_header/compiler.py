@@ -65,6 +65,30 @@ def reader_trial(ab,seal,unlock):
         unlock()
     return trial
 
+def full_header_key(header):
+    return dict(imports=header["imports"],headerBytes=header["headerBytes"],rawSHA=header["rawSHA"])
+
+def header_reuse_key(header):
+    # Actual full source/header is still authenticated by resolve_context.
+    # Only parsed trailing ASCII whitespace can share a different extent.
+    # Older exact-header controls have no trimmed receipt and stay exact.
+    if 'reuseBytes' not in header and 'reuseSHA' not in header:
+        return dict(imports=header['imports'],bytes=header['headerBytes'],sha=header['rawSHA'])
+    n=header['reuseBytes'];m=header['headerBytes'];h=header['reuseSHA']
+    require(type(n) is int and type(m) is int and 0<n<=m and isinstance(h,str) and len(h)==64,
+            'invalid parsed header reuse receipt')
+    return dict(imports=header['imports'],bytes=n,sha=h)
+
+def verified_header_reuse(raw,header):
+    key=header_reuse_key(header)
+    n=header['headerBytes'];reuse=key['bytes']
+    if type(n) is not int or not 0<reuse<=n<=len(raw):return None
+    # No source/comment/docstring/option bytes are discarded by the host.
+    if hashlib.sha256(raw[:n]).hexdigest()!=header['rawSHA']:return None
+    if any(c not in b' \t\r\n' for c in raw[reuse:n]):return None
+    if hashlib.sha256(raw[:reuse]).hexdigest()!=key['sha']:return None
+    return key
+
 def resolve_context(args,policy,root,lean_path,capture=None):
     if '--setup' not in args or '--json' not in args or args[-3]!='--setup':return
     if any(x.startswith(('--incr','--plugin','--run')) for x in args):return
@@ -108,8 +132,11 @@ def resolve_context(args,policy,root,lean_path,capture=None):
     if args[pos:-3]!=tail:return
     libs={str(P(s).resolve()):bind(P(s)) for s in setup.get('dynlibs',[])}
     header=policy['headers'][str(source)]
-    if hashlib.sha256(raw[:header['headerBytes']]).hexdigest()!=header['rawSHA']:return
-    key=sig(dict(header=header,lean=policy['lean_sha'],job=policy['job'],setup=setup,flags=flags,
+    reuse=verified_header_reuse(raw,header)
+    if reuse is None:return
+    # Only the resident frontend has the explicit native unsetTrailing guard.
+    header_key=reuse if policy.get('trimmedHeaderReuse') is True and 'resident' in policy else full_header_key(header)
+    key=sig(dict(header=header_key,lean=policy['lean_sha'],job=policy['job'],setup=setup,flags=flags,
                  targets=list(outputs),libs=libs,path=lean_path,root=str(root)))
     if capture is not None:
         capture.update(source=src,setup=dict(sha=hashlib.sha256(setup_raw).hexdigest(),stat=before),
