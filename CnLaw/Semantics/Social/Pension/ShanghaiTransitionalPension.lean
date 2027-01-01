@@ -87,7 +87,7 @@ theorem edition_window_matches :
       v.corpusId == Generated.ShanghaiEnterprisePensionNotice.statute.id &&
       some v.firstDay == basis.effectiveDate &&
       v.ending.map Prod.fst == basis.endDate &&
-      v.ending.map Prod.snd == some .expired) = true := by decide
+      v.ending.map Prod.snd == some .expired) = true := by decide +kernel
 
 /-- Cross-multiplication establishes each exact statutory component in fen. -/
 theorem components_exact (years wage booked : Nat) :
