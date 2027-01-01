@@ -540,16 +540,6 @@ def ClauseTree.deriveRule? (tree : ClauseTree Component) (node : Lean.Name)
   let (_, _, plan) ← tree.prepareConditions evidence node
   return preparedRule plan effect
 
-/-- The realized condition binding is an exact source signature; this is
-only used to validate an existing retained evaluator, not to discover legal
-conditions independently. -/
-def ClauseTree.conditionSignature (tree : ClauseTree Component) :=
-  tree.positionedSubtrees.map fun (path, node) =>
-    let cat := node.value.cat
-    (path.toList, cat.conditionInput, cat.conditionGrouping, cat.conditionCollection, cat.conditionSubject,
-      cat.payloads, cat.fields, cat.directSourceReferences, cat.note.map PhraseReview.adjunctDistribution,
-      cat.note.any PhraseReview.controlledSubject, cat.link)
-
 /-- Bind a generated effect against the selected source, before any
 sentence result exists. Reject invalid scopes during elaboration. -/
 def ClauseTree.deriveRule {Component : Type u} (tree : ClauseTree Component)
@@ -768,29 +758,6 @@ def ClauseTree.compileBoundConditions {Component : Type u} (tree : ClauseTree Co
     let some clause := ClauseTree.enclosingClauseAt? tree path | throw .invalidScope
     let some part := tree.subtreeAt clause | throw .invalidScope
     evidence.compile part ConditionGrouping.evaluate (source := tree) fun _ => id
-
-/-- Assess a selected scope with one source node read by a separate
-evidence provider. The grouping and the objects read come from the tree. -/
-def ClauseTree.assessConditionsByObject (tree : ClauseTree Component)
-    (scope basis : Lean.Name) :
-    FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus :=
-  let basisInput := (tree.fieldOccurrence? basis).bind fun (path, node) =>
-    node.value.cat.conditionInput.map (path, ·)
-  let readers : ConditionEvidence ((ObjectId → FactStatus) × (ObjectId → FactStatus)) :=
-    { reader := fun _ category _ => do
-        let object ← category.conditionObject
-        let useBasis := category.fields.contains basis
-        return fun (classify, prove) => if useBasis then prove object else classify object }
-  let plan := tree.prepareConditions readers scope
-  fun inForce classify prove =>
-    inForce.and <| match plan, basisInput with
-      | .ok (path, subject, condition), some (basisPath, key) =>
-          let within := fun (root : GornAddress) =>
-            basisPath.toList.take root.toList.length == root.toList
-          if (within path || subject.any (within ·.1)) && condition.inputs.contains key then
-            (condition.evaluate (classify, prove)).status
-          else .undetermined
-      | _, _ => .undetermined
 
 /-- Read each bound predicate in its original role. -/
 def ClauseTree.compilePredicates (tree : ClauseTree Component) :

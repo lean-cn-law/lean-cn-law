@@ -22,7 +22,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganizat
 namespace CnLaw.Semantics.Constitution.StateInstitutions
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.LocalOrgans
-open CnLaw.Syntax (ClauseTree NodeProjection)
+open CnLaw.Syntax (ClauseTree)
 open CnLaw.Interpretation (Candidate)
 
 open CnLaw.LegalModel
