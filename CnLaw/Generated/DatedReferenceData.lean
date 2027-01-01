@@ -112,6 +112,7 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "meteorological_facilities_protection_regulation", 20121201, none⟩,
   ⟨.corpus "migrant_worker_wage_payment_regulation", 20200501, none⟩,
   ⟨.corpus "mineral_resources_interp", 20260201, none⟩,
+  ⟨.corpus "minor_online_protection_regulation", 20240101, none⟩,
   ⟨.corpus "museum_regulation", 20150320, none⟩,
   ⟨.corpus "network_data_security_regulation", 20250101, none⟩,
   ⟨.corpus "occupational_annuity_measures", 20141001, none⟩,

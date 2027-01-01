@@ -2437,6 +2437,25 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "minor_online_protection_regulation",
+      "title_zh": "未成年人网络保护条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 60,
+      "paragraphs": 85,
+      "items": 9,
+      "open_texture_articles": 26,
+      "open_texture_breakdown": {
+        "reasonableScope": 15,
+        "fairnessOrGoodFaith": 2,
+        "publicOrderGoodMorals": 2,
+        "discretionaryMay": 5,
+        "indeterminateStandard": 1,
+        "severityThreshold": 7
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "museum_regulation",
       "title_zh": "博物馆条例",
       "norm_level": "adminRegulation",
@@ -2674,15 +2693,15 @@
     }
   ],
   "totals": {
-    "corpora_count": 170,
-    "articles": 6813,
+    "corpora_count": 171,
+    "articles": 6873,
     "unnumbered_sections": 10,
-    "paragraphs": 10316,
-    "items": 4012,
-    "open_texture_articles": 2317,
+    "paragraphs": 10401,
+    "items": 4021,
+    "open_texture_articles": 2343,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1552,
-    "in_scope_resolved_refs": 1552,
+    "resolved_refs": 1589,
+    "in_scope_resolved_refs": 1589,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,

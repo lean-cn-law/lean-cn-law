@@ -1077,6 +1077,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.migrant_worker_wage_payment_regulation_numbering_ok
 #print axioms CnLaw.Generated.mineral_resources_interp_increasing_ok
 #print axioms CnLaw.Generated.mineral_resources_interp_numbering_ok
+#print axioms CnLaw.Generated.minor_online_protection_regulation_increasing_ok
+#print axioms CnLaw.Generated.minor_online_protection_regulation_numbering_ok
 #print axioms CnLaw.Generated.museum_regulation_increasing_ok
 #print axioms CnLaw.Generated.museum_regulation_numbering_ok
 #print axioms CnLaw.Generated.network_data_security_regulation_increasing_ok
