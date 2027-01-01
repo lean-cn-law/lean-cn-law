@@ -2,35 +2,22 @@
 
 [中文](../../../topics/administrative/blood-donation-station-liability.md) · [Lean model](../../../../CnLaw/Semantics/Administrative/BloodDonation/BloodStationLiability.lean) · [Mapping shard](../../mapping/administrative/blood-donation-station-liability.md)
 
-Article 21 of the Blood Donation Law provides for an order to correct, rectification and disciplinary sanctions in serious cases, and criminal liability where a crime is constituted, when a blood station violates the Law by supplying blood not meeting State standards to medical institutions.
+[Blood Donation Law of the PRC, Article 21](https://qpredcross.shqp.gov.cn/qpredcross/flfg/20230920/1138455.html) (`cn_04_032`, adopted 1997-12-29, effective 1998-10-01).
 
-## Source and scope
+## Rule and limits
 
-- PRC Blood Donation Law (`cn_04_032`, adopted 1997-12-29, effective 1998-10-01).
-- The clauses are modeled separately and share the complete quotation of Art. 21.
-- Not included: specific findings on the violation, blood standards, seriousness, transmission risk, disciplinary sanctions and criminal liability.
+Use the same supply incident for all checks. A blood station violates the Blood Donation Law and supplies a medical institution with blood below national standards. The health authority of a people’s government at or above county level orders correction. The first query checks the conduct and that order together.
 
-## Boundary checked by the model
+Rectification within a deadline and administrative discipline additionally require serious circumstances and either transmission of a blood-borne disease or a serious risk of transmission. The performance query checks both rectification and lawful discipline of the supervisors directly in charge and other directly responsible personnel.
 
-- **General liability**: violation by blood station ∧ supplies non-compliant blood ∧ county-level or above health department orders correction.
-- **Serious circumstances**: the above supply ∧ serious circumstances causing transmission or serious risk ∧ rectification ∧ disciplinary sanctions.
-- **Criminal liability**: the above supply ∧ serious circumstances ∧ constitutes a crime ∧ criminal liability pursued.
+The criminal clause has a separate trigger. Where the same unlawful supply constitutes a crime, criminal responsibility must be pursued according to law. Actual pursuit is checked separately. The finding of a crime must be established for that incident. Administrative measures and their additional threshold do not determine it. The model does not decide the offence, attribution or sentence.
 
 ## Examples and boundaries
 
-- Holds when all conjunctive requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Assume a crime has been established for that incident and responsibility has been pursued. Both criminal results hold if transmission and serious risk are absent. They also hold if the transmission facts remain open.
+- The additional administrative conditions and both measures hold. If the criminal finding is unknown, the duty to pursue criminal responsibility remains unresolved.
+- If the conduct constitutes a crime but responsibility has yet to be pursued, the duty holds and performance is negative.
 
-## Questions for legal review
+## Verification
 
-1. **"Blood not meeting State standards"**: scope of standards and testing.
-2. **"Directly responsible persons in charge and other directly responsible persons"**: identification.
-3. **"Constitutes a crime"**: link with relevant criminal offences.
-
-## Scope and validation
-
-- The model proves the logical consequence of the conditions in Art. 21 for given fact inputs; determining elements and facts is external and does not replace adjudication.
-- `lake build CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability`: passed.
-- `python scripts/check_semantics_conformance.py --base origin/main`: 0 architectural issues for this module.
-- The model provides dual iff characterisations (`.established` and `.negated` via `*_negated_iff`), which together exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Administrative/BloodDonation/BloodStationLiability.lean --check-downstream`: 24 candidates (24 valid, 0 invalid), 24/24 killed, 0 survived.
-- `#print axioms` for public theorems uses only `propext`, `Classical.choice`, `Quot.sound`.
+`lake build CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability`

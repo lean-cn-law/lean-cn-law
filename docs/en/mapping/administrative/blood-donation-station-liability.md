@@ -1,19 +1,20 @@
 ## Blood Donation Law Art. 21: Liability of Blood Stations Supplying Non-Compliant Blood
 
-Article 21 of the PRC Blood Donation Law (`cn_04_032`, adopted 1997-12-29, effective 1998-10-01) provides for an order to correct, rectification and disciplinary sanctions in serious cases, and criminal liability where a crime is constituted, when a blood station violates the Law by supplying blood not meeting State standards to medical institutions.
+[Blood Donation Law of the PRC, Article 21](https://qpredcross.shqp.gov.cn/qpredcross/flfg/20230920/1138455.html) (`cn_04_032`, adopted 1997-12-29, effective 1998-10-01).
 
-Module `CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability`, namespace `CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability`. It does not duplicate existing `BloodDonation` modules.
+Module `CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability` · namespace `CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability`
 
-| Provision | Premises, result and boundary | Proof |
+| Provision | Rule and limits | Proofs |
 | --- | --- | --- |
-| Art. 21 general liability (order to correct) | Violation by blood station ∧ supplies non-compliant blood to medical institutions ∧ county-level or above health department orders correction → general liability holds. | `art21_correction_order_iff`, `art21_correction_order_negated_iff`, `art21_correction_order_edges` |
-| Art. 21 serious consequences (rectification and sanctions) | The above supply ∧ serious circumstances causing transmission or serious risk ∧ rectification within a period ∧ disciplinary sanctions on directly responsible persons → serious-case liability holds. | `art21_serious_consequences_iff`, `art21_serious_consequences_negated_iff`, `art21_serious_consequences_edges` |
-| Art. 21 criminal liability | The above supply ∧ serious circumstances ∧ constitutes a crime ∧ criminal liability pursued → criminal liability holds. | `art21_criminal_liability_iff`, `art21_criminal_liability_negated_iff`, `art21_criminal_liability_edges` |
+| Correction | Unlawful supply and an order by the competent authority. | `art21_correction_order_iff`, `art21_correction_order_negated_iff`, `art21_correction_order_edges` |
+| Administrative measures | Unlawful supply, serious circumstances, transmission or serious risk, and both measures. | `art21_serious_consequences_iff`, `art21_serious_consequences_negated_iff`, `art21_serious_consequences_edges` |
+| Criminal duty | The same unlawful supply constitutes a crime. | `art21_criminal_duty_iff`, `art21_criminal_duty_negated_iff`, `art21_criminal_duty_edges` |
+| Performance | Duty and actual pursuit. The administrative threshold is independent. | `art21_criminal_liability_iff`, `art21_criminal_liability_negated_iff`, `art21_criminal_liability_edges`, `art21_branch_separation` |
 
-**Not included.** Specific findings on the violation, blood standards, seriousness, transmission risk, disciplinary sanctions and criminal liability are left to external facts or authoritative interpretation.
+Use the same supply incident for all checks. A blood station violates the Blood Donation Law and supplies a medical institution with blood below national standards. The health authority of a people’s government at or above county level orders correction. The first query checks the conduct and that order together.
 
-**Usage note.** The clauses are modeled separately and share the complete quotation of Art. 21. The model gives dual iff characterisations for `.established` and `.negated` (#3066), which together exhaust the three values. Nothing here characterises a legislative defect.
+Rectification within a deadline and administrative discipline additionally require serious circumstances and either transmission of a blood-borne disease or a serious risk of transmission. The performance query checks both rectification and lawful discipline of the supervisors directly in charge and other directly responsible personnel.
 
-**Validation.** `lake build CnLaw.Semantics.Administrative.BloodDonation.BloodStationLiability`; `python scripts/check_semantics_conformance.py --base origin/main` (0 architectural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Administrative/BloodDonation/BloodStationLiability.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; 24/24 killed, 0 survived). Public theorems depend only on `propext`, `Classical.choice`, `Quot.sound`.
+The criminal clause has a separate trigger. Where the same unlawful supply constitutes a crime, criminal responsibility must be pursued according to law. Actual pursuit is checked separately. The finding of a crime must be established for that incident. Administrative measures and their additional threshold do not determine it. The model does not decide the offence, attribution or sentence.
 
 **Source quotation check.** Every quotation in this module was checked verbatim against `corpus/national/cn_04_032/articles/第021条.md`; national coverage registration is in [`data/semantic_coverage/blood-donation-station-liability.json`](../../../../data/semantic_coverage/blood-donation-station-liability.json).
