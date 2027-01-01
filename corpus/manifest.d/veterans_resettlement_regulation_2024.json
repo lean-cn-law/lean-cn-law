@@ -1,0 +1,20 @@
+{
+  "id": "veterans_resettlement_regulation_2024",
+  "department": "Administrative",
+  "local_file": "corpus/veterans_resettlement_regulation_2024.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1730",
+  "title_zh": "退役军人安置条例",
+  "title_en": "Regulations on the Resettlement of Veterans",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2024-07-29",
+  "amended_date": "2024-07-29",
+  "effective_date": "2024-09-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "29d1ff17fc7fff86e87549b2395265130478b23104051465552b73b3a71d4ceb",
+  "bytes": 33898,
+  "lines": 420,
+  "document_number": "中华人民共和国国务院、中华人民共和国中央军事委员会令第787号"
+}

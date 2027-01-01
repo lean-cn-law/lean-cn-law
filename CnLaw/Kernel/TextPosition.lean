@@ -74,9 +74,18 @@ def ofPath? (digestFor : String → Option String) (sec : Sec) (path : Structura
 /-- Check whether `p` structurally exists in one of the loaded statutes
 (independent of whether its digest matches). -/
 def existsInStatutes (statutes : List Statute) (p : TextPosition) : Bool :=
-  statutes.any (fun st =>
+  -- Searching with the whole predicate keeps reduction shallow on long corpora.
+  -- A statute with the right ID but the wrong path must not stop the search.
+  (statutes.find? (fun st =>
     st.id == p.corpusId &&
-      st.sections.any (fun sec => sec.articleId == p.article && sec.hasPath p.path))
+      st.sections.any (fun sec => sec.articleId == p.article && sec.hasPath p.path))).isSome
+
+/-- Searching for a witness preserves the existential test, including for duplicate IDs. -/
+theorem existsInStatutes_eq_any (statutes : List Statute) (p : TextPosition) :
+    p.existsInStatutes statutes =
+      statutes.any (fun st => st.id == p.corpusId &&
+        st.sections.any (fun sec => sec.articleId == p.article && sec.hasPath p.path)) :=
+  List.isSome_find?
 
 /-- Check both verbatim text digest verification and structural existence in `statutes`. -/
 def verifiedIn (digestFor : String → Option String) (statutes : List Statute)
@@ -198,7 +207,7 @@ theorem resolveValidityWith_determined_sound
       have hexStruct :
           ∃ statute ∈ statutes, statute.id = p.corpusId ∧
             ∃ sec ∈ statute.sections, sec.articleId = p.article ∧ sec.hasPath p.path = true := by
-        unfold existsInStatutes at hex
+        rw [existsInStatutes_eq_any] at hex
         simp only [List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at hex
         rcases hex with ⟨statute, hstMem, hstId, sec, hsecMem, hsecArt, hsecPath⟩
         exact ⟨statute, hstMem, hstId, sec, hsecMem, hsecArt, hsecPath⟩
