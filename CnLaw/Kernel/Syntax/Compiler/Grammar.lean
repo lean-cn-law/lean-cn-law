@@ -313,6 +313,16 @@ def directGrammarMarker (owner : Syntax) (pos : Name) : Bool :=
     [`PART, `ADP, `DET, `AUX].contains pos && marks.any (·.getId == `adjunction)
   | _ => false
 
+private def rawCoordinationLayout (parent : UD.UPOS)
+    (children : Array (TSyntax `articleIndentedLine)) : Option CoordinationLayout :=
+  let category := fun (line : TSyntax `articleIndentedLine) => nativeCategory? line.raw[1].getId
+  let terminal := fun (line : TSyntax `articleIndentedLine) => if line.raw[2].isStrLit?.isSome then category line else none
+  let adjunct := fun (line : TSyntax `articleIndentedLine) => (directMarks line).contains `adjunction
+  let dependency := fun (line : TSyntax `articleIndentedLine) => (directMarks line).toList.findSome? nativeDependency?
+  let members := children.toList.map fun c => (c, (category c).any fun c =>
+    match c with | .lex pos => coordinationCompatible parent pos | .S => false)
+  CoordinationLayout.fromChildren? terminal adjunct dependency (fun _ => .unresolved) members
+
 /-- An ordinary coordinator's structural coverage uses the same direct
 native coordination layout as the runtime reader. Unlike typed collection
 syntax, punctuation may occur at a real member boundary. The exact marker
@@ -331,14 +341,7 @@ def directCoordinationMarker (owner child : Syntax) : Bool := Id.run do
   unless child.getPos?.isSome && children.all (fun c => !containsVersionedNode c.raw) do return false
   let some markerIndex := children.findIdx? (fun c => c.raw.getPos? == child.getPos? &&
     c.raw.getTailPos? == child.getTailPos?) | return false
-  let category := fun (line : TSyntax `articleIndentedLine) => nativeCategory? line.raw[1].getId
-  let terminal := fun (line : TSyntax `articleIndentedLine) => if line.raw[2].isStrLit?.isSome then category line else none
-  let adjunct := fun (line : TSyntax `articleIndentedLine) => (directMarks line).contains `adjunction
-  let dependency := fun (line : TSyntax `articleIndentedLine) => (directMarks line).toList.findSome? nativeDependency?
-  let members := children.toList.map fun c => (c, (category c).any fun c =>
-    match c with | .lex pos => coordinationCompatible parent pos | .S => false)
-  let some layout := CoordinationLayout.fromChildren? terminal adjunct dependency (fun _ => .unresolved) members
-    | return false
+  let some layout := rawCoordinationLayout parent children | return false
   return layout.members.any (· < markerIndex) && layout.members.any (markerIndex < ·)
 
 /-- One actual lexical spelling may be the complete spelling of its
@@ -501,7 +504,28 @@ private def directAttachmentMarker (owner child : Syntax)
       | _ => []
     let heads := children.filter fun c =>
       allowed.contains c.raw[1].getId && !directConjunct c && !containsVersionedNode c.raw
-    return heads.size == 1
+    if heads.size == 1 then return true
+    -- Actual nominal adjunction may enclose a prefix of shared modifiers,
+    -- one unmarked nominal coordination and its final case suffix. The
+    -- same coordination layout validates the actual nested members.
+    unless expected == `case && tag.getId == `NOUN &&
+        marks.toList.map (·.getId) == [`adjunction,`nmod] &&
+        !containsVersionedNode owner &&
+        (children.filter (fun c => (directMarks c).contains `case)).size == 1 &&
+        children.back?.any (syntaxSameOccurrence ⟨marker⟩) do return false
+    let parts := children.toList.dropLast
+    let qualifiers := parts.takeWhile fun part => (directMarks part).contains `adjunction
+    let [head] := parts.drop qualifiers.length | return false
+    unless !qualifiers.isEmpty && qualifiers.all (fun part =>
+        !part.raw[2].isStrLit?.isSome &&
+        (([`NOUN,`PROPN,`PRON].contains part.raw[1].getId &&
+          (directMarks part).toList == [`adjunction,`nmod]) ||
+         (part.raw[1].getId == `ADJ &&
+          (directMarks part).toList == [`adjunction,`amod]))) do return false
+    let `(articleIndentedLine| | $headTag:ident $[. $headMarks:ident]* $[$_:articleNodeWindow]?
+        $_:articlePhraseExport* $members:articleIndentedLine* $[, $_:term]?) := head | return false
+    unless headTag.getId == tag.getId && headMarks.isEmpty do return false
+    return (rawCoordinationLayout .NOUN members).isSome
   -- Direct nominal qualification is a different actual geometry: an overt
   -- unmarked head and the marker immediately after an expressly marked
   -- modifier, before that head. A postposition's independent temporal

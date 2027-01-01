@@ -146,7 +146,7 @@ formalized_article article29
               | NOUN "正规化" .conj =>
                   model regularized : ObjectId := ⟨"cn.constitution.art29.regularized"⟩ =>
                     { explanation := "独立列举的正规化方向。" }
-            | PART "的", { explanation := "三个方向共享建设。" }
+            | PART "的" .case, { explanation := "三个方向共享建设。" }
           | NOUN "建设" =>
               model building : ObjectId := ⟨"cn.constitution.art29.institutionalBuilding"⟩ =>
                 { explanation := "三个方向共同限定建设，不承诺具体执行手段。" }
@@ -260,7 +260,12 @@ private def buildRows (e : Edition) (actor : ObjectId) :
   guard (owner.node.row.grammar.distribution == .distributive &&
     owner.node.row.grammar.dependency == some .nmod && idAt head == some ⟨"cn.constitution.art29.institutionalBuilding"⟩ &&
     idAt (← qualifier g.object .nmod) == some ⟨"cn.constitution.art29.defenseDomain"⟩)
-  let rows ← (← items.coordination).members.mapM fun item => do
+  let group ← modifier.projectedGroup
+  let explicit ← items.coordination
+  guard (group.members.map (·.id) == explicit.members.map (·.id) &&
+    group.members.all (fun member => (group.modifiersFor member).any fun mods => mods.any (·.id == owner.id)) &&
+    (group.modifiersFor head).isNone)
+  let rows ← explicit.members.mapM fun item => do
     return (← idAt owner,← idAt item)
   return (rows,some (← idAt g.object))
 

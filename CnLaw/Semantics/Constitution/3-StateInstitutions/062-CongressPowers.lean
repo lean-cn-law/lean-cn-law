@@ -181,7 +181,7 @@ formalized_article article62
                   | PUNCT "、"
                   | NOUN "秘书长" .conj =>
                       model secretaryGeneralBinding : ObjectId := ⟨"cn.office.secretaryGeneral"⟩
-                | PART "的"
+                | PART "的" .case
               | NOUN "人选" =>
                   use_term powers.candidateTerm as cabinetCandidate =>
                     { explanation := "指本分句列出的国务院职务人选。" }
@@ -553,6 +553,18 @@ private def check (e : Edition) : Bool := Id.run do
   let .ok selected := select db (article62.key `powers) (.unique e ref) | return false
   let .ok list := query selected `powers.items | return false
   let .ok actor := query selected `powers.congress | return false
+  let .ok cabinet := query selected `powers.cabinetInstitution | return false
+  let some owner := cabinet.cursor.parent? | return false
+  let some host := owner.parent? | return false
+  let some offices := host.projectedGroup | return false
+  let .ok premier := query selected `powers.premierBinding | return false
+  let names := [`powers.vicePremierBinding,`powers.stateCouncillorBinding,`powers.ministerBinding,
+    `powers.commissionDirectorBinding,`powers.auditorGeneralBinding,`powers.secretaryGeneralBinding]
+  let Except.ok memberIds := names.mapM (fun name => (query selected name).map (·.id)) | return false
+  unless offices.members.map (·.id) == memberIds &&
+      offices.members.all (fun member =>
+        (offices.modifiersFor member).any fun mods => mods.any (·.id == owner.id)) &&
+      (offices.modifiersFor premier.cursor).isNone do return false
   let inside := fun (roots : List (Cursor selected)) (name : Lean.Name) (id : ObjectId) =>
     match query selected name with
     | .ok hit => hit.cursor.identity == some id &&

@@ -453,6 +453,22 @@ private def checkCaseGeometryCoverage : CommandElabM Unit := do
       throwError "case geometry control lacks actual suffix"
     unless directCaseMarker root marker == expected do
       throwError "unexpected case geometry coverage"
+  let grouped := "| NOUN .adjunction .nmod\n  | NOUN .adjunction .nmod\n    | PROPN \"owner\"\n  | NOUN\n    | NOUN \"first\"\n    | PUNCT \",\"\n    | NOUN \"second\" .conj\n  | PART \"of\" .case"
+  for (source,expected) in [(grouped,true),
+      (grouped.replace "NOUN .adjunction .nmod\n  | NOUN" "NOUN .adjunction .obl\n  | NOUN",false),
+      (grouped.replace "NOUN \"second\" .conj" "NOUN \"second\"",false),
+      (grouped.replace "NOUN \"second\" .conj" "VERB \"second\" .conj",false),
+      (grouped ++ "\n  | NOUN \"competing\"",false),
+      (grouped ++ "\n  | PART \"another\" .case",false),
+      (grouped.replace "| PART \"of\" .case" "| PART \"of\" .obj",false),
+      (grouped.replace "| NOUN\n    | NOUN \"first\"" "| NOUN .obj\n    | NOUN \"first\"",false)] do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed projected nominal case control"
+    let some marker := root[6].getArgs.find? (fun c => c[1].getId == `PART) |
+      throwError "missing actual projected nominal suffix"
+    unless directCaseMarker root marker == expected &&
+        !directCaseMarker (root[6].getArgs[0]!) marker do
+      throwError "unexpected projected nominal case coverage"
 
 private def checkGroupedConditionSuffixCoverage : CommandElabM Unit := do
   let env ← getEnv
