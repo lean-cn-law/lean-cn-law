@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from export_selected_review import checked_edition, revision
+from export_selected_review import checked_edition, checked_workbench, revision
 from lean_module_path import module_name_for_path
 from project_review_node_interpretations import project
 from review_registry_plan import plan_registries, render_driver
@@ -65,10 +65,7 @@ def validate_workbench(path,head,plan,inventory_sha,emission):
                    inventory=inventory_sha,plan=plan.digest(),emission=emission)
     require(data.get("sourceRef")==head and data.get("nativeSelection")==selection
             and "staticSelection" not in data,"native registry cannot claim packet approval")
-    rows=[row for group in data.get("groups",[]) for row in group.get("syntaxRows",[])]
-    checked=checked_edition("\n".join(json.dumps(row,ensure_ascii=False) for row in rows),plan.edition)
-    require(all(row["source"].get("law")==plan.law for row in checked),"foreign native registry instrument")
-    return len(checked)
+    return checked_workbench(data,plan.edition,plan.law,"foreign native registry instrument")
 
 
 def produce_native(root,stage,inventory_path,head,approval,selection,index,packet_reserved,*,include_norms=False):

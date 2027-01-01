@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 
-from export_selected_review import checked_edition, revision, select_packet
+from export_selected_review import checked_workbench, revision, select_packet
 from verify_static_batch import ROOT, archive_signature, catalog, generate, require, snapshot
 
 NAME = "law-review-current"
@@ -64,10 +64,7 @@ def validate_workbench(path: Path, head: str, source: str, artifact: str, editio
     require(data.get("sourceRef") == head and data.get("staticSelection") == {
         "source": source, "artifact": artifact,
     }, "workbench is not the approved source/packet")
-    rows = [row for group in data.get("groups", []) for row in group.get("syntaxRows", [])]
-    checked = checked_edition("\n".join(json.dumps(row, ensure_ascii=False) for row in rows), edition)
-    require(all(row["source"].get("law") == law for row in checked), "wrong packet instrument")
-    return len(checked)
+    return checked_workbench(data,edition,law,"wrong packet instrument")
 
 
 def validate_packet(root: Path, bundle: Path, m: dict):

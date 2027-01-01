@@ -6,7 +6,7 @@ from collections import defaultdict
 import json
 from pathlib import Path
 from source_windows import active_at_start
-from review_source_explanations import reuse_fact, render_reuse, LANGUAGES, grammar_review_rows, at_path
+from review_source_explanations import reuse_fact, render_reuse, LANGUAGES, grammar_review_rows, at_path, source_text
 
 
 def _source_key(location, quote):
@@ -68,18 +68,12 @@ def _node_spans(tree):
     return spans
 
 
-def _tree_text(tree):
-    if "text" in tree:
-        return tree["text"]
-    return "".join(_tree_text(child) for child in tree["children"])
-
-
 def _attach_reuse(row, spans, reuse_by_source, language):
     source = row["source"]
     key = source.get("articleKey")
     if key is None and source.get("suffix", 0) == 0:
         key = str(source["article"])
-    if key is None or not source.get("edition") or _tree_text(row["tree"]) != source["quotation"]:
+    if key is None or not source.get("edition") or source_text(row["tree"]) != source["quotation"]:
         return
     location = f"{source['law']}:{source['edition']}:{key}:{source['paragraph']}"
     by_span = defaultdict(list)

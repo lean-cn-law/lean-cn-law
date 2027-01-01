@@ -38,9 +38,8 @@ def checked_packet(directory, source, artifact, current, archive):
     return data, owners
 
 
-def checked_row(stdout, edition, provision):
-    # A single complete JSON object, not a guessed text/edition or multiple rows.
-    row = json.loads(stdout)
+def checked_value(row, edition, provision):
+    """Check one decoded producer row, without changing its evidence."""
     src = row.get("source", {})
     require(src.get("edition") == edition and src.get("identity") == provision and src.get("registration") == "registered", "selected source mismatch")
     require(row.get("grammarReview", {}).get("schema") == 2, "missing selected review geometry")
@@ -54,18 +53,22 @@ def checked_row(stdout, edition, provision):
     return row
 
 
-def checked_edition(stdout, edition):
+def checked_row(stdout, edition, provision):
+    # A single complete JSON object, not a guessed text/edition or multiple rows.
+    return checked_value(json.loads(stdout), edition, provision)
+
+
+def checked_values(values, edition):
     """Only native registered rows, in one edition, with unique logical identities."""
     rows = []
     seen = set()
     locations = set()
-    for line in stdout.splitlines():
-        row = json.loads(line)
+    for row in values:
         source = row.get("source", {})
         identity = source.get("identity")
         require(isinstance(identity, str) and identity and identity not in seen,
                 "missing or repeated selected identity")
-        row = checked_row(line, edition, identity)
+        row = checked_value(row, edition, identity)
         position = source.get("position")
         require(isinstance(position, dict) and isinstance(source.get("law"), str)
                 and isinstance(position.get("articleKey"), str)
@@ -92,6 +95,18 @@ def checked_edition(stdout, edition):
                     other["edition"]==row["source"]["edition"] and other["law"]==row["source"]["law"],
                     "competition context absent or disjoint from selected registry")
     return rows
+
+
+def checked_edition(stdout, edition):
+    return checked_values((json.loads(line) for line in stdout.splitlines()), edition)
+
+
+def checked_workbench(data, edition, law, mismatch):
+    """Same decoded-row gate for both independently authenticated custody envelopes."""
+    rows=checked_values((row for group in data.get("groups", [])
+                         for row in group.get("syntaxRows", [])), edition)
+    require(all(row["source"].get("law")==law for row in rows), mismatch)
+    return len(rows)
 
 
 def render_selected(row, index, revision, language, source, artifact):

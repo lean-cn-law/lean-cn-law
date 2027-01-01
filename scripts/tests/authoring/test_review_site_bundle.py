@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import review_site_bundle as bundle
-from export_selected_review import checked_edition
+from export_selected_review import checked_edition, checked_workbench
 
 
 def row(law="cn_01_001", edition="2018-03-11", identity="actual-identity", article="1", path=(1, 1)):
@@ -21,10 +21,16 @@ class ReviewSiteBundleTests(unittest.TestCase):
     def test_native_batch_fail_closed(self):
         a, b = row(), row(identity="another", path=(1, 2))
         lines = lambda *rs: "\n".join(json.dumps(r) for r in rs)
+        check_decoded=lambda *rs:checked_workbench({"groups":[{"syntaxRows":list(rs)}]},
+                                                    "2018-03-11","cn_01_001","wrong instrument")
         self.assertEqual(checked_edition(lines(a, b), "2018-03-11"), [a, b])
+        self.assertEqual(check_decoded(a,b),2)
         for rs in ([], [a, a], [a, row(identity="other")], [row(edition="1982-12-04")]):
             with self.subTest(rows=rs), self.assertRaises(ValueError):
                 checked_edition(lines(*rs), "2018-03-11")
+            with self.subTest(decoded=rs), self.assertRaises(ValueError):check_decoded(*rs)
+        with self.assertRaisesRegex(ValueError,"wrong instrument"):
+            check_decoded(row(law="other"))
 
     def test_valid_empty_review_is_not_invalid_geometry(self):
         from review_source_explanations import checked_grammar_source,grammar_review_result,grammar_review_rows
