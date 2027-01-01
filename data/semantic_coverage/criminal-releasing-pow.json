@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "447", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ReleasingPowCrime", "theorem": "CnLaw.Semantics.CriminalReleasingPow.art447_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "447", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ReleasingPowCrime", "theorem": "CnLaw.Semantics.CriminalReleasingPow.art447_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "447", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ReleasingPowCrime", "theorem": "CnLaw.Semantics.CriminalReleasingPow.art447_aggravated_fixed_term_bounds_iff"}
+]
