@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_09_009",
+    "article": "34",
+    "module": "CnLaw.Semantics.Procedural.PeopleMediation.EstablishmentByReference",
+    "theorem": "CnLaw.Semantics.Procedural.PeopleMediation.EstablishmentByReference.art34_establishment_by_reference_iff"
+  }
+]
