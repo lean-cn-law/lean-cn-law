@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_019",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.ServiceProviderLiability.art31_violation_iff"
+  }
+]
