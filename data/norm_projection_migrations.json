@@ -108,13 +108,14 @@
       2,
       0
     ],
-    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.holder",
-    "current_kind": "typedAspect",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.holderPrincipleAspect",
+    "current_kind": "enumeration",
     "previous_types": [
       "List CnLaw.Objects.ObjectId",
       "List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple"
     ],
-    "paragraph": "1"
+    "paragraph": "1",
+    "quotation": "中华人民共和国的一切权力属于人民。"
   },
   {
     "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»",
@@ -124,12 +125,13 @@
       2,
       0
     ],
-    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.organs",
-    "current_kind": "typedAspect",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.organsActorsAspect",
+    "current_kind": "enumeration",
     "previous_types": [
       "List CnLaw.Organization.OrgRef"
     ],
-    "paragraph": "2"
+    "paragraph": "2",
+    "quotation": "人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。"
   },
   {
     "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»",
@@ -139,13 +141,14 @@
       2,
       0
     ],
-    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.exercise",
-    "current_kind": "typedAspect",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.organsActionAspect",
+    "current_kind": "enumeration",
     "previous_types": [
       "List (CnLaw.Organization.OrgRef × CnLaw.Objects.ObjectId)",
       "List (CnLaw.Organization.OrgRef × CnLaw.Semantics.Shared.ActionVocabulary.Action)"
     ],
-    "paragraph": "2"
+    "paragraph": "2",
+    "quotation": "人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。"
   },
   {
     "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»",
@@ -155,13 +158,14 @@
       2,
       0
     ],
-    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.matters",
-    "current_kind": "typedAspect",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.managementPairsAspect",
+    "current_kind": "enumeration",
     "previous_types": [
       "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.StateInstitutions.PublicManagementMatter)",
       "List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.StateInstitutions.PublicManagementMatter)"
     ],
-    "paragraph": "3"
+    "paragraph": "3",
+    "quotation": "人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。"
   },
   {
     "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
@@ -171,12 +175,13 @@
       3,
       0
     ],
-    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.centralism",
-    "current_kind": "typedAspect",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.centralismPrincipleAspect",
+    "current_kind": "enumeration",
     "previous_types": [
       "List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple"
     ],
-    "paragraph": "1"
+    "paragraph": "1",
+    "quotation": "中华人民共和国的国家机构实行民主集中制的原则。"
   },
   {
     "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
@@ -186,12 +191,13 @@
       3,
       0
     ],
-    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.actors",
-    "current_kind": "typedAspect",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.representativeActorsAspect",
+    "current_kind": "enumeration",
     "previous_types": [
       "List CnLaw.Organization.OrgRef"
     ],
-    "paragraph": "2"
+    "paragraph": "2",
+    "quotation": "全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。"
   },
   {
     "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
@@ -201,12 +207,13 @@
       3,
       0
     ],
-    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.modes",
-    "current_kind": "typedAspect",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.representativeModesAspect",
+    "current_kind": "enumeration",
     "previous_types": [
       "List CnLaw.Semantics.Constitution.StateInstitutions.RepresentativeOrganRelation"
     ],
-    "paragraph": "2"
+    "paragraph": "2",
+    "quotation": "全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。"
   },
   {
     "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
@@ -216,12 +223,13 @@
       3,
       0
     ],
-    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.classes",
-    "current_kind": "typedAspect",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.accountabilityActorsAspect",
+    "current_kind": "enumeration",
     "previous_types": [
       "List CnLaw.Organization.OrgType"
     ],
-    "paragraph": "3"
+    "paragraph": "3",
+    "quotation": "国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"
   },
   {
     "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
@@ -231,12 +239,13 @@
       3,
       0
     ],
-    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.duties",
-    "current_kind": "typedAspect",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.accountabilityRelationsAspect",
+    "current_kind": "enumeration",
     "previous_types": [
       "List CnLaw.Semantics.Constitution.StateInstitutions.RepresentativeOrganRelation"
     ],
-    "paragraph": "3"
+    "paragraph": "3",
+    "quotation": "国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"
   },
   {
     "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
@@ -246,12 +255,13 @@
       3,
       0
     ],
-    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.division",
-    "current_kind": "typedAspect",
+    "current_type": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.divisionPrinciplesAspect",
+    "current_kind": "enumeration",
     "previous_types": [
       "List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple"
     ],
-    "paragraph": "4"
+    "paragraph": "4",
+    "quotation": "中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。"
   },
   {
     "owner": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel",
@@ -270,7 +280,7 @@
     "quotation": "全国人民代表大会有权罢免下列人员："
   },
   {
-    "owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»",
     "key_prefix": [
       "cn_01_001",
       "2018-03-11",
@@ -286,7 +296,7 @@
     ]
   },
   {
-    "owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»",
     "key_prefix": [
       "cn_01_001",
       "2018-03-11",
@@ -302,7 +312,7 @@
     ]
   },
   {
-    "owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»",
     "key_prefix": [
       "cn_01_001",
       "2018-03-11",
@@ -318,7 +328,7 @@
     ]
   },
   {
-    "owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»",
     "key_prefix": [
       "cn_01_001",
       "2018-03-11",
@@ -334,7 +344,7 @@
     ]
   },
   {
-    "owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»",
     "key_prefix": [
       "cn_01_001",
       "2018-03-11",
@@ -350,7 +360,7 @@
     ]
   },
   {
-    "owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+    "owner": "CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»",
     "key_prefix": [
       "cn_01_001",
       "2018-03-11",
@@ -764,5 +774,55 @@
     "previous_types": [
       "List CnLaw.Semantics.Constitution.CouncilFunctions.Function"
     ]
-  }
+  },
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.Organizations", "key_prefix": ["cn_01_001", "2018-03-11", 85, 0], "paragraph": "1", "quotation": "中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。", "current_type": "CnLaw.Objects.ObjectId", "current_kind": "subject", "previous_types": ["CnLaw.Organization.OrgId"], "previous_kind": "subject"},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.Organizations", "key_prefix": ["cn_01_001", "2018-03-11", 137, 0], "paragraph": "1", "quotation": "最高人民检察院是最高检察机关。", "current_type": "CnLaw.Objects.ObjectId", "current_kind": "subject", "previous_types": ["CnLaw.Organization.OrgId"], "previous_kind": "subject"},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.Organizations", "key_prefix": ["cn_01_001", "2018-03-11", 132, 0], "paragraph": "1", "quotation": "最高人民法院是最高审判机关。", "current_type": "CnLaw.Objects.ObjectId", "current_kind": "subject", "previous_types": ["CnLaw.Organization.OrgId"], "previous_kind": "subject"},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.Organizations", "key_prefix": ["cn_01_001", "2018-03-11", 93, 0], "paragraph": "1", "quotation": "中华人民共和国中央军事委员会领导全国武装力量。", "current_type": "CnLaw.Objects.ObjectId", "current_kind": "subject", "previous_types": ["CnLaw.Organization.OrgId"], "previous_kind": "subject"},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.Organizations", "key_prefix": ["cn_01_001", "2018-03-11", 57, 0], "paragraph": "1", "quotation": "中华人民共和国全国人民代表大会是最高国家权力机关。它的常设机关是全国人民代表大会常务委员会。", "current_type": "CnLaw.Objects.ObjectId", "current_kind": "subject", "previous_types": ["CnLaw.Organization.OrgId"], "previous_kind": "subject"},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.Organizations", "key_prefix": ["cn_01_001", "2018-03-11", 125, 0], "paragraph": "1", "quotation": "中华人民共和国国家监察委员会是最高监察机关。", "current_type": "CnLaw.Objects.ObjectId", "current_kind": "subject", "previous_types": ["CnLaw.Organization.OrgId"], "previous_kind": "subject"},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers", "key_prefix": ["cn_01_001", "2018-03-11", 31, 0], "paragraph": "1", "quotation": "国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Shared.ActionVocabulary.Action)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Shared.ActionVocabulary.Action)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers", "key_prefix": ["cn_01_001", "2018-03-11", 58, 0], "paragraph": "1", "quotation": "全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers", "key_prefix": ["cn_01_001", "2018-03-11", 67, 0], "paragraph": "1", "quotation": "全国人民代表大会常务委员会行使下列职权：", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers", "key_prefix": ["cn_01_001", "2018-03-11", 89, 0], "paragraph": "1.18", "quotation": "（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers", "key_prefix": ["cn_01_001", "2018-03-11", 67, 0], "paragraph": "1.4", "quotation": "（四）解释法律；", "current_type": "CnLaw.Objects.ObjectId", "current_kind": "subject", "previous_types": ["CnLaw.Organization.OrgId"], "previous_kind": "subject"},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress", "key_prefix": ["cn_01_001", "2018-03-11", 61, 0], "paragraph": "1", "quotation": "全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集。", "current_type": "List (CnLaw.Objects.ObjectId × Nat × CnLaw.Semantics.ComparisonConditions.Unit)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × Nat × CnLaw.Semantics.ComparisonConditions.Unit)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress", "key_prefix": ["cn_01_001", "2018-03-11", 61, 0], "paragraph": "2", "quotation": "全国人民代表大会举行会议的时候，选举主席团主持会议。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgType)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgType)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress", "key_prefix": ["cn_01_001", "2018-03-11", 59, 0], "paragraph": "1", "quotation": "各少数民族都应当有适当名额的代表。", "current_type": "List CnLaw.Semantics.Constitution.StandingCommitteeComposition.RepresentationStandard", "current_kind": "enumeration", "previous_types": ["List CnLaw.Semantics.Constitution.Congress.RepresentationStandard"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress", "key_prefix": ["cn_01_001", "2018-03-11", 60, 0], "paragraph": "2", "quotation": "在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.Congress.ElectionDeadline)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.Congress.ElectionDeadline)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress", "key_prefix": ["cn_01_001", "2018-03-11", 59, 0], "paragraph": "1", "quotation": "全国人民代表大会由省、自治区、直辖市、特别行政区和军队选出的代表组成。各少数民族都应当有适当名额的代表。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.Congress.ElectingUnit)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.Congress.ElectingUnit)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress", "key_prefix": ["cn_01_001", "2018-03-11", 60, 0], "paragraph": "1", "quotation": "全国人民代表大会每届任期五年。", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress", "key_prefix": ["cn_01_001", "2018-03-11", 59, 0], "paragraph": "3", "quotation": "全国人民代表大会代表名额和代表产生办法由法律规定。", "current_type": "List CnLaw.Semantics.Constitution.CongressComposition.ReservedElectionMatter", "current_kind": "enumeration", "previous_types": ["List CnLaw.Semantics.Constitution.Congress.ReservedElectionMatter"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress", "key_prefix": ["cn_01_001", "2018-03-11", 60, 0], "paragraph": "2", "quotation": "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.Congress.ElectionDeadline)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.Congress.ElectionDeadline)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress", "key_prefix": ["cn_01_001", "2018-03-11", 59, 0], "paragraph": "2", "quotation": "全国人民代表大会代表的选举由全国人民代表大会常务委员会主持。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Shared.ActionVocabulary.Action)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Shared.ActionVocabulary.Action)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm", "key_prefix": ["cn_01_001", "2018-03-11", 65, 0], "paragraph": "6", "quotation": "全国人民代表大会常务委员会组成人员中，应当有适当名额的少数民族代表。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.StandingCommitteeComposition.RepresentationStandard)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.Congress.RepresentationStandard)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm", "key_prefix": ["cn_01_001", "2018-03-11", 65, 0], "paragraph": "1", "quotation": "全国人民代表大会常务委员会由下列人员组成：", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm", "key_prefix": ["cn_01_001", "2018-03-11", 65, 0], "paragraph": "7", "quotation": "全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Objects.ObjectId)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission", "key_prefix": ["cn_01_001", "2018-03-11", 93, 0], "paragraph": "1", "quotation": "中华人民共和国中央军事委员会领导全国武装力量。", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission", "key_prefix": ["cn_01_001", "2018-03-11", 93, 0], "paragraph": "6", "quotation": "中央军事委员会实行主席负责制。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.Personnel.Office)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.Personnel.Office)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission", "key_prefix": ["cn_01_001", "2018-03-11", 94, 0], "paragraph": "1", "quotation": "中央军事委员会主席对全国人民代表大会和全国人民代表大会常务委员会负责。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.CentralMilitaryCommission.Duty)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.CentralMilitaryCommission.Duty)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission", "key_prefix": ["cn_01_001", "2018-03-11", 93, 0], "paragraph": "7", "quotation": "中央军事委员会每届任期同全国人民代表大会每届任期相同。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.CentralMilitaryCommission.MilitaryTermRule)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.CentralMilitaryCommission.MilitaryTermRule)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization", "key_prefix": ["cn_01_001", "2018-03-11", 137, 0], "paragraph": "1", "quotation": "最高人民检察院是最高检察机关。", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization", "key_prefix": ["cn_01_001", "2018-03-11", 132, 0], "paragraph": "1", "quotation": "最高人民法院是最高审判机关。", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization", "key_prefix": ["cn_01_001", "2018-03-11", 125, 0], "paragraph": "1", "quotation": "中华人民共和国国家监察委员会是最高监察机关。", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions", "key_prefix": ["cn_01_001", "2018-03-11", 67, 0], "paragraph": "1.22", "quotation": "（二十二）全国人民代表大会授予的其他职权。", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork", "key_prefix": ["cn_01_001", "2018-03-11", 70, 0], "paragraph": "2", "quotation": "各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案。", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork", "key_prefix": ["cn_01_001", "2018-03-11", 69, 0], "paragraph": "1", "quotation": "全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork", "key_prefix": ["cn_01_001", "2018-03-11", 70, 0], "paragraph": "1", "quotation": "全国人民代表大会设立民族委员会、宪法和法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会。", "current_type": "List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Objects.ObjectId)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork", "key_prefix": ["cn_01_001", "2018-03-11", 69, 0], "paragraph": "1", "quotation": "全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。", "current_type": "List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Objects.ObjectId)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork", "key_prefix": ["cn_01_001", "2018-03-11", 70, 0], "paragraph": "1", "quotation": "在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。", "current_type": "List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Objects.ObjectId)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate", "key_prefix": ["cn_01_001", "2018-03-11", 78, 0], "paragraph": "1", "quotation": "全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers", "key_prefix": ["cn_01_001", "2018-03-11", 62, 0], "paragraph": "1", "quotation": "全国人民代表大会行使下列职权：", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization", "key_prefix": ["cn_01_001", "2018-03-11", 86, 0], "paragraph": "10", "quotation": "国务院的组织由法律规定。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.StateCouncil.CouncilStatutoryMatter)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.StateCouncil.CouncilStatutoryMatter)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization", "key_prefix": ["cn_01_001", "2018-03-11", 88, 0], "paragraph": "1", "quotation": "总理领导国务院的工作。", "current_type": "List\n  (CnLaw.Semantics.Constitution.Personnel.Office ×\n    CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Objects.ObjectId)", "current_kind": "enumeration", "previous_types": ["List\n  (CnLaw.Semantics.Constitution.Personnel.Office ×\n    CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization", "key_prefix": ["cn_01_001", "2018-03-11", 87, 0], "paragraph": "1", "quotation": "国务院每届任期同全国人民代表大会每届任期相同。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.StateCouncil.CouncilTermRule)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.StateCouncil.CouncilTermRule)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions", "key_prefix": ["cn_01_001", "2018-03-11", 72, 0], "paragraph": "1", "quotation": "全国人民代表大会代表和全国人民代表大会常务委员会组成人员，有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案。", "current_type": "List (CnLaw.Semantics.Constitution.MotionsAndQuestions.Capacity × CnLaw.Objects.ObjectId)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Semantics.Constitution.MotionsAndQuestions.Capacity × CnLaw.Organization.OrgId)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.Presidency", "key_prefix": ["cn_01_001", "2018-03-11", 84, 0], "paragraph": "3", "quotation": "中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。", "current_type": "List (CnLaw.Semantics.Constitution.Presidency.VacancyStep × CnLaw.Objects.ObjectId)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Semantics.Constitution.Presidency.VacancyStep × CnLaw.Organization.OrgId)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.Presidency", "key_prefix": ["cn_01_001", "2018-03-11", 84, 0], "paragraph": "2", "quotation": "中华人民共和国副主席缺位的时候，由全国人民代表大会补选。", "current_type": "List (CnLaw.Semantics.Constitution.Presidency.VacancyStep × CnLaw.Objects.ObjectId)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Semantics.Constitution.Presidency.VacancyStep × CnLaw.Organization.OrgId)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.Presidency", "key_prefix": ["cn_01_001", "2018-03-11", 79, 0], "paragraph": "3", "quotation": "中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同。", "current_type": "List (CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.Presidency.TermCorrespondence)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.Presidency.TermCorrespondence)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.Presidency", "key_prefix": ["cn_01_001", "2018-03-11", 79, 0], "paragraph": "1", "quotation": "中华人民共和国主席、副主席由全国人民代表大会选举。", "current_type": "List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Objects.ObjectId)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions", "key_prefix": ["cn_01_001", "2018-03-11", 89, 0], "paragraph": "1", "quotation": "国务院行使下列职权：", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]},
+  {"owner": "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork", "key_prefix": ["cn_01_001", "2018-03-11", 92, 0], "paragraph": "1", "quotation": "国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。", "current_type": "List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Objects.ObjectId × CnLaw.Semantics.Constitution.DepartmentalWork.ReportingScope)", "current_kind": "enumeration", "previous_types": ["List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.DepartmentalWork.ReportingScope)"]},
+  {"owner": "CnLaw.Semantics.Constitutional.Legislation.Promulgation", "key_prefix": ["legislation_law", "2023-03-13", 28, 0], "paragraph": "1", "quotation": "全国人民代表大会通过的法律由国家主席签署主席令予以公布。", "current_type": "List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Objects.ObjectId)", "current_kind": "enumeration", "previous_types": ["List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)"]},
+  {"owner": "CnLaw.Semantics.Constitutional.LegislationLaw.GeneralAndAuthority", "key_prefix": ["legislation_law", "2023-03-13", 10, 0], "paragraph": "1", "quotation": "全国人民代表大会和全国人民代表大会常务委员会根据宪法规定行使国家立法权。", "current_type": "List CnLaw.Objects.ObjectId", "current_kind": "enumeration", "previous_types": ["List CnLaw.Organization.OrgId"]}
 ]

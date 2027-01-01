@@ -93,6 +93,42 @@ def matters : CheckedSentence.Binding Edition :=
   ⟨article2,reviewed2018 inputs article2 `publicManagement [`publicManagement.management]
     .right management (.enumeration .right)⟩
 
+-- Independent typed archive aspects share the original reviewed source
+-- and whole-reader checks, but each owns its real named occurrence.
+def holderPrincipleAspect : CheckedSentence.Binding Edition :=
+  ⟨article2,reviewedAspect holder.review [`popularSovereignty.relation] .purpose fun scope =>
+    checkedAspectValues scope [`popularSovereignty.relation] Cursor.identity
+      [⟨"cn.constitution.art2.belongsToPeople"⟩]⟩
+
+def organsActorsAspect : CheckedSentence.Binding Edition :=
+  ⟨article2,reviewedAspect organs.review [`powerOrgans.organs] .power fun scope =>
+    checkedAspectValues scope [`powerOrgans.npc,`powerOrgans.localCongress]
+      (·.objectReference.toOption)
+      [.object ⟨"cn-npc"⟩,.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]⟩
+
+def organsActionAspect : CheckedSentence.Binding Edition :=
+  ⟨article2,reviewedAspect organs.review [`powerOrgans.action] .power fun scope =>
+    checkedAspectValues scope [`powerOrgans.action] Cursor.identity
+      [⟨"cn.constitution.art2.exerciseStatePower"⟩]⟩
+
+def managementPairsAspect : CheckedSentence.Binding Edition :=
+  ⟨article2,reviewedAspect matters.review [`publicManagement.actions] .right fun scope =>
+    checkedAspectValues scope
+      [`publicManagement.action,`publicManagement.stateAffairs,
+       `publicManagement.manageEconomy,`publicManagement.economyCulture,
+       `publicManagement.manageSociety,`publicManagement.socialAffairs] Cursor.identity
+      [⟨"cn.constitution.art2.managePublicAffairs"⟩,⟨"cn.constitution.stateAffairs"⟩,
+       ⟨"cn.constitution.art2.managePublicAffairs"⟩,⟨"cn.constitution.economyCultureAffairs"⟩,
+       ⟨"cn.constitution.art2.managePublicAffairs"⟩,⟨"cn.constitution.socialAffairs"⟩]⟩
+
+#guard [holderPrincipleAspect,organsActorsAspect,organsActionAspect,managementPairsAspect].all
+  (fun b => b.describe.isSome)
+
+-- The other, genuinely selected organ group cannot prove the action aspect.
+#guard ({ organsActionAspect with review := { organsActionAspect.review with
+  scope := .enumerationAspect none organs.source [`powerOrgans.organs] .power [] } } :
+  CheckedSentence.Binding Edition).describe.isNone
+
 #guard holder.describe.isSome
 #guard organs.describe.isSome
 #guard matters.describe.isSome

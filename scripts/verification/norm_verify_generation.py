@@ -232,12 +232,17 @@ def read_witness_file(text: str, sections: dict[str, str]) -> None:
         raise ValueError("Unregistered witness commands outside a reviewed section")
 
 
-def reviewed_sections() -> dict[str, str]:
+def reviewed_sections(registrations: dict | None = None, *,
+                      imported: dict[str, tuple[str, set[str]]] | None = None) -> dict[str, str]:
     sections = {}
     read_witness_file(WITNESSES.read_text(encoding="utf-8"), sections)
-    registrations = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+    registrations = registrations if registrations is not None else json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
     for group in registrations["groups"]:
         reference = group.get("standalone_witness_file")
+        if "import_standalone_witness" in group and type(group["import_standalone_witness"]) is not bool:
+            raise ValueError("import_standalone_witness must be a boolean")
+        if group.get("import_standalone_witness") and not reference:
+            raise ValueError("An imported witness must name its standalone source file")
         if not reference:
             continue
         witness = (ROOT / reference).resolve()
@@ -246,17 +251,74 @@ def reviewed_sections() -> dict[str, str]:
         test = witness.read_text(encoding="utf-8")
         test = re.sub(r"\A-- @audit-tag [a-z0-9-]+\n", "", test, count=1)
         # Standalone aliases must use the registered source projections.
-        for owner, bindings in group.get("witness_source_projections", {}).items():
-            if owner in sections:
-                continue
-            for name, argument in bindings.items():
-                line = f"private abbrev {name} := {render_argument(argument, witness)}\n"
-                if test.count(line) != 1 or line not in test.partition("section\n")[0]:
-                    raise ValueError(f"Missing or changed standalone witness projection: {name}")
-                test = test.replace(line, "", 1)
+        # If one imported module spans multiple registered leaves, each
+        # section's owning registration supplies its actual source arguments.
+        source_groups = [group]
+        raw_owners = None
+        if group.get("import_standalone_witness"):
+            source_groups = registrations["groups"]
+            raw_owners = set()
+            for block in re.findall(r"(?ms)^section\n.*?^end[ \t]*$", test):
+                names = re.findall(r"^namespace (\S+)$", block, re.MULTILINE)
+                if not names:
+                    raise ValueError("Imported standalone section must name its reviewed owner")
+                raw_owners.add(names[0])
+        for source_group in source_groups:
+            for owner, bindings in source_group.get("witness_source_projections", {}).items():
+                if owner in sections or (raw_owners is not None and owner not in raw_owners):
+                    continue
+                for name, argument in bindings.items():
+                    line = f"private abbrev {name} := {render_argument(argument, witness)}\n"
+                    if test.count(line) != 1 or line not in test.partition("section\n")[0]:
+                        raise ValueError(f"Missing or changed standalone witness projection: {name}")
+                    test = test.replace(line, "", 1)
         if "include_str" in test:
             raise ValueError("Standalone witnesses must use the registered source arguments")
+        previous = set(sections)
         read_witness_file(test, sections)
+        owned = set(sections) - previous
+        if group.get("import_standalone_witness"):
+            from sync_registry import is_semantics_test, scan_public_theorems_in_source
+            from semantic_mutation_check import mask_lean_source
+
+            if not owned:
+                raise ValueError("Imported standalone witness must own reviewed sections")
+            # A single original witness file may provide sections to several
+            # registered leaves. All such leaves import that exact same module,
+            # so an aggregate never defines one of its declarations twice.
+            for dep in re.findall(r"^import (\S+)", test, re.MULTILINE):
+                if dep.startswith("CnLaw.Generated.") and dep.endswith(".NormVerify"):
+                    raise ValueError("Imported standalone witnesses may not import generated verification leaves")
+            if not is_semantics_test(witness, ROOT.resolve()):
+                raise ValueError("Imported standalone witness must be an existing law-scoped test module")
+            # The existing generated-leaf public-interface audit cannot transfer
+            # named theorem ownership to a test without explicit manifest migration.
+            if list(scan_public_theorems_in_source(test)):
+                raise ValueError("Imported standalone witness has named public theorems")
+            for owner in owned:
+                owners = [candidate for candidate in registrations["groups"]
+                          if owner in candidate.get("witnesses", [])]
+                if len(owners) != 1:
+                    raise ValueError(f"Imported witness needs one registered leaf owner: {owner}")
+                owning_group = owners[0]
+                parent = set(owning_group.get("parent_evidence_witnesses", []))
+                body = sections[owner]
+                # The standalone source must itself express the reviewed parent
+                # lookup. Never silently reinterpret it during import.
+                tokens = mask_lean_source(body)
+                old_lookup = re.search(r"(?<![\w.])lookup(?![\w])", tokens)
+                parent_lookup = re.search(r"(?<![\w.])lookupRecordedParent(?![\w])", tokens)
+                if owner in parent and (old_lookup or not parent_lookup):
+                    raise ValueError(f"Imported parent-evidence witness must use lookupRecordedParent: {owner}")
+                if owner not in parent and parent_lookup:
+                    raise ValueError(f"Imported witness uses unregistered parent evidence: {owner}")
+                if imported is not None:
+                    module = owning_group["module"]
+                    witness_module = module_name_for_path(witness.relative_to(ROOT.resolve()))
+                    previous_import = imported.setdefault(module, (witness_module, set()))
+                    if previous_import[0] != witness_module:
+                        raise ValueError(f"Multiple imported witness modules for {module}")
+                    previous_import[1].add(owner)
     return sections
 
 
@@ -2035,7 +2097,7 @@ def missing_projection_inventory(previous: list[dict], current: list[dict],
         if not candidates:
             continue
         for previous_type in candidates[0]["previous_types"]:
-            prior = key({"key": address[:6] + [previous_type, "enumeration"]})
+            prior = key({"key": address[:6] + [previous_type, candidates[0].get("previous_kind", "enumeration")]})
             if missing[prior]:
                 missing[prior] -= 1
                 spare[current_key] -= 1
@@ -2250,7 +2312,8 @@ def render(registrations: dict, bindings: list[dict] | None = None, *,
             mapped_by_owner.setdefault(candidates[0]["owner"], []).append(
                 {k:row[k] for k in ("key","owners","spans","unmappedClauses")})
     require_reviewed_regressions(registrations, [c for checks in discovered.values() for c in checks])
-    sections = reviewed_sections()
+    imported_witnesses: dict[str, tuple[str, set[str]]] = {}
+    sections = reviewed_sections(registrations, imported=imported_witnesses)
     used = set()
     seen_checks = set()
     output_files = {}
@@ -2269,6 +2332,9 @@ def render(registrations: dict, bindings: list[dict] | None = None, *,
             raise ValueError(f"Duplicate imports in {module}")
         owned = []
         extra_imports = ["CnLawNormVerify.Adapter"]
+        imported_module, imported_sections = imported_witnesses.get(module, (None, set()))
+        if imported_module is not None:
+            extra_imports.append(imported_module)
         extra_imports.extend(c["comparisonImport"] for c in discovered.get(module, [])
                              if c.get("comparisonImport"))
         extra_imports.extend(c["ownerImport"] for c in discovered.get(module, [])
@@ -2307,7 +2373,11 @@ def render(registrations: dict, bindings: list[dict] | None = None, *,
                 sections[name],
             )
             body = render_witness_sources(body, source_projections.get(name, {}), location)
-            lines.extend(["", render_review_scope(body, name in parent_evidence)])
+            # The source projection validation above is unchanged. All owned
+            # standalone sections execute from their original compiled module,
+            # not from a second generated copy of their definitions and examples.
+            if name not in imported_sections:
+                lines.extend(["", render_review_scope(body, name in parent_evidence)])
         for check in group.get("checks", []) + discovered.get(module, []):
             function = lean_name(check["function"])
             args = tuple(render_argument(a, location) for a in check["arguments"])
@@ -4160,7 +4230,10 @@ def build_temporary(registrations: dict, targets: list[str]) -> None:
                 raise ValueError(f"Temporary checks cannot change the audited public interface: {original}")
             dest.write_text(text, encoding="utf-8")
             temporary.append(dest)
-        check_purity(temporary)
+        imported_sources = [root / group["standalone_witness_file"]
+                            for group in registrations["groups"]
+                            if group.get("import_standalone_witness")]
+        check_purity(temporary + imported_sources)
         # More specific roots take precedence over the normal CnLaw library.
         config = work / "lakefile.toml"
         config.write_text((root / "lakefile.toml").read_text(encoding="utf-8") +

@@ -50,7 +50,11 @@
           "checks": [
             "holder",
             "organs",
-            "matters"
+            "matters",
+            "holderPrincipleAspect",
+            "organsActorsAspect",
+            "organsActionAspect",
+            "managementPairsAspect"
           ]
         },
         {
@@ -59,7 +63,13 @@
             "centralism",
             "representatives",
             "accountability",
-            "division"
+            "division",
+            "centralismPrincipleAspect",
+            "representativeActorsAspect",
+            "representativeModesAspect",
+            "accountabilityActorsAspect",
+            "accountabilityRelationsAspect",
+            "divisionPrinciplesAspect"
           ]
         },
         {
@@ -649,6 +659,7 @@
         "CnLaw.Semantics.Constitution.CommitteeDistinctions"
       ],
       "standalone_witness_file": "CnLaw/Semantics/Constitution/Tests/Norm/NormWitnesses.lean",
+      "import_standalone_witness": true,
       "witness_source_projections": {
         "NormSemanticsPilot.LegislativeFixtures": {
           "congressVotingArchiveText": {"text": "corpus/constitution-history/edition-2018.txt"}

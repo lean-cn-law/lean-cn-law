@@ -1375,21 +1375,40 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         from generation import build_norm_verify as v
         owner = ORGANIZATION_OWNER
         before, after = [], []
+        # Independent archived source quotations and distinct actual scoped readers.
+        quotes = {
+            "1": "中华人民共和国的国家机构实行民主集中制的原则。",
+            "2": "全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。",
+            "3": "国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。",
+            "4": "中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。",
+        }
+        aspects = {
+            "centralism": "centralismPrincipleAspect", "actors": "representativeActorsAspect",
+            "modes": "representativeModesAspect", "classes": "accountabilityActorsAspect",
+            "duties": "accountabilityRelationsAspect", "division": "divisionPrinciplesAspect",
+        }
         for name, (_, paragraph, old) in ORGANIZATION_ASPECTS.items():
-            prefix = ["cn_01_001", "2018-03-11", 3, 0, paragraph, "fixture"]
+            prefix = ["cn_01_001", "2018-03-11", 3, 0, paragraph, quotes[paragraph]]
             before.append(dict(owner=owner, key=prefix + [old, "enumeration"]))
-            after.append(dict(owner=owner, key=prefix + [name, "typedAspect"]))
+            current = ORGANIZATION_CHECK + "." + aspects[name.rsplit(".", 1)[1]]
+            after.append(dict(owner=owner, key=prefix + [current, "enumeration"]))
         self.assertEqual(len(before), 6)
         self.assertFalse(v.missing_projection_inventory(before, after, {owner}))
         for i in range(6):
             self.assertTrue(v.missing_projection_inventory(before, after[:i] + after[i+1:], {owner}))
             self.assertTrue(v.missing_projection_inventory(before + [before[i]], after, {owner}))
+            # Even matching fabricated quotations on both sides are not an archived migration.
+            bad_before = dict(before[i], key=before[i]["key"][:5] + ["fixture"] + before[i]["key"][6:])
+            bad_after = dict(after[i], key=after[i]["key"][:5] + ["fixture"] + after[i]["key"][6:])
+            self.assertTrue(v.missing_projection_inventory([bad_before], [bad_after], {owner}))
+            self.assertTrue(v.missing_projection_inventory([before[i]], [bad_after], {owner}))
 
     def test_checked_aspects_require_one_edition_binding_and_preserve_distinct_keys(self):
         from generation import build_norm_verify as v
         owner = SOVEREIGNTY_OWNER
         history = GENERAL_PRINCIPLE_NAMESPACE + "powerOrgansHistory"
-        prefix = ["cn_01_001", "2018-03-11", 2, 0, "2", "fixture"]
+        quotation = "人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。"
+        prefix = ["cn_01_001", "2018-03-11", 2, 0, "2", quotation]
         model = dict(zip(("law", "edition", "article", "suffix", "paragraph", "quotation"), prefix),
                      module=owner, directModel=True, registration="registered", models=[history],
                      mappedText=[{"kind":"ordered"}])
@@ -1404,9 +1423,16 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                 v.attach_reviews(models, rows, reviewers=reviewers)
         v.attach_reviews([model], rows, reviewers=reviewers)
         self.assertEqual(model["checkedAspects"], names)
-        before = [dict(owner=owner, key=prefix + [SOVEREIGNTY_ASPECTS[n][2], "enumeration"]) for n in names]
-        after = [dict(owner=owner, key=prefix + [n, "typedAspect"]) for n in names]
+        # Match the two independent archive guards, not the retired intermediate facade types.
+        before = [dict(owner=owner, key=prefix + [old, "enumeration"]) for old in
+                  ["List CnLaw.Organization.OrgRef", f"List (CnLaw.Organization.OrgRef × {_OLD_ACTION})"]]
+        after = [dict(owner=owner, key=prefix + [SOVEREIGNTY_CHECK + "." + aspect, "enumeration"])
+                 for aspect in ["organsActorsAspect", "organsActionAspect"]]
         self.assertFalse(v.missing_projection_inventory(before, after, {owner}))
+        def altered(rows):
+            return [dict(row, key=row["key"][:5] + ["fixture"] + row["key"][6:]) for row in rows]
+        self.assertEqual(len(v.missing_projection_inventory(altered(before), altered(after), {owner})), 2)
+        self.assertEqual(len(v.missing_projection_inventory(before, altered(after), {owner})), 2)
         self.assertEqual(len(v.missing_projection_inventory(before, after[:1] * 2, {owner})), 1)
         self.assertEqual(len(v.missing_projection_inventory(before + after, after, {owner})), 2)
 
@@ -1710,6 +1736,73 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                     witness.write_text(bad, encoding="utf-8")
                     with self.assertRaisesRegex(ValueError, diagnostic):
                         build.reviewed_sections()
+
+    def test_imported_standalone_witness_is_shared_by_registered_leaves(self):
+        from generation import build_norm_verify as build
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory).resolve()
+            primary = root / "base.lean"
+            primary.write_text("", encoding="utf-8")
+            witness = root / "CnLaw/Semantics/Fixture/Tests/Witness.lean"
+            witness.parent.mkdir(parents=True)
+            module = "CnLaw.Semantics.Fixture.Tests.Witness"
+            first = "CnLaw.Generated.Fixture.NormVerify"
+            second = "CnLaw.Generated.Other.NormVerify"
+            original = ("-- @audit-tag fixture-witness\n"
+                        "private abbrev exactSource := (Fixture.Expected.reading.source)\n"
+                        "section\nnamespace Fixture.Audit\n"
+                        "open NormSemanticsPilot (lookupRecordedParent)\n"
+                        "def compared := lookupRecordedParent\nend Fixture.Audit\nend\n"
+                        "section\nnamespace Fixture.Other\n"
+                        "def other := exactSource\nend Fixture.Other\nend\n")
+            witness.write_text(original, encoding="utf-8")
+            regs = {"groups": [
+                {"module": first, "witnesses": ["Fixture.Audit"],
+                 "standalone_witness_file": witness.relative_to(root).as_posix(),
+                 "import_standalone_witness": True,
+                 "parent_evidence_witnesses": ["Fixture.Audit"],
+                 "checks": [{"function": "Fixture.Audit.compared",
+                             "arguments": [{"declaration": "Fixture.Expected"}]}]},
+                {"module": second, "witnesses": ["Fixture.Other"],
+                 "witness_source_projections": {"Fixture.Other": {"exactSource": {"model_source": "Fixture.Expected"}}}},
+            ]}
+            with patch.object(build, "ROOT", root), patch.object(build, "WITNESSES", primary), \
+                    patch.object(build, "OUTPUT", root / "CnLaw/Generated/NormVerify.lean"), \
+                    patch.object(build, "with_validity_snapshots", side_effect=lambda r: r), \
+                    patch.object(build, "registered_sources", return_value={}), \
+                    patch.object(build, "resolve_discovered", return_value={}), \
+                    patch.object(build, "ordered_source_positions", return_value={}), \
+                    patch.object(build, "text_mapping_inventory", return_value=[]), \
+                    patch.object(build, "require_reviewed_regressions"):
+                imported = {}
+                sections = build.reviewed_sections(regs, imported=imported)
+                self.assertEqual(set(sections), {"Fixture.Audit", "Fixture.Other"})
+                self.assertEqual(imported, {first: (module, {"Fixture.Audit"}),
+                                            second: (module, {"Fixture.Other"})})
+                rendered = build.render(regs, bindings=[])
+                f = rendered[root / "CnLaw/Generated/Fixture/NormVerify.lean"]
+                o = rendered[root / "CnLaw/Generated/Other/NormVerify.lean"]
+                for body in (f, o):
+                    self.assertEqual(body.count("import " + module + "\n"), 1)
+                    self.assertNotIn("section\n", body)
+                self.assertIn("#guard (fun results : List Bool => !results.isEmpty && results.all id)", f)
+                self.assertIn("Fixture.Audit.compared", f)
+                self.assertNotIn("def compared", f)
+                self.assertNotIn("def other", o)
+                for bad, diagnostic in [
+                    (original.replace("lookupRecordedParent", "lookup"), "parent-evidence"),
+                    (original.replace("exactSource := (Fixture.Expected.reading.source)", "exactSource := (Fixture.Unrelated.reading.source)"), "standalone witness projection"),
+                    (original.replace("def other := exactSource", "theorem extra : True := True.intro"), "named public theorems"),
+                    (original.replace("section\n", "import CnLaw.Generated.Fixture.NormVerify\nsection\n", 1), "generated verification leaves"),
+                ]:
+                    witness.write_text(bad, encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, diagnostic):
+                        build.reviewed_sections(regs, imported={})
+                witness.write_text(original, encoding="utf-8")
+                regs["groups"][1]["witnesses"] = []
+                with self.assertRaisesRegex(ValueError, "one registered leaf owner"):
+                    build.reviewed_sections(regs, imported={})
 
     def test_reviewed_source_projections_do_not_require_raw_source_declarations(self):
         from generation.build_norm_verify import render_witness_sources, render_argument, OUTPUT

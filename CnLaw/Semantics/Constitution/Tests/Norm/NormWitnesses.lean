@@ -795,7 +795,7 @@ namespace CnLaw.Semantics.Constitution.CommitteePersonnel
 /-! 审核侧真实抽取回归。 -/
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.CommitteePersonnel
-open NormSemanticsPilot (lookup)
+open NormSemanticsPilot (lookupRecordedParent)
 -- Office names are reviewed in the context of their own clause; e.g. 委员
 -- in item 11 denotes a member of the supervision commission.
 -- A submission for a different path supplies no evidence of the underlying
@@ -855,14 +855,14 @@ def cabinetRouteBindingReview (binding : CnLaw.LegalModel (Office → Option Rou
     let rs ← source.decode some
     let [r] := rs.filter (·.quote == binding.quotation) | none
     comparePersonnelRoute 0 offices binding.quotation binding.expected (edit r)
-  let input := lookup binding.provision constitution
+  let input := lookupRecordedParent binding.provision constitution
   [check input id == some true,
    check input (fun r => {r with what := r.what.replace "部长、委员会主任" "委员会主任、部长"}) == some true,
    check input (fun r => {r with what := r.what.replace "国务院总理" "中央军事委员会主席"}) == some false,
    check input (fun r => {r with what := r.what.replace "部长、" ""}) == some false,
    check input (fun r => {r with who := "全国人民代表大会"}) == none,
    check input (fun r => {r with what := r.what.replace "国务院总理的提名" "提名"}) == none,
-   check (lookup binding.provision {constitution with items := []}) id == none,
+   check (lookupRecordedParent binding.provision {constitution with items := []}) id == none,
    supported (CnLaw.Edition.select .amended2018) npcscOrgId (.cabinet .minister) .decideCandidate .negated (fun _ => .established) == some .negated,
    supported (CnLaw.Edition.select .amended2018) npcscOrgId (.cabinet .minister) .decideCandidate .established (fun _ => .undetermined) == some .undetermined]
 
@@ -884,7 +884,7 @@ def committeePersonnelNormRegressions (constitution : CnLawNormVerify.Snapshot)
   let agrees (i : Nat) (edit : Norm → Norm) : Option Bool := do
     let quote ← (numbered texts)[i]?
     let offices ← groups[i]?
-    let rs ← (lookup cabinetRouteBinding.provision constitution).decode some
+    let rs ← (lookupRecordedParent cabinetRouteBinding.provision constitution).decode some
     let [n] := rs.filter (·.quote == quote) | none
     let r := edit n
     comparePersonnelRoute i offices quote (route (CnLaw.Edition.select .amended2018)) r
@@ -1454,6 +1454,31 @@ private def families : List (String × String × List Office) :=
     selected.map (·.office) == offices && (source 62).agreesWith (powers pick) selected == some true) &&
   (actualItemRows 63 dismiss).any (fun removed =>
     removed.map (·.office) == offices && (source 63).agreesWith (powers dismiss) removed == some true)
+
+-- Retain the former total office-route expectations as independent test data,
+-- not a production fallback. Each route must occur uniquely in the actual
+-- selected source roster, including every original nomination distinction.
+#guard (show Option Bool from do
+  let selected ← (← selectionPlanAt? .amended2018).rows
+  let removed ← (← removalRosterAt? .amended2018).rows
+  let offices := families.flatMap fun (_, _, offices) => offices
+  let allSelected := selected.flatten
+  let allRemoved := removed.flatten
+  guard (allSelected.map (·.office) == offices &&
+    allRemoved.map (·.office) == offices && offices.Nodup)
+  for office in offices do
+    let [chosen] := allSelected.filter (·.office == office) | none
+    let [dismissed] := allRemoved.filter (·.office == office) | none
+    let expected : Power := match office with
+      | .premier => ⟨npcOrgId, .decideNominee, office, some .president⟩
+      | .vicePremier | .stateCouncillor | .minister | .commissionDirector |
+        .auditorGeneral | .secretaryGeneral =>
+        ⟨npcOrgId, .decideNominee, office, some .premier⟩
+      | .militaryMember => ⟨npcOrgId, .decideNominee, office, some .militaryChair⟩
+      | .president | .vicePresident | .militaryChair | .courtPresident |
+        .procuratorGeneral | .supervisionDirector => ⟨npcOrgId, .elect, office, none⟩
+    guard (chosen == expected && dismissed == ⟨npcOrgId, .remove, office, none⟩)
+  return true) == some true
 
 #guard agreesPersonnel 62 "（五）" .premier = some true ∧
     agreesPersonnel 62 "（七）" .supervisionDirector = some true ∧

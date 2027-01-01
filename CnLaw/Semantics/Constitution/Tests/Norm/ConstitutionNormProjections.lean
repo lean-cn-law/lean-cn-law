@@ -100,7 +100,10 @@ private def checkAccountability (repeatDuty : Bool) : Option Bool := do
   let verbs ← (← predicate.children).filterMapM fun c => do
     if c.node.row.grammar.category != .lex .VERB then return none
     return some (← (← c.children).getLast?.bind Cursor.identity)
-  let .aligned [record] := align source s.record.site.source | none
+  let [actorEvidence] := CheckedSentence.checkedEvidence accountabilityActorsAspect source | none
+  let [relationEvidence] := CheckedSentence.checkedEvidence accountabilityRelationsAspect source | none
+  guard (actorEvidence.record == relationEvidence.record)
+  let record := actorEvidence.record
   let names := [("国家行政机关","prc.state_administrative_organ"),("监察机关","prc.supervision_organ"),
     ("审判机关","prc.people_court"),("检察机关","prc.people_procuratorate")]
   let decode := fun (text : String) => (text.splitOn "、").mapM fun label => do
@@ -120,6 +123,96 @@ private def checkAccountability (repeatDuty : Bool) : Option Bool := do
 
 #guard checkAccountability false == some true
 #guard checkAccountability true == some false
+end
+
+section
+open CnLaw CnLaw.Objects CnLawNormVerify.ArticleAlignment
+
+-- Retain the independent typed projections formerly represented by separate
+-- Article 2/3 legacy model bindings. The actual values come from named source
+-- occurrences, not the independent extraction decoder or a parallel model.
+private def checkedArchivedAspect {α : Type} [DecidableEq α]
+    (b : CheckedSentence.Binding Edition) (kind : NKind) (actor : String)
+    (conditions : List String) (decode : String → Option (List α))
+    (actual : List α) (focus : EnumerationFocus := .statement) : Bool :=
+  match CheckedSentence.checkedEvidence b source with
+  | [evidence] =>
+    let compare (values : List α) := compareEnumeratedRecord evidence.record kind actor conditions [] decode values focus
+    compare actual == some true &&
+      (List.range actual.length).all fun index =>
+        compare ((actual.zipIdx.filter (·.2 != index)).map Prod.fst) == some false
+  | _ => false
+
+private def originalSourceAspects : Option Bool := do
+  let db ← (HistoricalCorpus.registryFor ConstitutionOrganization.reviewInputs).toOption
+  let select (b : CheckedSentence.Binding Edition) := (db.atEdition b.review.site.identity .amended2018).toOption
+  let sovereignty ← select ConstitutionSovereignty.holder
+  let power ← select ConstitutionSovereignty.organs
+  let management ← select ConstitutionSovereignty.matters
+  let central ← select ConstitutionOrganization.centralism
+  let representative ← select ConstitutionOrganization.representatives
+  let division ← select ConstitutionOrganization.division
+  let sovValue ← (← (query sovereignty `popularSovereignty.relation).toOption).cursor.identity
+  let centralValue ← (← (query central `democraticCentralism.principle).toOption).cursor.identity
+  let id3 (name : String) := ObjectId.ofString ("cn.constitution.art3." ++ name)
+  let powerAction ← (← (query power `powerOrgans.action).toOption).cursor.identity
+  let group ← (← (query power `powerOrgans.organs).toOption).cursor.coordination
+  let [nationalPower,localPower] := group.members | none
+  let nationalRef ← nationalPower.objectReference.toOption
+  let localRef ← (← localPower.binding).referent
+  let channels := [nationalRef,localRef]
+  let channelsDecode := fun text => (text.splitOn "和").mapM fun word =>
+    if word == "全国人民代表大会" then some (ObjectRef.object ⟨"cn-npc"⟩)
+    else if word == "地方各级人民代表大会" then
+      some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩)
+    else none
+  let actions := [`publicManagement.action,`publicManagement.manageEconomy,`publicManagement.manageSociety]
+  let matters := [`publicManagement.stateAffairs,`publicManagement.economyCulture,`publicManagement.socialAffairs]
+  let pairs ← (actions.zip matters).mapM fun (action,matter) => do
+    let a ← (← (query management action).toOption).cursor.identity
+    let m ← (← (query management matter).toOption).cursor.identity
+    return (a,m)
+  let [subject,_,_] ← (← (query representative `representativeOrigin).toOption).cursor.children | none
+  let actorGroup ← subject.coordination
+  let [national,localBody] := actorGroup.members | none
+  let [_,localCongress] ← localBody.children | none
+  let reps ← [national,localCongress].mapM (·.objectReference.toOption)
+  let modes ← [`representativeOrigin.elected,`representativeOrigin.accountability,
+    `representativeOrigin.supervision].mapM fun name => do
+    (← (query representative name).toOption).cursor.identity
+  let qualifiers ← [`centralLocalDivision.centralLeadership,`centralLocalDivision.localInitiative,
+    `centralLocalDivision.localEnthusiasm].mapM fun name => do
+    (← (query division name).toOption).cursor.identity
+  let expectedAction : ObjectId := ⟨"cn.constitution.art2.managePublicAffairs"⟩
+  let matterIds := ["stateAffairs","economyCultureAffairs","socialAffairs"].map
+    (fun key => ObjectId.ofString ("cn.constitution." ++ key))
+  guard (checkedArchivedAspect ConstitutionSovereignty.holderPrincipleAspect .purpose "中华人民共和国" []
+    (fun text => if text == "一切权力属于人民" then some [⟨"cn.constitution.art2.belongsToPeople"⟩] else none) [sovValue])
+  -- National extraction says .power; the native copular reading is .definition.
+  -- Compare the old extracted subjects/actions without erasing this discrepancy.
+  guard (ConstitutionSovereignty.organs.review.kind == .definition &&
+    checkedArchivedAspect ConstitutionSovereignty.organsActorsAspect .power "" []
+      channelsDecode channels (.subject "行使国家权力") &&
+    checkedArchivedAspect ConstitutionSovereignty.organsActionAspect .power "" []
+      (fun text => (channelsDecode text).map (·.map fun ref => (ref, ⟨"cn.constitution.art2.exerciseStatePower"⟩)))
+      (channels.map fun ref => (ref,powerAction)) (.subject "行使国家权力"))
+  guard (checkedArchivedAspect ConstitutionSovereignty.managementPairsAspect .right "人民" ["依照法律规定"]
+    (fun text => if text == "依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务"
+      then some (matterIds.map (expectedAction, ·)) else none) pairs)
+  guard (checkedArchivedAspect ConstitutionOrganization.centralismPrincipleAspect .purpose "中华人民共和国的国家机构" []
+    (fun text => if text == "实行民主集中制的原则" then some [⟨"cn.constitution.democraticCentralism"⟩] else none) [centralValue])
+  let representativeStatement := "由民主选举产生，对人民负责，受人民监督"
+  guard (checkedArchivedAspect ConstitutionOrganization.representativeActorsAspect .procedure "" []
+      channelsDecode reps (.subject representativeStatement) &&
+    checkedArchivedAspect ConstitutionOrganization.representativeModesAspect .procedure
+      "全国人民代表大会和地方各级人民代表大会" []
+      (fun text => if text == representativeStatement then
+        some (["formedByDemocraticElection","accountableToPeople","supervisedByPeople"].map id3) else none) modes)
+  return checkedArchivedAspect ConstitutionOrganization.divisionPrinciplesAspect .purpose "中央和地方的国家机构" []
+    (fun text => if text == "职权的划分遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则"
+      then some (["centralUnifiedLeadership","localInitiative","localEnthusiasm"].map id3) else none) qualifiers
+
+#guard originalSourceAspects == some true
 end
 
 -- Article 4: the seven exact independent records have the expected text-level

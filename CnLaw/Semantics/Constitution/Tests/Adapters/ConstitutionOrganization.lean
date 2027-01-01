@@ -175,6 +175,53 @@ def division : CheckedSentence.Binding Edition :=
   ⟨article3,reviewed2018 reviewInputs article3 `centralLocalDivision [`centralLocalDivision.normEffect]
     .purpose (allocation .extraction)⟩
 
+-- Separate typed aspects retain exactly the old independent comparisons,
+-- each anchored to one real proper selected descendant.
+def centralismPrincipleAspect : CheckedSentence.Binding Edition :=
+  ⟨article3,reviewedAspect centralism.review [`democraticCentralism.principle] .purpose fun scope =>
+    checkedAspectValues scope [`democraticCentralism.principle] Cursor.identity
+      [⟨"cn.constitution.democraticCentralism"⟩]⟩
+
+def representativeActorsAspect : CheckedSentence.Binding Edition :=
+  ⟨article3,reviewedAspect representatives.review
+    [`representativeOrigin.npcOrgans,`representativeOrigin.representativeLocalCongress] .procedure fun scope =>
+    checkedAspectValues scope
+      [`representativeOrigin.npcOrgans,`representativeOrigin.representativeLocalCongress]
+      (·.objectReference.toOption) representativeActors⟩
+
+def representativeModesAspect : CheckedSentence.Binding Edition :=
+  ⟨article3,reviewedAspect representatives.review [`representativeOrigin.frames] .procedure fun scope =>
+    checkedAspectValues scope
+      [`representativeOrigin.elected,`representativeOrigin.accountability,`representativeOrigin.supervision]
+      Cursor.identity (["formedByDemocraticElection","accountableToPeople","supervisedByPeople"].map id3)⟩
+
+def accountabilityActorsAspect : CheckedSentence.Binding Edition :=
+  ⟨article3,reviewedAspect accountability.review [`stateOrganAccountability.listedOrgans] .procedure fun scope =>
+    checkedAspectValues scope [`stateOrganAccountability.administration,`stateOrganAccountability.supervisionCommission,
+      `stateOrganAccountability.court,`stateOrganAccountability.procuratorate]
+      (·.objectReference.toOption) [stateAdministrativeType,supervisionType,peopleCourtType,peopleProcuratorateType]⟩
+
+def accountabilityRelationsAspect : CheckedSentence.Binding Edition :=
+  ⟨article3,reviewedAspect accountability.review [`stateOrganAccountability.relations] .procedure fun scope =>
+    checkedAspectValues scope
+      [`stateOrganAccountability.formation,`stateOrganAccountability.accountability,`stateOrganAccountability.supervision]
+      Cursor.identity (["formedByCongress","accountableToCongress","supervisedByCongress"].map id3)⟩
+
+def divisionPrinciplesAspect : CheckedSentence.Binding Edition :=
+  ⟨article3,reviewedAspect division.review [`centralLocalDivision.leadershipScope] .purpose fun scope =>
+    checkedAspectValues scope [`centralLocalDivision.centralLeadership,`centralLocalDivision.localInitiative,
+      `centralLocalDivision.localEnthusiasm] Cursor.identity
+      (["centralUnifiedLeadership","localInitiative","localEnthusiasm"].map id3)⟩
+
+#guard [centralismPrincipleAspect,representativeActorsAspect,representativeModesAspect,
+  accountabilityActorsAspect,accountabilityRelationsAspect,divisionPrinciplesAspect].all
+  (fun b => b.describe.isSome)
+
+-- Both real accountability scopes exist, but their typed aspects may not be exchanged.
+#guard ({ accountabilityRelationsAspect with review := { accountabilityRelationsAspect.review with
+  scope := .enumerationAspect none accountability.source [`stateOrganAccountability.listedOrgans] .procedure [] } } :
+  CheckedSentence.Binding Edition).describe.isNone
+
 #guard centralism.describe.isSome
 #guard representatives.describe.isSome
 #guard accountability.describe.isSome
