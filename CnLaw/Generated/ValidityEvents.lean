@@ -54,6 +54,8 @@ def edition_construction_wage_guarantee_2021_08_17 : CnLaw.Edition.Reference := 
 
 def edition_consumer_protection_impl_2024_03_15 : CnLaw.Edition.Reference := ⟨"consumer_protection_impl", "2024-03-15"⟩
 
+def edition_credit_reporting_regulation_2013_01_21 : CnLaw.Edition.Reference := ⟨"credit_reporting_regulation", "2013-01-21"⟩
+
 def edition_detention_center_regulation_2012_02_23 : CnLaw.Edition.Reference := ⟨"detention_center_regulation", "2012-02-23"⟩
 
 def edition_facial_recognition_rules_2021_06_08 : CnLaw.Edition.Reference := ⟨"facial_recognition_rules", "2021-06-08"⟩
@@ -136,6 +138,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_construction_contract_interp2_2026_03_17,
   edition_construction_wage_guarantee_2021_08_17,
   edition_consumer_protection_impl_2024_03_15,
+  edition_credit_reporting_regulation_2013_01_21,
   edition_detention_center_regulation_2012_02_23,
   edition_facial_recognition_rules_2021_06_08,
   edition_foreign_related_civil_law_2010_10_28,
@@ -227,6 +230,9 @@ def review_construction_wage_guarantee_2021_08_17_29_1 : ReviewedValidity :=
 
 def review_consumer_protection_impl_2024_03_15_53_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_consumer_protection_impl_2024_03_15 ⟨53, 0⟩ "1" "本条例自2024年7月1日起施行。"), ⟨[⟨.corpus "consumer_protection_impl", 20240701, .commencement⟩]⟩, true⟩
+
+def review_credit_reporting_regulation_2013_01_21_47_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_credit_reporting_regulation_2013_01_21 ⟨47, 0⟩ "1" "本条例自2013年3月15日起施行。"), ⟨[⟨.corpus "credit_reporting_regulation", 20130315, .commencement⟩]⟩, true⟩
 
 def review_detention_center_regulation_2012_02_23_35_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_detention_center_regulation_2012_02_23 ⟨35, 0⟩ "1" "本条例自2012年4月1日起施行。"), ⟨[⟨.corpus "detention_center_regulation", 20120401, .commencement⟩]⟩, true⟩
@@ -341,6 +347,7 @@ def reviewed : List ReviewedValidity := [
   review_construction_contract_interp2_2026_03_17_23_1,
   review_construction_wage_guarantee_2021_08_17_29_1,
   review_consumer_protection_impl_2024_03_15_53_1,
+  review_credit_reporting_regulation_2013_01_21_47_1,
   review_detention_center_regulation_2012_02_23_35_1,
   review_facial_recognition_rules_2021_06_08_16_1,
   review_foreign_related_civil_law_2010_10_28_52_1,

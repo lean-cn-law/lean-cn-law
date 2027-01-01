@@ -2154,6 +2154,22 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "credit_reporting_regulation",
+      "title_zh": "征信业管理条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 47,
+      "paragraphs": 79,
+      "items": 32,
+      "open_texture_articles": 14,
+      "open_texture_breakdown": {
+        "reasonableScope": 3,
+        "discretionaryMay": 9,
+        "severityThreshold": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "detention_center_regulation",
       "title_zh": "拘留所条例",
       "norm_level": "adminRegulation",
@@ -2641,15 +2657,15 @@
     }
   ],
   "totals": {
-    "corpora_count": 168,
-    "articles": 6726,
+    "corpora_count": 169,
+    "articles": 6773,
     "unnumbered_sections": 10,
-    "paragraphs": 10190,
-    "items": 3954,
-    "open_texture_articles": 2288,
+    "paragraphs": 10269,
+    "items": 3986,
+    "open_texture_articles": 2302,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1535,
-    "in_scope_resolved_refs": 1535,
+    "resolved_refs": 1551,
+    "in_scope_resolved_refs": 1551,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,

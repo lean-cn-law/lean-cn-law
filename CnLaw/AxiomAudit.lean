@@ -929,6 +929,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.consumer_protection_impl_numbering_ok
 #print axioms CnLaw.Generated.consumer_protection_law_increasing_ok
 #print axioms CnLaw.Generated.consumer_protection_law_numbering_ok
+#print axioms CnLaw.Generated.credit_reporting_regulation_increasing_ok
+#print axioms CnLaw.Generated.credit_reporting_regulation_numbering_ok
 #print axioms CnLaw.Generated.criminal_law_general_increasing_ok
 #print axioms CnLaw.Generated.criminal_law_general_numbering_ok
 #print axioms CnLaw.Generated.detention_center_regulation_increasing_ok
