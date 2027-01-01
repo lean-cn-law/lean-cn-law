@@ -226,6 +226,7 @@ private def scalar (k t : Name) (arg : Lean.Syntax) : Option Field := do
   | `CnLaw.PredicativeNominalContent, `conduct => some (valueOf k (.conduct : CnLaw.PredicativeNominalContent))
   | `CnLaw.PredicativeNominalContent, `duringEvent => some (valueOf k (.duringEvent : CnLaw.PredicativeNominalContent))
   | `CnLaw.PredicativeNominalContent, `untilEvent => some (valueOf k (.untilEvent : CnLaw.PredicativeNominalContent))
+  | `CnLaw.PredicativeNominalContent, `underEventContext => some (valueOf k (.underEventContext : CnLaw.PredicativeNominalContent))
   | `CnLaw.Quantitative.Comparison, `eq => some (valueOf k (.eq : CnLaw.Quantitative.Comparison))
   | `CnLaw.Quantitative.Comparison, `ge => some (valueOf k (.ge : CnLaw.Quantitative.Comparison))
   | `CnLaw.Quantitative.Comparison, `gt => some (valueOf k (.gt : CnLaw.Quantitative.Comparison))

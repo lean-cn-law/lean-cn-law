@@ -45,4 +45,44 @@ def AdpositionalProjection.fromCategories? {Category : Type u}
       !((dependency part).isNone && nominal part)))
   return ⟨head, complement⟩
 
+/-- The common structural geometry of a clausal nominal qualifier with
+a postposition and an independent grammatical suffix. The source reader
+and parser audit consume exactly this layout; no spelling, semantic
+value, temporal or spatial conclusion is implied by its shape. -/
+structure ClausalNominalLayout (Node : Type u) where
+  figure : Node
+  clause : Node
+  postposition : Node
+  suffix : Node
+  predicate : Node
+  subject : Node
+
+def ClausalNominalLayout.fromChildren? {Node : Type u}
+    (category : Node → Option PhraseStructure.Cat)
+    (dependency : Node → Option UD.DepRel)
+    (unmarked adjunct terminal : Node → Bool)
+    (same : Node → Node → Bool) (host owner : Node)
+    (hostChildren ownerChildren clauseChildren : List Node) :
+    Option (ClausalNominalLayout Node) := do
+  let nominal := fun node => [some (.lex .NOUN),some (.lex .PROPN),some (.lex .PRON)].contains
+    (category node)
+  let true := nominal host && category owner == some (.lex .NOUN) &&
+    adjunct owner && dependency owner == some .nmod | none
+  let [clause,postposition,suffix] := ownerChildren | none
+  let true := category clause == some .S && unmarked clause && !terminal clause &&
+    category postposition == some (.lex .ADP) && terminal postposition &&
+    !adjunct postposition && dependency postposition == some .case &&
+    category suffix == some (.lex .PART) && terminal suffix &&
+    !adjunct suffix && dependency suffix == some .case | none
+  let [predicate] := clauseChildren.filter (fun node =>
+    [some (.lex .VERB),some (.lex .ADJ)].contains (category node) && unmarked node) | none
+  let [subject] := clauseChildren.filter (fun node =>
+    [some UD.DepRel.nsubj,some .csubj].contains (dependency node)) | none
+  let [(figure,headIndex)] := hostChildren.zipIdx.filter (fun (node,_) =>
+    nominal node && unmarked node) | none
+  let [(_,ownerIndex)] := hostChildren.zipIdx.filter (fun (node,_) => same node owner) | none
+  if ownerIndex < headIndex then
+    some ⟨figure,clause,postposition,suffix,predicate,subject⟩
+  else none
+
 end CnLaw.Syntax

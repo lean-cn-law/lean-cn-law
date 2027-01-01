@@ -5,6 +5,52 @@ import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Kernel.Syntax.Tree.Operations
 
+namespace IndependentClausalScene
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects
+edition_family for registered "fixture.nominal-scene" titled "Synthetic nominal context" where
+  enacted ("initial",20260101)
+  amended ("later",20280101)
+formalized_article sample retained_from .enactedinitial where
+  | S picture source 27 "9"
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod as attachment
+        | S as ground
+          | NOUN "lamps" .nsubj => model actor : ObjectId := ⟨"fixture.lamps"⟩
+          | VERB "glow" => model action : ObjectId := ⟨"fixture.glow"⟩
+        | ADP "under" .case => model scene : PredicativeNominalContent := .underEventContext
+        | PART "of" .case
+      | NOUN "bridge" => model figure : ObjectId := ⟨"fixture.bridge"⟩
+    | VERB "appears"
+
+private def check : Bool := (show Option Bool from do
+  let key := sample.key `picture
+  let db ← archive [sample] editionFamily.reference? [.enactedinitial,.amendedlater]
+    (fun k _ => if k == key then some (27,"9","lampsglowunderofbridgeappears") else none)
+  for e in articleOrdinals.editions do
+    let selected ← (db.atEdition key e).toOption
+    let marker ← field selected `picture.scene
+    let actor ← field selected `picture.actor
+    let action ← field selected `picture.action
+    let figure ← field selected `picture.figure
+    let ground ← field selected `picture.ground
+    let attachment ← field selected `picture.attachment
+    let some [_,_,suffix] := attachment.children | none
+    let scene ← marker.clausalNominalContext.toOption
+    guard (scene.marker.id == marker.id && scene.figure.id == figure.id &&
+      scene.attachment.id == attachment.id && scene.ground.clause.id == ground.id &&
+      scene.ground.predicate.id == action.id && scene.ground.subject.map Cursor.id == some actor.id &&
+      scene.suffix.id == suffix.id && scene.ground.object.isNone && marker.modality.isNone &&
+      marker.objectReference.toOption.isNone && suffix.clausalNominalContext.toOption.isNone)
+    for (target,role) in [(actor.id,UD.DepRel.obj),(marker.id,.obl),(attachment.id,.obj)] do
+      let changed ← selectedEdit selected (fun i row => if i == target then
+        {row with grammar.dependency := some role} else row)
+      let bad ← (changed.atEdition key e).toOption
+      let m ← field bad `picture.scene
+      guard m.clausalNominalContext.toOption.isNone
+  return true).getD false
+#guard check
+end IndependentClausalScene
+
 namespace NativeNominalPredications
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
 edition_family for registered "native-nominal-predication" titled "Native nominal predication" where

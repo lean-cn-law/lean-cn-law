@@ -424,6 +424,7 @@ private def checkNominalGeometryCoverage : CommandElabM Unit := do
     unless directBoundNominalHead root head == expected do throwError "unexpected complete nominal coverage"
   let clausal := "| NOUN\n  | NOUN .adjunction .nmod\n    | S\n      | NOUN \"A\" .nsubj\n      | VERB \"acts\"\n    | ADP \"under\" .case\n    | PART \"of\" .case\n  | NOUN \"place\""
   for (source,expected) in [(clausal,true),
+      (clausal.replace "ADP \"under\" .case" "ADP \"under\" .case => model scene : CnLaw.PredicativeNominalContent := .underEventContext",true),
       (clausal.replace "NOUN .adjunction .nmod" "NOUN .adjunction .obj",false),
       (clausal.replace "NOUN \"A\" .nsubj" "NOUN \"A\" .obj",false),
       (clausal.replace "ADP \"under\" .case" "ADP \"under\" .obl",false),

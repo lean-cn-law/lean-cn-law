@@ -428,5 +428,10 @@ formalized_article missingDiscourseTimeRelation retained_from false where
 formalized_article wrongOrientationRole retained_from false where
   | S passage source 1 "1"
     | NOUN "together" .obj => model orientation : CnLaw.Syntax.RelationClaims.Orientation := .symmetric
+/-- invalid clausal nominal context marker -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongSceneRole retained_from false where
+  | S passage source 1 "1"
+    | ADP "under" .obl => model scene : CnLaw.PredicativeNominalContent := .underEventContext
 
 end StaticArtifactFixture

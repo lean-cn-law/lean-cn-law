@@ -24,7 +24,7 @@ formalized_article article142
           | S
             | NOUN "五星" .nsubj => model stars : ObjectId := ⟨"cn.national-symbol.emblem.five-stars"⟩
             | VERB "照耀" => model illuminate : ObjectId := ⟨"cn.action.illuminate"⟩
-          | ADP "下" .case
+          | ADP "下" .case => model illuminationContext : PredicativeNominalContent := .underEventContext
           | PART "的" .case
         | PROPN "天安门" => model gate : ObjectId := ⟨"cn.landmark.tiananmen"⟩
     | PUNCT "，"
@@ -85,6 +85,15 @@ private def chapterAt (e : Edition) : Option Bool := do
     suffix.spelling == "的" && suffix.node.row.grammar.category == .lex .PART &&
     suffix.node.row.grammar.dependency == some .case &&
     suffix.objectReference.toOption.isNone && suffix.modality.isNone)
+  let context ← (query selectedEmblem `nationalEmblem.illuminationContext).toOption
+  let scene ← context.cursor.clausalNominalContext.toOption
+  guard (context.id == postposition.id && scene.figure.id == center.head.id &&
+    scene.attachment.id == modifier.id && scene.marker.id == postposition.id &&
+    scene.suffix.id == suffix.id && scene.ground.clause.id == clause.id &&
+    scene.ground.predicate.id == illuminate.id && scene.ground.subject.map Cursor.id == some stars.id &&
+    scene.ground.object.isNone && context.cursor.modality.isNone &&
+    context.cursor.objectReference.toOption.isNone &&
+    suffix.clausalNominalContext.toOption.isNone && outer.head.clausalNominalContext.toOption.isNone)
   return true
 
 #guard supportedEditions.all fun edition => chapterAt edition == some true

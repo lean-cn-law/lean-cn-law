@@ -1099,6 +1099,47 @@ private def embeddedMembers (clause : Cursor s) : Except Failure (List (Cursor s
   return (← selected.mapM fun host => host.governingLeaves (host.id-host.node.start+1)).flatten
 
 
+/-- A source figure and the actual scene predication in whose context
+it is described. The nominal remains an independent figure; the ground
+clause owns its own participant(s). No time, coordinate, legal modality,
+or external event observation is generated. -/
+structure ClausalNominalContext (s : Selected db key) where
+  private mk ::
+  figure : Cursor s
+  attachment : Cursor s
+  marker : Cursor s
+  suffix : Cursor s
+  ground : EmbeddedPredication s
+
+def Cursor.clausalNominalContext (marker : Cursor s) :
+    Except Failure (ClausalNominalContext s) := do
+  let some attachment := marker.parent? | throw .wrongSource
+  let some host := attachment.parent? | throw .wrongSource
+  let some hostChildren := host.children | throw .invalidTree
+  let some parts := attachment.children | throw .invalidTree
+  let some clause := parts.head? | throw .missingField
+  let some clauseChildren := clause.children | throw .invalidTree
+  let category := fun (c : Cursor s) => some c.node.row.grammar.category
+  let dep := fun (c : Cursor s) => c.node.row.grammar.dependency
+  let unmarked := fun (c : Cursor s) => c.node.row.grammar.dependency.isNone &&
+    !c.node.row.grammar.adjunction
+  let adjunct := fun (c : Cursor s) => c.node.row.grammar.adjunction
+  let terminal := fun (c : Cursor s) => c.node.children.isEmpty
+  let some layout := ClausalNominalLayout.fromChildren? category dep unmarked adjunct terminal
+    (fun (a b : Cursor s) => a.id == b.id) host attachment hostChildren parts clauseChildren
+    | throw .wrongSource
+  unless layout.postposition.id == marker.id && layout.suffix.node.row.value.isNone &&
+      layout.suffix.node.row.grammar.references.isEmpty do throw .wrongSource
+  let [payload] ← marker.semanticPayloads | throw .conflict
+  unless payload.identity.isNone && payload.referent.isNone &&
+      payload.meaning == some (.predicativeContent .underEventContext) do throw .wrongSource
+  let [predicate] ← embeddedMembers layout.clause | throw .conflict
+  let frame ← embeddedAt layout.clause predicate
+  unless frame.subject.map Cursor.id == some layout.subject.id &&
+      layout.predicate.node.start ≤ predicate.id && predicate.id ≤ layout.predicate.id do
+    throw .wrongSource
+  return ⟨layout.figure,attachment,marker,layout.suffix,frame⟩
+
 /-- A source-bound lexical relation to a reference situation/temporal
 phrase. These are event-time constraints, not values of the legal edition
 clock or externally verified observations. The marked host can be shared. -/

@@ -421,6 +421,13 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
     unless orientations.size == 1 && !attachment &&
         (pos == .lex .ADV || (pos == .lex .NOUN && relation == some .obl)) do
       bad tag "invalid relation orientation source"
+  let scenes := f.values.filter (fun payload => payload.meaning == some (.predicativeContent .underEventContext))
+  unless scenes.isEmpty do
+    let .token _ := shape | bad tag "invalid clausal nominal context marker"
+    let #[scene] := scenes | bad tag "invalid clausal nominal context marker"
+    unless f.values.size == 1 && scene.identity.isNone && scene.referent.isNone &&
+        !attachment && pos == .lex .ADP && relation == some .case do
+      bad tag "invalid clausal nominal context marker"
   let degreeRoles := f.values.filterMap fun payload => match payload.meaning with
     | some (.operation value) => if value.isDegreeRole then some value else none
     | _ => none

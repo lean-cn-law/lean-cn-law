@@ -12,6 +12,10 @@ inductive PredicativeNominalContent where
   | beforeEvent
   /-- The event sets an endpoint for an ongoing predication. -/
   | untilEvent
+  /-- A nominal figure is described under the context of an actual
+  scene predication. The relation is not a temporal boundary, a
+  numerical spatial coordinate, a factual observation or a duty. -/
+  | underEventContext
   deriving DecidableEq, Repr, Inhabited
 
 namespace Syntax
