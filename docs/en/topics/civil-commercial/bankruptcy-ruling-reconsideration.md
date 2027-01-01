@@ -2,32 +2,23 @@
 
 [中文](../../../topics/civil-commercial/bankruptcy-ruling-reconsideration.md) · [Lean model](../../../../CnLaw/Semantics/CivilCommercial/Bankruptcy/RulingReconsideration.lean) · [Mapping](../../mapping/civil-commercial/bankruptcy-ruling-reconsideration.md)
 
-Article 66 of the Enterprise Bankruptcy Law provides: 债权人对人民法院依照本法第六十五条第一款作出的裁定不服的，债权额占无财产担保债权总额二分之一以上的债权人对人民法院依照本法第六十五条第二款作出的裁定不服的，可以自裁定宣布之日或者收到通知之日起十五日内向该人民法院申请复议。复议期间不停止裁定的执行。
+[Enterprise Bankruptcy Law of the PRC, Article 66](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d60b9e67b65240e4a739143cca5b57a6.html) (`cn_03_020`, effective 2007-06-01).
 
-## Sources and scope
+## Rule and limits
 
-- The Enterprise Bankruptcy Law of the PRC (`cn_03_020`, adopted 2006-08-27, effective 2007-06-01).
-- Distinct from the existing `Bankruptcy` modules; no duplication.
-- Not covered: specific assessment of standing, 15-day period and non-suspension of enforcement.
+Identify the ruling first. The amount is immaterial under Article 65(1). For Article 65(2) the applicant’s claim must reach half the total unsecured claims. Compare twice the claim with that total in fen, without rounding. An unknown amount or a zero denominator leaves the ratio unresolved. The model does not determine claim amounts or whether several creditors may aggregate them.
 
-## Boundaries proved by the model
+Both routes require a creditor who objects to the ruling and remains within fifteen days of its announcement or receipt of notice. The right is to apply to the court that issued the ruling. Supply the legally computed day count. The starting event, any extension and actual filing are separate questions.
 
-- **Article 66**: qualifying creditor dissatisfied with the relevant Article 65 ruling ∧ 0 < total unsecured claims and 2 × represented claims ≥ total ∧ applicationDays ≤ 15 ∧ reconsideration does not suspend enforcement.
+Once the reconsideration period begins and until it ends, reconsideration does not suspend enforcement. This result leaves actual enforcement and other grounds for suspension open.
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- A creditor objects on day 10 with a claim of 100 fen and a total of 1,000 fen. Article 65(1) qualifies. Article 65(2) falls short.
+- Under Article 65(2), 500/1,000 qualifies on day 15 and is late on day 16. A claim of 499 falls short. A total of 1,001 requires at least 501.
+- Unknown amounts do not affect Article 65(1). An unclassified ruling leaves eligibility open if the other requirements hold.
+- When the period ends the rule for pending reconsideration no longer applies. This does not change the application test.
 
-## Questions for legal review
+## Verification
 
-1. **“Claims representing at least one half of total unsecured claims”**: single creditor vs aggregation of multiple creditors.
-2. **“Within 15 days”**: starting point and extension.
-
-## Scope and verification
-
-- Proofs establish logical consequences of the conditions in Article 66 on given facts; element and fact determination are external, and the model does not replace individual adjudication.
-- `lake build CnLaw.Semantics.CivilCommercial.Bankruptcy.RulingReconsideration` passes.
-- `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
-- The model carries both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.CivilCommercial.Bankruptcy.RulingReconsideration.lean --check-downstream` generated 20 candidates (killed 20/20, left 0 survivors, 2 invalid mutants).
-- `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+`lake build CnLaw.Semantics.CivilCommercial.Bankruptcy.RulingReconsideration`
