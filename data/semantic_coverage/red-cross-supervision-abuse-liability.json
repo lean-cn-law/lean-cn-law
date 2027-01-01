@@ -1,0 +1,32 @@
+[
+  {
+    "law_id": "cn_06_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability.art28_disciplinary_duty_iff"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability.art28_disciplinary_sanction_iff"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability.art28_criminal_duty_iff"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability.art28_criminal_liability_iff"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCrossSociety.SupervisionAbuseLiability.art28_outside_supervision"
+  }
+]
