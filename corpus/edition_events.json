@@ -475,5 +475,17 @@
     ],
     "new_editions": [],
     "changes": []
+  },
+  {
+    "event_id": "public_security_administration_punishments_law_2012_repeal",
+    "kind": "repeal",
+    "decided": "2025-06-27",
+    "effective": "2026-01-01",
+    "source_url": "https://www.court.gov.cn/xinshidai/xiangqing/469171.html",
+    "old_editions": [
+      "public_security_administration_punishments_law_2012"
+    ],
+    "new_editions": [],
+    "changes": []
   }
 ]
