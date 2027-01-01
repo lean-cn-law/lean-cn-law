@@ -697,6 +697,39 @@ def PreparedGroupingReadings.plans {E : Type} {db : Registry E} {key : Provision
     List (Lean.Name × LocatedConditionPlan s) :=
   group.alternatives.map fun a => (a.key,a.located group.inputs)
 
+/-- Every hypothetical formula has the same ordered source operands.
+Their actual index coordinates and located owner nodes suffice to
+establish the original containment check once for the shared roster. -/
+theorem PreparedGroupingReadings.plans_withinPoints {E : Type} {db : Registry E}
+    {key : ProvisionId} {s : Selected db key} (group : PreparedGroupingReadings s)
+    (lower upper : Nat) (points : List (ConditionInputPoint s.record.tree.index))
+    (coordinates : group.inputs.map (fun input => (input.name,input.owner.id,input.binding.id)) =
+      points.map (fun point => (point.name,point.ownerId,point.bindingId)))
+    (within : points.all (fun point => lower ≤ point.ownerNode.start && point.ownerId ≤ upper) = true) :
+    group.plans.all (fun (_,plan) => plan.inputs.all (fun operand =>
+      lower ≤ operand.owner.node.start && operand.owner.id ≤ upper)) = true := by
+  have shared : group.inputs.all (fun input =>
+      lower ≤ input.owner.node.start && input.owner.id ≤ upper) = true := by
+    apply List.all_eq_true.mpr
+    intro input member
+    have found : (input.name,input.owner.id,input.binding.id) ∈
+        points.map (fun point => (point.name,point.ownerId,point.bindingId)) := by
+      rw [← coordinates]
+      exact List.mem_map.mpr ⟨input,member,rfl⟩
+    obtain ⟨point,located,exactCoordinates⟩ := List.mem_map.mp found
+    have exactOwner : input.owner.id = point.ownerId :=
+      (congrArg (fun row : Lean.Name × Nat × Nat => row.2.1) exactCoordinates).symm
+    have ownerFound := input.owner.located
+    rw [exactOwner,point.ownerLocated] at ownerFound
+    have exactNode : input.owner.node = point.ownerNode :=
+      (Option.some.inj ownerFound).symm
+    rw [exactOwner,exactNode]
+    exact List.all_eq_true.mp within point located
+  apply List.all_eq_true.mpr
+  intro row member
+  obtain ⟨alternative,_,rfl⟩ := List.mem_map.mp member
+  exact shared
+
 -- The same selected target, source fold and ordered input coordinates
 -- prepare each alternative. Keep this check shared by the actual reader
 -- and its proof from independently established source components.

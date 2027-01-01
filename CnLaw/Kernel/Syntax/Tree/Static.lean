@@ -226,6 +226,75 @@ def Cursor.projectedGroup (c : Cursor selected) : Option (Group selected) := do
     current := head
   none
 
+/-- A successful direct layout is the first iteration of the existing
+projected-group reader. Its actual members and shared modifiers stay
+unchanged. -/
+theorem Cursor.projectedGroup_fromCoordination (c : Cursor selected) (group : Group selected)
+    (found : c.coordination = some group) : c.projectedGroup = some group := by
+  simp [Cursor.projectedGroup,Std.Legacy.Range.forIn_eq_forIn_range',Std.Legacy.Range.size,
+    List.range'_succ,List.forIn_cons,found] <;> cases group <;> rfl
+
+private theorem Cursor.terminal_notSeparator (c : Cursor selected)
+    (category : c.node.row.grammar.category ≠ .lex .CCONJ ∧
+      c.node.row.grammar.category ≠ .lex .PUNCT) :
+    c.terminal ≠ some (.lex .CCONJ) ∧ c.terminal ≠ some (.lex .PUNCT) := by
+  cases shape : c.node.row.shape <;> simp [Cursor.terminal,shape,category.1,category.2]
+
+/-- The ordinary two-member verbal layout with its own punctuation, on
+its exact selected children. This is a proof of the common coordination
+reader, not a separate rule for any legal enumeration. -/
+theorem Cursor.coordination_twoVerbalMembers (c first punctuation second : Cursor selected)
+    (children : c.children = some [first,punctuation,second])
+    (parentCategory : c.node.row.grammar.category = .lex .VERB)
+    (firstCategory : first.node.row.grammar.category = .lex .VERB)
+    (firstDependency : first.node.row.grammar.dependency = none)
+    (firstAdjunction : first.node.row.grammar.adjunction = false)
+    (secondCategory : second.node.row.grammar.category = .lex .VERB)
+    (secondDependency : second.node.row.grammar.dependency = some .conj)
+    (secondAdjunction : second.node.row.grammar.adjunction = false)
+    (punctuationCategory : punctuation.node.row.grammar.category = .lex .PUNCT)
+    (text : String) (punctuationShape : punctuation.node.row.shape = .token text) :
+    c.coordination = some ⟨[first,second],[]⟩ := by
+  have firstTerminal := first.terminal_notSeparator (by simp [firstCategory])
+  have secondTerminal := second.terminal_notSeparator (by simp [secondCategory])
+  have punctuationTerminal : punctuation.terminal = some (.lex .PUNCT) := by
+    simp [Cursor.terminal,punctuationShape,punctuationCategory]
+  simp [Cursor.coordination,Cursor.groupOf,Cursor.directLayout,CoordinationLayout.fromChildren?,
+    Label.pos,coordinationCompatible,children,parentCategory,firstCategory,firstDependency,firstAdjunction,
+    secondCategory,secondDependency,secondAdjunction,firstTerminal.1,firstTerminal.2,
+    secondTerminal.1,secondTerminal.2,punctuationTerminal,Cursor.adjunct,List.zipIdx_cons,
+    guard,bind,Option.bind,pure] <;> rfl
+
+/-- An adverb, a verbal head and its direct object are not a coordination
+and do not permit an unambiguous single-child group projection. This
+proves the original reader's refusal using the actual children. -/
+theorem Cursor.projectedGroup_adverbObject (c marker verb object : Cursor selected)
+    (children : c.children = some [marker,verb,object])
+    (parentCategory : c.node.row.grammar.category = .lex .VERB)
+    (markerCategory : marker.node.row.grammar.category = .lex .ADV)
+    (markerDependency : marker.node.row.grammar.dependency = some .advmod)
+    (markerAdjunction : marker.node.row.grammar.adjunction = false)
+    (verbCategory : verb.node.row.grammar.category = .lex .VERB)
+    (verbDependency : verb.node.row.grammar.dependency = none)
+    (verbAdjunction : verb.node.row.grammar.adjunction = false)
+    (objectCategory : object.node.row.grammar.category = .lex .NOUN)
+    (objectDependency : object.node.row.grammar.dependency = some .obj)
+    (objectAdjunction : object.node.row.grammar.adjunction = false) :
+    c.projectedGroup = none := by
+  have markerTerminal := marker.terminal_notSeparator (by simp [markerCategory])
+  have verbTerminal := verb.terminal_notSeparator (by simp [verbCategory])
+  have objectTerminal := object.terminal_notSeparator (by simp [objectCategory])
+  have noGroup : c.coordination = none := by
+    simp [Cursor.coordination,Cursor.groupOf,Cursor.directLayout,CoordinationLayout.fromChildren?,
+      Label.pos,coordinationCompatible,children,parentCategory,markerCategory,markerDependency,
+      markerAdjunction,verbCategory,verbDependency,verbAdjunction,objectCategory,objectDependency,
+      objectAdjunction,markerTerminal.1,markerTerminal.2,verbTerminal.1,verbTerminal.2,
+      objectTerminal.1,objectTerminal.2,Cursor.adjunct,List.zipIdx_cons,guard,bind,Option.bind,pure] <;> rfl
+  simp [Cursor.projectedGroup,Std.Legacy.Range.forIn_eq_forIn_range',Std.Legacy.Range.size,
+    List.range'_succ,List.forIn_cons,noGroup,children,parentCategory,markerAdjunction,verbAdjunction,
+    objectAdjunction,markerDependency,verbDependency,objectDependency,Cursor.adjunct,Label.pos,
+    guard,bind,Option.bind,pure] <;> rfl
+
 /-- A collective or unresolved attachment belongs to the group only.
 A foreign member does not authorize any distribution. -/
 def Group.modifiersFor (group : Group selected) (member : Cursor selected) :

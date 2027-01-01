@@ -1049,6 +1049,13 @@ def Cursor.predicateOccurrence (c : Cursor s) : Except Failure SourcePredicateOc
     throw .wrongSource
   return ⟨c.id,none⟩
 
+/-- Exact lexical action evidence determines the original predicate
+occurrence, retaining the selected source occurrence address. -/
+theorem Cursor.predicateOccurrence_fromAction (c : Cursor s) (id : ObjectId)
+    (predicate : c.predicativeLeaf = true) (action : c.actionIdentity = .ok id) :
+    c.predicateOccurrence = .ok ⟨c.id,some id⟩ := by
+  simp [Cursor.predicateOccurrence,predicate,action] <;> rfl
+
 /-- The same nominal edge geometry used by participation also qualifies
 premise targets. Do not detach nested owners or promote them to the head. -/
 def Cursor.qualifiedConditionObject (obj : Cursor s) :

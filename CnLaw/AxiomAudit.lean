@@ -387,6 +387,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.candidates_keys
 #print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.certificates_complete
 #print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.mathematicalProgram_fromOwners
+#print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.quantityConclusion_fromComponents
 #print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.sameAlternativeCoordinates
 -- CnLaw.Kernel.Syntax.Reference.Competition.Selected
 #print axioms CnLaw.Syntax.Static.Cursor.authenticateReadingDeclaration_fromSelected
@@ -532,6 +533,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.LocatedConditionPlan.certifyCoordinates_sameInputs
 #print axioms CnLaw.Syntax.Static.LocatedConditionPlan.certify_owners
 #print axioms CnLaw.Syntax.Static.LocatedConditionPlan.certify_plan
+#print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.plans_withinPoints
 #print axioms CnLaw.Syntax.Static.SourceConditionPlan.bind_exact
 #print axioms CnLaw.Syntax.Static.bindConditionObservations_exact
 -- CnLaw.Kernel.Syntax.Tree.Locations
@@ -542,6 +544,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.collect_eq_of_roster_points
 #print axioms CnLaw.Syntax.Static.mapM_eq_some_of_roster_points
 -- CnLaw.Kernel.Syntax.Tree.Nominal
+#print axioms CnLaw.Syntax.Static.Cursor.actionIdentity_fromPayload
 #print axioms CnLaw.Syntax.Static.Cursor.nominalWithDependents_fromDirectHead
 #print axioms CnLaw.Syntax.Static.Cursor.numberUnitPair_fromChildren
 #print axioms CnLaw.Syntax.Static.Cursor.objectReference_fromExport
@@ -554,7 +557,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.PowerRoster.readWithSubject_eq
 -- CnLaw.Kernel.Syntax.Tree.Predication
 #print axioms CnLaw.Syntax.Static.BoundTarget.evaluate_established_iff
+#print axioms CnLaw.Syntax.Static.Cursor.conditionalResult_fromBodyResult
 #print axioms CnLaw.Syntax.Static.Cursor.conditionalResult_fromComponents
+#print axioms CnLaw.Syntax.Static.Cursor.governingLeaves_adverbObject
 #print axioms CnLaw.Syntax.Static.Cursor.governingLeaves_selectedGroup
 #print axioms CnLaw.Syntax.Static.Cursor.governingLeaves_selectedHead
 #print axioms CnLaw.Syntax.Static.Cursor.governingLeaves_terminal
@@ -568,6 +573,7 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Qualification
 #print axioms CnLaw.Syntax.Static.AscribedAction.conclusion_status
 #print axioms CnLaw.Syntax.Static.AscribedStatutoryConduct.fulfilled_iff
+#print axioms CnLaw.Syntax.Static.Cursor.predicateOccurrence_fromAction
 #print axioms CnLaw.Syntax.Static.Hit.conditionalPredicateRule_active
 #print axioms CnLaw.Syntax.Static.Hit.conditionalPredicateRule_conclusion
 #print axioms CnLaw.Syntax.Static.Hit.procedure_fromChecks
@@ -613,6 +619,7 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Static
 #print axioms CnLaw.Syntax.Static.Cursor.at_exact
 #print axioms CnLaw.Syntax.Static.Cursor.children_fromExact
+#print axioms CnLaw.Syntax.Static.Cursor.coordination_twoVerbalMembers
 #print axioms CnLaw.Syntax.Static.Cursor.eq_of_id
 #print axioms CnLaw.Syntax.Static.Cursor.field_fromLocated
 #print axioms CnLaw.Syntax.Static.Cursor.head_fromAlias
@@ -621,6 +628,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Cursor.modality_fromDirectPayload
 #print axioms CnLaw.Syntax.Static.Cursor.modality_fromHeadDirectPayload
 #print axioms CnLaw.Syntax.Static.Cursor.parent_fromExact
+#print axioms CnLaw.Syntax.Static.Cursor.projectedGroup_adverbObject
+#print axioms CnLaw.Syntax.Static.Cursor.projectedGroup_fromCoordination
 #print axioms CnLaw.Syntax.Static.Cursor.resolveIn_fromOccurrence
 #print axioms CnLaw.Syntax.Static.Cursor.roleMeaningsIn_directLeaf
 #print axioms CnLaw.Syntax.Static.Cursor.semanticPayloads_fromAlias

@@ -1393,6 +1393,26 @@ theorem Cursor.governingLeaves_selectedHead (projection head leaf : Cursor s)
     projection.governingLeaves (fuel+1) (some leaf.id) = .ok [leaf] := by
   simp [Cursor.governingLeaves,nonterminal,noGroup,children,chosen,next] <;> rfl
 
+/-- The original governing-head filter for an actual adverb, verbal
+head and direct nominal object. The head's own recursive leaf proof
+must still come from the same source occurrence. -/
+theorem Cursor.governingLeaves_adverbObject (projection marker head object leaf : Cursor s)
+    (fuel : Nat) (nonterminal : projection.node.children ≠ [])
+    (noGroup : projection.projectedGroup = none)
+    (children : projection.children = some [marker,head,object])
+    (markerCategory : marker.node.row.grammar.category = .lex .ADV)
+    (headCategory : head.node.row.grammar.category = .lex .VERB)
+    (headDependency : head.node.row.grammar.dependency = none)
+    (headAdjunction : head.node.row.grammar.adjunction = false)
+    (objectCategory : object.node.row.grammar.category = .lex .NOUN)
+    (next : head.governingLeaves fuel (some leaf.id) = .ok [leaf]) :
+    projection.governingLeaves (fuel+1) (some leaf.id) = .ok [leaf] := by
+  have chosen : [marker,head,object].filter Cursor.governingPredicateProjection = [head] := by
+    simp [Cursor.governingPredicateProjection,markerCategory,headCategory,headDependency,
+      headAdjunction,objectCategory]
+  exact projection.governingLeaves_selectedHead head leaf fuel [marker,head,object]
+    nonterminal noGroup children chosen next
+
 /-- A direct embedded clause has one governing predicate projection.
 Independent subordinate clauses never donate their predicates. -/
 private def embeddedMembers (clause : Cursor s) : Except Failure (List (Cursor s)) := do
@@ -2050,6 +2070,30 @@ theorem Cursor.conditionalResult_fromComponents (root verb projection : Cursor s
   refine ⟨⟨scope,content⟩,?_,rfl,rfl⟩
   simp [Cursor.conditionalResult,conditional,bodyParts,selectedProjection,selectedLeaf,
     predication,bind,Except.bind] <;> rfl
+
+/-- Proof of the common conditional-body layout with one punctuation
+and one direct result projection. The original selected governing leaf
+and full predicate content are independently required. -/
+theorem Cursor.conditionalResult_fromBodyResult (root verb projection punctuation : Cursor s)
+    (scope : ConditionalBody s) (content : PredicateContent s)
+    (conditional : root.conditionalBody = some scope)
+    (bodyParts : scope.body.children = some [scope.condition,punctuation,projection])
+    (punctuationCategory : punctuation.node.row.grammar.category = .lex .PUNCT)
+    (projectionCategory : projection.node.row.grammar.category = .lex .VERB)
+    (projectionDependency : projection.node.row.grammar.dependency = none)
+    (projectionAdjunction : projection.node.row.grammar.adjunction = false)
+    (different : projection.id ≠ scope.condition.id)
+    (selectedLeaf : projection.governingLeaves (projection.id-projection.node.start+1)
+      (some verb.id) = .ok [verb])
+    (predication : verb.predicateContentFor none = .ok content) :
+    ∃ result, root.conditionalResult verb = .ok result ∧
+      result.scope = scope ∧ result.content = content := by
+  have selectedProjection : [scope.condition,punctuation,projection].filter (fun part =>
+      part.id != scope.condition.id && part.governingPredicateProjection) = [projection] := by
+    simp [Cursor.governingPredicateProjection,punctuationCategory,projectionCategory,
+      projectionDependency,projectionAdjunction,different]
+  exact root.conditionalResult_fromComponents verb projection scope [scope.condition,punctuation,projection]
+    content conditional bodyParts selectedProjection selectedLeaf predication
 
 /-- Read one actual direct verbal constituent of an explicitly conditional
 clause. No upper actor or another independent predicate enters this local

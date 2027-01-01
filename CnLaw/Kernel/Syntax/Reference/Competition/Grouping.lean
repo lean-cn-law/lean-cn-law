@@ -309,6 +309,38 @@ def PreparedGroupingReadings.quantityConclusion [DecidableEq E]
   let some obj := frame.object | throw .missingField
   return ⟨← frame.predicate.predicateOccurrence,operator.id,kind,← obj.boundedQuantity⟩
 
+/-- Exact source components assemble the original quantitative
+conclusion without re-reducing the selected registry. In particular,
+the actual conditional result, complete condition-operand containment,
+actual modal operator and actual bounded object remain required.
+A structural magnitude or a hypothetical formula alone cannot supply
+any of these premises. -/
+theorem PreparedGroupingReadings.quantityConclusion_fromComponents [DecidableEq E]
+    (group : PreparedGroupingReadings s) (root verb : Cursor s)
+    (result : ConditionalResult s)
+    (rootExact : Cursor.at? s group.governingScope = some root)
+    (conditional : root.conditionalResult verb = .ok result)
+    (anchorLower : result.scope.condition.node.start ≤ group.anchor)
+    (anchorUpper : group.anchor ≤ result.scope.condition.id)
+    (operands : group.plans.all (fun (_,plan) => plan.inputs.all (fun operand =>
+      result.scope.condition.node.start ≤ operand.owner.node.start &&
+        operand.owner.id ≤ result.scope.condition.id)) = true)
+    (operator : Cursor s) (kind : NKind) (object : Cursor s)
+    (predicate : SourcePredicateOccurrence) (band : BoundedQuantity s)
+    (modal : result.content.modal = some operator)
+    (normative : operator.normativeOperator = true)
+    (modality : operator.modality = some kind)
+    (actualObject : result.content.object = some object)
+    (actualPredicate : result.content.predicate.predicateOccurrence = .ok predicate)
+    (actualBand : object.boundedQuantity = .ok band) :
+    ∃ conclusion, group.quantityConclusion verb = .ok conclusion ∧
+      conclusion.predicate = predicate ∧ conclusion.operator = operator.id ∧
+      conclusion.modality = kind ∧ conclusion.band = band := by
+  refine ⟨⟨predicate,operator.id,kind,band⟩,?_,rfl,rfl,rfl,rfl⟩
+  simp [PreparedGroupingReadings.quantityConclusion,rootExact,conditional,
+    anchorLower,anchorUpper,operands,modal,normative,modality,actualObject,
+    actualPredicate,actualBand,bind,Except.bind] <;> rfl
+
 /-- The same registered source and exact observation boundary apply to both
 hypotheses. Their unverified status is not changed by an opposition proof. -/
 def PreparedGroupingCase.applicable [DecidableEq E] [LT Time]

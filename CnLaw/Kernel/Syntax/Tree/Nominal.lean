@@ -139,6 +139,21 @@ identities remain ambiguous. -/
 def Cursor.actionIdentity (c : Cursor s) : Except Failure ObjectId := do
   let .object id ← c.objectReferenceUsing (fun value => value.meaning.isNone) | throw .wrongSource
   return id
+
+/-- A resolved local plain identity must pass the original action filter,
+not an identity inferred from an annotated or foreign occurrence. -/
+theorem Cursor.actionIdentity_fromPayload (c : Cursor s) (value : SourcePayloadBinding)
+    (id : ObjectId)
+    (noTerms : (c.node.row.grammar.references.filterMap fun link =>
+      match link with | .exported term => some term | _ => none) = [])
+    (resolved : c.semanticPayloads = .ok [value])
+    (plain : value.meaning = none)
+    (bearing : (value.identity.isSome || value.referent.isSome) = true)
+    (reference : payloadReference value = .ok (.object id)) :
+    c.actionIdentity = .ok id := by
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  simp [Cursor.actionIdentity,Cursor.objectReferenceUsing,noTerms,resolved,plain,bearing,
+    reference,pureOk,bind,Except.bind] <;> rfl
 /-- Bare grammatical verbs have no modeled action. Actual term citations,
 including anonymous citations, use the ordinary checked reference reader.
 An explicitly modeled but unresolved, empty or contradictory value is an error. -/
