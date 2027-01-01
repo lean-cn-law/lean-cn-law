@@ -1,0 +1,20 @@
+{
+  "id": "import_export_commodity_inspection_regulation",
+  "department": "Economic",
+  "local_file": "corpus/import_export_commodity_inspection_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1829",
+  "title_zh": "中华人民共和国进出口商品检验法实施条例",
+  "title_en": "Implementation Regulation of the Law of the People's Republic of China on Import and Export Commodity Inspection",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2005-08-31",
+  "amended_date": "2026-08-08",
+  "effective_date": "2026-08-15",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "15509af3b9924baa2f8221963f57d13478feefde125066a3b5769535b2b58d66",
+  "bytes": 21945,
+  "lines": 209,
+  "document_number": "中华人民共和国国务院令第447号"
+}

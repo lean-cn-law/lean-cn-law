@@ -57,6 +57,7 @@ def editionVersion_drug_medical_food_ad_review_measures : Version := ⟨"drug_me
 def editionVersion_earthquake_forecast_administration_regulation : Version := ⟨"earthquake_forecast_administration_regulation", "earthquake_forecast_administration_regulation", "a1e5b5e6b41c6a917c6bb3cd8e6cc618e639c411d6fe1012cca35dc32278d86e", 19981217, none⟩
 def editionVersion_ecological_punitive_interp : Version := ⟨"ecological_punitive_interp", "ecological_punitive_interp", "c08b96845875f2b417069feec124525dae9005f472412931c05aceee18bce633", 20260815, none⟩
 def editionVersion_ecological_tort_interp : Version := ⟨"ecological_tort_interp", "ecological_tort_interp", "83a825a10a3574030d37295d97e0da71e4f6de586ffaeca7da09e5a67a5b223a", 20260815, none⟩
+def editionVersion_emergency_procurement_interim_measures : Version := ⟨"emergency_procurement_interim_measures", "emergency_procurement_interim_measures", "16f2f710bc1bc61d161b064c96f0c128efa92cda1af6a9d260de791c2dbf9a09", 20261001, none⟩
 def editionVersion_employee_pension_decision : Version := ⟨"employee_pension_decision", "employee_pension_decision", "5bdec477a7154195ccf2c3184946189b1a3079247fa6124a322d072f4e2c9e1b", 20051203, none⟩
 def editionVersion_enterprise_annuity_fund : Version := ⟨"enterprise_annuity_fund", "enterprise_annuity_fund", "2b76d1e67fff5426ecc94de4dbdb8a12b30397f78d652291924c33e81bea298a", 20150430, none⟩
 def editionVersion_enterprise_annuity_measures : Version := ⟨"enterprise_annuity_measures", "enterprise_annuity_measures", "5aef772159c52fc9be30725616c6ddd8f9e4ca46db5a91dd8feb5be499cec99f", 20180201, none⟩
@@ -82,6 +83,7 @@ def editionVersion_heat_prevention_measures : Version := ⟨"heat_prevention_mea
 def editionVersion_highway_safety_protection_regulation : Version := ⟨"highway_safety_protection_regulation", "highway_safety_protection_regulation", "3077135218d5952436b60c8bb75dcb5095725427d66456e2f6ffa52f448bb129", 20110701, none⟩
 def editionVersion_iit_transition_notice : Version := ⟨"iit_transition_notice", "iit_transition_notice", "0507edc23dae7ba9acdf9219229a9ef35e0ec310d40a58cc36909396f67acb3e", 20190101, none⟩
 def editionVersion_illegal_employment_compensation : Version := ⟨"illegal_employment_compensation", "illegal_employment_compensation", "108e613da01b8e3717a78d6c094e9b5793a958dbe3fa0ecef3a4274979fed23f", 20110101, none⟩
+def editionVersion_import_export_commodity_inspection_regulation : Version := ⟨"import_export_commodity_inspection_regulation", "import_export_commodity_inspection_regulation", "15509af3b9924baa2f8221963f57d13478feefde125066a3b5769535b2b58d66", 20260815, none⟩
 def editionVersion_income_tax_impl : Version := ⟨"income_tax_impl", "income_tax_impl", "a446e421817436caf81febc10edf2b320f9a74a7c30779f57624f47803003b43", 20190101, none⟩
 def editionVersion_income_tax_law : Version := ⟨"income_tax_law", "income_tax_law", "09f7537808cedd341e04822c4f26442ae5b85d37462619beff5fe3e61359beb3", 20190101, none⟩
 def editionVersion_insurance_law_2015_article_56 : Version := ⟨"insurance_law_2015_article_56", "insurance_law_2015_article_56", "91e1fc865010654e6286ae163f4b227cc7c94efc6fbf0719b174519ad5015aff", 20150424, none⟩
@@ -129,6 +131,8 @@ def editionVersion_police_weapons_regulation : Version := ⟨"police_weapons_reg
 def editionVersion_private_fund_interim_measures : Version := ⟨"private_fund_interim_measures", "private_fund_interim_measures", "0044e395980c6d1e7cc4b3dd756f6d57eef8b28f882040c612d4872a5a726cb8", 20140821, none⟩
 def editionVersion_private_fund_regulation : Version := ⟨"private_fund_regulation", "private_fund_regulation", "d6f4a1c970446c1a4364839aa17fec33976fb4b56e34c88e782a4d7dbb558309", 20230901, none⟩
 def editionVersion_private_lending_interp : Version := ⟨"private_lending_interp", "private_lending_interp", "55572d29a91cbc092d11bc4183a7857fbe4187e1cebc3bab0871a4b04dd6bcdc", 20210101, none⟩
+def editionVersion_procurement_agency_supervision_inspection_measures : Version := ⟨"procurement_agency_supervision_inspection_measures", "procurement_agency_supervision_inspection_measures", "7586a7eced9e00379ed1b966f2136e687f28467a74522dc7f652d09feffc2ddc", 20250101, none⟩
+def editionVersion_procurement_demand_management_measures : Version := ⟨"procurement_demand_management_measures", "procurement_demand_management_measures", "186dc17ea28e89822a703281f6637201113eda59a1acbbe61edd8f029db18f77", 20210701, none⟩
 def editionVersion_property_service_interp : Version := ⟨"property_service_interp", "property_service_interp", "f9a65c06dfeb9dd1d0cf95657a7c573787d667325c74add1bd6ba7e228b6c90d", 20210101, none⟩
 def editionVersion_public_fund_operation_measures : Version := ⟨"public_fund_operation_measures", "public_fund_operation_measures", "2f3d6f300a80f24ece269ebc1052777eb321359a95333f97813fb90d901a4bed", 20140808, none⟩
 def editionVersion_public_institution_absence : Version := ⟨"public_institution_absence", "public_institution_absence", "63746b8668a9485eaf88e9ba68c044cff816dc6c3509b58c2c7c85b16b39b2b1", 20140701, none⟩
@@ -238,6 +242,7 @@ def versions : List Version := [
   editionVersion_earthquake_forecast_administration_regulation,
   editionVersion_ecological_punitive_interp,
   editionVersion_ecological_tort_interp,
+  editionVersion_emergency_procurement_interim_measures,
   editionVersion_employee_pension_decision,
   editionVersion_enterprise_annuity_fund,
   editionVersion_enterprise_annuity_measures,
@@ -263,6 +268,7 @@ def versions : List Version := [
   editionVersion_highway_safety_protection_regulation,
   editionVersion_iit_transition_notice,
   editionVersion_illegal_employment_compensation,
+  editionVersion_import_export_commodity_inspection_regulation,
   editionVersion_income_tax_impl,
   editionVersion_income_tax_law,
   editionVersion_insurance_law_2015_article_56,
@@ -310,6 +316,8 @@ def versions : List Version := [
   editionVersion_private_fund_interim_measures,
   editionVersion_private_fund_regulation,
   editionVersion_private_lending_interp,
+  editionVersion_procurement_agency_supervision_inspection_measures,
+  editionVersion_procurement_demand_management_measures,
   editionVersion_property_service_interp,
   editionVersion_public_fund_operation_measures,
   editionVersion_public_institution_absence,

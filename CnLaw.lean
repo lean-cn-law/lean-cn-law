@@ -302,6 +302,7 @@ import CnLaw.Generated.Economic.CertifiedPublicAccountantsLaw2027
 import CnLaw.Generated.Economic.CompetitiveConsultationMeasures
 import CnLaw.Generated.Economic.CreditReportingRegulation
 import CnLaw.Generated.Economic.DrugMedicalFoodAdReviewMeasures
+import CnLaw.Generated.Economic.EmergencyProcurementInterimMeasures
 import CnLaw.Generated.Economic.ExpressMarketAdministrationMeasures
 import CnLaw.Generated.Economic.GenerativeAiServiceInterimMeasures
 import CnLaw.Generated.Economic.GovProcurementNonTenderMeasures
@@ -315,12 +316,15 @@ import CnLaw.Generated.Economic.GovernmentProcurementQueryComplaintMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementRegulation
 import CnLaw.Generated.Economic.HighwaySafetyProtectionRegulation
 import CnLaw.Generated.Economic.IitTransitionNotice
+import CnLaw.Generated.Economic.ImportExportCommodityInspectionRegulation
 import CnLaw.Generated.Economic.IncomeTaxImpl
 import CnLaw.Generated.Economic.IncomeTaxLaw
 import CnLaw.Generated.Economic.MinorOnlineProtectionRegulation
 import CnLaw.Generated.Economic.NetworkDataSecurityRegulation
 import CnLaw.Generated.Economic.PersonalInfoComplianceAuditMeasures
 import CnLaw.Generated.Economic.PersonalPensionTaxNotice
+import CnLaw.Generated.Economic.ProcurementAgencySupervisionInspectionMeasures
+import CnLaw.Generated.Economic.ProcurementDemandManagementMeasures
 import CnLaw.Generated.Economic.SavingsAdministrationRegulation
 import CnLaw.Generated.Economic.SmePaymentRegulation
 import CnLaw.Generated.Economic.TobaccoMonopolyImplementationRegulation

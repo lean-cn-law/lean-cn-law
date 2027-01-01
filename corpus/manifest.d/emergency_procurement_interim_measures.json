@@ -1,0 +1,20 @@
+{
+  "id": "emergency_procurement_interim_measures",
+  "department": "Economic",
+  "local_file": "corpus/emergency_procurement_interim_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202609/t20260914_716131.shtml",
+  "title_zh": "紧急采购管理暂行办法",
+  "title_en": "Interim Measures for Emergency Procurement Administration",
+  "norm_level": "normativeDocument",
+  "enacted_date": "2026-09-07",
+  "amended_date": "2026-09-07",
+  "effective_date": "2026-10-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "16f2f710bc1bc61d161b064c96f0c128efa92cda1af6a9d260de791c2dbf9a09",
+  "bytes": 11299,
+  "lines": 121,
+  "document_number": "财库〔2026〕12号"
+}

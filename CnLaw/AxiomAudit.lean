@@ -1048,6 +1048,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.ecological_punitive_interp_numbering_ok
 #print axioms CnLaw.Generated.ecological_tort_interp_increasing_ok
 #print axioms CnLaw.Generated.ecological_tort_interp_numbering_ok
+#print axioms CnLaw.Generated.emergency_procurement_interim_measures_increasing_ok
+#print axioms CnLaw.Generated.emergency_procurement_interim_measures_numbering_ok
 #print axioms CnLaw.Generated.employee_pension_decision_increasing_ok
 #print axioms CnLaw.Generated.employee_pension_decision_numbering_ok
 #print axioms CnLaw.Generated.enterprise_annuity_fund_increasing_ok
@@ -1098,6 +1100,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.iit_transition_notice_numbering_ok
 #print axioms CnLaw.Generated.illegal_employment_compensation_increasing_ok
 #print axioms CnLaw.Generated.illegal_employment_compensation_numbering_ok
+#print axioms CnLaw.Generated.import_export_commodity_inspection_regulation_increasing_ok
+#print axioms CnLaw.Generated.import_export_commodity_inspection_regulation_numbering_ok
 #print axioms CnLaw.Generated.income_tax_impl_increasing_ok
 #print axioms CnLaw.Generated.income_tax_impl_numbering_ok
 #print axioms CnLaw.Generated.income_tax_law_increasing_ok
@@ -1191,6 +1195,10 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.private_fund_regulation_numbering_ok
 #print axioms CnLaw.Generated.private_lending_interp_increasing_ok
 #print axioms CnLaw.Generated.private_lending_interp_numbering_ok
+#print axioms CnLaw.Generated.procurement_agency_supervision_inspection_measures_increasing_ok
+#print axioms CnLaw.Generated.procurement_agency_supervision_inspection_measures_numbering_ok
+#print axioms CnLaw.Generated.procurement_demand_management_measures_increasing_ok
+#print axioms CnLaw.Generated.procurement_demand_management_measures_numbering_ok
 #print axioms CnLaw.Generated.property_service_interp_increasing_ok
 #print axioms CnLaw.Generated.property_service_interp_numbering_ok
 #print axioms CnLaw.Generated.public_fund_operation_measures_increasing_ok
