@@ -983,7 +983,9 @@ def Cursor.specifiedDeadline (marker : Cursor s) : Except Failure (SpecifiedDead
   unless frame.predicate.id == governor.id do throw .wrongSource
   let some children := owner.children | throw .invalidTree
   let [content] := children.filter (·.node.row.grammar.dependency == some .xcomp) | throw .conflict
-  unless content.node.start ≤ marker.id && marker.id < content.id do throw .wrongSource
+  -- A deadline of the whole governed content must be attached directly
+  -- to that content. A modifier inside one conjunct cannot bind its siblings.
+  unless marker.parent?.any (·.id == content.id) do throw .wrongSource
   return ⟨governor,content,marker⟩
 
 /-- A later expiry expression references the same actual earlier deadline,
@@ -1169,8 +1171,18 @@ Independent subordinate clauses never donate their predicates. -/
 private def embeddedMembers (clause : Cursor s) : Except Failure (List (Cursor s)) := do
   let some parts := clause.children | throw .invalidTree
   let hosts := parts.filter Cursor.governingPredicateProjection
+  -- The actual whole-complement deadline has already been read as its
+  -- own source scope; it is not a member of the coordinated predicate
+  -- roster. Do not drop a local or unvalidated adverbial.
+  let mut deadlines := []
+  for part in parts do
+    if let some (.specifiedBy _) := part.node.row.grammar.details.deadlineSource then
+      let deadline ← part.specifiedDeadline
+      unless deadline.content.id == clause.id do throw .wrongSource
+      deadlines := deadlines ++ [part.id]
+  unless deadlines.length ≤ 1 do throw .conflict
   let real := parts.filter fun part =>
-    part.node.row.grammar.dependency != some .nsubj &&
+    !deadlines.contains part.id && part.node.row.grammar.dependency != some .nsubj &&
     !(part.node.row.grammar.dependency == some .mark &&
       part.node.children.isEmpty && !part.node.row.grammar.adjunction &&
       [.lex .PART,.lex .SCONJ].contains part.node.row.grammar.category &&

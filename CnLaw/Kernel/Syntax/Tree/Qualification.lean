@@ -1990,6 +1990,26 @@ private def ConditionInput.directParticipation (input : ConditionInput s)
   let .participation role := key.role | throw .wrongSource
   return ⟨s.record.site,input.owner.id,event,.actorParticipation person role⟩
 
+/-- Read one operand through the ordinary source geometry. Both the
+one-occurrence binder and composite case evidence use this single reader. -/
+def LocatedConditionPlan.ordinaryDemand (located : LocatedConditionPlan s) (root : Cursor s)
+    (input : ConditionInput s) (event : T) (person : ObjectId) : Except Failure (FactKey T) := do
+  let inputs := located.inputs
+  unless inputs.any (fun actual => actual.name == input.name && actual.owner.id == input.owner.id &&
+      actual.binding.id == input.binding.id) && root.node.start ≤ input.owner.node.start &&
+      input.owner.id ≤ root.id do throw .wrongSource
+  if let some (actor,_,condition) := root.directConditionalScope then
+    let some parts := condition.children | throw .invalidTree
+    let branches := parts.filter (fun part =>
+      part.node.row.grammar.category == .lex .VERB && !part.node.row.grammar.adjunction &&
+      part.node.row.grammar.dependency.isNone &&
+      (includes part input.owner || part.id == input.owner.id))
+    match branches with
+    | [branch] =>
+      return ← input.directParticipation inputs actor branch event person
+    | [] => pure ()
+    | _ => throw .conflict
+  return ← input.observationDemand inputs event person
 /-- A complete actual source condition binds every selected operand once.
 Ordinary direct verbal members of an explicitly conditional clause share
 only its actual matrix actor. Other existing independent source readers
@@ -1999,19 +2019,8 @@ def LocatedConditionPlan.conditionDemands (located : LocatedConditionPlan s) (ro
   let inputs := located.inputs
   unless inputs.all (fun input => root.node.start ≤ input.owner.node.start &&
       input.owner.id ≤ root.id) do throw .wrongSource
-  let demands ← inputs.mapM fun input => do
-    if let some (actor,_,condition) := root.directConditionalScope then
-      let some parts := condition.children | throw .invalidTree
-      let branches := parts.filter (fun part =>
-        part.node.row.grammar.category == .lex .VERB && !part.node.row.grammar.adjunction &&
-        part.node.row.grammar.dependency.isNone &&
-        (includes part input.owner || part.id == input.owner.id))
-      match branches with
-      | [branch] =>
-        return (input.name,← input.directParticipation inputs actor branch event person)
-      | [] => pure ()
-      | _ => throw .conflict
-    return (input.name,← input.observationDemand inputs event person)
+  let demands ← inputs.mapM fun input =>
+    return (input.name,← located.ordinaryDemand root input event person)
   let source ← located.certify (inputs.map (·.owner))
   checkLocatedConditionBindings located.plan inputs (inputs.map (·.owner)) demands
   return ⟨source,demands⟩
@@ -2245,9 +2254,23 @@ under one actual matrix event and its overt thematic actor. No lexical
 subject is invented for a clause whose recipient is left implicit.
 The keys concern issuance/content, not performance of the commanded acts
 or legal competence of the issuer. -/
-def PredicateContent.clausalGovernanceDemands (frame : PredicateContent s)
-    (role : UD.DepRel) (event : T) (issuer recipient : ObjectId) :
-    Except Failure (List (FactKey T)) := do
+structure GovernedClauseSource where
+  clause : SourceClauseOccurrence
+  subjectQualifications : List SourceQualificationOccurrence
+  objectQualifications : List SourceQualificationOccurrence
+
+/-- The existing clausal-governance reader's source geometry, independent
+of whether actual issuance, receipt or performance has been observed. -/
+structure ClausalGovernanceSource (s : Selected db key) where
+  private mk ::
+  governor : SourcePredicateOccurrence
+  role : UD.DepRel
+  participant : SourceObjectOccurrence ObjectRef
+  participantQualifications : List SourceQualificationOccurrence
+  contents : List GovernedClauseSource
+
+def PredicateContent.clausalGovernanceSource (frame : PredicateContent s)
+    (role : UD.DepRel) : Except Failure (ClausalGovernanceSource s) := do
   unless frame.object.isNone && frame.obliques.length == 1 do throw .wrongSource
   let [thematic] ← frame.thematicTargets .agent | throw .conflict
   let some (attachment,_,_) := thematic.thematic | throw .wrongSource
@@ -2256,15 +2279,24 @@ def PredicateContent.clausalGovernanceDemands (frame : PredicateContent s)
   let governor ← frame.predicate.predicateOccurrence
   let content ← frame.predicate.embeddedComplement role
   unless !content.isEmpty do throw .missingField
-  let governance : SourceClausalGovernance :=
-    ⟨governor,role,.agent,participant,qualifications,issuer,recipient⟩
-  content.mapM fun clause => do
+  let contents ← content.mapM fun clause => do
     let (source,subjectQualifications,objectQualifications) ← clause.qualifiedSourceOccurrence
-    -- This reader concerns an implicit recipient in the commanded content.
-    -- An overt different subject requires its own independently bound role.
     unless source.subject.isNone do throw .wrongSource
-    return ⟨s.record.site,clause.predicate.id,event,
-      .clauseObservation source subjectQualifications objectQualifications (some governance)⟩
+    return (⟨source,subjectQualifications,objectQualifications⟩ : GovernedClauseSource)
+  return ⟨governor,role,participant,qualifications,contents⟩
+
+def ClausalGovernanceSource.demands (source : ClausalGovernanceSource s)
+    (event : T) (issuer recipient : ObjectId) : List (FactKey T) :=
+  let governance : SourceClausalGovernance :=
+    ⟨source.governor,source.role,.agent,source.participant,source.participantQualifications,issuer,recipient⟩
+  source.contents.map fun clause =>
+    ⟨s.record.site,clause.clause.predicate.occurrence,event,.clauseObservation
+      clause.clause clause.subjectQualifications clause.objectQualifications (some governance)⟩
+
+def PredicateContent.clausalGovernanceDemands (frame : PredicateContent s)
+    (role : UD.DepRel) (event : T) (issuer recipient : ObjectId) :
+    Except Failure (List (FactKey T)) := do
+  return (← frame.clausalGovernanceSource role).demands event issuer recipient
 
 private def PredicateContent.wholeClausalParticipation (frame : PredicateContent s)
     (role : UD.DepRel) (event : T) (beneficiary : Option ObjectId) :

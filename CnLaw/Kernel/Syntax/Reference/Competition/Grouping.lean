@@ -1,11 +1,52 @@
-import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Tree.DeadlineEvidence
 import CnLaw.Kernel.Syntax.Reference.CompetitionConditions
 import CnLaw.Kernel.Syntax.Reference.Competition.Selected
 
 namespace CnLaw.Syntax.Static
 open CnLaw.Organization CnLaw.Objects CnLaw.TemporalValidity CnLaw.LegalModel
+open CnLaw.TimePeriod
 open CnLaw.Syntax.NodeCompetition
 variable {E T Time : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
+
+/-- A raw observation belongs to the actual occurrence, the same concrete
+case subject and the same concrete matter. Assessment time is not substituted
+for an earlier act. -/
+structure ScopedObservationInstance (T : Type) where
+  event : DatedOccurrenceKey T
+  person : ObjectId
+  matter : ObjectId
+  deriving DecidableEq
+
+structure CaseEventBinding (T : Type) where
+  occurrence : Nat
+  event : DatedOccurrenceKey T
+
+structure CaseParticipantBinding where
+  occurrence : Nat
+  concrete : ObjectId
+
+/-- Independent case evidence: actual event/participant identities are
+keyed by their selected source occurrence. No source label or string
+matching assigns a fact to a legal role. -/
+structure ScopedGroupingContext (T : Type) where
+  assessment : DatedOccurrenceKey T
+  person : ObjectId
+  matter : ObjectId
+  events : List (CaseEventBinding T)
+  participants : List CaseParticipantBinding
+
+structure ScopedGroupingEvidence (T : Type) where
+  context : ScopedGroupingContext T
+  observations : Observations (ScopedObservationInstance T)
+  dates : List (FactKey DeadlineOrderInstance × Ymd)
+  deadlineObservation : DeadlineObservation
+  observationDemands : List (FactKey (ScopedObservationInstance T))
+  dateDemands : List (FactKey DeadlineOrderInstance)
+
+private structure GroupingInputStatus where
+  name : Lean.Name
+  anchor : Nat
+  status : FactStatus
 
 /-- The two readings receive the same case, observation instant, original
 fact record and exact checked observation demands. This is a hypothetical
@@ -17,6 +58,23 @@ structure PreparedGroupingCase (group : PreparedGroupingReadings s) (T : Type) w
   observations : Observations (DatedOccurrenceKey T)
   demands : List (Lean.Name × FactKey (DatedOccurrenceKey T))
   statuses : List (Lean.Name × FactStatus)
+  /-- The preceding observation/demand fields belong to the original
+  single-event API; a composite case records its typed raw evidence here. -/
+  scopedEvidence : Option (ScopedGroupingEvidence T) := none
+
+/-- The same original compiled source fold, checked against each actual
+alternative's exact owner roster. Statuses come only from the private
+canonical input readers, not from caller-supplied input-name truth values. -/
+private def evaluateGroupingInputs (group : PreparedGroupingReadings s)
+    (inputs : List GroupingInputStatus) : Except Failure (List (Lean.Name × FactStatus)) := do
+  let statuses ← group.plans.mapM fun (name,plan) => do
+    let source ← plan.certify (plan.inputs.map (·.owner))
+    unless source.site == s.record.site &&
+        source.anchors == inputs.map (fun input => (input.name,input.anchor)) do throw .wrongSource
+    let value := fun field => ((inputs.find? fun input => input.name == field).map (·.status)).getD .undetermined
+    return (name,source.plan.evaluate value)
+  unless statuses.map (·.1) == group.roster.keys do throw .wrongSource
+  return statuses
 
 /-- Same existing evidence and source certificate readers for every
 alternative. A changed input, owner, event or role cannot be hidden by
@@ -28,14 +86,124 @@ def PreparedGroupingReadings.prepareCase [DecidableEq E] [DecidableEq T]
   let some (_,first) := group.plans.head? | throw .missingEvidence
   let some root := Cursor.at? s group.governingScope | throw .invalidTree
   let demands ← first.conditionDemands root event person
-  let statuses ← group.plans.mapM fun (name,plan) => do
-    -- The same key roster is bound to each plan's independently checked
-    -- source addresses; never rebuild or reinterpret the facts per reading.
-    let source ← plan.certify (plan.inputs.map (·.owner))
-    let bound ← source.bind demands.demands
-    return (name,bound.evaluate facts)
-  unless statuses.map (·.1) == group.roster.keys do throw .wrongSource
-  return ⟨event,person,facts,demands.demands,statuses⟩
+  -- Preserve the checked one-event binding, then use the identical indexed
+  -- source statuses for every competing fold.
+  let _ ← demands.sourcePlan.bind demands.demands
+  let inputs := demands.demands.map fun (name,fact) =>
+    (⟨name,fact.occurrence,fact.readCondition facts⟩ : GroupingInputStatus)
+  let statuses ← evaluateGroupingInputs group inputs
+  return ⟨event,person,facts,demands.demands,statuses,none⟩
+
+private structure ScopedInputRead where
+  input : GroupingInputStatus
+  eventSources : List Nat := []
+  participantSources : List Nat := []
+  observations : List (FactKey (ScopedObservationInstance Ymd)) := []
+  dates : List (FactKey DeadlineOrderInstance) := []
+
+private def ScopedGroupingContext.eventAt (context : ScopedGroupingContext Ymd) (occurrence : Nat) :
+    Option (DatedOccurrenceKey Ymd) :=
+  (context.events.find? (·.occurrence == occurrence)).map (·.event)
+
+private def ScopedGroupingContext.participantAt (context : ScopedGroupingContext Ymd) (occurrence : Nat) :
+    Option ObjectId :=
+  (context.participants.find? (·.occurrence == occurrence)).map (·.concrete)
+
+private def ScopedGroupingContext.instanceFor (context : ScopedGroupingContext Ymd)
+    (event : DatedOccurrenceKey Ymd) : ScopedObservationInstance Ymd :=
+  ⟨event,context.person,context.matter⟩
+
+private def FactKey.conditionEventSource (key : FactKey T) : Nat :=
+  match key.role with
+  | .qualifiedCondition _ predicate .. => predicate.occurrence
+  | .actorParticipation _ evidence => evidence.predicate.occurrence
+  | .adjunctObservation predicate _ => predicate.predicate.occurrence
+  | .nominalPredicateCondition _ _ _ clause _ => clause.predicate.occurrence
+  | _ => key.occurrence
+
+private def readScopedInput [DecidableEq E] (located : LocatedConditionPlan s)
+    (root : Cursor s) (operand : ConditionInput s) (context : ScopedGroupingContext Ymd)
+    (facts : Observations (ScopedObservationInstance Ymd))
+    (observation : DeadlineObservation) (dates : List (FactKey DeadlineOrderInstance × Ymd)) :
+    Except Failure ScopedInputRead := do
+  let result := fun status => (⟨operand.name,operand.owner.id,status⟩ : GroupingInputStatus)
+  let grammar := operand.binding.node.row.grammar
+  -- Legal expiry is derived only from an independently observed actual due
+  -- date, never an arbitrary Boolean keyed by the word "overdue".
+  if let some (.expiredFrom _) := grammar.details.deadlineSource then
+    let expiry ← operand.binding.expiredDeadline
+    let source := expiry.source.governor.id
+    let some event := context.eventAt source |
+      return {input := result .undetermined,eventSources := [source]}
+    let order : DeadlineOrderInstance := ⟨event,context.person,context.matter⟩
+    let key ← expiry.dateKey order
+    return {
+      input := result (← expiry.overdueStatus order observation dates)
+      eventSources := [source]
+      dates := [key] }
+  -- A marked governing verb with an actual open complement retains its
+  -- exact independently observed commanded contents and thematic issuer.
+  if operand.owner.node.row.grammar.category == .lex .VERB &&
+      (operand.owner.children.getD []).any (fun child => child.node.row.grammar.dependency == some .xcomp) then
+    let frame ← operand.owner.owningPredicateContent
+    unless frame.predicate.id == operand.binding.id do throw .wrongSource
+    let source ← frame.clausalGovernanceSource .xcomp
+    let actual := source.governor.occurrence
+    let participant := source.participant.occurrence
+    let info := fun status => ({
+      input := result status
+      eventSources := [actual]
+      participantSources := [participant] } : ScopedInputRead)
+    let some event := context.eventAt actual | return info .undetermined
+    let some issuer := context.participantAt participant | return info .undetermined
+    let keys := source.demands (context.instanceFor event) issuer context.person
+    let prepared := info (FactStatus.all (keys.map (·.read facts)))
+    return {prepared with observations := keys}
+  -- All other operands use the existing typed source condition reader.
+  let prototype ← located.ordinaryDemand root operand context.assessment context.person
+  unless prototype.site == s.record.site && prototype.occurrence == operand.owner.id do throw .wrongSource
+  let source := prototype.conditionEventSource
+  let some event := context.eventAt source |
+    return {input := result .undetermined,eventSources := [source]}
+  let key : FactKey (ScopedObservationInstance Ymd) :=
+    ⟨prototype.site,prototype.occurrence,context.instanceFor event,prototype.role⟩
+  return {input := result (key.readCondition facts),eventSources := [source],observations := [key]}
+
+/-- A source-derived composite case. One dated assessment may concern
+earlier distinct acts at the same source. Their actual event and participant
+bindings are validated against this exact input roster. An extra binding,
+duplicate binding or future event is a structural failure; absent facts
+remain unknown. This prepares hypotheses, not a real legal judgment. -/
+def PreparedGroupingReadings.prepareScopedCase [DecidableEq E]
+    (group : PreparedGroupingReadings s) (context : ScopedGroupingContext Ymd)
+    (facts : Observations (ScopedObservationInstance Ymd))
+    (observation : DeadlineObservation) (dates : List (FactKey DeadlineOrderInstance × Ymd)) :
+    Except Failure (PreparedGroupingCase group Ymd) := do
+  let occurrences := context.assessment :: context.events.map (·.event)
+  unless occurrences.all (fun a => occurrences.all (fun b =>
+      a.event != b.event || a.instant == b.instant)) &&
+      observation.event == context.assessment.instant && observation.event.valid &&
+      (context.events.map (·.occurrence)).Nodup &&
+      (context.participants.map (·.occurrence)).Nodup &&
+      context.events.all (fun row => row.event.instant.valid && !observation.event.lt row.event.instant) do
+    throw .wrongSource
+  let some (_,first) := group.plans.head? | throw .missingEvidence
+  let some root := Cursor.at? s group.governingScope | throw .invalidTree
+  let inputs ← first.inputs.mapM fun operand => readScopedInput first root operand context facts observation dates
+  let eventSources := inputs.flatMap (·.eventSources)
+  let participantSources := inputs.flatMap (·.participantSources)
+  unless context.events.all (fun row => eventSources.contains row.occurrence) &&
+      context.participants.all (fun row => participantSources.contains row.occurrence) do throw .wrongSource
+  let observations : List (FactKey (ScopedObservationInstance Ymd)) := inputs.flatMap (·.observations)
+  unless observations.Nodup do throw .conflict
+  let statuses ← evaluateGroupingInputs group (inputs.map (·.input))
+  return ⟨context.assessment,context.person,[],[],statuses,some {
+    context := context
+    observations := facts
+    dates := dates
+    deadlineObservation := observation
+    observationDemands := observations
+    dateDemands := (inputs.flatMap (·.dates)).eraseDups }⟩
 
 /-- The same registered source and exact observation boundary apply to both
 hypotheses. Their unverified status is not changed by an opposition proof. -/

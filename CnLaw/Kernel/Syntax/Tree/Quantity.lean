@@ -45,7 +45,7 @@ def Cursor.calendarOrdinal (phrase : Cursor s) : Except Failure (CalendarOrdinal
   return ⟨number,unit,index,scale,suffix⟩
 
 omit [DecidableEq E] in
-private def comparison (phrase : Cursor s) : Except Failure Comparison := do
+private def comparisonMarker (phrase : Cursor s) : Except Failure (Cursor s × Comparison) := do
   let some parts := phrase.children | throw .invalidTree
   let [op] := parts.filter (fun part =>
     let g := part.node.row.grammar
@@ -53,7 +53,99 @@ private def comparison (phrase : Cursor s) : Except Failure Comparison := do
       [PhraseStructure.Cat.lex .VERB, .lex .ADJ].contains g.category)
     | throw .missingField
   let some (.numericComparison value) := (← op.bound).meaning | throw .missingEvidence
-  return value
+  return (op,value)
+
+omit [DecidableEq E] in
+private def comparison (phrase : Cursor s) : Except Failure Comparison := do
+  return (← comparisonMarker phrase).2
+
+/-- A lexical comparison and its actual typed number-unit constituent.
+Neither a surface word nor the nominal object's identity supplies a bound. -/
+structure MeasuredBound (s : Selected db key) where
+  private mk ::
+  phrase : Cursor s
+  operator : Cursor s
+  operation : Comparison
+  limit : Measure s
+
+omit [DecidableEq E] in
+def Cursor.measuredBound (phrase : Cursor s) : Except Failure (MeasuredBound s) := do
+  let (operator,operation) ← comparisonMarker phrase
+  let some children := phrase.children | throw .invalidTree
+  let [measure] := children.filter (·.id != operator.id) | throw .conflict
+  unless measure.node.row.grammar.category == .lex .NUM &&
+      measure.node.row.grammar.dependency.isNone do throw .wrongSource
+  return ⟨phrase,operator,operation,← measure.measure⟩
+
+/-- An actual lower and upper quantity bound on one source nominal.
+Open-ended, competing, or differently measured constraints are not a band. -/
+structure BoundedQuantity (s : Selected db key) where
+  private mk ::
+  nominal : Cursor s
+  target : SourceObjectOccurrence
+  lower : MeasuredBound s
+  upper : MeasuredBound s
+
+def Cursor.boundedQuantity (nominal : Cursor s) : Except Failure (BoundedQuantity s) := do
+  let (head,parts) ← nominal.nominalWithDependents (· == .nummod) true
+  let [a,b] ← parts.mapM Cursor.measuredBound | throw .conflict
+  let pair ← match a.operation,b.operation with
+    | .ge,.le | .ge,.lt | .gt,.le | .gt,.lt => pure (a,b)
+    | .le,.ge | .lt,.ge | .le,.gt | .lt,.gt => pure (b,a)
+    | _,_ => throw .wrongSource
+  let (lower,upper) := pair
+  unless lower.limit.scale == upper.limit.scale &&
+      lower.limit.amount ≤ upper.limit.amount &&
+      (lower.limit.amount != upper.limit.amount ||
+        (lower.operation == .ge && upper.operation == .le)) do throw .conflict
+  return ⟨nominal,⟨head.id,← head.objectId⟩,lower,upper⟩
+
+/-- A rational observation in a declared source unit. The denominator is
+the actual measurement convention (e.g. 100 integer hundredths per unit),
+not a rounded conversion or a unit inferred from a number. -/
+structure ScaledMagnitude where
+  amount : Nat
+  unit : CnLaw.Quantitative.Unit
+  denominator : Nat
+  deriving DecidableEq
+
+omit [DecidableEq E] in
+def BoundedQuantity.contains (band : BoundedQuantity s) (sample : ScaledMagnitude) : FactStatus :=
+  if sample.unit = band.lower.limit.scale ∧ sample.unit = band.upper.limit.scale ∧
+      0 < sample.denominator then
+    .ofBool (band.lower.operation.test sample.amount (band.lower.limit.amount * sample.denominator) &&
+      band.upper.operation.test sample.amount (band.upper.limit.amount * sample.denominator))
+  else .undetermined
+
+omit [DecidableEq E] in
+theorem BoundedQuantity.contains_inclusive (band : BoundedQuantity s) (sample : ScaledMagnitude)
+    (lower : band.lower.operation = .ge) (upper : band.upper.operation = .le) :
+    band.contains sample = .established ↔
+      sample.unit = band.lower.limit.scale ∧ sample.unit = band.upper.limit.scale ∧
+      0 < sample.denominator ∧
+      band.lower.limit.amount * sample.denominator ≤ sample.amount ∧
+      sample.amount ≤ band.upper.limit.amount * sample.denominator := by
+  by_cases valid : sample.unit = band.lower.limit.scale ∧ sample.unit = band.upper.limit.scale ∧
+      0 < sample.denominator
+  · have same : band.lower.limit.scale = band.upper.limit.scale := valid.1.symm.trans valid.2.1
+    simp [BoundedQuantity.contains,valid,lower,upper,FactStatus.ofBool_eq_established_iff,
+      valid.1,valid.2.1,valid.2.2,same]
+  · rw [BoundedQuantity.contains,if_neg valid]
+    constructor
+    · intro impossible
+      cases impossible
+    · intro h
+      exact (valid ⟨h.1,h.2.1,h.2.2.1⟩).elim
+
+omit [DecidableEq E] in
+def BoundedQuantity.demand {T : Type} (band : BoundedQuantity s) (event : T) (person : ObjectId) : FactKey T :=
+  ⟨s.record.site,band.nominal.id,event,.quantityRangeObservation person band.target
+    band.lower.operator.id band.upper.operator.id⟩
+
+omit [DecidableEq E] in
+def BoundedQuantity.assess {T : Type} [DecidableEq T] (band : BoundedQuantity s) (event : T) (person : ObjectId)
+    (samples : List (FactKey T × ScaledMagnitude)) : FactStatus :=
+  ((observed samples (band.demand event person)).map band.contains).getD .undetermined
 
 structure BoundMember (Identity : Type := ObjectId) where
   office : Identity

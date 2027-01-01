@@ -543,6 +543,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.ScopedDemand.established_iff
 #print axioms CnLaw.Syntax.Static.StatutoryDemand.established_iff
 -- CnLaw.Kernel.Syntax.Tree.Quantity
+#print axioms CnLaw.Syntax.Static.BoundedQuantity.contains_inclusive
 #print axioms CnLaw.Syntax.Static.MemberBound.with_basis
 #print axioms CnLaw.Syntax.Static.MemberBound.with_basisFor
 -- CnLaw.Kernel.Syntax.Tree.Reading

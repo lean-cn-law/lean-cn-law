@@ -632,10 +632,24 @@ formalized_article orderDeadlineFixture retained_from .enactedinitial where
       | VERB "enforce" => model enforce : ObjectId := ⟨"fixture.action.enforce"⟩
     | PUNCT "."
 
+  | S localOnlyDeadline source 7 "4"
+    | VERB
+      | VERB "order " => model order : ObjectId := ⟨"fixture.action.order"⟩
+      | VERB .xcomp
+        | VERB
+          | ADV "within time " .advmod as deadline,
+              { deadlineSource := .specifiedBy `localOnlyDeadline.order }
+          | VERB "act" => model act : ObjectId := ⟨"fixture.action.act"⟩
+        | CCONJ " and "
+        | VERB .conj
+          | VERB "restore" => model restore : ObjectId := ⟨"fixture.action.restore"⟩
+    | PUNCT "."
+
 private def orderDeadlineRegistry := selectedRegistry orderDeadlineFixture fun n =>
   if n == `priorDeadline then some (7,"1","order within time act; overdue enforce.")
   else if n == `laterDeadline then some (7,"2","overdue enforce; order within time act.")
   else if n == `wrongGovernor then some (7,"3","order act; within time enforce.")
+  else if n == `localOnlyDeadline then some (7,"4","order within time act and restore.")
   else none
 
 private def orderDeadlineChecks (edition : Edition) : Option Bool := do
@@ -653,8 +667,11 @@ private def orderDeadlineChecks (edition : Edition) : Option Bool := do
   let badLate ← (query bad `laterDeadline.late).toOption
   let unrelated ← (db.atEdition (orderDeadlineFixture.key `wrongGovernor) edition).toOption
   let badDeadline ← (query unrelated `wrongGovernor.deadline).toOption
+  let localOnly ← (db.atEdition (orderDeadlineFixture.key `localOnlyDeadline) edition).toOption
+  let wrongScope ← (query localOnly `localOnlyDeadline.deadline).toOption
   return badLate.cursor.expiredDeadline.toOption.isNone && !bad.auditLocal.isOk &&
-    badDeadline.cursor.specifiedDeadline.toOption.isNone && !unrelated.auditLocal.isOk
+    badDeadline.cursor.specifiedDeadline.toOption.isNone && !unrelated.auditLocal.isOk &&
+    wrongScope.cursor.specifiedDeadline.toOption.isNone && !localOnly.auditLocal.isOk
 
 #guard [Edition.enactedinitial,.amendedlater].all fun edition => orderDeadlineChecks edition == some true
 
@@ -880,6 +897,145 @@ private def locatedActionChecks (edition : Edition) : Option Bool := do
     demands.evaluate .established [(location,a),(conduct,b)] == a.and b
 
 #guard [Edition.enactedinitial,.amendedlater].all fun e => locatedActionChecks e == some true
+
+
+-- An entirely hypothetical multi-event condition: prior installation,
+-- subsequent two-item issuance, specified deadline and later completion
+-- observations. The original source group, not the evidence adapter,
+-- determines each alternative's conjunction/disjunction.
+formalized_article scopedGroupingFixture retained_from .enactedinitial where
+  | S scopedCase source 10 "1"
+    | S .all
+      | VERB .all
+        | ADP .adjunction .obl condition place
+          | ADP "in ", { relationSlot := .participant ⟨"role.location"⟩ }
+          | NOUN "area " .obl => model place : ObjectId := ⟨"fixture.area"⟩
+        | VERB condition install
+          | VERB "install " => model install : ObjectId := ⟨"fixture.action.install"⟩
+          | NOUN "outlet" .obj => model outlet : ObjectId := ⟨"fixture.outlet"⟩
+      | PUNCT "; "
+      | VERB as orderFrame condition order
+        | ADP .adjunction .obl
+          | ADP "by " => model issuerRole : ArgumentStructure.ThetaRole := .agent
+          | NOUN "agency " .obl => model agency : ObjectId := ⟨"fixture.agency"⟩
+        | VERB "order " => model order : ObjectId := ⟨"fixture.action.order"⟩
+        | VERB .xcomp
+          | ADV "within time " .advmod as deadline,
+              { deadlineSource := .specifiedBy `scopedCase.order }
+          | VERB
+            | VERB "remove" => model orderedRemoval : ObjectId := ⟨"fixture.action.remove"⟩ =>
+                { argumentSources := [{role := .obj, target := `scopedCase.outlet}] }
+          | CCONJ " and "
+          | VERB .conj
+            | VERB "restore " => model orderedRestoration : ObjectId := ⟨"fixture.action.restore"⟩
+            | NOUN "state" .obj => model formerState : ObjectId := ⟨"fixture.formerState"⟩
+      | PUNCT "; "
+      | ADV .advmod condition late
+        | ADV "overdue " .advmod as late,
+            { deadlineSource := .expiredFrom `scopedCase.deadline }
+      | VERB .all as omission,
+          { interpretations :=
+              { alternatives :=
+                  [{key := `both, program := .grouping `scopedCase.omission .all [.literal]
+                      "Both omissions" "Hypothetical, unverified."},
+                   {key := `either, program := .grouping `scopedCase.omission .any [.systematic]
+                      "Either omission" "Hypothetical, unverified."}]
+                window := .retainedFrom .enactedinitial } }
+        | VERB .not
+          | ADV "not " .advmod
+          | VERB condition removal
+            | VERB "remove" => model removal : ObjectId := ⟨"fixture.action.remove"⟩ =>
+                { argumentSources := [{role := .obj, target := `scopedCase.outlet}] }
+        | CCONJ " and "
+        | VERB .conj .not
+          | ADV "not " .advmod
+          | VERB condition restoration
+            | VERB "restore " => model restoration : ObjectId := ⟨"fixture.action.restore"⟩
+            | NOUN "state" .obj => model laterState : ObjectId := ⟨"fixture.formerState"⟩
+    | PUNCT "."
+
+private def scopedGroupingRegistry := selectedRegistry scopedGroupingFixture fun n =>
+  if n == `scopedCase then some (10,"1","in area install outlet; by agency order within time remove and restore state; overdue not remove and not restore state.") else none
+
+open CnLaw.TimePeriod in
+private def scopedGroupingChecks : Option Bool := do
+  let db ← scopedGroupingRegistry
+  let s ← (db.atEdition (scopedGroupingFixture.key `scopedCase) .amendedlater).toOption
+  let root ← (query s `scopedCase).toOption
+  let anchor ← (query s `scopedCase.omission).toOption
+  let group ← (root.declaredGroupingPlans anchor).toOption
+  let install ← (query s `scopedCase.install).toOption
+  let order ← (query s `scopedCase.order).toOption
+  let issuer ← (query s `scopedCase.agency).toOption
+  let removal ← (query s `scopedCase.removal).toOption
+  let restoration ← (query s `scopedCase.restoration).toOption
+  let outlet ← (query s `scopedCase.outlet).toOption
+  let assessed : Ymd := ⟨2027,1,11⟩
+  let context : ScopedGroupingContext Ymd := {
+    assessment := ⟨⟨"hypothetical:assessment"⟩,assessed⟩
+    person := ⟨"hypothetical:subject"⟩
+    matter := ⟨"hypothetical:outlet"⟩
+    events := [⟨install.id,⟨⟨"hypothetical:install"⟩,⟨2027,1,1⟩⟩⟩,
+      ⟨order.id,⟨⟨"hypothetical:order"⟩,⟨2027,1,2⟩⟩⟩,
+      ⟨removal.id,⟨⟨"hypothetical:removal-state"⟩,assessed⟩⟩,
+      ⟨restoration.id,⟨⟨"hypothetical:restoration-state"⟩,assessed⟩⟩]
+    participants := [⟨issuer.id,⟨"hypothetical:issuer"⟩⟩] }
+  let observation : NodeCompetition.DeadlineObservation :=
+    {event := assessed, schedule := fun _ => .unknown, clock := none}
+  let empty ← (group.prepareScopedCase context [] observation []).toOption
+  let evidence ← empty.scopedEvidence
+  let [due] := evidence.dateDemands | none
+  let keys := evidence.observationDemands
+  guard (keys.length == 6 && keys.all (fun k =>
+    k.instanceId.person == context.person && k.instanceId.matter == context.matter) &&
+    keys.any (fun key => match key.role with
+      | .adjunctObservation frame _ => frame.predicate.occurrence == install.id &&
+          frame.target.occurrence == outlet.id && key.instanceId.event.event == ⟨"hypothetical:install"⟩
+      | _ => false) &&
+    (keys.filter (fun key => match key.role with
+      | .clauseObservation _ _ _ (some governance) => governance.governor.occurrence == order.id &&
+          governance.participant.occurrence == issuer.id && key.instanceId.event.event == ⟨"hypothetical:order"⟩
+      | _ => false)).length == 2)
+  let facts := fun a b => keys.map fun key =>
+    (key,match key.role with
+      | .qualifiedCondition _ predicate .. =>
+          if predicate.occurrence == removal.id then a
+          else if predicate.occurrence == restoration.id then b
+          else .established
+      | _ => .established)
+  let dates := [(due,(⟨2027,1,10⟩ : Ymd))]
+  let same := fun context facts dates => (group.prepareScopedCase context facts observation dates).toOption
+  let truth ← same context (facts .established .negated) dates
+  let missing ← same context (facts .established .negated) []
+  let missingOrder ← same {context with events := context.events.filter (·.occurrence != order.id)}
+    (facts .established .negated) dates
+  let otherMatter ← same {context with matter := ⟨"hypothetical:other-outlet"⟩}
+    (facts .established .negated) dates
+  let otherIssuer ← same {context with participants := [⟨issuer.id,⟨"hypothetical:other-issuer"⟩⟩]}
+    (facts .established .negated) dates
+  let extraEvent := {context with events := context.events ++ [⟨root.id,context.assessment⟩]}
+  let duplicate := {context with events := context.events ++ context.events}
+  let contradictory := {context with events := context.events.map (fun row =>
+    if row.occurrence == restoration.id then
+      {row with event := {row.event with event := ⟨"hypothetical:order"⟩}}
+    else row)}
+  let opposite := [(`both,FactStatus.negated),(`either,.established)]
+  let unresolved := [(`both,FactStatus.negated),(`either,.undetermined)]
+  guard (truth.statuses == opposite && missing.statuses == unresolved &&
+    missingOrder.statuses == unresolved && otherIssuer.statuses == unresolved &&
+    otherMatter.statuses.all (·.2 == .undetermined) &&
+    (same extraEvent (facts .established .negated) dates).isNone &&
+    (same duplicate (facts .established .negated) dates).isNone &&
+    (same contradictory (facts .established .negated) dates).isNone)
+  let windows := articlePreparedWindows.windowIndex articleOrdinals.editions
+  let clock : TemporalValidity.EditionClock Ymd := {legalDay := Ymd.toDay}
+  let certified := group.certificates windows clock [(truth,assessed)]
+  guard (certified.size == 1 && (group.certificates windows clock [(missing,assessed)]).isEmpty)
+  return states.all fun a => states.all fun b =>
+    ((same context (facts a b) dates).map (·.statuses)) ==
+      some [(`both,a.not.and b.not),(`either,a.not.or b.not)]
+
+#guard scopedGroupingChecks == some true
 
 end NativeMixedConditionInputs
 

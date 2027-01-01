@@ -342,6 +342,8 @@ inductive FactRole where
   | statutoryPerformance (law : ObjectId) (provision : LawSource.Provision) (holder operation item : ObjectId)
   | state (person condition : ObjectId)
   | quantityObservation (person : ObjectId) (operator measure : Nat)
+  | quantityRangeObservation (person : ObjectId) (target : SourceObjectOccurrence)
+      (lowerOperator upperOperator : Nat)
   | qualifiedMembership (person : ObjectId) (category : SourceObjectOccurrence)
       (qualifications : List SourceQualificationOccurrence)
   | qualifiedCondition (person : ObjectId) (predicate : SourcePredicateOccurrence)
