@@ -841,6 +841,58 @@ def extract_formal_elements(
     return rec
 
 
+# Fixed `#455` Stage-3 36-JI curated snapshot baseline. Newer `manifest.d` judicial interpretation
+# shards are outside this historical snapshot denominator and must not shift its 4 global artifacts.
+CURATED_STAGE3_EDITIONS: tuple[str, ...] = (
+    "bankruptcy_interp2",
+    "bankruptcy_pending_cases",
+    "bride_price_rules",
+    "civil_code_contract_general_interp",
+    "civil_code_family_interp1",
+    "civil_code_family_interp2",
+    "civil_code_general_interp",
+    "civil_code_property_interp1",
+    "civil_code_security_interp",
+    "civil_code_succession_interp1",
+    "civil_code_time_effect",
+    "civil_code_tort_interp1",
+    "civil_criminal_overlap",
+    "civil_limitation_interp",
+    "condominium_ownership_interp",
+    "construction_contract_interp1",
+    "construction_contract_interp2",
+    "ecological_punitive_interp",
+    "ecological_tort_interp",
+    "facial_recognition_rules",
+    "ip_punitive_interp",
+    "labor_dispute_interp1",
+    "labor_dispute_interp2",
+    "mineral_resources_interp",
+    "online_consumer_interp1",
+    "online_judicial_auction",
+    "personal_injury_interp",
+    "private_lending_interp",
+    "property_service_interp",
+    "public_institution_personnel_interp",
+    "public_institution_service_reply",
+    "sale_contract_interp",
+    "trade_union_law_interp",
+    "traffic_accident_interp1",
+    "traffic_accident_interp2",
+    "work_injury_admin_interp",
+)
+
+
+def _curated_stage3_ae_subset(ae_report: dict[str, Any]) -> dict[str, Any]:
+    """Restrict `ae_report` interpretations to the fixed 36-JI Stage-3 baseline for crosswalk/summary."""
+    wanted = set(CURATED_STAGE3_EDITIONS)
+    subset = dict(ae_report)
+    subset["interpretations"] = [
+        item for item in ae_report["interpretations"] if item["source"]["edition"] in wanted
+    ]
+    return subset
+
+
 def build_authority_crosswalk(
     records_by_title: dict[str, list[dict[str, Any]]],
     citations_by_path: dict[str, list[dict[str, Any]]],
@@ -1044,7 +1096,8 @@ def _aggregate_summary_and_crosswalk(
     if sum(live_parent_citation_counts.values()) != live_total:
         raise ValueError("Parent citation relation counts do not sum to live_active total")
 
-    ae_rep = ae.report(CorpusIndex())
+    ae_full_rep = ae.report(CorpusIndex())
+    ae_rep = _curated_stage3_ae_subset(ae_full_rep)
     crosswalk = build_authority_crosswalk(records_by_title, citations_by_path, ae_rep)
 
     summary = {
