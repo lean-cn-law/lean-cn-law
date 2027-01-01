@@ -501,6 +501,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.SourceConditionPlan.bind_exact
 #print axioms CnLaw.Syntax.Static.bindConditionObservations_exact
 -- CnLaw.Kernel.Syntax.Tree.Locations
+#print axioms CnLaw.Syntax.Static.Cursor.enumerationGroupAt_eq
+#print axioms CnLaw.Syntax.Static.Selected.locations_fromRecord
 #print axioms CnLaw.Syntax.Static.collect_eq_of_roster_points
 #print axioms CnLaw.Syntax.Static.mapM_eq_some_of_roster_points
 -- CnLaw.Kernel.Syntax.Tree.Nominal

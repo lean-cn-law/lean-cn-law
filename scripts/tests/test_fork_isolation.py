@@ -222,6 +222,41 @@ class ForkIsolationTests(unittest.TestCase):
                 self.assertEqual(len(download), 1)
                 self.assertEqual(download[0].count(token), 1)
                 self.assertIn('bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST"', download[0])
+                # A fallback common artifact is produced by this exact same
+                # reviewed child, not a user-supplied artifact or sibling alias.
+                phase = name.removeprefix("partition_")
+                self.assertIn(
+                    "      replacement_id: ${{ steps.replacement.outputs.artifact-id }}\n"
+                    "      replacement_digest: ${{ steps.replacement.outputs.artifact-digest }}\n",
+                    job)
+                build = [step for step in job.split("\n      - name: ")
+                         if step.startswith("Actual ordinary Lake partition build\n")]
+                self.assertEqual(len(build), 1)
+                self.assertEqual(build[0].strip(),
+                    "Actual ordinary Lake partition build\n"
+                    "        id: build\n"
+                    "        run: |\n"
+                    "          set -euo pipefail\n"
+                    '          mkdir -p "$RUNNER_TEMP/partition-output/replacement"\n'
+                    f'          python3 scripts/verification/partition_trial.py {phase} "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-output/packet.zip" --replacement-common "$RUNNER_TEMP/partition-output/replacement/packet.zip"\n'
+                    '          if [[ -f "$RUNNER_TEMP/partition-output/replacement/packet.zip" ]]; then\n'
+                    '            echo "replacement=true" >> "$GITHUB_OUTPUT"\n'
+                    "          fi")
+                upload = [step for step in job.split("\n      - name: ")
+                          if step.startswith("Upload actual rebuilt common parent when required\n")]
+                self.assertEqual(len(upload), 1)
+                self.assertRegex(upload[0].strip(),
+                    r"^Upload actual rebuilt common parent when required\n"
+                    r"        if: steps.build.outputs.replacement == 'true'\n"
+                    r"        id: replacement\n"
+                    r"        uses: actions/upload-artifact@\S+\n"
+                    r"        with:\n"
+                    rf"          name: partition-{phase}-common-\$\{{\{{ github.run_attempt \}}\}}\n"
+                    r"          path: \$\{\{ runner.temp \}\}/partition-output/replacement/packet.zip\n"
+                    r"          if-no-files-found: error\n"
+                    r"          retention-days: 1\n"
+                    r"          overwrite: false\n"
+                    r"          compression-level: 0$")
                 job = job.replace(token, "", 1)
             self.assertNotRegex(job, r"(?m)^    (permissions|environment):")
             self.assertNotRegex(header + job, r"(?i)\bsecrets\b|github\s*(?:\.\s*token|\[)|toJSON\(\s*github\s*\)")
@@ -268,14 +303,39 @@ class ForkIsolationTests(unittest.TestCase):
                     '          LEFT_DIGEST: ${{ needs.partition_left.outputs.artifact_digest }}\n'
                     '          RIGHT_ID: ${{ needs.partition_right.outputs.artifact_id }}\n'
                     '          RIGHT_DIGEST: ${{ needs.partition_right.outputs.artifact_digest }}\n'
+                    '          LEFT_COMMON_ID: ${{ needs.partition_left.outputs.replacement_id }}\n'
+                    '          LEFT_COMMON_DIGEST: ${{ needs.partition_left.outputs.replacement_digest }}\n'
+                    '          RIGHT_COMMON_ID: ${{ needs.partition_right.outputs.replacement_id }}\n'
+                    '          RIGHT_COMMON_DIGEST: ${{ needs.partition_right.outputs.replacement_digest }}\n'
                     '        run: |\n'
                     '          set -euo pipefail\n'
                     '          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"\n'
                     '          bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"\n'
                     '          bash scripts/verification/partition_download.sh "$LEFT_ID" "$LEFT_DIGEST" "partition-left-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left.zip"\n'
-                    '          bash scripts/verification/partition_download.sh "$RIGHT_ID" "$RIGHT_DIGEST" "partition-right-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right.zip"'
+                    '          bash scripts/verification/partition_download.sh "$RIGHT_ID" "$RIGHT_DIGEST" "partition-right-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right.zip"\n'
+                    '          if [[ -n "$LEFT_COMMON_ID" || -n "$LEFT_COMMON_DIGEST" ]]; then\n'
+                    '            bash scripts/verification/partition_download.sh "$LEFT_COMMON_ID" "$LEFT_COMMON_DIGEST" "partition-left-common-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left-common.zip"\n'
+                    '          fi\n'
+                    '          if [[ -n "$RIGHT_COMMON_ID" || -n "$RIGHT_COMMON_DIGEST" ]]; then\n'
+                    '            bash scripts/verification/partition_download.sh "$RIGHT_COMMON_ID" "$RIGHT_COMMON_DIGEST" "partition-right-common-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right-common.zip"\n'
+                    '          fi'
                 )
                 self.assertEqual(partition[0].count(token), 1)
+                seed = [step for step in job.split("\n      - name: ")
+                        if step.startswith("Stock Lake verify and seed complete partition artifacts\n")]
+                self.assertEqual(len(seed), 1)
+                self.assertIn("        if: steps.partition-fetch.outcome == 'success'\n", seed[0])
+                # Both downloaded, exact parent paths enter the real assembler.
+                # A missing optional file is not replaced by another artifact.
+                self.assertIn('          parents=()\n'
+                              '          if [[ -f "$RUNNER_TEMP/partition-left-common.zip" ]]; then\n'
+                              '            parents+=(--left-common "$RUNNER_TEMP/partition-left-common.zip")\n'
+                              '          fi\n'
+                              '          if [[ -f "$RUNNER_TEMP/partition-right-common.zip" ]]; then\n'
+                              '            parents+=(--right-common "$RUNNER_TEMP/partition-right-common.zip")\n'
+                              '          fi\n'
+                              '          python3 scripts/verification/partition_trial.py assemble "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-left.zip" "$RUNNER_TEMP/partition-right.zip" --optional-core-seed "${parents[@]}"\n'
+                              '          echo "seeded=true" >> "$GITHUB_OUTPUT"\n', seed[0])
                 job = job.replace(token, "", 1)
             self.assertNotRegex(job, r"(?m)^    (permissions|environment):")
             self.assertNotRegex(header + job, r"(?i)\bsecrets\b|github\s*(?:\.\s*token|\[)|toJSON\(\s*github\s*\)")
@@ -424,6 +484,23 @@ class ForkIsolationTests(unittest.TestCase):
              "${{ !cancelled() && !(github.event_name == 'pull_request'"),
             (self.ci, self.check_ci, "          LEFT_ID: ${{ needs.partition_left.outputs.artifact_id }}",
              "          LEFT_ID: ${{ needs.partition_right.outputs.artifact_id }}"),
+            (self.ci, self.check_ci, "          LEFT_COMMON_ID: ${{ needs.partition_left.outputs.replacement_id }}",
+             "          LEFT_COMMON_ID: ${{ needs.partition_right.outputs.replacement_id }}"),
+            (self.ci, self.check_ci, "          RIGHT_COMMON_DIGEST: ${{ needs.partition_right.outputs.replacement_digest }}",
+             "          RIGHT_COMMON_DIGEST: ${{ needs.partition_right.outputs.artifact_digest }}"),
+            (self.ci, self.check_ci, 'if [[ -n "$LEFT_COMMON_ID" || -n "$LEFT_COMMON_DIGEST" ]]; then',
+             'if [[ -n "$LEFT_COMMON_ID" && -n "$LEFT_COMMON_DIGEST" ]]; then'),
+            (self.ci, self.check_ci, '"$LEFT_COMMON_ID" "$LEFT_COMMON_DIGEST" "partition-left-common-$GITHUB_RUN_ATTEMPT"',
+             '"$LEFT_COMMON_ID" "$LEFT_COMMON_DIGEST" "partition-right-common-$GITHUB_RUN_ATTEMPT"'),
+            (self.ci, self.check_ci, "replacement_digest: ${{ steps.replacement.outputs.artifact-digest }}",
+             "replacement_digest: ${{ steps.artifact.outputs.artifact-digest }}"),
+            (self.ci, self.check_ci, '--replacement-common "$RUNNER_TEMP/partition-output/replacement/packet.zip"',
+             '--replacement-common "$RUNNER_TEMP/partition-output/packet.zip"'),
+            (self.ci, self.check_ci, "          name: partition-left-common-${{ github.run_attempt }}",
+             "          name: partition-right-common-${{ github.run_attempt }}"),
+            (self.ci, self.check_ci, 'parents+=(--left-common "$RUNNER_TEMP/partition-left-common.zip")',
+             'parents+=(--left-common "$RUNNER_TEMP/partition-right-common.zip")'),
+            (self.ci, self.check_ci, '--optional-core-seed "${parents[@]}"', '--optional-core-seed'),
             (self.triage, check_triage, "contents: read", "contents: write"),
             (self.triage, check_triage, "pull-requests: write", "pull-requests: write\n\n  actions: write"),
             (self.triage, check_triage, "        run: |", "        run: |\n          gh pr checkout 1"),
