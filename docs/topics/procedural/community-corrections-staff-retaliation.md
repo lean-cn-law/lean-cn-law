@@ -2,34 +2,22 @@
 
 [English](../../en/topics/procedural/community-corrections-staff-retaliation.md) · [Lean 模型](../../../CnLaw/Semantics/Procedural/CommunityCorrections/StaffRetaliation.lean) · [映射分片](../../mapping/procedural/community-corrections-staff-retaliation.md)
 
-《社区矫正法》第60条规定：社区矫正对象殴打、威胁、侮辱、骚扰、报复社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由公安机关依法给予治安管理处罚。
+[《中华人民共和国社区矫正法》](https://www.szns.gov.cn/nsqsfj/gkmlpt/content/7/7126/post_7126759.html)（cn_04_072，2019-12-28 通过，2020-07-01 施行）：社区矫正对象殴打、威胁、侮辱、骚扰、报复社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由公安机关依法给予治安管理处罚。
 
-## 法源与范围
+## 规则与范围
 
-- [《中华人民共和国社区矫正法》](https://www.szns.gov.cn/nsqsfj/gkmlpt/content/7/7126/post_7126759.html)（cn_04_072，2019-12-28 通过，2020-07-01 施行）。
-- 与既有 `CommunityCorrections` 模块不重复。
-- 未纳入：“殴打、威胁、侮辱、骚扰、报复”“工作人员和其他依法参与社区矫正工作的人员及其近亲属”“构成犯罪”“尚不构成犯罪”“治安管理处罚”的认定。
+两条路径只比较同一行为在同一时点的处理。先核实三项事实。行为人须为社区矫正对象，实施了殴打、威胁、侮辱、骚扰或报复中的至少一种行为，受害者为社区矫正机构工作人员、其他依法参与社区矫正工作的人员或上述人员的近亲属。
 
-## 模型核到的边界
+在这三个前提都成立时，犯罪成立就依法追究刑事责任，明确尚不构成犯罪就由公安机关依法给予治安管理处罚。犯罪认定待核时，两条路径均待核。共同前提中有一项被否定，两条路径均被排除。犯罪状态相反也能单独排除一条路径。
 
-- **第60条第一句**：实施上述行为 ∧ 构成犯罪 ∧ 依法追究刑事责任。
-- **第60条第二句**：实施上述行为 ∧ 尚不构成犯罪 ∧ 公安机关依法给予治安管理处罚。
+另有两个分量分别核验刑事追责和治安处罚是否已依法落实。各分量要求对应路径适用且实际处理成立。否定结果须与是否适用对照，不能直接推断失职。行为、身份、构成犯罪及实际处理的事实均须另行查明。
 
 ## 算例与边界
 
-- 三要件合取：任一要件否定 → 否定；有未定 → 未定；全部成立 → 成立。
+- 共同前提成立且构成犯罪，即使还没有追究刑事责任，刑事路径仍适用，履行结果为否定。若只是不知是否已经追责，履行结果待核。
+- 把犯罪判断改为否定，依法应当作出处罚的是公安机关。仅把犯罪判断改为待核，两条路径都不能确定成立。
+- 本条同一行为的两种处理不同时成立。该结论不涉及其他行为、其他判断时点或其他法律规定的责任关系。
 
-## 待法学复核的问题
+## 如何核验
 
-1. **“近亲属”**：范围。
-2. **“构成犯罪”**：与刑法衔接。
-3. **“尚不构成犯罪”**：认定。
-
-## 范围与验证
-
-- 模型证明的是第60条所写条件在给定事实输入下的逻辑后果；要件与事实的认定由外部核定，不代替个案裁判。
-- `lake build CnLaw.Semantics.Procedural.CommunityCorrections.StaffRetaliation`：通过。
-- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
-- 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Procedural.CommunityCorrections.StaffRetaliation.lean --check-downstream`：生成 20 个候选（20 有效、0 无效），拦截 20/20，存活 0 个。
-- 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
+`lake build CnLaw.Semantics.Procedural.CommunityCorrections.StaffRetaliation`

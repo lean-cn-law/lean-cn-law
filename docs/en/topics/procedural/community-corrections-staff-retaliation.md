@@ -2,34 +2,22 @@
 
 [中文](../../../topics/procedural/community-corrections-staff-retaliation.md) · [Lean model](../../../../CnLaw/Semantics/Procedural/CommunityCorrections/StaffRetaliation.lean) · [Mapping](../../mapping/procedural/community-corrections-staff-retaliation.md)
 
-Article 60 of the Community Corrections Law provides: 社区矫正对象殴打、威胁、侮辱、骚扰、报复社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由公安机关依法给予治安管理处罚。
+The [Community Corrections Law of the PRC](https://www.szns.gov.cn/nsqsfj/gkmlpt/content/7/7126/post_7126759.html) (`cn_04_072`, adopted 2019-12-28, effective 2020-07-01), Article 60: if a subject beats, threatens, insults, harasses or retaliates against community correction institution staff, other persons participating according to law, or their close relatives, and the act constitutes a crime, criminal liability shall be pursued according to law; if not constituting a crime, the public security organ shall impose public security administration punishment according to law.
 
-## Sources and scope
+## Rule and limits
 
-- [《中华人民共和国社区矫正法》](https://www.szns.gov.cn/nsqsfj/gkmlpt/content/7/7126/post_7126759.html)（cn_04_072，2019-12-28 通过，2020-07-01 施行）.
-- Distinct from the existing `CommunityCorrections` modules; no duplication.
-- Not covered: the assessment of the listed acts, “staff and other participants and their close relatives”, “constitutes a crime”, “does not constitute a crime” and “public security punishment”.
+Both routes concern the same act at the same time. The actor must be a person subject to community correction. At least one listed act must have occurred, namely beating, threatening, insulting, harassing or retaliating. The target must be a staff member, another lawful participant in community correction, or a close relative of either.
 
-## Boundaries proved by the model
+When these prerequisites hold, a crime requires criminal proceedings. A finding that the act does not constitute a crime calls for a public security penalty imposed by the public security organ. If criminality remains undetermined, both routes remain open. A negated common prerequisite rules out both routes. Each route is also ruled out by the opposite finding on criminality.
 
-- **Article 60 sentence 1**: commits act ∧ constitutes crime ∧ pursues criminal liability.
-- **Article 60 sentence 2**: commits act ∧ does not constitute crime ∧ public security penalty.
+A separate pair of results checks whether the required measures were actually taken. Each result requires both the relevant route and evidence of its implementation. A negative result on its own does not establish a failure to act. Identities, conduct, criminality and enforcement are external findings.
 
 ## Examples and boundaries
 
-- Three-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- If the common prerequisites and criminality are established but officials have not pursued liability, the criminal route still applies. Performance is negative. Missing records instead leave performance undetermined.
+- A negative finding on criminality selects the public security route. An unresolved finding selects neither route conclusively.
+- Exclusivity applies only to the same act and time under Article 60. It does not extend to other conduct, later assessments or other laws.
 
-## Questions for legal review
+## Verification
 
-1. **“Close relatives”**: scope.
-2. **“Constitutes a crime”**: interaction with the Criminal Law.
-3. **“Does not constitute a crime”**: assessment.
-
-## Scope and verification
-
-- Proofs establish logical consequences of the conditions in Article 60 on given facts; element and fact determination are external, and the model does not replace individual adjudication.
-- `lake build CnLaw.Semantics.Procedural.CommunityCorrections.StaffRetaliation` passes.
-- `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
-- Every model has both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Procedural.CommunityCorrections.StaffRetaliation.lean --check-downstream` generated 20 candidates (20 valid, 0 invalid), killed 20/20 and left 0 survivors.
-- `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+`lake build CnLaw.Semantics.Procedural.CommunityCorrections.StaffRetaliation`

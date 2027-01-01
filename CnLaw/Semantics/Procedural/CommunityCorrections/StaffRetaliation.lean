@@ -8,123 +8,156 @@ import CnLaw.Kernel.Organization
 
 社区矫正对象殴打、威胁、侮辱、骚扰、报复社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由公安机关依法给予治安管理处罚。
 
-本模块核验第60条的两组要件：
-刑事责任：实施殴打、威胁、侮辱、骚扰、报复社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属的行为 ∧ 构成犯罪 ∧ 依法追究刑事责任 → 第60条第一句要求成立；
-治安处罚：实施上述行为 ∧ 尚不构成犯罪 ∧ 由公安机关依法给予治安管理处罚 → 第60条第二句要求成立。
-“殴打、威胁、侮辱、骚扰、报复”“社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属”“构成犯罪”“尚不构成犯罪”“治安管理处罚”的认定，不在本模型。
-
-本模块不认定立法缺陷。上述概念的认定，均由外部事实或有权解释核定。
+模型只比较第六十条对同一行为在同一判断时点的两种处理。
+两项法定后果共用犯罪认定，实际追责与处罚另行核验。不同事件或其他规范下的责任关系不在本结论内。
 -/
 
 namespace CnLaw.Semantics.CommunityCorrections.StaffRetaliation
 
 open CnLaw CnLaw.Organization
 
-/-! ## 一、第60条第一句：构成犯罪的刑事责任 -/
-
-@[legal_model] structure CriminalLiabilityFacts where
-  /-- 殴打、威胁、侮辱、骚扰、报复社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属。 -/
-  commitsActAgainstStaffOrCloseRelatives : FactStatus
-  /-- 构成犯罪。 -/
+@[legal_model] structure StaffRetaliationFacts where
+  /-- 行为人是社区矫正对象。 -/
+  isCorrectionSubject : FactStatus
+  /-- 实施殴打、威胁、侮辱、骚扰或报复中的任一行为。 -/
+  commitsListedAct : FactStatus
+  /-- 受害者是社区矫正机构工作人员、其他依法参与者或上述人员的近亲属。 -/
+  protectedTarget : FactStatus
+  /-- 同一行为在同一判断时点是否构成犯罪，待核不等于不构成。 -/
   constitutesCrime : FactStatus
-  /-- 依法追究刑事责任。 -/
-  pursuesCriminalLiabilityAccordingToLaw : FactStatus
   deriving DecidableEq, Repr
 
 @[legal_model] def art60CriminalLiability :
-    LegalModel (CriminalLiabilityFacts → FactStatus) :=
+    LegalModel (StaffRetaliationFacts → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_072", "2020-07-01"⟩ 60 "1"
-       "社区矫正对象殴打、威胁、侮辱、骚扰、报复社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属，构成犯罪的，依法追究刑事责任"
+       "社区矫正对象殴打、威胁、侮辱、骚扰、报复社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由公安机关依法给予治安管理处罚。"
      methods := [.literal]
-     conclusion := "实施殴打、威胁、侮辱、骚扰、报复行为 ∧ 构成犯罪 ∧ 依法追究刑事责任的，第60条第一句要求成立；三要件之一不成立的不成立。"
-     scopeNote := "只核第60条第一句刑事责任的三要件：“殴打、威胁、侮辱、骚扰、报复”“社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属”“构成犯罪”的认定由外部事实或有权解释核定。"
-     externalFacts := ["社区矫正对象是否殴打、威胁、侮辱、骚扰、报复社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属，是否构成犯罪，是否依法追究刑事责任。"] },
-   fun f =>
-     (f.commitsActAgainstStaffOrCloseRelatives.and f.constitutesCrime).and
-       f.pursuesCriminalLiabilityAccordingToLaw⟩
+     conclusion := "社区矫正对象对受保护人员实施所列行为之一且构成犯罪时，应当依法追究刑事责任。"
+     scopeNote := "同一行为在同一判断时点共用一个犯罪判断。犯罪状态待核不能当作不构成犯罪。本项不要求处罚已实际作出。"
+     externalFacts := ["行为人身份、行为类型、受害者身份及该行为是否构成犯罪。"] },
+   fun f => f.isCorrectionSubject.and
+     (f.commitsListedAct.and (f.protectedTarget.and f.constitutesCrime))⟩
 
-theorem art60_criminal_liability_iff (f : CriminalLiabilityFacts) :
+theorem art60_criminal_liability_iff (f : StaffRetaliationFacts) :
     art60CriminalLiability.expected f = .established ↔
-      (f.commitsActAgainstStaffOrCloseRelatives = .established ∧
-        f.constitutesCrime = .established ∧
-        f.pursuesCriminalLiabilityAccordingToLaw = .established) := by
+      f.isCorrectionSubject = .established ∧ f.commitsListedAct = .established ∧
+      f.protectedTarget = .established ∧ f.constitutesCrime = .established := by
   unfold art60CriminalLiability
   simp only [FactStatus.and_eq_established_iff]
-  grind
 
-theorem art60_criminal_liability_negated_iff (f : CriminalLiabilityFacts) :
+theorem art60_criminal_liability_negated_iff (f : StaffRetaliationFacts) :
     art60CriminalLiability.expected f = .negated ↔
-      (f.commitsActAgainstStaffOrCloseRelatives = .negated ∨
-        f.constitutesCrime = .negated ∨
-        f.pursuesCriminalLiabilityAccordingToLaw = .negated) := by
+      f.isCorrectionSubject = .negated ∨ f.commitsListedAct = .negated ∨
+      f.protectedTarget = .negated ∨ f.constitutesCrime = .negated := by
   unfold art60CriminalLiability
   simp only [FactStatus.and_eq_negated_iff]
-  grind
 
 theorem art60_criminal_liability_edges :
-    art60CriminalLiability.expected ⟨.established, .established, .established⟩ = .established ∧
-    art60CriminalLiability.expected ⟨.negated, .established, .established⟩ = .negated ∧
-    art60CriminalLiability.expected ⟨.established, .negated, .established⟩ = .negated ∧
-    art60CriminalLiability.expected ⟨.established, .established, .negated⟩ = .negated ∧
-    art60CriminalLiability.expected ⟨.undetermined, .established, .established⟩ = .undetermined := by
-  decide
+    art60CriminalLiability.expected ⟨.established, .established, .established, .established⟩ = .established ∧
+    art60CriminalLiability.expected ⟨.established, .established, .established, .negated⟩ = .negated ∧
+    art60CriminalLiability.expected ⟨.established, .established, .established, .undetermined⟩ = .undetermined ∧
+    art60CriminalLiability.expected ⟨.negated, .established, .established, .established⟩ = .negated ∧
+    art60CriminalLiability.expected ⟨.established, .negated, .established, .negated⟩ = .negated ∧
+    art60CriminalLiability.expected ⟨.established, .established, .negated, .established⟩ = .negated ∧
+    art60CriminalLiability.expected ⟨.undetermined, .established, .established, .negated⟩ = .negated ∧
+    art60CriminalLiability.expected ⟨.negated, .established, .established, .undetermined⟩ = .negated ∧
+    art60CriminalLiability.expected ⟨.established, .established, .undetermined, .negated⟩ = .negated := by decide
 
-/-! ## 二、第60条第二句：尚不构成犯罪的治安管理处罚 -/
+@[legal_model] def art60PublicSecurityPenalty :
+    LegalModel (StaffRetaliationFacts → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_04_072", "2020-07-01"⟩ 60 "1"
+       "社区矫正对象殴打、威胁、侮辱、骚扰、报复社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由公安机关依法给予治安管理处罚。"
+     methods := [.literal]
+     conclusion := "社区矫正对象对受保护人员实施所列行为之一且尚不构成犯罪时，应当由公安机关依法给予治安管理处罚。"
+     scopeNote := "同一行为在同一判断时点共用一个犯罪判断。犯罪状态待核不能当作不构成犯罪。本项不要求处罚已实际作出。"
+     externalFacts := ["行为人身份、行为类型、受害者身份及该行为是否构成犯罪。"] },
+   fun f => f.isCorrectionSubject.and
+     (f.commitsListedAct.and (f.protectedTarget.and f.constitutesCrime.not))⟩
 
-@[legal_model] structure PublicSecurityPenaltyFacts where
-  /-- 殴打、威胁、侮辱、骚扰、报复社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属。 -/
-  commitsActAgainstStaffOrCloseRelatives : FactStatus
-  /-- 尚不构成犯罪。 -/
-  doesNotConstituteCrime : FactStatus
-  /-- 由公安机关依法给予治安管理处罚。 -/
+theorem art60_public_security_penalty_iff (f : StaffRetaliationFacts) :
+    art60PublicSecurityPenalty.expected f = .established ↔
+      f.isCorrectionSubject = .established ∧ f.commitsListedAct = .established ∧
+      f.protectedTarget = .established ∧ f.constitutesCrime = .negated := by
+  unfold art60PublicSecurityPenalty
+  simp only [FactStatus.and_eq_established_iff, FactStatus.not_eq_established_iff]
+
+theorem art60_public_security_penalty_negated_iff (f : StaffRetaliationFacts) :
+    art60PublicSecurityPenalty.expected f = .negated ↔
+      f.isCorrectionSubject = .negated ∨ f.commitsListedAct = .negated ∨
+      f.protectedTarget = .negated ∨ f.constitutesCrime = .established := by
+  unfold art60PublicSecurityPenalty
+  simp only [FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art60_public_security_penalty_edges :
+    art60PublicSecurityPenalty.expected ⟨.established, .established, .established, .established⟩ = .negated ∧
+    art60PublicSecurityPenalty.expected ⟨.established, .established, .established, .negated⟩ = .established ∧
+    art60PublicSecurityPenalty.expected ⟨.established, .established, .established, .undetermined⟩ = .undetermined ∧
+    art60PublicSecurityPenalty.expected ⟨.negated, .established, .established, .established⟩ = .negated ∧
+    art60PublicSecurityPenalty.expected ⟨.established, .negated, .established, .negated⟩ = .negated ∧
+    art60PublicSecurityPenalty.expected ⟨.established, .established, .negated, .established⟩ = .negated ∧
+    art60PublicSecurityPenalty.expected ⟨.undetermined, .established, .established, .negated⟩ = .undetermined ∧
+    art60PublicSecurityPenalty.expected ⟨.negated, .established, .established, .undetermined⟩ = .negated ∧
+    art60PublicSecurityPenalty.expected ⟨.established, .established, .undetermined, .negated⟩ = .undetermined := by decide
+
+theorem art60_paths_exclusive (f : StaffRetaliationFacts) :
+    ¬ (art60CriminalLiability.expected f = .established ∧
+       art60PublicSecurityPenalty.expected f = .established) := by
+  rintro ⟨hc, hp⟩
+  have c := ((art60_criminal_liability_iff f).mp hc).2.2.2
+  have p := ((art60_public_security_penalty_iff f).mp hp).2.2.2
+  exact FactStatus.noConfusion (c.symm.trans p)
+
+@[legal_model] structure StaffRetaliationPerformance where
+  event : StaffRetaliationFacts
+  pursuesCriminalLiabilityAccordingToLaw : FactStatus
   publicSecurityOrganPenalizesAccordingToLaw : FactStatus
   deriving DecidableEq, Repr
 
-@[legal_model] def art60PublicSecurityPenalty :
-    LegalModel (PublicSecurityPenaltyFacts → FactStatus) :=
+/-- 分别核验应追责且已追责、应由公安机关处罚且已依法处罚。 -/
+@[legal_model] def art60Implementation :
+    LegalModel (StaffRetaliationPerformance → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_072", "2020-07-01"⟩ 60 "1"
-       "尚不构成犯罪的，由公安机关依法给予治安管理处罚。"
+       "社区矫正对象殴打、威胁、侮辱、骚扰、报复社区矫正机构工作人员和其他依法参与社区矫正工作的人员及其近亲属，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由公安机关依法给予治安管理处罚。"
      methods := [.literal]
-     conclusion := "实施上述行为 ∧ 尚不构成犯罪 ∧ 由公安机关依法给予治安管理处罚的，第60条第二句要求成立；三要件之一不成立的不成立。"
-     scopeNote := "只核第60条第二句治安处罚的三要件：“尚不构成犯罪”“公安机关依法给予治安管理处罚”的认定由外部事实或有权解释核定。"
-     externalFacts := ["是否实施殴打、威胁、侮辱、骚扰、报复行为，是否尚不构成犯罪，是否由公安机关依法给予治安管理处罚。"] },
+     conclusion := "各分量成立须相应处理路径适用且实际依法处理。适用条件或履行事实被否定时，对应分量被否定。"
+     scopeNote := "输出顺序为刑事追责、治安处罚。单独的否定结果不能区分该路径不适用与应履行而未履行，须对照同一事件的分流结果。"
+     externalFacts := ["同一侵害事件的事实与犯罪认定、是否已依法追究刑事责任、公安机关是否已依法给予治安管理处罚。"] },
    fun f =>
-     (f.commitsActAgainstStaffOrCloseRelatives.and f.doesNotConstituteCrime).and
-       f.publicSecurityOrganPenalizesAccordingToLaw⟩
+     ((art60CriminalLiability.expected f.event).and f.pursuesCriminalLiabilityAccordingToLaw,
+      (art60PublicSecurityPenalty.expected f.event).and f.publicSecurityOrganPenalizesAccordingToLaw)⟩
 
-theorem art60_public_security_penalty_iff (f : PublicSecurityPenaltyFacts) :
-    art60PublicSecurityPenalty.expected f = .established ↔
-      (f.commitsActAgainstStaffOrCloseRelatives = .established ∧
-        f.doesNotConstituteCrime = .established ∧
-        f.publicSecurityOrganPenalizesAccordingToLaw = .established) := by
-  unfold art60PublicSecurityPenalty
-  simp only [FactStatus.and_eq_established_iff]
-  grind
+theorem art60_implementation_iff (f : StaffRetaliationPerformance) :
+    ((art60Implementation.expected f).1 = .established ↔
+      art60CriminalLiability.expected f.event = .established ∧
+      f.pursuesCriminalLiabilityAccordingToLaw = .established) ∧
+    ((art60Implementation.expected f).2 = .established ↔
+      art60PublicSecurityPenalty.expected f.event = .established ∧
+      f.publicSecurityOrganPenalizesAccordingToLaw = .established) := by
+  unfold art60Implementation
+  simp only [FactStatus.and_eq_established_iff, and_self]
 
-theorem art60_public_security_penalty_negated_iff (f : PublicSecurityPenaltyFacts) :
-    art60PublicSecurityPenalty.expected f = .negated ↔
-      (f.commitsActAgainstStaffOrCloseRelatives = .negated ∨
-        f.doesNotConstituteCrime = .negated ∨
-        f.publicSecurityOrganPenalizesAccordingToLaw = .negated) := by
-  unfold art60PublicSecurityPenalty
-  simp only [FactStatus.and_eq_negated_iff]
-  grind
+theorem art60_implementation_negated_iff (f : StaffRetaliationPerformance) :
+    ((art60Implementation.expected f).1 = .negated ↔
+      art60CriminalLiability.expected f.event = .negated ∨
+      f.pursuesCriminalLiabilityAccordingToLaw = .negated) ∧
+    ((art60Implementation.expected f).2 = .negated ↔
+      art60PublicSecurityPenalty.expected f.event = .negated ∨
+      f.publicSecurityOrganPenalizesAccordingToLaw = .negated) := by
+  unfold art60Implementation
+  simp only [FactStatus.and_eq_negated_iff, and_self]
 
-theorem art60_public_security_penalty_edges :
-    art60PublicSecurityPenalty.expected ⟨.established, .established, .established⟩ = .established ∧
-    art60PublicSecurityPenalty.expected ⟨.negated, .established, .established⟩ = .negated ∧
-    art60PublicSecurityPenalty.expected ⟨.established, .negated, .established⟩ = .negated ∧
-    art60PublicSecurityPenalty.expected ⟨.established, .established, .negated⟩ = .negated ∧
-    art60PublicSecurityPenalty.expected ⟨.undetermined, .established, .established⟩ = .undetermined := by
-  decide
+theorem art60_implementation_edges :
+    art60Implementation.expected ⟨⟨.established, .established, .established, .established⟩, .established, .established⟩ = (.established, .negated) ∧
+    art60Implementation.expected ⟨⟨.established, .established, .established, .established⟩, .undetermined, .established⟩ = (.undetermined, .negated) ∧
+    art60Implementation.expected ⟨⟨.established, .established, .established, .established⟩, .negated, .established⟩ = (.negated, .negated) ∧
+    art60Implementation.expected ⟨⟨.established, .established, .established, .negated⟩, .established, .established⟩ = (.negated, .established) ∧
+    art60Implementation.expected ⟨⟨.established, .established, .established, .negated⟩, .established, .negated⟩ = (.negated, .negated) ∧
+    art60Implementation.expected ⟨⟨.established, .established, .established, .undetermined⟩, .established, .established⟩ = (.undetermined, .undetermined) := by decide
 
--- 逐模型核对主法源条号、款号，防止条文错位。
 example :
-    [(art60CriminalLiability.reading.source.provision.article.base,
-        art60CriminalLiability.reading.source.provision.paragraph),
-      (art60PublicSecurityPenalty.reading.source.provision.article.base,
-        art60PublicSecurityPenalty.reading.source.provision.paragraph)].map
-        (fun p => (p.1, p.2)) =
-      [(60, "1"), (60, "1")] := rfl
+    [art60CriminalLiability.reading.source, art60PublicSecurityPenalty.reading.source,
+      art60Implementation.reading.source].map
+      (fun x => (x.provision.article.base, x.provision.paragraph)) =
+    [(60, "1"), (60, "1"), (60, "1")] := rfl
 
 end CnLaw.Semantics.CommunityCorrections.StaffRetaliation

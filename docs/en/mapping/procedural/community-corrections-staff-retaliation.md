@@ -2,17 +2,19 @@
 
 The [Community Corrections Law of the PRC](https://www.szns.gov.cn/nsqsfj/gkmlpt/content/7/7126/post_7126759.html) (`cn_04_072`, adopted 2019-12-28, effective 2020-07-01), Article 60: if a subject beats, threatens, insults, harasses or retaliates against community correction institution staff, other persons participating according to law, or their close relatives, and the act constitutes a crime, criminal liability shall be pursued according to law; if not constituting a crime, the public security organ shall impose public security administration punishment according to law.
 
-Module `CnLaw.Semantics.Procedural.CommunityCorrections.StaffRetaliation`, namespace `CnLaw.Semantics.CommunityCorrections.StaffRetaliation`. Distinct from the existing `CommunityCorrections` modules; no duplication.
+Module `CnLaw.Semantics.Procedural.CommunityCorrections.StaffRetaliation` · namespace `CnLaw.Semantics.CommunityCorrections.StaffRetaliation`
 
-| Provision | Conditions, consequences and limits | Proofs |
+| Provision | Rule and limits | Proofs |
 | --- | --- | --- |
-| Article 60 sentence 1 (criminal liability) | Commits act of beating/threatening/insulting/harassing/retaliating ∧ constitutes crime ∧ pursues criminal liability → sentence satisfied. | `art60_criminal_liability_iff`, `art60_criminal_liability_negated_iff`, `art60_criminal_liability_edges` |
-| Article 60 sentence 2 (public security penalty) | Commits act ∧ does not constitute crime ∧ public security organ penalizes according to law → sentence satisfied. | `art60_public_security_penalty_iff`, `art60_public_security_penalty_negated_iff`, `art60_public_security_penalty_edges` |
+| Criminal liability | All common prerequisites hold and the act constitutes a crime. | `art60_criminal_liability_iff`, `art60_criminal_liability_negated_iff`, `art60_criminal_liability_edges` |
+| Public security penalty | The same prerequisites hold and criminality is ruled out. | `art60_public_security_penalty_iff`, `art60_public_security_penalty_negated_iff`, `art60_public_security_penalty_edges` |
+| Exclusivity | A single finding cannot select both routes. | `art60_paths_exclusive` |
+| Implementation | For each applicable route check actual enforcement, criminal first. | `art60_implementation_iff`, `art60_implementation_negated_iff`, `art60_implementation_edges` |
 
-**Outside this module.** The assessment of the listed acts, “staff and other participants and their close relatives”, “constitutes a crime”, “does not constitute a crime” and “public security punishment” — all determined by external norms or facts.
+Both routes concern the same act at the same time. The actor must be a person subject to community correction. At least one listed act must have occurred, namely beating, threatening, insulting, harassing or retaliating. The target must be a staff member, another lawful participant in community correction, or a close relative of either.
 
-**Scope note.** Both sentences of Article 60 are three-way conjunctions. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+When these prerequisites hold, a crime requires criminal proceedings. A finding that the act does not constitute a crime calls for a public security penalty imposed by the public security organ. If criminality remains undetermined, both routes remain open. A negated common prerequisite rules out both routes. Each route is also ruled out by the opposite finding on criminality.
 
-**Verification.** `lake build CnLaw.Semantics.Procedural.CommunityCorrections.StaffRetaliation`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Procedural.CommunityCorrections.StaffRetaliation.lean --check-downstream` (20 candidates: 20 valid, 0 invalid; killed 20/20, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+A separate pair of results checks whether the required measures were actually taken. Each result requires both the relevant route and evidence of its implementation. A negative result on its own does not establish a failure to act. Identities, conduct, criminality and enforcement are external findings.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_04_072/articles/第060条.md`; national coverage entries are in [`data/semantic_coverage/community-corrections-staff-retaliation.json`](../../../../data/semantic_coverage/community-corrections-staff-retaliation.json).
