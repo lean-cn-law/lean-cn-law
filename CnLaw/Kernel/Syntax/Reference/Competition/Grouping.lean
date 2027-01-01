@@ -55,27 +55,19 @@ def PreparedGroupingCase.applicable [DecidableEq E] [LT Time]
 /-- Canonical candidates are generated only from the actual prepared
 declaration and its source-bound scope. Unknown status cannot prove either
 known Boolean answer. -/
-private def groupingCandidate [DecidableEq E] [LT Time]
-    [DecidableRel ((· < ·) : Time → Time → Prop)] [BoundaryClock Time] [DecidableEq T]
-    (group : PreparedGroupingReadings s) (windows : Edition.WindowIndex E Time)
-    (clock : EditionClock T) (alternative : ReadingAlternative (SupportedReadingProgram GroupingReadingSpec)) :
-    Candidate (PreparedGroupingCase group T) T Bool :=
-  Candidate.ofStatus alternative.key
-    (fun facts instant => facts.applicable windows clock instant = true)
-    (fun facts _ => (facts.statuses.lookup alternative.key).getD .undetermined)
-
 def PreparedGroupingReadings.candidates [DecidableEq E] [LT Time]
     [DecidableRel ((· < ·) : Time → Time → Prop)] [BoundaryClock Time] [DecidableEq T]
     (group : PreparedGroupingReadings s) (windows : Edition.WindowIndex E Time)
     (clock : EditionClock T) : Array (Candidate (PreparedGroupingCase group T) T Bool) :=
-  group.roster.alternatives.toArray.map (groupingCandidate group windows clock)
+  statusRosterCandidates group.roster.keys (fun facts instant => facts.applicable windows clock instant)
+    (fun facts key => (facts.statuses.lookup key).getD .undetermined)
 
 theorem PreparedGroupingReadings.candidates_keys [DecidableEq E] [LT Time]
     [DecidableRel ((· < ·) : Time → Time → Prop)] [BoundaryClock Time] [DecidableEq T]
     (group : PreparedGroupingReadings s) (windows : Edition.WindowIndex E Time)
     (clock : EditionClock T) :
-    ((group.candidates windows clock).map (·.key)).toList = group.roster.keys := by
-  simp [PreparedGroupingReadings.candidates,groupingCandidate,NodeCompetition.Candidate.ofStatus,Readings.keys]
+    ((group.candidates windows clock).map (·.key)).toList = group.roster.keys :=
+  statusRosterCandidates_keys _ _ _
 
 /-- The existing generic certificate interface is reused directly; these
 indices and judgments are constrained by the exact canonical candidate
@@ -92,41 +84,15 @@ variable [DecidableEq E] [LT Time] [DecidableRel ((· < ·) : Time → Time → 
   (group : PreparedGroupingReadings s) (windows : Edition.WindowIndex E Time)
   (clock : EditionClock T)
 
-private def groupingAppliesDecision (i : Fin (group.candidates windows clock).size)
-    (facts : PreparedGroupingCase group T) (instant : T) :
-    Decidable ((group.candidates windows clock)[i].applies facts instant) := by
-  have h : i.val < group.roster.alternatives.toArray.size := by
-    simpa only [PreparedGroupingReadings.candidates,Array.size_map] using i.isLt
-  let alternative := group.roster.alternatives.toArray[i.val]'h
-  have found : (group.candidates windows clock)[i] =
-      groupingCandidate group windows clock alternative := by
-    exact Array.getElem_map (groupingCandidate group windows clock)
-      (xs := group.roster.alternatives.toArray) (i := i.val) i.isLt
-  rw [found]
-  exact inferInstanceAs (Decidable (facts.applicable windows clock instant = true))
-
-private def groupingKnownDecision (i : Fin (group.candidates windows clock).size)
-    (facts : PreparedGroupingCase group T) (instant : T) (answer : Bool) :
-    Decidable ((group.candidates windows clock)[i].known facts instant answer) := by
-  have h : i.val < group.roster.alternatives.toArray.size := by
-    simpa only [PreparedGroupingReadings.candidates,Array.size_map] using i.isLt
-  let alternative := group.roster.alternatives.toArray[i.val]'h
-  have found : (group.candidates windows clock)[i] =
-      groupingCandidate group windows clock alternative := by
-    exact Array.getElem_map (groupingCandidate group windows clock)
-      (xs := group.roster.alternatives.toArray) (i := i.val) i.isLt
-  rw [found]
-  exact inferInstanceAs (Decidable ((facts.statuses.lookup alternative.key).getD .undetermined =
-    FactStatus.ofBool answer))
-
 /-- The actual computed, source-bound statuses produce Lean proofs for
 known answers only. No supplied candidate function, equality claim,
 numbered pair, or manually authored proof enters this path. -/
 def PreparedGroupingReadings.certifyCase (facts : PreparedGroupingCase group T)
-    (instant : T) : CertifiedCase (group.candidates windows clock) :=
-  certifyCaseFromDecisions (group.candidates windows clock) facts instant
-    (fun i => groupingAppliesDecision group windows clock i facts instant)
-    (fun i answer => groupingKnownDecision group windows clock i facts instant answer)
+    (instant : T) : CertifiedCase (group.candidates windows clock) := by
+  unfold PreparedGroupingReadings.candidates
+  exact certifyStatusRosterCase (F := PreparedGroupingCase group T) (T := T) group.roster.keys
+    (fun row t => row.applicable windows clock t)
+    (fun row key => (row.statuses.lookup key).getD .undetermined) facts instant
 
 /-- Actual same-case, same-instant proofs and the existing all-pairs
 certificate search. The admissible case domain comes from independent

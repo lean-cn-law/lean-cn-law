@@ -18,7 +18,7 @@ from verification.norm_verify_scope import LeanObject
 class NumberedModuleTests(unittest.TestCase):
     def test_numbered_modules_round_trip_in_a_synthetic_law(self):
         chapter = Path("CnLaw/Semantics/ExampleLaw/1-Intro")
-        names = ["001-Identity", "002-Authority", "003-Scope"]
+        names = ["001-Identity", "002-Authority", "003-Scope", "100000-Extended", "1124-LegacyAcceptance"]
         files = [chapter / (name + ".lean") for name in names]
         wanted = [f"CnLaw.Semantics.ExampleLaw.«1-Intro».«{name}»" for name in names]
         self.assertEqual(check_scope({f.as_posix() for f in files}), (wanted, []))

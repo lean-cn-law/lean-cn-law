@@ -32,6 +32,11 @@ def Cursor.selectedReadingDeclaration (c : Cursor s) : Except Failure (Cursor s 
           let hit ← query s spec.target
           unless hit.id == current.id do throw .wrongSource
           unless (interpretGroupReadingLocated hit hit spec.operation).isOk do throw .invalidTree
+      | .eventDeadline roster =>
+        for alternative in roster.alternatives do
+          let hit ← query s alternative.program.program.target
+          unless hit.id == current.id && current.node.row.grammar.adjunction &&
+            current.node.row.grammar.dependency == some .obl do throw .wrongSource
       return (current,choices)
     | [name], [] =>
       let hit ← query s name

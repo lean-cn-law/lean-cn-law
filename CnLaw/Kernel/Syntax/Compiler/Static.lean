@@ -74,13 +74,19 @@ until the trusted edition lookup supplies the exact registered windows. -/
 inductive InlineReadingAlternatives where
   | classification (alternatives : List ReadingAlternative)
   | conditionGrouping (alternatives : List (ReadingAlternative (SupportedReadingProgram GroupingReadingSpec)))
+  | eventDeadline (alternatives : List (ReadingAlternative (SupportedReadingProgram DeadlineReadingSpec)))
+  deriving DecidableEq
+
+inductive InlineContextRequest where
+  | registered (context : InlineReadingContext)
+  | deadlinePolicy (context : DeadlinePeriodPolicy)
   deriving DecidableEq
 
 structure InlineReadingsSpec where
   alternatives : InlineReadingAlternatives
   preferred : Option Name
   window : ReadingWindowRequest
-  context : Option InlineReadingContext
+  context : Option InlineContextRequest
   deriving DecidableEq
 
 private def literalReadingObject (s : Term) : Result ReadingObjectSpec := do
@@ -139,11 +145,52 @@ private def literalGroupingProgram (s : Term) :
   return ⟨⟨← Closed.nameLit target,operation⟩,← Closed.items literalReadingMethod methods,
     { kind := .doctrinalOpinion, sourceTitle := title.getString, scopeNote := scope.getString },.unverified⟩
 
+private def literalDocumentExcerpt (s : Term) : Result (String × String) := do
+  let `(($locus:str,$excerpt:str)) := s | bad s "expected a documentary locus and excerpt"
+  return (locus.getString,excerpt.getString)
+
+private def literalDocumentPin (s : Term) : Result DocumentaryPin := do
+  let `(⟨$url:str,$date:num,$excerpts:term⟩) := s |
+    bad s "expected a documentary reference"
+  return ⟨url.getString,date.getNat,← Closed.items literalDocumentExcerpt excerpts⟩
+
+private def literalDeadlineProgram (s : Term) :
+    Result (SupportedReadingProgram DeadlineReadingSpec) := do
+  let `(.deadline $target:term $anchor:term $methods:term $kind:term $title:str $support:term) := s |
+    bad s "expected a closed event-deadline reading"
+  let anchor ← match anchor with
+    | `(.opening) => pure CnLaw.Syntax.NodeCompetition.PriorKnowledgeAnchor.opening
+    | `(.openingNotice) => pure CnLaw.Syntax.NodeCompetition.PriorKnowledgeAnchor.openingNotice
+    | _ => bad anchor "unknown prior-knowledge anchor"
+  let (basis,status) ← match kind with
+    | `(.unverified) => pure (CnLaw.Interpretation.AuthorityKind.doctrinalOpinion,
+        CnLaw.Interpretation.CandidateStatus.unverified)
+    | `(.counterfactual) => pure (CnLaw.Interpretation.AuthorityKind.counterfactualOrDraft,
+        CnLaw.Interpretation.CandidateStatus.counterfactual)
+    | _ => bad kind "document reference does not establish authority"
+  return ⟨⟨← Closed.nameLit target,anchor,← literalDocumentPin support⟩,
+    ← Closed.items literalReadingMethod methods,{kind := basis,sourceTitle := title.getString},status⟩
+
+private def literalDeadlinePolicy (start holiday calendar : Term) :
+    Result DeadlinePeriodPolicy := do
+  let startRule ← match start with
+    | `(.excludeStartDay) => pure CnLaw.TimePeriod.StartRule.excludeStartDay
+    | `(.includeStartDay) => pure CnLaw.TimePeriod.StartRule.includeStartDay
+    | _ => bad start "unknown period-start rule"
+  let holidayPolicy ← match holiday with
+    | `(.rolloverToNextWorkday) => pure CnLaw.TimePeriod.HolidayPolicy.rolloverToNextWorkday
+    | `(.noRollover) => pure CnLaw.TimePeriod.HolidayPolicy.noRollover
+    | _ => bad holiday "unknown holiday rule"
+  return ⟨startRule,holidayPolicy,← literalDocumentPin calendar⟩
+
 private def literalInlineAlternatives (s : Term) : Result InlineReadingAlternatives := do
   match Closed.items (literalReadingAlternativeWith literalReadingProgram) s with
   | .ok roster => return .classification roster
   | .error _ =>
-    return .conditionGrouping (← Closed.items (literalReadingAlternativeWith literalGroupingProgram) s)
+    match Closed.items (literalReadingAlternativeWith literalGroupingProgram) s with
+    | .ok roster => return .conditionGrouping roster
+    | .error _ => return .eventDeadline (← Closed.items
+        (literalReadingAlternativeWith literalDeadlineProgram) s)
 
 private def readingWindowRequest (d : Domain) (s : Term) : Result ReadingWindowRequest := do
   match s with
@@ -155,7 +202,7 @@ private def readingWindowRequest (d : Domain) (s : Term) : Result ReadingWindowR
     return ⟨lo,some hi⟩
   | _ => bad s "expected a registered reading window"
 
-private def inlineReadingContext (d : Domain) (s : Term) : Result (Option InlineReadingContext) := do
+private def inlineReadingContext (d : Domain) (s : Term) : Result (Option InlineContextRequest) := do
   match s with
   | `(none) => return none
   | `(some { $fields:structInstField,* }) =>
@@ -172,8 +219,10 @@ private def inlineReadingContext (d : Domain) (s : Term) : Result (Option Inline
       | _ => bad n "unknown context field"
     let some t := term | bad s "missing context term"
     let some e := edition | bad s "missing context edition"
-    return some ⟨t,e⟩
-  | _ => bad s "expected an optional registered context"
+    return some (.registered ⟨t,e⟩)
+  | `(some (.periodPolicy $start:term $holiday:term $calendar:term)) =>
+    return some (.deadlinePolicy (← literalDeadlinePolicy start holiday calendar))
+  | _ => bad s "expected an optional typed context"
 
 def inlineReadingsSpec (d : Domain) (s : Term) : Result InlineReadingsSpec := do
   let `({ $fields:structInstField,* }) := s | bad s "expected inline readings"
@@ -181,7 +230,7 @@ def inlineReadingsSpec (d : Domain) (s : Term) : Result InlineReadingsSpec := do
   let mut alternatives : Option InlineReadingAlternatives := none
   let mut preferred : Option Name := none
   let mut window : Option ReadingWindowRequest := none
-  let mut context : Option InlineReadingContext := none
+  let mut context : Option InlineContextRequest := none
   for field in fields.getElems do
     let `(Lean.Parser.Term.structInstField| $n:ident := $v:term) := field | bad field "invalid readings field"
     if seen.contains n.getId then bad n "duplicate readings field"
@@ -213,13 +262,19 @@ def InlineReadingsSpec.materialize (spec : InlineReadingsSpec) (instrument : Str
     (editionContext : Nat → Option (CnLaw.Edition.Reference × CnLaw.TemporalValidity.RecordedWindow)) :
     Result ReadingDeclaration := do
   let some window := readingWindow spec.window | throw "unverified reading window"
-  let context ← spec.context.mapM fun request => do
+  let registered : Result (Option ReadingContextSpec) := spec.context.mapM fun context => do
+    let .registered request := context | throw "wrong reading context family"
     let some (ref,window) := editionContext request.edition | throw "unverified reading context"
     unless ref.instrument == instrument do throw "reading context instrument mismatch"
-    pure (⟨request.term,ref,window⟩ : ReadingContextSpec)
-  let result : ReadingDeclaration := match spec.alternatives with
-    | .classification alternatives => .classification ⟨alternatives,spec.preferred,window,context⟩
-    | .conditionGrouping alternatives => .conditionGrouping ⟨alternatives,spec.preferred,window,context⟩
+    return ⟨request.term,ref,window⟩
+  let result : ReadingDeclaration ← match spec.alternatives with
+    | .classification alternatives =>
+      pure (.classification ⟨alternatives,spec.preferred,window,← registered⟩)
+    | .conditionGrouping alternatives =>
+      pure (.conditionGrouping ⟨alternatives,spec.preferred,window,← registered⟩)
+    | .eventDeadline alternatives => do
+      let some (.deadlinePolicy policy) := spec.context | throw "missing common period policy"
+      pure (.eventDeadline ⟨alternatives,spec.preferred,window,some policy⟩)
   unless result.valid do throw "invalid source readings"
   return result
 
@@ -560,9 +615,11 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
     unless pos == .lex .VERB && !attachment && f.details.argumentSources.length == 1 &&
         f.details.argumentSources.all (fun source => source.role == .obj && !source.target.isAnonymous) do
       bad tag "invalid omitted argument source"
-  unless f.details.deadlineSource.isNone do
+  if let some deadline := f.details.deadlineSource then
     let .token _ := shape | bad tag "deadline source marker must be lexical"
-    unless pos == .lex .ADV && !attachment && relation == some .advmod do
+    unless !attachment && relation == some .advmod &&
+      (pos == .lex .ADV || (pos == .lex .VERB &&
+        match deadline with | .expiredFrom _ => true | _ => false)) do
       bad tag "deadline source marker requires an actual adverbial role"
   let label : Label := ⟨pos,relation,attachment,f.distribution.getD .unresolved,
       f.references.toList,f.facets,f.slot,f.readings,f.details,linking,

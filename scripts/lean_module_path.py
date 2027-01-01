@@ -3,7 +3,7 @@ from pathlib import Path, PurePosixPath
 import re
 
 _PLAIN = r"[A-Za-z_][A-Za-z_0-9]*"
-_NUMBERED = r"[0-9]{1,3}-[A-Za-z][A-Za-z_0-9]*"
+_NUMBERED = r"[0-9]+-[A-Za-z][A-Za-z_0-9]*"
 _COMPONENT = rf"(?:{_PLAIN}|«{_NUMBERED}»)"
 _MODULE = re.compile(rf"{_COMPONENT}(?:\.{_COMPONENT})*")
 

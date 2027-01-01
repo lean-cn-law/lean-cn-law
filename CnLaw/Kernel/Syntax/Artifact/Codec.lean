@@ -180,6 +180,12 @@ deriving instance ToJson, FromJson for CnLaw.Interpretation.AuthorityKind
 deriving instance ToJson, FromJson for CnLaw.Interpretation.AuthorityBasis
 deriving instance ToJson, FromJson for CnLaw.Interpretation.CandidateStatus
 deriving instance ToJson, FromJson for CnLaw.Syntax.ConditionGrouping
+deriving instance ToJson, FromJson for CnLaw.TimePeriod.StartRule
+deriving instance ToJson, FromJson for CnLaw.TimePeriod.HolidayPolicy
+deriving instance ToJson, FromJson for CnLaw.Syntax.NodeCompetition.PriorKnowledgeAnchor
+deriving instance ToJson, FromJson for CnLaw.Syntax.Static.DocumentaryPin
+deriving instance ToJson, FromJson for CnLaw.Syntax.Static.DeadlineReadingSpec
+deriving instance ToJson, FromJson for CnLaw.Syntax.Static.DeadlinePeriodPolicy
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.GroupingReadingSpec
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.SupportedReadingProgram
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.ReadingDeclaration

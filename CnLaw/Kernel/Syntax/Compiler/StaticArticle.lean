@@ -146,16 +146,18 @@ private def readingContext (e : Expr) : MetaM ReadingContextSpec := do
   return ⟨← literalName a[0]!, ⟨← literalString ref[0]!, ← literalString ref[1]!⟩, ← literalWindow a[2]!⟩
 
 private def rosterFor (e : Expr) : MetaM Readings := do
-  let a ← fieldsOf e ``Readings.mk 5
-  unless a[0]!.isConstOf ``ClassificationReadingSpec do throwError "wrong reading roster family"
-  let r : Readings := ⟨← literalList readingAlternative a[1]!, ← literalOption literalName a[2]!,
-    ← literalWindow a[3]!, ← literalOption readingContext a[4]!⟩
+  let a ← fieldsOf e ``Readings.mk 6
+  unless a[0]!.isConstOf ``ClassificationReadingSpec && a[1]!.isConstOf ``ReadingContextSpec do
+    throwError "wrong reading roster family"
+  let r : Readings := ⟨← literalList readingAlternative a[2]!, ← literalOption literalName a[3]!,
+    ← literalWindow a[4]!, ← literalOption readingContext a[5]!⟩
   unless r.valid do throwError "invalid source readings"
   unless ← isDefEq e (toExpr r) do throwError "source readings changed during projection"
   return r
 
 def classificationReadingsType (ty : Expr) : Bool :=
-  ty.isAppOfArity ``Readings 1 && ty.appArg!.isConstOf ``ClassificationReadingSpec
+  ty.isAppOfArity ``Readings 2 && ty.appFn!.appArg!.isConstOf ``ClassificationReadingSpec &&
+    ty.appArg!.isConstOf ``ReadingContextSpec
 
 /-- A host can prebind a trusted imported constant under an authorized
 source spelling. No evaluation of annotation terms or VM declarations. -/
@@ -295,14 +297,17 @@ private def bindInline (prepared : Name) (domain : Direct.Domain) (requests : Ar
   for (pos,spec) in specs do
     if table.contains pos then throwError "duplicate interpretation source position"
     let w ← readWindow lookup spec.window.first spec.window.last
-    let context ← spec.context.mapM fun c => do
+    let registered := spec.context.bind fun request => match request with
+      | .registered context => some context
+      | .deadlinePolicy _ => none
+    let context ← registered.mapM fun c => do
       let ref ← mkAppM ``registeredReference? #[lookup, toExpr c.edition]
       let some r ← literalOption literalReference ref | throwError "unregistered context"
       unless ← isDefEq ref (toExpr (some r)) do throwError "context reference changed during projection"
       return (r, ← readWindow lookup c.edition (some c.edition))
     match spec.materialize domain.instrument
         (fun req => if req = spec.window then some w else none)
-        (fun i => if spec.context.map (·.edition) == some i then context else none) with
+        (fun i => if registered.map (·.edition) == some i then context else none) with
     | .error message => throwError "{message}"
     | .ok roster => table := table.insert pos roster
   return {domain with inlineAt := table}

@@ -7,6 +7,15 @@ import Linglib.Semantics.ClauseLinking.Basic
 
 /-! Typed static grammar and legal payload. Evaluation and evidence
 are deliberately outside the author import boundary. -/
+-- The prior-knowledge anchor is one closed static interpretation choice.
+-- Its calculation lives in the existing deadline proof module, not here.
+namespace CnLaw.Syntax.NodeCompetition
+inductive PriorKnowledgeAnchor where
+  | opening
+  | openingNotice
+  deriving DecidableEq, BEq
+end CnLaw.Syntax.NodeCompetition
+
 namespace CnLaw.Syntax
 
 /-- A non-default attachment. An empty modifier list refers to the host
@@ -61,27 +70,29 @@ structure ReadingContextSpec where
   window : CnLaw.TemporalValidity.RecordedWindow
   deriving DecidableEq
 
-structure Readings (Program : Type := ClassificationReadingSpec) where
+structure Readings (Program : Type := ClassificationReadingSpec)
+    (Context : Type := ReadingContextSpec) where
   alternatives : List (ReadingAlternative Program)
   preferred : Option Lean.Name
   window : CnLaw.TemporalValidity.RecordedWindow
-  context : Option ReadingContextSpec := none
+  context : Option Context := none
   deriving DecidableEq
 
-def Readings.keys {Program : Type} (r : Readings Program) : List Lean.Name :=
+def Readings.keys {Program Context : Type} (r : Readings Program Context) : List Lean.Name :=
   r.alternatives.map (·.key)
 
-def Readings.validWith {Program : Type} (r : Readings Program)
-    (validProgram : Program → Bool) : Bool :=
+def Readings.validWith {Program Context : Type} (r : Readings Program Context)
+    (validProgram : Program → Bool) (validContext : Context → Bool) : Bool :=
   r.keys.length ≥ 2 && r.keys.all (!·.isAnonymous) && r.keys.Nodup &&
     r.preferred.all (r.keys.contains ·) && r.window.validInterval &&
-    r.context.all (fun context => context.window.validInterval && !context.term.isAnonymous) &&
+    r.context.all validContext &&
     r.alternatives.all (fun a => validProgram a.program)
 
 def Readings.valid (r : Readings) : Bool :=
   r.validWith (fun program => match program with
     | .designation .. => r.context.isSome
     | _ => true)
+    (fun context => context.window.validInterval && !context.term.isAnonymous)
 
 /-- The condition interpretation changes only the operator at one named
 source group. Its actual operands come from the selected source tree. -/
@@ -110,20 +121,63 @@ def GroupingReadings.valid (r : GroupingReadings) : Bool :=
   r.preferred.isNone && r.context.isNone &&
     r.validWith (fun a => a.program.valid && !a.methods.isEmpty && a.methods.Nodup &&
       a.basis.kind == .doctrinalOpinion && !a.basis.sourceTitle.isEmpty &&
-      a.status == .unverified) &&
+      a.status == .unverified) (fun _ => true) &&
     (r.alternatives.map (·.program.program.target)).eraseDups.length == 1 &&
     (r.alternatives.map (·.program.program.operation)).Nodup
+
+/-- Documentary support is an independently checkable reference, never an
+assertion that the source is authoritative or currently in force. -/
+structure DocumentaryPin where
+  url : String
+  published : Nat
+  excerpts : List (String × String)
+  deriving DecidableEq
+
+def DocumentaryPin.valid (p : DocumentaryPin) : Bool :=
+  p.url.startsWith "https://" && p.published > 0 &&
+    !p.excerpts.isEmpty && (p.excerpts.map (·.1)).Nodup &&
+    p.excerpts.all (fun (locus,excerpt) => !locus.isEmpty && !excerpt.isEmpty)
+
+structure DeadlineReadingSpec where
+  target : Lean.Name
+  priorAnchor : CnLaw.Syntax.NodeCompetition.PriorKnowledgeAnchor
+  support : DocumentaryPin
+  deriving DecidableEq
+
+/-- A common, explicitly sourced period policy applies to the complete
+deadline roster, not independently to individual anchor alternatives. -/
+structure DeadlinePeriodPolicy where
+  startRule : CnLaw.TimePeriod.StartRule
+  holidayPolicy : CnLaw.TimePeriod.HolidayPolicy
+  basis : DocumentaryPin
+  deriving DecidableEq
+
+abbrev DeadlineReadings :=
+  Readings (SupportedReadingProgram DeadlineReadingSpec) DeadlinePeriodPolicy
+
+def DeadlineReadings.valid (r : DeadlineReadings) : Bool :=
+  r.preferred.isNone && r.context.isSome &&
+    r.validWith (fun a => !a.program.target.isAnonymous && a.program.support.valid &&
+      !a.methods.isEmpty && a.methods.Nodup && !a.basis.sourceTitle.isEmpty &&
+      a.basis.effectiveDate.isNone && a.basis.endDate.isNone &&
+      ((a.status == .unverified && a.basis.kind == .doctrinalOpinion) ||
+       (a.status == .counterfactual && a.basis.kind == .counterfactualOrDraft)))
+      (fun policy => policy.basis.valid) &&
+    (r.alternatives.map (·.program.program.target)).eraseDups.length == 1 &&
+    (r.alternatives.map (·.program.program.priorAnchor)).Nodup
 
 /-- One source declaration, with one canonical roster of a single typed
 program family. Additional families extend this sum, not the classifier. -/
 inductive ReadingDeclaration where
   | classification (roster : Readings ClassificationReadingSpec)
   | conditionGrouping (roster : GroupingReadings)
+  | eventDeadline (roster : DeadlineReadings)
   deriving DecidableEq
 
 def ReadingDeclaration.valid : ReadingDeclaration → Bool
   | .classification r => r.valid
   | .conditionGrouping r => GroupingReadings.valid r
+  | .eventDeadline r => DeadlineReadings.valid r
 
 
 /-- The same identity may be used as a specific referent, or as

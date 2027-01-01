@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Reference.Competition
+import CnLaw.Kernel.Syntax.Reference.CompetitionSearch
 import CnLaw.Kernel.Normative.Conditions
 import CnLaw.Kernel.Logic.Quantifier
 import CnLaw.Kernel.Quantitative.VotingThreshold
@@ -232,5 +232,46 @@ theorem ratio_cutpoint_opposition (weaker stronger : RatioThreshold) (base : Nat
     | true => exact ((Nat.not_le_of_lt gap)
         ((meets_iff_ge_minRequired stronger count base strongDen).mp h)).elim
   exact ⟨count,within,positiveBase,Or.inl ⟨by simp [weak, FactStatus.ofBool], by simp [strong, FactStatus.ofBool]⟩⟩
+
+/-- One Boolean-applicability and three-valued-status adapter for all
+closed source-bound reading families. -/
+def statusRosterCandidates {F T : Type} (keys : List Lean.Name)
+    (applies : F → T → Bool) (status : F → Lean.Name → FactStatus) :
+    Array (Candidate F T Bool) :=
+  keys.toArray.map fun name => Candidate.ofStatus name
+    (fun facts instant => applies facts instant = true)
+    (fun facts _ => status facts name)
+
+theorem statusRosterCandidates_keys {F T : Type} (keys : List Lean.Name)
+    (applies : F → T → Bool) (status : F → Lean.Name → FactStatus) :
+    ((statusRosterCandidates keys applies status).map (·.key)).toList = keys := by
+  simp [statusRosterCandidates,Candidate.ofStatus,Function.comp_def]
+
+def certifyStatusRosterCase {F T : Type} (keys : List Lean.Name)
+    (applies : F → T → Bool) (status : F → Lean.Name → FactStatus)
+    (facts : F) (instant : T) :
+    CertifiedCase (statusRosterCandidates keys applies status) := by
+  let candidates := statusRosterCandidates keys applies status
+  refine certifyCaseFromDecisions candidates facts instant ?_ ?_
+  · intro i
+    have h : i.val < keys.toArray.size := by
+      simpa only [candidates,statusRosterCandidates,Array.size_map] using i.isLt
+    have found : candidates[i] = Candidate.ofStatus (keys.toArray[i.val]'h)
+        (fun f t => applies f t = true) (fun f _ => status f (keys.toArray[i.val]'h)) := by
+      exact Array.getElem_map (fun name : Lean.Name => Candidate.ofStatus name
+        (fun f t => applies f t = true) (fun f _ => status f name))
+        (xs := keys.toArray) (i := i.val) i.isLt
+    rw [found]
+    exact inferInstanceAs (Decidable (applies facts instant = true))
+  · intro i answer
+    have h : i.val < keys.toArray.size := by
+      simpa only [candidates,statusRosterCandidates,Array.size_map] using i.isLt
+    have found : candidates[i] = Candidate.ofStatus (keys.toArray[i.val]'h)
+        (fun f t => applies f t = true) (fun f _ => status f (keys.toArray[i.val]'h)) := by
+      exact Array.getElem_map (fun name : Lean.Name => Candidate.ofStatus name
+        (fun f t => applies f t = true) (fun f _ => status f name))
+        (xs := keys.toArray) (i := i.val) i.isLt
+    rw [found]
+    exact inferInstanceAs (Decidable (status facts (keys.toArray[i.val]'h) = FactStatus.ofBool answer))
 
 end CnLaw.Syntax.NodeCompetition

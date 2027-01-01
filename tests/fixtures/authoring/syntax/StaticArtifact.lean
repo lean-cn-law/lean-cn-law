@@ -14,6 +14,9 @@ open Lean CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Syntax.Static.Artifact
 
 private def examplePacket : Packet := ⟨schemaVersion,"fixture",[],[]⟩
 #guard (decode 1024 (encode examplePacket)).isOk
+#guard (match decode 1024 (encode {examplePacket with schema := 6}) with
+  | .error msg => msg == "unsupported schema"
+  | .ok _ => false)
 #guard !(decode 1024 (encode {examplePacket with schema := 1})).isOk
 #guard !(decode 1024 (encode {examplePacket with schema := 2})).isOk
 #guard (match decode 1024 (encode {examplePacket with schema := 3}) with

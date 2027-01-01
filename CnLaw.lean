@@ -921,6 +921,7 @@ import CnLaw.Semantics.CivilCommercial.CarWarranty.Repairs
 import CnLaw.Semantics.CivilCommercial.CivilCode
 import CnLaw.Semantics.CivilCommercial.CivilCode.Editions
 import CnLaw.Semantics.CivilCommercial.CivilCode.«3-Contracts».«965-Brokerage»
+import CnLaw.Semantics.CivilCommercial.CivilCode.«6-Succession».«1124-LegacyAcceptance»
 import CnLaw.Semantics.CivilCommercial.CivilCodeSupplement
 import CnLaw.Semantics.CivilCommercial.CollectiveEconomy.FormationAndDivision
 import CnLaw.Semantics.CivilCommercial.CollectiveEconomy.MemberAssembly

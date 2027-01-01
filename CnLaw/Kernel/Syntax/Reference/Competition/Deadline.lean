@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Syntax.Reference.CompetitionConditions
 import CnLaw.Kernel.Temporal.TimePeriod
+import CnLaw.Kernel.Syntax.Tree.Data
 
 /-! Generic opposition of event-anchored statutory deadlines. A known
 opposite result proves only a difference between interpretations; it
@@ -37,13 +38,6 @@ def specifiedDeadlineStatus (facts : DeadlineObservation) (start last : Option Y
   match start,last with
   | some first,some final => deadlineOutcomeStatus (checkDeadline first final facts.event facts.clock)
   | _,_ => .undetermined
-
-/-- Choice of anchor when prior knowledge of a relevant event or disposition
-has independently been established. Neither option asserts such knowledge. -/
-inductive PriorKnowledgeAnchor where
-  | opening
-  | openingNotice
-  deriving DecidableEq, BEq
 
 /-- The opening event, notice of that event, knowledge of a disposition,
 and whether the latter was known before opening are different facts.

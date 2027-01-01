@@ -21,6 +21,12 @@ Assume the dates of knowledge are supported by evidence, there was no earlier ac
 
 **Proposed rule.** On 10 November 2026 the Supreme People’s Court published a [consultation draft of Succession Interpretation II](https://www.court.gov.cn/hudong/xiangqing/516691.html). Article 12(1) proposes counting from knowledge of death if the legatee already knew of the gift before succession opened. This comparison gives the draft no binding force.
 
+## Keep the reported case separate from the hypothetical
+
+The [Beijing political and legal affairs portal's account of the Shijingshan case](https://www.bj148.org/fwts/202402/t20240221_1663000.html) also records the written acceptance on 24 July and the court's decision supporting the legatee. The first date on which the legatee learned of the death is not given. Presentation of the will on 5 July bounds that date from above; it does not establish that notice first occurred on 5 July. A party's assertion is not an established finding of fact.
+
+[The native source declaration and replay checks for Article 1124(2)](../../../CnLaw/Semantics/CivilCommercial/CivilCode/6-Succession/1124-LegacyAcceptance.lean) separate the statutory text, adoption (source edition 2020-05-28), commencement (2021-01-01), the actual sixty-calendar-day measure, and declaration conditions. The reported case can be checked over every admissible first-notice date up to the funeral: the written acceptance on 24 July is timely. A point inquiry that requires a missing exact date can still be unresolved. This is not the hypothetical 75-day distinguishing case. Agreement on the reported case's feasible dates does not prove general equivalence or give the consultation draft legal force.
+
 ## What did Lean prove?
 
 With 10 January as day zero, the friend learns of the death on day 75 and declares acceptance on day 76. These two lines from [the proof of `march_declaration`](https://github.com/lean-cn-law/lean-cn-law/blob/22a3141e50847fce61c74cdf86687ae5d0c270b2/CnLaw/Semantics/CivilCommercial/Succession/LegacyAcceptance.lean#L215-L223) show the two outcomes.

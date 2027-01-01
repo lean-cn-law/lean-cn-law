@@ -692,6 +692,75 @@ private def deadlineEvidenceChecks (edition : Edition) : Option Bool := do
 #guard [Edition.enactedinitial,.amendedlater].all fun edition => deadlineEvidenceChecks edition == some true
 
 
+-- A source period, unlike an externally set deadline, has its own actual
+-- typed duration and earlier reference situation. All labels below are
+-- synthetic, not evidence about the law or the concrete case.
+formalized_article finitePeriodFixture retained_from .enactedinitial where
+  | S period source 8 "1"
+    | S
+      | NOUN "Applicant" .nsubj => model applicant : ObjectRef :=
+          (.category ⟨"fixture.role"⟩ ⟨"fixture.applicant"⟩)
+      | VERB
+        | AUX " must " .aux => model duty : NKind := .duty
+        | ADP .adjunction .obl as periodScope
+          | ADP "within "
+          | NOUN .obl
+            | S .adjunction .advcl
+              | VERB "knowing " => model knowing : ObjectId := ⟨"fixture.know"⟩
+              | NOUN "notice " .obj => model notice : ObjectId := ⟨"fixture.notice"⟩
+              | PART "after " .mark => model afterNotice : Tense.Connective.Relation := .after
+            | NOUN
+              | NUM "three " .nummod => model count : Nat := 3
+              | NOUN "days " => model unit : CnLaw.Quantitative.Unit := .calendarDay
+            | ADP "inclusive " .case => model bound : NumericComparison true true := .le
+        | VERB "file" => model file : ObjectId := ⟨"fixture.file"⟩
+    | PUNCT "; "
+    | S .conj
+      | VERB
+        | S .conditional
+          | VERB condition
+            | VERB "expires " .advmod as expiry, { deadlineSource := .expiredFrom `period.periodScope }
+            | ADV "not " .advmod => model negation : SourceOperation := .negation
+            | VERB "filed" => model filed := period.file
+          | PART " when" .mark
+        | PUNCT ", "
+        | VERB "deemed" => model effect : NKind := .effect
+    | PUNCT "."
+
+private def periodRegistryFor (article : Input) := selectedRegistry article fun name =>
+  if name == `period then some (8,"1","Applicant must within knowing notice after three days inclusive file; expires not filed when, deemed.")
+  else none
+
+private def periodExpiryChecks (edition : Edition) : Option Bool := do
+  let db ← periodRegistryFor finitePeriodFixture
+  let s ← (db.atEdition (finitePeriodFixture.key `period) edition).toOption
+  let expiry ← (query s `period.expiry).toOption
+  let scope ← (query s `period.periodScope).toOption
+  let result ← expiry.cursor.expiredPeriodSource.toOption
+  guard (result.scope.id == scope.id && result.measure.amount == 3 &&
+    result.holderRef == (.category ⟨"fixture.role"⟩ ⟨"fixture.applicant"⟩ : ObjectRef) &&
+    expiry.cursor.expiredDeadline.toOption.isNone && s.auditLocal.isOk)
+  let mutate := fun (target : Lean.Name) =>
+    {finitePeriodFixture with sentences := finitePeriodFixture.sentences.map fun sentence =>
+      {sentence with rows := sentence.rows.map fun row =>
+        if row.row.grammar.details.deadlineSource.isSome then
+          {row with row := {row.row with grammar := {row.row.grammar with
+            details := {row.row.grammar.details with deadlineSource := some (.expiredFrom target)}}}}
+        else row}}
+  -- Same actual source and edition, but the wrong earlier lexical
+  -- predicate or the expiry itself cannot supply the time period.
+  let reject := fun target => (show Option Bool from do
+    let changed : Input := mutate target
+    let db ← periodRegistryFor changed
+    let s ← (db.atEdition (changed.key `period) edition).toOption
+    let marker ← (query s `period.expiry).toOption
+    return marker.cursor.expiredPeriodSource.toOption.isNone &&
+      marker.cursor.expiredDeadline.toOption.isNone && !s.auditLocal.isOk)
+  return reject `period.file == some true && reject `period.expiry == some true
+
+#guard [Edition.enactedinitial,.amendedlater].all fun edition => periodExpiryChecks edition == some true
+
+
 -- All actual new attachment variants (including deliberately invalid source
 -- references) survive the common typed packet unchanged. The guards above
 -- distinguish valid and invalid geometry before any evidentiary judgment.

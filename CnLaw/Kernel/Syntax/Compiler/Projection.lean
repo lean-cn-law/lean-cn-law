@@ -92,6 +92,12 @@ deriving instance ToExpr for CnLaw.Interpretation.AuthorityKind
 deriving instance ToExpr for CnLaw.Interpretation.AuthorityBasis
 deriving instance ToExpr for CnLaw.Interpretation.CandidateStatus
 deriving instance ToExpr for CnLaw.Syntax.ConditionGrouping
+deriving instance ToExpr for CnLaw.TimePeriod.StartRule
+deriving instance ToExpr for CnLaw.TimePeriod.HolidayPolicy
+deriving instance ToExpr for CnLaw.Syntax.NodeCompetition.PriorKnowledgeAnchor
+deriving instance ToExpr for CnLaw.Syntax.Static.DocumentaryPin
+deriving instance ToExpr for CnLaw.Syntax.Static.DeadlineReadingSpec
+deriving instance ToExpr for CnLaw.Syntax.Static.DeadlinePeriodPolicy
 deriving instance ToExpr for CnLaw.Syntax.Static.GroupingReadingSpec
 deriving instance ToExpr for CnLaw.Syntax.Static.SupportedReadingProgram
 deriving instance ToExpr for CnLaw.Syntax.Static.ReadingDeclaration

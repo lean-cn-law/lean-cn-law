@@ -4,6 +4,7 @@ import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Syntax.Tree.Attachments
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Reference.Competition.Selected
+import CnLaw.Kernel.Syntax.Tree.Quantity
 
 /-! Exhaustive checks for a supplied article. Point selection never calls
 this module. The roster of interpretations is data, not a legal proof. -/
@@ -86,7 +87,7 @@ def Selected.auditLocal (s : Selected db key) : Except Failure Unit := do
     match label.details.deadlineSource with
     | none => pure ()
     | some (.specifiedBy _) => discard <| c.specifiedDeadline
-    | some (.expiredFrom _) => discard <| c.expiredDeadline
+    | some (.expiredFrom _) => c.auditExpirySource
     if !checkedAttachments && !label.details.syntaxCandidates.isEmpty then
       discard <| s.attachments
       checkedAttachments := true
@@ -102,7 +103,9 @@ def Selected.auditLocal (s : Selected db key) : Except Failure Unit := do
       | .alias name .. =>
         unless c.node.row.names.contains name do throw .wrongSource
         let [_] ← db.model key s.edition name | throw .conflict
-      | .alternatives _ | .inherited _ => discard <| c.readingAnchor
+      | .alternatives _ | .inherited _ =>
+        let (anchor,declared) ← c.selectedReadingDeclaration
+        if let .eventDeadline _ := declared then discard <| anchor.deadlinePeriodSource
       | .temporalConcept _ => discard <| c.conceptIdentity
       | .termAtType _ => discard <| c.typedTarget
       | .quantifiedObjects name =>

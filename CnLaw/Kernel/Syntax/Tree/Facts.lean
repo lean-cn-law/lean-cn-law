@@ -308,7 +308,15 @@ structure ScopeOccurrence where
   domain : Nat
   deriving DecidableEq
 
+/-- Separate factual time slots in a deadline interpretation. These do not
+assert a source event or date merely because an interpretation names it. -/
+inductive DeadlineKnowledgeRole where
+  | opening | openingNotice | eventKnowledge | priorKnowledge | holderEligibility
+  deriving DecidableEq
+
 inductive FactRole where
+  | deadlineKnowledge (governor : SourcePredicateOccurrence) (holder : SourceObjectOccurrence ObjectRef)
+      (slot : DeadlineKnowledgeRole)
   | ratioObservation (evidence : SourceRatioObservation)
   | instrumentalControl (evidence : InstrumentalControlEvidence)
   | comparisonObservation (evidence : ComparisonObservation)

@@ -34,7 +34,7 @@ formalized_article demo retained_from .enacted2026 where
         { explanation := "synthetic", interpretations := computedRoster }
 
 #guard demo.sentences.any fun sentence => sentence.rows.any fun cell =>
-  cell.row.grammar.references.any fun link => decide (link = Link.alternatives computedRoster)
+  cell.row.grammar.references.any fun link => decide (link = Link.alternatives (.classification computedRoster))
 #guard computedRoster.window.basis == "时钟-甲" && computedRoster.valid
 
 def malformed : Readings :=

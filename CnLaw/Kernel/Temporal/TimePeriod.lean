@@ -836,20 +836,6 @@ def RangeSchedule.classify (s : RangeSchedule) (d : Ymd) : DayClass :=
       | none => .unknown
     else .workday
 
-/-- Whether the start day itself is counted in a statutory period.
-- `excludeStartDay`: default under PRC Civil Code Art. 201(1) & Civil Procedure Law Art. 85(2);
-- `includeStartDay`: when statute or valid agreement includes the start day (Art. 204). -/
-inductive StartRule where
-  | excludeStartDay
-  | includeStartDay
-  deriving DecidableEq, Repr, Inhabited
-
-/-- Whether a period ending on a statutory holiday rolls over to the next workday. -/
-inductive HolidayPolicy where
-  | rolloverToNextWorkday
-  | noRollover
-  deriving DecidableEq, Repr, Inhabited
-
 /-- Statutory period length specification (calendar days, working days, months, or years). -/
 inductive PeriodSpec where
   | days (count : Nat)

@@ -265,6 +265,27 @@ private def explicitNamedTermReference (s : Syntax) : Bool := Id.run do
       name.getId == `value && !target.getId.isAnonymous
     | _ => false
 
+/-- An explicit named expiry is source-reference coverage, not an inferred
+deadline or an observed fact. Only the two genuinely supported lexical
+roles and closed source names qualify; selected-source audit checks the
+actual earlier target. -/
+private def explicitNamedDeadline (s : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $_:str . $role:ident as $name:ident , $note:term) :=
+    (⟨s⟩ : TSyntax `articleIndentedLine) | return false
+  unless role.getId == `advmod && !name.getId.isAnonymous do return false
+  let some fields := explicitAnnotationFields note | return false
+  unless fields.all (fun field => match field.raw with
+    | `(Lean.Parser.Term.structInstField| $key:ident := $_:term) =>
+      [`description,`explanation,`deadlineSource].contains key.getId
+    | _ => false) do return false
+  let some value := annotationValue fields `deadlineSource | return false
+  match value with
+  | `(.specifiedBy $target:term) =>
+    return tag.getId == `ADV && (CnLaw.Syntax.Static.Closed.nameLit target).toOption.any (!·.isAnonymous)
+  | `(.expiredFrom $target:term) =>
+    return [`ADV,`VERB].contains tag.getId && (CnLaw.Syntax.Static.Closed.nameLit target).toOption.any (!·.isAnonymous)
+  | _ => return false
+
 private def explicitNamedCollective (owner s : Syntax) : Bool := Id.run do
   unless directCollectiveModifier owner s do return false
   let some fields := explicitNamedFields s | return false
@@ -279,6 +300,18 @@ private def explicitNamedCollective (owner s : Syntax) : Bool := Id.run do
 
 private def checkDeclaredReferenceCoverage : CommandElabM Unit := do
   let env ← getEnv
+  let deadlines : List (String × Bool) := [
+    ("| VERB \"expires\" .advmod as expiry, { deadlineSource := .expiredFrom `period }",true),
+    ("| ADV \"overdue\" .advmod as expiry, { deadlineSource := .expiredFrom `period }",true),
+    ("| ADV \"within\" .advmod as marker, { deadlineSource := .specifiedBy `order }",true),
+    ("| VERB \"within\" .advmod as marker, { deadlineSource := .specifiedBy `order }",false),
+    ("| VERB \"expires\" .obj as expiry, { deadlineSource := .expiredFrom `period }",false),
+    ("| NOUN \"expires\" .advmod as expiry, { deadlineSource := .expiredFrom `period }",false),
+    ("| VERB \"expires\" .advmod as expiry, { explanation := \"only prose\" }",false)]
+  for (source,expected) in deadlines do
+    let .ok raw := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed deadline reference control"
+    unless explicitNamedDeadline raw == expected do throwError "unexpected deadline reference coverage"
   let referents : List (String × Bool) := [
     ("| PRON \"they\" as who, { referentReadings := [⟨none, [`a], \"default\"⟩, ⟨some `many, [`a,`b], \"wide\"⟩] }",true),
     ("| NOUN \"they\" as who, { referentReadings := [⟨none, [`a], \"default\"⟩] }",false),
@@ -572,7 +605,7 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     if covered then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleNamedLeaf then
-    if explicitNamedTermReference s || explicitNamedCollective parent s || explicitNamedReferents s ||
+    if explicitNamedTermReference s || explicitNamedCollective parent s || explicitNamedReferents s || explicitNamedDeadline s ||
       directRetainedNominalCoordinator parent s then [] else
       finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleWindowedLeaf then

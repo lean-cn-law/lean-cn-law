@@ -993,16 +993,33 @@ structure ExpiredDeadline (s : Selected db key) where
   marker : Cursor s
   source : SpecifiedDeadline s
 
-def Cursor.expiredDeadline (marker : Cursor s) : Except Failure (ExpiredDeadline s) := do
+/-- Resolve the same earlier expiry source exactly once. An externally
+specified order retains its strict adverbial shape; a verbal temporal
+modifier may instead refer to an actual period phrase. The latter is
+checked by the existing period reader, not treated as an order date. -/
+def Cursor.expiryEndpoint (marker : Cursor s) : Except Failure (ExpiredDeadline s ⊕ Cursor s) := do
   let g := marker.node.row.grammar
   let some (.expiredFrom deadlineName) := g.details.deadlineSource | throw .wrongSource
-  unless marker.node.children.isEmpty && g.category == .lex .ADV &&
+  unless marker.node.children.isEmpty && [.lex .ADV,.lex .VERB].contains g.category &&
       g.dependency == some .advmod && !g.adjunction do throw .wrongSource
   let prior ← s.syntaxEndpoint deadlineName
   unless prior.id < marker.id && prior.node.stop ≤ marker.node.first do throw .wrongSource
-  let source ← prior.specifiedDeadline
-  unless source.content.id < marker.id do throw .wrongSource
-  return ⟨marker,source⟩
+  match prior.node.row.grammar.details.deadlineSource with
+  | some (.specifiedBy _) =>
+    unless g.category == .lex .ADV do throw .wrongSource
+    let source ← prior.specifiedDeadline
+    unless source.content.id < marker.id do throw .wrongSource
+    return .inl ⟨marker,source⟩
+  | none =>
+    unless prior.node.row.grammar.category == .lex .ADP &&
+      prior.node.row.grammar.adjunction &&
+      prior.node.row.grammar.dependency == some .obl do throw .wrongSource
+    return .inr prior
+  | _ => throw .wrongSource
+
+def Cursor.expiredDeadline (marker : Cursor s) : Except Failure (ExpiredDeadline s) := do
+  let .inl source ← marker.expiryEndpoint | throw .wrongSource
+  return source
 
 /-- A bound target retains its source occurrence. In particular, two
 objects governed by one verb need not have the same evidence. -/

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Tree.Facts
-import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Kernel.Syntax.Tree.Predication
 
 /-! Quantities retain both lexical operands. A source-defined measurement
 and an observed count have different evidence requirements. -/
@@ -329,5 +329,54 @@ theorem MemberBound.with_basis (b : MemberBound s) (person : ObjectId) (caseKey 
       some ((QuantityCriterion.exact ⟨b.op,b.limit.amount,b.limit.scale,basis⟩).assessFor caseKey sample none) := by
   have h : b.demandFor person none caseKey = some demand := found
   simp [MemberBound.evaluate, MemberBound.evaluateFor, h, Static.observed]
+
+
+
+/-- Source-only period geometry is shared by corpus audit and selected
+deadline evaluation. Neither calendar nor case evidence is loaded here. -/
+structure DeadlinePeriodSource (s : Selected db key) where
+  private mk ::
+  scope : Cursor s
+  knowledge : Cursor s
+  predicate : Cursor s
+  holder : Cursor s
+  holderRef : ObjectRef
+  measure : Measure s
+
+def Cursor.deadlinePeriodSource (scope : Cursor s) : Except Failure (DeadlinePeriodSource s) := do
+  let some (_,body) := scope.adposition .obl | throw .wrongSource
+  let some parts := body.children | throw .invalidTree
+  let some knowledge := body.role .advcl | throw .wrongSource
+  let some upper := body.role .case | throw .wrongSource
+  let [duration] := parts.filter (fun c => c.node.row.grammar.dependency.isNone &&
+    c.node.row.grammar.category == .lex .NOUN) | throw .conflict
+  unless parts.length == 3 && [knowledge.id,upper.id,duration.id].Nodup do throw .wrongSource
+  let some (.numericComparison .le) := (← upper.bound).meaning | throw .wrongSource
+  let some children := knowledge.children | throw .invalidTree
+  let [(_,temporal)] ← Cursor.roleMeaningsIn children .mark SourceAtomicMeaning.isEventTimeRelation
+    | throw .wrongSource
+  unless temporal.meaning == some (.eventTimeRelation .after) do throw .wrongSource
+  let [reference] ← knowledge.adverbialPredications | throw .wrongSource
+  unless reference.object.isSome do throw .wrongSource
+  let measured ← duration.measure
+  unless measured.amount > 0 do throw .wrongSource
+  let some parent := scope.parent? | throw .invalidTree
+  let frame ← parent.owningPredicateContent
+  unless frame.obliques.any (·.id == scope.id) do throw .wrongSource
+  let some holder := frame.subject | throw .missingField
+  let holderRef ← holder.objectReference
+  return ⟨scope,reference.predicate,frame.predicate,holder,holderRef,measured⟩
+
+/-- The expired reference must be a period, not a specified order. -/
+def Cursor.expiredPeriodSource (marker : Cursor s) : Except Failure (DeadlinePeriodSource s) := do
+  let .inr prior ← marker.expiryEndpoint | throw .wrongSource
+  prior.deadlinePeriodSource
+
+/-- Shared audit checks both sorts of earlier expiry source without
+calling either calendar evaluator. -/
+def Cursor.auditExpirySource (marker : Cursor s) : Except Failure _root_.Unit := do
+  match ← marker.expiryEndpoint with
+  | .inl _ => pure ()
+  | .inr prior => discard <| prior.deadlinePeriodSource
 
 end CnLaw.Syntax.Static

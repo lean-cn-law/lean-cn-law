@@ -409,6 +409,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.NodeCompetition.ratio_competition_iff
 #print axioms CnLaw.Syntax.NodeCompetition.ratio_cutpoint_opposition
 #print axioms CnLaw.Syntax.NodeCompetition.ratio_same_cutpoint_no_competition
+#print axioms CnLaw.Syntax.NodeCompetition.statusRosterCandidates_keys
 -- CnLaw.Kernel.Syntax.Reference.CompetitionSearch
 #print axioms CnLaw.Syntax.NodeCompetition.OppositeAt.not_of_disjoint
 #print axioms CnLaw.Syntax.NodeCompetition.candidateIndexOfKeys_eq
