@@ -2538,6 +2538,23 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "savings_administration_regulation",
+      "title_zh": "储蓄管理条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 40,
+      "paragraphs": 47,
+      "items": 26,
+      "open_texture_articles": 15,
+      "open_texture_breakdown": {
+        "discretionaryMay": 13,
+        "indeterminateStandard": 1,
+        "reasonableScope": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "securities_futures_investment_consulting",
       "title_zh": "证券、期货投资咨询管理暂行办法",
       "norm_level": "adminRegulation",
@@ -2657,15 +2674,15 @@
     }
   ],
   "totals": {
-    "corpora_count": 169,
-    "articles": 6773,
+    "corpora_count": 170,
+    "articles": 6813,
     "unnumbered_sections": 10,
-    "paragraphs": 10269,
-    "items": 3986,
-    "open_texture_articles": 2302,
+    "paragraphs": 10316,
+    "items": 4012,
+    "open_texture_articles": 2317,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1551,
-    "in_scope_resolved_refs": 1551,
+    "resolved_refs": 1552,
+    "in_scope_resolved_refs": 1552,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,
