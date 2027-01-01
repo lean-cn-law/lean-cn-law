@@ -475,5 +475,17 @@
     ],
     "new_editions": [],
     "changes": []
+  },
+  {
+    "event_id": "auto_three_guarantees_2012_repeal",
+    "kind": "repeal",
+    "decided": "2021-07-22",
+    "effective": "2022-01-01",
+    "source_url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_6be7658b4a754005b6c6c25f137076ee.html",
+    "old_editions": [
+      "auto_three_guarantees_provisional_rules"
+    ],
+    "new_editions": [],
+    "changes": []
   }
 ]
