@@ -323,7 +323,9 @@ private def sportsScope21 (actor : ObjectId) (evidence : ObjectId → ObjectId �
   let [amod] := qs.filter (fun q => match q.role with | .participationQualification v => v.edge.relation == .amod | _ => false) | none
   let .participationQualification v := amod.role | none
   let action ← p.predicate.identity
-  return (kind,amod.read [(amod,evidence action p.target.identity v.edge.member.identity)])
+  let patient ← p.targetObject
+  let modifier ← v.edge.member.objectOnly
+  return (kind,amod.read [(amod,evidence action patient.identity modifier.identity)])
 #guard sportsScope21 state (fun act target style => if (act,target,style) == (id21 "runSports",id21 "sportsActivities",id21 "sportsMassParticipation") then .established else .negated) == some (.duty,.established)
 #guard (HistoricalCorpus.checkedSites inputs article21).isSome
 #guard (HistoricalCorpus.checkedSites inputs article21 (fun site index => if site.source.provision.paragraph == "1" then

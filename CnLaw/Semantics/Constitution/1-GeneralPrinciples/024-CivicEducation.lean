@@ -408,22 +408,25 @@ private def pathwayEvidence24 (e : Edition) (actor : ObjectId) (scope context : 
         (actual.qualifications.map (·.member.identity)).contains (id24 "urbanRuralApplicability") &&
         (actual.qualifications.map (·.member.identity)).contains (id24 "varyingCommunityScopes"))
       pure context
-    let hostAssignments := hostFacets.map fun k => (k,match k.role with
-      | .participationQualification q => qualify hostAct q.target.identity q.edge.member.identity
-      | _ => .undetermined)
-    let methodAssignments := facets.map fun k => (k,match k.role with
-      | .participationQualification q => qualify act q.target.identity q.edge.member.identity
-      | _ => .undetermined)
-    let facts := [(d.context,contextStatus),(d.method,conduct act method.target.identity),
+    let observeQualifier := fun operation (k : FactKey Nat) => (k,(show Option FactStatus from do
+      let .participationQualification q := k.role | none
+      let patient ← q.target.objectOnly
+      let member ← q.edge.member.objectOnly
+      return qualify operation patient.identity member.identity).getD .undetermined)
+    let hostAssignments := hostFacets.map (observeQualifier hostAct)
+    let methodAssignments := facets.map (observeQualifier act)
+    let patient ← method.targetObject
+    let facts := [(d.context,contextStatus),(d.method,conduct act patient.identity),
       (d.governing,.established)] ++ hostAssignments ++ methodAssignments
     let report ← d.report scope actor facts
     if act == id24 "promoteCivicTeaching" then
       let gov ← d.governing.qualifiedParticipationReport .established actor facts
-      education := education ++ (facets.filterMap fun k => match k.role with
-        | .participationQualification q => some (q.edge.member.identity,
-          FactStatus.all [scope,contextStatus,gov.applicability,gov.observed,d.method.read facts,k.read facts])
-        | _ => none)
-    else community := community ++ [(act,method.target.identity,report.applicability.and report.observed)]
+      let rows ← facets.mapM fun k => do
+        let .participationQualification q := k.role | none
+        let member ← q.edge.member.objectOnly
+        return (member.identity,FactStatus.all [scope,contextStatus,gov.applicability,gov.observed,d.method.read facts,k.read facts])
+      education := education ++ rows
+    else community := community ++ [(act,patient.identity,report.applicability.and report.observed)]
   return (community,education)
 private def all24 : ObjectId → ObjectId → ObjectId → FactStatus := fun _ _ _ => .established
 private def allActions24 : ObjectId → ObjectId → FactStatus := fun _ _ => .established

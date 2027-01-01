@@ -438,14 +438,15 @@ private def promotion19 (e : Edition) (actor : ObjectId) (observe : ObjectId →
   let actualRegion ← (query s `promotePutonghua.countrywide).toOption
   let actualInner ← (query s `promotePutonghua.commonUsage).toOption
   let actualTarget ← (query s `promotePutonghua.putonghua).toOption
-  guard (p.subject.identity == .object actor && p.target.occurrence == actualTarget.id && p.target.identity == id19 "putonghua" &&
+  guard (p.subject.identity == .object actor && p.target.occurrence == actualTarget.id && p.target.identity == .object (id19 "putonghua") &&
     q.actual.predicate.occurrence == actualInner.id && inner == id19 "commonUsage" && location.occurrence == actualRegion.id &&
     locationId == id19 "countrywide" && region.adposition.isNone && kind == .duty)
   let term ← (s.term `promotePutonghua.putonghuaTerm).toOption
   guard (term.spelling == "普通话")
   let wrong := {demand with role := .participation {p with relative := [{q with actual := {q.actual with obliques := []}}]}}
   guard (demand.read [(wrong,.established)] == .undetermined)
-  let report ← demand.participationReport .established [(demand,observe p.target.identity inner locationId)]
+  let patient ← p.targetObject
+  let report ← demand.participationReport .established [(demand,observe patient.identity inner locationId)]
   return (kind,report.observed)
 #guard HistoricalCorpus.supportedEditions.all fun e => promotion19 e state (fun _ _ _ => .established) == some (.duty,.established)
 #guard (promotion19 .enacted1982 ⟨"other"⟩ (fun _ _ _ => .established)).isNone
@@ -493,7 +494,7 @@ private def wider19 (actor : ObjectId) (scope : FactStatus) (who : ObjectId → 
   let demand ← (r.demands (0 : Nat) organizer).toOption
   let [event] := demand.performance | none
   let .participation p := event.role | none
-  guard (r.frame.modality == some .duty && p.predicate.identity == some (id19 "provideInstruction") && p.target.identity == id19 "instruction" && p.qualifiers.map (·.identity) == topics19)
+  guard (r.frame.modality == some .duty && p.predicate.identity == some (id19 "provideInstruction") && p.target.identity == .object (id19 "instruction") && p.qualifiers.map (·.identity) == topics19.map ObjectRef.object)
   let eligibility ← demand.eligibility.demands.mapM fun (_,key) => do
     let .qualifiedMembership provider category _ := key.role | none
     guard (provider == organizer && recipients19.contains category.identity)
@@ -501,7 +502,9 @@ private def wider19 (actor : ObjectId) (scope : FactStatus) (who : ObjectId → 
   let quals ← event.participationQualificationDemands
   let evidence ← quals.mapM fun q => do
     let .participationQualification actual := q.role | none
-    return (q,facet (id19 "provideInstruction") p.target.identity actual.edge.member.identity)
+    let patient ← p.targetObject
+    let member ← actual.edge.member.objectOnly
+    return (q,facet (id19 "provideInstruction") patient.identity member.identity)
   let ordinary ← [`widerEducation.expandFacilities,`widerEducation.removeIlliteracy].mapM fun name => do
     let v ← get name
     let frame ← v.predication.toOption

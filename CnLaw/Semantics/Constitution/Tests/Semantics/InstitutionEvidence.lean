@@ -1,5 +1,6 @@
 -- @audit-support
 import CnLaw.Kernel.Syntax.Tree.Relation
+import CnLaw.Kernel.Syntax.Tree.Safeguard
 import CnLaw.Kernel.Syntax.Tree.Quantity
 import CnLaw.Kernel.Entity.RelationEvidence
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
@@ -80,7 +81,9 @@ def selectedParticipationRows (inputs : List (Article Edition Label Bindings)) (
     keys.mapM fun k => do
       let .participation p := k.role | none
       guard (p.subject.identity == .object expectedActor && p.predicate.occurrence == hit.id && k.site == s.record.site)
-      return (kind,← p.predicate.identity,p.target.identity,p.qualifiers.map (·.identity))
+      let target ← p.targetObject
+      let qualifiers ← p.objectQualifications
+      return (kind,← p.predicate.identity,target.identity,qualifiers.map (·.member.identity))
   return rows.flatten
 def observedParticipationRows (inputs : List (Article Edition Label Bindings))
     (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
@@ -95,12 +98,14 @@ def observedParticipationRows (inputs : List (Article Edition Label Bindings))
     let rows ← keys.mapM fun k => do
       let .participation p := k.role | none
       let verb ← p.predicate.identity
+      let target ← p.targetObject
       let qs ← k.participationQualificationDemands
       let details ← qs.mapM fun q => do
         let .participationQualification value := q.role | none
-        return (q,facet verb p.target.identity value.edge.member.identity)
-      let report ← k.qualifiedParticipationReport scope actor ((k,performed verb p.target.identity) :: details)
-      return if onlyActor && .object actor != p.subject.identity then none else some (verb,p.target.identity,report.applicability.and report.observed)
+        let member ← value.edge.member.objectOnly
+        return (q,facet verb target.identity member.identity)
+      let report ← k.qualifiedParticipationReport scope actor ((k,performed verb target.identity) :: details)
+      return if onlyActor && .object actor != p.subject.identity then none else some (verb,target.identity,report.applicability.and report.observed)
     return rows.filterMap id
   return groups.flatten
 def selectedModalityAt (inputs : List (Article Edition Label Bindings))
@@ -117,5 +122,92 @@ def selectedPurposeAt (inputs : List (Article Edition Label Bindings))
   let s ← (db.atEdition (article.key owner) e).toOption
   let p ← (← (query s field).toOption).cursor.purposeFrame.toOption
   (p.demands 0 provider item).toOption
+
+/-- Independently expected work and interference identities on the exact selected source. -/
+def independenceBindings (inputs : List (Article Edition Label Bindings))
+    (article : Article Edition Label Bindings) (owner : Lean.Name) (work : ObjectId) : Option Bool := do
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
+  for e in HistoricalCorpus.supportedEditions do
+    let s0 ← (db.atEdition (article.key owner) e).toOption
+    let h0 ← (query s0 (owner ++ `work)).toOption
+    guard (h0.cursor.identity == some work)
+    guard ((query s0 (owner ++ `notDeclared)).toOption.isNone)
+    let h1 ← (query s0 (owner ++ `interference)).toOption
+    guard (h1.cursor.identity == some ⟨"cn.action.interfere"⟩)
+  return true
+
+/-- The same independent lawful-passive checks run against each distinct institution's
+actual selected source. The expected power is supplied by the caller, never decoded
+from the tested demand. Synthetic membership evidence remains test-only. -/
+def lawfulPassiveControl (inputs : List (Article Edition Label Bindings))
+    (article : Article Edition Label Bindings) (owner : Lean.Name) (power : ObjectId) : Option Bool := do
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
+  for edition in HistoricalCorpus.supportedEditions do
+    let selected ← (db.atEdition (article.key owner) edition).toOption
+    let exercise ← (query selected (owner ++ `exercise)).toOption
+    let receive ← (query selected (owner ++ `affected)).toOption
+    let composite ← (query selected (owner ++ `power)).toOption
+    let scope ← (exercise.cursor.lawfulPassiveScope receive.cursor).toOption
+    let prescription ← (query selected (owner ++ `prescriptionKind)).toOption
+    let statuteWord ← (query selected (owner ++ `statute)).toOption
+    let (legalMarker,nominal) ← scope.law.adposition .obl
+    let head ← nominal.nominalHead.toOption
+    guard (prescription.cursor.objectId.toOption == some ⟨"cn.qualifier.statutoryRule"⟩ &&
+      prescription.cursor.node.row.grammar.dependency == some .compound &&
+      (nominal.children.getD []).any (·.id == prescription.id) && head.id == statuteWord.id &&
+      legalMarker.binding.bind (·.meaning) == some (.legalBasis .sourceRequired))
+    guard (composite.cursor.identity == some power)
+    let window ← articlePreparedWindows.windowForReference? selected.ref
+    let event : DatedOccurrenceKey Nat := ⟨⟨"fixture.case"⟩,window.begins⟩
+    let holder : ObjectId := ⟨"fixture.holder"⟩
+    let actor : ObjectId := ⟨"fixture.actor"⟩
+    let statute : LawSource.Provision := ⟨.registered "fixture.law","v1",.ordinary 1,"1"⟩
+    let refs : List ObjectRef := [
+      .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩,
+      .category ⟨"cn.classification.organization"⟩ ⟨"prc.constitution.social_group"⟩,
+      .category ⟨"classification.identity"⟩ ⟨"cn.constitution.individual"⟩]
+    let demands ← refs.mapM fun ref => (scope.demands event holder actor ref statute).toOption
+    let states := [FactStatus.established,.negated,.undetermined]
+    let reading : CnLaw.LegalModel.ConceptReading := {
+      source := selected.record.site.source
+      methods := [.literal]
+      conclusion := "synthetic membership evidence"
+      scopeNote := "test only" }
+    let basis := CnLaw.LegalModel.PropertyBasis.recorded reading.source
+    let period : CnLaw.LegalModel.PropertyPeriod Nat := ⟨fun t => t == event.instant⟩
+    let life := fun who => CnLaw.Objects.RelationClaims.existenceRecord who who period basis true
+    for (ref,demand) in refs.zip demands do
+      let .category system kind := ref | none
+      let .category holderSystem holderKind := demand.holderClass | none
+      let evidence : CnLaw.Syntax.RelationClaims.EvidenceAt Nat := ⟨event.instant,
+        [⟨CnLaw.Objects.RelationClaims.classificationKey,[reading],[]⟩],
+        [life holder,life actor,
+          CnLaw.Objects.RelationClaims.classificationRecord holder holderSystem holder holderKind period basis true,
+          CnLaw.Objects.RelationClaims.classificationRecord actor system actor kind period basis true],fun _ _ => true⟩
+      let .statutoryPerformance _ _ actualHolder _ actualPower := demand.exercise.performance.role | none
+      guard (actualHolder == holder && actualPower == power &&
+        demand.infringement.site == selected.record.site)
+      let ask := demand.evaluate articlePreparedWindows evidence
+      -- All four three-valued inputs preserved: only an established lawful
+      -- exercise triggers this particular protection against interference.
+      for authority in states do
+        for applies in states do
+          for performed in states do
+            for infringement in states do
+              let lawful := [(demand.exercise.authority,authority),(demand.exercise.applicability,applies),
+                (demand.exercise.performance,performed)]
+              let report ← ask lawful [(demand.infringement,infringement)]
+              guard (report.interference == infringement && report.violation ==
+                (if authority == .established && applies == .established && performed == .established then
+                  infringement else .undetermined))
+      let lawful := [(demand.exercise.authority,.established),(demand.exercise.applicability,.established),
+        (demand.exercise.performance,.established)]
+      let wrongCase := { demand.infringement with
+        instanceId := { demand.infringement.instanceId with
+          occurrence := { event with event := ⟨"fixture.otherCase"⟩ } } }
+      let wrongActor := {demand.infringement with instanceId := {demand.infringement.instanceId with actor := holder}}
+      guard ([wrongCase,wrongActor].all (fun key => (ask lawful [(key,.established)]).any
+        (fun report => report.violation == .undetermined)))
+  return true
 
 end CnLaw.Semantics.Constitution.Tests.InstitutionEvidence

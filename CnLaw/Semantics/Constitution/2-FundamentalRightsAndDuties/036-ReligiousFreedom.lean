@@ -401,7 +401,8 @@ private def eventRoles36 (branch : ParticipationEvidence) : Option (ObjectId × 
     | _,_ => none
   let act ← related.predicate.identity
   let item ← related.object
-  return (branch.target.identity,act,item.identity)
+  let patient ← branch.targetObject
+  return (patient.identity,act,item.identity)
 private def sourceBans36 (coercing : Bool) (scope : FactStatus)
     (classify : ObjectRef → FactStatus) (event : ParticipationEvidence → FactStatus) : Option FactStatus := do
   let rows ← actualBans36 .enacted1982 coercing defaultCase
@@ -428,7 +429,7 @@ private def positionalBan36 (coercing : Bool)
     let branchIds := rows.filterMap (fun r => (r.clausalContent.orElse (fun _ => r.relative.head?.map (·.actual))).map (·.predicate.occurrence))
     let ids := rows.map (·.subject.identity) |>.eraseDups
     rows.length == 6 && branchIds.eraseDups.length == 2 && ids == [.object stateOrgan,.object socialGroup,individual] &&
-    rows.all (fun r => r.predicate.identity == some (if coercing then id36 "coercion" else id36 "discrimination") && r.target.identity == citizen) &&
+    rows.all (fun r => r.predicate.identity == some (if coercing then id36 "coercion" else id36 "discrimination") && r.target.identity == .object citizen) &&
     (rows.filter (fun r => (r.clausalContent.orElse (fun _ => r.relative.head?.map (·.actual))).any (·.negation.isSome))).length == 3
 #guard (show Option Bool from do
   let db ← (HistoricalCorpus.registryFor inputs36).toOption
@@ -516,27 +517,30 @@ private def independenceSource36 (scope : FactStatus)
   let keys ← independenceKeys36 .amended2018 ⟨"event"⟩
   let rows ← keys.mapM fun key => do
     let .participation actual := key.role | none
-    guard (actual.role == .thematic .agent && actual.target.asReference == actual.subject && actual.participant.identity == .object (id36 "foreignForce") &&
+    guard (actual.role == .thematic .agent && actual.target == actual.subject && actual.participant.identity == .object (id36 "foreignForce") &&
       actual.nominalAction.any (·.identity == id36 "domination") &&
-      actual.nominalQualifications.any (fun q => q.governor == actual.target.occurrence && q.member.identity == religion) &&
-      actual.nominalQualifications.any (fun q => q.governor == actual.participant.occurrence && q.member.identity == id36 "foreignCharacter"))
+      actual.nominalQualifications.any (fun q => q.governor == actual.target.occurrence && q.member.identity == .object religion) &&
+      actual.nominalQualifications.any (fun q => q.governor == actual.participant.occurrence && q.member.identity == .object (id36 "foreignCharacter")))
     return (scope.and (targetEvidence actual)).and (controlEvidence actual)
   return FactStatus.any rows).getD .undetermined
 private def independenceFor36 (scope : FactStatus) (evidence : ObjectId → FactStatus) :=
-  independenceSource36 scope (fun p => evidence p.target.identity)
+  independenceSource36 scope (fun p => (p.targetObject.map (fun t => evidence t.identity)).getD .undetermined)
     (fun p => match p.participant.identity with
       | .object actor => (evidence actor).and ((p.nominalAction.map (fun a => evidence a.identity)).getD .undetermined)
       | _ => .undetermined)
 private def independenceOn36 (scope : FactStatus) (outside target : ObjectId)
     (classify : ObjectId → ObjectId → ObjectId → FactStatus)
     (control : ObjectId → ObjectId → ObjectId → FactStatus) :=
-  independenceSource36 scope (fun p => FactStatus.all ((p.nominalQualifications.filter (·.governor == p.target.occurrence)).map fun q => classify target p.target.identity q.member.identity))
-    (fun p =>
-      let foreign := (p.nominalQualifications.filter (·.governor == p.participant.occurrence)).map (·.member.identity)
-      match p.participant.identity with
-      | .object actor => (FactStatus.all (foreign.map (classify outside actor))).and
-          ((p.nominalAction.map (fun a => control outside target a.identity)).getD .undetermined)
-      | _ => .undetermined)
+  independenceSource36 scope (fun p => (show Option FactStatus from do
+    let patient ← p.targetObject
+    let qualifiers ← p.objectQualifications
+    return FactStatus.all ((qualifiers.filter (·.governor == p.target.occurrence)).map fun q => classify target patient.identity q.member.identity)).getD .undetermined)
+    (fun p => (show Option FactStatus from do
+      let qualifiers ← p.objectQualifications
+      let foreign := (qualifiers.filter (·.governor == p.participant.occurrence)).map (·.member.identity)
+      let .object actor := p.participant.identity | none
+      return (FactStatus.all (foreign.map (classify outside actor))).and
+        ((p.nominalAction.map (fun a => control outside target a.identity)).getD .undetermined)).getD .undetermined)
 private def cited36 {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId} {selected : Selected db key}
     (c : Cursor selected) (spelling : String) : Bool := (show Option Bool from do
   let [name] := c.node.row.grammar.references.filterMap (fun link => match link with | .exported n => some n | _ => none) | none
@@ -597,9 +601,9 @@ private def protectionQueries (normal actual : FactStatus) (actualTarget : Objec
     guard (frame.modality == some .duty)
     let [key] ← (frame.participationDemands witnessActivity).toOption | none
     let .participation row := key.role | none
-    guard (row.target.identity == id36 "activity" && row.nominalQualifications.any (fun q => q.member.identity == id36 "normal" && q.governor == row.target.occurrence))
+    guard (row.target.identity == .object (id36 "activity") && row.nominalQualifications.any (fun q => q.member.identity == .object (id36 "normal") && q.governor == row.target.occurrence))
     let scope := FactStatus.ofBool (row.subject.identity == .object party)
-    let domain := FactStatus.ofBool (row.nominalQualifications.any (fun q => q.member.identity == classifiedDomain))
+    let domain := FactStatus.ofBool (row.nominalQualifications.any (fun q => q.member.identity == .object classifiedDomain))
     let legal := normalPlan36 scope domain normal
     let status := if .object party == row.subject.identity && actualTarget == witnessActivity then actual else FactStatus.negated
     let report ← key.participationReport legal [(key,status)]
@@ -852,10 +856,10 @@ example (scope person means disruption harm impedance : FactStatus) :
 #guard HistoricalCorpus.supportedEditions.all fun edition => (independenceKeys36 edition ⟨"event"⟩).any fun keys =>
   let rows := keys.filterMap fun key => match key.role with | .participation e => some e | _ => none
   (rows.map (·.subject.identity)) == [.object (id36 "religiousGroup"),.object (id36 "religiousAffair")] && rows.all (fun row =>
-    row.role == .thematic .agent && row.target.asReference == row.subject &&
+    row.role == .thematic .agent && row.target == row.subject &&
     row.participant.identity == .object (id36 "foreignForce") && row.nominalAction.any (·.identity == id36 "domination") &&
-    row.nominalQualifications.any (fun q => q.governor == row.target.occurrence && q.member.identity == religion) &&
-    row.nominalQualifications.any (fun q => q.governor == row.participant.occurrence && q.member.identity == id36 "foreignCharacter"))
+    row.nominalQualifications.any (fun q => q.governor == row.target.occurrence && q.member.identity == .object religion) &&
+    row.nominalQualifications.any (fun q => q.governor == row.participant.occurrence && q.member.identity == .object (id36 "foreignCharacter")))
 #guard HistoricalCorpus.supportedEditions.all fun edition => (show Option Bool from do
   let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let source ← (db.atEdition (article36.key `coercionAndDiscrimination) edition).toOption

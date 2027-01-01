@@ -312,7 +312,7 @@ private def check : Bool := (show Option Bool from do
   let [parcel,building] := plan.members | none
   let .participation p := parcel.participation.role | none
   let .participation b := building.participation.role | none
-  guard (p.target.identity == oid "parcel" && b.target.identity == oid "building" &&
+  guard (p.target.identity == .object (oid "parcel") && b.target.identity == .object (oid "building") &&
     p.target.occurrence == (← field s `authorize.parcel).id &&
     b.target.occurrence == (← field s `authorize.building).id)
   let facts : Observations Nat := [(parcel.basis,.established),(parcel.participation,.established),
@@ -614,7 +614,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
   let [second] ← (b.participationDemands (0 : Nat)).toOption | none
   let .participation p := first.role | none
   let .participation q := second.role | none
-  guard (p.target == whole1 && q.target == whole2 && p.clausalRole == some .xcomp &&
+  guard (p.target == whole1.asReference && q.target == whole2.asReference && p.clausalRole == some .xcomp &&
     q.clausalRole == some .xcomp && p.predicate.identity == some (oid "whole.organize") &&
     q.predicate.identity == some (oid "whole.encourage") &&
     p.subject.occurrence == (← field s `duties.authority).id && p.subject == q.subject)

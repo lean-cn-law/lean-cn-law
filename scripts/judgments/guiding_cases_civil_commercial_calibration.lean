@@ -130,13 +130,13 @@ private def native965Checks : Bool := (show Option Bool from do
   guard (actor == person && accept.identity == some ⟨"cn.action.accept"⟩ &&
     who == person && who' == person && bypassActor == person && contractActor == person &&
     trade.predicate.identity == some ⟨"cn.action.use"⟩ && trade.predicate == service.predicate &&
-    trade.target.identity == ⟨"cn.civilCode.tradingOpportunity"⟩ &&
-    service.target.identity == ⟨"cn.civilCode.mediationService"⟩ &&
+    trade.target.identity == .object ⟨"cn.civilCode.tradingOpportunity"⟩ &&
+    service.target.identity == .object ⟨"cn.civilCode.mediationService"⟩ &&
     trade.relative.length == 1 && trade.relative == service.relative &&
     trade.relative.all (fun rel => rel.actual.subject.any (·.identity == ⟨"cn.civilCode.broker"⟩) &&
       rel.actual.predicate.identity == some ⟨"cn.action.provide"⟩) &&
-    bypass.target.identity == ⟨"cn.civilCode.broker"⟩ &&
-    contract.target.identity == ⟨"cn.civilCode.contract"⟩ &&
+    bypass.target.identity == .object ⟨"cn.civilCode.broker"⟩ &&
+    contract.target.identity == .object ⟨"cn.civilCode.contract"⟩ &&
     contract.manner.any (·.identity == ⟨"cn.action.directly"⟩))
   let evaluate := fun values => rule.activeStatus ((keys.map Prod.snd).zip values)
   let bound ← (d.sourcePlan.bind keys).toOption

@@ -266,7 +266,7 @@ private def rightsDemand33 {T : Type} (edition : Edition) (event : T) : Option (
     let keys ← (p.participationDemands event).toOption
     let [key] := keys | none
     let .participation actual := key.role | none
-    guard (actual.subject.identity == .object state && actual.target.identity == humanRight && actual.predicate.occurrence == h.id)
+    guard (actual.subject.identity == .object state && actual.target.identity == .object humanRight && actual.predicate.occurrence == h.id)
     return key
   return rows
 #guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999].all (fun e => (rightsDemand33 e (⟨"event"⟩ : ObjectId)).isNone)
@@ -325,7 +325,7 @@ private def termCheck33 (owner field : Lean.Name) (spelling : String) (exported 
 #guard recognition ⟨"not-PRC"⟩ citizen .established (fun _ => .established) == .negated
 
 private def responsibility (party action : ObjectId) (scope : FactStatus) (evidence : ObjectId → FactStatus) :=
-  (rightsRows33 party scope (fun frame => if frame.predicate.identity == some action then evidence frame.target.identity else .negated)).map (fun rows => FactStatus.any (rows.map Prod.snd))
+  (rightsRows33 party scope (fun frame => if frame.predicate.identity == some action then (frame.targetObject.map (fun target => evidence target.identity)).getD .undetermined else .negated)).map (fun rows => FactStatus.any (rows.map Prod.snd))
 #guard responsibility (state) (id33 "respectHumanRights") .established
   (fun key => if key == (humanRight) then .established else .negated) == some .established
 #guard responsibility (state) (id33 "protectHumanRights") .established
@@ -449,7 +449,7 @@ private def humanFacts (second : FactStatus) := (show Option (List (ObjectId × 
   let keys ← rightsDemand33 .amended2018 recorded
   let facts ← keys.mapM fun k => do
     let .participation actual := k.role | none
-    guard (actual.subject.identity == .object state && actual.target.identity == humanRight)
+    guard (actual.subject.identity == .object state && actual.target.identity == .object humanRight)
     return (k,if actual.predicate.identity == some (id33 "respectHumanRights") then .established else second)
   let wrong ← rightsDemand33 .amended2018 {recorded with holder := recognizedPerson}
   let wrongClaim ← rightsDemand33 .amended2018 {recorded with claim := ⟨"other.claim"⟩}

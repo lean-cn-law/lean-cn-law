@@ -123,8 +123,8 @@ private def actual45 (e : Edition) : Bool := (show Option Bool from do
     subject := ⟨subject.id,.object ⟨"cn.constitution.citizen"⟩⟩
     role := .thematic .source
     participant := ⟨stateNode.id,.object ⟨"cn-prc"⟩⟩
-    target := ⟨target.id,⟨"cn.constitution.art45.assistance"⟩⟩
-    nominalQualifications := [⟨target.id,qualifier.id,.nmod,⟨qualifier.id,⟨"cn.constitution.art45.material"⟩⟩,none⟩]
+    target := ⟨target.id,.object ⟨"cn.constitution.art45.assistance"⟩⟩
+    nominalQualifications := [⟨target.id,qualifier.id,.nmod,⟨qualifier.id,.object ⟨"cn.constitution.art45.material"⟩⟩,none⟩]
     beneficiary := some person }
   guard (a.position.kind == .right && a.subject.isNone && d.plan.inputs == [citizen,ageKey,sickKey,lostKey] &&
     m.occurrence == a.position.holder.id && m.role == .membership person ⟨"cn-prc"⟩ ⟨"cn.constitution.citizen"⟩ &&
@@ -160,8 +160,8 @@ private def actual45 (e : Edition) : Bool := (show Option Bool from do
   let facts := (wrong.demands ++ wrongEvent.demands).map (fun (_,k) => (k,FactStatus.established))
   let [wrongState,wrongSociety] ← (a.participantConduct other person .source).toOption | none
   let [wrongPersonState,wrongPersonSociety] ← (a.participantConduct event other .source).toOption | none
-  let wrongTarget := {state with role := .participation {expected with target := {expected.target with identity := other}}}
-  let wrongQualifier := {state with role := .participation {expected with nominalQualifications := [⟨target.id,qualifier.id,.nmod,⟨qualifier.id,other⟩,none⟩]}}
+  let wrongTarget := {state with role := .participation {expected with target := {expected.target with identity := .object other}}}
+  let wrongQualifier := {state with role := .participation {expected with nominalQualifications := [⟨target.id,qualifier.id,.nmod,⟨qualifier.id,.object other⟩,none⟩]}}
   let wrongRole := {state with role := .participation {expected with role := .thematic .goal}}
   let wrongPredicate := {state with role := .participation {expected with predicate :=
     {expected.predicate with occurrence := verb.id+1}}}
@@ -300,7 +300,7 @@ private def actualRelative43 (e : Edition) : Bool := (show Option Bool from do
     ([d1Other,d2Other,r1Other,r2Other].map (fun k => k.participationReport scope facts)) ==
       List.replicate 4 (some ⟨scope,.undetermined⟩))
   let wrongActor := {d1 with role := .participation {dr with subject := {dr.subject with identity := .object other}}}
-  let wrongTarget := {d1 with role := .participation {dr with target := {dr.target with identity := other}}}
+  let wrongTarget := {d1 with role := .participation {dr with target := {dr.target with identity := .object other}}}
   let wrongRelative := {d1 with role := .participation {dr with relative := [cq]}}
   let wrongQual := {r1 with role := .participation {rw with nominalQualifications := rl.nominalQualifications}}
   let acl ← Cursor.at? s rq.actual.clause
@@ -466,11 +466,11 @@ private def actualDisability45 (e : Edition) : Bool := (show Option Bool from do
     c.role == .state person citizenId && le.target.occurrence == labor.id &&
     ve.target.occurrence == life.id && de.target.occurrence == education.id &&
     de.subject.occurrence == state.id && dsoe.subject.occurrence == society.id &&
-    de.beneficiary == some person && de.qualifiers == [l.source] &&
+    de.beneficiary == some person && de.qualifiers == [l.source.asReference] &&
     (f.participationDemands event).toOption.isNone)
   let [edge] := de.nominalQualifications | none
   let source ← Cursor.at? s edge.attachment
-  guard (edge.governor == education.id && edge.member == l.source && edge.relation == .nmod &&
+  guard (edge.governor == education.id && edge.member == l.source.asReference && edge.relation == .nmod &&
     source.node.row.grammar.distribution == .distributive &&
     source.node.start ≤ citizen.id && citizen.id < source.id)
   let wrongScope := {ds with role := .participation {de with nominalQualifications :=

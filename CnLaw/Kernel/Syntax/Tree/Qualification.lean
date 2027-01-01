@@ -2051,54 +2051,95 @@ private def Cursor.declaredParticipantRole (c : Cursor s) (role : ArgumentStruct
 private def BoundTarget.nominalAgents {Frame : Type} (target : BoundTarget s Frame) : List (Cursor s) :=
   target.nominalAttachments.filter (fun attachment => attachment.declaredParticipantRole .agent)
 
+private def Cursor.referenceMembers (nominal : Cursor s) :
+    Except Failure (List (SourceObjectOccurrence ObjectRef × List (SourceQualificationOccurrence ObjectRef))) := do
+  let groups ← nominal.nominalGroupReferenceQualifications
+  let rows ← groups.mapM fun member => do
+    unless member.head.identity != .unidentified && member.qualifiers.relative.isEmpty &&
+      member.qualifiers.nominal.all (fun edge => edge.referring.isNone && edge.member.identity != .unidentified) do
+      throw .missingEvidence
+    return (member.head,member.qualifiers.nominal)
+  unless !rows.isEmpty do throw .missingEvidence
+  return rows
+
 private def nominalThemes (frame : Predication s) :
-    Except Failure (Option (List (SourceObjectOccurrence × List SourceQualificationOccurrence))) := do
+    Except Failure (Option (List (SourceObjectOccurrence ObjectRef × List (SourceQualificationOccurrence ObjectRef)))) := do
   if frame.subject.declaredParticipantRole .theme then
-    return some (← frame.subject.nominalGroupQualifications)
+    return some (← frame.subject.referenceMembers)
   return none
+
+/-- The existing nominal reader emits each direct member followed by its
+actual nested qualification edges. Split these checked edges by their same
+source governor, so a different member of an actor group cannot become a
+premise of this actor's participation. -/
+private def nominalAgentGroups (patient : SourceObjectOccurrence) (attachment : Cursor s)
+    (edges : List (SourceQualificationOccurrence ObjectRef)) :
+    Except Failure (List (SourceObjectOccurrence ObjectRef × List (SourceQualificationOccurrence ObjectRef))) := do
+  let mut groups := []
+  for edge in edges do
+    if edge.governor == patient.occurrence && edge.attachment == attachment.id && edge.relation == .nmod then
+      unless edge.member.identity != .unidentified do throw .missingEvidence
+      groups := (edge.member,[edge]) :: groups
+    else
+      let (member,prior) :: rest := groups | throw .wrongSource
+      unless prior.any (fun parent => parent.member.occurrence == edge.governor) do throw .wrongSource
+      groups := (member,prior ++ [edge]) :: rest
+  unless !groups.isEmpty do throw .missingEvidence
+  return groups.reverse
 
 private def BoundTarget.participationUsing {Frame : Type} [TargetFrame s Frame] (target : BoundTarget s Frame)
     (op : SourcePredicateOccurrence) (actors : List (SourceObjectOccurrence ObjectRef)) (event : T)
     (beneficiary : Option ObjectId) (manners : List SourceObjectOccurrence)
     (condition : Option (OwnedNominalCondition s) := none)
-    (preparedThemes : Option (List (SourceObjectOccurrence × List SourceQualificationOccurrence)) := none) : Except Failure (List (FactKey T)) := do
+    (preparedThemes : Option (List (SourceObjectOccurrence ObjectRef × List (SourceQualificationOccurrence ObjectRef))) := none) : Except Failure (List (FactKey T)) := do
   if target.hasCollectiveNominalAttachment then throw .missingEvidence
   let patient ← target.head.objectOccurrence
-  let mut qualifications := []
-  let mut relative := []
-  for attachment in target.nominalAttachments do
-    if condition.any (fun verified => verified.owns target.head.id attachment.id) then continue
-    if attachment.node.row.grammar.dependency == some .acl then
-      for clause in ← attachment.relativePredications do
-        relative := relative ++ [← clause.relativeQualification]
-    else
-      qualifications := qualifications ++ (← nominalQualificationEdges
-        (attachment.id - attachment.node.start + 1) patient.occurrence attachment condition)
-  let groups := if relative.isEmpty then [[]] else relative.map (fun q => [q])
-  let nominalAgents := target.nominalAgents
   let subject := TargetFrame.subject (s := s) target.frame
-  if subject.any (fun actor => actor.declaredParticipantRole .theme) then
-    let [attachment] := nominalAgents | throw .wrongSource
+  let agentScope ← if subject.any (fun actor => actor.declaredParticipantRole .theme) then do
+    let [attachment] := target.nominalAgents | throw .wrongSource
     unless attachment.node.row.grammar.adjunction &&
         attachment.node.row.grammar.dependency == some .nmod && condition.isNone do throw .wrongSource
-    let [agentEdge] := qualifications.filter (fun edge =>
-      edge.governor == patient.occurrence && edge.attachment == attachment.id &&
-      edge.relation == .nmod) | throw .wrongSource
-    let actor := agentEdge.member
+    pure (some attachment)
+  else pure none
+  let mut qualifications : List (SourceQualificationOccurrence ObjectRef) := []
+  let mut relatives := []
+  let mut selectedAgents : Option (Nat × List (SourceObjectOccurrence ObjectRef × List (SourceQualificationOccurrence ObjectRef))) := none
+  for attachment in target.nominalAttachments do
+    if condition.any (fun verified => verified.owns target.head.id attachment.id) then continue
+    if agentScope.any (fun scope => scope.id == attachment.id) then
+      let parts ← nominalQualificationEdgesUsing Cursor.referenceOccurrence
+        (attachment.id - attachment.node.start + 1) patient.occurrence attachment
+      unless parts.relative.isEmpty && parts.nominal.all (fun edge => edge.referring.isNone && edge.member.identity != .unidentified) do
+        throw .missingEvidence
+      let groups ← nominalAgentGroups patient attachment parts.nominal
+      selectedAgents := some (qualifications.length,groups)
+    else if attachment.node.row.grammar.dependency == some .acl then
+      for clause in ← attachment.relativePredications do
+        relatives := relatives ++ [← clause.relativeQualification]
+    else
+      let edges ← nominalQualificationEdges (attachment.id - attachment.node.start + 1) patient.occurrence attachment condition
+      qualifications := qualifications ++ edges.map SourceQualificationOccurrence.asReference
+  let groups := if relatives.isEmpty then [[]] else relatives.map (fun q => [q])
+  if agentScope.isSome then
+    let some (position,agents) := selectedAgents | throw .missingEvidence
     let themes ← match preparedThemes with
       | some rows => pure rows
       | none => do
         let some actor := subject | throw .wrongSource
-        actor.nominalGroupQualifications
-    return groups.flatMap fun clause => themes.map fun (theme,themeQualifiers) =>
-      ⟨s.record.site,theme.occurrence,event,.participation {
-        predicate := op, subject := theme.asReference, role := .thematic .agent,
-        participant := actor.asReference, target := theme, nominalQualifications := qualifications ++ themeQualifiers,
-        beneficiary, relative := clause, manner := manners, nominalAction := some patient }⟩
+        actor.referenceMembers
+    unless !themes.isEmpty do throw .missingEvidence
+    return groups.flatMap fun clause => themes.flatMap fun (theme,themeQualifiers) =>
+      agents.map fun (actor,agentQualifiers) =>
+        ⟨s.record.site,theme.occurrence,event,.participation {
+          predicate := op, subject := theme, role := .thematic .agent,
+          participant := actor, target := theme,
+          nominalQualifications := qualifications.take position ++ agentQualifiers ++ qualifications.drop position ++ themeQualifiers,
+          beneficiary, relative := clause, manner := manners, nominalAction := some patient }⟩
   unless actors.all (·.identity != .unidentified) do throw .missingEvidence
   return groups.flatMap fun clause => actors.map fun actor => ⟨s.record.site,target.member.id,event,.participation {
     predicate := op, subject := actor, role := .grammaticalSubject,
-    participant := actor, target := patient, nominalQualifications := qualifications, beneficiary, relative := clause, manner := manners }⟩
+    participant := actor, target := patient.asReference, nominalQualifications := qualifications,
+    beneficiary, relative := clause, manner := manners }⟩
 
 /-- The ordinary conditional matrix owns one actual grammatical actor
 and a single marked subordinate condition. Do not infer control from any
@@ -2549,20 +2590,10 @@ category, without turning its classification identity into an individual.
 Nominal qualification keys still require verified concrete nominal edges. -/
 private def Cursor.participatingActors (actor : Cursor s) :
     Except Failure (List (SourceObjectOccurrence ObjectRef × List SourceQualificationOccurrence)) := do
-  let groups ← actor.nominalGroupReferenceQualifications
-  groups.mapM fun member => do
-    unless member.head.identity != .unidentified && member.qualifiers.relative.isEmpty &&
-      member.qualifiers.nominal.all (fun edge => edge.referring.isNone) do throw .missingEvidence
-    let edges ← member.qualifiers.nominal.mapM fun edge => do
-      let some actual := edge.member.objectOnly | throw .missingEvidence
-      let occurrence : SourceQualificationOccurrence :=
-        { governor := edge.governor
-          attachment := edge.attachment
-          relation := edge.relation
-          member := actual
-          referring := edge.referring }
-      return occurrence
-    return (member.head,edges)
+  let members ← actor.referenceMembers
+  members.mapM fun (member,edges) => do
+    let some concrete := edges.mapM SourceQualificationOccurrence.objectOnly | throw .missingEvidence
+    return (member,concrete)
 
 /-- Observe each actual commanded or otherwise governed clausal argument
 under one actual matrix event and its overt thematic actor. No lexical
@@ -2623,7 +2654,7 @@ private def PredicateContent.wholeClausalParticipation (frame : PredicateContent
   let op ← frame.predicate.predicateOccurrence
   return actors.map fun (subject,qualifications) => ⟨s.record.site,actual.occurrence,event,.participation {
     predicate := op, subject, participant := subject, role := .grammaticalSubject,
-    target := actual, nominalQualifications := qualifications, beneficiary, clausalRole := some role }⟩
+    target := actual.asReference, nominalQualifications := qualifications.map SourceQualificationOccurrence.asReference, beneficiary, clausalRole := some role }⟩
 
 /-- Common evidence entry for an ordinary transitive predicate or for
 one explicitly bound patient of a clausal complement. The actual matrix
@@ -2654,7 +2685,8 @@ def PredicateContent.participationDemands (frame : PredicateContent s) (event : 
     return actors.map fun (actual,actorQualifications) =>
       (⟨s.record.site,p.predicate.id,event,.participation {
         predicate := op,subject := actual,role := .grammaticalSubject,participant := actual,
-        target := subject,nominalQualifications := actorQualifications ++ patientQualifications ++ objectQualifications,
+        target := subject.asReference,nominalQualifications :=
+          (actorQualifications ++ patientQualifications ++ objectQualifications).map SourceQualificationOccurrence.asReference,
         beneficiary,clausalContent := some content}⟩ : FactKey T)
   return rows.flatten
 
@@ -2749,7 +2781,8 @@ def QualifiedProvisionMembers.reports [DecidableEq T] (p : QualifiedProvisionMem
     let .participation evidence := member.participation.role | none
     let report ← member.participation.qualifiedParticipationReport
       (force.and (member.basis.read facts)) actor facts
-    return (evidence.target.identity,report)
+    let target ← evidence.targetObject
+    return (target.identity,report)
 
 /-- This is a selected, unconditional statutory member scope. A marked
 condition has its own plan and cannot silently become an independent norm. -/
@@ -2773,9 +2806,11 @@ def Predication.prepareQualifiedProvisionMembers (frame : Predication s) (event 
     for key in keys do
       let .participation evidence := key.role | throw .wrongSource
       let some actor := evidence.subject.objectOnly | throw .missingEvidence
+      let some actual := evidence.targetObject | throw .missingEvidence
+      let some qualifiers := evidence.objectQualifications | throw .missingEvidence
       let source : SourcePredicationEvidence := {
         subject := some actor, predicate := evidence.predicate,
-        target := evidence.target, qualifications := evidence.nominalQualifications }
+        target := actual, qualifications := qualifiers }
       let basis ← scope.adjunctObservationKey source event
       members := members ++ [⟨key,basis⟩]
   return ⟨kind,members⟩
@@ -2877,7 +2912,8 @@ def RecipientDemand.qualificationReports [DecidableEq T] (d : RecipientDemand T)
       let applicable := match p.subject.identity with
         | .object expected => FactStatus.ofBool (expected == actor)
         | _ => .undetermined
-      return (q.edge.member.identity,scope.and (applicable.and
+      let member ← q.edge.member.objectOnly
+      return (member.identity,scope.and (applicable.and
         (eligible.and (k.read facts))))
   return groups.flatten
 
@@ -3100,7 +3136,8 @@ def AscribedAction.participantConduct (a : AscribedAction s) (event : T)
     let participant ← (← member.nominalHead).referenceOccurrence
     unless subject.identity != .unidentified && participant.identity != .unidentified do throw .missingEvidence
     return ⟨s.record.site,member.id,event,.participation {
-      predicate, subject, role := .thematic role, participant, target, nominalQualifications := qualifications.flatten, beneficiary := some person }⟩
+      predicate, subject, role := .thematic role, participant, target := target.asReference,
+      nominalQualifications := qualifications.flatten.map SourceQualificationOccurrence.asReference, beneficiary := some person }⟩
 
 /-- Keep the independently sourced applicability and performance even
 when the rule does not apply. -/

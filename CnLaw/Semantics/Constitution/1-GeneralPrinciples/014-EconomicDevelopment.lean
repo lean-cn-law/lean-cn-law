@@ -427,7 +427,7 @@ private def productivity14 (e : Edition) : Bool := (show Option Bool from do
         let wrongRelative := {key with role := .participation {demand with relative := []}}
         guard (key.read [(wrongRelative,.established)] == .undetermined)
       let qualifiers ← key.participationQualificationDemands
-      guard (demand.subject.identity == .object state14 && demand.target.identity == target &&
+      guard (demand.subject.identity == .object state14 && demand.target.identity == .object target &&
         demand.predicate.identity == some actId)
       let facts := (key :: qualifiers).map (fun k => (k,FactStatus.established))
       let some good := key.qualifiedParticipationReport .established state14 facts | none

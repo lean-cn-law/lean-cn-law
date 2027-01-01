@@ -293,9 +293,9 @@ private def measures48 (e : Edition) (name : Lean.Name) (a b : FactStatus) : Opt
     let demands ← (p.participationDemands (0 : Nat)).toOption
     demands.mapM fun d => do
       let .participation actual := d.role | none
-      guard (actual.subject.identity == .object state && actual.qualifiers.map (·.identity) == [id48 "women"] &&
-        (name == `protection || actual.target.identity == id48 "cadres"))
-      let member ← if name == `protection then some actual.target.identity else actual.predicate.identity
+      guard (actual.subject.identity == .object state && actual.qualifiers.map (·.identity) == [.object (id48 "women")] &&
+        (name == `protection || actual.target.identity == .object (id48 "cadres")))
+      let member ← if name == `protection then actual.targetObject.map (·.identity) else actual.predicate.identity
       let value := if [id48 "womenRights",id48 "training"].contains member then a else b
       let report ← d.participationReport .established [(d,value)]
       guard (report.applicability == .established)

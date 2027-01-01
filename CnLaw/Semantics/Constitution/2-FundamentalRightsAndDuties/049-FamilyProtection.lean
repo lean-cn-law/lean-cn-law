@@ -299,11 +299,11 @@ private def familyDemands49 (edition : Edition) (event : ObjectId) : Option (Lis
   guard (p.modality == some .duty)
   let actual ← keys.mapM fun key => do
     let .participation evidence := key.role | none
-    guard (evidence.predicate.occurrence == h.id && evidence.subject == evidence.target.asReference &&
+    guard (evidence.predicate.occurrence == h.id && evidence.subject == evidence.target &&
       evidence.participant.occurrence == agent.id && evidence.participant.identity == .object state &&
       evidence.role == .thematic .agent && evidence.nominalAction.any (fun a => a.occurrence == action.id && a.identity == id49 "protection") &&
       evidence.nominalQualifications.any (fun edge => edge.governor == action.id && edge.member.occurrence == agent.id))
-    return evidence.target.identity
+    return (← evidence.targetObject).identity
   guard (actual == protected49)
   return keys
 #guard HistoricalCorpus.supportedEditions.all fun e => (familyDemands49 e event49).isSome
@@ -314,8 +314,9 @@ private def nativeFamily49 (event : ObjectId) (scope : FactStatus) (actor : Obje
     let .participation evidence := key.role | none
     let .object provider := evidence.participant.identity | none
     let due := scope.and (actor provider)
-    let report ← key.participationReport due [(key,observed event provider evidence.target.identity)]
-    return (some evidence.target.identity,report.applicability,report.observed)
+    let target ← evidence.targetObject
+    let report ← key.participationReport due [(key,observed event provider target.identity)]
+    return (some target.identity,report.applicability,report.observed)
 #guard nativeFamily49 event49 .established state49
     (fun e s t => (state49 s).and (known49 (e == event49 && t == (id49 "mother")))) ==
   some (protected49.map fun t => (some t, .established, known49 (t == (id49 "mother"))))

@@ -44,7 +44,7 @@ formalized_article article136
 end CnLaw.Semantics.Constitution.ProcuratorialIndependence
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Tree.Safeguard
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -65,88 +65,9 @@ private def sourceChecks : Bool := Id.run do
 
 #guard sourceChecks
 
-private def actualBindings : Option Bool := do
-  let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [article1,article2,article3,article136]).toOption
-  for e in supportedEditions do
-    let s0 ← (db.atEdition (article136.key `procuratorateIndependence) e).toOption
-    let h0 ← (query s0 `procuratorateIndependence.work).toOption
-    guard (h0.cursor.identity == some ⟨"cn.constitution.procuratorialWork"⟩)
-    guard ((query s0 `procuratorateIndependence.notDeclared).toOption.isNone)
-    let s1 ← (db.atEdition (article136.key `procuratorateIndependence) e).toOption
-    let h1 ← (query s1 `procuratorateIndependence.interference).toOption
-    guard (h1.cursor.identity == some ⟨"cn.action.interfere"⟩)
-    guard ((query s1 `procuratorateIndependence.notDeclared).toOption.isNone)
-  return true
-
-#guard actualBindings == some true
--- One shared lawful-passive model also applies to this actual organ.
--- Dated actor/class/authority evidence is synthetic and independent.
-private def lawfulPassiveControl : Option Bool := do
-  let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [article1,article2,article3,RuleOfLaw.article5,article136]).toOption
-  for edition in supportedEditions do
-    let selected ← (db.atEdition (article136.key `procuratorateIndependence) edition).toOption
-    let exercise ← (query selected `procuratorateIndependence.exercise).toOption
-    let receive ← (query selected `procuratorateIndependence.affected).toOption
-    let composite ← (query selected `procuratorateIndependence.power).toOption
-    let scope ← (exercise.cursor.lawfulPassiveScope receive.cursor).toOption
-    let prescription ← (query selected `procuratorateIndependence.prescriptionKind).toOption
-    let statuteWord ← (query selected `procuratorateIndependence.statute).toOption
-    let (legalMarker,nominal) ← scope.law.adposition .obl
-    let head ← nominal.nominalHead.toOption
-    guard (prescription.cursor.objectId.toOption == some ⟨"cn.qualifier.statutoryRule"⟩ &&
-      prescription.cursor.node.row.grammar.dependency == some .compound &&
-      (nominal.children.getD []).any (·.id == prescription.id) && head.id == statuteWord.id &&
-      legalMarker.binding.bind (·.meaning) == some (.legalBasis .sourceRequired))
-    guard (composite.cursor.identity == some ⟨"cn.constitution.procuratorialPower"⟩)
-    let window ← articlePreparedWindows.windowForReference? selected.ref
-    let event : DatedOccurrenceKey Nat := ⟨⟨"fixture.case"⟩,window.begins⟩
-    let holder : ObjectId := ⟨"fixture.holder"⟩
-    let actor : ObjectId := ⟨"fixture.actor"⟩
-    let statute : LawSource.Provision := ⟨.registered "fixture.law","v1",.ordinary 1,"1"⟩
-    let refs : List ObjectRef := [
-      .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩,
-      .category ⟨"cn.classification.organization"⟩ ⟨"prc.constitution.social_group"⟩,
-      .category ⟨"classification.identity"⟩ ⟨"cn.constitution.individual"⟩]
-    let demands ← refs.mapM fun ref => (scope.demands event holder actor ref statute).toOption
-    let states := [FactStatus.established,.negated,.undetermined]
-    let reading : CnLaw.LegalModel.ConceptReading := {source := selected.record.site.source,
-      methods := [.literal],conclusion := "synthetic membership evidence",scopeNote := "test only"}
-    let basis := CnLaw.LegalModel.PropertyBasis.recorded reading.source
-    let period : CnLaw.LegalModel.PropertyPeriod Nat := ⟨fun t => t == event.instant⟩
-    let life := fun who => CnLaw.Objects.RelationClaims.existenceRecord who who period basis true
-    for (ref,demand) in refs.zip demands do
-      let .category system kind := ref | none
-      let .category holderSystem holderKind := demand.holderClass | none
-      let evidence : CnLaw.Syntax.RelationClaims.EvidenceAt Nat := ⟨event.instant,
-        [⟨CnLaw.Objects.RelationClaims.classificationKey,[reading],[]⟩],
-        [life holder,life actor,
-          CnLaw.Objects.RelationClaims.classificationRecord holder holderSystem holder holderKind period basis true,
-          CnLaw.Objects.RelationClaims.classificationRecord actor system actor kind period basis true],fun _ _ => true⟩
-      let .statutoryPerformance _ _ actualHolder _ actualPower := demand.exercise.performance.role | none
-      guard (actualHolder == holder && actualPower == ⟨"cn.constitution.procuratorialPower"⟩ &&
-        demand.infringement.site == selected.record.site)
-      let ask := demand.evaluate articlePreparedWindows evidence
-      -- All four three-valued inputs preserved: only an established lawful
-      -- exercise triggers this particular protection against interference.
-      for authority in states do
-        for applies in states do
-          for performed in states do
-            for infringement in states do
-              let lawful := [(demand.exercise.authority,authority),(demand.exercise.applicability,applies),
-                (demand.exercise.performance,performed)]
-              let report ← ask lawful [(demand.infringement,infringement)]
-              guard (report.interference == infringement && report.violation ==
-                (if authority == .established && applies == .established && performed == .established then
-                  infringement else .undetermined))
-      let lawful := [(demand.exercise.authority,.established),(demand.exercise.applicability,.established),
-        (demand.exercise.performance,.established)]
-      let wrongCase := {demand.infringement with instanceId := {demand.infringement.instanceId with
-        occurrence := {event with event := ⟨"fixture.otherCase"⟩}}}
-      let wrongActor := {demand.infringement with instanceId := {demand.infringement.instanceId with actor := holder}}
-      guard ([wrongCase,wrongActor].all (fun key => (ask lawful [(key,.established)]).any
-        (fun report => report.violation == .undetermined)))
-  return true
-
-#guard lawfulPassiveControl == some true
+#guard Tests.InstitutionEvidence.independenceBindings [article1,article2,article3,article136]
+  article136 `procuratorateIndependence ⟨"cn.constitution.procuratorialWork"⟩ == some true
+#guard Tests.InstitutionEvidence.lawfulPassiveControl [article1,article2,article3,RuleOfLaw.article5,article136]
+  article136 `procuratorateIndependence ⟨"cn.constitution.procuratorialPower"⟩ == some true
 end CheckArticle136
 CNLAW-END-TESTS -/

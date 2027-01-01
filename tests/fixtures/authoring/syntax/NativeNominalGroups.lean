@@ -115,8 +115,8 @@ private def check (e : Edition) : Bool := (show Option Bool from do
   for obs in observations do
     let .participation p := obs.role | none
     let direct := p.nominalQualifications.filter (·.governor == p.target.occurrence)
-    guard ((direct.filter (·.relation == .nmod)).map (·.member.identity) == categories e &&
-      (direct.filter (·.relation == .amod)).map (·.member.identity) == [oid "lawful"])
+    guard ((direct.filter (·.relation == .nmod)).map (·.member.identity) == (categories e).map ObjectRef.object &&
+      (direct.filter (·.relation == .amod)).map (·.member.identity) == [.object (oid "lawful")])
   let bad ← selectedEdit s (fun _ row =>
     if row.grammar.dependency == some .amod && row.grammar.adjunction then
       {row with grammar.dependency := some .obj} else row)
@@ -219,10 +219,10 @@ private def check : Bool := (show Option Bool from do
   let .participation a := assets.role | none
   let .participation b := records.role | none
   let .participation c := notice.role | none
-  guard (a.target.identity == oid "assets" && b.target.identity == oid "records" &&
-    c.target.identity == oid "notice" && c.relative.isEmpty &&
+  guard (a.target.identity == .object (oid "assets") && b.target.identity == .object (oid "records") &&
+    c.target.identity == .object (oid "notice") && c.relative.isEmpty &&
     a.relative == b.relative && a.relative.length == 1 &&
-    a.qualifiers.map (·.identity) == [oid "public"] && b.qualifiers.isEmpty)
+    a.qualifiers.map (·.identity) == [.object (oid "public")] && b.qualifiers.isEmpty)
   let [relative] := a.relative | none
   guard (relative.actual.predicate.identity == some (oid "serve") &&
     relative.actual.subject.isNone && relative.actual.object.map (·.identity) == some (oid "people"))
@@ -531,10 +531,10 @@ private def check : Bool := (show Option Bool from do
     | .participation p => some (p.subject.identity,p.predicate.identity,p.target.identity)
     | _ => none
   guard ((a ++ b).map payload ==
-    [some (.object (oid "agency"),some (oid "maintain"),oid "parks"),
-     some (.object (oid "community"),some (oid "maintain"),oid "parks"),
-     some (.object (oid "agency"),some (oid "repair"),oid "roads"),
-     some (.object (oid "community"),some (oid "repair"),oid "roads")])
+    [some (.object (oid "agency"),some (oid "maintain"),.object (oid "parks")),
+     some (.object (oid "community"),some (oid "maintain"),.object (oid "parks")),
+     some (.object (oid "agency"),some (oid "repair"),.object (oid "roads")),
+     some (.object (oid "community"),some (oid "repair"),.object (oid "roads"))])
   let facts := [(p1,.established),(r2,.negated)]
   let reports ← ([p1,p2,r1,r2].zip [.negated,.negated,.established,.established]).mapM
     (fun (k,scope) => k.participationReport scope facts)
@@ -586,7 +586,7 @@ private def check : Bool := (show Option Bool from do
   for key in keys do
     let .participation p := key.role | none
     let [rel] := p.relative | none
-    guard (p.target.identity == oid "facilities" &&
+    guard (p.target.identity == .object (oid "facilities") &&
       rel.actual.subject.map (·.identity) == some (oid "workers") &&
       p.predicate.identity.isNone)
     positions := positions ++ [(p.target.occurrence,rel.actual.predicate.occurrence,
@@ -1381,7 +1381,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
     let .adjunctObservation actual source := row.basis.role | none
     guard (source.meaning == .atomic (.legalBasis .sourceRequired) && source.nominal.occurrence == basis.id &&
       source.qualifications.any (fun edge => edge.member.occurrence == statute.id) &&
-      actual.predicate.occurrence == main.id && actual.target == value.target &&
+      actual.predicate.occurrence == main.id && actual.target.asReference == value.target &&
       value.nominalQualifications.any (fun edge => edge.member.occurrence == citizen.id) &&
       plan.accepts row.participation)
   let observe := fun citizenFact privateFact basisFact propertyFact claimFact => do
@@ -1390,12 +1390,12 @@ private def check (e : Edition) : Bool := (show Option Bool from do
       let .participation value := row.participation.role | none
       let qualifiers ← row.participation.participationQualificationDemands
       facts := facts ++ [(row.basis,basisFact),(row.participation,
-        if value.target.identity == propertyId then propertyFact else claimFact)]
+        if value.target.identity == .object propertyId then propertyFact else claimFact)]
       for q in qualifiers do
         let .participationQualification edge := q.role | none
-        let status := if edge.edge.member.identity == citizenId then citizenFact
-          else if edge.edge.member.identity == privateId then privateFact
-          else if edge.edge.member.identity == ⟨"fixture.qualified.asset"⟩ then .established
+        let status := if edge.edge.member.identity == .object citizenId then citizenFact
+          else if edge.edge.member.identity == .object privateId then privateFact
+          else if edge.edge.member.identity == .object ⟨"fixture.qualified.asset"⟩ then .established
           else .negated
         facts := facts ++[(q,status)]
     return facts
@@ -1462,7 +1462,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
     guard (alternatives.all (fun edges =>
       !plan.accepts {member.participation with role := .participation {evidence with nominalQualifications := edges}}))
     let otherClaim ← otherPlan.members.find? (fun member =>
-      match member.participation.role with | .participation p => p.target.identity == claimId | _ => false)
+      match member.participation.role with | .participation p => p.target.identity == .object claimId | _ => false)
     let .participation newEvidence := otherClaim.participation.role | none
     let forged := {newEvidence with nominalQualifications := newEvidence.nominalQualifications ++ [nested]}
     let forgedKey := {otherClaim.participation with role := .participation forged}
@@ -1532,3 +1532,78 @@ private def typedNorm : SourcePayloadBinding := ⟨none,some k,none,some (.modal
 #guard (reconcileReferencePayload identityOnly wrongSystem).toOption == some wrongSystem
 #guard wrongSystem.referent != category.referent
 end ExplicitCategoryReference
+
+namespace ReferenceAwarePassiveParticipation
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization AuthoringFixtureSupport
+edition_family for registered "reference-aware-passive" titled "Reference-aware passive evidence" where
+  enacted ("initial", 20260101)
+  amended ("later", 20270101)
+formalized_article fixture retained_from .enactedinitial where
+  | S protection source 1 "1"
+    | NOUN .nsubj model themeRole : ArgumentStructure.ThetaRole := .theme
+      | NOUN "licensees" => model holder : ObjectRef := (.category ⟨"fixture.holderSystem"⟩ ⟨"fixture.licensee"⟩)
+    | VERB
+      | AUX "not" .aux => model prohibition : NKind := .prohibition
+      | VERB "suffer" => model affected : ObjectId := ⟨"fixture.suffer"⟩
+      | NOUN .obj
+        | NOUN .adjunction .nmod model agentRole : ArgumentStructure.ThetaRole := .agent
+          | NOUN
+            | NOUN "councils" => model councils : ObjectRef := (.category ⟨"fixture.actorSystem"⟩ ⟨"fixture.council"⟩)
+            | CCONJ "or"
+            | NOUN .conj
+              | ADJ "local" .amod => model locality : ObjectId := ⟨"fixture.local"⟩
+              | NOUN "groups" => model groups : ObjectRef := (.category ⟨"fixture.actorSystem"⟩ ⟨"fixture.group"⟩)
+            | CCONJ "or"
+            | NOUN "someone" .conj => model person : ObjectRef := (.object ⟨"fixture.person"⟩)
+          | PART "'s" .case
+        | NOUN "interference" => model interference : ObjectId := ⟨"fixture.interference"⟩
+
+private def check : Option Bool := do
+  let key := fixture.key `protection
+  let db ← archive [fixture] editionFamily.reference? articleOrdinals.editions
+    (fun k _ => if k == key then some (1,"1","licenseesnotsuffercouncilsorlocalgroupsorsomeone'sinterference") else none)
+  let holderRef := ObjectRef.category (oid "holderSystem") (oid "licensee")
+  let expected : List ObjectRef := [.category (oid "actorSystem") (oid "council"),
+    .category (oid "actorSystem") (oid "group"),.object (oid "person")]
+  let mut byEdition := []
+  for e in articleOrdinals.editions do
+    let s ← (db.atEdition key e).toOption
+    let holder ← field s `protection.holder
+    let agent ← field s `protection.agentRole
+    let action ← field s `protection.interference
+    let locality ← field s `protection.locality
+    let nodes ← [`protection.councils,`protection.groups,`protection.person].mapM (field s)
+    let [_,localNode,_] := nodes | none
+    let verb ← field s `protection.affected
+    let frame ← verb.predication.toOption
+    let keys ← (frame.participationDemands (1 : Nat)).toOption
+    guard (keys.length == expected.length && keys.eraseDups.length == expected.length)
+    for ((fact,node),ref) in (keys.zip nodes).zip expected do
+      let .participation actual := fact.role | none
+      guard (fact.site == s.record.site && actual.subject == ⟨holder.id,holderRef⟩ &&
+        actual.target == actual.subject && actual.targetObject.isNone &&
+        actual.participant == ⟨node.id,ref⟩ && actual.role == .thematic .agent &&
+        actual.nominalAction == some ⟨action.id,oid "interference"⟩)
+      let [direct] := actual.nominalQualifications.filter (·.governor == action.id) | none
+      guard (direct.attachment == agent.id && direct.member == actual.participant && direct.relation == .nmod &&
+        actual.nominalQualifications.length == (if node.id == localNode.id then 2 else 1) &&
+        (actual.nominalQualifications.any (fun q => q.governor == node.id && q.member.occurrence == locality.id)) ==
+          (node.id == localNode.id))
+      let qualifications ← fact.participationQualificationDemands
+      guard (qualifications.length == actual.nominalQualifications.length &&
+        fact.read [(fact,.established)] == .established && fact.read [] == .undetermined &&
+        fact.read ((keys.filter (· != fact)).map (fun k => (k,.established))) == .undetermined)
+      if let .category system kind := ref then
+        let wrongSystem := {fact with role := .participation {actual with participant :=
+          {actual.participant with identity := .category (oid "wrongSystem") kind}}}
+        let wrongKind := {fact with role := .participation {actual with participant :=
+          {actual.participant with identity := .category system (oid "wrongKind")}}}
+        let wrongConcrete := {fact with role := .participation {actual with participant :=
+          {actual.participant with identity := .object kind}}}
+        guard ([wrongSystem,wrongKind,wrongConcrete].all (fun other => fact.read [(other,.established)] == .undetermined))
+    byEdition := byEdition ++ [keys]
+  let [old,current] := byEdition | none
+  return old.length == current.length && current.all (fun k =>
+    k.read (old.map (fun previous => (previous,.established))) == .undetermined)
+#guard check == some true
+end ReferenceAwarePassiveParticipation

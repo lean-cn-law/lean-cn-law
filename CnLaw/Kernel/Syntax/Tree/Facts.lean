@@ -92,6 +92,12 @@ def SourceQualificationOccurrence.asReference (q : SourceQualificationOccurrence
     SourceQualificationOccurrence ObjectRef :=
   ⟨q.governor,q.attachment,q.relation,q.member.asReference,q.referring⟩
 
+/-- A concrete-only consumer must establish the actual object rather than
+using the identity of a classification as an object. -/
+def SourceQualificationOccurrence.objectOnly (q : SourceQualificationOccurrence ObjectRef) :
+    Option SourceQualificationOccurrence := do
+  return ⟨q.governor,q.attachment,q.relation,← q.member.objectOnly,q.referring⟩
+
 /-- An actual governing predicate and its observed clausal argument.
 The overt thematic participant is not a manufactured grammatical subject.
 Case parties are distinct from source actor identities or categories. -/
@@ -112,8 +118,8 @@ structure ParticipationEvidence where
   subject : SourceObjectOccurrence ObjectRef
   role : ParticipationRole
   participant : SourceObjectOccurrence ObjectRef
-  target : SourceObjectOccurrence
-  nominalQualifications : List SourceQualificationOccurrence
+  target : SourceObjectOccurrence ObjectRef
+  nominalQualifications : List (SourceQualificationOccurrence ObjectRef)
   beneficiary : Option ObjectId
   relative : List SourceRelativeQualification := []
   manner : List SourceObjectOccurrence := []
@@ -128,8 +134,15 @@ structure ParticipationEvidence where
 
 /-- A projection for inspecting members; the evidence stores only the
 actual edges, not a second independently modifiable list. -/
-def ParticipationEvidence.qualifiers (p : ParticipationEvidence) : List SourceObjectOccurrence :=
+def ParticipationEvidence.qualifiers (p : ParticipationEvidence) : List (SourceObjectOccurrence ObjectRef) :=
   p.nominalQualifications.map (·.member)
+
+def ParticipationEvidence.targetObject (p : ParticipationEvidence) : Option SourceObjectOccurrence :=
+  p.target.objectOnly
+
+def ParticipationEvidence.objectQualifications (p : ParticipationEvidence) :
+    Option (List SourceQualificationOccurrence) :=
+  p.nominalQualifications.mapM SourceQualificationOccurrence.objectOnly
 
 /-- A participation qualification names actual occurrences of the overall
 predicate, subject, participant and target, as well as the exact qualifier
@@ -139,9 +152,9 @@ structure ParticipationQualification where
   subject : SourceObjectOccurrence ObjectRef
   participant : SourceObjectOccurrence ObjectRef
   role : ParticipationRole
-  target : SourceObjectOccurrence
+  target : SourceObjectOccurrence ObjectRef
   beneficiary : Option ObjectId
-  edge : SourceQualificationOccurrence
+  edge : SourceQualificationOccurrence ObjectRef
   deriving DecidableEq
 
 /-- The subject may be unexpressed. No concrete actor is inferred from
@@ -446,7 +459,7 @@ def FactKey.participationQualificationDemands (key : FactKey T) : Option (List (
   let .participation p := key.role | none
   let qualifications := p.nominalQualifications ++ p.manner.map (fun member =>
     { governor := p.predicate.occurrence, attachment := member.occurrence,
-      relation := .advmod, member })
+      relation := .advmod, member := member.asReference })
   return qualifications.map fun edge =>
     ⟨key.site,edge.member.occurrence,key.instanceId,.participationQualification {
       predicate := p.predicate, subject := p.subject, participant := p.participant,
