@@ -326,6 +326,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.TextPosition.resolveValidity_unverified_digest
 -- CnLaw.Kernel.Source.TextPosition.Address
 #print axioms CnLaw.PinnedRef.validIn_sound
+#print axioms CnLaw.TextPosition.existsInStatutes_eq_any
 #print axioms CnLaw.TextPosition.ofLoc_hasPath
 #print axioms CnLaw.TextPosition.ofPath_hasPath
 -- CnLaw.Kernel.Syntax.Artifact.Codec

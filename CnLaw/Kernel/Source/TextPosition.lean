@@ -93,8 +93,8 @@ theorem resolveValidityWith_determined_sound
       have hexStruct :
           ∃ statute ∈ statutes, statute.id = p.corpusId ∧
             ∃ sec ∈ statute.sections, sec.articleId = p.article ∧ sec.hasPath p.path = true := by
-        unfold existsInStatutes at hex
-        simp only [List.isSome_find?, List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at hex
+        rw [existsInStatutes_eq_any] at hex
+        simp only [List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at hex
         rcases hex with ⟨statute, hstMem, hstId, sec, hsecMem, hsecArt, hsecPath⟩
         exact ⟨statute, hstMem, hstId, sec, hsecMem, hsecArt, hsecPath⟩
       have hprov := TemporalValidity.resolveProvisionWith_determined_sound h

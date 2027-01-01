@@ -81,6 +81,13 @@ def existsInStatutes (statutes : List Statute) (p : TextPosition) : Bool :=
     st.id == p.corpusId &&
       (st.sections.find? (fun sec => sec.articleId == p.article && sec.hasPath p.path)).isSome)).isSome
 
+/-- Searching for a witness preserves the existential test, including for duplicate IDs. -/
+theorem existsInStatutes_eq_any (statutes : List Statute) (p : TextPosition) :
+    p.existsInStatutes statutes =
+      statutes.any (fun st => st.id == p.corpusId &&
+        st.sections.any (fun sec => sec.articleId == p.article && sec.hasPath p.path)) := by
+  simp only [existsInStatutes, List.isSome_find?]
+
 /-- Check both verbatim text digest verification and structural existence in `statutes`. -/
 def verifiedIn (digestFor : String → Option String) (statutes : List Statute)
     (p : TextPosition) : Bool :=
