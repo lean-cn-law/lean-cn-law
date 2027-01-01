@@ -5,6 +5,7 @@ from pathlib import Path
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -535,6 +536,26 @@ def primary_env(folder, parallel):
     return env
 
 
+def verified_core_matrix(lane, sha, env):
+    """Consume only the required official aggregate of this exact run attempt."""
+    approved = env.get("APPROVED_CORE_MATRIX_SHA", "")
+    if not approved:
+        if env.get("CORE_MATRIX_IDENTITY"):
+            raise ValueError("unexpected Core regression receipt")
+        return False
+    run_id, attempt = env.get("GITHUB_RUN_ID", ""), env.get("GITHUB_RUN_ATTEMPT", "")
+    if (lane != "core" or env.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
+            or env.get("GITHUB_REPOSITORY") != "lean-cn-law/lean-cn-law"
+            or not re.fullmatch(r"[0-9a-f]{40}", sha)
+            or env.get("GITHUB_SHA") != sha or approved != sha
+            or not run_id.isdigit() or not attempt.isdigit()
+            or env.get("CORE_MATRIX_RESULT") != "success"
+            or env.get("CORE_MATRIX_IDENTITY") != f"{run_id}:{attempt}:{sha}"
+            or env.get("CNLAW_CORE_RESIDENT_REQUEST") == "true"):
+        raise ValueError("missing or foreign exact Core regression fulfillment")
+    return True
+
+
 def run(lane, script, sha, *, offline=False):
     if (not script.strip() and not offline) or not sha:
         raise ValueError("A primary verification command and a commit are required")
@@ -552,7 +573,15 @@ def run(lane, script, sha, *, offline=False):
     # Validate it once in the stationary primary tree before taking a copy.
     # Gate readiness is evaluated on the original cache as before and cannot
     # overlap this writer. A failed preparation is a real test failure.
+    matrix_verified = verified_core_matrix(lane, sha, os.environ)
     gate_ready = parallel_gates(lane)
+    if matrix_verified:
+        with tempfile.TemporaryDirectory(prefix="pr-gates-") as gates:
+            subprocess.run(["bash", "-eo", "pipefail", "-c", script], cwd=ROOT,
+                           check=True, env=primary_env(gates, gate_ready))
+        phase("primary-core", started)
+        print("core and independently verified shards (0, 2) passed", flush=True)
+        return
     core_resident = None
     if lane == "core" and os.environ.get("CNLAW_CORE_RESIDENT_REQUEST") == "true":
         # No concurrent private regression workers or other primary compiler

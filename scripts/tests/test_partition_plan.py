@@ -77,40 +77,48 @@ class PartitionTests(unittest.TestCase):
     rows.assert_called_once_with(['Shared'])
     file.write_bytes(b'changed')
     with self.assertRaisesRegex(ValueError,'common build output changed'):trial.verify_restored_projects(rec)
- def test_core_primary_script_is_exact_original_gate(self):
+ def test_required_core_consumes_only_exact_verified_matrix_and_runs_original_proof(self):
+  import os
+  from contextlib import ExitStack
+  sha="a"*40
+  env=dict(GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_REPOSITORY="lean-cn-law/lean-cn-law",
+           GITHUB_RUN_ID="2",GITHUB_RUN_ATTEMPT="3",GITHUB_SHA=sha,
+           APPROVED_CORE_MATRIX_SHA=sha,CORE_MATRIX_RESULT="success",CORE_MATRIX_IDENTITY=f"2:3:{sha}")
+  ci=national.ci
+  self.assertTrue(ci.verified_core_matrix("core",sha,env))
+  self.assertFalse(ci.verified_core_matrix("core",sha,{}))
+  for key,value in (("GITHUB_EVENT_NAME","pull_request"),("GITHUB_REPOSITORY","fork/repo"),
+                    ("GITHUB_SHA","b"*40),("APPROVED_CORE_MATRIX_SHA","b"*40),
+                    ("CORE_MATRIX_RESULT","skipped"),("CORE_MATRIX_RESULT","failure"),
+                    ("CORE_MATRIX_IDENTITY",""),("CORE_MATRIX_IDENTITY",f"2:2:{sha}"),
+                    ("CORE_MATRIX_IDENTITY",f"9:3:{sha}"),("CORE_MATRIX_IDENTITY","2:3:"+"b"*40),
+                    ("CNLAW_CORE_RESIDENT_REQUEST","true")):
+   with self.assertRaises(ValueError):ci.verified_core_matrix("core",sha,dict(env,**{key:value}))
+  with self.assertRaises(ValueError):ci.verified_core_matrix("national",sha,env)
+  with self.assertRaises(ValueError):ci.verified_core_matrix("core",sha,{"CORE_MATRIX_IDENTITY":env["CORE_MATRIX_IDENTITY"]})
   workflow=(national.ROOT/".github/workflows/ci.yml").read_text(encoding="utf-8")
   marker="          python3 scripts/verification/run_ci_workers.py core <<'CHECKS'\n"
-  body=workflow.split(marker,1)[1].split("          CHECKS\n",1)[0]
-  expected="\n".join(line[10:] for line in body.splitlines())
-  script=national.core_primary_script(workflow)
-  self.assertEqual(script,expected)
+  self.assertEqual(workflow.count(marker),1)
+  script="\n".join(line[10:] for line in workflow.split(marker,1)[1].split("          CHECKS\n",1)[0].splitlines())
   for command in ("python3 scripts/verify_all.py --stage core-proofs",'python3 scripts/verification/check_architecture_imports.py --base "$base"','python3 scripts/check_semantics_conformance.py --base "$base"'):
    self.assertIn(command,script)
-  for invalid in (workflow.replace(marker,"",1),workflow+marker,
-                  workflow.replace("          CHECKS\n\n      - name: Verify independent-layer coverage", "          BROKEN\n\n      - name: Verify independent-layer coverage",1),
-                  workflow.replace("  verify:\n","  wrong:\n",1)):
-   with self.assertRaises(ValueError):national.core_primary_script(invalid)
-  packets=[P("producer"),P("left"),P("right")]
-  with patch.object(national,"read_plan",return_value={"exact":True}), patch.object(national,"install_seed") as seed, patch.object(national.ci,"primary_env",return_value={}), patch.object(national.trial,"git",return_value=workflow.encode()), patch.object(national.subprocess,"run") as run:
-   national.primary(P("plan"),None,"core",packets,lane="core",left_common=P("left-parent"),right_common=P("right-parent"))
-   seed.assert_not_called()
-   self.assertEqual(run.call_count,2)
-   self.assertEqual(run.call_args_list[0].args[0][1:],["scripts/verification/partition_trial.py","assemble","producer","left","right","--left-common","left-parent","--right-common","right-parent"])
-   self.assertEqual(run.call_args.args[0],["bash","-eo","pipefail","-c",expected])
-   self.assertEqual(run.call_args.kwargs["env"],{"NEEDS_BROWSER_TESTS":"true","TRANSITION":""})
-   self.assertTrue(all(call.kwargs["check"] for call in run.call_args_list))
+  with ExitStack() as stack:
+   stack.enter_context(patch.dict(os.environ,env,clear=True))
+   stack.enter_context(patch.object(ci.subprocess,"check_output",return_value=sha+"\n"))
+   stack.enter_context(patch.object(ci,"parallel_gates",return_value=False))
+   stack.enter_context(patch.object(ci,"primary_env",return_value={}))
+   run=stack.enter_context(patch.object(ci.subprocess,"run"))
+   omitted=[stack.enter_context(patch.object(ci,n)) for n in ("prepare_regressions","checkout","seed_lake","run_regressions")]
+   ci.run("core",script,sha)
+   run.assert_called_once_with(["bash","-eo","pipefail","-c",script],cwd=ci.ROOT,check=True,env={})
+   for item in omitted:item.assert_not_called()
    run.reset_mock()
-   run.side_effect=RuntimeError("stock receipt rejected")
-   with self.assertRaisesRegex(RuntimeError,"stock receipt rejected"):
-    national.primary(P("plan"),None,"core",packets,lane="core")
-   self.assertEqual(run.call_count,1);seed.assert_not_called()
-   run.side_effect=None;run.reset_mock()
-   with patch.object(national.trial,"git",return_value=(workflow+"\n").encode()):
-    with self.assertRaisesRegex(ValueError,"differs from reviewed"):national.primary(P("plan"),None,"core",packets,lane="core")
-   for stage,lane,other,parts in (("core","national",P("seed"),None),("national","core",None,packets),("norm-verify","core",None,packets),
-                                  ("core","core",P("seed"),packets),("core","core",None,None),("core","core",None,packets[:2])):
-    with self.assertRaises(ValueError):national.primary(P("plan"),other,stage,parts,lane=lane)
-   seed.assert_not_called();run.assert_not_called()
+   with patch.dict(os.environ,{"CORE_MATRIX_IDENTITY":""}):
+    with self.assertRaises(ValueError):ci.run("core",script,sha)
+   run.assert_not_called()
+   for item in omitted:item.assert_not_called()
+  with patch.object(national,"read_plan",return_value={}),self.assertRaises(ValueError):
+   national.primary(P("plan"),P("seed"),"core",lane="core")
  def test_core_matrix_lane_identity_and_receipts_fail_closed(self):
   # Real current test discovery is the oracle. No fixed law or fixture count.
   cases=national.discover()
@@ -134,10 +142,10 @@ class PartitionTests(unittest.TestCase):
    with self.assertRaises(ValueError):national.rr.verify_matrix_receipts(cases,matrix,ident,items)
   with self.assertRaises(ValueError) as rejected:trial.assert_identity({"abi":{},"qualification_lane":"national"},{"abi":{},"qualification_lane":"core"},"common","common")
   self.assertNotIsInstance(rejected.exception,trial.PartitionABIIncompatible)
-  jobs=[dict(name=n,run_id=2,head_sha=ident["commit"],status="completed",conclusion="success") for n in ("Core trial seed","Core trial primary proofs")]
-  national.verify_core_primary_jobs(jobs,ident)
-  for bad in (jobs[:1],jobs+[jobs[0]], [jobs[0],dict(jobs[1],head_sha="f"*40)], [jobs[0],dict(jobs[1],conclusion="failure")], [jobs[0],dict(jobs[1],run_id=8)]):
-   with self.assertRaises(ValueError):national.verify_core_primary_jobs(bad,ident)
+  job=dict(name="Core trial seed",run_id=2,head_sha=ident["commit"],status="completed",conclusion="success")
+  national.verify_core_seed_job([job],ident)
+  for bad in ([],[job,job],[dict(job,head_sha="f"*40)],[dict(job,conclusion="failure")],[dict(job,run_id=8)]):
+   with self.assertRaises(ValueError):national.verify_core_seed_job(bad,ident)
  def test_primary_stage_routes_preserve_all_original_checks(self):
   commands={"national":["python3 scripts/verify_all.py --stage national",
                         "python3 scripts/verify_coverage.py --audit-independent --layer national --no-base --reuse-local-package-build"],

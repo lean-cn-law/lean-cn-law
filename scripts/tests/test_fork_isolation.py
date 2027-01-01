@@ -139,7 +139,7 @@ class ForkIsolationTests(unittest.TestCase):
         partition_jobs = {"partition_producer", "partition_left", "partition_right"}
         national_jobs = {"national_trial_seed", "national_trial_primary", "national_trial_workers",
                          "national_trial_aggregate", "national_trial_normverify"}
-        core_jobs = {"core_trial_seed", "core_trial_primary", "core_trial_workers", "core_trial_aggregate"}
+        core_jobs = {"core_trial_seed", "core_trial_workers", "core_trial_aggregate"}
         self.assertEqual(set(jobs), {"verify", "verify-national", "report-sync-results", "history_qualification"} | partition_jobs | national_jobs | core_jobs)
         history = jobs["history_qualification"]
         self.assertEqual(re.findall(r"(?m)^    if: (.+)$", history),
@@ -167,8 +167,6 @@ class ForkIsolationTests(unittest.TestCase):
             gate = f"github.event_name == 'workflow_dispatch' && inputs.{lane}_matrix_ab_sha != ''"
             if name.endswith("_aggregate"):
                 gate = "always() && " + gate
-            if name == "core_trial_primary":
-                gate += " && inputs.partition_ab_sha == inputs.core_matrix_ab_sha"
             if name == "national_trial_normverify":
                 gate = "always() && !cancelled() && " + gate + " && needs.national_trial_seed.result == 'success'"
             self.assertEqual(re.findall(r"(?m)^    if: (.+)$", body), [gate])
@@ -193,11 +191,17 @@ class ForkIsolationTests(unittest.TestCase):
             self.assertIn("--lane core", jobs[job])
             self.assertIn("APPROVED_PARTITION_SHA: ${{ inputs.core_matrix_ab_sha }}", jobs[job])
             self.assertNotIn("national-trial-", jobs[job])
-        core = jobs["core_trial_primary"]
-        self.assertIn("needs: [core_trial_seed, partition_producer, partition_left, partition_right]", core)
-        self.assertIn("--primary-stage core --lane core --partition", core)
-        self.assertNotIn("core-trial-seed-", core)
-        self.assertNotIn("--optional-core-seed", core)
+        # Required Core retains its original same-run partition transport and
+        # proofs; only exact official regression fulfillment replaces its own
+        # duplicate 0/2 worker launch, never a fork/ordinary run.
+        core = jobs["verify"]
+        self.assertIn("needs: [partition_producer, partition_left, partition_right, core_trial_aggregate]", core)
+        self.assertEqual(core.count("run_ci_workers.py core <<'CHECKS'"),1)
+        self.assertIn("APPROVED_CORE_MATRIX_SHA: ${{ inputs.core_matrix_ab_sha }}",core)
+        self.assertIn("CORE_MATRIX_RESULT: ${{ needs.core_trial_aggregate.result }}",core)
+        self.assertIn("CORE_MATRIX_IDENTITY: ${{ needs.core_trial_aggregate.outputs.identity }}",core)
+        self.assertIn("python3 scripts/verify_all.py --stage core-proofs",core)
+        self.assertNotIn("core-trial-seed-",core)
         for owner in ("producer", "left", "right"):
             self.assertIn(f"needs.partition_{owner}.outputs.artifact_id", core)
             self.assertIn(f"needs.partition_{owner}.outputs.artifact_digest", core)
@@ -207,35 +211,20 @@ class ForkIsolationTests(unittest.TestCase):
             self.assertIn(f"needs.partition_{owner}.outputs.replacement_digest", core)
             self.assertIn(f'"partition-{owner}-common-$GITHUB_RUN_ATTEMPT"', core)
             self.assertIn(f"--{owner}-common", core)
-        # Both consumers must use the identical original same-run immutable
-        # download body; only the ordinary job's optional fallback policy differs.
-        ordinary_download = next(step for step in jobs["verify"].split("\n      - name: ")
-                                 if step.startswith("Download exact same-run partition artifacts (optional build acceleration)\n"))
-        primary_download = next(step for step in core.split("\n      - name: ")
-                                if step.startswith("Download exact same-run partition artifacts\n"))
-        self.assertEqual(primary_download.split("        env:\n",1)[1].strip(),
-                         ordinary_download.split("        env:\n",1)[1].strip())
-        primary_step = next(step for step in core.split("\n      - name: ")
-                            if step.startswith("Actual unchanged ordinary Core primary proof and gates\n"))
-        ordinary_step = next(step for step in jobs["verify"].split("\n      - name: ")
-                             if step.startswith("Stock Lake verify and seed complete partition artifacts\n"))
-        parent_start = "          parents=()\n"
-        self.assertEqual(primary_step.split(parent_start,1)[1].split("          python3 ",1)[0],
-                         ordinary_step.split(parent_start,1)[1].split("          python3 ",1)[0])
-        self.assertIn('"$RUNNER_TEMP/partition-right.zip" "${parents[@]}"', primary_step)
-        # The workers still depend only on their small regression seed.
         self.assertIn("needs: [core_trial_seed]", jobs["core_trial_workers"])
         self.assertNotIn("partition_left", jobs["core_trial_workers"])
         aggregate = jobs["core_trial_aggregate"]
-        self.assertIn("needs: [core_trial_seed, core_trial_primary, core_trial_workers]", aggregate)
-        for key in ("SEED_RESULT", "PRIMARY_RESULT", "WORKER_RESULT"):
-            self.assertIn(f'test "${key}" = success', aggregate)
+        self.assertIn("needs: [core_trial_seed, core_trial_workers]", aggregate)
+        for key in ("SEED_RESULT", "WORKER_RESULT"):
+            self.assertIn('test "$'+key+'" = success', aggregate)
+        self.assertIn("identity: ${{ steps.receipts.outputs.identity }}",aggregate)
+        self.assertIn("id: receipts",aggregate)
+        self.assertIn("identity=%s:%s:%s", aggregate)
+        self.assertIn('"$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"', aggregate)
+        self.assertLess(aggregate.index("--lane core"),aggregate.index("printf 'identity="))
         self.assertIn("fromJSON(needs.core_trial_seed.outputs.matrix)", jobs["core_trial_workers"])
         self.assertIn("CORE_PACKET", jobs["core_trial_workers"])
-        # The original required jobs do not depend on or opt into this trial.
-        for gate in ("verify", "verify-national"):
-            self.assertNotRegex(jobs[gate].replace(
-                "          CORE_RESIDENT_CONFLICT: ${{ inputs.partition_ab_sha != '' || inputs.core_matrix_ab_sha != '' || inputs.national_matrix_ab_sha != '' || inputs.history_audit_sha != '' }}\n", ""), r"core_trial_|core_matrix_ab_sha")
+        self.assertNotRegex(jobs["verify-national"], r"core_trial_|core_matrix_ab_sha")
         worker = jobs["national_trial_workers"]
         self.assertIn("fail-fast: false", worker)
         self.assertIn("fromJSON(needs.national_trial_seed.outputs.matrix)", worker)
@@ -353,7 +342,7 @@ class ForkIsolationTests(unittest.TestCase):
                              if step.startswith("Download exact same-run partition artifacts (optional build acceleration)\n")]
                 self.assertEqual(len(partition), 1)
                 self.assertEqual(re.findall(r"(?m)^    needs: (.+)$", job),
-                                 ["[partition_producer, partition_left, partition_right]"])
+                                 ["[partition_producer, partition_left, partition_right, core_trial_aggregate]"])
                 self.assertEqual(re.findall(r"(?m)^    if: (.+)$", job),
                                  ["${{ always() && !cancelled() && !(github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed')) }}"])
                 self.assertEqual(partition[0].strip(),
@@ -563,8 +552,12 @@ class ForkIsolationTests(unittest.TestCase):
             (self.ci, self.check_ci, 'test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"', 'true'),
             (self.ci, self.check_ci, 'test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law', 'true'),
             (self.ci, self.check_ci, 'run: test "$SEED_OUTCOME" = success', 'run: true'),
-            (self.ci, self.check_ci, "needs: [partition_producer, partition_left, partition_right]",
+            (self.ci, self.check_ci, "needs: [partition_producer, partition_left, partition_right, core_trial_aggregate]",
              "needs: [partition_producer, partition_right]"),
+            (self.ci, self.check_ci, "CORE_MATRIX_RESULT: ${{ needs.core_trial_aggregate.result }}",
+             "CORE_MATRIX_RESULT: success"),
+            (self.ci, self.check_ci, "CORE_MATRIX_IDENTITY: ${{ needs.core_trial_aggregate.outputs.identity }}",
+             "CORE_MATRIX_IDENTITY: ${{ github.sha }}"),
             (self.ci, self.check_ci, "${{ always() && !cancelled() && !(github.event_name == 'pull_request'",
              "${{ !cancelled() && !(github.event_name == 'pull_request'"),
             (self.ci, self.check_ci, "          LEFT_ID: ${{ needs.partition_left.outputs.artifact_id }}",

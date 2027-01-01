@@ -1,4 +1,4 @@
-"""Reviewed manual regression qualification, never the ordinary gate."""
+"""Reviewed manual regression qualification; ordinary proof gates remain mandatory."""
 from __future__ import annotations
 
 import argparse
@@ -226,47 +226,11 @@ def worker(plan_path, seed_path, slot, result_path, lane="national"):
             "--matrix-receipt",str(result_path)],cwd=work,env=env,check=True)
 
 
-def core_primary_script(workflow):
-    """Use the unchanged ordinary workflow's exact primary CHECKS script.
-
-    A manual trial does not claim PR-only branch or aggregate equivalence.
-    Reject ambiguous, moved, or malformed boundaries rather than selecting
-    a shorter proof list. The reviewed workflow remains the single source.
-    """
-    if not isinstance(workflow, str):
-        raise ValueError("invalid ordinary Core workflow")
-    marker = "          python3 scripts/verification/run_ci_workers.py core <<'CHECKS'\n"
-    end = "          CHECKS\n"
-    if workflow.count(marker) != 1:
-        raise ValueError("missing or ambiguous ordinary Core primary")
-    before, suffix = workflow.split(marker, 1)
-    verify = before.rpartition("\n  verify:\n")[2]
-    if (not verify or re.search(r"(?m)^  [\w-]+:$", verify) or
-            verify.count("      - name: Core proofs, PR gates and regression shards 0 and 2\n") != 1):
-        raise ValueError("ordinary Core script outside its required step")
-    body, delimiter, rest = suffix.partition(end)
-    if (not delimiter or not body.strip() or
-            not rest.startswith("\n      - name: Verify independent-layer coverage, Pairing build & axiom audit (core layer)\n") or
-            any(line and not line.startswith("          ") for line in body.splitlines())):
-        raise ValueError("unexpected ordinary Core script boundary")
-    return "\n".join(line[10:] for line in body.splitlines())
-
-
-def primary(plan_path, seed_path, stage, partitions=None, lane="national", *,
-            left_common=None, right_common=None):
+def primary(plan_path, seed_path, stage, partitions=None, lane="national"):
     plan = read_plan(plan_path, lane)
-    if (left_common is not None or right_common is not None) and (lane != "core" or partitions is None):
-        raise ValueError("replacement parents require the Core full partition")
-    if stage == "core" and lane == "core":
-        if seed_path is not None or partitions is None or len(partitions) != 3:
-            raise ValueError("Core primary requires only the complete ordinary partition")
-        workflow = trial.git("show", "HEAD:.github/workflows/ci.yml")
-        if (ROOT / ".github/workflows/ci.yml").read_bytes() != workflow:
-            raise ValueError("ordinary Core workflow differs from reviewed source")
-        commands = (core_primary_script(workflow.decode("utf-8")),)
-    elif lane != "national":
+    if lane != "national":
         raise ValueError("wrong original primary scope")
-    elif stage == "national":
+    if stage == "national":
         if partitions is not None:
             raise ValueError("ordinary partition is reserved for NormVerify")
         commands = (
@@ -285,36 +249,24 @@ def primary(plan_path, seed_path, stage, partitions=None, lane="national", *,
         # run in this checkout before independent overlay generation.
         if len(partitions) != 3:
             raise ValueError("incomplete ordinary partition")
-        # The same complete original assembler authenticates producer,
-        # children, optional rebuilt parents, original plan and runtime ABI.
-        # An incompatible ABI takes its ordinary stock-checked local route;
-        # source/corruption errors never fall back to an unverified cache.
-        parents = [flag for name,path in (("--left-common",left_common),
-                                          ("--right-common",right_common))
-                   if path is not None for flag in (name,str(path))]
         subprocess.run([sys.executable, "scripts/verification/partition_trial.py",
-                        "assemble", *map(str, partitions), *parents], cwd=ROOT, check=True)
+                        "assemble", *map(str, partitions)], cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory(prefix="national-primary-") as folder:
         env = ci.primary_env(folder, False)
-        if lane == "core":
-            # Ordinary classification explicitly sets true for manual work.
-            # The optional trial only runs workflow_dispatch, not PR-only gates.
-            env.update(NEEDS_BROWSER_TESTS="true", TRANSITION="")
         subprocess.run(["bash", "-eo", "pipefail", "-c", "\n".join(commands)],
                        cwd=ROOT, env=env, check=True)
 
 
-def verify_core_primary_jobs(jobs, source):
-    # Require the actual official job metadata, not just the worker result
-    # archives. Only the Core opt-in aggregate adds this independent check.
-    for name in ("Core trial seed", "Core trial primary proofs"):
-        rows = [job for job in jobs if job["name"] == name]
-        if len(rows) != 1:
-            raise ValueError("missing or duplicate Core primary job")
-        job, = rows
-        if (job["run_id"] != int(source["run"]) or job["head_sha"] != source["commit"] or
-                job["status"] != "completed" or job["conclusion"] != "success"):
-            raise ValueError("unsuccessful or foreign Core primary job")
+def verify_core_seed_job(jobs, source):
+    # The independent mandatory regression fulfillment must have the actual
+    # official seed, not merely result archives with the right names.
+    rows = [job for job in jobs if job["name"] == "Core trial seed"]
+    if len(rows) != 1:
+        raise ValueError("missing or duplicate Core seed job")
+    job, = rows
+    if (job["run_id"] != int(source["run"]) or job["head_sha"] != source["commit"] or
+            job["status"] != "completed" or job["conclusion"] != "success"):
+        raise ValueError("unsuccessful or foreign Core seed job")
 
 
 def aggregate(plan_path, directory, lane="national"):
@@ -327,7 +279,7 @@ def aggregate(plan_path, directory, lane="national"):
     if data["total_count"]!=len(data["jobs"]):
         raise ValueError("incomplete official qualification job inventory")
     if lane == "core":
-        verify_core_primary_jobs(data["jobs"], source)
+        verify_core_seed_job(data["jobs"], source)
     prefix = lane.title() + " qualification ("
     jobs={s:f"{prefix}{s})" for s in plan["matrix"]["slots"]}
     actual_names=[j["name"] for j in data["jobs"] if j["name"].startswith(prefix)]
@@ -346,32 +298,25 @@ def aggregate(plan_path, directory, lane="national"):
         results.append(json.loads(out.read_text(encoding="utf-8")))
     os.environ.pop("GH_TOKEN",None)
     rr.verify_matrix_receipts(discover(),plan["matrix"],source,results)
-    print(f"{lane.upper()} QUALIFICATION MATRIX PASSED; ordinary {lane} gate unchanged",flush=True)
+    suffix = "proof gate still required" if lane == "core" else "gate unchanged"
+    print(f"{lane.upper()} QUALIFICATION MATRIX PASSED; ordinary {lane} {suffix}",flush=True)
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("phase",choices=("seed","worker","primary","aggregate"))
     p.add_argument("plan",type=Path)
-    p.add_argument("other",type=Path,nargs="?")
+    p.add_argument("other",type=Path)
     p.add_argument("--slot")
     p.add_argument("--receipt",type=Path)
-    p.add_argument("--primary-stage",choices=("national","norm-verify","core"))
+    p.add_argument("--primary-stage",choices=("national","norm-verify"))
     p.add_argument("--lane",choices=tuple(ci.SHARDS),default="national")
     p.add_argument("--partition",nargs=3,type=Path)
-    p.add_argument("--left-common",type=Path)
-    p.add_argument("--right-common",type=Path)
     a=p.parse_args()
-    core_primary = a.phase == "primary" and a.primary_stage == "core" and a.lane == "core"
-    if (a.other is None) != core_primary:
-        p.error("ordinary seed/output path required except for the partition-only Core primary")
-    if (a.left_common is not None or a.right_common is not None) and not core_primary:
-        p.error("replacement common parents require the partition-only Core primary")
     if a.phase=="seed":seed(a.plan,a.other,a.lane)
     elif a.phase=="primary":
         if not a.primary_stage:p.error("--primary-stage is required for primary")
-        primary(a.plan,a.other,a.primary_stage,a.partition,a.lane,
-                left_common=a.left_common,right_common=a.right_common)
+        primary(a.plan,a.other,a.primary_stage,a.partition,a.lane)
     elif a.phase=="worker":worker(a.plan,a.other,a.slot,a.receipt,a.lane)
     else:aggregate(a.plan,a.other,a.lane)
 

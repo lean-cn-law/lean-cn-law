@@ -69,8 +69,8 @@ class ProtectedBase(unittest.TestCase):
                                               ("normverify", "primary"),
                                               ("workers", "worker"), ("aggregate", "aggregate"))}
         experimental.update({f"core_trial_{name}": f"national_trial.py {command} "
-                             for name, command in (("seed", "seed"), ("primary", "primary"),
-                                                   ("workers", "worker"), ("aggregate", "aggregate"))})
+                             for name, command in (("seed", "seed"), ("workers", "worker"),
+                                                   ("aggregate", "aggregate"))})
         experimental["history_qualification"] = "history_qualification.py"
         prepare = "scripts/legacy_import_baseline.py --prepare-ci"
         self.assertEqual({name for name, body in jobs.items() if prepare in body},

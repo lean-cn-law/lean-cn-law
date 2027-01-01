@@ -34,7 +34,7 @@ on:
         type: string
 
       core_matrix_ab_sha:
-        description: "Reviewed exact SHA for independent Core primary/regression qualification (optional)"
+        description: "Reviewed exact SHA for required Core regression split (optional protected activation)"
         required: false
         default: ""
         type: string
@@ -491,89 +491,6 @@ jobs:
           overwrite: false
           compression-level: 0
 
-  core_trial_primary:
-    name: Core trial primary proofs
-    if: github.event_name == 'workflow_dispatch' && inputs.core_matrix_ab_sha != '' && inputs.partition_ab_sha == inputs.core_matrix_ab_sha
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    permissions:
-      contents: read
-      actions: read
-    env:
-      APPROVED_PARTITION_SHA: ${{ inputs.core_matrix_ab_sha }}
-    # The regression workers start independently from the small seed.
-    # The primary uses the original, already computed full partition.
-    needs: [core_trial_seed, partition_producer, partition_left, partition_right]
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          ref: ${{ github.sha }}
-          fetch-depth: 2
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - name: Verify exact reviewed source and protected base
-        run: |
-          set -euo pipefail
-          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
-          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 scripts/legacy_import_baseline.py --prepare-ci
-      - name: Install original witness dependencies
-        run: python3 -m pip install -r scripts/search-requirements.txt
-      - name: Install pinned Lean toolchain
-        run: |
-          if [ ! -x "$HOME/.elan/bin/elan" ]; then
-            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          fi
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
-      - name: Download exact same-run plan archive
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ARTIFACT_ID: ${{ needs.core_trial_seed.outputs.plan_id }}
-          ARTIFACT_DIGEST: ${{ needs.core_trial_seed.outputs.plan_digest }}
-        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "core-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/core-plan.zip"
-      - name: Download exact same-run partition artifacts
-        env:
-          APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}
-          GH_TOKEN: ${{ github.token }}
-          PRODUCER_ID: ${{ needs.partition_producer.outputs.artifact_id }}
-          PRODUCER_DIGEST: ${{ needs.partition_producer.outputs.artifact_digest }}
-          LEFT_ID: ${{ needs.partition_left.outputs.artifact_id }}
-          LEFT_DIGEST: ${{ needs.partition_left.outputs.artifact_digest }}
-          RIGHT_ID: ${{ needs.partition_right.outputs.artifact_id }}
-          RIGHT_DIGEST: ${{ needs.partition_right.outputs.artifact_digest }}
-          LEFT_COMMON_ID: ${{ needs.partition_left.outputs.replacement_id }}
-          LEFT_COMMON_DIGEST: ${{ needs.partition_left.outputs.replacement_digest }}
-          RIGHT_COMMON_ID: ${{ needs.partition_right.outputs.replacement_id }}
-          RIGHT_COMMON_DIGEST: ${{ needs.partition_right.outputs.replacement_digest }}
-        run: |
-          set -euo pipefail
-          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
-          bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
-          bash scripts/verification/partition_download.sh "$LEFT_ID" "$LEFT_DIGEST" "partition-left-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left.zip"
-          bash scripts/verification/partition_download.sh "$RIGHT_ID" "$RIGHT_DIGEST" "partition-right-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right.zip"
-          if [[ -n "$LEFT_COMMON_ID" || -n "$LEFT_COMMON_DIGEST" ]]; then
-            bash scripts/verification/partition_download.sh "$LEFT_COMMON_ID" "$LEFT_COMMON_DIGEST" "partition-left-common-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left-common.zip"
-          fi
-          if [[ -n "$RIGHT_COMMON_ID" || -n "$RIGHT_COMMON_DIGEST" ]]; then
-            bash scripts/verification/partition_download.sh "$RIGHT_COMMON_ID" "$RIGHT_COMMON_DIGEST" "partition-right-common-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right-common.zip"
-          fi
-
-      - name: Actual unchanged ordinary Core primary proof and gates
-        run: |
-          set -euo pipefail
-          parents=()
-          if [[ -f "$RUNNER_TEMP/partition-left-common.zip" ]]; then
-            parents+=(--left-common "$RUNNER_TEMP/partition-left-common.zip")
-          fi
-          if [[ -f "$RUNNER_TEMP/partition-right-common.zip" ]]; then
-            parents+=(--right-common "$RUNNER_TEMP/partition-right-common.zip")
-          fi
-          python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/core-plan.zip" --primary-stage core --lane core --partition "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-left.zip" "$RUNNER_TEMP/partition-right.zip" "${parents[@]}"
-
   core_trial_workers:
     name: Core qualification (${{ matrix.slot }})
     if: github.event_name == 'workflow_dispatch' && inputs.core_matrix_ab_sha != ''
@@ -662,16 +579,16 @@ jobs:
       actions: read
     env:
       APPROVED_PARTITION_SHA: ${{ inputs.core_matrix_ab_sha }}
-    needs: [core_trial_seed, core_trial_primary, core_trial_workers]
+    needs: [core_trial_seed, core_trial_workers]
+    outputs:
+      identity: ${{ steps.receipts.outputs.identity }}
     steps:
       - name: Require all actual trial jobs
         env:
           SEED_RESULT: ${{ needs.core_trial_seed.result }}
-          PRIMARY_RESULT: ${{ needs.core_trial_primary.result }}
           WORKER_RESULT: ${{ needs.core_trial_workers.result }}
         run: |
           test "$SEED_RESULT" = success
-          test "$PRIMARY_RESULT" = success
           test "$WORKER_RESULT" = success
       - uses: actions/checkout@v5
         with:
@@ -697,11 +614,14 @@ jobs:
           ARTIFACT_DIGEST: ${{ needs.core_trial_seed.outputs.plan_digest }}
         run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "core-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/core-plan.zip"
       - name: Verify official exact disjoint test receipts
+        id: receipts
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           mkdir "$RUNNER_TEMP/core-aggregate"
           python3 scripts/verification/national_trial.py aggregate "$RUNNER_TEMP/core-plan.zip" "$RUNNER_TEMP/core-aggregate" --lane core
+          printf 'identity=%s:%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
   partition_producer:
     name: Real law partition build (producer)
@@ -920,7 +840,7 @@ jobs:
   verify:
     name: ${{ github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed') && 'inactive-verify' || 'verify' }}
     # Run ordinary checks even when optional partition jobs were skipped or failed.
-    needs: [partition_producer, partition_left, partition_right]
+    needs: [partition_producer, partition_left, partition_right, core_trial_aggregate]
     if: ${{ always() && !cancelled() && !(github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed')) }}
     permissions:
       contents: read
@@ -1229,6 +1149,9 @@ jobs:
           REVIEW_NATIVE_EDITIONS: ${{ inputs.review_native_editions }}
           CNLAW_CORE_RESIDENT_REQUEST: ${{ github.event_name == 'workflow_dispatch' && inputs.static_header_mode == 'resident-core' }}
           APPROVED_CORE_RESIDENT_SHA: ${{ inputs.static_header_mode == 'resident-core' && inputs.static_header_ab_sha || '' }}
+          APPROVED_CORE_MATRIX_SHA: ${{ inputs.core_matrix_ab_sha }}
+          CORE_MATRIX_RESULT: ${{ needs.core_trial_aggregate.result }}
+          CORE_MATRIX_IDENTITY: ${{ needs.core_trial_aggregate.outputs.identity }}
           CORE_RESIDENT_CONFLICT: ${{ inputs.partition_ab_sha != '' || inputs.core_matrix_ab_sha != '' || inputs.national_matrix_ab_sha != '' || inputs.history_audit_sha != '' }}
         run: |
           if [ "$CNLAW_CORE_RESIDENT_REQUEST" = true ]; then
