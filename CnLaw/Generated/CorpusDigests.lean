@@ -158,6 +158,7 @@ def corpusDigest? : String → Option String
   | "government_procurement_innovation_measures" => some "3e41f4419652933f5e0c3fdd90c0c86719dd4961611f9416e42f26fd7e94ce4d"
   | "government_procurement_query_complaint_measures" => some "4eb604a017fa8309fe58e7d0bb151f1b5efb4e6ed05825cf8a184b16c8cd83f8"
   | "government_procurement_regulation" => some "54a88edc94c7d719752ca966726ccdcb8edd23b23ee9e8e7ec5d84a07471801b"
+  | "highway_safety_protection_regulation" => some "3077135218d5952436b60c8bb75dcb5095725427d66456e2f6ffa52f448bb129"
   | "investor_suitability_measures" => some "b42796b1360ae69d4370339082ce57a89bede07e2a1f3789092b23513632dfd5"
   | "medical_insurance_law" => some "0149c715029b5c02fb43cd891384a17a7031856356857e20537960f6dc71e165"
   | "meteorological_facilities_protection_regulation" => some "08ae1cc6751333c604c22fb36a048277233ab137e16c8679eb21adca9891d5a7"

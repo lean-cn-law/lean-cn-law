@@ -78,6 +78,7 @@ def editionVersion_government_procurement_query_complaint_measures : Version := 
 def editionVersion_government_procurement_regulation : Version := ⟨"government_procurement_regulation", "government_procurement_regulation", "54a88edc94c7d719752ca966726ccdcb8edd23b23ee9e8e7ec5d84a07471801b", 20150301, none⟩
 def editionVersion_gradual_retirement_decision : Version := ⟨"gradual_retirement_decision", "gradual_retirement_decision", "6329e98d80b0f91a3ce0ac2b235acdc88633dddb7bf767a5029da7152e59540f", 20250101, none⟩
 def editionVersion_heat_prevention_measures : Version := ⟨"heat_prevention_measures", "heat_prevention_measures", "31936bc6750db090f456b7654a114ca02148a7fa964ed3a219e54250a03645f9", 20120629, none⟩
+def editionVersion_highway_safety_protection_regulation : Version := ⟨"highway_safety_protection_regulation", "highway_safety_protection_regulation", "3077135218d5952436b60c8bb75dcb5095725427d66456e2f6ffa52f448bb129", 20110701, none⟩
 def editionVersion_iit_transition_notice : Version := ⟨"iit_transition_notice", "iit_transition_notice", "0507edc23dae7ba9acdf9219229a9ef35e0ec310d40a58cc36909396f67acb3e", 20190101, none⟩
 def editionVersion_illegal_employment_compensation : Version := ⟨"illegal_employment_compensation", "illegal_employment_compensation", "108e613da01b8e3717a78d6c094e9b5793a958dbe3fa0ecef3a4274979fed23f", 20110101, none⟩
 def editionVersion_income_tax_impl : Version := ⟨"income_tax_impl", "income_tax_impl", "a446e421817436caf81febc10edf2b320f9a74a7c30779f57624f47803003b43", 20190101, none⟩
@@ -255,6 +256,7 @@ def versions : List Version := [
   editionVersion_government_procurement_regulation,
   editionVersion_gradual_retirement_decision,
   editionVersion_heat_prevention_measures,
+  editionVersion_highway_safety_protection_regulation,
   editionVersion_iit_transition_notice,
   editionVersion_illegal_employment_compensation,
   editionVersion_income_tax_impl,

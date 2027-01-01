@@ -1072,6 +1072,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.gradual_retirement_decision_numbering_ok
 #print axioms CnLaw.Generated.heat_prevention_measures_increasing_ok
 #print axioms CnLaw.Generated.heat_prevention_measures_numbering_ok
+#print axioms CnLaw.Generated.highway_safety_protection_regulation_increasing_ok
+#print axioms CnLaw.Generated.highway_safety_protection_regulation_numbering_ok
 #print axioms CnLaw.Generated.iit_transition_notice_increasing_ok
 #print axioms CnLaw.Generated.iit_transition_notice_numbering_ok
 #print axioms CnLaw.Generated.illegal_employment_compensation_increasing_ok
