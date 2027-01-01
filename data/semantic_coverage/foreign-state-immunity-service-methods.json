@@ -1,0 +1,32 @@
+[
+  {
+    "law_id": "cn_02_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods",
+    "theorem": "CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods.art17_ordinary_method_iff"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods",
+    "theorem": "CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods.art17_diplomatic_permission_iff"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods",
+    "theorem": "CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods.art17_diplomatic_service_iff"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods",
+    "theorem": "CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods.art17_completion_day_iff"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods",
+    "theorem": "CnLaw.Semantics.Constitutional.Immunity.ServiceOfProcessMethods.art17_translation_iff"
+  }
+]
