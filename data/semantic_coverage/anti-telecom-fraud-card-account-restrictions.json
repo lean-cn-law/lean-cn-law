@@ -1,0 +1,56 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions.art31_prohibited_card_account_acts_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions.art31_recognized_subject_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions.art31_subject_scope_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions.art31_report_and_approval_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions.art31_measures_observed_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions.art31_appeal_right_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions.art31_remedy_system_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions.art31_penalty_sufficient_for_scope"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions.art31_appeal_independent"
+  }
+]
