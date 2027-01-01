@@ -14,7 +14,7 @@ Article 202 of the Criminal Law provides: whoever, by violence or threat, refuse
 
 - **Elements**: by violence or threat ∧ refuses to pay tax payable → elements of the crime of resisting tax payment established; the elements are negated if either fails.
 - **Two penalty tiers**: elements established ∧ serious circumstances negated → fixed-term imprisonment of not more than three years or criminal detention, and a fine of one to five times the tax refused; elements established ∧ serious circumstances → fixed-term imprisonment of not less than three years and not more than seven years, and a fine of one to five times the tax refused; the two tiers are mutually exclusive.
-- **Basic tier fixed-term bounds**: not more than three years is 6–36 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention and fines are outside this model.
+- **Basic tier fixed-term bounds**: not more than three years is 6–36 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention and fines are outside this model. A term of 36 months falls within both numerical ranges. When the elements are established, the applicable tier depends on an external finding of serious circumstances. If that finding is undetermined, both tiers remain undetermined. `art202_penalty_tiers_exclusive` proves that both tiers cannot hold at once.
 - **Serious circumstances tier fixed-term bounds**: not less than three years and not more than seven years is 36–84 months (Article 99 “not less than” and “not more than” inclusive); fines are outside this model.
 - **Fine range**: tax refused must be positive; the fine is one to five times the tax refused (tax refused ≤ fine ≤ 5 × tax refused).
 
