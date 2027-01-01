@@ -13,9 +13,9 @@
 
 ## 词组何时拆，术语何时保留
 
-在该术语的定义处，「工人阶级」的中心是「阶级」，「工人」限定是哪一类阶级；其中「工」提供身份限定，「人」提供对象类别条件。把作用画在树上，保留整段「工人阶级」的术语出口与成员解释，不为「工」和「人」各复制一套成员模型。反过来，如果按字拆开不能指出新的中心、修饰、量化、并列或解释分歧，就先保留术语整体，不拿拆得细当成分析得好。实际写法见[第一条的工人阶级节点](../../../CnLaw/Semantics/Constitution/GeneralPrinciples/StateOrgans.lean#L72-L141)。
+在该术语的定义处，「工人阶级」的中心是「阶级」，「工人」限定是哪一类阶级；其中「工」提供身份限定，「人」提供对象类别条件。把作用画在树上，保留整段「工人阶级」的术语出口与成员解释，不为「工」和「人」各复制一套成员模型。反过来，如果按字拆开不能指出新的中心、修饰、量化、并列或解释分歧，就先保留术语整体，不拿拆得细当成分析得好。实际写法见[第一条的工人阶级节点](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/001-StateNature.lean)。
 
-下面是同一结构的最小 Lean 片段，只展示句法，不登记法律模型：
+以下是用于解释结构的片段，不是独立可编译入口；实际作者语法以当前完整夹具和正式条文为准：
 
 ```lean
 (| NOUN
@@ -69,20 +69,9 @@
 
 人工例句「凭证齐备且在有效期内，机关受理申请。」里，分别声明两个东西：**条件判断**和**主体、行为、对象组成的关系**。只登记三个标识，还不能回答「哪一个机关、以什么关系、对应哪一类事项」。
 
-执行版的原文树只写一次。用普通 `model conditions := FactStatus.and` 绑定条件判断。受理关系覆盖整句，可直接在句首绑定；三个端点仍来自各自命名的词节点。
+正式树只写一次。把两个实际条件、主体、动作及对象分别绑定于所在节点；通用条件和关系读取根据实际角色、源及时间推导，不要求作者写 `FactStatus.and` 或手写含时效的关系组装函数。具体独立语义若仍需显式选择，说明证据并查当前通用接口。
 
-```lean
-| S acceptApplication source 1 "1"
-  model scope : ((Instant : Type) → EditionClock Instant →
-      TemporalRelation Instant ObjectId ObjectId ObjectId) :=
-    (fun _ clock => ⟨acceptApplication.office, acceptApplication.process, acceptApplication.application,
-      ⟨fun instant => exampleArticle.retainedWindow.statusAtInstant
-        clock instant == .inForce⟩, .interpreted acceptApplication.reading, true⟩)
-```
-
-同句或跨句可直接按 `句名.节点名` 引用。模型之间的依赖由声明确定，版次和时点按原节点的法源核对。
-
-[完整可运行夹具](../../../tests/fixtures/authoring/relations/AuthorRelationExample.lean)（`lake env lean tests/fixtures/authoring/relations/AuthorRelationExample.lean`）在相同输入上逐个改变条件和三个关系端点，并查生效前的未知结果。这只演示怎样发出有法源、版次的查询，不给真实机关授权，也不认定一次受理已发生。
+[关系夹具](../../../tests/fixtures/authoring/relations/AuthorRelationExample.lean) 验实际普通枚举、关系与来源；夹具中的低层构造或历史兼容示例不应照搬为正式作者写法。用同一真实事实改变一个角色、来源或条件，确认最终实际查询响应；不得凭语法臆断已授权、已发生或已履行。
 
 ## 冷工作区先查术语
 
@@ -104,9 +93,7 @@ python scripts/query_terminology.py --index /path/to/terminology.json \
 
 ## 从一个相同结构的实条开始
 
-第三十六条适合对照多款、并列禁止与证据不足；[条文文件末尾的回归](../../../CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/036-ReligiousFreedom.lean) 展示
-`article36.reviewProjection.sentences` 的版别、款号和原文检查。要检查附着关系，导入后
-`open CnLaw.Syntax`，用[第三条文件末尾的嵌入回归](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/003-StateOrganization.lean)的 `constituentSpans`。
+第三十六条适合对照多款、并列禁止与证据不足；[条文文件末尾的回归](../../../CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/036-ReligiousFreedom.lean)展示当前实际版次与结构验证。检查附着关系见[第三条文件末尾的嵌入回归](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/003-StateOrganization.lean)。
 逐条测试沿用独立 Lean 文件的写法，先导入条文模块，再写断言。把测试放在条文文件末尾的 `/- CNLAW-EMBEDDED-TESTS` 和 `CNLAW-END-TESTS -/` 之间，两个标记各占一行。
 验证器按实际 EOF 测试标记自动发现全部法律模块，无需登记条文或依赖清单。
 可以单独运行这组测试；此入口先从实际测试导入解析并构建本仓库依赖。
@@ -115,7 +102,7 @@ python scripts/query_terminology.py --index /path/to/terminology.json \
 python3 scripts/verification/embedded_article_tests.py --verify CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/036-ReligiousFreedom.lean
 ```
 
-有现成的法源绑定机关类别可直接用，例如第三条复用 `peopleCourtType`；若无已导出术语，
+有现成的法源绑定机关类别可直接用；若无已导出术语，
 不为了索引重建机关。复用身份不等于复用职权。词节点附加范围用 `scopeFacets`，短语用 `scope`。
 
 ## 隔离快照预检
@@ -127,12 +114,10 @@ python3 scripts/verification/embedded_article_tests.py --verify CnLaw/Semantics/
 
 ## 检查条件有没有接进最终查询
 
-[可运行夹具的 `acceptance`](../../../tests/fixtures/authoring/relations/AuthorRelationExample.lean) 用完整查询验证「齐备且在有效期内」。先固定主体、时点和其余事实，逐一改动原文限定：条件满足、明确不满足、缺证。再换主体或时点，确认不串用这条规则。预期从原文独立写；对象标识也不要从被测定义反取。未找到适用条文与找到条文但证据不足，是不同结果。
-
-在隔离副本中把夹具的 `FactStatus.and` 改成 `fun ready _ => ready`，重新运行该 Lean 文件。错误版本必须能编译到断言，且最终查询应因忽略有效期而失败；恢复后应通过。实际条文照此逐项检查关键主体、条件和例外。析取组逐项单独成立，其余明确不成立；若有彼此独立的析取组，交叉覆盖其有效的单项组合（例如三类主体、两种行为，至少六项）。全成立的正例不能查出漏项。否定检查作用域。若错误版本仍过，补测试，不提交变异或借前置编译失败算作捕获。
+选实际条件夹具或实条回归，固定主体、时点与其他事实，逐项改变原文限定：成立、明确否定、缺证。再换主体或来源验证不串证；预期从原文独立写。隔离副本中改动一个真实条件或挂接，使错误版本仍可编译但最终判断不正确，确保原回归拒绝。析取组逐项单独成立，其他明确不成立；独立析取组交叉覆盖有效组合。全成立的正例不能发现漏项。恢复后验证正确结果，不提交变异。已有任意事实定理覆盖的机械枚举不再重复。
 
 ## 非默认句法与可选推理
 
 `syntaxCandidates` 在分歧节点登记。以当前挂接为 `fromTargets`，备选挂接为 `target`；一个修饰组对应一个当前目标。检查在树与版别选定后运行：定位到原树的词段，无需复制正文，不允许重复、重叠、跨版缺失或只换名不换挂接。候选保持非默认。
 
-结构成立不等于已有法律模型。需要可推理的候选时，加同句唯一 `key`，用 `SyntaxModelAlternative` 绑定类型一致的模型及同输入证据。若选定观察不变则给等价证明，否则给具体区分输入；调用 `ClauseTree.selectSyntaxModel` 时不指定则走主树，显式选择失败不回落。见[第三十七条](../../../CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/037-PersonalFreedom.lean)及文件末尾的对照测试。
+结构成立不等于已有法律模型。采用当前节点的候选与竞争解释接口，同行的实际作者例见宪法第一条以及 [新旧架构的 Case 入口](architecture-and-interop.md#应用衔接竞争解释和-case)。若不同挂接改变法律判定，必须给出同版同来源同事实的分歧证据；无法确定就标未核。不要依据历史 `ClauseTree.selectSyntaxModel` 接口实现新规则。

@@ -1,5 +1,7 @@
 # 法源—解释—模型关联操作规范 / Source–Reading–Model Authoring Reference
 
+> 本参考保留存量法源、解释、模型登记及提交规范。未迁移模块按其既有接口验收；凡与新树作者写法有关，先按[新旧架构及应用衔接](architecture-and-interop.md)选路。以下旧实现细节不得作为新正式树的生产依赖或增加作者包装的依据。
+
 > 本文件为 [`lean-cn-law-formalize/SKILL.md`](SKILL.md) 的按需细则附表，适用于新建或迁移 `CnLaw/Semantics/` 下的实质法律模型（覆盖法源—解释—模型绑定、版本效力与显式条号构造等语义架构门禁，以及按目的拆分的原文完整度与关系忠实度核验）。总体架构说明见 [语料版本与内核架构参考](../../../docs/corpus-and-kernel-internals.md#法源解释与模型关联)。
 
 ## A. 先区分对象，再选择模型所在层
