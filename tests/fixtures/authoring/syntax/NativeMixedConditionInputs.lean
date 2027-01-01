@@ -243,6 +243,11 @@ private def actualGroupingCompetition (edition : Edition) (instant : TemporalVal
   let holder ← (query s `multiple.holders).toOption
   let unrelated ← (query s `multiple.targets).toOption
   let group ← (holder.declaredGroupingPlans holder).toOption
+  let (rawAnchor,rawDeclaration) ← (s.record.tree.index.readingDeclarationAt holder.id).toOption
+  let (actualAnchor,actualDeclaration) ← holder.cursor.selectedReadingDeclaration.toOption
+  guard (rawAnchor == actualAnchor.id && rawDeclaration == actualDeclaration &&
+    rawAnchor == holder.id &&
+    (holder.cursor.authenticateReadingDeclaration actualDeclaration).isOk)
   let (plan,locations) ← (interpretLocated holder).toOption
   let points ← (s.record.tree.index.conditionInputPoints holder.id
     plan.inputs locations).toOption

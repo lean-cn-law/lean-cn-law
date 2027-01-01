@@ -388,11 +388,14 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.certificates_complete
 #print axioms CnLaw.Syntax.Static.PreparedGroupingReadings.sameAlternativeCoordinates
 -- CnLaw.Kernel.Syntax.Reference.Competition.Selected
+#print axioms CnLaw.Syntax.Static.Cursor.authenticateReadingDeclaration_fromSelected
+#print axioms CnLaw.Syntax.Static.Cursor.selectedReadingDeclaration_fromIndex
 #print axioms CnLaw.Syntax.Static.Readings.candidate_key
 #print axioms CnLaw.Syntax.Static.Readings.candidates_keys
 #print axioms CnLaw.Syntax.Static.Readings.candidates_keys_of_context
 #print axioms CnLaw.Syntax.Static.Readings.candidates_size_of_keys
 #print axioms CnLaw.Syntax.Static.designation_requires_effect
+#print axioms CnLaw.Syntax.Static.interpretGroupReadingLocated_isOk_index
 #print axioms CnLaw.Syntax.Static.recordedRole_exact
 -- CnLaw.Kernel.Syntax.Reference.CompetitionConditions
 #print axioms CnLaw.Syntax.NodeCompetition.Candidate.ofStatus_unknown_not_known

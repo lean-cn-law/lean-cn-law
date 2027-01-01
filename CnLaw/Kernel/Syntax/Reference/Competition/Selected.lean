@@ -7,12 +7,26 @@ open CnLaw.LegalModel
 
 variable {E F T A : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
 
-/-- Walk strictly down the selected tree. A clause cannot acquire the
-interpretation of an identically spelled sibling, or override its source. -/
-def Cursor.selectedReadingDeclaration (c : Cursor s) : Except Failure (Cursor s × ReadingDeclaration) := do
-  let mut current := c
-  for _ in [:c.id - c.node.start + 1] do
-    let refs := current.node.row.grammar.references
+-- Resolve only the actual named occurrence in the source index, using
+-- the same name/node lookup as query. There is no external resolver,
+-- spelling heuristic, or independent interpretation model.
+private def Index.readingTarget (index : Index Label Bindings) (name : Lean.Name) :
+    Except Failure (Nat × Occurrence Label Bindings) := do
+  let some id := index.named[name]? | throw .missingField
+  let some node := index.nodes[id]? | throw .invalidTree
+  return (id,node)
+
+/-- The same strictly descending reading-declaration walk and local
+formula validation on the actual structural index. This is source
+shape data only. Source/edition authentication remains on the Selected
+cursor and the real archive. -/
+def Index.readingDeclarationAt (index : Index Label Bindings) (root : Nat) :
+    Except Failure (Nat × ReadingDeclaration) := do
+  let some initial := index.nodes[root]? | throw .invalidTree
+  let mut current := (root,initial)
+  for _ in [:root - initial.start + 1] do
+    let (id,node) := current
+    let refs := node.row.grammar.references
     let parents := refs.filterMap fun link => match link with
       | .inherited name => some name
       | _ => none
@@ -22,29 +36,66 @@ def Cursor.selectedReadingDeclaration (c : Cursor s) : Except Failure (Cursor s 
     match parents, localChoices with
     | [], [choices] =>
       unless choices.valid do throw .conflict
-      -- Source history audit uses this same reader. A malformed grouped
-      -- reading cannot be accepted merely because the closed record parses.
       match choices with
       | .classification _ => pure ()
       | .conditionGrouping roster =>
         for alternative in roster.alternatives do
           let spec := alternative.program.program
-          let hit ← query s spec.target
-          unless hit.id == current.id do throw .wrongSource
-          unless (interpretGroupReadingLocated hit hit spec.operation).isOk do throw .invalidTree
+          let (target,_) ← index.readingTarget spec.target
+          unless target == id do throw .wrongSource
+          unless (compileGroupingFormulaIndex index spec.target spec.target spec.operation).isOk do
+            throw .invalidTree
       | .eventDeadline roster =>
         for alternative in roster.alternatives do
-          let hit ← query s alternative.program.program.target
-          unless hit.id == current.id && current.node.row.grammar.adjunction &&
-            current.node.row.grammar.dependency == some .obl do throw .wrongSource
-      return (current,choices)
+          let (target,_) ← index.readingTarget alternative.program.program.target
+          unless target == id && node.row.grammar.adjunction &&
+            node.row.grammar.dependency == some .obl do throw .wrongSource
+      return (id,choices)
     | [name], [] =>
-      let hit ← query s name
-      if hit.id < current.node.start || hit.id >= current.id then throw .wrongSource
-      current := hit.cursor
+      let (target,actual) ← index.readingTarget name
+      if target < node.start || target >= id then throw .wrongSource
+      current := (target,actual)
     | [], [] => throw .missingField
     | _, _ => throw .conflict
   throw .invalidTree
+
+/-- The same location-dependent formula reader validates the same local
+hypothetical operation as the raw index fold. -/
+theorem interpretGroupReadingLocated_isOk_index {name : Lean.Name}
+    (hit : Hit s name) (operation : ConditionGrouping) :
+    (interpretGroupReadingLocated hit hit operation).isOk =
+      (compileGroupingFormulaIndex s.record.tree.index name name operation).isOk := by
+  unfold interpretGroupReadingLocated
+  rw [interpretGroupReadingFormulaLocated_index]
+  cases compileGroupingFormulaIndex s.record.tree.index name name operation <;> rfl
+
+/-- Attach the checked declaration to the exact selected source; the
+original Cursor reader remains the only selected interpretation reader. -/
+def Cursor.selectedReadingDeclaration (c : Cursor s) : Except Failure (Cursor s × ReadingDeclaration) := do
+  let (id,declaration) ← s.record.tree.index.readingDeclarationAt c.id
+  let some anchor := Cursor.at? s id | throw .invalidTree
+  return (anchor,declaration)
+
+/-- A checked direct declaration at this actual coordinate returns the
+same selected cursor, without re-evaluating the declaration's full
+registered source or constructing a different archive. -/
+theorem Cursor.selectedReadingDeclaration_fromIndex (c : Cursor s)
+    (declaration : ReadingDeclaration)
+    (checked : s.record.tree.index.readingDeclarationAt c.id = .ok (c.id,declaration)) :
+    c.selectedReadingDeclaration = .ok (c,declaration) := by
+  have same : Cursor.at? s c.id = some c := by
+    cases c with
+    | mk id node located =>
+      simp only [Cursor.at?]
+      split
+      · rename_i missing
+        rw [located] at missing
+        contradiction
+      · rename_i actualNode actualLocated
+        have sameNode := Option.some.inj (actualLocated.symm.trans located)
+        subst actualNode
+        rfl
+  simp [Cursor.selectedReadingDeclaration,checked,same,bind,Except.bind] <;> rfl
 
 def Cursor.readingDeclaration (c : Cursor s) : Except Failure (Cursor s × Readings) := do
   let (anchor,declaration) ← c.selectedReadingDeclaration
@@ -61,6 +112,16 @@ def Cursor.authenticateReadingDeclaration [DecidableEq E] (origin : Cursor s)
   unless anchor.id == origin.id && actual == expected do throw .wrongSource
   let site ← db.exactSource (.unique s.edition s.ref) s.record.site.source
   unless site == s.record.site do throw .wrongSource
+
+/-- Exact same selected declaration and the real archive's exact source
+point suffice for the original authentication; no raw structural check
+alone adopts a reading or establishes a legal observation. -/
+theorem Cursor.authenticateReadingDeclaration_fromSelected [DecidableEq E] (origin : Cursor s)
+    (expected : ReadingDeclaration)
+    (declared : origin.selectedReadingDeclaration = .ok (origin,expected))
+    (pinned : db.exactSource (.unique s.edition s.ref) s.record.site.source = .ok s.record.site) :
+    origin.authenticateReadingDeclaration expected = .ok () := by
+  simp [Cursor.authenticateReadingDeclaration,declared,pinned,bind,Except.bind] <;> rfl
 
 /-- Closed input for the proof checker only. Never selects a legal edition.
 Ambiguous, variant or inherited declarations require a selected cursor.
