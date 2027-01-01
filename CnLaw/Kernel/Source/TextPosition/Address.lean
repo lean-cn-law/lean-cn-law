@@ -71,11 +71,15 @@ def ofPath? (digestFor : String → Option String) (sec : Sec) (path : Structura
     none
 
 /-- Check whether `p` structurally exists in one of the loaded statutes
-(independent of whether its digest matches). -/
+(independent of whether its digest matches). Use the standard tail-position
+first-match search at both levels; a match requires the complete predicate,
+so an earlier duplicate corpus or article without the path cannot hide a
+later valid structural position. `List.isSome_find?` proves the same existence
+condition as the ordinary Boolean scan. -/
 def existsInStatutes (statutes : List Statute) (p : TextPosition) : Bool :=
-  statutes.any (fun st =>
+  (statutes.find? (fun st =>
     st.id == p.corpusId &&
-      st.sections.any (fun sec => sec.articleId == p.article && sec.hasPath p.path))
+      (st.sections.find? (fun sec => sec.articleId == p.article && sec.hasPath p.path)).isSome)).isSome
 
 /-- Check both verbatim text digest verification and structural existence in `statutes`. -/
 def verifiedIn (digestFor : String → Option String) (statutes : List Statute)
