@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_06_011",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.PremaritalAndMedicalGuidance",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.PremaritalAndMedicalGuidance.art12_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.PremaritalAndMedicalGuidance",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.PremaritalAndMedicalGuidance.art13_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.PremaritalAndMedicalGuidance",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.PremaritalAndMedicalGuidance.art13_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.PremaritalAndMedicalGuidance",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.PremaritalAndMedicalGuidance.art15_iff"
+  }
+]
