@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "59", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ConfiscationPropertyScopeCrime", "theorem": "CnLaw.Semantics.CriminalConfiscationPropertyScope.art59_confiscation_scope_iff"},
+  {"law_id": "cn_08_001", "article": "59", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ConfiscationPropertyScopeCrime", "theorem": "CnLaw.Semantics.CriminalConfiscationPropertyScope.art59_retention_violation_iff"},
+  {"law_id": "cn_08_001", "article": "59", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ConfiscationPropertyScopeCrime", "theorem": "CnLaw.Semantics.CriminalConfiscationPropertyScope.art59_family_property_violation_iff"}
+]
