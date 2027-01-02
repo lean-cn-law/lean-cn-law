@@ -19,7 +19,7 @@ Article 26 of the Criminal Law provides: a person who organizes or leads a crimi
 ## Examples and boundaries
 
 - Principal offender: either alternative established → established; both negated → negated; one undetermined with the other negated → undetermined.
-- Criminal group: 2 members negated, 3 and 4 members established (with other elements established); any element negated → negated; an undetermined element → undetermined.
+- Criminal group: 2 members negated, 3 and 4 members established (with other elements established); any element negated → negated; with no element negated, an undetermined element → undetermined.
 - Punishment scope: ringleader → first tier established, second negated; principal but not ringleader → second tier established; ringleader status undetermined → both undetermined.
 
 ## Questions for legal review
