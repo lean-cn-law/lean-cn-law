@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "47",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PublicInterestLitigation",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PublicInterestLitigation.art47_public_interest_litigation_iff"
+  }
+]
