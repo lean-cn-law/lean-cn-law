@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.Sports.HighRiskSportsItems",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.HighRiskSportsItems.art105_high_risk_sports_items_iff"
+  }
+]
