@@ -17,7 +17,7 @@ Article 24 of the Community Corrections Law provides: 社区矫正机构应当�
 
 ## Examples and boundaries
 
-- Three-way and two-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way and two-way conjunctions: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
