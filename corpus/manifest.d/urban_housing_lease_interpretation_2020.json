@@ -1,0 +1,20 @@
+{
+  "id": "urban_housing_lease_interpretation_2020",
+  "department": "CivilCommercial",
+  "local_file": "corpus/urban_housing_lease_interpretation_2020.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "http://gongbao.court.gov.cn/Details/1ba2a85c913753569685966e8ee1e6.html",
+  "title_zh": "最高人民法院关于审理城镇房屋租赁合同纠纷案件具体应用法律若干问题的解释",
+  "title_en": "Interpretation of the Supreme People's Court on Several Issues Concerning the Application of Law in the Trial of Urban Housing Lease Contract Disputes",
+  "norm_level": "judicialInterpretation",
+  "enacted_date": "2009-07-30",
+  "amended_date": "2020-12-29",
+  "effective_date": "2009-09-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "3a056f04cf6931ec118b988bbc20e4eea35cb4fc956b0f31052297370ea4ef72",
+  "bytes": 5765,
+  "lines": 73,
+  "document_number": "法释〔2009〕11号"
+}
