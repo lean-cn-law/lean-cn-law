@@ -18,7 +18,7 @@ Article 437 of the Criminal Law provides: violating weapons equipment management
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Exclusivity: when elements are established and especially serious consequences are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–36 tier, 5 negated, 6 and 36 established, 37 negated; in the 36–84 tier, 35 negated, 36 and 84 established, 85 negated.
 
