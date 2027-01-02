@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.Sports.SportsInjuryInsurance",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SportsInjuryInsurance.art33_sports_injury_insurance_iff"
+  }
+]
