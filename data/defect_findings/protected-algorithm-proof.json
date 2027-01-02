@@ -1,0 +1,54 @@
+{
+  "schema": "cnlaw.defect_findings_shard.v1",
+  "findings": [
+    {
+      "id": "cn_05_064_art6_protected-algorithm-proof",
+      "law_id": "cn_05_064",
+      "articles": [
+        6
+      ],
+      "topic_class": "obligation_or_ambiguity_gap",
+      "priority": "standard",
+      "title_zh": "保全算法证据时，持有人与个人所受影响能否同时最小？拒绝保护方案能证明什么？",
+      "summary_zh": "民事证据规定第27条第3款关注证据持有人利益，个保法第6条第1款关注个人权益。两个可行方案在两方面的优劣相反时，单选不能同时达到两个最低点。保全开支下降也可能伴随后续鉴定开支上升。应逐案审查具体保护安排。拒绝可以成为间接线索，但不能单独认定妨碍使用的目的。",
+      "counterexample_zh": "假设限定披露、隔离鉴定均可有效固定同一批记录。限定披露对持有人负担较小，却暴露更多第三人信息。隔离鉴定恰好相反。两者都比原安排节省保全开支，却都增加全程开支。另设可行方案经释明仍遭拒绝，已证文件毁损、妨碍目的待核。直接用拒绝替代目的，会把待核改判为可以认定对方主张的特定事实。",
+      "quote": "处理个人信息应当具有明确、合理的目的，并应当与处理目的直接相关，采取对个人权益影响最小的方式。",
+      "lean_file": "CnLaw/Findings/ProtectedAlgorithmProof.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.ProtectedAlgorithmProof.breakEven",
+        "CnLaw.Findings.ProtectedAlgorithmProof.reversal",
+        "CnLaw.Findings.ProtectedAlgorithmProof.threeSchedules",
+        "CnLaw.Findings.ProtectedAlgorithmProof.orderAvoidingShutdown",
+        "CnLaw.Findings.ProtectedAlgorithmProof.noCommonMinimum",
+        "CnLaw.Findings.ProtectedAlgorithmProof.thirdOption",
+        "CnLaw.Findings.ProtectedAlgorithmProof.planBounds",
+        "CnLaw.Findings.ProtectedAlgorithmProof.requiredTogether",
+        "CnLaw.Findings.ProtectedAlgorithmProof.cheaperCandidateIff",
+        "CnLaw.Findings.ProtectedAlgorithmProof.noPublicDisplay",
+        "CnLaw.Findings.ProtectedAlgorithmProof.probeBounds",
+        "CnLaw.Findings.ProtectedAlgorithmProof.routeRebuttal",
+        "CnLaw.Findings.ProtectedAlgorithmProof.refusalAddsConduct",
+        "CnLaw.Findings.ProtectedAlgorithmProof.contentBounds",
+        "CnLaw.Findings.ProtectedAlgorithmProof.factBounds",
+        "CnLaw.Findings.ProtectedAlgorithmProof.overreach",
+        "CnLaw.Findings.ProtectedAlgorithmProof.ipBounds",
+        "CnLaw.Findings.ProtectedAlgorithmProof.routeChecks",
+        "CnLaw.Findings.ProtectedAlgorithmProof.threeRefusals",
+        "CnLaw.Findings.ProtectedAlgorithmProof.cannotPool",
+        "CnLaw.Findings.ProtectedAlgorithmProof.sameConduct",
+        "CnLaw.Findings.ProtectedAlgorithmProof.otherResponses",
+        "CnLaw.Findings.ProtectedAlgorithmProof.availableButNotRefused",
+        "CnLaw.Findings.ProtectedAlgorithmProof.contentsWithoutDestruction",
+        "CnLaw.Findings.ProtectedAlgorithmProof.destructionWithoutRefusal",
+        "CnLaw.Findings.ProtectedAlgorithmProof.crossedPlans",
+        "CnLaw.Findings.ProtectedAlgorithmProof.cheapYetUnusable",
+        "CnLaw.Findings.ProtectedAlgorithmProof.allDeclined",
+        "CnLaw.Findings.ProtectedAlgorithmProof.lostControl"
+      ],
+      "target_citation": "《最高人民法院关于民事诉讼证据的若干规定》第27条第3款、第48条第2款、第95条",
+      "official_url": "https://www.court.gov.cn/zixun/xiangqing/212721.html",
+      "summary_en": "The least intrusive option for the holder can expose more third-party data. Neither of two feasible plans need minimise both impacts. Lower preservation costs can coincide with higher total costs. Declining a workable safeguard may weaken an explanation without establishing a purpose to obstruct use of evidence."
+    }
+  ],
+  "proof_links": []
+}
