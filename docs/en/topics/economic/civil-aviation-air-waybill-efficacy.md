@@ -13,12 +13,12 @@ Article 118 of the Civil Aviation Law provides that cargo transport shall produc
 ## Boundary checked by the model
 
 - **Art. 118(1)**: cargo transport ∧ air waybill issued ∧ signed or sealed by both parties.
-- **Art. 118(2)**: (cannot present ∨ non-compliant ∨ lost) ∧ transport contract exists or is valid.
+- **Art. 118(2)**: failure to present, non-compliance or loss does not affect the existence or validity of the transport contract; the model outputs the contract existence/validity status itself, independent of the three circumstances.
 
 ## Examples and boundaries
 
 - Paragraph 1 holds when all three requirements hold; it is negated when any is negated; it is undetermined when the rest hold and some condition is undetermined.
-- Paragraph 2 holds when any of the three circumstances holds and the contract exists or is valid; it is negated when all three circumstances are negated or the contract is negated.
+- Paragraph 2 outputs the transport contract existence/validity status: established when the contract exists or is valid, negated when it is negated, undetermined when it is undetermined; established, negated or undetermined status of the three circumstances does not change the output.
 
 ## Questions for legal review
 

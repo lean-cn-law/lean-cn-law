@@ -11,7 +11,7 @@
 | 条款 | 前提、结果与边界 | 证明 |
 | --- | --- | --- |
 | 第118条第1款（出具与生效） | 货物运输 ∧ 出具航空货运单 ∧ 经双方签名、盖章 → 第118条第1款要求成立。 | `art118_air_waybill_issuance_iff`, `art118_air_waybill_issuance_negated_iff`, `art118_air_waybill_issuance_edges` |
-| 第118条第2款（三种情形不影响合同） | （托运人未能出示航空货运单 ∨ 航空货运单不符合规定 ∨ 遗失）∧ 运输合同存在或者有效 → 第118条第2款要求成立。 | `art118_air_waybill_effect_iff`, `art118_air_waybill_effect_negated_iff`, `art118_air_waybill_effect_edges` |
+| 第118条第2款（三种情形不影响合同） | 托运人未能出示、航空货运单不符合规定或遗失，不影响运输合同存在或者有效 → 第118条第2款输出运输合同存在或者有效状态本身，与三种情形独立。 | `art118_air_waybill_effect_iff`, `art118_air_waybill_effect_negated_iff`, `art118_air_waybill_effect_edges` |
 
 **未纳入本模块。** 货物运输、航空货运单的出具与签章、三种情形及运输合同存在或者有效的认定，均由外部事实或有权解释核定。第2款仅排除三种情形对合同存在或者有效的影响，不判断其他合同效力规则。
 

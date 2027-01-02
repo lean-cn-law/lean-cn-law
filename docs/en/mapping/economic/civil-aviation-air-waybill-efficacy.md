@@ -11,7 +11,7 @@ Module `CnLaw.Semantics.Economic.CivilAviation.AirWaybillEfficacy`, namespace `C
 | Provision | Premises, result and boundary | Proof |
 | --- | --- | --- |
 | Art. 118(1) (issuance and effect) | Cargo transport ∧ air waybill issued ∧ signed or sealed by both parties → the Art. 118(1) requirement holds. | `art118_air_waybill_issuance_iff`, `art118_air_waybill_issuance_negated_iff`, `art118_air_waybill_issuance_edges` |
-| Art. 118(2) (three circumstances do not affect the contract) | (Consignor cannot present the air waybill ∨ air waybill non-compliant ∨ air waybill lost) ∧ transport contract exists or is valid → the Art. 118(2) requirement holds. | `art118_air_waybill_effect_iff`, `art118_air_waybill_effect_negated_iff`, `art118_air_waybill_effect_edges` |
+| Art. 118(2) (three circumstances do not affect the contract) | Consignor cannot present the air waybill, air waybill non-compliant, or air waybill lost does not affect the existence or validity of the transport contract → Article 118(2) outputs the contract existence/validity status itself, independent of the three circumstances. | `art118_air_waybill_effect_iff`, `art118_air_waybill_effect_negated_iff`, `art118_air_waybill_effect_edges` |
 
 **Not included.** Determining cargo transport, issuance and signature or seal of the air waybill, the three circumstances, and the existence or validity of the transport contract is left to external facts or authoritative interpretation. Paragraph 2 only excludes the effect of those three circumstances on the existence or validity of the contract and does not decide other rules on contractual validity.
 
