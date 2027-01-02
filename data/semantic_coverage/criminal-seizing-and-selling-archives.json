@@ -1,0 +1,7 @@
+[
+  {"law_id": "cn_08_001", "article": "329", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SeizingAndSellingArchivesCrimes", "theorem": "CnLaw.Semantics.CriminalSeizingAndSellingArchives.art329_1_elements_iff"},
+  {"law_id": "cn_08_001", "article": "329", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SeizingAndSellingArchivesCrimes", "theorem": "CnLaw.Semantics.CriminalSeizingAndSellingArchives.art329_1_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "329", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SeizingAndSellingArchivesCrimes", "theorem": "CnLaw.Semantics.CriminalSeizingAndSellingArchives.art329_2_elements_iff"},
+  {"law_id": "cn_08_001", "article": "329", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SeizingAndSellingArchivesCrimes", "theorem": "CnLaw.Semantics.CriminalSeizingAndSellingArchives.art329_2_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "329", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SeizingAndSellingArchivesCrimes", "theorem": "CnLaw.Semantics.CriminalSeizingAndSellingArchives.art329_3_heavier_punishment_rule_iff"}
+]
