@@ -18,7 +18,7 @@ Article 159 of the Criminal Law provides: company promoters or shareholders who,
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Fixed-term: 5 months negated, 6 and 60 months established, 61 negated.
 - Fine ratio: with a base of 100,000 yuan (10,000,000 fen), 199,999 fen (1.99999%) negated, 200,000 fen (2%) established, 1,000,000 fen (10%) established, 1,000,001 fen (10.00001%) negated.
 
