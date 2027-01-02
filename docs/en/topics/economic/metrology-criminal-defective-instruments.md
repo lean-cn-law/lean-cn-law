@@ -16,7 +16,7 @@ Article 28 of the Metrology Law provides: 违反本法规定，制造、修理�
 
 ## Examples and boundaries
 
-- Four-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Four-way conjunction: all necessary conditions established → established; any element explicitly negated → negated; with no element negated, an undetermined element → undetermined.
 
 ## Questions for legal review
 
