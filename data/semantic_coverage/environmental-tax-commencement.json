@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_049",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCommencement",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCommencement.art29_iff"
+  }
+]
