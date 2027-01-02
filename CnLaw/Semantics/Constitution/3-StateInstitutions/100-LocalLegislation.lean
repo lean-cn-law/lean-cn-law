@@ -404,10 +404,20 @@ private def conflictAnswer100 {db : Registry Edition} {k : ProvisionId}
 -- The two original rfl proofs exposed named generated operations through the
 -- sentence model. The new checks expose the same actual named source data
 -- through selected geometry, not equality of obsolete generated closures.
-private def provinceConflict100 : Option (ObjectId × List ObjectId × Option (ObjectId × ObjectId × List ObjectId)) := do
-  let db ← registry100
-  let s ← (db.atEdition (article100.key `provinceLegislation) .amended2018).toOption
+private def provinceConflictFrom100 (registry : Option (Registry Edition)) (e : Edition) :
+    Option (ObjectId × List ObjectId × Option (ObjectId × ObjectId × List ObjectId)) := do
+  let db ← registry
+  let s ← (db.atEdition (article100.key `provinceLegislation) e).toOption
   conflictGeometry100 s `provinceLegislation
+
+-- Resolve the actual Article5 standards and its Preamble definition. Other
+-- institutions do not supply any of the selected conflict fields.
+private def conflictRegistry100 := (HistoricalCorpus.registryFor
+  [Preamble.Paragraph13.preamble,RuleOfLaw.article5,article100]).toOption
+private def provinceConflict100 := provinceConflictFrom100 conflictRegistry100 .amended2018
+#guard HistoricalCorpus.supportedEditions.all fun e =>
+  (provinceConflictFrom100 conflictRegistry100 e).isSome &&
+  provinceConflictFrom100 conflictRegistry100 e == provinceConflictFrom100 registry100 e
 private def originalStandards100 : List ObjectId := [⟨"cn.constitution"⟩,
   ⟨"cn.legal.nationalLaw"⟩,⟨"cn.legal.administrativeRegulation"⟩]
 private def originalActors100 : List (ObjectRef ⊕ ObjectId) := [
@@ -446,9 +456,10 @@ example (area : ObjectId) (actor : ObjectRef ⊕ ObjectId) :
     categoryAt administrativeDivisionSystem head == some city100).getD false
 
 -- Preserve the complete old province procedure, not only its filing suffix.
-private def provinceOperations100 : Option (NKind × ObjectId × ObjectId × ObjectId × ObjectId × ObjectId) := do
-  let db ← registry100
-  let s ← (db.atEdition (article100.key `provinceLegislation) .amended2018).toOption
+private def provinceOperationsFrom100 (registry : Option (Registry Edition)) (e : Edition) :
+    Option (NKind × ObjectId × ObjectId × ObjectId × ObjectId × ObjectId) := do
+  let db ← registry
+  let s ← (db.atEdition (article100.key `provinceLegislation) e).toOption
   let discretion ← loc s `provinceLegislation.discretion
   let modal ← discretion.modality
   let enact ← loc s `provinceLegislation.enact
@@ -458,6 +469,14 @@ private def provinceOperations100 : Option (NKind × ObjectId × ObjectId × Obj
   let file ← loc s `provinceLegislation.file
   guard (discretion.id < enact.id && enact.id < instrument.id && instrument.id < submit.id && submit.id < recipient.id && recipient.id < file.id)
   return (modal,← enact.objectId.toOption,← instrument.objectId.toOption,← submit.objectId.toOption,← recipient.objectId.toOption,← file.objectId.toOption)
+-- The operation sequence reads the actual local-regulation term and the
+-- Article57 registered filing recipient, rather than unrelated legal sources.
+private def operationRegistry100 := (HistoricalCorpus.registryFor
+  [RuleOfLaw.article5,CongressStatus.article57,article100]).toOption
+private def provinceOperations100 := provinceOperationsFrom100 operationRegistry100 .amended2018
+#guard HistoricalCorpus.supportedEditions.all fun e =>
+  (provinceOperationsFrom100 operationRegistry100 e).isSome &&
+  provinceOperationsFrom100 operationRegistry100 e == provinceOperationsFrom100 registry100 e
 private def expectedOperations100 : NKind × ObjectId × ObjectId × ObjectId × ObjectId × ObjectId :=
   (.permission,⟨"cn.action.enactLocalRegulation"⟩,⟨"cn.legal.localRegulation"⟩,⟨"cn.action.submitLocalRegulation"⟩,⟨"cn-npcsc"⟩,⟨"cn.action.fileForRecord"⟩)
 private theorem provinceOperationsExact100 : provinceOperations100 = some expectedOperations100 := by decide +kernel
