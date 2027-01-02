@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "23",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.SubjectObligations",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.SubjectObligations.art23_subject_obligations_iff"
+  }
+]
