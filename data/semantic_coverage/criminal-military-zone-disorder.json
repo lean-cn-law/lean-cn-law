@@ -1,0 +1,8 @@
+[
+  {"law_id": "cn_08_001", "article": "371", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryZoneDisorderCrime", "theorem": "CnLaw.Semantics.CriminalMilitaryZoneDisorder.art371_para1_elements_iff"},
+  {"law_id": "cn_08_001", "article": "371", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryZoneDisorderCrime", "theorem": "CnLaw.Semantics.CriminalMilitaryZoneDisorder.art371_para1_principal_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "371", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryZoneDisorderCrime", "theorem": "CnLaw.Semantics.CriminalMilitaryZoneDisorder.art371_para1_active_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "371", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryZoneDisorderCrime", "theorem": "CnLaw.Semantics.CriminalMilitaryZoneDisorder.art371_para2_elements_iff"},
+  {"law_id": "cn_08_001", "article": "371", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryZoneDisorderCrime", "theorem": "CnLaw.Semantics.CriminalMilitaryZoneDisorder.art371_para2_principal_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "371", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryZoneDisorderCrime", "theorem": "CnLaw.Semantics.CriminalMilitaryZoneDisorder.art371_para2_active_fixed_term_bounds_iff"}
+]

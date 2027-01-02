@@ -1,0 +1,20 @@
+{
+  "id": "personal_info_compliance_audit_measures",
+  "department": "Economic",
+  "local_file": "corpus/personal_info_compliance_audit_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.cac.gov.cn/2025-02/14/c_1741233507681519.htm",
+  "title_zh": "个人信息保护合规审计管理办法",
+  "title_en": "Measures for the Administration of Personal Information Protection Compliance Audits",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2025-02-12",
+  "amended_date": "2025-02-12",
+  "effective_date": "2025-05-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "ed488df0d0e4b68237b74fe53cf86c1232b4dca4c8850dab9ac034559431c94a",
+  "bytes": 23289,
+  "lines": 341,
+  "document_number": "国家互联网信息办公室令第18号"
+}

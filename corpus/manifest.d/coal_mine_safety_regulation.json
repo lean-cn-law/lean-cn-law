@@ -1,0 +1,20 @@
+{
+  "id": "coal_mine_safety_regulation",
+  "department": "Social",
+  "local_file": "corpus/coal_mine_safety_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1706",
+  "title_zh": "煤矿安全生产条例",
+  "title_en": "Coal Mine Safety Production Regulations",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2024-01-24",
+  "amended_date": "2024-01-24",
+  "effective_date": "2024-05-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "e1e2ab8591b21e73228eaefee7fcfc04a3f8eb9cc6812d23331c7e8009962430",
+  "bytes": 36313,
+  "lines": 454,
+  "document_number": "中华人民共和国国务院令第774号"
+}

@@ -524,6 +524,25 @@ class JiAuthorityUnitTests(unittest.TestCase):
 
 
 class CommittedStage3ArtifactsTests(unittest.TestCase):
+    def test_curated_stage3_subset_excludes_new_manifest_d_shards(self) -> None:
+        self.assertEqual(len(jaa.CURATED_STAGE3_EDITIONS), 36)
+        self.assertEqual(len(set(jaa.CURATED_STAGE3_EDITIONS)), 36)
+        synthetic_items = [{"source": {"edition": e}, "tag": "baseline"} for e in reversed(jaa.CURATED_STAGE3_EDITIONS)]
+        synthetic_items.extend([
+            {"source": {"edition": "manifest_d_new_ji_a"}, "tag": "new"},
+            {"source": {"edition": "manifest_d_new_ji_b"}, "tag": "new"},
+        ])
+        full_report = {"interpretations": synthetic_items, "other_key": "kept"}
+        sub = jaa._curated_stage3_ae_subset(full_report)
+        self.assertEqual(sub["other_key"], "kept")
+        self.assertEqual(len(sub["interpretations"]), 36)
+        # preserves input order of baseline items while dropping non-baseline additions
+        self.assertEqual(
+            [it["source"]["edition"] for it in sub["interpretations"]],
+            list(reversed(jaa.CURATED_STAGE3_EDITIONS)),
+        )
+        self.assertIs(full_report["interpretations"][0], synthetic_items[0])
+
     def test_committed_stage3_outputs_crosswalk_and_lean_parity(self) -> None:
         summary = jaa.verify_committed_artifacts()
         self.assertEqual(summary["mirror_directories_total"], 727)

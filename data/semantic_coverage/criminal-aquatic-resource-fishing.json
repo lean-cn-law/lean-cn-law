@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "340", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AquaticResourceFishingCrime", "theorem": "CnLaw.Semantics.CriminalAquaticResourceFishing.art340_elements_iff"},
+  {"law_id": "cn_08_001", "article": "340", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AquaticResourceFishingCrime", "theorem": "CnLaw.Semantics.CriminalAquaticResourceFishing.art340_fixed_term_bounds_iff"}
+]

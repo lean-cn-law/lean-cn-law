@@ -137,11 +137,22 @@ import CnLaw.Generated.CivilCommercial.PrivateFundRegulation
 import CnLaw.Generated.CivilCommercial.PublicFundOperationMeasures
 import CnLaw.Generated.Economic.CacCrossBorderFlows2024
 import CnLaw.Generated.Administrative.ArchivesLawImplementationRegulation
+import CnLaw.Generated.Constitutional.AssemblyProcessionImplementationRegulation
 import CnLaw.Generated.Economic.AuctionLaw
+import CnLaw.Generated.CivilCommercial.AutoThreeGuaranteesProvisionalRules
+import CnLaw.Generated.Administrative.CadreRetirementResettlementProvisionalMeasures
+import CnLaw.Generated.Economic.CertifiedPublicAccountantsLaw2027
+import CnLaw.Generated.Ecology.CivilBuildingEnergySavingRegulation2026
+import CnLaw.Generated.Social.CoalMineSafetyRegulation
 import CnLaw.Generated.Economic.CompetitiveConsultationMeasures
 import CnLaw.Generated.Economic.CreditReportingRegulation
 import CnLaw.Generated.Administrative.DetentionCenterRegulation
+import CnLaw.Generated.Economic.DrugMedicalFoodAdReviewMeasures
 import CnLaw.Generated.Administrative.EarthquakeForecastAdministrationRegulation
+import CnLaw.Generated.Economic.EmergencyProcurementInterimMeasures
+import CnLaw.Generated.Social.EmployeeHomeLeaveProvisionalRules
+import CnLaw.Generated.Ecology.EnergyConservationCarbonReviewMeasures
+import CnLaw.Generated.Economic.ExpressMarketAdministrationMeasures
 import CnLaw.Generated.CivilCommercial.ForeignRelatedCivilLaw
 import CnLaw.Generated.Economic.GenerativeAiServiceInterimMeasures
 import CnLaw.Generated.Economic.GovProcurementNonTenderMeasures
@@ -153,22 +164,44 @@ import CnLaw.Generated.Economic.GovernmentProcurementInfoReleaseMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementInnovationMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementQueryComplaintMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementRegulation
+import CnLaw.Generated.Economic.HighwaySafetyProtectionRegulation
+import CnLaw.Generated.Administrative.HotelSecurityAdministrationMeasures
+import CnLaw.Generated.CivilCommercial.HouseholdAutoRepairReplaceReturnRules
+import CnLaw.Generated.Administrative.HousingLeaseRegulation
+import CnLaw.Generated.Social.HousingProvidentFundRegulation2026
+import CnLaw.Generated.Economic.ImportExportCommodityInspectionRegulation
+import CnLaw.Generated.Administrative.InfectiousDiseaseImplementationMeasures
 import CnLaw.Generated.CivilCommercial.InvestorSuitabilityMeasures
+import CnLaw.Generated.Social.MedicalInsuranceFundImplementationRules
 import CnLaw.Generated.Social.MedicalInsuranceLaw
 import CnLaw.Generated.Administrative.MeteorologicalFacilitiesProtectionRegulation
+import CnLaw.Generated.Social.MinimumWageProvisions
+import CnLaw.Generated.Economic.MinorOnlineProtectionRegulation
 import CnLaw.Generated.Administrative.MuseumRegulation
+import CnLaw.Generated.Administrative.NotarizationProcedureRules
+import CnLaw.Generated.Administrative.NuclearFacilitySafetyLicenseProcedures
 import CnLaw.Generated.CivilCommercial.PatentLaw
+import CnLaw.Generated.CivilCommercial.PatentLawImplementationRules2024
+import CnLaw.Generated.Economic.PersonalInfoComplianceAuditMeasures
 import CnLaw.Generated.Administrative.PoliceWeaponsRegulation
 import CnLaw.Generated.CivilCommercial.PrivateFundInterimMeasures
+import CnLaw.Generated.Economic.ProcurementAgencySupervisionInspectionMeasures
+import CnLaw.Generated.Economic.ProcurementDemandManagementMeasures
 import CnLaw.Generated.Administrative.PublicSecuritySupervisionRegulation
 import CnLaw.Generated.Social.ReturnedOverseasChineseRightsImplementationMeasures
+import CnLaw.Generated.Administrative.RoadTrafficViolationPointsMeasures
+import CnLaw.Generated.Procedural.RuralLandContractArbitrationRules
 import CnLaw.Generated.Economic.SavingsAdministrationRegulation
 import CnLaw.Generated.CivilCommercial.SecuritiesFuturesInvestmentConsulting
 import CnLaw.Generated.Social.SocialAssistanceLaw
+import CnLaw.Generated.Administrative.StateSecretsClassificationRules
 import CnLaw.Generated.Administrative.StateSecretsImplementationRegulation
+import CnLaw.Generated.Constitutional.SupervisionLawImplementationRegulation2025
 import CnLaw.Generated.Administrative.SurveyingResultsAdministrationRegulation
 import CnLaw.Generated.CivilCommercial.TenderBiddingLaw
 import CnLaw.Generated.Economic.TobaccoMonopolyImplementationRegulation
+import CnLaw.Generated.Economic.TollRoadAdministrationRegulation
+import CnLaw.Generated.Economic.TollRoadRightsTransferMeasures
 import CnLaw.Generated.Administrative.VeteransResettlementRegulation2024
 
 /-!
@@ -1550,6 +1583,11 @@ def resolvedRefs_chunk_20 : List Ref := [
   { site := { sec := CnLaw.Generated.ArchivesLawImplementationRegulation.sec_22, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.ArchivesLawImplementationRegulation.sec_22, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.ArchivesLawImplementationRegulation.sec_27, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.ArchivesLawImplementationRegulation.sec_27, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.ArchivesLawImplementationRegulation.sec_40, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.ArchivesLawImplementationRegulation.sec_20, path := "2", idx := some 1 }, words := "本条例第二十条第二款" },
+  { site := { sec := CnLaw.Generated.AssemblyProcessionImplementationRegulation.sec_5, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.AssemblyProcessionImplementationRegulation.sec_5, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.AssemblyProcessionImplementationRegulation.sec_9, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AssemblyProcessionImplementationRegulation.sec_7, path := "", idx := none }, words := "本条例第七条" },
+  { site := { sec := CnLaw.Generated.AssemblyProcessionImplementationRegulation.sec_11, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AssemblyProcessionImplementationRegulation.sec_10, path := "", idx := none }, words := "本条例第十条" },
+  { site := { sec := CnLaw.Generated.AssemblyProcessionImplementationRegulation.sec_24, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.AssemblyProcessionImplementationRegulation.sec_5, path := "", idx := none }, words := "本条例第五条" },
+  { site := { sec := CnLaw.Generated.AssemblyProcessionImplementationRegulation.sec_27, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AssemblyProcessionImplementationRegulation.sec_24, path := "", idx := none }, words := "本条例第二十四条" },
   { site := { sec := CnLaw.Generated.AuctionLaw.sec_9, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.AuctionLaw.sec_9, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.AuctionLaw.sec_54, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.AuctionLaw.sec_54, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.AuctionLaw.sec_57, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AuctionLaw.sec_9, path := "", idx := none }, words := "本法第九条" },
@@ -1563,6 +1601,54 @@ def resolvedRefs_chunk_20 : List Ref := [
   { site := { sec := CnLaw.Generated.AuctionLaw.sec_63, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AuctionLaw.sec_23, path := "", idx := none }, words := "本法第二十三条" },
   { site := { sec := CnLaw.Generated.AuctionLaw.sec_64, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AuctionLaw.sec_30, path := "", idx := none }, words := "本法第三十条" },
   { site := { sec := CnLaw.Generated.AuctionLaw.sec_65, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AuctionLaw.sec_37, path := "", idx := none }, words := "本法第三十七条" },
+  { site := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_21, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_21, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_37, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_9, path := "", idx := none }, words := "本规定第九条" },
+  { site := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_38, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_10, path := "", idx := none }, words := "本规定第十条" },
+  { site := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_39, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_12, path := "", idx := none }, words := "本规定第十二条" },
+  { site := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_40, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_13, path := "", idx := none }, words := "本规定第十三条、第十四条、第十五条" },
+  { site := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_40, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_14, path := "", idx := none }, words := "本规定第十三条、第十四条、第十五条" },
+  { site := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_40, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sec_15, path := "", idx := none }, words := "本规定第十三条、第十四条、第十五条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_11, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_12, path := "", idx := none }, words := "本法第十二条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_12, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_12, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_18, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_18, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_23, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_23, path := "2", idx := some 1 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_34, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_20, path := "", idx := none }, words := "本法第二十条至第二十三条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_34, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_21, path := "", idx := none }, words := "本法第二十条至第二十三条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_34, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_22, path := "", idx := none }, words := "本法第二十条至第二十三条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_34, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_23, path := "", idx := none }, words := "本法第二十条至第二十三条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_35, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_24, path := "", idx := none }, words := "本法第二十四条第（一）项至第（四）项、第（六）项、第（七）项" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_47, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_22, path := "", idx := none }, words := "本法第二十二条、第二十三条" },
+]
+
+def resolvedRefs_chunk_21 : List Ref := [
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_47, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_23, path := "", idx := none }, words := "本法第二十二条、第二十三条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_47, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_22, path := "", idx := none }, words := "本法第二十二条、第二十三条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_47, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_23, path := "", idx := none }, words := "本法第二十二条、第二十三条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_47, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_47, path := "1", idx := some 0 }, words := "本条第一款" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_47, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_22, path := "", idx := none }, words := "本法第二十二条、第二十三条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_47, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_23, path := "", idx := none }, words := "本法第二十二条、第二十三条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_48, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_35, path := "", idx := none }, words := "本法第三十五条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_48, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_24, path := "", idx := none }, words := "本法第二十四条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_48, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_48, path := "1", idx := some 0 }, words := "本条第一款" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_49, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_22, path := "", idx := none }, words := "本法第二十二条、第二十三条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_49, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_23, path := "", idx := none }, words := "本法第二十二条、第二十三条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_50, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_16, path := "", idx := none }, words := "本法第十六条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_50, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_50, path := "1", idx := some 0 }, words := "本条第一款" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_52, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_43, path := "", idx := none }, words := "本法第四十三条" },
+  { site := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_53, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sec_45, path := "", idx := none }, words := "本法第四十五条" },
+  { site := { sec := CnLaw.Generated.CivilBuildingEnergySavingRegulation2026.sec_26, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CivilBuildingEnergySavingRegulation2026.sec_26, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.CivilBuildingEnergySavingRegulation2026.sec_27, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CivilBuildingEnergySavingRegulation2026.sec_26, path := "", idx := none }, words := "本条例第二十六条" },
+  { site := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_9, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_9, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_58, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_44, path := "", idx := none }, words := "本条例第四十四条" },
+  { site := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_61, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_61, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_66, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_37, path := "1", idx := some 0 }, words := "本条例第三十七条第一款" },
+  { site := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_66, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_44, path := "1", idx := some 0 }, words := "本条例第四十四条第一款" },
+  { site := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_67, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_67, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_71, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_24, path := "1", idx := some 0 }, words := "本条例第二十四条第一款、第二十五条第一款和第二款、第二十六条第二款" },
+  { site := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_71, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_25, path := "1", idx := some 0 }, words := "本条例第二十四条第一款、第二十五条第一款和第二款、第二十六条第二款" },
+  { site := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_71, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_25, path := "2", idx := some 1 }, words := "本条例第二十四条第一款、第二十五条第一款和第二款、第二十六条第二款" },
+  { site := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_71, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_26, path := "2", idx := some 1 }, words := "本条例第二十四条第一款、第二十五条第一款和第二款、第二十六条第二款" },
+  { site := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_74, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CoalMineSafetyRegulation.sec_70, path := "2", idx := some 1 }, words := "本条例第七十条第二款" },
   { site := { sec := CnLaw.Generated.CompetitiveConsultationMeasures.sec_14, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CompetitiveConsultationMeasures.sec_3, path := "", idx := none }, words := "本办法第三条第四项" },
   { site := { sec := CnLaw.Generated.CompetitiveConsultationMeasures.sec_21, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.CompetitiveConsultationMeasures.sec_3, path := "", idx := none }, words := "本办法第三条第四项" },
   { site := { sec := CnLaw.Generated.CompetitiveConsultationMeasures.sec_24, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.CompetitiveConsultationMeasures.sec_3, path := "", idx := none }, words := "本办法第三条第三项" },
@@ -1585,10 +1671,29 @@ def resolvedRefs_chunk_20 : List Ref := [
   { site := { sec := CnLaw.Generated.CreditReportingRegulation.sec_37, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CreditReportingRegulation.sec_10, path := "", idx := none }, words := "本条例第十条" },
   { site := { sec := CnLaw.Generated.CreditReportingRegulation.sec_37, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CreditReportingRegulation.sec_37, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.CreditReportingRegulation.sec_38, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CreditReportingRegulation.sec_38, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.DetentionCenterRegulation.sec_34, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.DetentionCenterRegulation.sec_2, path := "", idx := none }, words := "本条例第二条" },
+  { site := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_19, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_19, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_22, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_21, path := "", idx := none }, words := "本办法第二十一条" },
+  { site := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_25, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_10, path := "", idx := none }, words := "本办法第十条" },
+  { site := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_26, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_2, path := "2", idx := some 1 }, words := "本办法第二条第二款" },
+  { site := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_26, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_19, path := "", idx := none }, words := "本办法第十九条" },
+  { site := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_26, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_20, path := "", idx := none }, words := "本办法第二十条" },
+  { site := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_27, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_11, path := "", idx := none }, words := "本办法第十一条第二项至第五项" },
+  { site := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_28, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_11, path := "", idx := none }, words := "本办法第十一条第六项至第八项" },
+  { site := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_29, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_11, path := "", idx := none }, words := "本办法第十一条第一项、第二十一条、第二十二条" },
+  { site := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_29, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_21, path := "", idx := none }, words := "本办法第十一条第一项、第二十一条、第二十二条" },
+  { site := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_29, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sec_22, path := "", idx := none }, words := "本办法第十一条第一项、第二十一条、第二十二条" },
+  { site := { sec := CnLaw.Generated.EnergyConservationCarbonReviewMeasures.sec_25, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.EnergyConservationCarbonReviewMeasures.sec_24, path := "", idx := none }, words := "本办法第二十四条" },
+  { site := { sec := CnLaw.Generated.EnergyConservationCarbonReviewMeasures.sec_26, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.EnergyConservationCarbonReviewMeasures.sec_18, path := "", idx := none }, words := "本办法第十八条" },
 ]
 
-def resolvedRefs_chunk_21 : List Ref := [
-  { site := { sec := CnLaw.Generated.DetentionCenterRegulation.sec_34, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.DetentionCenterRegulation.sec_2, path := "", idx := none }, words := "本条例第二条" },
+def resolvedRefs_chunk_22 : List Ref := [
+  { site := { sec := CnLaw.Generated.ExpressMarketAdministrationMeasures.sec_22, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.ExpressMarketAdministrationMeasures.sec_22, path := "1", idx := some 0 }, words := "前两款" },
+  { site := { sec := CnLaw.Generated.ExpressMarketAdministrationMeasures.sec_22, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.ExpressMarketAdministrationMeasures.sec_22, path := "2", idx := some 1 }, words := "前两款" },
+  { site := { sec := CnLaw.Generated.ExpressMarketAdministrationMeasures.sec_25, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.ExpressMarketAdministrationMeasures.sec_25, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.ExpressMarketAdministrationMeasures.sec_38, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.ExpressMarketAdministrationMeasures.sec_38, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.ExpressMarketAdministrationMeasures.sec_52, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ExpressMarketAdministrationMeasures.sec_25, path := "", idx := none }, words := "本办法第二十五条" },
+  { site := { sec := CnLaw.Generated.ExpressMarketAdministrationMeasures.sec_53, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ExpressMarketAdministrationMeasures.sec_27, path := "", idx := none }, words := "本办法第二十七条" },
   { site := { sec := CnLaw.Generated.GovProcurementNonTenderMeasures.sec_5, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovProcurementNonTenderMeasures.sec_4, path := "", idx := none }, words := "本办法第四条" },
   { site := { sec := CnLaw.Generated.GovProcurementNonTenderMeasures.sec_11, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovProcurementNonTenderMeasures.sec_11, path := "1", idx := some 0 }, words := "本条第一款" },
   { site := { sec := CnLaw.Generated.GovProcurementNonTenderMeasures.sec_22, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovProcurementNonTenderMeasures.sec_36, path := "2", idx := some 1 }, words := "本办法第三十六条第二款、第四十九条第二款" },
@@ -1647,20 +1752,59 @@ def resolvedRefs_chunk_21 : List Ref := [
   { site := { sec := CnLaw.Generated.GovernmentProcurementInnovationMeasures.sec_2, path := "4", idx := some 3 }, target := { sec := CnLaw.Generated.GovernmentProcurementInnovationMeasures.sec_2, path := "3", idx := some 2 }, words := "前款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementInnovationMeasures.sec_4, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementInnovationMeasures.sec_3, path := "", idx := none }, words := "本办法第三条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementQueryComplaintMeasures.sec_17, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementQueryComplaintMeasures.sec_6, path := "", idx := none }, words := "本办法第六条" },
+]
+
+def resolvedRefs_chunk_23 : List Ref := [
   { site := { sec := CnLaw.Generated.GovernmentProcurementQueryComplaintMeasures.sec_19, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementQueryComplaintMeasures.sec_7, path := "2", idx := some 1 }, words := "本办法第七条第二款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementQueryComplaintMeasures.sec_21, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementQueryComplaintMeasures.sec_18, path := "", idx := none }, words := "本办法第十八条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementQueryComplaintMeasures.sec_21, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementQueryComplaintMeasures.sec_19, path := "", idx := none }, words := "本办法第十九条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementQueryComplaintMeasures.sec_27, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementQueryComplaintMeasures.sec_27, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_7, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_7, path := "1", idx := some 0 }, words := "前款" },
-]
-
-def resolvedRefs_chunk_22 : List Ref := [
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_33, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_33, path := "1", idx := some 0 }, words := "前两款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_33, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_33, path := "2", idx := some 1 }, words := "前两款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_68, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_15, path := "", idx := none }, words := "本条例第十五条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_71, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_71, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_72, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_21, path := "", idx := none }, words := "本条例第二十一条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_72, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_72, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_17, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_17, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_19, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_19, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_44, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_44, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_57, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_18, path := "", idx := none }, words := "本条例第十八条、第十九条、第二十三条" },
+  { site := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_57, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_19, path := "", idx := none }, words := "本条例第十八条、第十九条、第二十三条" },
+  { site := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_57, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_23, path := "", idx := none }, words := "本条例第十八条、第十九条、第二十三条" },
+  { site := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_58, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_20, path := "", idx := none }, words := "本条例第二十条" },
+  { site := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_59, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_22, path := "", idx := none }, words := "本条例第二十二条" },
+  { site := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_62, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_27, path := "", idx := none }, words := "本条例第二十七条第一项至第五项" },
+  { site := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_73, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.HighwaySafetyProtectionRegulation.sec_73, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.HotelSecurityAdministrationMeasures.sec_15, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HotelSecurityAdministrationMeasures.sec_4, path := "", idx := none }, words := "本办法第四条" },
+  { site := { sec := CnLaw.Generated.HotelSecurityAdministrationMeasures.sec_16, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HotelSecurityAdministrationMeasures.sec_9, path := "", idx := none }, words := "本办法第九条" },
+  { site := { sec := CnLaw.Generated.HouseholdAutoRepairReplaceReturnRules.sec_24, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.HouseholdAutoRepairReplaceReturnRules.sec_24, path := "1", idx := some 0 }, words := "本条第一款" },
+  { site := { sec := CnLaw.Generated.HouseholdAutoRepairReplaceReturnRules.sec_27, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HouseholdAutoRepairReplaceReturnRules.sec_24, path := "1", idx := some 0 }, words := "本规定第二十四条第一款" },
+  { site := { sec := CnLaw.Generated.HouseholdAutoRepairReplaceReturnRules.sec_38, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ConsumerProtectionLaw.sec_56, path := "", idx := none }, words := "《中华人民共和国消费者权益保护法》第五十六条" },
+  { site := { sec := CnLaw.Generated.HousingLeaseRegulation.sec_24, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HousingLeaseRegulation.sec_15, path := "2", idx := some 1 }, words := "本条例第十五条第二款和第三款、第十六条、第十七条" },
+  { site := { sec := CnLaw.Generated.HousingLeaseRegulation.sec_24, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HousingLeaseRegulation.sec_15, path := "3", idx := some 2 }, words := "本条例第十五条第二款和第三款、第十六条、第十七条" },
+  { site := { sec := CnLaw.Generated.HousingLeaseRegulation.sec_24, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HousingLeaseRegulation.sec_16, path := "", idx := none }, words := "本条例第十五条第二款和第三款、第十六条、第十七条" },
+  { site := { sec := CnLaw.Generated.HousingLeaseRegulation.sec_24, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HousingLeaseRegulation.sec_17, path := "", idx := none }, words := "本条例第十五条第二款和第三款、第十六条、第十七条" },
+  { site := { sec := CnLaw.Generated.HousingLeaseRegulation.sec_41, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.HousingLeaseRegulation.sec_41, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.HousingLeaseRegulation.sec_44, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.HousingLeaseRegulation.sec_44, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.HousingProvidentFundRegulation2026.sec_9, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.HousingProvidentFundRegulation2026.sec_18, path := "", idx := none }, words := "本条例第十八条" },
+  { site := { sec := CnLaw.Generated.HousingProvidentFundRegulation2026.sec_10, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.HousingProvidentFundRegulation2026.sec_10, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.HousingProvidentFundRegulation2026.sec_24, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.HousingProvidentFundRegulation2026.sec_24, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.HousingProvidentFundRegulation2026.sec_35, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.HousingProvidentFundRegulation2026.sec_35, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_16, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_18, path := "", idx := none }, words := "本条例第十八条" },
+  { site := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_18, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_18, path := "1", idx := some 0 }, words := "前两款" },
+  { site := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_18, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_18, path := "2", idx := some 1 }, words := "前两款" },
+  { site := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_20, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_19, path := "", idx := none }, words := "本条例第十九条" },
+  { site := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_20, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_19, path := "", idx := none }, words := "本条例第十九条" },
+  { site := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_28, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_27, path := "", idx := none }, words := "本条例第二十七条" },
+  { site := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_28, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_27, path := "", idx := none }, words := "本条例第二十七条" },
+  { site := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_32, path := "4", idx := some 3 }, target := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_32, path := "3", idx := some 2 }, words := "本条第三款" },
+  { site := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_45, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.ImportExportCommodityInspectionRegulation.sec_45, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.InfectiousDiseaseImplementationMeasures.sec_34, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.InfectiousDiseaseImplementationMeasures.sec_35, path := "", idx := none }, words := "本办法第三十五条" },
+  { site := { sec := CnLaw.Generated.InfectiousDiseaseImplementationMeasures.sec_39, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.InfectiousDiseaseImplementationMeasures.sec_35, path := "", idx := none }, words := "本办法第三十五条" },
+  { site := { sec := CnLaw.Generated.InfectiousDiseaseImplementationMeasures.sec_48, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.InfectiousDiseaseImplementationMeasures.sec_48, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.InfectiousDiseaseImplementationMeasures.sec_55, path := "4", idx := some 3 }, target := { sec := CnLaw.Generated.InfectiousDiseaseImplementationMeasures.sec_55, path := "3", idx := some 2 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.InfectiousDiseaseImplementationMeasures.sec_66, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.InfectiousDiseaseImplementationMeasures.sec_66, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_8, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_8, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_11, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_8, path := "", idx := none }, words := "本办法第八条" },
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_12, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_11, path := "", idx := none }, words := "前条" },
@@ -1675,6 +1819,9 @@ def resolvedRefs_chunk_22 : List Ref := [
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_27, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_17, path := "", idx := none }, words := "本办法第十六条、第十七条" },
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_33, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_6, path := "", idx := none }, words := "本办法第六条" },
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_36, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_19, path := "", idx := none }, words := "本办法第十九条、第二十二条" },
+]
+
+def resolvedRefs_chunk_24 : List Ref := [
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_36, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_22, path := "", idx := none }, words := "本办法第十九条、第二十二条" },
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_39, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_6, path := "", idx := none }, words := "本办法第六条、第十八条、第十九条、第二十条、第二十一条、第二十二条第（三）项至第（六）项、第二十三条、第二十四条、第三十三条" },
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_39, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_18, path := "", idx := none }, words := "本办法第六条、第十八条、第十九条、第二十条、第二十一条、第二十二条第（三）项至第（六）项、第二十三条、第二十四条、第三十三条" },
@@ -1712,16 +1859,74 @@ def resolvedRefs_chunk_22 : List Ref := [
   { site := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_41, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.InvestorSuitabilityMeasures.sec_33, path := "", idx := none }, words := "本办法第六条、第十八条至第二十四条、第二十六条、第二十七条、第三十三条" },
   { site := { sec := CnLaw.Generated.MedicalInsuranceLaw.sec_49, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.MedicalInsuranceLaw.sec_49, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.MeteorologicalFacilitiesProtectionRegulation.sec_15, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.MeteorologicalFacilitiesProtectionRegulation.sec_15, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.MinimumWageProvisions.sec_10, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinimumWageProvisions.sec_6, path := "", idx := none }, words := "本规定第六条" },
+  { site := { sec := CnLaw.Generated.MinimumWageProvisions.sec_13, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinimumWageProvisions.sec_11, path := "", idx := none }, words := "本规定第十一条" },
+  { site := { sec := CnLaw.Generated.MinimumWageProvisions.sec_13, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinimumWageProvisions.sec_12, path := "", idx := none }, words := "本规定第十二条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_20, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_20, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_23, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_23, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_24, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_23, path := "1", idx := some 0 }, words := "本条例第二十三条第一款" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_24, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_23, path := "1", idx := some 0 }, words := "本条例第二十三条第一款" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_29, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_22, path := "", idx := none }, words := "本条例第二十二条、第二十四条、第二十五条、第二十六条第一款、第二十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_29, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_24, path := "", idx := none }, words := "本条例第二十二条、第二十四条、第二十五条、第二十六条第一款、第二十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_29, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_25, path := "", idx := none }, words := "本条例第二十二条、第二十四条、第二十五条、第二十六条第一款、第二十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_29, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_26, path := "1", idx := some 0 }, words := "本条例第二十二条、第二十四条、第二十五条、第二十六条第一款、第二十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_29, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_27, path := "", idx := none }, words := "本条例第二十二条、第二十四条、第二十五条、第二十六条第一款、第二十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_29, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_23, path := "1", idx := some 0 }, words := "本条例第二十三条第一款" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_30, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_22, path := "", idx := none }, words := "本条例第二十二条、第二十四条、第二十五条、第二十六条第一款、第二十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_30, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_24, path := "", idx := none }, words := "本条例第二十二条、第二十四条、第二十五条、第二十六条第一款、第二十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_30, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_25, path := "", idx := none }, words := "本条例第二十二条、第二十四条、第二十五条、第二十六条第一款、第二十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_30, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_26, path := "1", idx := some 0 }, words := "本条例第二十二条、第二十四条、第二十五条、第二十六条第一款、第二十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_30, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_27, path := "", idx := none }, words := "本条例第二十二条、第二十四条、第二十五条、第二十六条第一款、第二十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_30, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_23, path := "1", idx := some 0 }, words := "本条例第二十三条第一款" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_30, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_29, path := "", idx := none }, words := "本条例第二十九条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_53, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_7, path := "", idx := none }, words := "本条例第七条、第十九条第三款、第三十八条第二款" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_53, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_19, path := "3", idx := some 2 }, words := "本条例第七条、第十九条第三款、第三十八条第二款" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_53, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_38, path := "2", idx := some 1 }, words := "本条例第七条、第十九条第三款、第三十八条第二款" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_54, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_20, path := "1", idx := some 0 }, words := "本条例第二十条第一款" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_54, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_20, path := "1", idx := some 0 }, words := "本条例第二十条第一款第一项和第五项" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_55, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_24, path := "", idx := none }, words := "本条例第二十四条、第二十五条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_55, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_25, path := "", idx := none }, words := "本条例第二十四条、第二十五条" },
+]
+
+def resolvedRefs_chunk_25 : List Ref := [
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_26, path := "2", idx := some 1 }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_26, path := "3", idx := some 2 }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_28, path := "", idx := none }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_29, path := "1", idx := some 0 }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_31, path := "2", idx := some 1 }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_36, path := "", idx := none }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_38, path := "1", idx := some 0 }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_42, path := "", idx := none }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_43, path := "", idx := none }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_44, path := "", idx := none }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_45, path := "", idx := none }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_46, path := "2", idx := some 1 }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
+  { site := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.MinorOnlineProtectionRegulation.sec_47, path := "", idx := none }, words := "本条例第二十六条第二款和第三款、第二十八条、第二十九条第一款、第三十一条第二款、第三十六条、第三十八条第一款、第四十二条至第四十五条、第四十六条第二款、第四十七条" },
   { site := { sec := CnLaw.Generated.MuseumRegulation.sec_15, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.MuseumRegulation.sec_15, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.MuseumRegulation.sec_22, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.MuseumRegulation.sec_22, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_12, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_12, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_14, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_14, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_18, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_18, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_19, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_19, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_19, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_19, path := "1", idx := some 0 }, words := "本条第一款、第二款" },
+  { site := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_19, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_19, path := "2", idx := some 1 }, words := "本条第一款、第二款" },
+  { site := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_35, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_35, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_64, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.NotarizationProcedureRules.sec_64, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_7, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_7, path := "1", idx := some 0 }, words := "本条第一款" },
+  { site := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_10, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_9, path := "", idx := none }, words := "本规定第九条" },
+  { site := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_14, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_5, path := "", idx := none }, words := "本规定第五条" },
+  { site := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_14, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_14, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_14, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_14, path := "1", idx := some 0 }, words := "本条第一款、第二款" },
+  { site := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_14, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_14, path := "2", idx := some 1 }, words := "本条第一款、第二款" },
+  { site := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_16, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_14, path := "", idx := none }, words := "本规定第十四条、第十五条" },
+  { site := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_16, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_15, path := "", idx := none }, words := "本规定第十四条、第十五条" },
+  { site := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_30, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_29, path := "", idx := none }, words := "本规定第二十九条" },
+  { site := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_30, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sec_29, path := "", idx := none }, words := "本规定第二十九条" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_14, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLaw.sec_14, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_19, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLaw.sec_19, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_19, path := "4", idx := some 3 }, target := { sec := CnLaw.Generated.PatentLaw.sec_19, path := "1", idx := some 0 }, words := "本条第一款" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_25, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLaw.sec_25, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_47, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.PatentLaw.sec_47, path := "2", idx := some 1 }, words := "前款" },
-]
-
-def resolvedRefs_chunk_23 : List Ref := [
   { site := { sec := CnLaw.Generated.PatentLaw.sec_56, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLaw.sec_56, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_57, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.PatentLaw.sec_53, path := "", idx := none }, words := "本法第五十三条第（二）项" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_58, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.PatentLaw.sec_53, path := "", idx := none }, words := "本法第五十三条第（二）项、第五十五条" },
@@ -1733,6 +1938,32 @@ def resolvedRefs_chunk_23 : List Ref := [
   { site := { sec := CnLaw.Generated.PatentLaw.sec_69, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.PatentLaw.sec_69, path := "2", idx := some 1 }, words := "前两款" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_78, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.PatentLaw.sec_19, path := "", idx := none }, words := "本法第十九条" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_79, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLaw.sec_79, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_6, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_6, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_6, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_6, path := "1", idx := some 0 }, words := "本条第一款或者第二款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_6, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_6, path := "2", idx := some 1 }, words := "本条第一款或者第二款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_6, path := "5", idx := some 4 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_6, path := "1", idx := some 0 }, words := "本条第一款和第二款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_6, path := "5", idx := some 4 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_6, path := "2", idx := some 1 }, words := "本条第一款和第二款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_9, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_9, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_20, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_20, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_24, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_24, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_33, path := "5", idx := some 4 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_33, path := "3", idx := some 2 }, words := "本条第三款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_33, path := "5", idx := some 4 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_33, path := "4", idx := some 3 }, words := "本条第四款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_47, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_47, path := "2", idx := some 1 }, words := "本条第二款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_50, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_50, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_69, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_69, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_78, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_78, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_99, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_99, path := "1", idx := some 0 }, words := "前款" },
+]
+
+def resolvedRefs_chunk_26 : List Ref := [
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_102, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_102, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_103, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_103, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_110, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_110, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_121, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_121, path := "1", idx := some 0 }, words := "本条第一款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_121, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_121, path := "1", idx := some 0 }, words := "本条第一款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_122, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_122, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_131, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_131, path := "2", idx := some 1 }, words := "本条第二款" },
+  { site := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_132, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.PatentLawImplementationRules2024.sec_132, path := "1", idx := some 0 }, words := "本条第一款" },
   { site := { sec := CnLaw.Generated.PoliceWeaponsRegulation.sec_7, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PoliceWeaponsRegulation.sec_7, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.PoliceWeaponsRegulation.sec_8, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PoliceWeaponsRegulation.sec_8, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.PoliceWeaponsRegulation.sec_9, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PoliceWeaponsRegulation.sec_9, path := "1", idx := some 0 }, words := "前款" },
@@ -1750,7 +1981,30 @@ def resolvedRefs_chunk_23 : List Ref := [
   { site := { sec := CnLaw.Generated.PrivateFundInterimMeasures.sec_38, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.PrivateFundInterimMeasures.sec_25, path := "", idx := none }, words := "本办法第七条、第八条、第十一条、第十四条至第十七条、第二十四条至第二十六条" },
   { site := { sec := CnLaw.Generated.PrivateFundInterimMeasures.sec_38, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.PrivateFundInterimMeasures.sec_26, path := "", idx := none }, words := "本办法第七条、第八条、第十一条、第十四条至第十七条、第二十四条至第二十六条" },
   { site := { sec := CnLaw.Generated.PrivateFundInterimMeasures.sec_38, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.PrivateFundInterimMeasures.sec_23, path := "", idx := none }, words := "本办法第二十三条第一项至第七项和第九项" },
+  { site := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_10, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_7, path := "", idx := none }, words := "本办法第七条、第八条、第九条" },
+  { site := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_10, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_8, path := "", idx := none }, words := "本办法第七条、第八条、第九条" },
+  { site := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_10, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_9, path := "", idx := none }, words := "本办法第七条、第八条、第九条" },
+  { site := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_11, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_7, path := "", idx := none }, words := "本办法第七条、第八条、第九条、第十条" },
+  { site := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_11, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_8, path := "", idx := none }, words := "本办法第七条、第八条、第九条、第十条" },
+  { site := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_11, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_9, path := "", idx := none }, words := "本办法第七条、第八条、第九条、第十条" },
+  { site := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_11, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_10, path := "", idx := none }, words := "本办法第七条、第八条、第九条、第十条" },
+  { site := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_12, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_7, path := "", idx := none }, words := "本办法第七条" },
+  { site := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_26, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_26, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_35, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_7, path := "", idx := none }, words := "本办法第七条、第八条" },
+  { site := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_35, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sec_8, path := "", idx := none }, words := "本办法第七条、第八条" },
+  { site := { sec := CnLaw.Generated.ProcurementDemandManagementMeasures.sec_23, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.ProcurementDemandManagementMeasures.sec_11, path := "", idx := none }, words := "本办法第十一条" },
+  { site := { sec := CnLaw.Generated.ProcurementDemandManagementMeasures.sec_25, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.ProcurementDemandManagementMeasures.sec_11, path := "", idx := none }, words := "本办法第十一条" },
+  { site := { sec := CnLaw.Generated.ProcurementDemandManagementMeasures.sec_33, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.ProcurementDemandManagementMeasures.sec_11, path := "", idx := none }, words := "本办法第十一条" },
   { site := { sec := CnLaw.Generated.ReturnedOverseasChineseRightsImplementationMeasures.sec_23, path := "4", idx := some 3 }, target := { sec := CnLaw.Generated.ReturnedOverseasChineseRightsImplementationMeasures.sec_23, path := "3", idx := some 2 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_21, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_18, path := "", idx := none }, words := "本办法第十八条、第十九条第一款、第二款" },
+  { site := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_21, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_19, path := "1", idx := some 0 }, words := "本办法第十八条、第十九条第一款、第二款" },
+  { site := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_21, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_19, path := "2", idx := some 1 }, words := "本办法第十八条、第十九条第一款、第二款" },
+  { site := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_30, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_30, path := "1", idx := some 0 }, words := "前两款" },
+  { site := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_30, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_30, path := "2", idx := some 1 }, words := "前两款" },
+  { site := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_31, path := "4", idx := some 3 }, target := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_31, path := "1", idx := some 0 }, words := "前三款" },
+  { site := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_31, path := "4", idx := some 3 }, target := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_31, path := "2", idx := some 1 }, words := "前三款" },
+  { site := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_31, path := "4", idx := some 3 }, target := { sec := CnLaw.Generated.RoadTrafficViolationPointsMeasures.sec_31, path := "3", idx := some 2 }, words := "前三款" },
+  { site := { sec := CnLaw.Generated.RuralLandContractArbitrationRules.sec_56, path := "5", idx := some 4 }, target := { sec := CnLaw.Generated.RuralLandContractArbitrationRules.sec_56, path := "4", idx := some 3 }, words := "前款" },
   { site := { sec := CnLaw.Generated.SavingsAdministrationRegulation.sec_34, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SavingsAdministrationRegulation.sec_3, path := "2", idx := some 1 }, words := "本条例第三条第二款" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_3, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_2, path := "", idx := none }, words := "本办法第二条" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_7, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_6, path := "", idx := none }, words := "本办法第六条" },
@@ -1766,6 +2020,9 @@ def resolvedRefs_chunk_23 : List Ref := [
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_34, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_24, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十三条、第二十四条、第二十五条、第二十八条" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_34, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_25, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十三条、第二十四条、第二十五条、第二十八条" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_34, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_28, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十三条、第二十四条、第二十五条、第二十八条" },
+]
+
+def resolvedRefs_chunk_27 : List Ref := [
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_35, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_26, path := "", idx := none }, words := "本办法第二十六条" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_36, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_18, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十四条" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_36, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_19, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十四条" },
@@ -1773,22 +2030,72 @@ def resolvedRefs_chunk_23 : List Ref := [
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_36, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_21, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十四条" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_36, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_22, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十四条" },
   { site := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_36, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.sec_24, path := "", idx := none }, words := "本办法第十八条、第十九条、第二十条、第二十一条、第二十二条、第二十四条" },
+  { site := { sec := CnLaw.Generated.StateSecretsClassificationRules.sec_26, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.StateSecretsClassificationRules.sec_25, path := "", idx := none }, words := "本规定第二十五条" },
+  { site := { sec := CnLaw.Generated.StateSecretsClassificationRules.sec_53, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.StateSecretsClassificationRules.sec_14, path := "", idx := none }, words := "本规定第十四条、第十五条" },
+  { site := { sec := CnLaw.Generated.StateSecretsClassificationRules.sec_53, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.StateSecretsClassificationRules.sec_15, path := "", idx := none }, words := "本规定第十四条、第十五条" },
   { site := { sec := CnLaw.Generated.StateSecretsImplementationRegulation.sec_16, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.StateSecretsImplementationRegulation.sec_16, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.StateSecretsImplementationRegulation.sec_49, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.StateSecretsImplementationRegulation.sec_48, path := "1", idx := some 0 }, words := "本条例第四十八条第一款" },
   { site := { sec := CnLaw.Generated.StateSecretsImplementationRegulation.sec_67, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.StateSecretsImplementationRegulation.sec_67, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_13, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_13, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_14, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_52, path := "2", idx := some 1 }, words := "本条例第五十二条第二款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_27, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_27, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_49, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_13, path := "", idx := none }, words := "本条例第十三条、第五十二条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_49, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_52, path := "", idx := none }, words := "本条例第十三条、第五十二条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_52, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_52, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_52, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_52, path := "1", idx := some 0 }, words := "前两款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_52, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_52, path := "2", idx := some 1 }, words := "前两款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_55, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_55, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_56, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_56, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_72, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_72, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_87, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_81, path := "", idx := none }, words := "本条例第八十一条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_87, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_82, path := "", idx := none }, words := "本条例第八十一条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_87, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_83, path := "", idx := none }, words := "本条例第八十一条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_87, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_84, path := "", idx := none }, words := "本条例第八十一条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_87, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_85, path := "", idx := none }, words := "本条例第八十一条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_87, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_86, path := "", idx := none }, words := "本条例第八十一条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_91, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_82, path := "", idx := none }, words := "本条例第八十二条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_91, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_83, path := "", idx := none }, words := "本条例第八十二条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_91, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_84, path := "", idx := none }, words := "本条例第八十二条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_91, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_85, path := "", idx := none }, words := "本条例第八十二条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_91, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_86, path := "", idx := none }, words := "本条例第八十二条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_98, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_83, path := "", idx := none }, words := "本条例第八十三条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_98, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_84, path := "", idx := none }, words := "本条例第八十三条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_98, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_85, path := "", idx := none }, words := "本条例第八十三条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_98, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_86, path := "", idx := none }, words := "本条例第八十三条至第八十六条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_98, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_82, path := "", idx := none }, words := "本条例第八十二条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_104, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_104, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_107, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_107, path := "1", idx := some 0 }, words := "本条第一款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_130, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_129, path := "", idx := none }, words := "本条例第一百二十九条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_132, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_132, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_133, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_129, path := "", idx := none }, words := "本条例第一百二十九条、第一百三十条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_133, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_130, path := "", idx := none }, words := "本条例第一百二十九条、第一百三十条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_153, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_153, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_155, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_155, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_157, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_157, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_206, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_78, path := "", idx := none }, words := "本条例第七十八条、第七十九条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_206, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_79, path := "", idx := none }, words := "本条例第七十八条、第七十九条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_208, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_231, path := "", idx := none }, words := "本条例第二百三十一条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_217, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_217, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_217, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_217, path := "1", idx := some 0 }, words := "本条第一款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_225, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_83, path := "", idx := none }, words := "本条例第八十三条" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_229, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_229, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_229, path := "4", idx := some 3 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_229, path := "3", idx := some 2 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_245, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_245, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_248, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_248, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_308, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SupervisionLawImplementationRegulation2025.sec_308, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.SurveyingResultsAdministrationRegulation.sec_19, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SurveyingResultsAdministrationRegulation.sec_19, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.TenderBiddingLaw.sec_3, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.TenderBiddingLaw.sec_3, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.TenderBiddingLaw.sec_17, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.TenderBiddingLaw.sec_16, path := "2", idx := some 1 }, words := "本法第十六条第二款" },
   { site := { sec := CnLaw.Generated.TenderBiddingLaw.sec_37, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.TenderBiddingLaw.sec_37, path := "2", idx := some 1 }, words := "前款" },
+]
+
+def resolvedRefs_chunk_28 : List Ref := [
   { site := { sec := CnLaw.Generated.TenderBiddingLaw.sec_50, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.TenderBiddingLaw.sec_50, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.TenderBiddingLaw.sec_52, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.TenderBiddingLaw.sec_52, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.TenderBiddingLaw.sec_54, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.TenderBiddingLaw.sec_54, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.TenderBiddingLaw.sec_55, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.TenderBiddingLaw.sec_55, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.TenderBiddingLaw.sec_60, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.TenderBiddingLaw.sec_60, path := "1", idx := some 0 }, words := "前两款" },
   { site := { sec := CnLaw.Generated.TenderBiddingLaw.sec_60, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.TenderBiddingLaw.sec_60, path := "2", idx := some 1 }, words := "前两款" },
-]
-
-def resolvedRefs_chunk_24 : List Ref := [
   { site := { sec := CnLaw.Generated.TenderBiddingLaw.sec_62, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.TenderBiddingLaw.sec_62, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.TobaccoMonopolyImplementationRegulation.sec_55, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.TobaccoMonopolyImplementationRegulation.sec_23, path := "1", idx := some 0 }, words := "本条例第二十三条第一款" },
   { site := { sec := CnLaw.Generated.TobaccoMonopolyImplementationRegulation.sec_56, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.TobaccoMonopolyImplementationRegulation.sec_23, path := "2", idx := some 1 }, words := "本条例第二十三条第二款" },
@@ -1800,6 +2107,14 @@ def resolvedRefs_chunk_24 : List Ref := [
   { site := { sec := CnLaw.Generated.TobaccoMonopolyImplementationRegulation.sec_62, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.TobaccoMonopolyImplementationRegulation.sec_41, path := "", idx := none }, words := "本条例第四十一条" },
   { site := { sec := CnLaw.Generated.TobaccoMonopolyImplementationRegulation.sec_63, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.TobaccoMonopolyImplementationRegulation.sec_42, path := "", idx := none }, words := "本条例第四十二条" },
   { site := { sec := CnLaw.Generated.TobaccoMonopolyImplementationRegulation.sec_64, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.TobaccoMonopolyImplementationRegulation.sec_48, path := "", idx := none }, words := "本条例第四十八条" },
+  { site := { sec := CnLaw.Generated.TollRoadAdministrationRegulation.sec_16, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.TollRoadAdministrationRegulation.sec_15, path := "", idx := none }, words := "本条例第十五条" },
+  { site := { sec := CnLaw.Generated.TollRoadAdministrationRegulation.sec_33, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.TollRoadAdministrationRegulation.sec_33, path := "2", idx := some 1 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.TollRoadAdministrationRegulation.sec_35, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.TollRoadAdministrationRegulation.sec_35, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.TollRoadAdministrationRegulation.sec_37, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.TollRoadAdministrationRegulation.sec_37, path := "1", idx := some 0 }, words := "前两款" },
+  { site := { sec := CnLaw.Generated.TollRoadAdministrationRegulation.sec_37, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.TollRoadAdministrationRegulation.sec_37, path := "2", idx := some 1 }, words := "前两款" },
+  { site := { sec := CnLaw.Generated.TollRoadRightsTransferMeasures.sec_14, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.TollRoadRightsTransferMeasures.sec_11, path := "", idx := none }, words := "本办法第十一条" },
+  { site := { sec := CnLaw.Generated.TollRoadRightsTransferMeasures.sec_16, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.TollRoadRightsTransferMeasures.sec_16, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.TollRoadRightsTransferMeasures.sec_42, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.TollRoadRightsTransferMeasures.sec_9, path := "", idx := none }, words := "本办法第九条" },
   { site := { sec := CnLaw.Generated.VeteransResettlementRegulation2024.sec_27, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.VeteransResettlementRegulation2024.sec_26, path := "", idx := none }, words := "本条例第二十六条" },
   { site := { sec := CnLaw.Generated.VeteransResettlementRegulation2024.sec_40, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.VeteransResettlementRegulation2024.sec_39, path := "", idx := none }, words := "本条例第三十九条" },
   { site := { sec := CnLaw.Generated.VeteransResettlementRegulation2024.sec_45, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.VeteransResettlementRegulation2024.sec_45, path := "2", idx := some 1 }, words := "前款" },
@@ -1807,14 +2122,14 @@ def resolvedRefs_chunk_24 : List Ref := [
   { site := { sec := CnLaw.Generated.VeteransResettlementRegulation2024.sec_78, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.VeteransResettlementRegulation2024.sec_78, path := "1", idx := some 0 }, words := "前款" },
 ]
 
-def resolvedRefs : List Ref := resolvedRefs_chunk_0 ++ (resolvedRefs_chunk_1 ++ (resolvedRefs_chunk_2 ++ (resolvedRefs_chunk_3 ++ (resolvedRefs_chunk_4 ++ (resolvedRefs_chunk_5 ++ (resolvedRefs_chunk_6 ++ (resolvedRefs_chunk_7 ++ (resolvedRefs_chunk_8 ++ (resolvedRefs_chunk_9 ++ (resolvedRefs_chunk_10 ++ (resolvedRefs_chunk_11 ++ (resolvedRefs_chunk_12 ++ (resolvedRefs_chunk_13 ++ (resolvedRefs_chunk_14 ++ (resolvedRefs_chunk_15 ++ (resolvedRefs_chunk_16 ++ (resolvedRefs_chunk_17 ++ (resolvedRefs_chunk_18 ++ (resolvedRefs_chunk_19 ++ (resolvedRefs_chunk_20 ++ (resolvedRefs_chunk_21 ++ (resolvedRefs_chunk_22 ++ (resolvedRefs_chunk_23 ++ resolvedRefs_chunk_24)))))))))))))))))))))))
+def resolvedRefs : List Ref := resolvedRefs_chunk_0 ++ (resolvedRefs_chunk_1 ++ (resolvedRefs_chunk_2 ++ (resolvedRefs_chunk_3 ++ (resolvedRefs_chunk_4 ++ (resolvedRefs_chunk_5 ++ (resolvedRefs_chunk_6 ++ (resolvedRefs_chunk_7 ++ (resolvedRefs_chunk_8 ++ (resolvedRefs_chunk_9 ++ (resolvedRefs_chunk_10 ++ (resolvedRefs_chunk_11 ++ (resolvedRefs_chunk_12 ++ (resolvedRefs_chunk_13 ++ (resolvedRefs_chunk_14 ++ (resolvedRefs_chunk_15 ++ (resolvedRefs_chunk_16 ++ (resolvedRefs_chunk_17 ++ (resolvedRefs_chunk_18 ++ (resolvedRefs_chunk_19 ++ (resolvedRefs_chunk_20 ++ (resolvedRefs_chunk_21 ++ (resolvedRefs_chunk_22 ++ (resolvedRefs_chunk_23 ++ (resolvedRefs_chunk_24 ++ (resolvedRefs_chunk_25 ++ (resolvedRefs_chunk_26 ++ (resolvedRefs_chunk_27 ++ resolvedRefs_chunk_28)))))))))))))))))))))))))))
 
 def historicalRefs : List Ref := [
   { site := { sec := CnLaw.Generated.LaborDisputeInterp2.sec_21, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.LaborDisputeInterp1.sec_32, path := "1", idx := some 0 }, words := "《最高人民法院关于审理劳动争议案件适用法律问题的解释（一）》（法释〔2020〕26号）第三十二条第一款" },
 ]
 
 def allStatutes : List Statute := [
-  CnLaw.Generated.PensionSystemTransition.statute, CnLaw.Generated.SocialInsuranceLaw.statute, CnLaw.Generated.UnemploymentInsuranceRegulation.statute, CnLaw.Generated.UnemploymentBenefitMeasures.statute, CnLaw.Generated.LaborContractLaw.statute, CnLaw.Generated.LaborContractLawImpl.statute, CnLaw.Generated.LaborDispatchInterimRules.statute, CnLaw.Generated.LaborArbitrationLaw.statute, CnLaw.Generated.AnnualLeaveRegulation.statute, CnLaw.Generated.AnnualLeaveMeasures.statute, CnLaw.Generated.EnterpriseAnnuityMeasures.statute, CnLaw.Generated.PensionTransferMeasures.statute, CnLaw.Generated.PensionTransferOpinions.statute, CnLaw.Generated.IncomeTaxLaw.statute, CnLaw.Generated.WorkInjuryRegulationArticle43.statute, CnLaw.Generated.IncomeTaxImpl.statute, CnLaw.Generated.CivilCodeProperty.statute, CnLaw.Generated.CivilCodeContracts.statute, CnLaw.Generated.CivilCodeSuccession.statute, CnLaw.Generated.CivilCodeSuccessionInterp1.statute, CnLaw.Generated.EnterpriseBankruptcyLaw.statute, CnLaw.Generated.CompanyLaw.statute, CnLaw.Generated.LaborDisputeInterp1.statute, CnLaw.Generated.LaborDisputeInterp2.statute, CnLaw.Generated.PublicInstitutionServiceReply.statute, CnLaw.Generated.TradeUnionLawInterp.statute, CnLaw.Generated.WorkInjuryAdminInterp.statute, CnLaw.Generated.EnterpriseAnnuityFund.statute, CnLaw.Generated.PublicInstitutionPersonnelInterp.statute, CnLaw.Generated.LegislationLaw.statute, CnLaw.Generated.CivilCodeTimeEffect.statute, CnLaw.Generated.CivilCodeGeneralInterp.statute, CnLaw.Generated.CivilCodePropertyInterp1.statute, CnLaw.Generated.CivilCodeSecurityInterp.statute, CnLaw.Generated.CivilCodeContractGeneralInterp.statute, CnLaw.Generated.CivilCodeFamilyInterp2.statute, CnLaw.Generated.CivilCodeFamilyInterp1.statute, CnLaw.Generated.CivilCodeTortInterp1.statute, CnLaw.Generated.CivilCriminalOverlap.statute, CnLaw.Generated.EcologicalTortInterp.statute, CnLaw.Generated.EcologicalPunitiveInterp.statute, CnLaw.Generated.ConstructionContractInterp2.statute, CnLaw.Generated.TrafficAccidentInterp2.statute, CnLaw.Generated.IpPunitiveInterp.statute, CnLaw.Generated.MineralResourcesInterp.statute, CnLaw.Generated.BridePriceRules.statute, CnLaw.Generated.PersonalInjuryInterp.statute, CnLaw.Generated.OnlineConsumerInterp1.statute, CnLaw.Generated.FacialRecognitionRules.statute, CnLaw.Generated.ConstructionContractInterp1.statute, CnLaw.Generated.CivilLimitationInterp.statute, CnLaw.Generated.SaleContractInterp.statute, CnLaw.Generated.PrivateLendingInterp.statute, CnLaw.Generated.CondominiumOwnershipInterp.statute, CnLaw.Generated.PropertyServiceInterp.statute, CnLaw.Generated.TrafficAccidentInterp1.statute, CnLaw.Generated.CriminalLawGeneral.statute, CnLaw.Generated.BeneficialOwnershipMeasures.statute, CnLaw.Generated.BankruptcyInterp2.statute, CnLaw.Generated.BankruptcyPendingCases.statute, CnLaw.Generated.CivilCodeGeneral.statute, CnLaw.Generated.CivilCodePersonality.statute, CnLaw.Generated.CivilCodeFamily.statute, CnLaw.Generated.CivilCodeTort.statute, CnLaw.Generated.CivilCodeSupplementary.statute, CnLaw.Generated.InsuranceLawArticle56.statute, CnLaw.Generated.ConsumerProtectionLaw.statute, CnLaw.Generated.ConsumerProtectionImpl.statute, CnLaw.Generated.RoadTrafficSafetyLaw.statute, CnLaw.Generated.RoadTrafficSafetyLawImpl.statute, CnLaw.Generated.GradualRetirementDecision.statute, CnLaw.Generated.FlexibleRetirementInterimMeasures.statute, CnLaw.Generated.AdministrativePenaltyLaw.statute, CnLaw.Generated.LegalAidLaw.statute, CnLaw.Generated.DisabilityAllowanceMeasures.statute, CnLaw.Generated.WorkInjuryRegulationArticle17.statute, CnLaw.Generated.EnterprisePensionSurvivorMeasures.statute, CnLaw.Generated.OccupationalAnnuityMeasures.statute, CnLaw.Generated.ShanghaiResidentPensionImplementation.statute, CnLaw.Generated.ShanghaiResidentPensionSubsidy.statute, CnLaw.Generated.PersonalPensionWithdrawalNotice.statute, CnLaw.Generated.LaborLaw.statute, CnLaw.Generated.WorkTimeWageConversion2025.statute, CnLaw.Generated.LaborArbitrationCaseRules.statute, CnLaw.Generated.MigrantWorkerWagePaymentRegulation.statute, CnLaw.Generated.WorkInjuryRegulationArticle34.statute, CnLaw.Generated.WorkInjuryRegulationArticle35.statute, CnLaw.Generated.MedicalLeaveRegulation.statute, CnLaw.Generated.SocialInsuranceLawImplementation.statute, CnLaw.Generated.ShanghaiEnterprisePensionNotice.statute, CnLaw.Generated.EmployeePensionDecision.statute, CnLaw.Generated.SocialInsuranceFundAdvanceMeasures.statute, CnLaw.Generated.WomenWorkersProtection.statute, CnLaw.Generated.PersonalPensionMeasures.statute, CnLaw.Generated.WorkInjuryRegulationArticles39To41.statute, CnLaw.Generated.WorkInjuryRegulationArticles26To28.statute, CnLaw.Generated.WorkInjuryRegulationArticle44.statute, CnLaw.Generated.ShenzhenWagePayment.statute, CnLaw.Generated.SocialInsuranceAdministrationArticle46.statute, CnLaw.Generated.PersonalPensionTaxNotice.statute, CnLaw.Generated.LaborInspectionRegulationArticle20.statute, CnLaw.Generated.BeijingSocialInsuranceBases2026.statute, CnLaw.Generated.ChildLaborProhibition.statute, CnLaw.Generated.BeijingPensionAdjustment2025.statute, CnLaw.Generated.HeatPreventionMeasures.statute, CnLaw.Generated.OlderUnemployedPensionNotice.statute, CnLaw.Generated.SocialInsuranceAdministrationArticle18.statute, CnLaw.Generated.ForeignWorkerInsurance.statute, CnLaw.Generated.WorkInjuryRegulationArticle37.statute, CnLaw.Generated.WorkInjuryRegulationArticle64.statute, CnLaw.Generated.WagePayment.statute, CnLaw.Generated.CollectiveContractRules.statute, CnLaw.Generated.SocialInsuranceHandlingArticle26.statute, CnLaw.Generated.IitTransitionNotice.statute, CnLaw.Generated.SocialInsuranceHandlingArticle20.statute, CnLaw.Generated.SocialInsuranceHandlingArticle55.statute, CnLaw.Generated.SocialInsuranceAdministrationArticle24.statute, CnLaw.Generated.MedicalSecurityFundRegulation.statute, CnLaw.Generated.ShanghaiResidentPensionMeasures.statute, CnLaw.Generated.PublicInstitutionPersonnel.statute, CnLaw.Generated.PublicInstitutionPersonnelArticle14.statute, CnLaw.Generated.ConstructionWageGuarantee.statute, CnLaw.Generated.PublicInstitutionAbsence.statute, CnLaw.Generated.PublicInstitutionArticle16.statute, CnLaw.Generated.LaborInspectionRegulationArticle17.statute, CnLaw.Generated.IllegalEmploymentCompensation.statute, CnLaw.Generated.SocialInsuranceAdministrationArticle31.statute, CnLaw.Generated.PensionFundInvestment.statute, CnLaw.Generated.WorkInjuryRegulationArticle25.statute, CnLaw.Generated.OnlineJudicialAuction.statute, CnLaw.Generated.LitigationFeeMeasures.statute, CnLaw.Generated.SmePaymentRegulation.statute, CnLaw.Generated.NetworkDataSecurityRegulation.statute, CnLaw.Generated.PrivateFundRegulation.statute, CnLaw.Generated.PublicFundOperationMeasures.statute, CnLaw.Generated.CacCrossBorderFlows2024.statute, CnLaw.Generated.ArchivesLawImplementationRegulation.statute, CnLaw.Generated.AuctionLaw.statute, CnLaw.Generated.CompetitiveConsultationMeasures.statute, CnLaw.Generated.CreditReportingRegulation.statute, CnLaw.Generated.DetentionCenterRegulation.statute, CnLaw.Generated.EarthquakeForecastAdministrationRegulation.statute, CnLaw.Generated.ForeignRelatedCivilLaw.statute, CnLaw.Generated.GenerativeAiServiceInterimMeasures.statute, CnLaw.Generated.GovProcurementNonTenderMeasures.statute, CnLaw.Generated.GovernmentProcurementAgencyMeasures.statute, CnLaw.Generated.GovernmentProcurementBiddingMeasures.statute, CnLaw.Generated.GovernmentProcurementExpertMeasures.statute, CnLaw.Generated.GovernmentProcurementFrameworkMeasures.statute, CnLaw.Generated.GovernmentProcurementInfoReleaseMeasures.statute, CnLaw.Generated.GovernmentProcurementInnovationMeasures.statute, CnLaw.Generated.GovernmentProcurementQueryComplaintMeasures.statute, CnLaw.Generated.GovernmentProcurementRegulation.statute, CnLaw.Generated.InvestorSuitabilityMeasures.statute, CnLaw.Generated.MedicalInsuranceLaw.statute, CnLaw.Generated.MeteorologicalFacilitiesProtectionRegulation.statute, CnLaw.Generated.MuseumRegulation.statute, CnLaw.Generated.PatentLaw.statute, CnLaw.Generated.PoliceWeaponsRegulation.statute, CnLaw.Generated.PrivateFundInterimMeasures.statute, CnLaw.Generated.PublicSecuritySupervisionRegulation.statute, CnLaw.Generated.ReturnedOverseasChineseRightsImplementationMeasures.statute, CnLaw.Generated.SavingsAdministrationRegulation.statute, CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.statute, CnLaw.Generated.SocialAssistanceLaw.statute, CnLaw.Generated.StateSecretsImplementationRegulation.statute, CnLaw.Generated.SurveyingResultsAdministrationRegulation.statute, CnLaw.Generated.TenderBiddingLaw.statute, CnLaw.Generated.TobaccoMonopolyImplementationRegulation.statute, CnLaw.Generated.VeteransResettlementRegulation2024.statute
+  CnLaw.Generated.PensionSystemTransition.statute, CnLaw.Generated.SocialInsuranceLaw.statute, CnLaw.Generated.UnemploymentInsuranceRegulation.statute, CnLaw.Generated.UnemploymentBenefitMeasures.statute, CnLaw.Generated.LaborContractLaw.statute, CnLaw.Generated.LaborContractLawImpl.statute, CnLaw.Generated.LaborDispatchInterimRules.statute, CnLaw.Generated.LaborArbitrationLaw.statute, CnLaw.Generated.AnnualLeaveRegulation.statute, CnLaw.Generated.AnnualLeaveMeasures.statute, CnLaw.Generated.EnterpriseAnnuityMeasures.statute, CnLaw.Generated.PensionTransferMeasures.statute, CnLaw.Generated.PensionTransferOpinions.statute, CnLaw.Generated.IncomeTaxLaw.statute, CnLaw.Generated.WorkInjuryRegulationArticle43.statute, CnLaw.Generated.IncomeTaxImpl.statute, CnLaw.Generated.CivilCodeProperty.statute, CnLaw.Generated.CivilCodeContracts.statute, CnLaw.Generated.CivilCodeSuccession.statute, CnLaw.Generated.CivilCodeSuccessionInterp1.statute, CnLaw.Generated.EnterpriseBankruptcyLaw.statute, CnLaw.Generated.CompanyLaw.statute, CnLaw.Generated.LaborDisputeInterp1.statute, CnLaw.Generated.LaborDisputeInterp2.statute, CnLaw.Generated.PublicInstitutionServiceReply.statute, CnLaw.Generated.TradeUnionLawInterp.statute, CnLaw.Generated.WorkInjuryAdminInterp.statute, CnLaw.Generated.EnterpriseAnnuityFund.statute, CnLaw.Generated.PublicInstitutionPersonnelInterp.statute, CnLaw.Generated.LegislationLaw.statute, CnLaw.Generated.CivilCodeTimeEffect.statute, CnLaw.Generated.CivilCodeGeneralInterp.statute, CnLaw.Generated.CivilCodePropertyInterp1.statute, CnLaw.Generated.CivilCodeSecurityInterp.statute, CnLaw.Generated.CivilCodeContractGeneralInterp.statute, CnLaw.Generated.CivilCodeFamilyInterp2.statute, CnLaw.Generated.CivilCodeFamilyInterp1.statute, CnLaw.Generated.CivilCodeTortInterp1.statute, CnLaw.Generated.CivilCriminalOverlap.statute, CnLaw.Generated.EcologicalTortInterp.statute, CnLaw.Generated.EcologicalPunitiveInterp.statute, CnLaw.Generated.ConstructionContractInterp2.statute, CnLaw.Generated.TrafficAccidentInterp2.statute, CnLaw.Generated.IpPunitiveInterp.statute, CnLaw.Generated.MineralResourcesInterp.statute, CnLaw.Generated.BridePriceRules.statute, CnLaw.Generated.PersonalInjuryInterp.statute, CnLaw.Generated.OnlineConsumerInterp1.statute, CnLaw.Generated.FacialRecognitionRules.statute, CnLaw.Generated.ConstructionContractInterp1.statute, CnLaw.Generated.CivilLimitationInterp.statute, CnLaw.Generated.SaleContractInterp.statute, CnLaw.Generated.PrivateLendingInterp.statute, CnLaw.Generated.CondominiumOwnershipInterp.statute, CnLaw.Generated.PropertyServiceInterp.statute, CnLaw.Generated.TrafficAccidentInterp1.statute, CnLaw.Generated.CriminalLawGeneral.statute, CnLaw.Generated.BeneficialOwnershipMeasures.statute, CnLaw.Generated.BankruptcyInterp2.statute, CnLaw.Generated.BankruptcyPendingCases.statute, CnLaw.Generated.CivilCodeGeneral.statute, CnLaw.Generated.CivilCodePersonality.statute, CnLaw.Generated.CivilCodeFamily.statute, CnLaw.Generated.CivilCodeTort.statute, CnLaw.Generated.CivilCodeSupplementary.statute, CnLaw.Generated.InsuranceLawArticle56.statute, CnLaw.Generated.ConsumerProtectionLaw.statute, CnLaw.Generated.ConsumerProtectionImpl.statute, CnLaw.Generated.RoadTrafficSafetyLaw.statute, CnLaw.Generated.RoadTrafficSafetyLawImpl.statute, CnLaw.Generated.GradualRetirementDecision.statute, CnLaw.Generated.FlexibleRetirementInterimMeasures.statute, CnLaw.Generated.AdministrativePenaltyLaw.statute, CnLaw.Generated.LegalAidLaw.statute, CnLaw.Generated.DisabilityAllowanceMeasures.statute, CnLaw.Generated.WorkInjuryRegulationArticle17.statute, CnLaw.Generated.EnterprisePensionSurvivorMeasures.statute, CnLaw.Generated.OccupationalAnnuityMeasures.statute, CnLaw.Generated.ShanghaiResidentPensionImplementation.statute, CnLaw.Generated.ShanghaiResidentPensionSubsidy.statute, CnLaw.Generated.PersonalPensionWithdrawalNotice.statute, CnLaw.Generated.LaborLaw.statute, CnLaw.Generated.WorkTimeWageConversion2025.statute, CnLaw.Generated.LaborArbitrationCaseRules.statute, CnLaw.Generated.MigrantWorkerWagePaymentRegulation.statute, CnLaw.Generated.WorkInjuryRegulationArticle34.statute, CnLaw.Generated.WorkInjuryRegulationArticle35.statute, CnLaw.Generated.MedicalLeaveRegulation.statute, CnLaw.Generated.SocialInsuranceLawImplementation.statute, CnLaw.Generated.ShanghaiEnterprisePensionNotice.statute, CnLaw.Generated.EmployeePensionDecision.statute, CnLaw.Generated.SocialInsuranceFundAdvanceMeasures.statute, CnLaw.Generated.WomenWorkersProtection.statute, CnLaw.Generated.PersonalPensionMeasures.statute, CnLaw.Generated.WorkInjuryRegulationArticles39To41.statute, CnLaw.Generated.WorkInjuryRegulationArticles26To28.statute, CnLaw.Generated.WorkInjuryRegulationArticle44.statute, CnLaw.Generated.ShenzhenWagePayment.statute, CnLaw.Generated.SocialInsuranceAdministrationArticle46.statute, CnLaw.Generated.PersonalPensionTaxNotice.statute, CnLaw.Generated.LaborInspectionRegulationArticle20.statute, CnLaw.Generated.BeijingSocialInsuranceBases2026.statute, CnLaw.Generated.ChildLaborProhibition.statute, CnLaw.Generated.BeijingPensionAdjustment2025.statute, CnLaw.Generated.HeatPreventionMeasures.statute, CnLaw.Generated.OlderUnemployedPensionNotice.statute, CnLaw.Generated.SocialInsuranceAdministrationArticle18.statute, CnLaw.Generated.ForeignWorkerInsurance.statute, CnLaw.Generated.WorkInjuryRegulationArticle37.statute, CnLaw.Generated.WorkInjuryRegulationArticle64.statute, CnLaw.Generated.WagePayment.statute, CnLaw.Generated.CollectiveContractRules.statute, CnLaw.Generated.SocialInsuranceHandlingArticle26.statute, CnLaw.Generated.IitTransitionNotice.statute, CnLaw.Generated.SocialInsuranceHandlingArticle20.statute, CnLaw.Generated.SocialInsuranceHandlingArticle55.statute, CnLaw.Generated.SocialInsuranceAdministrationArticle24.statute, CnLaw.Generated.MedicalSecurityFundRegulation.statute, CnLaw.Generated.ShanghaiResidentPensionMeasures.statute, CnLaw.Generated.PublicInstitutionPersonnel.statute, CnLaw.Generated.PublicInstitutionPersonnelArticle14.statute, CnLaw.Generated.ConstructionWageGuarantee.statute, CnLaw.Generated.PublicInstitutionAbsence.statute, CnLaw.Generated.PublicInstitutionArticle16.statute, CnLaw.Generated.LaborInspectionRegulationArticle17.statute, CnLaw.Generated.IllegalEmploymentCompensation.statute, CnLaw.Generated.SocialInsuranceAdministrationArticle31.statute, CnLaw.Generated.PensionFundInvestment.statute, CnLaw.Generated.WorkInjuryRegulationArticle25.statute, CnLaw.Generated.OnlineJudicialAuction.statute, CnLaw.Generated.LitigationFeeMeasures.statute, CnLaw.Generated.SmePaymentRegulation.statute, CnLaw.Generated.NetworkDataSecurityRegulation.statute, CnLaw.Generated.PrivateFundRegulation.statute, CnLaw.Generated.PublicFundOperationMeasures.statute, CnLaw.Generated.CacCrossBorderFlows2024.statute, CnLaw.Generated.ArchivesLawImplementationRegulation.statute, CnLaw.Generated.AssemblyProcessionImplementationRegulation.statute, CnLaw.Generated.AuctionLaw.statute, CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.statute, CnLaw.Generated.CadreRetirementResettlementProvisionalMeasures.statute, CnLaw.Generated.CertifiedPublicAccountantsLaw2027.statute, CnLaw.Generated.CivilBuildingEnergySavingRegulation2026.statute, CnLaw.Generated.CoalMineSafetyRegulation.statute, CnLaw.Generated.CompetitiveConsultationMeasures.statute, CnLaw.Generated.CreditReportingRegulation.statute, CnLaw.Generated.DetentionCenterRegulation.statute, CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.statute, CnLaw.Generated.EarthquakeForecastAdministrationRegulation.statute, CnLaw.Generated.EmergencyProcurementInterimMeasures.statute, CnLaw.Generated.EmployeeHomeLeaveProvisionalRules.statute, CnLaw.Generated.EnergyConservationCarbonReviewMeasures.statute, CnLaw.Generated.ExpressMarketAdministrationMeasures.statute, CnLaw.Generated.ForeignRelatedCivilLaw.statute, CnLaw.Generated.GenerativeAiServiceInterimMeasures.statute, CnLaw.Generated.GovProcurementNonTenderMeasures.statute, CnLaw.Generated.GovernmentProcurementAgencyMeasures.statute, CnLaw.Generated.GovernmentProcurementBiddingMeasures.statute, CnLaw.Generated.GovernmentProcurementExpertMeasures.statute, CnLaw.Generated.GovernmentProcurementFrameworkMeasures.statute, CnLaw.Generated.GovernmentProcurementInfoReleaseMeasures.statute, CnLaw.Generated.GovernmentProcurementInnovationMeasures.statute, CnLaw.Generated.GovernmentProcurementQueryComplaintMeasures.statute, CnLaw.Generated.GovernmentProcurementRegulation.statute, CnLaw.Generated.HighwaySafetyProtectionRegulation.statute, CnLaw.Generated.HotelSecurityAdministrationMeasures.statute, CnLaw.Generated.HouseholdAutoRepairReplaceReturnRules.statute, CnLaw.Generated.HousingLeaseRegulation.statute, CnLaw.Generated.HousingProvidentFundRegulation2026.statute, CnLaw.Generated.ImportExportCommodityInspectionRegulation.statute, CnLaw.Generated.InfectiousDiseaseImplementationMeasures.statute, CnLaw.Generated.InvestorSuitabilityMeasures.statute, CnLaw.Generated.MedicalInsuranceFundImplementationRules.statute, CnLaw.Generated.MedicalInsuranceLaw.statute, CnLaw.Generated.MeteorologicalFacilitiesProtectionRegulation.statute, CnLaw.Generated.MinimumWageProvisions.statute, CnLaw.Generated.MinorOnlineProtectionRegulation.statute, CnLaw.Generated.MuseumRegulation.statute, CnLaw.Generated.NotarizationProcedureRules.statute, CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.statute, CnLaw.Generated.PatentLaw.statute, CnLaw.Generated.PatentLawImplementationRules2024.statute, CnLaw.Generated.PersonalInfoComplianceAuditMeasures.statute, CnLaw.Generated.PoliceWeaponsRegulation.statute, CnLaw.Generated.PrivateFundInterimMeasures.statute, CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.statute, CnLaw.Generated.ProcurementDemandManagementMeasures.statute, CnLaw.Generated.PublicSecuritySupervisionRegulation.statute, CnLaw.Generated.ReturnedOverseasChineseRightsImplementationMeasures.statute, CnLaw.Generated.RoadTrafficViolationPointsMeasures.statute, CnLaw.Generated.RuralLandContractArbitrationRules.statute, CnLaw.Generated.SavingsAdministrationRegulation.statute, CnLaw.Generated.SecuritiesFuturesInvestmentConsulting.statute, CnLaw.Generated.SocialAssistanceLaw.statute, CnLaw.Generated.StateSecretsClassificationRules.statute, CnLaw.Generated.StateSecretsImplementationRegulation.statute, CnLaw.Generated.SupervisionLawImplementationRegulation2025.statute, CnLaw.Generated.SurveyingResultsAdministrationRegulation.statute, CnLaw.Generated.TenderBiddingLaw.statute, CnLaw.Generated.TobaccoMonopolyImplementationRegulation.statute, CnLaw.Generated.TollRoadAdministrationRegulation.statute, CnLaw.Generated.TollRoadRightsTransferMeasures.statute, CnLaw.Generated.VeteransResettlementRegulation2024.statute
 ]
 
 theorem pension_system_transition_numbering_ok :
@@ -2741,11 +3056,47 @@ theorem archives_law_implementation_regulation_numbering_ok :
 theorem archives_law_implementation_regulation_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.ArchivesLawImplementationRegulation.sections = true := by decide
 
+theorem assembly_procession_implementation_regulation_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.AssemblyProcessionImplementationRegulation.statute = true := by decide
+
+theorem assembly_procession_implementation_regulation_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.AssemblyProcessionImplementationRegulation.sections = true := by decide
+
 theorem auction_law_numbering_ok :
     statuteNumberingOk CnLaw.Generated.AuctionLaw.statute = true := by decide
 
 theorem auction_law_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.AuctionLaw.sections = true := by decide
+
+theorem auto_three_guarantees_provisional_rules_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.statute = true := by decide
+
+theorem auto_three_guarantees_provisional_rules_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.AutoThreeGuaranteesProvisionalRules.sections = true := by decide
+
+theorem cadre_retirement_resettlement_provisional_measures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.CadreRetirementResettlementProvisionalMeasures.statute = true := by decide
+
+theorem cadre_retirement_resettlement_provisional_measures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.CadreRetirementResettlementProvisionalMeasures.sections = true := by decide
+
+theorem certified_public_accountants_law_2027_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.CertifiedPublicAccountantsLaw2027.statute = true := by decide
+
+theorem certified_public_accountants_law_2027_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.CertifiedPublicAccountantsLaw2027.sections = true := by decide
+
+theorem civil_building_energy_saving_regulation_2026_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.CivilBuildingEnergySavingRegulation2026.statute = true := by decide
+
+theorem civil_building_energy_saving_regulation_2026_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.CivilBuildingEnergySavingRegulation2026.sections = true := by decide
+
+theorem coal_mine_safety_regulation_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.CoalMineSafetyRegulation.statute = true := by decide
+
+theorem coal_mine_safety_regulation_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.CoalMineSafetyRegulation.sections = true := by decide
 
 theorem competitive_consultation_measures_numbering_ok :
     statuteNumberingOk CnLaw.Generated.CompetitiveConsultationMeasures.statute = true := by decide
@@ -2765,11 +3116,41 @@ theorem detention_center_regulation_numbering_ok :
 theorem detention_center_regulation_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.DetentionCenterRegulation.sections = true := by decide
 
+theorem drug_medical_food_ad_review_measures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.statute = true := by decide
+
+theorem drug_medical_food_ad_review_measures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.DrugMedicalFoodAdReviewMeasures.sections = true := by decide
+
 theorem earthquake_forecast_administration_regulation_numbering_ok :
     statuteNumberingOk CnLaw.Generated.EarthquakeForecastAdministrationRegulation.statute = true := by decide
 
 theorem earthquake_forecast_administration_regulation_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.EarthquakeForecastAdministrationRegulation.sections = true := by decide
+
+theorem emergency_procurement_interim_measures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.EmergencyProcurementInterimMeasures.statute = true := by decide
+
+theorem emergency_procurement_interim_measures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.EmergencyProcurementInterimMeasures.sections = true := by decide
+
+theorem employee_home_leave_provisional_rules_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.EmployeeHomeLeaveProvisionalRules.statute = true := by decide
+
+theorem employee_home_leave_provisional_rules_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.EmployeeHomeLeaveProvisionalRules.sections = true := by decide
+
+theorem energy_conservation_carbon_review_measures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.EnergyConservationCarbonReviewMeasures.statute = true := by decide
+
+theorem energy_conservation_carbon_review_measures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.EnergyConservationCarbonReviewMeasures.sections = true := by decide
+
+theorem express_market_administration_measures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.ExpressMarketAdministrationMeasures.statute = true := by decide
+
+theorem express_market_administration_measures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.ExpressMarketAdministrationMeasures.sections = true := by decide
 
 theorem foreign_related_civil_law_numbering_ok :
     statuteNumberingOk CnLaw.Generated.ForeignRelatedCivilLaw.statute = true := by decide
@@ -2837,11 +3218,59 @@ theorem government_procurement_regulation_numbering_ok :
 theorem government_procurement_regulation_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.GovernmentProcurementRegulation.sections = true := by decide
 
+theorem highway_safety_protection_regulation_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.HighwaySafetyProtectionRegulation.statute = true := by decide
+
+theorem highway_safety_protection_regulation_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.HighwaySafetyProtectionRegulation.sections = true := by decide
+
+theorem hotel_security_administration_measures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.HotelSecurityAdministrationMeasures.statute = true := by decide
+
+theorem hotel_security_administration_measures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.HotelSecurityAdministrationMeasures.sections = true := by decide
+
+theorem household_auto_repair_replace_return_rules_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.HouseholdAutoRepairReplaceReturnRules.statute = true := by decide
+
+theorem household_auto_repair_replace_return_rules_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.HouseholdAutoRepairReplaceReturnRules.sections = true := by decide
+
+theorem housing_lease_regulation_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.HousingLeaseRegulation.statute = true := by decide
+
+theorem housing_lease_regulation_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.HousingLeaseRegulation.sections = true := by decide
+
+theorem housing_provident_fund_regulation_2026_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.HousingProvidentFundRegulation2026.statute = true := by decide
+
+theorem housing_provident_fund_regulation_2026_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.HousingProvidentFundRegulation2026.sections = true := by decide
+
+theorem import_export_commodity_inspection_regulation_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.ImportExportCommodityInspectionRegulation.statute = true := by decide
+
+theorem import_export_commodity_inspection_regulation_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.ImportExportCommodityInspectionRegulation.sections = true := by decide
+
+theorem infectious_disease_implementation_measures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.InfectiousDiseaseImplementationMeasures.statute = true := by decide
+
+theorem infectious_disease_implementation_measures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.InfectiousDiseaseImplementationMeasures.sections = true := by decide
+
 theorem investor_suitability_measures_numbering_ok :
     statuteNumberingOk CnLaw.Generated.InvestorSuitabilityMeasures.statute = true := by decide
 
 theorem investor_suitability_measures_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.InvestorSuitabilityMeasures.sections = true := by decide
+
+theorem medical_insurance_fund_implementation_rules_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.MedicalInsuranceFundImplementationRules.statute = true := by decide
+
+theorem medical_insurance_fund_implementation_rules_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.MedicalInsuranceFundImplementationRules.sections = true := by decide
 
 theorem medical_insurance_law_numbering_ok :
     statuteNumberingOk CnLaw.Generated.MedicalInsuranceLaw.statute = true := by decide
@@ -2855,17 +3284,53 @@ theorem meteorological_facilities_protection_regulation_numbering_ok :
 theorem meteorological_facilities_protection_regulation_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.MeteorologicalFacilitiesProtectionRegulation.sections = true := by decide
 
+theorem minimum_wage_provisions_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.MinimumWageProvisions.statute = true := by decide
+
+theorem minimum_wage_provisions_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.MinimumWageProvisions.sections = true := by decide
+
+theorem minor_online_protection_regulation_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.MinorOnlineProtectionRegulation.statute = true := by decide
+
+theorem minor_online_protection_regulation_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.MinorOnlineProtectionRegulation.sections = true := by decide
+
 theorem museum_regulation_numbering_ok :
     statuteNumberingOk CnLaw.Generated.MuseumRegulation.statute = true := by decide
 
 theorem museum_regulation_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.MuseumRegulation.sections = true := by decide
 
+theorem notarization_procedure_rules_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.NotarizationProcedureRules.statute = true := by decide
+
+theorem notarization_procedure_rules_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.NotarizationProcedureRules.sections = true := by decide
+
+theorem nuclear_facility_safety_license_procedures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.statute = true := by decide
+
+theorem nuclear_facility_safety_license_procedures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.NuclearFacilitySafetyLicenseProcedures.sections = true := by decide
+
 theorem patent_law_numbering_ok :
     statuteNumberingOk CnLaw.Generated.PatentLaw.statute = true := by decide
 
 theorem patent_law_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.PatentLaw.sections = true := by decide
+
+theorem patent_law_implementation_rules_2024_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.PatentLawImplementationRules2024.statute = true := by decide
+
+theorem patent_law_implementation_rules_2024_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.PatentLawImplementationRules2024.sections = true := by decide
+
+theorem personal_info_compliance_audit_measures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.PersonalInfoComplianceAuditMeasures.statute = true := by decide
+
+theorem personal_info_compliance_audit_measures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.PersonalInfoComplianceAuditMeasures.sections = true := by decide
 
 theorem police_weapons_regulation_numbering_ok :
     statuteNumberingOk CnLaw.Generated.PoliceWeaponsRegulation.statute = true := by decide
@@ -2879,6 +3344,18 @@ theorem private_fund_interim_measures_numbering_ok :
 theorem private_fund_interim_measures_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.PrivateFundInterimMeasures.sections = true := by decide
 
+theorem procurement_agency_supervision_inspection_measures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.statute = true := by decide
+
+theorem procurement_agency_supervision_inspection_measures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.ProcurementAgencySupervisionInspectionMeasures.sections = true := by decide
+
+theorem procurement_demand_management_measures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.ProcurementDemandManagementMeasures.statute = true := by decide
+
+theorem procurement_demand_management_measures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.ProcurementDemandManagementMeasures.sections = true := by decide
+
 theorem public_security_supervision_regulation_numbering_ok :
     statuteNumberingOk CnLaw.Generated.PublicSecuritySupervisionRegulation.statute = true := by decide
 
@@ -2890,6 +3367,18 @@ theorem returned_overseas_chinese_rights_implementation_measures_numbering_ok :
 
 theorem returned_overseas_chinese_rights_implementation_measures_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.ReturnedOverseasChineseRightsImplementationMeasures.sections = true := by decide
+
+theorem road_traffic_violation_points_measures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.RoadTrafficViolationPointsMeasures.statute = true := by decide
+
+theorem road_traffic_violation_points_measures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.RoadTrafficViolationPointsMeasures.sections = true := by decide
+
+theorem rural_land_contract_arbitration_rules_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.RuralLandContractArbitrationRules.statute = true := by decide
+
+theorem rural_land_contract_arbitration_rules_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.RuralLandContractArbitrationRules.sections = true := by decide
 
 theorem savings_administration_regulation_numbering_ok :
     statuteNumberingOk CnLaw.Generated.SavingsAdministrationRegulation.statute = true := by decide
@@ -2909,11 +3398,49 @@ theorem social_assistance_law_numbering_ok :
 theorem social_assistance_law_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.SocialAssistanceLaw.sections = true := by decide
 
+theorem state_secrets_classification_rules_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.StateSecretsClassificationRules.statute = true := by decide
+
+theorem state_secrets_classification_rules_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.StateSecretsClassificationRules.sections = true := by decide
+
 theorem state_secrets_implementation_regulation_numbering_ok :
     statuteNumberingOk CnLaw.Generated.StateSecretsImplementationRegulation.statute = true := by decide
 
 theorem state_secrets_implementation_regulation_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.StateSecretsImplementationRegulation.sections = true := by decide
+
+theorem supervision_law_implementation_regulation_2025_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.SupervisionLawImplementationRegulation2025.statute = true := by
+  unfold statuteNumberingOk CnLaw.Generated.SupervisionLawImplementationRegulation2025.statute CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections
+  dsimp only
+  have hne : !CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_0.isEmpty = true := by decide
+  have h0 : articlesContiguousFrom 1 CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_0 = true := by decide
+  have hlast0 : CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_0.getLast?.map Sec.articleId = some ⟨64, 0⟩ := by decide
+  have h1 : articlesContiguousFrom.go ⟨64, 0⟩ CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_1 = true := by decide
+  have hlast1 : CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_1.getLast?.map Sec.articleId = some ⟨128, 0⟩ := by decide
+  have h2 : articlesContiguousFrom.go ⟨128, 0⟩ CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_2 = true := by decide
+  have hlast2 : CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_2.getLast?.map Sec.articleId = some ⟨192, 0⟩ := by decide
+  have h3 : articlesContiguousFrom.go ⟨192, 0⟩ CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_3 = true := by decide
+  have hlast3 : CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_3.getLast?.map Sec.articleId = some ⟨256, 0⟩ := by decide
+  have h4 : articlesContiguousFrom.go ⟨256, 0⟩ CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_4 = true := by decide
+  have hlast4 : CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_4.getLast?.map Sec.articleId = some ⟨320, 0⟩ := by decide
+  have h5 : articlesContiguousFrom.go ⟨320, 0⟩ CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_5 = true := by decide
+  have hcont : articlesContiguousFrom 1 CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections = true := by
+    unfold CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections
+    exact articlesContiguousFrom_append hlast0 h0 (articlesContiguousFrom_go_append hlast1 h1 (articlesContiguousFrom_go_append hlast2 h2 (articlesContiguousFrom_go_append hlast3 h3 (articlesContiguousFrom_go_append hlast4 h4 (h5)))))
+  unfold CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections at hcont
+  have hne_full : !CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections.isEmpty = true := by
+    unfold CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections
+    cases hc0 : CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections_chunk_0 with
+    | nil => simp [hc0] at hne
+    | cons _ _ => rfl
+  simp only [Bool.and_eq_true]
+  exact ⟨hne_full, hcont⟩
+
+theorem supervision_law_implementation_regulation_2025_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections = true :=
+  articlesStrictlyIncreasing_of_numbering_ok CnLaw.Generated.SupervisionLawImplementationRegulation2025.statute CnLaw.Generated.SupervisionLawImplementationRegulation2025.sections rfl supervision_law_implementation_regulation_2025_numbering_ok
 
 theorem surveying_results_administration_regulation_numbering_ok :
     statuteNumberingOk CnLaw.Generated.SurveyingResultsAdministrationRegulation.statute = true := by decide
@@ -2932,6 +3459,18 @@ theorem tobacco_monopoly_implementation_regulation_numbering_ok :
 
 theorem tobacco_monopoly_implementation_regulation_increasing_ok :
     articlesStrictlyIncreasing CnLaw.Generated.TobaccoMonopolyImplementationRegulation.sections = true := by decide
+
+theorem toll_road_administration_regulation_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.TollRoadAdministrationRegulation.statute = true := by decide
+
+theorem toll_road_administration_regulation_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.TollRoadAdministrationRegulation.sections = true := by decide
+
+theorem toll_road_rights_transfer_measures_numbering_ok :
+    statuteNumberingOk CnLaw.Generated.TollRoadRightsTransferMeasures.statute = true := by decide
+
+theorem toll_road_rights_transfer_measures_increasing_ok :
+    articlesStrictlyIncreasing CnLaw.Generated.TollRoadRightsTransferMeasures.sections = true := by decide
 
 theorem veterans_resettlement_regulation_2024_numbering_ok :
     statuteNumberingOk CnLaw.Generated.VeteransResettlementRegulation2024.statute = true := by decide
@@ -2976,7 +3515,11 @@ theorem all_resolved_refs_ok : allRefsOk resolvedRefs = true := by
   have h22 : allRefsOk resolvedRefs_chunk_22 = true := by decide
   have h23 : allRefsOk resolvedRefs_chunk_23 = true := by decide
   have h24 : allRefsOk resolvedRefs_chunk_24 = true := by decide
-  exact allRefsOk_append h0 (allRefsOk_append h1 (allRefsOk_append h2 (allRefsOk_append h3 (allRefsOk_append h4 (allRefsOk_append h5 (allRefsOk_append h6 (allRefsOk_append h7 (allRefsOk_append h8 (allRefsOk_append h9 (allRefsOk_append h10 (allRefsOk_append h11 (allRefsOk_append h12 (allRefsOk_append h13 (allRefsOk_append h14 (allRefsOk_append h15 (allRefsOk_append h16 (allRefsOk_append h17 (allRefsOk_append h18 (allRefsOk_append h19 (allRefsOk_append h20 (allRefsOk_append h21 (allRefsOk_append h22 (allRefsOk_append h23 (h24))))))))))))))))))))))))
+  have h25 : allRefsOk resolvedRefs_chunk_25 = true := by decide
+  have h26 : allRefsOk resolvedRefs_chunk_26 = true := by decide
+  have h27 : allRefsOk resolvedRefs_chunk_27 = true := by decide
+  have h28 : allRefsOk resolvedRefs_chunk_28 = true := by decide
+  exact allRefsOk_append h0 (allRefsOk_append h1 (allRefsOk_append h2 (allRefsOk_append h3 (allRefsOk_append h4 (allRefsOk_append h5 (allRefsOk_append h6 (allRefsOk_append h7 (allRefsOk_append h8 (allRefsOk_append h9 (allRefsOk_append h10 (allRefsOk_append h11 (allRefsOk_append h12 (allRefsOk_append h13 (allRefsOk_append h14 (allRefsOk_append h15 (allRefsOk_append h16 (allRefsOk_append h17 (allRefsOk_append h18 (allRefsOk_append h19 (allRefsOk_append h20 (allRefsOk_append h21 (allRefsOk_append h22 (allRefsOk_append h23 (allRefsOk_append h24 (allRefsOk_append h25 (allRefsOk_append h26 (allRefsOk_append h27 (h28))))))))))))))))))))))))))))
 
 theorem all_resolved_refs_sound :
     ∀ r ∈ resolvedRefs, r.site.sec.live r.site.path = true ∧ r.target.sec.live r.target.path = true :=

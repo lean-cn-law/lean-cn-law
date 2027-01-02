@@ -1,0 +1,20 @@
+{
+  "id": "highway_safety_protection_regulation",
+  "department": "Economic",
+  "local_file": "corpus/highway_safety_protection_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xxgk.mot.gov.cn/jigou/fgs/202006/t20200623_3307992.html",
+  "title_zh": "公路安全保护条例",
+  "title_en": "Regulation on Highway Safety Protection",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2011-03-07",
+  "amended_date": "2011-03-07",
+  "effective_date": "2011-07-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "3077135218d5952436b60c8bb75dcb5095725427d66456e2f6ffa52f448bb129",
+  "bytes": 28862,
+  "lines": 349,
+  "document_number": "中华人民共和国国务院令第593号"
+}

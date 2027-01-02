@@ -1,0 +1,10 @@
+[
+  {"law_id": "cn_08_001", "article": "321", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TransportIllegalBorderCrossingCrime", "theorem": "CnLaw.Semantics.CriminalTransportIllegalBorderCrossing.art321_1_elements_iff"},
+  {"law_id": "cn_08_001", "article": "321", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TransportIllegalBorderCrossingCrime", "theorem": "CnLaw.Semantics.CriminalTransportIllegalBorderCrossing.art321_1_aggravating_circumstances_iff"},
+  {"law_id": "cn_08_001", "article": "321", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TransportIllegalBorderCrossingCrime", "theorem": "CnLaw.Semantics.CriminalTransportIllegalBorderCrossing.art321_1_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "321", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TransportIllegalBorderCrossingCrime", "theorem": "CnLaw.Semantics.CriminalTransportIllegalBorderCrossing.art321_1_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "321", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TransportIllegalBorderCrossingCrime", "theorem": "CnLaw.Semantics.CriminalTransportIllegalBorderCrossing.art321_1_aggravated_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "321", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TransportIllegalBorderCrossingCrime", "theorem": "CnLaw.Semantics.CriminalTransportIllegalBorderCrossing.art321_2_serious_consequence_or_resistance_iff"},
+  {"law_id": "cn_08_001", "article": "321", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TransportIllegalBorderCrossingCrime", "theorem": "CnLaw.Semantics.CriminalTransportIllegalBorderCrossing.art321_2_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "321", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TransportIllegalBorderCrossingCrime", "theorem": "CnLaw.Semantics.CriminalTransportIllegalBorderCrossing.art321_3_combined_punishment_rule_iff"}
+]

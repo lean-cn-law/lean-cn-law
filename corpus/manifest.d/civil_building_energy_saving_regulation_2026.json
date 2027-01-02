@@ -1,0 +1,20 @@
+{
+  "id": "civil_building_energy_saving_regulation_2026",
+  "department": "Ecology",
+  "local_file": "corpus/civil_building_energy_saving_regulation_2026.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1825",
+  "title_zh": "民用建筑节能条例",
+  "title_en": "Regulations on Energy Efficiency in Civil Buildings",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2008-08-01",
+  "amended_date": "2026-08-08",
+  "effective_date": "2026-08-15",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "e91a3919c5685bbea1ab9aa9084b6ca00896f9be666f6d56e942fccb4ef207a8",
+  "bytes": 17552,
+  "lines": 195,
+  "document_number": "中华人民共和国国务院令第530号"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "hotel_security_administration_measures",
+  "department": "Administrative",
+  "local_file": "corpus/hotel_security_administration_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=694",
+  "title_zh": "旅馆业治安管理办法",
+  "title_en": "Measures for the Security Administration of Hotels",
+  "norm_level": "adminRegulation",
+  "enacted_date": "1987-11-10",
+  "amended_date": "2022-03-29",
+  "effective_date": "2022-05-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "bf9ee1539f59baee53517fa8342724654cbf6c5bd3a35a50a69753dec1271c3b",
+  "bytes": 4683,
+  "lines": 55,
+  "document_number": null
+}

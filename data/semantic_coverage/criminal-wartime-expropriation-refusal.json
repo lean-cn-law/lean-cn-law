@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "381", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.WartimeExpropriationRefusalCrime", "theorem": "CnLaw.Semantics.CriminalWartimeExpropriationRefusal.art381_elements_iff"},
+  {"law_id": "cn_08_001", "article": "381", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.WartimeExpropriationRefusalCrime", "theorem": "CnLaw.Semantics.CriminalWartimeExpropriationRefusal.art381_fixed_term_bounds_iff"}
+]

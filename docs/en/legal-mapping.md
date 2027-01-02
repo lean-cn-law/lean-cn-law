@@ -54117,6 +54117,26 @@ Module and namespace `CnLaw.Semantics.Social.ElderCare.GuardianshipAndServices`.
 
 ---
 
+## Education and community activities for older people
+
+Articles 71 and 72 of the [Law on the Protection of the Rights and Interests of Older People](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_3c63a2ea4deb48c3810cfe7390a591e8.html) as [amended with effect from 29 December 2018](https://www.12371.cn/2018/12/30/ARTI1546152267123348.shtml). The status test under Article 2 is reused. Cross-article rows list the relevant provisions and register the first article.
+
+Module and theorem prefix `CnLaw.Semantics.Social.ElderCare.EducationAndParticipation`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 71(1) and Art. 2 | Citizens who have reached their 60th birthday have the right to continue their education under this Law. Failure to meet the age or citizenship condition excludes this provision. | `study_right_iff`, `study_right_excluded` |
+| Art. 71(1) and Art. 2 | The age condition is met at 60. If age or citizenship is unknown, establishing the other condition alone does not settle eligibility. | `study_right_at_sixty` |
+| Art. 71(2) | The state develops education for older people, includes it in the lifelong education system and encourages society to provide well-run schools of various kinds for older people. | `policy_gap_iff`, `policy_gap_excluded` |
+| Art. 71(3) | Governments at all levels must strengthen leadership, coordinate planning and increase investment in education for older people. | `government_gap_iff`, `government_gap_excluded` |
+| Art. 71(2) and (3) | A gap in national measures and a gap in a particular government’s education work can arise independently. Evidence of encouragement for schools run by society may also be inconclusive. | `policy_and_government_can_diverge` |
+| Art. 72 | For a particular event, assess measures by the state and society, its cultural, sports or recreational nature, community participation, suitability for older people and the aim of enriching their spiritual and cultural life. | `purpose_match_iff`, `purpose_match_excluded` |
+| Art. 72 | A community sports event must still be suitable for older people to match the statutory purpose. Proven unsuitability differs from uncertain suitability. | `adaptation_matters` |
+| Art. 71(3) and Art. 72 | Even when a cultural event fits the purpose of Article 72, an increase in investment in education for older people requires separate evidence. | `activity_does_not_settle_investment` |
+| Art. 71(1)–(3) and Art. 72 | Check all four passages against their provisions and edition. | `education_and_activity_sources` |
+
+---
+
 ## Elder support · care, housing, assets and oversight
 
 [Law of the PRC on Protection of the Rights and Interests of the Elderly](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_3c63a2ea4deb48c3810cfe7390a591e8.html) (third amendment effective 2018-12-29, `cn_06_012`). Module and namespace `CnLaw.Semantics.Social.ElderSupport.HousingAndPerformance`.
@@ -55655,6 +55675,34 @@ The [implementing measures][rules] (2023 revision) identify the examinee as reci
 [rules]: https://www.fxqhm.gov.cn/content/2026/1090625.html
 [code]: https://nmca.miit.gov.cn/zwgk/zcwj/flfg/art/2021/art_fa4b2d35db784827b280bc785e8df7d5.html
 [registration]: https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202505/t20250508_4084522.html
+
+---
+
+## Maternal and Infant Health Care Law Arts. 1–6: General Provisions (Chapter Batch)
+
+The [Maternal and Infant Health Care Law of the People's Republic of China](https://wjw.beijing.gov.cn/zwgk_20040/zcwj2022/flfg/202304/t20230407_2992827.html) (`cn_06_011`) was amended for the second time on 2017-11-04 and took effect on 2017-11-05. This chapter batch covers Chapter 1 General Provisions Arts. 1–6 (Arts. 2, 3 and 4 each have two paragraphs), 9 models in total.
+
+Module `CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions`, same namespace. It does not duplicate existing `MaternalInfantHealth.CareServices`, `MedicalAdvice`, `Appraisal`, `RegionalResponsibilities`, `Practice` or the in-flight Arts. 21/24 PR.
+
+| Provision | Premises, result and boundary | Proof |
+| --- | --- | --- |
+| Art. 1 | Safeguard mothers' and infants' health ∧ improve birth population quality ∧ according to the Constitution → legislative purposes hold. | `art1_iff`, `art1_negated_iff`, `art1_edges` |
+| Art. 2(1) | Develop maternal/infant health undertakings ∧ provide necessary conditions and material assistance ∧ enable mothers/infants to obtain health care services → requirement holds. | `art2_paragraph1_iff`, `art2_paragraph1_negated_iff`, `art2_paragraph1_edges` |
+| Art. 2(2) | Remote or poverty-stricken area → state gives support; otherwise not triggered. | `art2_paragraph2_iff`, `art2_paragraph2_negated_iff`, `art2_paragraph2_edges` |
+| Art. 3(1) | People's governments at all levels → lead maternal and infant health work. | `art3_paragraph1_iff`, `art3_paragraph1_negated_iff`, `art3_paragraph1_edges` |
+| Art. 3(2) | Maternal and infant health undertaking → included in national economic and social development plan. | `art3_paragraph2_iff`, `art3_paragraph2_negated_iff`, `art3_paragraph2_edges` |
+| Art. 4(1) | State Council health administrative department → administer national work ∧ propose graded/classified guidance principles ∧ supervise/regulate. | `art4_paragraph1_iff`, `art4_paragraph1_negated_iff`, `art4_paragraph1_edges` |
+| Art. 4(2) | Other relevant State Council departments ∧ within their duties → cooperate with health department. | `art4_paragraph2_iff`, `art4_paragraph2_negated_iff`, `art4_paragraph2_edges` |
+| Art. 5 | Encourage/support education/research ∧ promote advanced/practical technologies ∧ popularize scientific knowledge → requirement holds. | `art5_iff`, `art5_negated_iff`, `art5_edges` |
+| Art. 6 | Outstanding performance in work ∨ significant achievement in research → reward; neither ground means not triggered. | `art6_iff`, `art6_negated_iff`, `art6_edges` |
+
+**Not included in this batch.** Among Arts. 7–39, remaining uncovered Arts. 12, 13, 15, 34–36, 38, 39 are left for later batches; Arts. 21 and 24 have an in-flight thematic PR and are not duplicated; other articles are covered by existing modules. "Remote or poverty-stricken area" in Art. 2(2), "graded and classified guidance principles" in Art. 4, and "outstanding performance/significant achievement" in Art. 6 are left to external facts or authoritative interpretation; nothing here characterises a legislative defect.
+
+**Usage note.** All 9 models give dual iff characterisations for `.established` and `.negated` (#3066), which together exhaust the three values.
+
+**Validation.** `lake build CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions`; `python scripts/check_semantics_conformance.py --base origin/main`; `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Social/MaternalInfantHealth/GeneralProvisions.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; 24/24 killed, 0 survived); `python scripts/check_anti_false_negative.py --files CnLaw/Semantics/Social/MaternalInfantHealth/GeneralProvisions.lean` (0 blocking). Public theorems depend only on `propext`, `Classical.choice`, `Quot.sound`.
+
+**Source quotation check.** Every quotation was checked verbatim against `corpus/national/cn_06_011/articles/第001至006条.md`; national coverage registration is in [`data/semantic_coverage/maternal-health-general-provisions.json`](../../data/semantic_coverage/maternal-health-general-provisions.json).
 
 ---
 
@@ -60838,6 +60886,32 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.AbductedPersonsRescueCrimes` 
 
 ---
 
+## Criminal Law Art. 187: absorbing customer funds off the books
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 187: where a member of staff of a bank or other financial institution absorbs customer funds off the books (不入帐), and the amount is huge or major losses are caused, the person is punished with fixed-term imprisonment of not more than five years or criminal detention, and concurrently with a fine of not less than 20,000 yuan and not more than 200,000 yuan; where the amount is especially huge or especially major losses are caused, the person is punished with fixed-term imprisonment of not less than five years, and concurrently with a fine of not less than 50,000 yuan and not more than 500,000 yuan. Where a unit commits the crime of the preceding paragraph, the unit is fined, and the persons directly in charge and other persons directly responsible are punished according to the preceding paragraph. Articles 45 and 99 support the month bounds and the fine ranges.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.AbsorbingCustomerFundsOffBookCrime` · namespace `CnLaw.Semantics.CriminalAbsorbingCustomerFundsOffBook`. Distinct from the other articles of the same section; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 187 paragraph 1 (elements) | Member of staff of a bank or other financial institution ∧ absorbs customer funds off the books ∧ (amount huge ∨ causes major losses) → elements established; the elements are negated if the subject, the off-book act or the amount/loss requirement fails. | `art187_elements_iff`, `art187_elements_negated_iff`, `art187_elements_edges` |
+| Article 187 paragraph 1 (two penalty tiers) | Elements established ∧ amount especially huge negated ∧ especially major losses negated → basic tier (fixed-term imprisonment of not more than five years or criminal detention, and concurrently a fine of 20,000–200,000 yuan); elements established ∧ (amount especially huge ∨ especially major losses) → aggravated tier (fixed-term imprisonment of not less than five years, and concurrently a fine of 50,000–500,000 yuan); the two tiers are mutually exclusive. | `art187_penalty_tiers_iff`, `art187_penalty_tiers_negated_iff`, `art187_penalty_tiers_exclusive`, `art187_penalty_tiers_edges` |
+| Basic tier fixed-term bounds | The fixed-term part of “fixed-term imprisonment of not more than five years or criminal detention” is 6 to 60 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention is outside this model. | `art187_basic_fixed_term_bounds_iff`, `art187_basic_fixed_term_bounds_negated_iff`, `art187_basic_fixed_term_bounds_edges` |
+| Aggravated tier fixed-term bounds | The fixed-term part of “fixed-term imprisonment of not less than five years” is 60 to 180 months (Article 99 “not less than” inclusive; Article 45 fifteen-year ceiling). | `art187_aggravated_fixed_term_bounds_iff`, `art187_aggravated_fixed_term_bounds_negated_iff`, `art187_aggravated_fixed_term_bounds_edges` |
+| Basic tier fine range | Not less than 20,000 yuan and not more than 200,000 yuan: 2,000,000 ≤ fine ≤ 20,000,000 fen (inclusive). | `art187_basic_fine_range_iff`, `art187_basic_fine_range_negated_iff`, `art187_basic_fine_range_edges` |
+| Aggravated tier fine range | Not less than 50,000 yuan and not more than 500,000 yuan: 5,000,000 ≤ fine ≤ 50,000,000 fen (inclusive). | `art187_aggravated_fine_range_iff`, `art187_aggravated_fine_range_negated_iff`, `art187_aggravated_fine_range_edges` |
+| Article 187 paragraph 2 (unit crime referral) | Unit ∧ commits the crime of paragraph 1 of Article 187 → paragraph 2 is established: the unit is fined, and the persons directly in charge and other persons directly responsible are punished according to the preceding paragraph. | `art187_unit_crime_iff`, `art187_unit_crime_negated_iff`, `art187_unit_crime_edges` |
+
+**Outside this module.** The assessment of “member of staff of a bank or other financial institution”, “absorbs customer funds off the books”, “amount huge”, “causes major losses”, “amount especially huge”, “especially major losses”, “unit” and “persons directly in charge and other persons directly responsible” (including the specific amount standards); criminal detention; the discretion over fine amounts; surrender, meritorious service, combined punishment for several crimes and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** Article 187 paragraph 1 elements are member of staff of a bank or other financial institution ∧ absorbs customer funds off the books ∧ (amount huge ∨ causes major losses); the two tiers are partitioned exclusively by (amount especially huge ∨ especially major losses); fixed-term month bounds follow Articles 45 and 99 (6–60 and 60–180 months); the basic tier fine is 20,000–200,000 yuan and the aggravated tier fine is 50,000–500,000 yuan (verified as inclusive integer-fen ranges); paragraph 2 is the dual-punishment referral for a unit committing the crime of the preceding paragraph. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values; the two tiers are also proved mutually exclusive. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AbsorbingCustomerFundsOffBookCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AbsorbingCustomerFundsOffBookCrime.lean --check-downstream` (results in the topic note). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第187条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-absorbing-customer-funds-off-book.json`](../../data/semantic_coverage/criminal-absorbing-customer-funds-off-book.json).
+
+---
+
 ## Criminal Law Art. 248: abuse of detainees
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 248: supervisory personnel of prisons, detention houses, custodial houses or other custodial institutions who beat or corporally punish a detainee under serious circumstances — up to three years or criminal detention; especially serious circumstances — three to ten years. Causing disability or death is convicted and punished under Articles 234 and 232 with a heavier punishment. Supervisory personnel who direct a detainee to beat or corporally punish another detainee are punished under the preceding paragraph. Articles 45 and 99 support the month bounds.
@@ -61005,6 +61079,29 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.AnimalPlantEpidemicCrime` · 
 
 ---
 
+## Criminal Law Art. 340: illegally fishing aquatic products
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 340. Where the circumstances are serious, fishing in a closed area, during a closed season or with prohibited gear or methods in violation of aquatic resource protection regulations is punishable by fixed-term imprisonment of not more than three years, criminal detention, public surveillance or a fine. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.AquaticResourceFishingCrime` · namespace `CnLaw.Semantics.CriminalAquaticResourceFishing`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 340 (elements) | Violates aquatic resource protection regulations ∧ (fishes in a closed area ∨ closed season ∨ with prohibited tools or methods) ∧ serious circumstances → elements established. | `art340_elements_iff`, `art340_elements_negated_iff`, `art340_elements_edges` |
+| Article 340 fixed-term bounds | Fixed-term imprisonment ranges from 6 to 36 months inclusive under Articles 45 and 99. The test excludes criminal detention, public surveillance and fines. | `art340_fixed_term_bounds_iff`, `art340_fixed_term_bounds_negated_iff`, `art340_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “aquatic resource protection regulations”, “closed fishing area”, “closed fishing season”, “prohibited tools or methods”, “aquatic products” and “serious circumstances”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention, public surveillance and fines — all determined by external norms or facts.
+
+The month test takes a known proposed term of imprisonment under Article 340. The Article 45 exceptions for commutation under Article 50 and combined sentences under Article 69 are outside its scope. An unknown term must not be entered as zero. A known term of 5 or 37 months illustrates an out-of-range input.
+
+**Scope note.** The elements of Article 340 are “violates aquatic resource protection regulations ∧ (closed area ∨ closed season ∨ prohibited tools or methods) ∧ serious circumstances”; the sanction is fixed-term imprisonment of not more than three years, criminal detention, public surveillance or a fine; fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AquaticResourceFishingCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (see CI for the commit); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AquaticResourceFishingCrime.lean --check-downstream` (31 candidates generated, 24 sampled locally under the default cap, all 24 valid and killed). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第340条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-aquatic-resource-fishing.json`](../../data/semantic_coverage/criminal-aquatic-resource-fishing.json).
+
+---
+
 ## Criminal Law Art. 296: illegal assembly, procession or demonstration
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 296: holding an assembly, procession or demonstration without applying in accordance with the law or where the application is not granted, or not proceeding in accordance with the permitted starting and ending time, place and route, and refusing to obey an order of dispersal, thereby seriously disrupting social order — the persons in charge and directly responsible persons of the assembly, procession or demonstration are punished with up to five years, criminal detention, public surveillance or deprivation of political rights. Articles 45 and 99 support the month bounds.
@@ -61023,6 +61120,29 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.AssemblyProcessionDemonstrati
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AssemblyProcessionDemonstrationCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AssemblyProcessionDemonstrationCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第296条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-assembly-procession-demonstration.json`](../../data/semantic_coverage/criminal-assembly-procession-demonstration.json).
+
+---
+
+## Criminal Law Arts. 297 and 298: illegally carrying weapons, controlled knives or explosives to an assembly, procession or demonstration; disrupting an assembly, procession or demonstration
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 297: violating legal provisions by carrying weapons, controlled knives or explosives to participate in an assembly, procession or demonstration — up to three years or criminal detention, and/or public surveillance or deprivation of political rights. Article 298: disrupting, storming or otherwise interfering with a lawfully held assembly, procession or demonstration, thereby causing public disorder — up to five years or criminal detention, and/or public surveillance or deprivation of political rights. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.AssemblyWeaponsAndDisruptionCrime` · namespace `CnLaw.Semantics.CriminalAssemblyWeaponsAndDisruption`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 297 (elements) | Violates legal provisions ∧ (carries weapons ∨ carries controlled knives ∨ carries explosives) ∧ participates in an assembly, procession or demonstration → elements established. | `art297_carrying_weapons_to_assembly_elements_iff`, `art297_carrying_weapons_to_assembly_elements_negated_iff`, `art297_carrying_weapons_to_assembly_elements_edges` |
+| Article 297 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and deprivation of political rights not modeled here. | `art297_fixed_term_bounds_iff`, `art297_fixed_term_bounds_negated_iff`, `art297_fixed_term_bounds_edges` |
+| Article 298 (elements) | (Disrupts ∨ storms ∨ otherwise interferes with) a lawfully held assembly, procession or demonstration ∧ causes public disorder → elements established. | `art298_disrupting_lawful_assembly_elements_iff`, `art298_disrupting_lawful_assembly_elements_negated_iff`, `art298_disrupting_lawful_assembly_elements_edges` |
+| Article 298 fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and deprivation of political rights not modeled here. | `art298_fixed_term_bounds_iff`, `art298_fixed_term_bounds_negated_iff`, `art298_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “violating legal provisions”, “weapons”, “controlled knives”, “explosives”, “participates in an assembly, procession or demonstration”, “disrupts”, “storms”, “otherwise interferes with”, “lawfully held” and “causes public disorder”; the application of public surveillance, criminal detention and deprivation of political rights; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 297 are “violates legal provisions ∧ (carries weapons ∨ carries controlled knives ∨ carries explosives) ∧ participates in an assembly, procession or demonstration”, and those of Article 298 are “(disrupts ∨ storms ∨ otherwise interferes with) ∧ lawfully held assembly, procession or demonstration ∧ causes public disorder”; fixed-term months follow Articles 45 and 99 (6–36 / 6–60). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AssemblyWeaponsAndDisruptionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AssemblyWeaponsAndDisruptionCrime.lean --check-downstream` (24 candidate mutations, all valid and all detected, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第297条.md`, `第298条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-assembly-weapons-and-disruption.json`](../../data/semantic_coverage/criminal-assembly-weapons-and-disruption.json).
 
 ---
 
@@ -61271,6 +61391,29 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.CompanySecuritiesApprovalAbus
 - Under [SPC Interpretation No. 45 of 2000, Art. 7, effective 19 December 2000 (national database mirror)](https://github.com/LawRefBook/Laws/blob/8cb05f0dfd02c442b28e3fa1299014246aa7d3da/司法解释/最高人民法院关于适用财产刑若干问题的规定%282000-12-13%29.md), a lawful debt to another must predate the judgment taking effect. Debts incurred after pronouncement but before finality meet the timing test. Those incurred at or after finality fail it. [Item 10 of SPC Decision No. 2 of 2015](https://www.court.gov.cn/fabu/xiangqing/13243.html) repealed Interpretation No. 4 of 2010 effective 19 January 2015.
 - Under [SPC Interpretation No. 13 of 2014, Arts. 9 and 13, effective 6 November 2014](https://www.court.gov.cn/zixun/xiangqing/6880.html), living expenses are assessed externally with reference to the previous year's local minimum living expenses published by the government at the dependent's domicile. The model covers one debt and excludes competing civil debts, priority claims, restitution, fines, partial confiscation and recovery under Article 64.
 - `family_isolated` and `reclassification` show that extra family cash leaves confiscation unchanged and reallocating a fixed total toward the family cannot increase it. `conserved` and `living_exhausts_cash` account for all personal cash and reserve it all when needs meet or exceed it. `paid_positive_iff`, `before_effective` and `at_or_after_effective` check timing, lawfulness, necessity of repayment from this property and creditor request. Payment equals the lesser of the available balance and qualifying amount. Nonpayment here implies no conclusion about discharge.
+
+---
+
+## Criminal Law Art. 374: accepting or transporting unqualified recruits
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 374: engaging in favouritism and malpractice in conscription work, accepting or transporting unqualified recruits, if the circumstances are serious: up to three years or criminal detention; causing particularly serious consequences: three to seven years. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ConscriptionMalpracticeCrime` · namespace `CnLaw.Semantics.CriminalConscriptionMalpractice`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 374 (elements) | Engages in favouritism and malpractice in conscription work ∧ accepts or transports unqualified recruits ∧ serious circumstances → elements established. | `art374_elements_iff`, `art374_elements_negated_iff`, `art374_elements_edges` |
+| Article 374 (two penalty tiers) | Elements established ∧ no particularly serious consequences → basic tier (up to three years or criminal detention); elements established ∧ particularly serious consequences → aggravated tier (three to seven years); the tiers are exclusive. | `art374_penalty_tiers_iff`, `art374_penalty_tiers_negated_iff`, `art374_penalty_tiers_exclusive`, `art374_penalty_tiers_edges` |
+| Article 374 basic fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art374_basic_fixed_term_bounds_iff`, `art374_basic_fixed_term_bounds_negated_iff`, `art374_basic_fixed_term_bounds_edges` |
+| Article 374 aggravated fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 inclusive). | `art374_aggravated_fixed_term_bounds_iff`, `art374_aggravated_fixed_term_bounds_negated_iff`, `art374_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “conscription work”, “favouritism and malpractice”, “unqualified recruits”, “serious circumstances” and “particularly serious consequences”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 374 are “favouritism and malpractice in conscription work ∧ accepts or transports unqualified recruits ∧ serious circumstances”; the penalty has a basic and a particularly-serious-consequences tier (mutually exclusive); fixed-term months follow Articles 45 and 99 (6–36, 36–84). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ConscriptionMalpracticeCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (see CI for the commit); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ConscriptionMalpracticeCrime.lean --check-downstream` (51 candidates generated, 24 sampled locally under the default cap, all 24 valid and killed). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第374条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-conscription-malpractice.json`](../../data/semantic_coverage/criminal-conscription-malpractice.json).
 
 ---
 
@@ -61646,6 +61789,33 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.DisruptingPrisonOrderCrime` �
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DisruptingPrisonOrderCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DisruptingPrisonOrderCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第315条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-disrupting-prison-order.json`](../../data/semantic_coverage/criminal-disrupting-prison-order.json).
+
+---
+
+## Criminal Law Art. 364: disseminating obscene items and organizing the playback of obscene audiovisual materials
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 364 paragraph 1: whoever disseminates obscene books, films, audio-visual materials, pictures or other obscene items, where the circumstances are serious, is punished with fixed-term imprisonment of not more than two years, criminal detention or public surveillance. Paragraph 2: whoever organizes the playback of obscene films, videotapes or other audio-visual materials is punished with fixed-term imprisonment of not more than three years, criminal detention or public surveillance, and a fine; where the circumstances are serious, with fixed-term imprisonment of not less than three years and not more than ten years, and a fine. Paragraph 3: whoever produces or copies obscene films, videotapes or other audio-visual materials and organizes their playback is punished more severely in accordance with paragraph 2. Paragraph 4: whoever disseminates obscene items to a minor under 18 years of age is punished more severely. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.DisseminatingObsceneItemsCrimes` · namespace `CnLaw.Semantics.CriminalDisseminatingObsceneItems`. Distinct from the other articles of the same chapter; Articles 366 and 367 are outside this module.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 364 paragraph 1 (elements) | Disseminating obscene items ∧ serious circumstances → elements of disseminating obscene items established. | `art364_1_elements_iff`, `art364_1_elements_negated_iff`, `art364_1_elements_edges` |
+| Paragraph 1 fixed-term bounds | Not more than two years is 6 to 24 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention and public surveillance are outside this model; paragraph 1 imposes no fine. | `art364_1_fixed_term_bounds_iff`, `art364_1_fixed_term_bounds_negated_iff`, `art364_1_fixed_term_bounds_edges` |
+| Article 364 paragraph 2 (elements) | Organizing the playback of obscene films, videotapes or other audio-visual materials → elements of organizing the playback of obscene audiovisual materials established. | `art364_2_elements_iff`, `art364_2_elements_negated_iff`, `art364_2_elements_edges` |
+| Article 364 paragraph 2 (two penalty tiers) | Elements established ∧ serious circumstances negated → fixed-term imprisonment of not more than three years, criminal detention or public surveillance, and a fine; elements established ∧ serious circumstances → fixed-term imprisonment of not less than three years and not more than ten years, and a fine; the two tiers are mutually exclusive. | `art364_2_penalty_tiers_iff`, `art364_2_penalty_tiers_negated_iff`, `art364_2_penalty_tiers_exclusive`, `art364_2_penalty_tiers_edges` |
+| Paragraph 2 basic tier fixed-term bounds | Not more than three years is 6 to 36 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention, public surveillance and fines are outside this model. | `art364_2_basic_fixed_term_bounds_iff`, `art364_2_basic_fixed_term_bounds_negated_iff`, `art364_2_basic_fixed_term_bounds_edges` |
+| Paragraph 2 serious circumstances tier fixed-term bounds | Not less than three years and not more than ten years is 36 to 120 months (Article 99 “not less than” and “not more than” inclusive); fines are outside this model. | `art364_2_aggravated_fixed_term_bounds_iff`, `art364_2_aggravated_fixed_term_bounds_negated_iff`, `art364_2_aggravated_fixed_term_bounds_edges` |
+| Article 364 paragraph 3 (aggravation rule) | Producing or copying obscene films, videotapes or other audio-visual materials ∧ organizing their playback → punished more severely in accordance with paragraph 2. | `art364_3_production_playback_aggravation_iff`, `art364_3_production_playback_aggravation_negated_iff`, `art364_3_production_playback_aggravation_edges` |
+| Article 364 paragraph 4 (aggravation rule) | Disseminating obscene items to a minor under 18 years of age → punished more severely. | `art364_4_minor_aggravation_rule_iff`, `art364_4_minor_aggravation_rule_negated_iff`, `art364_4_minor_aggravation_rule_edges` |
+
+**Outside this module.** The assessment of “disseminating”, “obscene items”, “serious circumstances”, “organizing the playback”, “obscene films, videotapes or other audio-visual materials”, “producing, copying” and “minor under 18 years of age”; criminal detention, public surveillance and fines; the specific measure of more severe punishment; surrender, meritorious service; and sentencing discretion; as well as Article 366 unit crimes and Article 367 definition of obscene items — all determined by external norms or facts.
+
+**Scope note.** The paragraph 1 elements are “disseminating obscene items ∧ serious circumstances”, punished with fixed-term imprisonment of not more than two years, criminal detention or public surveillance (6–24 months); the paragraph 2 elements are “organizing the playback of obscene films, videotapes or other audio-visual materials”, with two tiers “not more than three years, criminal detention or public surveillance, and a fine” and “serious circumstances → not less than three years and not more than ten years, and a fine” (6–36, 36–120 months); paragraph 3 is “producing or copying obscene films, videotapes or other audio-visual materials ∧ organizing their playback → punished more severely in accordance with paragraph 2”; paragraph 4 is “disseminating obscene items to a minor under 18 years of age → punished more severely”; fixed-term months follow Articles 45 and 99. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DisseminatingObsceneItemsCrimes`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DisseminatingObsceneItemsCrimes.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第364条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-disseminating-obscene-items.json`](../../data/semantic_coverage/criminal-disseminating-obscene-items.json).
 
 ---
 
@@ -62324,6 +62494,31 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.IllegalDebtCollectionCrime` �
 
 ---
 
+## Criminal Law Art. 188: illegally issuing financial instruments
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 188: where a member of staff of a bank or other financial institution, in violation of regulations, issues a letter of credit or other guarantee letter, negotiable instrument, certificate of deposit or credit reference certificate for another person, and the circumstances are serious, the person is punished with fixed-term imprisonment of not more than five years or criminal detention; where the circumstances are especially serious, the person is punished with fixed-term imprisonment of not less than five years. Where a unit commits the crime of the preceding paragraph, the unit is fined, and the persons directly in charge and other persons directly responsible are punished according to the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.IllegalFinancialInstrumentsIssuanceCrime` · namespace `CnLaw.Semantics.CriminalIllegalFinancialInstruments`. Distinct from the other articles of the same section; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 188 paragraph 1 (elements) | Member of staff of a bank or other financial institution ∧ violates regulations ∧ issues for another person ∧ (letter of credit ∨ other guarantee letter ∨ negotiable instrument ∨ certificate of deposit ∨ credit reference certificate, strong Kleene disjunction) ∧ circumstances serious → elements established; the elements are negated if the subject, the violation, the issuance for another, any of the five instruments or the seriousness requirement fails. | `art188_elements_iff`, `art188_elements_negated_iff`, `art188_elements_edges` |
+| Article 188 paragraph 1 (disjunction of the five instruments) | Letter of credit ∨ other guarantee letter ∨ negotiable instrument ∨ certificate of deposit ∨ credit reference certificate judged by strong Kleene disjunction: any one established makes it established, all five negated makes it negated, otherwise undetermined. | `art188_qualifying_instruments_established_iff`, `art188_qualifying_instruments_negated_iff` |
+| Article 188 paragraph 1 (two penalty tiers) | Elements established ∧ circumstances especially serious negated → basic tier (fixed-term imprisonment of not more than five years or criminal detention); elements established ∧ circumstances especially serious → aggravated tier (fixed-term imprisonment of not less than five years); the two tiers are mutually exclusive. | `art188_penalty_tiers_iff`, `art188_penalty_tiers_negated_iff`, `art188_penalty_tiers_exclusive`, `art188_penalty_tiers_edges` |
+| Basic tier fixed-term bounds | The fixed-term part of “fixed-term imprisonment of not more than five years or criminal detention” is 6 to 60 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention is outside this model. | `art188_basic_fixed_term_bounds_iff`, `art188_basic_fixed_term_bounds_negated_iff`, `art188_basic_fixed_term_bounds_edges` |
+| Aggravated tier fixed-term bounds | The fixed-term part of “fixed-term imprisonment of not less than five years” is 60 to 180 months (Article 99 “not less than” inclusive; Article 45 fifteen-year ceiling). | `art188_aggravated_fixed_term_bounds_iff`, `art188_aggravated_fixed_term_bounds_negated_iff`, `art188_aggravated_fixed_term_bounds_edges` |
+| Article 188 paragraph 2 (unit crime referral) | Unit ∧ commits the crime of paragraph 1 of Article 188 → paragraph 2 is established: the unit is fined, and the persons directly in charge and other persons directly responsible are punished according to the preceding paragraph. | `art188_unit_crime_iff`, `art188_unit_crime_negated_iff`, `art188_unit_crime_edges` |
+
+**Outside this module.** The assessment of “member of staff of a bank or other financial institution”, “violates regulations”, “issues for another person”, “letter of credit”, “other guarantee letter”, “negotiable instrument”, “certificate of deposit”, “credit reference certificate”, “circumstances serious”, “circumstances especially serious”, “unit” and “persons directly in charge and other persons directly responsible”; criminal detention; surrender, meritorious service, combined punishment for several crimes and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** Article 188 paragraph 1 elements are member of staff of a bank or other financial institution ∧ violates regulations ∧ issues for another person ∧ (letter of credit ∨ other guarantee letter ∨ negotiable instrument ∨ certificate of deposit ∨ credit reference certificate) ∧ circumstances serious, with the five instruments judged by strong Kleene disjunction; the two tiers are partitioned exclusively by “circumstances especially serious”; fixed-term month bounds follow Articles 45 and 99 (6–60 and 60–180 months); paragraph 2 is the dual-punishment referral for a unit committing the crime of the preceding paragraph. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values; the two tiers are also proved mutually exclusive. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IllegalFinancialInstrumentsIssuanceCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IllegalFinancialInstrumentsIssuanceCrime.lean --check-downstream` (results in the topic note). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第188条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-illegal-financial-instruments.json`](../../data/semantic_coverage/criminal-illegal-financial-instruments.json).
+
+---
+
 ## Criminal Law Art. 186: granting loans in violation of State regulations
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 186: paragraph 1, where a staff member of a bank or other financial institution grants loans in violation of State regulations, and the amount is huge or major losses are caused, the person is punished with fixed-term imprisonment of not more than five years or criminal detention, and with a fine of not less than ten thousand yuan and not more than one hundred thousand yuan; where the amount is especially huge or especially major losses are caused, with fixed-term imprisonment of not less than five years, and a fine of not less than twenty thousand yuan and not more than two hundred thousand yuan. Paragraph 2: where a staff member of a bank or other financial institution, in violation of State regulations, grants loans to a related party, the person is punished more severely in accordance with the preceding paragraph. Paragraph 3: where a unit commits the crime in either of the preceding two paragraphs, the unit is fined and the persons directly in charge and other persons directly responsible are punished in accordance with the preceding two paragraphs. Paragraph 4: the scope of related parties is determined in accordance with the Commercial Bank Law of the PRC and relevant financial regulations. Articles 45 and 99 support the month bounds and the fine ranges.
@@ -62400,6 +62595,31 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.ImpartingCriminalMethodsCrime
 
 ---
 
+## Criminal Law Art. 372: impersonating military personnel and swindling
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 372: impersonating military personnel and swindling: up to three years, criminal detention, public surveillance or deprivation of political rights; if the circumstances are serious: three to ten years. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ImpersonatingMilitarySwindleCrime` · namespace `CnLaw.Semantics.CriminalImpersonatingMilitarySwindle`.
+
+[`art372ImpersonationModel`](../../CnLaw/Semantics/Criminal/GeneralProvisions/NationalSecurityDefenseAndMilitaryDuty.lean) already covers Article 372. The [coverage file](../../data/semantic_coverage/criminal-national-security-defense-military-duty.json) lists the joint theorem `art368_and_art372_tiers_iff` under Article 368. The existing model encodes the full penalty bands of 0–36 and 36–120 months. The basic band includes criminal detention, public surveillance or deprivation of political rights alone. This module evaluates both tiers in three-valued logic and checks only fixed-term imprisonment, at 6–36 and 36–120 months respectively. When the elements are established but seriousness is undetermined, the existing model selects the basic band. Both tiers remain undetermined here.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 372 (elements) | Impersonates military personnel ∧ swindles → elements established. | `art372_elements_iff`, `art372_elements_negated_iff`, `art372_elements_edges` |
+| Article 372 (two penalty tiers) | Elements established ∧ not serious circumstances → basic tier (up to three years, criminal detention, public surveillance or deprivation of political rights); elements established ∧ serious circumstances → aggravated tier (three to ten years); the tiers are exclusive. | `art372_penalty_tiers_iff`, `art372_penalty_tiers_negated_iff`, `art372_penalty_tiers_exclusive`, `art372_penalty_tiers_edges` |
+| Article 372 basic fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and deprivation of political rights not modeled here. | `art372_basic_fixed_term_bounds_iff`, `art372_basic_fixed_term_bounds_negated_iff`, `art372_basic_fixed_term_bounds_edges` |
+| Article 372 aggravated fixed-term bounds | Three to ten years is 36 to 120 months (Article 99 inclusive). | `art372_aggravated_fixed_term_bounds_iff`, `art372_aggravated_fixed_term_bounds_negated_iff`, `art372_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “military personnel”, “impersonating”, “swindling” and “serious circumstances”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention, public surveillance and deprivation of political rights — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 372 are “impersonates military personnel ∧ swindles”; the penalty has a basic and an aggravated tier (mutually exclusive); fixed-term months follow Articles 45 and 99 (6–36, 36–120). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ImpersonatingMilitarySwindleCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ImpersonatingMilitarySwindleCrime.lean --check-downstream` (24 mutants sampled locally, all valid and killed). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第372条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-impersonating-military-swindle.json`](../../data/semantic_coverage/criminal-impersonating-military-swindle.json).
+
+---
+
 ## Criminal Law Art. 279: impersonation swindling
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 279: falsely posing as personnel of a state organ to swindle — up to three years, criminal detention, public surveillance or deprivation of political rights; where the circumstances are serious — three to ten years. Falsely posing as people's police to swindle is punished more severely under the preceding paragraph. Articles 45 and 99 support the month bounds.
@@ -62444,6 +62664,27 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.IncitementViolentResistanceCr
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IncitementViolentResistanceCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IncitementViolentResistanceCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第278条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-incitement-violent-resistance.json`](../../data/semantic_coverage/criminal-incitement-violent-resistance.json).
+
+---
+
+## Criminal Law Art. 373: inciting military personnel to desert, employing deserters
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 373: inciting military personnel to leave their units, or knowingly employing military personnel who have left their units, if the circumstances are serious: up to three years, criminal detention or public surveillance. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.IncitingMilitaryDesertionCrime` · namespace `CnLaw.Semantics.CriminalIncitingMilitaryDesertion`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 373 (elements) | (Incites military personnel to leave their units ∨ knowingly employs military personnel who have left their units) ∧ serious circumstances → elements established. | `art373_elements_iff`, `art373_elements_negated_iff`, `art373_elements_edges` |
+| Article 373 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and public surveillance not modeled here. | `art373_fixed_term_bounds_iff`, `art373_fixed_term_bounds_negated_iff`, `art373_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “military personnel”, “leaving their units”, “inciting”, “knowingly”, “employing” and “serious circumstances”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention and public surveillance — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 373 are “(incites military personnel to leave their units ∨ knowingly employs deserters) ∧ serious circumstances”; the sanction is up to three years, criminal detention or public surveillance; fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IncitingMilitaryDesertionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IncitingMilitaryDesertionCrime.lean --check-downstream` (23 candidates: 23 valid, 0 invalid; killed 23/23, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第373条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-inciting-military-desertion.json`](../../data/semantic_coverage/criminal-inciting-military-desertion.json).
 
 ---
 
@@ -62664,6 +62905,31 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.MedicalAccidentCrime` · name
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.MedicalAccidentCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/MedicalAccidentCrime.lean --check-downstream` (23 candidates: 23 valid, 0 invalid; killed 23/23, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第335条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-medical-accident.json`](../../data/semantic_coverage/criminal-medical-accident.json).
+
+---
+
+## Criminal Law Art. 371: gathering a crowd to assault military restricted zones, to disturb military administrative zones
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 371 (two paragraphs): paragraph 1 — gathering a crowd to assault a military restricted zone, seriously disturbing the order of the military restricted zone: for ringleaders, five to ten years; for other active participants, up to five years, criminal detention, public surveillance or deprivation of political rights. Paragraph 2 — gathering a crowd to disturb the order of a military administrative zone, if the circumstances are serious, making it impossible to carry on the work of the military administrative zone and causing serious losses: for ringleaders, three to seven years; for other active participants, up to three years, criminal detention, public surveillance or deprivation of political rights. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryZoneDisorderCrime` · namespace `CnLaw.Semantics.CriminalMilitaryZoneDisorder`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 371 para. 1 (elements) | Gathers a crowd to assault a military restricted zone ∧ seriously disturbs the order of the military restricted zone → elements established (the same elements for ringleaders and other active participants). | `art371_para1_elements_iff`, `art371_para1_elements_negated_iff`, `art371_para1_elements_edges` |
+| Article 371 para. 1 ringleader fixed-term bounds | Five to ten years is 60 to 120 months (Article 99 inclusive). | `art371_para1_principal_fixed_term_bounds_iff`, `art371_para1_principal_fixed_term_bounds_negated_iff`, `art371_para1_principal_fixed_term_bounds_edges` |
+| Article 371 para. 1 other active participant fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and deprivation of political rights not modeled here. | `art371_para1_active_fixed_term_bounds_iff`, `art371_para1_active_fixed_term_bounds_negated_iff`, `art371_para1_active_fixed_term_bounds_edges` |
+| Article 371 para. 2 (elements) | Gathers a crowd to disturb the order of a military administrative zone ∧ serious circumstances ∧ makes the work of the military administrative zone impossible ∧ causes serious losses → elements established (the same elements for ringleaders and other active participants). | `art371_para2_elements_iff`, `art371_para2_elements_negated_iff`, `art371_para2_elements_edges` |
+| Article 371 para. 2 ringleader fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 inclusive). | `art371_para2_principal_fixed_term_bounds_iff`, `art371_para2_principal_fixed_term_bounds_negated_iff`, `art371_para2_principal_fixed_term_bounds_edges` |
+| Article 371 para. 2 other active participant fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and deprivation of political rights not modeled here. | `art371_para2_active_fixed_term_bounds_iff`, `art371_para2_active_fixed_term_bounds_negated_iff`, `art371_para2_active_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “military restricted zone”, “military administrative zone”, “ringleaders”, “other active participants”, “serious circumstances” and “serious losses”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention, public surveillance and deprivation of political rights — all determined by external norms or facts.
+
+**Scope note.** The two paragraphs of Article 371 are modeled separately: para. 1 checks the fixed-term bounds of ringleaders (60–120) and other active participants (6–60); para. 2 of ringleaders (36–84) and other active participants (6–36); the elements are the same for both roles; fixed-term months follow Articles 45 and 99. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryZoneDisorderCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/MilitaryZoneDisorderCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第371条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-military-zone-disorder.json`](../../data/semantic_coverage/criminal-military-zone-disorder.json).
 
 ---
 
@@ -63098,6 +63364,28 @@ Module `CnLaw.Semantics.Criminal.Sentencing.ProceedsRecovery` · namespace `CnLa
 
 ---
 
+## Criminal Law Art. 291: gathering a crowd to disturb public place order or traffic order
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 291. The model treats gathering a crowd to disturb order in a public place (such as a station, wharf, civil airport, shopping mall, park, theatre, exhibition hall or sports ground) and gathering a crowd to block traffic or disrupt traffic order as alternatives. It also requires resistance or obstruction directed at public order officers lawfully performing their duties and serious circumstances. Ringleaders face up to five years of fixed-term imprisonment, criminal detention or public surveillance. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.PublicPlaceTrafficDisorderCrime` · namespace `CnLaw.Semantics.CriminalPublicPlaceTrafficDisorder`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 291 (elements) | (Gathers a crowd to disturb order in a public place ∨ gathers a crowd to block traffic or disrupt traffic order) ∧ resists or obstructs public order officers in the lawful performance of their duties ∧ serious circumstances → elements established. | `art291_elements_iff`, `art291_elements_negated_iff`, `art291_elements_edges` |
+| Article 291 (punishable subject) | Elements established ∧ is a ringleader → punishable under this article; not punishable under this article when elements fail or the person is not a ringleader. | `art291_principal_only_iff`, `art291_principal_only_negated_iff`, `art291_principal_only_edges` |
+| Article 291 fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and public surveillance not modeled here. | `art291_fixed_term_bounds_iff`, `art291_fixed_term_bounds_negated_iff`, `art291_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “public place order”, “blocking traffic or disrupting traffic order”, “public order officers”, “lawful performance of duties”, “serious circumstances” and “ringleaders”; surrender, meritorious service, combined punishment; sentencing discretion; and whether non-ringleaders are evaluated under other norms — all determined by external norms or facts.
+
+**Scope note.** Article 291 punishes only ringleaders. The model accepts either or both forms of crowd activity and requires both obstruction or resistance to the lawful performance of duties and serious circumstances. Fixed-term months follow Articles 45 and 99 (6–60). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.PublicPlaceTrafficDisorderCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (see CI for the commit); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/PublicPlaceTrafficDisorderCrime.lean --check-downstream` (35 candidates generated, 24 sampled locally under the default cap, all 24 valid and killed). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第291条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-public-place-traffic-disorder.json`](../../data/semantic_coverage/criminal-public-place-traffic-disorder.json).
+
+---
+
 ## Criminal Law Art. 250: publishing works discriminating against or insulting ethnic minorities
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 250: publishing in a publication content that discriminates against or insults ethnic minorities, under vile circumstances and causing serious consequences — the persons directly responsible are punished with up to three years, criminal detention or public surveillance. Articles 45 and 99 support the month bounds.
@@ -63119,6 +63407,30 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.PublicationDiscriminationCrim
 
 ---
 
+## Criminal Law Art. 288: disrupting the order of radio communication management
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 288: violating state regulations by setting up or using a radio station without authorization, or using radio frequencies without authorization, thereby disrupting the order of radio communications, under serious circumstances — up to three years, criminal detention or public surveillance, and a fine or a fine alone; where the circumstances are especially serious — three to seven years and a fine. Where a unit commits the offence of the preceding paragraph, the unit is fined and its directly responsible persons in charge and other directly responsible persons are punished under the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.RadioCommunicationOrderCrime` · namespace `CnLaw.Semantics.CriminalRadioCommunicationOrder`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 288(1) (elements) | Violates state regulations ∧ (sets up or uses a radio station without authorization ∨ uses radio frequencies without authorization) ∧ disrupts the order of radio communications ∧ serious circumstances → elements established. | `art288_radio_communication_elements_iff`, `art288_radio_communication_elements_negated_iff`, `art288_radio_communication_elements_edges` |
+| Article 288(1) two penalty tiers | Elements established and circumstances not especially serious → basic tier (up to three years, criminal detention or public surveillance); elements established and circumstances especially serious → aggravated tier (three to seven years); the tiers are mutually exclusive. In the basic tier a fine may be imposed alone or in addition to a principal penalty. The aggravated tier requires a fine in addition to imprisonment. The model selects the tier only. | `art288_penalty_tiers_iff`, `art288_penalty_tiers_negated_iff`, `art288_penalty_tiers_exclusive`, `art288_penalty_tiers_edges` |
+| Article 288 basic-tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and fine not modeled here. | `art288_basic_fixed_term_bounds_iff`, `art288_basic_fixed_term_bounds_negated_iff`, `art288_basic_fixed_term_bounds_edges` |
+| Article 288 aggravated-tier fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 inclusive); fine not modeled here. | `art288_aggravated_fixed_term_bounds_iff`, `art288_aggravated_fixed_term_bounds_negated_iff`, `art288_aggravated_fixed_term_bounds_edges` |
+| Article 288(2) (unit crime) | Unit ∧ commits the paragraph 1 offence → the unit is fined and the directly responsible persons are punished under paragraph 1. | `art288_unit_crime_iff`, `art288_unit_crime_negated_iff`, `art288_unit_crime_edges` |
+
+**Outside this module.** The assessment of “violates state regulations”, “sets up or uses a radio station without authorization”, “uses radio frequencies without authorization”, “disrupts the order of radio communications”, “serious circumstances”, “especially serious circumstances”, “unit”, “directly responsible persons in charge and other directly responsible persons”; fine amounts; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of paragraph 1 are “violates state regulations ∧ (sets up or uses a radio station without authorization ∨ uses radio frequencies without authorization) ∧ disrupts the order of radio communications ∧ serious circumstances”, with mutually exclusive basic and aggravated tiers; paragraph 2 conditions unit liability on “unit ∧ commits the paragraph 1 offence”; fixed-term months follow Articles 45 and 99 (6–36 / 36–84). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.RadioCommunicationOrderCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/RadioCommunicationOrderCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第288条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-radio-communication-order.json`](../../data/semantic_coverage/criminal-radio-communication-order.json).
+
+---
+
 ## Criminal Law Art. 311: refusing to provide evidence of espionage, terrorism or extremism crimes
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 311: knowingly, when a judicial organ investigates relevant circumstances or collects relevant evidence from the person, refusing to provide evidence of another person's espionage crime or terrorism or extremism crime, under serious circumstances — up to three years, criminal detention or public surveillance. Articles 45 and 99 support the month bounds.
@@ -63137,6 +63449,30 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.RefusingEvidenceCrime` · nam
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.RefusingEvidenceCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/RefusingEvidenceCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第311条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-refusing-evidence.json`](../../data/semantic_coverage/criminal-refusing-evidence.json).
+
+---
+
+## Criminal Law Art. 202: crime of resisting tax payment
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 202: whoever, by violence or threat, refuses to pay tax payable is punished with fixed-term imprisonment of not more than three years or criminal detention, and a fine of one to five times the tax refused; where the circumstances are serious, with fixed-term imprisonment of not less than three years and not more than seven years, and a fine of one to five times the tax refused. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.RefusingTaxPaymentCrime` · namespace `CnLaw.Semantics.CriminalRefusingTaxPayment`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 202 (elements) | By violence or threat ∧ refuses to pay tax payable → elements of the crime of resisting tax payment established; the elements are negated if either fails. | `art202_elements_iff`, `art202_elements_negated_iff`, `art202_elements_edges` |
+| Article 202 (two penalty tiers) | Elements established ∧ serious circumstances negated → fixed-term imprisonment of not more than three years or criminal detention, and a fine of one to five times the tax refused; elements established ∧ serious circumstances → fixed-term imprisonment of not less than three years and not more than seven years, and a fine of one to five times the tax refused; the two tiers are mutually exclusive. | `art202_penalty_tiers_iff`, `art202_penalty_tiers_negated_iff`, `art202_penalty_tiers_exclusive`, `art202_penalty_tiers_edges` |
+| Basic tier fixed-term bounds | Not more than three years is 6 to 36 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention and fines are outside this model. | `art202_basic_fixed_term_bounds_iff`, `art202_basic_fixed_term_bounds_negated_iff`, `art202_basic_fixed_term_bounds_edges` |
+| Serious circumstances tier fixed-term bounds | Not less than three years and not more than seven years is 36 to 84 months (Article 99 “not less than” and “not more than” inclusive); fines are outside this model. | `art202_serious_fixed_term_bounds_iff`, `art202_serious_fixed_term_bounds_negated_iff`, `art202_serious_fixed_term_bounds_edges` |
+| Fine range | Tax refused must be positive; the fine is one to five times the tax refused (tax refused ≤ fine ≤ 5 × tax refused); both tiers impose the fine “in addition”. | `art202_fine_range_iff`, `art202_fine_range_negated_iff`, `art202_fine_range_edges` |
+
+**Outside this module.** The assessment of “violence or threat”, “refuses to pay tax payable” and “serious circumstances”; criminal detention; the specific fine amount; surrender, meritorious service, combined punishment for several crimes and sentencing discretion — all determined by external norms or facts. Article 211's unit-crime referral does not list Article 202, so no unit-crime referral model is included.
+
+**Scope note.** The Article 202 elements are “by violence or threat ∧ refuses to pay tax payable”, with two tiers “fixed-term imprisonment of not more than three years or criminal detention, and a fine of one to five times the tax refused” and “serious circumstances → fixed-term imprisonment of not less than three years and not more than seven years, and a fine of one to five times the tax refused”, which are mutually exclusive; fixed-term months follow Articles 45 and 99 (6–36, 36–84); the fine is one to five times the tax refused. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values; the two penalty tiers are also proved mutually exclusive. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.RefusingTaxPaymentCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/RefusingTaxPaymentCrime.lean --check-downstream` (24 candidates generated: 24 valid, 0 invalid; killed 24/24 (100%), 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第202条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-refusing-tax-payment.json`](../../data/semantic_coverage/criminal-refusing-tax-payment.json).
 
 ---
 
@@ -63292,6 +63628,29 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingCulturalRelicsA
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingCulturalRelicsAbroadCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/SellingGiftingCulturalRelicsAbroadCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第325条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-selling-gifting-cultural-relics-abroad.json`](../../data/semantic_coverage/criminal-selling-gifting-cultural-relics-abroad.json).
+
+---
+
+## Criminal Law Art. 327: illegally selling or privately giving cultural relic collections
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 327: violating cultural relics protection regulations, where state-owned museums, libraries or other units sell or privately give state-protected cultural relic collections to non-state-owned units or individuals — a fine on the unit, and up to three years or criminal detention for the directly responsible persons in charge and other directly responsible persons. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingProtectedRelicCollectionsCrime` · namespace `CnLaw.Semantics.CriminalSellingGiftingProtectedRelicCollections`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 327 (elements) | Violates cultural relics protection regulations ∧ is a state-owned museum, library or other unit ∧ (sells a state-protected cultural relic collection ∨ privately gives such a collection to a non-state-owned unit or an individual) → elements established. | `art327_elements_iff`, `art327_elements_negated_iff`, `art327_elements_edges` |
+| Article 327 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and the fine on the unit not modeled here. | `art327_fixed_term_bounds_iff`, `art327_fixed_term_bounds_negated_iff`, `art327_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “cultural relics protection regulations”, “state-owned museums, libraries or other units”, “state-protected cultural relic collections”, “non-state-owned units or individuals” and “directly responsible persons in charge and other directly responsible persons”, and the amount of fines; surrender, meritorious service, combined punishment and sentencing discretion — all determined by external norms or facts.
+
+**Element test.** A negated violation or a negated institutional requirement rules out the elements, as does negation of both sale and private gift. With the first two conditions established, either act suffices even if the other is undetermined. All remaining cases are undetermined. The model specifies a recipient for gifts only. The scope of the purchaser condition remains open for legal review.
+
+**Scope note.** Article 327 applies only to state-owned museums, libraries and other units; a fine is imposed on the unit and the directly responsible persons are punished; the elements are “violates cultural relics protection regulations ∧ unit subject ∧ (sells ∨ privately gives to non-state-owned units or individuals)”; fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingProtectedRelicCollectionsCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (see CI for the commit); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/SellingGiftingProtectedRelicCollectionsCrime.lean --check-downstream --max-mutants-per-module 0` (27 candidates generated, 27 selected, 27 evaluated, all valid and killed). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第327条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-selling-gifting-protected-relic-collections.json`](../../data/semantic_coverage/criminal-selling-gifting-protected-relic-collections.json).
 
 ---
 
@@ -63556,6 +63915,33 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.TerroristOrganizationCrime` �
 
 ---
 
+## Criminal Law Art. 321: transporting others across the national border illegally
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 321 paragraph 1: whoever transports others across the national border illegally is punished with fixed-term imprisonment of not more than five years, criminal detention or public surveillance, and a fine; under any of the following circumstances, with fixed-term imprisonment of not less than five years and not more than ten years, and a fine: (1) repeatedly transporting or transporting a large number of persons; (2) the ships, vehicles or other means of transport used do not have the necessary safety conditions and are sufficient to cause serious consequences; (3) the illegal gains are huge; (4) other especially serious circumstances. Paragraph 2: whoever, in the course of transporting others across the national border illegally, causes serious injury or death to the persons transported, or resists inspection by violence or threat, is punished with fixed-term imprisonment of not less than seven years and a fine. Paragraph 3: whoever commits the crimes of the preceding two paragraphs and commits crimes such as killing, injury, rape or trafficking against the persons transported, or crimes such as killing or injury against inspectors, is punished in accordance with the rules on combined punishment for several crimes. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.TransportIllegalBorderCrossingCrime` · namespace `CnLaw.Semantics.CriminalTransportIllegalBorderCrossing`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 321 paragraph 1 (elements) | Transporting others ∧ the persons transported cross the national border illegally → elements established. | `art321_1_elements_iff`, `art321_1_elements_negated_iff`, `art321_1_elements_edges` |
+| Article 321 paragraph 1 (four aggravating circumstances) | Repeatedly transporting ∨ transporting a large number of persons ∨ the ships, vehicles or other means of transport used do not have the necessary safety conditions and are sufficient to cause serious consequences ∨ huge illegal gains ∨ other especially serious circumstances → aggravating circumstances established; item (4) is residual. | `art321_1_aggravating_circumstances_iff`, `art321_1_aggravating_circumstances_negated_iff`, `art321_1_aggravating_circumstances_edges` |
+| Article 321 paragraph 1 (two penalty tiers) | Elements established ∧ aggravating circumstances negated → fixed-term imprisonment of not more than five years, criminal detention or public surveillance, and a fine; elements established ∧ aggravating circumstances → fixed-term imprisonment of not less than five years and not more than ten years, and a fine; the two tiers are mutually exclusive. | `art321_1_penalty_tiers_iff`, `art321_1_penalty_tiers_negated_iff`, `art321_1_penalty_tiers_exclusive`, `art321_1_penalty_tiers_edges` |
+| Paragraph 1 basic tier fixed-term bounds | Not more than five years is 6 to 60 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention, public surveillance and fines are outside this model. | `art321_1_basic_fixed_term_bounds_iff`, `art321_1_basic_fixed_term_bounds_negated_iff`, `art321_1_basic_fixed_term_bounds_edges` |
+| Paragraph 1 aggravated tier fixed-term bounds | Not less than five years and not more than ten years is 60 to 120 months (Article 99 “not less than” and “not more than” inclusive). | `art321_1_aggravated_fixed_term_bounds_iff`, `art321_1_aggravated_fixed_term_bounds_negated_iff`, `art321_1_aggravated_fixed_term_bounds_edges` |
+| Article 321 paragraph 2 (aggravating circumstances) | In the course of transporting others across the national border illegally ∧ (causing serious injury ∨ death ∨ resisting inspection by violence or threat) → paragraph 2 aggravating circumstances established. | `art321_2_serious_consequence_or_resistance_iff`, `art321_2_serious_consequence_or_resistance_negated_iff`, `art321_2_serious_consequence_or_resistance_edges` |
+| Paragraph 2 fixed-term bounds | Not less than seven years is 84 to 180 months (Article 99 “not less than” inclusive; Article 45 fifteen-year ceiling); fines are outside this model. | `art321_2_fixed_term_bounds_iff`, `art321_2_fixed_term_bounds_negated_iff`, `art321_2_fixed_term_bounds_edges` |
+| Article 321 paragraph 3 (combined punishment rule) | Commits the crimes of the preceding two paragraphs ∧ (crimes such as killing, injury, rape or trafficking against the persons transported ∨ crimes such as killing or injury against inspectors) → combined punishment for several crimes; “such crimes” is kept as a residual category. | `art321_3_combined_punishment_rule_iff`, `art321_3_combined_punishment_rule_negated_iff`, `art321_3_combined_punishment_rule_edges` |
+
+**Outside this module.** The assessment of “transporting others”, “crossing the national border illegally”, “repeatedly transporting”, “a large number of persons”, “the necessary safety conditions and sufficient to cause serious consequences”, “huge illegal gains”, “other especially serious circumstances”, “serious injury, death”, “violence or threat”, “resisting inspection” and “crimes such as killing, injury, rape or trafficking”; criminal detention, public surveillance and fines; surrender, meritorious service, the specific computation of combined punishment and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The paragraph 1 elements are “transporting others ∧ the persons transported cross the national border illegally”; the four aggravating circumstances are “repeatedly transporting ∨ transporting a large number of persons ∨ the ships, vehicles or other means of transport used do not have the necessary safety conditions and are sufficient to cause serious consequences ∨ huge illegal gains ∨ other especially serious circumstances”; the two tiers are “not more than five years, criminal detention or public surveillance” and “not less than five years and not more than ten years”; the paragraph 2 aggravating circumstances are “in the course of transporting others across the national border illegally ∧ (causing serious injury ∨ death ∨ resisting inspection by violence or threat)”, punished with “not less than seven years”; paragraph 3 is “commits the crimes of the preceding two paragraphs ∧ (crimes such as killing, injury, rape or trafficking against the persons transported ∨ crimes such as killing or injury against inspectors) → combined punishment for several crimes”; fixed-term months follow Articles 45 and 99 (6–60, 60–120, 84–180). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.TransportIllegalBorderCrossingCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/TransportIllegalBorderCrossingCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第321条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-transport-illegal-border-crossing.json`](../../data/semantic_coverage/criminal-transport-illegal-border-crossing.json).
+
+---
+
 ## Criminal Law Arts. 131–132: major flight accident and railway operation safety accident offences
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Articles 131–132: the negligent elements, aggravated results and two penalty tiers for aviation personnel violating regulations causing a major flight accident and railway staff violating regulations causing a railway operation safety accident; Articles 45 and 99 support the month bounds.
@@ -63746,6 +64132,99 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.ViolentInterferenceMarriageCr
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ViolentInterferenceMarriageCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ViolentInterferenceMarriageCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第257条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-violent-interference-marriage.json`](../../data/semantic_coverage/criminal-violent-interference-marriage.json).
+
+---
+
+## Criminal Law Art. 376: refusing or evading call-up or military training in wartime; refusing or evading military service in wartime
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 376 (two paragraphs): paragraph 1 — reserve personnel refusing or evading call-up or military training in wartime, if the circumstances are serious: up to three years or criminal detention. Paragraph 2 — a citizen refusing or evading military service in wartime, if the circumstances are serious: up to two years or criminal detention. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.WartimeDraftEvasionCrime` · namespace `CnLaw.Semantics.CriminalWartimeDraftEvasion`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 376 para. 1 (elements) | Reserve personnel ∧ refuses or evades call-up or military training in wartime ∧ serious circumstances → elements established. | `art376_para1_elements_iff`, `art376_para1_elements_negated_iff`, `art376_para1_elements_edges` |
+| Article 376 para. 1 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art376_para1_fixed_term_bounds_iff`, `art376_para1_fixed_term_bounds_negated_iff`, `art376_para1_fixed_term_bounds_edges` |
+| Article 376 para. 2 (elements) | Citizen ∧ refuses or evades military service in wartime ∧ serious circumstances → elements established. | `art376_para2_elements_iff`, `art376_para2_elements_negated_iff`, `art376_para2_elements_edges` |
+| Article 376 para. 2 fixed-term bounds | Up to two years is 6 to 24 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art376_para2_fixed_term_bounds_iff`, `art376_para2_fixed_term_bounds_negated_iff`, `art376_para2_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “reserve personnel”, “wartime”, “call-up”, “military training”, “military service” and “serious circumstances”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The two paragraphs of Article 376 are modeled separately: para. 1 applies to reserve personnel with up to three years or criminal detention; para. 2 applies to citizens with up to two years or criminal detention; fixed-term months follow Articles 45 and 99 (6–36, 6–24). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.WartimeDraftEvasionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (see CI for the commit); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/WartimeDraftEvasionCrime.lean --check-downstream` (46 candidates generated, 24 selected deterministically under the default cap, all 24 valid and killed). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第376条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-war-time-draft-evasion.json`](../../data/semantic_coverage/criminal-war-time-draft-evasion.json).
+
+---
+
+## Criminal Law Art. 381: refusing military expropriation or requisition in wartime
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 381: in wartime refusing military expropriation or requisition, if the circumstances are serious: up to three years or criminal detention. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.WartimeExpropriationRefusalCrime` · namespace `CnLaw.Semantics.CriminalWartimeExpropriationRefusal`.
+
+Article 381 falls in Chapter VII of the Special Provisions (Crimes Endangering National Defense Interests). The imported [`art381RefuseRequisitionModel`](../../CnLaw/Semantics/Criminal/GeneralProvisions/NationalSecurityDefenseAndMilitaryDuty.lean) checks wartime separately and returns a combined 0–36 month band that includes criminal detention. The [coverage file](../../data/semantic_coverage/criminal-national-security-defense-military-duty.json) lists the joint theorem `art377_and_art381_wartime_only_gates_iff` under Article 377. This module distinguishes the two wartime refusals in three-valued logic and checks the 6–36 month range for fixed-term imprisonment alone.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 381 (elements) | (Refuses military expropriation in wartime ∨ refuses military requisition in wartime) ∧ serious circumstances → elements established. | `art381_elements_iff`, `art381_elements_negated_iff`, `art381_elements_edges` |
+| Article 381 (comparison) | With the same wartime, refusal and seriousness inputs, the elements are established here iff the existing model returns the combined band. Its `none` covers both negated and undetermined cases. | `art381_elements_iff_existing_band` |
+| Article 381 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art381_fixed_term_bounds_iff`, `art381_fixed_term_bounds_negated_iff`, `art381_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “wartime”, “military expropriation”, “military requisition”, “refuses” and “serious circumstances”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 381 are “(refuses military expropriation in wartime ∨ refuses military requisition in wartime) ∧ serious circumstances”; the sanction is up to three years or criminal detention; fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.WartimeExpropriationRefusalCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (see CI for the commit); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/WartimeExpropriationRefusalCrime.lean --check-downstream` (23 candidates: 23 valid, 0 invalid; killed 23/23, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第381条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-wartime-expropriation-refusal.json`](../../data/semantic_coverage/criminal-wartime-expropriation-refusal.json).
+
+---
+
+## Criminal Law Art. 380: refusing or intentionally delaying military orders in wartime
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 380: in wartime refusing or intentionally delaying military orders, if the circumstances are serious: a fine on the unit, and for the directly responsible persons in charge and other directly responsible persons, up to five years or criminal detention; causing serious consequences: five years or more. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.WartimeMilitaryOrderCrime` · namespace `CnLaw.Semantics.CriminalWartimeMilitaryOrder`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 380 (elements) | (Refuses military orders in wartime ∨ intentionally delays military orders in wartime) ∧ serious circumstances → elements established. | `art380_elements_iff`, `art380_elements_negated_iff`, `art380_elements_edges` |
+| Article 380 (two penalty tiers) | Elements established ∧ no serious consequences → basic tier (up to five years or criminal detention); elements established ∧ serious consequences → aggravated tier (five years or more); the tiers are exclusive. | `art380_penalty_tiers_iff`, `art380_penalty_tiers_negated_iff`, `art380_penalty_tiers_exclusive`, `art380_penalty_tiers_edges` |
+| Article 380 basic fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art380_basic_fixed_term_bounds_iff`, `art380_basic_fixed_term_bounds_negated_iff`, `art380_basic_fixed_term_bounds_edges` |
+| Article 380 aggravated fixed-term bounds | Five years or more, capped at fifteen years by Article 45, is 60 to 180 months (Article 99 inclusive). | `art380_aggravated_fixed_term_bounds_iff`, `art380_aggravated_fixed_term_bounds_negated_iff`, `art380_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “wartime”, “military orders”, “refuses”, “intentionally delays”, “serious circumstances”, “serious consequences”, “unit” and “directly responsible persons in charge and other directly responsible persons”, and the amount of fines; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 380 are “(refuses military orders in wartime ∨ intentionally delays military orders in wartime) ∧ serious circumstances”; the penalty has a basic and a serious-consequences tier (mutually exclusive); the article imposes a fine on the unit and punishes the directly responsible persons; fixed-term months follow Articles 45 and 99 (6–60, 60–180). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.WartimeMilitaryOrderCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/WartimeMilitaryOrderCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第380条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-wartime-military-order.json`](../../data/semantic_coverage/criminal-wartime-military-order.json).
+
+---
+
+## Criminal Law Art. 378: spreading rumors to mislead in wartime
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 378: spreading rumors in wartime to mislead people and disturbing military morale: up to three years, criminal detention or public surveillance; if the circumstances are serious: three to ten years. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.WartimeRumorMongeringCrime` · namespace `CnLaw.Semantics.CriminalWartimeRumorMongering`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 378 (elements) | Spreads rumors to mislead in wartime ∧ disturbs military morale → elements established. | `art378_elements_iff`, `art378_elements_negated_iff`, `art378_elements_edges` |
+| Article 378 (two penalty tiers) | Elements established ∧ not serious circumstances → basic tier (up to three years, criminal detention or public surveillance); elements established ∧ serious circumstances → aggravated tier (three to ten years); the tiers are exclusive. | `art378_penalty_tiers_iff`, `art378_penalty_tiers_negated_iff`, `art378_penalty_tiers_exclusive`, `art378_penalty_tiers_edges` |
+| Article 378 basic fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and public surveillance not modeled here. | `art378_basic_fixed_term_bounds_iff`, `art378_basic_fixed_term_bounds_negated_iff`, `art378_basic_fixed_term_bounds_edges` |
+| Article 378 aggravated fixed-term bounds | Three to ten years is 36 to 120 months (Article 99 inclusive). | `art378_aggravated_fixed_term_bounds_iff`, `art378_aggravated_fixed_term_bounds_negated_iff`, `art378_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “wartime”, “spreading rumors to mislead”, “disturbing military morale” and “serious circumstances”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention and public surveillance — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 378 are “spreads rumors to mislead in wartime ∧ disturbs military morale”; the penalty has a basic and an aggravated tier (mutually exclusive); fixed-term months follow Articles 45 and 99 (6–36, 36–120). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.WartimeRumorMongeringCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/WartimeRumorMongeringCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第378条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-wartime-rumor-mongering.json`](../../data/semantic_coverage/criminal-wartime-rumor-mongering.json).
 
 ---
 
