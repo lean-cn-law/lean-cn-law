@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "24",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.DomainServices",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.DomainServices.art24_domain_services_iff"
+  }
+]
