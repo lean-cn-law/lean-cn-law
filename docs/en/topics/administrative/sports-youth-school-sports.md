@@ -16,7 +16,7 @@ Article 10 of the Sports Law provides: 国家优先发展青少年和学校体�
 
 ## Examples and boundaries
 
-- Five-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Five-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
