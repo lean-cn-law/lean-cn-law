@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "25", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.JointCrimeDefinitionCrime", "theorem": "CnLaw.Semantics.CriminalJointCrimeDefinition.art25_joint_crime_iff"},
+  {"law_id": "cn_08_001", "article": "25", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.JointCrimeDefinitionCrime", "theorem": "CnLaw.Semantics.CriminalJointCrimeDefinition.art25_joint_negligent_exclusion_iff"}
+]
