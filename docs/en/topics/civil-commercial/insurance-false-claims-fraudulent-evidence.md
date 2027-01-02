@@ -19,7 +19,7 @@ Article 27 of the Insurance Law provides the consequences of falsely reporting a
 
 ## Examples and boundaries
 
-- Holds when all conjunctive requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all conjunctive requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 - Paragraph 2 proviso: negated where Art. 43 applies.
 
 ## Questions for legal review
