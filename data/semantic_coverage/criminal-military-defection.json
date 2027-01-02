@@ -1,0 +1,8 @@
+[
+  {"law_id": "cn_08_001", "article": "430", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryDefectionCrime", "theorem": "CnLaw.Semantics.CriminalMilitaryDefection.art430_para1_elements_iff"},
+  {"law_id": "cn_08_001", "article": "430", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryDefectionCrime", "theorem": "CnLaw.Semantics.CriminalMilitaryDefection.art430_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "430", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryDefectionCrime", "theorem": "CnLaw.Semantics.CriminalMilitaryDefection.art430_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "430", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryDefectionCrime", "theorem": "CnLaw.Semantics.CriminalMilitaryDefection.art430_aggravated_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "430", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryDefectionCrime", "theorem": "CnLaw.Semantics.CriminalMilitaryDefection.art430_para2_elements_iff"},
+  {"law_id": "cn_08_001", "article": "430", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MilitaryDefectionCrime", "theorem": "CnLaw.Semantics.CriminalMilitaryDefection.art430_para2_fixed_term_bounds_iff"}
+]
