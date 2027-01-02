@@ -1,0 +1,19 @@
+## Criminal Law Art. 159: false contribution of capital or withdrawal of contributed capital
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 159: company promoters or shareholders who, in violation of the Company Law, fail to deliver money or property or to transfer property rights, falsely contribute capital, or withdraw their contributed capital after the company is established, where the amount is huge, the consequences are serious, or other serious circumstances exist: up to five years or criminal detention, and/or a fine of 2% to 10% of the falsely contributed or withdrawn capital. Where a unit commits the crime in the preceding paragraph, the unit is fined, and the directly responsible persons in charge and other directly responsible personnel are sentenced to up to five years or criminal detention. Articles 45 and 99 support the month and ratio bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.FalseCapitalContributionCrime` · namespace `CnLaw.Semantics.CriminalFalseCapitalContribution`. Distinct from the existing modules; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 159 para. 1 (elements) | Company promoter or shareholder ∧ false capital contribution or withdrawal ∧ (huge amount, serious consequences or other serious circumstances) → elements established. | `art159_elements_iff`, `art159_elements_negated_iff`, `art159_elements_edges` |
+| Article 159 fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art159_fixed_term_bounds_iff`, `art159_fixed_term_bounds_negated_iff`, `art159_fixed_term_bounds_edges` |
+| Article 159 fine ratio bounds | 100 × fine ≥ 2 × base ∧ 100 × fine ≤ 10 × base (2% to 10%, inclusive, in fen). | `art159_fine_bounds_iff`, `art159_fine_bounds_negated_iff`, `art159_fine_bounds_edges` |
+
+**Outside this module.** The assessment of “violating the Company Law”, “failing to deliver money or property or to transfer property rights”, “false capital contribution”, “withdrawing contributed capital” and “huge amount, serious consequences or other serious circumstances”; criminal detention; the choice between combined and sole fine; para. 2 unit crime and its treatment of the unit and direct personnel; surrender, meritorious service, combined punishment; sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 159 para. 1 are a three-way conjunction (the second and third aggregate the statutorily listed acts and circumstances); fixed-term months follow Articles 45 and 99 (6–60); the fine band is the closed 2%–10% interval of the base amount. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.FalseCapitalContributionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/FalseCapitalContributionCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第159条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-false-capital-contribution.json`](../../../../data/semantic_coverage/criminal-false-capital-contribution.json).
