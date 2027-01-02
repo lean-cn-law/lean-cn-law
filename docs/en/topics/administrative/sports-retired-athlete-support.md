@@ -16,7 +16,7 @@ Article 47 of the Sports Law provides: 各级人民政府加强对退役运动�
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
