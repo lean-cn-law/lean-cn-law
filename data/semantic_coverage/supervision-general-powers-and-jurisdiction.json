@@ -1,0 +1,1046 @@
+[
+  {
+    "law_id": "cn_02_043",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art3_supervisory_function_definition_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art3_supervisory_function_definition_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art3_supervisory_function_definition_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art3_supervisory_function_definition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art3_supervisory_function_definition_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_independent_supervisory_power_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_independent_supervisory_power_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_independent_supervisory_power_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_independent_supervisory_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_independent_supervisory_power_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_case_cooperation_duty_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_case_cooperation_duty_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_case_cooperation_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_case_cooperation_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_case_cooperation_duty_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_assistance_duty_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_assistance_duty_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_assistance_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_assistance_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art4_assistance_duty_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art7_highest_supervisory_organ_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art7_highest_supervisory_organ_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art7_highest_supervisory_organ_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art7_highest_supervisory_organ_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art7_highest_supervisory_organ_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art7_local_commission_establishment_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art7_local_commission_establishment_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art7_local_commission_establishment_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art7_local_commission_establishment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art7_local_commission_establishment_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_commission_election_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_commission_election_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_commission_election_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_commission_election_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_commission_election_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_commission_composition_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_commission_composition_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_commission_composition_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_commission_composition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_commission_composition_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_director_term_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_director_term_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_director_term_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_director_term_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_director_term_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_accountability_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_accountability_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_accountability_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_accountability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art8_national_accountability_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_commission_election_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_commission_election_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_commission_election_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_commission_election_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_commission_election_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_commission_composition_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_commission_composition_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_commission_composition_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_commission_composition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_commission_composition_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_director_term_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_director_term_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_director_term_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_director_term_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_director_term_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_accountability_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_accountability_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_accountability_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_accountability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art9_local_accountability_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art10_hierarchical_leadership_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art10_hierarchical_leadership_components_distinct"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art10_hierarchical_leadership_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "10",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art10_hierarchical_leadership_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art11_three_statutory_duties_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art11_three_statutory_duties_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art11_three_statutory_duties_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art11_three_statutory_duties_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art11_three_statutory_duties_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_dispatch_authority_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_dispatch_authority_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_dispatch_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_dispatch_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_dispatch_authority_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_redispatch_vertical_approval_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_redispatch_vertical_approval_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_redispatch_vertical_approval_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_redispatch_vertical_approval_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_redispatch_vertical_approval_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_redispatch_university_and_soe_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_redispatch_university_and_soe_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_redispatch_university_and_soe_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_redispatch_university_and_soe_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_dispatch_accountability_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_dispatch_accountability_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_dispatch_accountability_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_dispatch_accountability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art12_dispatch_accountability_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art13_authorised_dispatch_powers_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art13_authorised_dispatch_powers_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art13_authorised_dispatch_powers_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art13_authorised_dispatch_powers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art13_authorised_dispatch_powers_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art15_supervised_persons_scope_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art15_supervised_persons_scope_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art15_supervised_persons_scope_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art15_supervised_persons_scope_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "15",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art15_supervised_persons_scope_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_jurisdiction_by_authority_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_jurisdiction_by_authority_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_jurisdiction_by_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_jurisdiction_by_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_jurisdiction_by_authority_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_superior_jurisdiction_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_superior_jurisdiction_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_superior_jurisdiction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_superior_jurisdiction_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_jurisdiction_dispute_determination_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_jurisdiction_dispute_determination_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_jurisdiction_dispute_determination_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_jurisdiction_dispute_determination_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art16_jurisdiction_dispute_determination_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art17_designated_jurisdiction_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art17_designated_jurisdiction_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art17_designated_jurisdiction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art17_designated_jurisdiction_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art17_request_superior_jurisdiction_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art17_request_superior_jurisdiction_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art17_request_superior_jurisdiction_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art17_request_superior_jurisdiction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "17",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art17_request_superior_jurisdiction_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_evidence_collection_power_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_evidence_collection_power_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_evidence_collection_power_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_evidence_collection_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_evidence_collection_power_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_truthful_provision_duty_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_truthful_provision_duty_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_truthful_provision_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_truthful_provision_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_truthful_provision_duty_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_confidentiality_duty_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_confidentiality_duty_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_confidentiality_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_confidentiality_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_confidentiality_duty_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_evidence_prohibition_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_evidence_prohibition_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_evidence_prohibition_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_evidence_prohibition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "18",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art18_evidence_prohibition_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "19",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art19_talk_and_inquiry_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "19",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art19_talk_and_inquiry_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "19",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art19_talk_and_inquiry_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "19",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art19_talk_and_inquiry_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art20_talk_with_suspect_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art20_talk_with_suspect_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art20_talk_with_suspect_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art20_talk_with_suspect_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art20_talk_with_suspect_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art20_interrogation_of_crime_suspect_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art20_interrogation_of_crime_suspect_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art20_interrogation_of_crime_suspect_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art20_interrogation_of_crime_suspect_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art20_interrogation_of_crime_suspect_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "21",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art21_compelled_appearance_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "21",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art21_compelled_appearance_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "21",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art21_compelled_appearance_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "21",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art21_compelled_appearance_provision_article"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "22",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art22_witness_questioning_states"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "22",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art22_witness_questioning_established_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "22",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art22_witness_questioning_negated_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "22",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art22_witness_questioning_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "22",
+    "module": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.Supervision.GeneralPowersAndJurisdiction.art22_witness_questioning_provision_article"
+  }
+]
