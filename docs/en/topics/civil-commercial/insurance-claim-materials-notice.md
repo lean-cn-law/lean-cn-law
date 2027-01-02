@@ -17,8 +17,8 @@ Article 22 of the Insurance Law provides for the claimant's duty to supply avail
 
 ## Examples and boundaries
 
-- Paragraph 1 holds when all three requirements hold; negated when any is negated; undetermined when partly undetermined.
-- Paragraph 2 holds when both requirements hold; negated when either is negated; undetermined when partly undetermined.
+- Paragraph 1 holds when all three requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
+- Paragraph 2 holds when both requirements hold; negated when either is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
