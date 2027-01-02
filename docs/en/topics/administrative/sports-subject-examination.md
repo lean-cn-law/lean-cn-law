@@ -16,7 +16,7 @@ Article 29 of the Sports Law provides: 国家将体育科目纳入初中、高�
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
