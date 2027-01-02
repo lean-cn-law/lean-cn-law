@@ -39,19 +39,13 @@ private theorem templateRoster : (sourceTemplates.toOption.map fun rows =>
       rows.flatten.all (fun r => !r.identity.key.isEmpty)) = some true := by
   decide +kernel
 
-private theorem optionGetExact {α : Type} (value : Option α)
-    (ready : value.isSome = true) : value = some (value.get ready) := by
-  cases value with
-  | none => simp at ready
-  | some value => rfl
-
 private theorem stableTemplateReady : stableTemplate.isSome = true := by
   decide +kernel
 
 private def knownTemplate := stableTemplate.get stableTemplateReady
 
 private theorem knownTemplateExact : stableTemplate = some knownTemplate :=
-  optionGetExact _ stableTemplateReady
+  (Option.some_get stableTemplateReady).symm
 
 private theorem owned : article37.sentences.any (fun s => article37.key s.owner == key) = true := by
   decide +kernel
@@ -135,11 +129,6 @@ private def localRecordVerified : Option Bool := do
 private theorem localRecordVerified_true : localRecordVerified = some true := by decide +kernel
 
 -- Close source receipts before introducing the dependent actual registry.
-private theorem checkedGet {A F : Type} (result : Except F A)
-    (ready : result.toOption.isSome = true) :
-    result = .ok (result.toOption.get ready) := by
-  cases result <;> simp [Except.toOption] at ready ⊢
-
 private theorem knownRecordReady :
     (stableRecord .amended2018).toOption.isSome = true := by decide +kernel
 
@@ -147,7 +136,7 @@ private def knownRecord : Record Label Bindings :=
   (stableRecord .amended2018).toOption.get knownRecordReady
 
 private theorem knownRecordExact : stableRecord .amended2018 = .ok knownRecord :=
-  checkedGet _ knownRecordReady
+  exceptOkGet _ knownRecordReady
 
 private theorem currentRefReady :
     (articlePreparedWindows.referenceFor? .amended2018).isSome = true := by decide +kernel
@@ -156,7 +145,7 @@ private def currentRef := (articlePreparedWindows.referenceFor? .amended2018).ge
 
 private theorem currentRefExact :
     articlePreparedWindows.referenceFor? .amended2018 = some currentRef :=
-  optionGetExact _ currentRefReady
+  (Option.some_get currentRefReady).symm
 
 private theorem knownRecordVerified :
     (knownRecord.site.matches key currentRef &&
@@ -295,7 +284,7 @@ private def rawReceipt :=
   (proofConditionFormulaIndex knownRecord.tree.index `arrestProtection).toOption.get rawReceiptReady
 private theorem rawReceiptExact :
     proofConditionFormulaIndex knownRecord.tree.index `arrestProtection = .ok rawReceipt :=
-  checkedGet _ rawReceiptReady
+  exceptOkGet _ rawReceiptReady
 
 private def rawPlan : CnLaw.Syntax.CompiledCondition Facts :=
   ⟨fun facts => rawReceipt.1.1.evaluate facts,rawReceipt.1.2⟩
@@ -307,11 +296,11 @@ private theorem rootNameReady :
     (knownRecord.tree.index.named[`arrestProtection]?).isSome = true := by decide +kernel
 private def rootId := (knownRecord.tree.index.named[`arrestProtection]?).get rootNameReady
 private theorem rootNameExact : knownRecord.tree.index.named[`arrestProtection]? = some rootId :=
-  optionGetExact _ rootNameReady
+  (Option.some_get rootNameReady).symm
 private theorem rootNodeReady : (knownRecord.tree.index.nodes[rootId]?).isSome = true := by decide +kernel
 private def rootNode := (knownRecord.tree.index.nodes[rootId]?).get rootNodeReady
 private theorem rootNodeExact : knownRecord.tree.index.nodes[rootId]? = some rootNode :=
-  optionGetExact _ rootNodeReady
+  (Option.some_get rootNodeReady).symm
 
 private def rawInputResult := knownRecord.tree.index.conditionInputPoints rootId rawPlan.inputs rawReceipt.2
 private theorem rawInputsCountChecked : rawInputResult.toOption.map List.length = some 4 := by
@@ -319,7 +308,7 @@ private theorem rawInputsCountChecked : rawInputResult.toOption.map List.length 
 private theorem rawInputsReady : rawInputResult.toOption.isSome = true :=
   readyOfMapped _ List.length 4 rawInputsCountChecked
 private def rawInputs := rawInputResult.toOption.get rawInputsReady
-private theorem rawInputsExact : rawInputResult = .ok rawInputs := checkedGet _ rawInputsReady
+private theorem rawInputsExact : rawInputResult = .ok rawInputs := exceptOkGet _ rawInputsReady
 private theorem rawInputsCount : rawInputs.length = 4 := by
   have counted := rawInputsCountChecked
   rw [rawInputsExact] at counted

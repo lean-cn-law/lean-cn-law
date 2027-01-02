@@ -315,12 +315,9 @@ open CnLawNormVerify CnLawNormVerify.ArticleAlignment
 
 private def key5 (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
 private def states5 : List FactStatus := [.established,.negated,.undetermined]
-private def addresses5 := (HistoricalCorpus.checkedSites inputs article5).getD []
-#guard addresses5.length == 33
-#guard HistoricalCorpus.supportedEditions.all fun e =>
-  (HistoricalCorpus.checkedSitesAt inputs article5 e).any fun selected =>
-    selected.map (·.source.provision.paragraph) ==
-      if [.enacted1982,.amended1988,.amended1993].contains e then ["1","2","3","3","4"] else ["1","2","3","4","4","5"]
+#guard HistoricalCorpus.checkSitesHistory inputs article5 (fun e selected =>
+  selected.map (·.source.provision.paragraph) ==
+    if [.enacted1982,.amended1988,.amended1993].contains e then ["1","2","3","3","4"] else ["1","2","3","4","4","5"]) (whole := fun addresses5 => addresses5.length == 33)
 
 private def selected5 (e : Edition) : Bool := (show Option Bool from do
   let db ← (HistoricalCorpus.registryFor inputs).toOption

@@ -239,34 +239,32 @@ open CnLawNational.N.Constitution.S001
 open CnLaw.Semantics.Constitution.CongressComposition
 private def national60 := i_130.rules ++ i_131.rules
 #guard (sentences.map (·.source.quotation)).eraseDups == national60.map (·.quote)
-#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun e =>
-  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article60] article60 e
-    (fun site index =>
-      (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
-        let repeated := parts.count ["下届","全国人民代表大会代表"]
-        if site.source.provision.paragraph == "1" then
-          parts.contains ["全国人民代表大会每届","任期五年","。"] && repeated == 0
-        else if site.source.quotation.startsWith "全国人民代表大会任期届满" then
-          parts.contains ["全国人民代表大会任期届满的两个月以前","，","全国人民代表大会常务委员会",
-            "必须完成下届全国人民代表大会代表的选举","。"] && repeated == 1
-        else if site.source.quotation.startsWith "如果" then
-          parts.contains ["不能进行选举的","非常情况"] &&
-          parts.contains ["由全国人民代表大会常务委员会","以全体组成人员的三分之二以上的多数","通过"] &&
-          parts.contains ["全体组成人员的","三分之二以上的","多数"] &&
-          parts.contains ["全体组成人员","的"] && parts.contains ["全体","组成人员"] &&
-          parts.contains ["三分之二以上","的"] &&
-          parts.contains ["三分之","二","以上"] && parts.contains ["三","分之"] &&
-          parts.contains ["本届","全国人民代表大会"] && parts.contains ["本届全国人民代表大会的","任期"] &&
-          parts.contains ["不能","进行","选举"] &&
-          parts.contains ["可以","推迟选举，延长本届全国人民代表大会的任期"] &&
-          parts.contains ["推迟选举","，","延长本届全国人民代表大会的任期"] && repeated == 0
-        else
-          site.source.quotation.startsWith "在非常情况结束" &&
-          parts.contains ["非常情况","结束"] &&
-          parts.contains ["在非常情况结束后一年内","，","必须完成下届全国人民代表大会代表的选举","。"] &&
-          repeated == 1)).any fun rows =>
-    rows.map (·.source.provision.paragraph) == ["1","2","2","2"]
+#guard CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkSitesHistory
+  [article60] article60 (editions := [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]) (verify := fun e site index =>
+    (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+      let repeated := parts.count ["下届","全国人民代表大会代表"]
+      if site.source.provision.paragraph == "1" then
+        parts.contains ["全国人民代表大会每届","任期五年","。"] && repeated == 0
+      else if site.source.quotation.startsWith "全国人民代表大会任期届满" then
+        parts.contains ["全国人民代表大会任期届满的两个月以前","，","全国人民代表大会常务委员会",
+          "必须完成下届全国人民代表大会代表的选举","。"] && repeated == 1
+      else if site.source.quotation.startsWith "如果" then
+        parts.contains ["不能进行选举的","非常情况"] &&
+        parts.contains ["由全国人民代表大会常务委员会","以全体组成人员的三分之二以上的多数","通过"] &&
+        parts.contains ["全体组成人员的","三分之二以上的","多数"] &&
+        parts.contains ["全体组成人员","的"] && parts.contains ["全体","组成人员"] &&
+        parts.contains ["三分之二以上","的"] &&
+        parts.contains ["三分之","二","以上"] && parts.contains ["三","分之"] &&
+        parts.contains ["本届","全国人民代表大会"] && parts.contains ["本届全国人民代表大会的","任期"] &&
+        parts.contains ["不能","进行","选举"] &&
+        parts.contains ["可以","推迟选举，延长本届全国人民代表大会的任期"] &&
+        parts.contains ["推迟选举","，","延长本届全国人民代表大会的任期"] && repeated == 0
+      else
+        site.source.quotation.startsWith "在非常情况结束" &&
+        parts.contains ["非常情况","结束"] &&
+        parts.contains ["在非常情况结束后一年内","，","必须完成下届全国人民代表大会代表的选举","。"] &&
+        repeated == 1) (fun e rows =>
+    rows.map (·.source.provision.paragraph) == ["1","2","2","2"])
 
 private def lengthFacts {db : Registry Edition} {k : ProvisionId} (s : Selected db k) : Option Bool := do
   let duration ← loc s `termLength.duration

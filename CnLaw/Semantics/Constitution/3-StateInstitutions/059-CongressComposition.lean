@@ -182,26 +182,24 @@ private def units59 (e : Edition) : List (ObjectRef) :=
     (if added59 e then [.category system ⟨"cn.category.administrative-division.special-administrative-region"⟩] else []) ++
     [.object ⟨"cn.constitution.art59.armedForces"⟩]
 private def national59 := i_127.rules ++ i_128.rules ++ i_129.rules
-#guard editions59.all fun e =>
-  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
-    [article59] article59 e
-    (fun site index =>
-      (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
-        let names := if added59 e then "省、自治区、直辖市、特别行政区和军队" else "省、自治区、直辖市和军队"
-        match site.source.provision.paragraph with
-        | "1" => if site.source.quotation.startsWith "全国人民代表大会由" then
-            parts.contains [names,"选出"] && parts.contains [names ++ "选出的","代表"]
-          else
-            site.source.quotation.startsWith "各少数民族" &&
-            parts.contains ["各少数民族","都应当有适当名额的代表","。"] &&
-            parts.contains ["适当名额的","代表"] && parts.contains ["适当","名额"]
-        | "2" => parts.contains ["全国人民代表大会代表的选举","由全国人民代表大会常务委员会主持","。"]
-        | "3" => parts.contains ["全国人民代表大会","代表名额和代表产生办法"] &&
-            parts.contains ["代表名额","和","代表产生办法"] && parts.contains ["由法律","规定"]
-        | _ => false)).any fun rows =>
+#guard CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkSitesHistory
+  [article59] article59 (editions := editions59) (verify := fun e site index =>
+    (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+      let names := if added59 e then "省、自治区、直辖市、特别行政区和军队" else "省、自治区、直辖市和军队"
+      match site.source.provision.paragraph with
+      | "1" => if site.source.quotation.startsWith "全国人民代表大会由" then
+          parts.contains [names,"选出"] && parts.contains [names ++ "选出的","代表"]
+        else
+          site.source.quotation.startsWith "各少数民族" &&
+          parts.contains ["各少数民族","都应当有适当名额的代表","。"] &&
+          parts.contains ["适当名额的","代表"] && parts.contains ["适当","名额"]
+      | "2" => parts.contains ["全国人民代表大会代表的选举","由全国人民代表大会常务委员会主持","。"]
+      | "3" => parts.contains ["全国人民代表大会","代表名额和代表产生办法"] &&
+          parts.contains ["代表名额","和","代表产生办法"] && parts.contains ["由法律","规定"]
+      | _ => false) (fun e rows =>
     rows.map (·.source.provision.paragraph) == ["1","1","2","3"] &&
     (if added59 e then rows.map (·.source.quotation) == national59.map (·.quote)
-      else (rows.drop 1).map (·.source.quotation) == (national59.drop 1).map (·.quote))
+      else (rows.drop 1).map (·.source.quotation) == (national59.drop 1).map (·.quote)))
 
 private def delegation (e : Edition) : Option (ObjectRef × List ObjectRef × ObjectId × ObjectId × ObjectId) := do
   let s ← ((← registry).atEdition (article59.key `composition) e).toOption

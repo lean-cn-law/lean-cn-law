@@ -47,6 +47,17 @@ def checkedSites (articles : List (Article Edition Label Bindings))
   let editions ← supportedEditions.mapM fun e => checkedSitesIn db article e verify
   return editions.flatten
 
+/-- Check the whole historical roster and each selected edition with one registry
+and one source reading per edition, retaining the independent expectations. -/
+def checkSitesHistory (articles : List (Article Edition Label Bindings))
+    (article : Article Edition Label Bindings) (each : Edition → List Site → Bool)
+    (whole : List Site → Bool := fun _ => true) (editions : List Edition := supportedEditions)
+    (verify : Edition → Site → Index Label Bindings → Bool := fun _ _ _ => true) : Bool :=
+  let db := (registryFor articles).toOption
+  let readings := editions.map fun e => (e, db.bind fun r => checkedSitesIn r article e (verify e))
+  whole (((readings.mapM Prod.snd).map List.flatten).getD []) &&
+    readings.all (fun (e, rows) => rows.any (each e))
+
 /-- Check independently expected historical row count, edition count and article
 number at each pinned source. Failure to read any selected source remains false. -/
 def checkOrdinarySites (article : Article Edition Label Bindings)

@@ -302,12 +302,10 @@ private def inputs6 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamb
 private def old6 (e : Edition) : Bool := [.enacted1982,.amended1988,.amended1993].contains e
 private def id6 (key : String) : ObjectId := ⟨"cn.constitution.art6." ++ key⟩
 private def states6 : List FactStatus := [.established,.negated,.undetermined]
-private def source6 := (HistoricalCorpus.checkedSites inputs6 article6).getD []
-#guard source6.length == 15
-#guard HistoricalCorpus.supportedEditions.all fun e => (HistoricalCorpus.checkedSitesAt inputs6 article6 e).any fun ss =>
+#guard HistoricalCorpus.checkSitesHistory inputs6 article6 (fun e ss =>
   ss.map (·.source.provision.paragraph) == (if old6 e then ["1","2"] else ["1","1","2"]) &&
   ss[1]?.any (fun p => p.source.quotation.contains (if old6 e then '，' else '、') &&
-    (p.source.quotation.splitOn (if old6 e then "各尽所能，" else "各尽所能、")).length == 2)
+    (p.source.quotation.splitOn (if old6 e then "各尽所能，" else "各尽所能、")).length == 2)) (whole := fun source6 => source6.length == 15)
 
 -- The recorded edition and paragraph stay independent of the semantic
 -- identity of the retained sentence, even across the 1999 source relocation.

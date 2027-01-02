@@ -465,11 +465,8 @@ open CnLawNormVerify CnLawNormVerify.ArticleAlignment
 
 private def id4case (s : String) : ObjectId := ⟨"cn.constitution.art4." ++ s⟩
 private def states4case : List FactStatus := [.established,.negated,.undetermined]
-private def sites4case := (HistoricalCorpus.checkedSites inputs article4).getD []
-#guard sites4case.length == 42
-#guard HistoricalCorpus.supportedEditions.all fun e =>
-  (HistoricalCorpus.checkedSitesAt inputs article4 e).any fun sites =>
-    sites.map (·.source.provision.paragraph) == ["1","1","1","2","3","3","4"]
+#guard HistoricalCorpus.checkSitesHistory inputs article4 (fun e sites =>
+  sites.map (·.source.provision.paragraph) == ["1","1","1","2","3","3","4"]) (whole := fun sites4case => sites4case.length == 42)
 
 private def selected4case (e : Edition) : Bool := (show Option Bool from do
   let db ← (HistoricalCorpus.registryFor inputs).toOption

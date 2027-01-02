@@ -298,11 +298,8 @@ private def secondQuote3 := "全国人民代表大会和地方各级人民代表
 private def oldQuote3 := "国家行政机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"
 private def newQuote3 := "国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"
 private def lastQuote3 := "中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。"
-private def sites3 := (HistoricalCorpus.checkedSites inputs article3).getD []
-#guard sites3.map (·.source.provision.paragraph) == (List.replicate 6 ["1","2","3","4"]).flatten
-#guard HistoricalCorpus.supportedEditions.all fun e =>
-  (HistoricalCorpus.checkedSitesAt inputs article3 e).any fun sites =>
-    sites.map (·.source.quotation) == [firstQuote3,secondQuote3,if e == .amended2018 then newQuote3 else oldQuote3,lastQuote3]
+#guard HistoricalCorpus.checkSitesHistory inputs article3 (fun e sites =>
+  sites.map (·.source.quotation) == [firstQuote3,secondQuote3,if e == .amended2018 then newQuote3 else oldQuote3,lastQuote3]) (whole := fun sites3 => sites3.map (·.source.provision.paragraph) == (List.replicate 6 ["1","2","3","4"]).flatten)
 
 private def siblings3 (g : Geometry.View) (a b : String) : Bool :=
   g.positions.any fun left => g.text left == a && left.parent.isSome &&

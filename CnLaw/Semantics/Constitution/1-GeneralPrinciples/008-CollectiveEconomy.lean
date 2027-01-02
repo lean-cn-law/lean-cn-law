@@ -458,13 +458,10 @@ private def id8 (id : String) : ObjectId := ⟨"cn.constitution.art8." ++ id⟩
 private def states8 : List FactStatus := [.established,.negated,.undetermined]
 private def early8 (e : Edition) := [.enacted1982,.amended1988].contains e
 private def system8 (e : Edition) := [.amended1999,.amended2004,.amended2018].contains e
-private def sites8 := (HistoricalCorpus.checkedSites inputs8 article8).getD []
-#guard sites8.length == 27
-#guard HistoricalCorpus.supportedEditions.all fun e =>
-  (HistoricalCorpus.checkedSitesAt inputs8 article8 e).any fun sites =>
-    sites.length == (if system8 e then 5 else 4) &&
-    sites.map (·.source.provision.paragraph) ==
-      (if system8 e then ["1","1","1","2","3"] else ["1","1","2","3"])
+#guard HistoricalCorpus.checkSitesHistory inputs8 article8 (fun e sites =>
+  sites.length == (if system8 e then 5 else 4) &&
+  sites.map (·.source.provision.paragraph) ==
+    (if system8 e then ["1","1","1","2","3"] else ["1","1","2","3"])) (whole := fun sites8 => sites8.length == 27)
 
 private def history8 (e : Edition) : Bool := (show Option Bool from do
   let db ← (HistoricalCorpus.registryFor inputs8).toOption

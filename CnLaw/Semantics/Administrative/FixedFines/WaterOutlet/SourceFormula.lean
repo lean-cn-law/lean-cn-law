@@ -141,7 +141,7 @@ theorem selectedBaselineInputs {db : Registry Edition} {s : Selected db sourceKe
       exact rawInputPointsReady
     let points := checkedPoints.toOption.get present
     have checked : checkedPoints = .ok points :=
-      exceptOkOfToOption _ _ ((Option.some_get present).symm)
+      exceptOkGet _ present
     change s.record.tree.index.conditionInputPoints root.id plan.inputs locations =
       .ok points at checked
     obtain ⟨inputs,prepared,coordinates⟩ :=

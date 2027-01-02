@@ -131,12 +131,10 @@ private def word7 (e : Edition) := if old7 e then "国营经济" else "国有经
 private def term7 (e : Edition) := if old7 e then `economicRole.stateRunEconomyTerm else `economicRole.stateOwnedEconomyTerm
 private def termOther7 (e : Edition) := if old7 e then `economicRole.stateOwnedEconomyTerm else `economicRole.stateRunEconomyTerm
 private def model7 (e : Edition) := if old7 e then `economicRole.stateRun else `economicRole.stateOwned
-private def source7 := (HistoricalCorpus.checkedSites inputs7 article7).getD []
-#guard source7.length == 12
-#guard HistoricalCorpus.supportedEditions.all fun e => (HistoricalCorpus.checkedSitesAt inputs7 article7 e).any fun sites =>
+#guard HistoricalCorpus.checkSitesHistory inputs7 article7 (fun e sites =>
   sites.map (·.source.provision.paragraph) == ["1","1"] && sites.map (·.source.quotation) ==
     [word7 e ++ (if old7 e then "是" else "，即") ++ "社会主义全民所有制经济，是国民经济中的主导力量。",
-    "国家保障" ++ word7 e ++ "的巩固和发展。"]
+    "国家保障" ++ word7 e ++ "的巩固和发展。"]) (whole := fun source7 => source7.length == 12)
 
 private def role7 (e : Edition) : Bool := (show Option Bool from do
   let db ← (HistoricalCorpus.registryFor inputs7).toOption

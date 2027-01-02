@@ -357,16 +357,13 @@ abbrev Index.CheckedSparseRows.rowAt {index : Index Label Bindings} {ids : List 
     (ready : rows.val[position]?.isSome = true) : Occurrence Label Bindings :=
   (rows.val[position]?).get ready
 
-private theorem sparseOptionExact {A : Type} (value : Option A) (ready : value.isSome = true) :
-    value = some (value.get ready) := by cases value <;> simp at ready ⊢
-
 /-- Hydrate one literal sparse row without repeating its indexed lookup. -/
 def Index.CheckedSparseRows.cursorAtReady {index : Index Label Bindings} {ids : List Nat}
     (rows : index.CheckedSparseRows ids) {E : Type} {db : Registry E} {key : ProvisionId}
     (s : Selected db key) (same : s.record.tree.index = index)
     (position id : Nat) (coordinate : ids[position]? = some id)
     (ready : rows.val[position]?.isSome = true) : Cursor s :=
-  rows.cursorAt s same position id (rows.rowAt position ready) coordinate (sparseOptionExact _ ready)
+  rows.cursorAt s same position id (rows.rowAt position ready) coordinate ((Option.some_get ready).symm)
 
 private theorem Index.CheckedSparseRows.selectedRow {index : Index Label Bindings} {ids : List Nat}
     (rows : index.CheckedSparseRows ids) {E : Type} {db : Registry E} {key : ProvisionId}
@@ -375,7 +372,7 @@ private theorem Index.CheckedSparseRows.selectedRow {index : Index Label Binding
     (coordinate : ids[position]? = some id) (ready : rows.val[position]?.isSome = true) :
     s.record.tree.index.nodes[c.id]? = some (rows.rowAt position ready) := by
   rw [idEq,same]
-  exact rows.locatedAt position id _ coordinate (sparseOptionExact _ ready)
+  exact rows.locatedAt position id _ coordinate ((Option.some_get ready).symm)
 
 private abbrev directRowValue (row : Occurrence Label Bindings)
     (ready : (row.row.value.getD []).head?.isSome = true) : CnLaw.Syntax.SourcePayloadBinding :=
@@ -390,13 +387,6 @@ private abbrev directReferenceFacts (row : Occurrence Label Bindings)
     | .exported term => some term | _ => none) = [] ∧
   (value.identity.isSome || value.referent.isSome) = true ∧
   (payloadReference value).toOption = some who
-
-private theorem sparseReferenceExact (p : CnLaw.Syntax.SourcePayloadBinding)
-    (who : CnLaw.Objects.ObjectRef)
-    (h : (payloadReference p).toOption = some who) : payloadReference p = .ok who := by
-  cases actual : payloadReference p with
-  | error issue => simp [actual,Except.toOption] at h
-  | ok result => exact congrArg Except.ok (Option.some.inj (by simpa [actual,Except.toOption] using h))
 
 /-- Direct source reference from one certified sparse row. The expected
 reference, payload cardinality, no-alias and no-export premises all remain
@@ -427,7 +417,7 @@ theorem Index.CheckedSparseRows.directReferenceAt {index : Index Label Bindings}
   exact (c.objectReference_fromPayload value
     (c.field_fromLocated row located (fun r => r.row.grammar.references.filterMap fun link =>
       match link with | .exported term => some term | _ => none) _ noTerms)
-    payloads bearing).trans (sparseReferenceExact _ _ reference)
+    payloads bearing).trans (exceptOkOfToOption _ _ reference)
 
 /-- Direct object identity is the existing object-reference projection;
 a real category cannot become a concrete object. -/
