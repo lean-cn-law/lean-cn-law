@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.Sports.GovernmentPurchaseServices",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.GovernmentPurchaseServices.art80_government_purchase_services_iff"
+  }
+]
