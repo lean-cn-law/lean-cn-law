@@ -16,7 +16,7 @@ Article 12 of the Blood Donation Law requires the packaging, storage and transpo
 
 ## Examples and boundaries
 
-- Holds when all three stages hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all three stages hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
