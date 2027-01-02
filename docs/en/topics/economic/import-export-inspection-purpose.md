@@ -16,7 +16,7 @@ Article 1 of the Import and Export Commodity Inspection Law states the purposes 
 
 ## Examples and boundaries
 
-- Holds when all four hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all four hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
