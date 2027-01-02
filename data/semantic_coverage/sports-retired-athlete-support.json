@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.Sports.RetiredAthleteSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.RetiredAthleteSupport.art47_retired_athlete_support_iff"
+  }
+]
