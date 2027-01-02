@@ -16,7 +16,7 @@ Article 9 of the Sports Law provides: 开展和参加体育活动，应当遵循
 
 ## Examples and boundaries
 
-- Seven-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Seven-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
