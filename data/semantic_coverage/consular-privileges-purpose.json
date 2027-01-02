@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_019",
+    "article": "1",
+    "module": "CnLaw.Semantics.Constitutional.ConsularPrivileges.Purpose",
+    "theorem": "CnLaw.Semantics.Constitutional.ConsularPrivileges.Purpose.art1_purpose_iff"
+  }
+]
