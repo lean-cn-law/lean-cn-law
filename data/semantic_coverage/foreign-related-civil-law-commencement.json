@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_022",
+    "article": "52",
+    "module": "CnLaw.Semantics.Procedural.ForeignRelated.Commencement",
+    "theorem": "CnLaw.Semantics.Procedural.ForeignRelated.Commencement.art52_commencement_iff"
+  }
+]
