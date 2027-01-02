@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "88", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LimitationExemptionCrime", "theorem": "CnLaw.Semantics.CriminalLimitationExemption.art88_evasion_exemption_iff"},
+  {"law_id": "cn_08_001", "article": "88", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LimitationExemptionCrime", "theorem": "CnLaw.Semantics.CriminalLimitationExemption.art88_complaint_exemption_iff"}
+]
