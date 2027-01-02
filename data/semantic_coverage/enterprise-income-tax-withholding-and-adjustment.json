@@ -1,0 +1,608 @@
+[
+  {
+    "law_id": "cn_05_040",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art38_designated_withholding_agent_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art38_designated_withholding_agent_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art38_designated_withholding_agent_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art38_designated_withholding_agent_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art38_designated_withholding_agent_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art39_taxpayer_payment_at_place_where_income_arises_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art39_taxpayer_payment_at_place_where_income_arises_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art39_taxpayer_payment_at_place_where_income_arises_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art39_taxpayer_payment_at_place_where_income_arises_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art40_seven_day_treasury_remittance_and_return_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art40_seven_day_treasury_remittance_and_return_components_distinct"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art40_seven_day_treasury_remittance_and_return_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art40_seven_day_treasury_remittance_and_return_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art41_arm_length_adjustment_power_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art41_arm_length_adjustment_power_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art41_arm_length_adjustment_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art41_arm_length_adjustment_power_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art41_cost_allocation_under_arms_length_principle_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art41_cost_allocation_under_arms_length_principle_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art41_cost_allocation_under_arms_length_principle_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art41_cost_allocation_under_arms_length_principle_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art41_cost_allocation_under_arms_length_principle_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art42_advance_pricing_arrangement_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art42_advance_pricing_arrangement_components_distinct"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art42_advance_pricing_arrangement_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art42_advance_pricing_arrangement_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art43_annual_related_party_transaction_report_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art43_annual_related_party_transaction_report_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art43_annual_related_party_transaction_report_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art43_annual_related_party_transaction_report_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art43_annual_related_party_transaction_report_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art43_provision_of_relevant_materials_during_investigation_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art43_provision_of_relevant_materials_during_investigation_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art43_provision_of_relevant_materials_during_investigation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art43_provision_of_relevant_materials_during_investigation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art43_provision_of_relevant_materials_during_investigation_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art44_lawful_assessment_of_taxable_income_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art44_lawful_assessment_of_taxable_income_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art44_lawful_assessment_of_taxable_income_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art44_lawful_assessment_of_taxable_income_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art45_controlled_foreign_company_attributable_income_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art45_controlled_foreign_company_attributable_income_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art45_controlled_foreign_company_attributable_income_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art45_controlled_foreign_company_attributable_income_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art46_thin_capitalisation_interest_deduction_bar_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art46_thin_capitalisation_interest_deduction_bar_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art46_thin_capitalisation_interest_deduction_bar_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art46_thin_capitalisation_interest_deduction_bar_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art46_thin_capitalisation_interest_deduction_bar_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art47_general_anti_avoidance_adjustment_power_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art47_general_anti_avoidance_adjustment_power_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art47_general_anti_avoidance_adjustment_power_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art47_general_anti_avoidance_adjustment_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art47_general_anti_avoidance_adjustment_power_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art48_supplementary_tax_and_interest_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art48_supplementary_tax_and_interest_components_distinct"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art48_supplementary_tax_and_interest_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art48_supplementary_tax_and_interest_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art49_collection_administration_referral_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art49_collection_administration_referral_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art49_collection_administration_referral_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art49_collection_administration_referral_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art49_collection_administration_referral_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art50_resident_enterprise_place_of_tax_payment_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art50_resident_enterprise_place_of_tax_payment_components_distinct"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art50_resident_enterprise_place_of_tax_payment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art50_resident_enterprise_place_of_tax_payment_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art50_aggregate_calculation_for_unincorporated_business_units_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art50_aggregate_calculation_for_unincorporated_business_units_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art50_aggregate_calculation_for_unincorporated_business_units_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art50_aggregate_calculation_for_unincorporated_business_units_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art50_aggregate_calculation_for_unincorporated_business_units_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art51_non_resident_establishment_place_and_optional_aggregation_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art51_non_resident_establishment_place_and_optional_aggregation_components_distinct"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art51_non_resident_establishment_place_and_optional_aggregation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art51_non_resident_establishment_place_and_optional_aggregation_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art51_withholding_agent_location_as_place_of_tax_payment_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art51_withholding_agent_location_as_place_of_tax_payment_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art51_withholding_agent_location_as_place_of_tax_payment_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art51_withholding_agent_location_as_place_of_tax_payment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art51_withholding_agent_location_as_place_of_tax_payment_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art52_no_consolidated_payment_between_enterprises_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art52_no_consolidated_payment_between_enterprises_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art52_no_consolidated_payment_between_enterprises_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art52_no_consolidated_payment_between_enterprises_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art52_no_consolidated_payment_between_enterprises_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_calendar_tax_year_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_calendar_tax_year_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_calendar_tax_year_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_calendar_tax_year_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_calendar_tax_year_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_short_actual_operating_period_as_tax_year_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_short_actual_operating_period_as_tax_year_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_short_actual_operating_period_as_tax_year_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_short_actual_operating_period_as_tax_year_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_short_actual_operating_period_as_tax_year_provision_article"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_liquidation_period_as_tax_year_states"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_liquidation_period_as_tax_year_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_liquidation_period_as_tax_year_negated_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_liquidation_period_as_tax_year_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection",
+    "theorem": "CnLaw.Semantics.Economic.EnterpriseIncomeTax.SpecialAdjustmentAndCollection.art53_liquidation_period_as_tax_year_provision_article"
+  }
+]
