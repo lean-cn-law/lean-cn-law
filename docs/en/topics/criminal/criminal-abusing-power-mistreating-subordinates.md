@@ -18,7 +18,7 @@ Article 443 of the Criminal Law provides: abusing one's power to mistreat subord
 
 ## Examples and boundaries
 
-- Conjunction plus alternative: any element negated → negated; both consequences negated → negated; one consequence undetermined with the rest established → undetermined.
+- Conjunction plus alternative: where abuse of power/mistreatment of subordinates and vile circumstances both hold, at least one of serious injury or other serious consequences established → established; either of the first two elements negated, or both consequences negated → negated; where both first two elements hold, one consequence undetermined and the other established → established, one consequence undetermined and the other negated → undetermined.
 - Exclusivity: when elements are established and death is undetermined, both tiers are undetermined.
 - Month bounds: in the 6–60 tier, 5 negated, 6 and 60 established, 61 negated; in the 60–180 tier, 59 negated, 60 and 180 established, 181 negated.
 
