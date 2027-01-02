@@ -16,7 +16,7 @@ Article 18 of the Red Cross Law provides that the State supports public welfare 
 
 ## Examples and boundaries
 
-- Holds when both requirements hold; negated when either is negated; undetermined when partly undetermined.
+- Holds when both requirements hold; negated when either is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
