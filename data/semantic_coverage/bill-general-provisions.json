@@ -1,0 +1,530 @@
+[
+  {
+    "law_id": "cn_03_009",
+    "article": "2",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art2_scope_established"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "2",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art2_scope_outside_undetermined"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "2",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art2_kinds_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "2",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art2_kinds_none"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "2",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art2_scope_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "2",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art2_kinds_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "4",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art4_issuer_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "4",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art4_issuer_negated_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "4",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art4_holder_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "4",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art4_issuer_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "4",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art4_holder_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "5",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art5_delegation_discretion"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "5",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art5_delegation_pending"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "5",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art5_indication_gate"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "5",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art5_indication_duty"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "5",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art5_unauthorized_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "5",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art5_excess_gate"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "5",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art5_delegation_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "5",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art5_unauthorized_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "6",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art6_own_invalid_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "6",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art6_other_independent"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "6",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art6_incapacity_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art7_natural_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art7_entity_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art7_real_name_established"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art7_real_name_pending"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art7_natural_form_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art7_entity_form_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art7_real_name_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art8_amount_complete_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art8_invalid_on_mismatch"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art8_pending_when_incomplete"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art8_amount_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art9_compliance_gate"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art9_prohibition_identity"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art9_core_invalid_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art9_core_pending"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art9_other_authorized_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art9_other_proof_gate"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art9_other_proof_duty"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art9_compliance_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art9_core_alteration_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art9_other_alteration_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "10",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art10_good_faith_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "10",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art10_consideration_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "10",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art10_good_faith_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "10",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art10_consideration_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "11",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art11_waiver_gate"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "11",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art11_waiver_pending"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "11",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art11_right_cap_independent"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "11",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art11_prior_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "11",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art11_gratuitous_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "11",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art11_prior_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "12",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art12_bad_faith_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "12",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art12_gross_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "12",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art12_bad_faith_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "12",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art12_gross_negligence_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "13",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art13_cutoff_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "13",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art13_exception_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "13",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art13_knowledge_pending_established"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "13",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art13_no_defense_negated"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "13",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art13_direct_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "13",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art13_cutoff_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "13",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art13_direct_defense_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art14_liability_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art14_other_signature_independent"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art14_other_signature_not_real"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art14_other_signature_pending"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art14_before_default"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art14_timing_resolved"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art14_timing_pending_fail_closed"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art14_no_alteration_pending"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art14_falsification_liability_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art14_other_signature_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art14_alteration_timing_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art15_stop_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art15_suspend_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art15_mandatory_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art15_discretionary_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art15_paths_independent"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art15_stop_payment_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art15_suspend_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art15_judicial_paths_provision_article"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art16_biz_place"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art16_domicile_fallback"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art16_hours_independent"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art16_pending_fail_closed"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.NegotiableInstruments.GeneralProvisions.art16_place_and_time_provision_article"
+  }
+]
