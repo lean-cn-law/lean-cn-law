@@ -2590,6 +2590,489 @@ class DuplicateCommentSyncDedupTests(unittest.TestCase):
         self.assertEqual(len(self.markers_in(store)), 1)
 
 
+class BatchNudgeCommentTests(unittest.TestCase):
+    @staticmethod
+    def source_pr(number=500, *, login="HammudLee", article=201):
+        return {
+            "number": number,
+            "state": "open",
+            "draft": False,
+            "title": f"feat(criminal): 核验刑法第{article}条",
+            "labels": [],
+            "user": {"login": login},
+            "head": {"sha": SHA, "ref": f"article/{number}"},
+            "base": {"sha": SHA2, "ref": "main"},
+            "changed_files": 1,
+        }
+
+    @staticmethod
+    def meta(number, *, login="HammudLee", article=300, labels=(), draft=False):
+        return {
+            "number": number,
+            "title": f"feat(criminal): 核验刑法第{article}条",
+            "author": login,
+            "labels": list(labels),
+            "draft": draft,
+            "head_ref": f"article/{number}",
+        }
+
+    def test_find_micro_pr_burst_requires_same_author_law_and_threshold(self):
+        current = self.source_pr(500)
+        others = {600 + i: self.meta(600 + i, article=210 + i) for i in range(4)}
+        burst = pg.find_micro_pr_burst_for(500, current["title"], current, others)
+        self.assertIsNotNone(burst)
+        self.assertEqual(burst["author"], "HammudLee")
+        self.assertEqual(burst["law_name"], "刑法")
+        self.assertEqual(burst["count"], 5)
+        self.assertEqual(burst["pr_numbers"], [500, 600, 601, 602, 603])
+
+        # One PR short of the threshold stays silent.
+        self.assertIsNone(
+            pg.find_micro_pr_burst_for(500, current["title"], current, dict(list(others.items())[:3]))
+        )
+        # A burst by another author on the same law never captures this PR.
+        other_author = {
+            700 + i: self.meta(700 + i, login="alice", article=220 + i) for i in range(5)
+        }
+        self.assertIsNone(pg.find_micro_pr_burst_for(500, current["title"], current, other_author))
+        # Drafts and exempt defect proofs do not count toward the burst.
+        drafts = {800 + i: self.meta(800 + i, article=230 + i, draft=True) for i in range(4)}
+        self.assertIsNone(pg.find_micro_pr_burst_for(500, current["title"], current, drafts))
+        defects = {
+            900 + i: self.meta(900 + i, article=240 + i, labels=["kind:defect"]) for i in range(4)
+        }
+        self.assertIsNone(pg.find_micro_pr_burst_for(500, current["title"], current, defects))
+        # Without a source author snapshot no burst can be attributed.
+        self.assertIsNone(pg.find_micro_pr_burst_for(500, current["title"], None, others))
+
+    def test_english_article_counting_and_scope_alias_integrity(self):
+        index_path = ROOT / "reports" / "national_300_skeleton_index.json"
+        indexed_ids = {
+            law["law_id"]
+            for law in json.loads(index_path.read_text(encoding="utf-8"))["statutes"]
+        }
+        for scope, lid in pg._ENGLISH_STATUTE_SCOPE_ALIASES.items():
+            with self.subTest(scope=scope):
+                self.assertIn(lid, indexed_ids)
+
+        expected_counts = [
+            # Live single-article English titles
+            ("feat(black-soil): formalize Art. 35 aggravated penalties", 1),
+            ("feat(black-soil): formalize Article 35 aggravated penalties", 1),
+            ("feat(black-soil): formalize Art.35", 1),
+            ("feat(black-soil): formalize Art 35", 1),
+            ("feat(black-soil): formalize Art. 35(1)", 1),
+            ("feat(black-soil): formalize Art. 133-1", 1),
+            ("feat(black-soil): formalize Art. 35, 2022 edition", 1),
+            ("feat(black-soil): formalize Art. 35, 2022-08-01", 1),
+            ("feat(black-soil): 核验黑土地保护法第35条 (Art. 35)", 1),
+            # Ranges and multi-article lists (never miscounted as 1)
+            ("feat(black-soil): formalize Art. 35-36", 2),
+            ("feat(black-soil): formalize Arts. 35-36", 2),
+            ("feat(black-soil): formalize Arts. 35, 36", 2),
+            ("feat(black-soil): formalize Art. 35 to Art. 36", 2),
+            ("feat(black-soil): formalize Art. 35 and Art. 36", 2),
+            ("feat(black-soil): formalize Articles 12–14", 3),
+            ("feat(black-soil): batch-formalize remaining Arts. 6, 10, 11 (Chapters 1-2)", 3),
+            ("feat(firearms): batch-formalize civilian manufacture/distribution Arts. 16-18, 21, 22, 24", 6),
+            ("feat(black-soil): formalize Arts. 1, 2, and 3", 3),
+            ("feat(black-soil): formalize Art. 1-250", 201),
+            # Non-article false-positive guards
+            ("feat(black-soil): update docs for 2026-01-01", 0),
+            ("feat(black-soil): bump parser v2.1.0", 0),
+            ("feat(black-soil): follow up PR #5333", 0),
+            ("feat(criminal): formalize Fa Shi [2017] No. 13 prostitution crimes interpretation", 0),
+            ("feat(black-soil): formalize state of the art 2026 guidelines", 0),
+            ("feat(black-soil): formalize artifact 35", 0),
+        ]
+        for title, expected in expected_counts:
+            with self.subTest(title=title):
+                self.assertEqual(pg._count_explicit_title_articles(title), expected)
+
+    def test_english_micro_pr_burst_live_titles_and_negatives(self):
+        black_soil_titles = [
+            (5323, "feat(black-soil): formalize Art. 1 legislative purpose"),
+            (5324, "feat(black-soil): formalize Art. 38 commencement"),
+            (5325, "feat(black-soil): formalize Art. 7 education and commendation"),
+            (5326, "feat(black-soil): formalize Art. 8 protection standards"),
+            (5327, "feat(black-soil): formalize Art. 3 policy and objectives"),
+            (5328, "feat(black-soil): formalize Art. 15 ecological protection"),
+            (5329, "feat(black-soil): formalize Art. 23 incentive policy"),
+            (5330, "feat(black-soil): formalize Art. 24 cross-regional protection"),
+            (5331, "feat(black-soil): formalize Art. 28 reporting and supervision"),
+            (5332, "feat(black-soil): formalize Art. 26 accountability assessment"),
+            (5334, "feat(black-soil): formalize Art. 36 criminal liability"),
+            (5335, "feat(black-soil): formalize Art. 35 aggravated penalties"),
+        ]
+        open_prs = [
+            {
+                "number": num,
+                "title": title,
+                "author": "HammudLee",
+                "labels": ["dept:ecological", "kind:formalization"],
+                "isDraft": False,
+                "headRefName": f"feat/bs-{num}",
+            }
+            for num, title in black_soil_titles
+        ]
+        bursts = pg.analyze_micro_pr_bursts(open_prs)
+        self.assertEqual(len(bursts), 1)
+        self.assertEqual(bursts[0]["law_id"], "cn_07_021")
+        self.assertEqual(bursts[0]["law_name"], "黑土地保护法")
+        self.assertEqual(bursts[0]["count"], 12)
+        self.assertEqual(bursts[0]["pr_numbers"], [num for num, _ in black_soil_titles])
+
+        # Custom injected matcher also detects the burst (reproduces Albert's offline check).
+        injected_matcher = (
+            re.compile(r"(?<![A-Za-z0-9_])black-soil(?![A-Za-z0-9_])"),
+            {"black-soil": ("cn_07_021", "黑土地保护法")},
+        )
+        self.assertEqual(
+            pg.analyze_micro_pr_bursts(open_prs, statute_matcher=injected_matcher), bursts
+        )
+
+        # find_micro_pr_burst_for matches live #5335 against the other 11 open PRs.
+        current = dict(
+            self.source_pr(5335),
+            title="feat(black-soil): formalize Art. 35 aggravated penalties",
+            labels=[{"name": "dept:ecological"}, {"name": "kind:formalization"}],
+        )
+        others = {
+            num: {
+                "number": num,
+                "title": title,
+                "author": "HammudLee",
+                "labels": ["dept:ecological", "kind:formalization"],
+                "draft": False,
+                "head_ref": f"feat/bs-{num}",
+            }
+            for num, title in black_soil_titles
+            if num != 5335
+        }
+        found = pg.find_micro_pr_burst_for(5335, current["title"], current, others)
+        self.assertEqual(found, bursts[0])
+
+        # Patent English scope burst (live #5318-#5322 titles).
+        patent_prs = [
+            {
+                "number": num,
+                "title": title,
+                "author": "HammudLee",
+                "labels": ["dept:civil-commercial", "kind:formalization"],
+                "isDraft": False,
+                "headRefName": f"feat/pat-{num}",
+            }
+            for num, title in (
+                (5318, "feat(patent): formalize Art. 56 dependent compulsory license"),
+                (5319, "feat(patent): formalize Art. 28 filing date"),
+                (5320, "feat(patent): formalize Art. 39 grant invention"),
+                (5321, "feat(patent): formalize Art. 40 grant utility model design"),
+                (5322, "feat(patent): formalize Art. 42 patent term and compensation"),
+            )
+        ]
+        patent_bursts = pg.analyze_micro_pr_bursts(patent_prs)
+        self.assertEqual(len(patent_bursts), 1)
+        self.assertEqual(patent_bursts[0]["law_id"], "cn_03_003")
+        self.assertEqual(patent_bursts[0]["count"], 5)
+
+        # Negative cases: cross-law, multi-article batch, draft, kind:defect, kind:infra, unmapped scope.
+        negatives = {
+            "cross_law_split": open_prs[:3] + patent_prs[:3],
+            "cross_law_multi_scope": [
+                {**p, "title": f"feat(black-soil, patent): formalize Art. {i}"}
+                for i, p in enumerate(open_prs[:5], 1)
+            ],
+            "cross_law_zh_body": [
+                {**p, "title": f"feat(black-soil): align Art. {i} with 《刑法》第342条"}
+                for i, p in enumerate(open_prs[:5], 1)
+            ],
+            "batch_range_3_plus": [
+                {**p, "title": f"feat(black-soil): batch-formalize Arts. {i}-{i + 2}"}
+                for i, p in enumerate(open_prs[:5], 1)
+            ],
+            "live_batch_style": [
+                {
+                    **p,
+                    "title": "feat(black-soil): batch-formalize remaining Arts. 6, 10, 11 (Chapters 1-2)",
+                }
+                for p in open_prs[:5]
+            ],
+            "drafts": [{**p, "isDraft": True} for p in open_prs[:5]],
+            "kind_defect": [{**p, "labels": ["kind:defect"]} for p in open_prs[:5]],
+            "kind_infra": [{**p, "labels": ["kind:infra"]} for p in open_prs[:5]],
+            "unmapped_dept_scope": [
+                {**p, "title": f"feat(social): formalize Art. {i} general provision"}
+                for i, p in enumerate(open_prs[:5], 1)
+            ],
+        }
+        for name, prs in negatives.items():
+            with self.subTest(case=name):
+                self.assertEqual(pg.analyze_micro_pr_bursts(prs), [])
+
+    def test_sync_batch_nudge_comment_lifecycle(self):
+        burst = {
+            "author": "HammudLee",
+            "law_id": law_id("刑法"),
+            "law_name": "刑法",
+            "count": 7,
+            "pr_numbers": [500, 501, 502, 503, 504, 505, 506],
+        }
+        body = pg.render_batch_nudge_comment(burst, 500)
+        self.assertTrue(body.startswith(pg.BATCH_NUDGE_COMMENT_MARKER))
+        self.assertIn("《刑法》", body)
+        self.assertIn("7 个单条法条 PR", body)
+        self.assertIn("#501", body)
+        self.assertIn("base = main", body)
+        self.assertIn("不阻塞合并", body)
+
+        store = {}
+        calls = []
+        next_id = [1000]
+
+        def fake_paginate(url, token, **kwargs):
+            return [json.loads(json.dumps(c)) for c in store.values()]
+
+        def fake_request(method, url, token, payload=None):
+            calls.append((method, url, payload))
+            if method == "POST":
+                next_id[0] += 1
+                cid = next_id[0]
+                store[cid] = {
+                    "id": cid,
+                    "user": {"login": "github-actions[bot]"},
+                    "body": payload["body"],
+                }
+                return dict(store[cid]), {}
+            if method == "PATCH":
+                cid = int(url.rsplit("/", 1)[1])
+                store[cid]["body"] = payload["body"]
+                return dict(store[cid]), {}
+            if method == "DELETE":
+                store.pop(int(url.rsplit("/", 1)[1]), None)
+                return {}, {}
+            raise AssertionError((method, url))
+
+        with patch.object(pg, "_gh_paginate", side_effect=fake_paginate), \
+                patch.object(pg, "_gh_request", side_effect=fake_request):
+            self.assertEqual(pg.sync_batch_nudge_comment("o/r", 500, None, "token"), "unchanged")
+            self.assertEqual(calls, [])
+            self.assertEqual(
+                pg.sync_batch_nudge_comment("o/r", 500, burst, "token", dry_run=True), "dry-run"
+            )
+            self.assertEqual(calls, [])
+            self.assertEqual(pg.sync_batch_nudge_comment("o/r", 500, burst, "token"), "created")
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(
+                calls[0][:2], ("POST", f"{pg.API_BASE}/repos/o/r/issues/500/comments")
+            )
+            self.assertEqual(calls[0][2]["body"], body)
+            self.assertEqual(pg.sync_batch_nudge_comment("o/r", 500, burst, "token"), "unchanged")
+            self.assertEqual(len(calls), 1)
+
+            # A human comment quoting the marker never shadows the bot's canonical comment.
+            store[4242] = {"id": 4242, "user": {"login": "alice"}, "body": body}
+            bigger = {**burst, "count": 8, "pr_numbers": [*burst["pr_numbers"], 507]}
+            self.assertEqual(pg.sync_batch_nudge_comment("o/r", 500, bigger, "token"), "updated")
+            self.assertEqual(calls[-1][0], "PATCH")
+            self.assertEqual(calls[-1][2]["body"], pg.render_batch_nudge_comment(bigger, 500))
+
+            # Extra duplicate bot comments are pruned once the canonical comment is refreshed.
+            store[4243] = {
+                "id": 4243,
+                "user": {"login": "github-actions[bot]"},
+                "body": body,
+            }
+            newest = {**burst, "count": 9, "pr_numbers": [*burst["pr_numbers"], 507, 508]}
+            self.assertEqual(pg.sync_batch_nudge_comment("o/r", 500, newest, "token"), "updated")
+            self.assertEqual(calls[-1][0], "DELETE")
+            bot_bodies = [
+                c for c in store.values()
+                if c["user"]["login"] == "github-actions[bot]"
+                and c["body"].startswith(pg.BATCH_NUDGE_COMMENT_MARKER)
+            ]
+            self.assertEqual(len(bot_bodies), 1)
+            self.assertEqual(bot_bodies[0]["body"], pg.render_batch_nudge_comment(newest, 500))
+
+            # Extras are also pruned when the canonical comment already matches.
+            store[4244] = {
+                "id": 4244,
+                "user": {"login": "github-actions[bot]"},
+                "body": pg.render_batch_nudge_comment(newest, 500),
+            }
+            before = len(calls)
+            self.assertEqual(pg.sync_batch_nudge_comment("o/r", 500, newest, "token"), "unchanged")
+            self.assertEqual([c[0] for c in calls[before:]], ["DELETE"])
+            self.assertEqual(len(store), 2)
+
+    def test_report_duplicate_work_nudges_only_prs_inside_a_burst(self):
+        current = self.source_pr(500)
+        files = ["data/semantic_coverage/criminal-201.json"]
+        others = [
+            {
+                "number": 600 + i,
+                "title": f"feat(criminal): 核验刑法第{210 + i}条",
+                "head_ref": f"article/{600 + i}",
+                "author": "HammudLee",
+                "labels": [],
+                "draft": False,
+            }
+            for i in range(4)
+        ]
+        with patch.object(pg, "fetch_open_pr_metadata", return_value=others), \
+                patch.object(pg, "find_path_overlaps", return_value=({}, True)), \
+                patch.object(pg, "sync_duplicate_comment", return_value="created"), \
+                patch.object(pg, "_gh_paginate", return_value=[]) as paginate, \
+                patch.object(pg, "_gh_request", return_value=({}, {})) as request:
+            result = pg.report_duplicate_work(
+                "o/r", 500, current["title"], changes(files), "token", source_pr=current
+            )
+        self.assertEqual(result, "created")
+        paginate.assert_called_once_with(
+            f"{pg.API_BASE}/repos/o/r/issues/500/comments?per_page=100", "token"
+        )
+        request.assert_called_once()
+        method, url, _token, payload = request.call_args.args
+        self.assertEqual(method, "POST")
+        self.assertEqual(url, f"{pg.API_BASE}/repos/o/r/issues/500/comments")
+        self.assertTrue(payload["body"].startswith(pg.BATCH_NUDGE_COMMENT_MARKER))
+        self.assertIn("《刑法》", payload["body"])
+        self.assertIn("5 个单条法条 PR", payload["body"])
+
+        # Below the burst threshold the nudge makes zero extra API calls.
+        with patch.object(pg, "fetch_open_pr_metadata", return_value=others[:2]), \
+                patch.object(pg, "find_path_overlaps", return_value=({}, True)), \
+                patch.object(pg, "sync_duplicate_comment", return_value="unchanged"), \
+                patch.object(pg, "_gh_paginate") as paginate, \
+                patch.object(pg, "_gh_request") as request:
+            result = pg.report_duplicate_work(
+                "o/r", 500, current["title"], changes(files), "token", source_pr=current
+            )
+        self.assertEqual(result, "unchanged")
+        paginate.assert_not_called()
+        request.assert_not_called()
+
+        # batch_nudge=False (used by the scheduled backfill) suppresses the nudge.
+        with patch.object(pg, "fetch_open_pr_metadata", return_value=others), \
+                patch.object(pg, "find_path_overlaps", return_value=({}, True)), \
+                patch.object(pg, "sync_duplicate_comment", return_value="unchanged"), \
+                patch.object(pg, "_gh_paginate") as paginate, \
+                patch.object(pg, "_gh_request") as request:
+            result = pg.report_duplicate_work(
+                "o/r", 500, current["title"], changes(files), "token",
+                source_pr=current, batch_nudge=False,
+            )
+        self.assertEqual(result, "unchanged")
+        paginate.assert_not_called()
+        request.assert_not_called()
+
+    def test_nudge_detector_runs_in_pr_governance_sparse_checkout(self):
+        # pr-governance.yml checks out only scripts/repo_rsi_digest.py and the
+        # national index; the burst detector must not depend on any other repo file.
+        current = self.source_pr(500)
+        others = {600 + i: self.meta(600 + i, article=210 + i) for i in range(4)}
+        en_current = dict(
+            self.source_pr(5335),
+            title="feat(black-soil): formalize Art. 35 aggravated penalties",
+            labels=[{"name": "dept:ecological"}, {"name": "kind:formalization"}],
+        )
+        en_others = {
+            num: {
+                "number": num,
+                "title": f"feat(black-soil): formalize Art. {art} rule",
+                "author": "HammudLee",
+                "labels": ["dept:ecological", "kind:formalization"],
+                "draft": False,
+                "head_ref": f"feat/bs-{num}",
+            }
+            for num, art in ((5323, 1), (5324, 38), (5325, 7), (5326, 8))
+        }
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "scripts").mkdir()
+            (root / "reports").mkdir()
+            (root / "scripts" / "repo_rsi_digest.py").write_bytes(
+                (ROOT / "scripts" / "repo_rsi_digest.py").read_bytes()
+            )
+            (root / "reports" / "national_300_skeleton_index.json").write_bytes(
+                (ROOT / "reports" / "national_300_skeleton_index.json").read_bytes()
+            )
+            script = (
+                "import json, sys\n"
+                "sys.path.insert(0, sys.argv[1])\n"
+                "import repo_rsi_digest as pg\n"
+                "payload = json.loads(sys.argv[2])\n"
+                "others = {int(k): v for k, v in payload['others'].items()}\n"
+                "en_others = {int(k): v for k, v in payload['en_others'].items()}\n"
+                "burst = pg.find_micro_pr_burst_for(500, payload['title'], payload['pr'], others)\n"
+                "en_burst = pg.find_micro_pr_burst_for(5335, payload['en_title'], payload['en_pr'], en_others)\n"
+                "print(json.dumps({'zh': burst, 'en': en_burst}, ensure_ascii=False))\n"
+            )
+            payload = json.dumps(
+                {
+                    "title": current["title"],
+                    "pr": current,
+                    "others": {str(k): v for k, v in others.items()},
+                    "en_title": en_current["title"],
+                    "en_pr": en_current,
+                    "en_others": {str(k): v for k, v in en_others.items()},
+                }
+            )
+            proc = subprocess.run(
+                [sys.executable, "-I", "-c", script, str(root / "scripts"), payload],
+                capture_output=True, text=True, check=True, cwd=td,
+            )
+        result = json.loads(proc.stdout)
+        self.assertEqual(result["zh"]["count"], 5)
+        self.assertEqual(result["zh"]["law_name"], "刑法")
+        self.assertEqual(result["zh"]["pr_numbers"], [500, 600, 601, 602, 603])
+        self.assertEqual(result["en"]["count"], 5)
+        self.assertEqual(result["en"]["law_id"], "cn_07_021")
+        self.assertEqual(result["en"]["law_name"], "黑土地保护法")
+        self.assertEqual(result["en"]["pr_numbers"], [5323, 5324, 5325, 5326, 5335])
+
+    def test_backfill_passes_batch_nudge_false(self):
+        meta = {
+            500: {
+                "number": 500,
+                "title": "feat(criminal): 核验刑法第201条",
+                "draft": False,
+                "head_ref": "article/500",
+                "head_sha": SHA,
+                "base_sha": SHA2,
+                "author": "HammudLee",
+                "labels": [],
+                "changed_files": 1,
+                "files_complete": True,
+            }
+        }
+        sweep = pg.OpenPrFileSweep(
+            overlaps={},
+            pr_meta=meta,
+            coverage_files_by_pr={},
+            sweep_complete=True,
+            truncated_prs=[],
+            touched_files_by_pr={500: frozenset({"a.lean"})},
+        )
+        live_pr = {
+            "number": 500,
+            "state": "open",
+            "draft": False,
+            "title": "feat(criminal): 核验刑法第201条",
+            "user": {"login": "HammudLee"},
+            "head": {"sha": SHA, "ref": "article/500"},
+            "base": {"sha": SHA2, "ref": "main"},
+            "changed_files": 1,
+        }
+        with patch.object(pg, "_sweep_open_pr_files", return_value=sweep), \
+                patch.object(pg, "_gh_request", return_value=(live_pr, {})) as request, \
+                patch.object(pg, "report_duplicate_work", return_value="dry-run") as report:
+            counts = pg.run_duplicates_backfill("o/r", "token", dry_run=True)
+        self.assertEqual(counts["dry-run"], 1)
+        report.assert_called_once()
+        self.assertIs(report.call_args.kwargs["batch_nudge"], False)
+        request.assert_called_once_with("GET", f"{pg.API_BASE}/repos/o/r/pulls/500", "token")
+
+
 class PrGovernanceWorkflowSecurityTests(unittest.TestCase):
     def setUp(self):
         self.path = ROOT / ".github" / "workflows" / "pr-governance.yml"
