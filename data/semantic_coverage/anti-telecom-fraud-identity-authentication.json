@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "33",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.IdentityAuthentication",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.IdentityAuthentication.art33_public_service_construction_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "33",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.IdentityAuthentication",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.IdentityAuthentication.art33_reverification_via_public_service_iff"
+  }
+]
