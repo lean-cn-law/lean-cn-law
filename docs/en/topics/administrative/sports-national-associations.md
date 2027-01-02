@@ -16,7 +16,7 @@ Article 65 of the Sports Law provides: 全国性单项体育协会是依法登�
 
 ## Examples and boundaries
 
-- Six-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Six-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
