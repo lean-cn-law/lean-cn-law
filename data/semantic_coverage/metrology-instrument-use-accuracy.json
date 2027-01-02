@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_005",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Metrology.InstrumentUseAccuracy",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.InstrumentUseAccuracy.art16_instrument_use_accuracy_iff"
+  }
+]
