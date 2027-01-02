@@ -19,7 +19,7 @@ Article 202 of the Criminal Law provides: refusing to pay tax by violence or thr
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 - Exclusivity: when elements are established and serious circumstances are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–36 tier, 5 negated, 6 and 36 established, 37 negated; in the 36–84 tier, 35 negated, 36 and 84 established, 85 negated.
 - Fine multiple: with unpaid tax of 100,000 yuan (10,000,000 fen), 9,999,999 fen negated, 10,000,000 fen (1×) established, 50,000,000 fen (5×) established, 50,000,001 fen negated.
