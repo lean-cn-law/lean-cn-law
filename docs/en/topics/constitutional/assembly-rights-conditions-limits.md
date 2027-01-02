@@ -16,7 +16,7 @@ Article 4 of the Law on Assemblies, Processions and Demonstrations requires citi
 
 ## Examples and boundaries
 
-- Holds when all four requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all four requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
