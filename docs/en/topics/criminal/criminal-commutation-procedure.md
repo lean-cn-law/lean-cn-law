@@ -17,7 +17,7 @@ Article 79 of the Criminal Law provides: for commutation of punishment of an off
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Legal procedure requirement: followed → established, not followed → negated.
 
 ## Questions for legal review
