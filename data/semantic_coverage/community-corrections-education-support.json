@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "35",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.EducationSupport",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.EducationSupport.art35_government_support_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "35",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.EducationSupport",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.EducationSupport.art35_people_organizations_assistance_iff"
+  }
+]
