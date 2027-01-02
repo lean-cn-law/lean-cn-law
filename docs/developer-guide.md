@@ -124,7 +124,7 @@ git worktree add --detach "$scratch" "$snapshot" &&
 
 ## 三、新增法规与第三阶段批量流水线开发
 
-本仓库现已同时支持**单部法规专题精雕**（5 步 Recipe）与**第三阶段自动化批量流水线及四轨纵深**（M3.1–M3.6）两条并行研发路径：
+本仓库现已同时支持**单部法规专题精雕**（5 步 Recipe）与**第三阶段自动化批量流水线及四轨纵深**（M3.1–M3.8）两条并行研发路径：
 
 ### 路径 A：单部法规或深度专题精雕（5 步 Recipe）
 
@@ -133,7 +133,7 @@ git worktree add --detach "$scratch" "$snapshot" &&
 3. **语义精装与边界定理（如适用）**：在 `CnLaw/Semantics/<Dept>/<Topic>/<Module>.lean` 中编写可执行模型、性质定理、发现的漏洞定理以及**经证明消除漏洞的修法草案补丁定理**：
    - **精确算术表达**：金额统一用整数“分”（`Nat`），继承/比例份额用正分母有理数，杜绝浮点误差；
    - **防御性校验与边界定理**：对返回 `Option` 的规则函数，须做好防御性输入校验（如类别隔离、零值拦截）并补充 `none` 分支与边界值的全称量化定理；
-   - **反隐藏冲突铁律（No-Hiding Rule）与法律术语相对性（Legal Term Relativity）**：建模中遇法条冲突、边界真空、罚则倒挂或多重合法解释时，严禁通过添设原文之外的人工前提静默绕过，须如实建模（多解释情形使用 `CnLaw/Kernel/Interpretation.lean`）、证明反例或分歧定理并登记入缺陷队列；同一中文法律术语（如善意、占有、亲属、重大损失等）按具体法律与条款限定作用域，避免将异义概念混为单一全局类型（详见下文「反隐藏冲突、术语相对性与官方 Agent Skills 集成」）。
+   - **反隐藏冲突与法律术语相对性**：遵守 [`AGENTS.md`](../AGENTS.md) 第一、二条——如实建模冲突与多解（`CnLaw/Kernel/Interpretation.lean`），按法律与条款限定术语作用域（详见下文第六节）。
 4. **分片映射与结构化报表（零全局热点冲突）**：将双语法条与定理映射写入 `docs/mapping/<dept>/` 与 `docs/en/mapping/<dept>/`（或对应部门分片文件），独立专题笔记放入 `docs/topics/<dept>/`（与 `docs/en/topics/<dept>/`），并在 `Main.lean` 按需追加算例输出；无需在专题 PR 中手改 `CnLaw.lean`、`CnLaw/AxiomAudit.lean`、`docs/{,en/}legal-mapping.md` 或 `docs/{,en/}README.md` 的专题笔记索引块（`<!-- topic-notes:start/end -->`）。若存在经严格证明的漏洞或规则盲区，将其登记入 `data/defect_findings/<shard>.json` 分片并运行 `python scripts/defect_findings.py --check`。
 5. **双语文档同步与全量核验**：
    - 新增研究发现与修法建议分别置于 `docs/findings-for-public.md`、`docs/amendment-proposals.md` 及英文版的 `<!-- phase:v0.3 -->` 分区；一、二期归档报告以 `v0.2.0` 标签为基准不可修改。
@@ -141,7 +141,7 @@ git worktree add --detach "$scratch" "$snapshot" &&
    - 如修改了站点渲染的文档页面（`ROADMAP.md`、`CONTRIBUTING.md`、`developer-guide.md`、`maintainer-playbook.md`、`audit-log.md` 等），运行 `python scripts/build_site.py --exclude-phase3` 刷新对应 HTML；
    - 按第二节的全量验收流程安装 Z3 依赖，并在仓库根目录以本次变更的比较基线运行 `python scripts/verify_all.py --base "<base-ref>"`。
 
-### 路径 B：第三阶段批量流水线开发约束（M3.1–M3.6）
+### 路径 B：第三阶段批量流水线开发约束（M3.1–M3.8）
 
 - **专题 PR（零全局热点冲突）**：新增 `CnLaw/Semantics/<Dept>/...` 模块及分片映射（推荐写入 `docs/mapping/<dept>/<topic>.md` 与 `docs/en/mapping/<dept>/<topic>.md`，或对应的 `docs/mapping/<dept>.md`）、新增语料分片 `corpus/manifest.d/<id>.json`（配套 `python scripts/build_skeleton.py --only <id>`）与专题笔记 `docs/{,en/}topics/<dept>/<topic>.md` 即可，**无需**手工编辑 `CnLaw.lean`、`CnLaw/AxiomAudit.lean`、`corpus/manifest.json`、全局骨架聚合产物、`docs/{,en/}legal-mapping.md`、`docs/{,en/}README.md` 自动索引块、`site/{,en/}research/phase-3.html`，也无需改写双语 README、STATUS 与门户首页的统计块。按第二节安装 Z3 依赖，并在仓库根目录以专题 PR 的比较基线运行 `python scripts/verify_all.py --base "<base-ref>"` 完成全量验收；合入 `main` 后，自动化流水线统一刷新全部自动生成文件。
 
