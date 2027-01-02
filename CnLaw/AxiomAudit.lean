@@ -576,6 +576,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Cursor.inheritedDistributiveClauseScopes_threePlain
 #print axioms CnLaw.Syntax.Static.Cursor.inheritedDistributiveClauseScopes_verbalParent
 #print axioms CnLaw.Syntax.Static.Cursor.predicateContentFor_none_fromWalk
+#print axioms CnLaw.Syntax.Static.Cursor.predicateContentFor_none_projected
 #print axioms CnLaw.Syntax.Static.Cursor.predicationFor_default
 #print axioms CnLaw.Syntax.Static.Cursor.predicativeLeaf_fromVerb
 #print axioms CnLaw.Syntax.Static.predicateWalkStep_conditionChoice
@@ -586,6 +587,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.predicateWalk_fromDone
 #print axioms CnLaw.Syntax.Static.predicateWalk_fromNext
 -- CnLaw.Kernel.Syntax.Tree.Proof.SourceEvidence
+#print axioms CnLaw.Syntax.Static.CheckedCoordinates.lookupAt
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_checkedLocalRecords
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_checkedTemplatePoints
 #print axioms CnLaw.Syntax.Static.Corpus.registryFor_selectedPoint
@@ -594,16 +596,22 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Cursor.annotationFromNoMeaning
 #print axioms CnLaw.Syntax.Static.Cursor.auxiliaryAbsentFromCategory
 #print axioms CnLaw.Syntax.Static.Cursor.auxiliaryAbsentFromKnownCategory
+#print axioms CnLaw.Syntax.Static.Cursor.options_eq_of_ids
 #print axioms CnLaw.Syntax.Static.Cursor.parentAbsentFromIndex
 #print axioms CnLaw.Syntax.Static.Cursor.parentFromIndex
 #print axioms CnLaw.Syntax.Static.Index.CheckedSparseRows.aliasReferenceAt
+#print axioms CnLaw.Syntax.Static.Index.CheckedSparseRows.cursorAt_id
 #print axioms CnLaw.Syntax.Static.Index.CheckedSparseRows.directObjectAt
 #print axioms CnLaw.Syntax.Static.Index.CheckedSparseRows.directReferenceAt
 #print axioms CnLaw.Syntax.Static.Index.CheckedSparseRows.locatedAt
 #print axioms CnLaw.Syntax.Static.Index.CheckedSparseRows.lookupAt
 #print axioms CnLaw.Syntax.Static.Index.CheckedSparseRows.project
 #print axioms CnLaw.Syntax.Static.Index.CheckedSparseRows.single
+#print axioms CnLaw.Syntax.Static.RawNamedPoint.certified
+#print axioms CnLaw.Syntax.Static.RawNamedPoint.hitExact
 #print axioms CnLaw.Syntax.Static.Selected.cursors_fromProjection
+#print axioms CnLaw.Syntax.Static.exceptOkGet
+#print axioms CnLaw.Syntax.Static.exceptOkOfToOption
 -- CnLaw.Kernel.Syntax.Tree.Qualification
 #print axioms CnLaw.Syntax.Static.AscribedAction.conclusion_status
 #print axioms CnLaw.Syntax.Static.AscribedStatutoryConduct.fulfilled_iff
@@ -625,9 +633,12 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.StatutoryDemand.established_iff
 -- CnLaw.Kernel.Syntax.Tree.Quantity
 #print axioms CnLaw.Syntax.Static.BoundedQuantity.contains_inclusive
+#print axioms CnLaw.Syntax.Static.Cursor.boundedQuantity_exactFromComponents
 #print axioms CnLaw.Syntax.Static.Cursor.boundedQuantity_fromComponents
+#print axioms CnLaw.Syntax.Static.Cursor.boundedQuantity_projectedFromExact
 #print axioms CnLaw.Syntax.Static.Cursor.measure_fromComponents
 #print axioms CnLaw.Syntax.Static.Cursor.measuredBound_fromComponents
+#print axioms CnLaw.Syntax.Static.Cursor.measuredBound_fromDirectParts
 #print axioms CnLaw.Syntax.Static.MemberBound.with_basis
 #print axioms CnLaw.Syntax.Static.MemberBound.with_basisFor
 -- CnLaw.Kernel.Syntax.Tree.Reading
@@ -4637,6 +4648,42 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.FixedFine.WaterOutlet.both_pending
 #print axioms CnLaw.Semantics.FixedFine.WaterOutlet.disagreement_iff
 #print axioms CnLaw.Semantics.FixedFine.WaterOutlet.proposal_difference_iff
+-- CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.Compatibility
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.Compatibility.any_route_exact
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.Compatibility.both_route_exact
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.Compatibility.metadata_available
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.Compatibility.metadata_get_status
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.Compatibility.metadata_status
+-- CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.SourceCertificate
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceCertificate.selectedPoint
+-- CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.SourceFormula
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceFormula.actualSelectedHits
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceFormula.locationNames
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceFormula.selectedBaselineCoordinates
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceFormula.selectedBaselineInputs
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceFormula.selectedGroupingAuthentication
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceFormula.selectedGroupingDeclaration
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceFormula.selectedGroupingPlans
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceFormula.selectedLocatedFormula
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceFormula.selectedMathematicalProgram
+-- CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.SourceQuantities
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.lowerAmount
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.lowerComparison
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.lowerUnit
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.mandatoryFine
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.mandatoryFineSelected
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.rosterKeys
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.rosterMethods
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.rosterSpecifications
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.rosterUnadopted
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.selectedFineBoundedQuantity
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.selectedFineConditionalBody
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.selectedFineConditionalResult
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.selectedFinePredicateContent
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.selectedFineQuantityConclusion
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.upperAmount
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.upperComparison
+#print axioms CnLaw.Semantics.FixedFine.WaterOutlet.SourceQuantities.upperUnit
 -- CnLaw.Semantics.Administrative.FoodSafety.AccidentsAndSupervision
 #print axioms CnLaw.Semantics.Administrative.FoodSafety.AccidentsAndSupervision.art102_emergency_plan_iff
 #print axioms CnLaw.Semantics.Administrative.FoodSafety.AccidentsAndSupervision.art106_accident_investigation_iff

@@ -13,6 +13,18 @@ No native_decide, axiom, new tree or new legal source lookup.
 namespace CnLaw.Syntax.Static
 open Lean Lean.Meta Lean.Elab Lean.Elab.Term
 
+/-- Transport success of an existing first-order projection to its original
+Except reader without reducing that reader again during constructor injection. -/
+theorem exceptOkOfToOption {A F : Type} (result : Except F A) (value : A)
+    (h : result.toOption = some value) : result = .ok value := by
+  cases result with
+  | error issue => simp [Except.toOption] at h
+  | ok actual => exact congrArg Except.ok (Option.some.inj h)
+
+theorem exceptOkGet {A F : Type} (result : Except F A)
+    (ready : result.toOption.isSome = true) : result = .ok (result.toOption.get ready) :=
+  exceptOkOfToOption result _ (Option.some_get ready).symm
+
 /-- The original complete indexed lookup, restricted to the requested ids.
 The result has exactly their order and length, and fails on an absent row. -/
 abbrev Index.sparseRowsAt (index : Index G V) (ids : List Nat) :
@@ -72,6 +84,31 @@ meta unsafe def checkedSparseRowsExpr (index ids : Expr) : TermElabM
     let ids ← instantiateMVars (← elabTermEnsuringType stx[3] (toTypeExpr (List Nat)))
     return (← checkedSparseRowsExpr index ids).2
 
+
+/-- A closed discovery supplies literal coordinates only after the original
+source query is checked. Consumers project the literal list without
+normalizing its originating index in each declaration. -/
+abbrev CheckedCoordinates (query : Option (List Nat)) :=
+  { ids : List Nat // query = some ids }
+
+def checkedCoordinates (query : Option (List Nat)) (ids : List Nat)
+    (actual : query = some ids) : CheckedCoordinates query := ⟨ids,actual⟩
+
+syntax (name := checkedCoordinatesTerm) "checked_coordinates% " term:max : term
+
+@[term_elab checkedCoordinatesTerm] meta unsafe def elabCheckedCoordinates : TermElab :=
+  fun stx _expected => do
+    let query ← elabTermEnsuringType stx[1] (toTypeExpr (Option (List Nat)))
+    Term.synthesizeSyntheticMVarsNoPostponing
+    let query ← instantiateMVars query
+    if query.hasFVar || query.hasMVar then
+      throwError "coordinate certificate requires a closed original source query (fvar={query.hasFVar}, mvar={query.hasMVar})"
+    let some ids ← evalExpr (Option (List Nat))
+        (toTypeExpr (Option (List Nat))) query |
+      throwError "source coordinate discovery is incomplete"
+    let rhs := toExpr (some ids)
+    let proof ← mkEqRefl rhs
+    return mkAppN (Lean.mkConst ``checkedCoordinates) #[query,toExpr ids,proof]
 
 /-- The full exact row certificate also authenticates any projection of
 the same rows. No second sparse source representation or lookup. -/
@@ -137,6 +174,13 @@ private theorem mapM_lookupAt {A B : Type} (read : A → Option B)
         cases i with
         | zero => exact found
         | succ i => exact ih values tail i
+
+/-- Every projected name/coordinate still uses the original exact
+mapM query. There is no independent coordinate table. -/
+theorem CheckedCoordinates.lookupAt {A : Type} (keys : List A) (read : A → Option Nat)
+    (witness : CheckedCoordinates (keys.mapM read)) (i : Nat) :
+    (keys[i]?).bind read = witness.val[i]? :=
+  mapM_lookupAt read keys witness.val witness.property i
 
 theorem Index.CheckedSparseRows.lookupAt {index : Index G V} {ids : List Nat}
     (witness : index.CheckedSparseRows ids) (i : Nat) :
@@ -436,6 +480,83 @@ theorem Index.CheckedSparseRows.aliasReferenceAt {index : Index Label Bindings} 
     (c.field_fromLocated row located (fun r => r.row.grammar.references.filterMap fun link =>
       match link with | .exported term => some term | _ => none) _ noTerms) payloads bearing).trans reference
 
+/-- Coordinate projection of a checked batch cursor. No source-record
+proof, literal payload or registry normalization is involved. -/
+theorem Index.CheckedSparseRows.cursorAt_id {index : Index Label Bindings} {ids : List Nat}
+    (rows : index.CheckedSparseRows ids) {E : Type} {db : Registry E} {key : ProvisionId}
+    (s : Selected db key) (same : s.record.tree.index = index)
+    (position id : Nat) (node : Occurrence Label Bindings)
+    (coordinate : ids[position]? = some id) (actual : rows.val[position]? = some node) :
+    (rows.cursorAt s same position id node coordinate actual).id = id := rfl
+
+/-- The actual selected index gives injective occurrence coordinates
+also for optional and ordered repeated participants. -/
+theorem Cursor.options_eq_of_ids {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} {left right : Option (Cursor s)}
+    (same : left.map (·.id) = right.map (·.id)) : left = right := by
+  cases left with
+  | none => cases right <;> simp_all
+  | some a =>
+    cases right with
+    | none => simp at same
+    | some b =>
+      exact congrArg some (a.eq_of_id b (Option.some.inj same))
+
+/-- A locally checked named row, prior to attachment to its selected registry.
+This is proof data for the existing Hit reader, not a legal model. -/
+structure RawNamedPoint (record : Record Label Bindings) (name : Lean.Name) where
+  id : Nat
+  node : Occurrence Label Bindings
+  bound : record.tree.index.named[name]? = some id
+  located : record.tree.index.nodes[id]? = some node
+
+def rawNamedPoint (record : Record Label Bindings) (name : Lean.Name)
+    (present : (record.tree.index.named[name]?).isSome = true)
+    (located : (record.tree.index.nodes[(record.tree.index.named[name]?).get present]?).isSome = true) :
+    RawNamedPoint record name :=
+  ⟨_,_,(Option.some_get present).symm,(Option.some_get located).symm⟩
+
+/-- Reuse one checked named-coordinate roster and its exact sparse rows.
+The existing named point retains both ordinary source-index equalities;
+neither a caller-provided coordinate nor a foreign row can substitute. -/
+def RawNamedPoint.fromReceipts (record : Record Label Bindings) (names : List Lean.Name)
+    (coordinates : CheckedCoordinates (names.mapM (fun name => record.tree.index.named[name]?)))
+    (rows : record.tree.index.CheckedSparseRows coordinates.val)
+    (i : Nat) (name : Lean.Name) (nameAt : names[i]? = some name)
+    (present : (coordinates.val[i]?).isSome = true)
+    (ready : (rows.val[i]?).isSome = true) : RawNamedPoint record name := by
+  let id := (coordinates.val[i]?).get present
+  let node := (rows.val[i]?).get ready
+  have coordinate : coordinates.val[i]? = some id := (Option.some_get present).symm
+  have located : rows.val[i]? = some node := (Option.some_get ready).symm
+  have bound := CheckedCoordinates.lookupAt names
+    (fun name => record.tree.index.named[name]?) coordinates i
+  rw [nameAt] at bound
+  exact ⟨id,node,bound.trans coordinate,rows.locatedAt i id node coordinate located⟩
+
+def RawNamedPoint.attach {E : Type} {db : Registry E} {key : ProvisionId}
+    {record : Record Label Bindings} {name : Lean.Name} (p : RawNamedPoint record name)
+    (s : Selected db key) (recorded : s.record = record) : Hit s name :=
+  ⟨p.id,p.node,by rw [recorded]; exact p.bound,by rw [recorded]; exact p.located⟩
+
+theorem RawNamedPoint.certified {E : Type} {db : Registry E} {key : ProvisionId}
+    {record : Record Label Bindings} {name : Lean.Name} (p : RawNamedPoint record name)
+    (s : Selected db key) (recorded : s.record = record) :
+    ∃ hit, query s name = .ok hit ∧ hit = p.attach s recorded :=
+  ⟨p.attach s recorded,(p.attach s recorded).query_exact,rfl⟩
+
+/-- Named lookup and the actual selected node agree with this same checked local row. -/
+theorem RawNamedPoint.hitExact {E : Type} {db : Registry E} {key : ProvisionId}
+    {record : Record Label Bindings} {name : Lean.Name} (p : RawNamedPoint record name)
+    {s : Selected db key} (recorded : s.record = record) (hit : Hit s name) :
+    hit.id = p.id ∧ hit.node = p.node := by
+  have bound := hit.bound
+  rw [recorded,p.bound] at bound
+  have identity := (Option.some.inj bound).symm
+  have located := hit.located
+  rw [recorded,identity,p.located] at located
+  exact ⟨identity,(Option.some.inj located).symm⟩
+
 theorem Cursor.parentFromIndex {E : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} (index : Index Label Bindings) (same : s.record.tree.index = index)
     (child parent : Cursor s)
@@ -498,7 +619,9 @@ open Lean Lean.Meta Lean.Elab Lean.Elab.Term
 -- All generated terms are ordinary applications of the same checked
 -- cursor and original source-reader lemmas. This helper is proof tooling,
 -- not an executable legal evaluator.
-private def fieldReceipt (cursor node : Expr) (field : Syntax) (expected : Expr) :
+/-- Authenticate one literal row projection through the existing selected
+cursor's located proof. This does not run a source reader. -/
+def sourceFieldReceipt (cursor node : Expr) (field : Syntax) (expected : Expr) :
     TermElabM Expr := do
   let projectionType := Expr.forallE `row (← inferType node) (← inferType expected) .default
   let projection ← elabTermEnsuringType field (some projectionType)
@@ -521,8 +644,26 @@ meta unsafe def sourceCursorRoster (index ids selected same : Expr) :
     TermElabM (List (Nat × Occurrence Label Bindings × Expr)) := do
   let index ← instantiateMVars index
   let ids ← instantiateMVars ids
-  let (rows,witness) ← checkedSparseRowsExpr index ids
+  if index.hasFVar || ids.hasFVar || index.hasMVar || ids.hasMVar then
+    throwError "sparse witness requires a closed actual index and coordinate list"
   let actualIds ← evalExpr (List Nat) (toTypeExpr (List Nat)) ids
+  let literalIds := toExpr actualIds
+  -- As in the original predicate/quantity discovery, hydrate only the
+  -- literal coordinate roster. The caller's closed expression is proved
+  -- equal once, not unfolded during every cursorAt argument unification.
+  let (rows,witness) ← checkedSparseRowsExpr index literalIds
+  let witness ← if ids == literalIds then pure witness else do
+    let coordinateType ← mkEq ids literalIds
+    let checked ← Term.withoutErrToSorry <|
+      elabTermEnsuringType (← `(by decide +kernel)) (some coordinateType)
+    Term.synthesizeSyntheticMVarsNoPostponing
+    let checked ← instantiateMVars checked
+    if checked.hasMVar || checked.hasSorry then throwError "unproved original sparse coordinate roster"
+    -- Keep that equality as a checked application argument. The witness
+    -- type stays literal; an incorrect evaluator result cannot be accepted.
+    let guarded ← withLocalDeclD `originalCoordinates coordinateType fun equality =>
+      mkLambdaFVars #[equality] witness (usedOnly := false)
+    pure (mkApp guarded checked)
   unless rows.length == actualIds.length && decide actualIds.Nodup do
     throwError "invalid checked source coordinate roster"
   let mut points := []
@@ -593,23 +734,23 @@ meta unsafe def sourceGeometryReceipts (index same : Expr)
       #[parentProjection,coordinates,parentRows,parentExact,toExpr position,toExpr id,toExpr actualParent,
         ← mkEqRefl (toExpr (some id)),← mkEqRefl (toExpr (some actualParent))]
     let node := toExpr row
-    let category ← fieldReceipt cursor node
+    let category ← sourceFieldReceipt cursor node
       (← `(fun r : Occurrence Label Bindings => r.row.grammar.category)) (toExpr row.row.grammar.category)
-    let dependency ← fieldReceipt cursor node
+    let dependency ← sourceFieldReceipt cursor node
       (← `(fun r : Occurrence Label Bindings => r.row.grammar.dependency)) (toExpr row.row.grammar.dependency)
-    let adjunction ← fieldReceipt cursor node
+    let adjunction ← sourceFieldReceipt cursor node
       (← `(fun r : Occurrence Label Bindings => r.row.grammar.adjunction)) (toExpr row.row.grammar.adjunction)
-    let controller ← fieldReceipt cursor node
+    let controller ← sourceFieldReceipt cursor node
       (← `(fun r : Occurrence Label Bindings => r.row.grammar.details.controlledSubjectFrom))
       (toExpr row.row.grammar.details.controlledSubjectFrom)
-    let terminal ← fieldReceipt cursor node
+    let terminal ← sourceFieldReceipt cursor node
       (← `(fun r : Occurrence Label Bindings => r.children)) (toExpr row.children)
-    let declared ← fieldReceipt cursor node
+    let declared ← sourceFieldReceipt cursor node
       (← `(fun r : Occurrence Label Bindings => r.row.value.isSome)) (toExpr row.row.value.isSome)
     facts := facts ++ #[category,dependency,adjunction,controller,terminal,declared]
     let aliases := row.row.grammar.references.filterMap fun link => match link with
       | .alias name _ _ => some name | _ => none
-    let aliasProof ← fieldReceipt cursor node
+    let aliasProof ← sourceFieldReceipt cursor node
       (← `(fun r : Occurrence Label Bindings => r.row.grammar.references.filterMap
         fun link => match link with | .alias name _ _ => some name | _ => none)) (toExpr aliases)
     facts := facts.push aliasProof
@@ -634,12 +775,12 @@ meta unsafe def sourceGeometryReceipts (index same : Expr)
     if aliases.isEmpty then
       match row.row.value with
       | none =>
-        let absentAliases ← fieldReceipt cursor node
+        let absentAliases ← sourceFieldReceipt cursor node
           (← `(fun r : Occurrence Label Bindings => r.row.grammar.references.any
             fun link => match link with | .alias .. => true | _ => false)) (toExpr false)
         facts := facts.push (← mkAppM ``Cursor.annotationAbsent #[cursor,declared,absentAliases])
       | some [value] =>
-        let direct ← fieldReceipt cursor node
+        let direct ← sourceFieldReceipt cursor node
           (← `(fun r : Occurrence Label Bindings => r.row.value)) (toExpr (some [value]))
         let head ← mkAppM ``Cursor.head_fromDirect #[cursor,declared]
         let payload ← mkAppM ``Cursor.semanticPayloads_fromDirect

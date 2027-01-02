@@ -166,4 +166,22 @@ theorem generatedSourceRole {db : Registry Bool} {key : ProvisionId} (s : Select
 
 #print axioms generatedSourceRole
 
+
+-- A previously authenticated arbitrary cursor is not required to reduce to
+-- the generated cursor constructor. It must have the same selected source
+-- and exact coordinate, and the actual payload and role remain checked.
+theorem generatedAnchoredSourceRole {db : Registry Bool} {key : ProvisionId}
+    (s : Selected db key) (same : s.record.tree.index = rolePrepared.index)
+    (cursor other : Cursor s) (coordinate : cursor.id = 0) :
+    Cursor.roleMeaningsIn [cursor] .advmod (fun _ => true) = .ok [(cursor,markerBinding)] := by
+  fail_if_success
+    have bad : Cursor.roleMeaningsIn [other] .advmod (fun _ => true) = .ok [(other,markerBinding)] :=
+      assemble_source_fact_at rolePrepared.index, [0,1,2], s, same, (fun _ => true), other, coordinate
+  fail_if_success
+    have bad : Cursor.roleMeaningsIn [cursor] .obj (fun _ => true) = .ok [(cursor,markerBinding)] :=
+      assemble_source_fact_at rolePrepared.index, [0,1,2], s, same, (fun _ => true), cursor, coordinate
+  exact assemble_source_fact_at rolePrepared.index, [0,1,2], s, same, (fun _ => true), cursor, coordinate
+
+#print axioms generatedAnchoredSourceRole
+
 end CnLaw.Syntax.Static.SparseWitnessChecks

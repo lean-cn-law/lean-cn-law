@@ -93,11 +93,6 @@ theorem actualCitizenRecords :
   exact ⟨db,built,ref,corpus,sourceCorpus,oldCorpus,
     fun edition => ⟨records edition,sourceRecords edition,oldRecords edition⟩⟩
 
-private theorem checkedGet {A F : Type} (result : Except F A)
-    (ready : result.toOption.isSome = true) :
-    result = .ok (result.toOption.get ready) := by
-  cases result <;> simp [Except.toOption] at ready ⊢
-
 -- Certify each local raw source read once, before introducing any dependent
 -- registry/selected value. Its exact successful read is then reused.
 private theorem definitionReady : (localRecord citizenKey .amended2018).toOption.isSome = true := by
@@ -111,9 +106,9 @@ private def originRecord : Record Label Bindings :=
   (localRecord citizenOrigin .amended2018).toOption.get originReady
 
 private theorem definitionRecordExact : localRecord citizenKey .amended2018 = .ok definitionRecord :=
-  checkedGet _ definitionReady
+  exceptOkGet _ definitionReady
 private theorem originRecordExact : localRecord citizenOrigin .amended2018 = .ok originRecord :=
-  checkedGet _ originReady
+  exceptOkGet _ originReady
 
 private def currentRef := (articlePreparedWindows.referenceFor? .amended2018).get (by decide +kernel)
 private theorem currentRefExact : articlePreparedWindows.referenceFor? .amended2018 = some currentRef := by rfl
@@ -164,54 +159,20 @@ private theorem actualOldAtom :
       (fun n => (projectedModelDefinitions sources citizenOriginOld .amended2018 n).toOption)) =
       some [(citizenOriginOld,.atom definitionData.value)] := by decide +kernel
 
-private theorem exactOk {F A : Type} (result : Except F A) (value : A)
-    (h : result.toOption = some value) : result = .ok value := by
-  cases result with
-  | error issue => simp [Except.toOption] at h
-  | ok actual => exact congrArg Except.ok (Option.some.inj h)
-
 private theorem citizenBearing :
     (definitionData.value.identity.isSome || definitionData.value.referent.isSome) = true := by
   decide +kernel
 private theorem citizenReference : payloadReference definitionData.value = .ok (.object citizenIdentity) :=
-  exactOk _ _ (by decide +kernel)
+  exceptOkOfToOption _ _ (by decide +kernel)
 
 private theorem actualTarget :
     targetsFromDeclarations first rest (fun _ _ _ => []) citizenKey .amended2018 written =
       .ok [(citizenOrigin,written)] := by
   rw [← projectedTargets_exact first rest (fun _ _ _ => []) citizenKey .amended2018 written geometry]
-  exact exactOk _ _ (by decide +kernel)
+  exact exceptOkOfToOption _ _ (by decide +kernel)
 
 -- Raw source point proofs are closed before the actual registry enters the
 -- proof. The checked ordinary Hit and term readers authenticate attachment.
-private theorem optionExact {A : Type} (value : Option A) (ready : value.isSome = true) :
-    value = some (value.get ready) := by
-  cases value with
-  | none => simp at ready
-  | some value => rfl
-
-private structure RawNamedPoint (record : Record Label Bindings) (name : Lean.Name) where
-  id : Nat
-  node : Occurrence Label Bindings
-  bound : record.tree.index.named[name]? = some id
-  located : record.tree.index.nodes[id]? = some node
-
-private def rawNamedPoint (record : Record Label Bindings) (name : Lean.Name)
-    (present : (record.tree.index.named[name]?).isSome = true)
-    (located : (record.tree.index.nodes[(record.tree.index.named[name]?).get present]?).isSome = true) :
-    RawNamedPoint record name :=
-  ⟨_,_,optionExact _ present,optionExact _ located⟩
-
-private def RawNamedPoint.attach {db : Registry Edition} {key : ProvisionId}
-    {record : Record Label Bindings} {name : Lean.Name} (p : RawNamedPoint record name)
-    (s : Selected db key) (recorded : s.record = record) : Hit s name :=
-  ⟨p.id,p.node,by rw [recorded]; exact p.bound,by rw [recorded]; exact p.located⟩
-
-private theorem RawNamedPoint.certified {db : Registry Edition} {key : ProvisionId}
-    {record : Record Label Bindings} {name : Lean.Name} (p : RawNamedPoint record name)
-    (s : Selected db key) (recorded : s.record = record) :
-    ∃ hit, query s name = .ok hit ∧ hit = p.attach s recorded :=
-  ⟨p.attach s recorded,(p.attach s recorded).query_exact,rfl⟩
 
 private theorem contiguousCertified {db : Registry Edition} {key : ProvisionId}
     (s : Selected db key) (name : Lean.Name) (c : Cursor s)
@@ -223,12 +184,23 @@ private theorem contiguousCertified {db : Registry Edition} {key : ProvisionId}
   ⟨TermOccurrence.checkedContiguous s name c unique declared noSegments,
     s.term_checkedContiguous name c unique declared noSegments,rfl⟩
 
-private def rootPoint := rawNamedPoint definitionRecord `defineCitizenship
-  (by decide +kernel) (by decide +kernel)
-private def kindPoint := rawNamedPoint definitionRecord `defineCitizenship.definitionKind
-  (by decide +kernel) (by decide +kernel)
-private def citizenPoint := rawNamedPoint definitionRecord `defineCitizenship.citizenClass
-  (by decide +kernel) (by decide +kernel)
+-- One actual named-roster receipt for all three selected source hits.
+private def definitionNames : List Lean.Name :=
+  [`defineCitizenship,`defineCitizenship.definitionKind,`defineCitizenship.citizenClass]
+private def definitionCoordinates :
+    CheckedCoordinates (definitionNames.mapM (fun name => definitionRecord.tree.index.named[name]?)) :=
+  checked_coordinates% (definitionNames.mapM (fun name => definitionRecord.tree.index.named[name]?))
+private def definitionRows : definitionRecord.tree.index.CheckedSparseRows definitionCoordinates.val :=
+  checked_sparse_rows% definitionRecord.tree.index at definitionCoordinates.val
+
+private def definitionPoint (i : Nat) (name : Lean.Name) (position : definitionNames[i]? = some name)
+    (present : (definitionCoordinates.val[i]?).isSome = true)
+    (ready : (definitionRows.val[i]?).isSome = true) :=
+  RawNamedPoint.fromReceipts definitionRecord definitionNames definitionCoordinates definitionRows
+    i name position present ready
+private def rootPoint := definitionPoint 0 `defineCitizenship rfl (by decide +kernel) (by decide +kernel)
+private def kindPoint := definitionPoint 1 `defineCitizenship.definitionKind rfl (by decide +kernel) (by decide +kernel)
+private def citizenPoint := definitionPoint 2 `defineCitizenship.citizenClass rfl (by decide +kernel) (by decide +kernel)
 
 private def originId : Nat :=
   ((originRecord.tree.index.terms[written]?).get (by decide +kernel)).head!
@@ -238,7 +210,7 @@ private theorem originNodeReady : (originRecord.tree.index.nodes[originId]?).isS
   decide +kernel
 private def originNode := (originRecord.tree.index.nodes[originId]?).get originNodeReady
 private theorem originNodeExact : originRecord.tree.index.nodes[originId]? = some originNode :=
-  optionExact _ originNodeReady
+  (Option.some_get originNodeReady).symm
 private theorem originDeclared : written ∈ originNode.row.exports := by decide +kernel
 private theorem originNoSegments : originNode.row.grammar.segments.filter (·.1 == written) = [] := by
   decide +kernel

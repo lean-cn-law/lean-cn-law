@@ -177,6 +177,7 @@ import CnLaw.Kernel.Syntax.Tree.PurposeObservation
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Kernel.Syntax.Tree.QualifiedOwner
 import CnLaw.Kernel.Syntax.Tree.Quantity
+import CnLaw.Kernel.Syntax.Tree.Quantity.ProofAssembly
 import CnLaw.Kernel.Syntax.Tree.Reading
 import CnLaw.Kernel.Syntax.Tree.ReflexiveRight
 import CnLaw.Kernel.Syntax.Tree.Relation
@@ -592,7 +593,11 @@ import CnLaw.Semantics.Administrative.FixedFines.Economic
 import CnLaw.Semantics.Administrative.FixedFines.Social
 import CnLaw.Semantics.Administrative.FixedFines.WaterOutlet
 import CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.Article67
+import CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.Compatibility
 import CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.Editions
+import CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.SourceCertificate
+import CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.SourceFormula
+import CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.SourceQuantities
 import CnLaw.Semantics.Administrative.FoodSafety.AccidentsAndSupervision
 import CnLaw.Semantics.Administrative.FoodSafety.CateringChecks
 import CnLaw.Semantics.Administrative.FoodSafety.ConsumerRecourse

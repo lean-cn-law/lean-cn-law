@@ -900,6 +900,42 @@ theorem Cursor.predicateContentFor_none_fromWalk (verb : Cursor s)
   simp [Cursor.predicateContentFor,Selected.predicateAttachment,predicatePath,leaf,
     walk,uncontrolled,pureOk,bind,Except.bind] <;> rfl
 
+/-- Project a checked completed walk to public source coordinates before
+exposing it to the proof caller. Private step/result expressions are
+transported only on abstract parameters; all original participant, modal,
+modifier and role positions remain exact. -/
+theorem Cursor.predicateContentFor_none_projected
+    {source : Cursor s} {result : PredicatePathResult s} {fuel : Nat}
+    (walk : predicateWalk source none true none true fuel
+      ⟨source,none,none,none,[],[],[]⟩ = .ok result)
+    (target : Cursor s) (coordinate : source.id = target.id)
+    (room : s.record.tree.index.nodes.size - target.id = fuel)
+    (leaf : target.predicativeLeaf = true) (uncontrolled : result.controller = none)
+    (subject object modal : Option Nat) (distributed obliques roles : List Nat)
+    (subjectExact : result.subject.map (·.id) = subject)
+    (objectExact : result.object.map (·.id) = object)
+    (modalExact : result.modal.map (·.id) = modal)
+    (distributedExact : result.distributed.map (·.id) = distributed)
+    (obliquesExact : result.obliques.map (·.id) = obliques)
+    (rolesExact : result.roleNodes.map (·.id) = roles) :
+    ∃ frame, target.predicateContentFor none = .ok frame ∧
+      frame.predicate = target ∧ frame.subject.map (·.id) = subject ∧
+      frame.object.map (·.id) = object ∧ frame.modal.map (·.id) = modal ∧
+      frame.distributed.map (·.id) = distributed ∧ frame.obliques.map (·.id) = obliques ∧
+      frame.roleNodes.map (·.id) = roles := by
+  have equal := source.eq_of_id target coordinate
+  subst target
+  rw [← room] at walk
+  obtain ⟨frame,read,pred,sub,obj,modal',distributed',obliques',roles'⟩ :=
+    source.predicateContentFor_none_fromWalk result leaf walk uncontrolled
+  refine ⟨frame,read,pred,?_,?_,?_,?_,?_,?_⟩
+  · rw [sub]; exact subjectExact
+  · rw [obj]; exact objectExact
+  · rw [modal']; exact modalExact
+  · rw [distributed']; exact distributedExact
+  · rw [obliques']; exact obliquesExact
+  · rw [roles']; exact rolesExact
+
 /-- A predicate uses the actual role nodes already selected by predicatePath. -/
 def PredicateContent.roleMeanings (frame : PredicateContent s) (role : UD.DepRel)
     (accept : SourceAtomicMeaning → Bool) : Except Failure (List (Cursor s × SourcePayloadBinding)) :=

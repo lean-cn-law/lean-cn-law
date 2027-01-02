@@ -124,6 +124,61 @@ theorem Cursor.measuredBound_fromComponents (phrase operator measure : Cursor s)
   simp [Cursor.measuredBound,comparisonExact,children,measuredChild,measureCategory,
     measureDependency,actualMeasure,pureOk,bind,Except.bind] <;> rfl
 
+omit [DecidableEq E] in
+/-- Compose the original paired measurement and comparison reader from
+actual direct source children, retaining either printed comparison order.
+The scale, amount and operator are arbitrary typed source payloads. -/
+theorem Cursor.measuredBound_fromDirectParts
+    (phrase operator measure number unit : Cursor s) (parts : List (Cursor s))
+    (amount : Nat) (scale : CnLaw.Quantitative.Unit) (operation : Comparison)
+    (children : phrase.children = some parts)
+    (order : parts = [measure,operator] ∨ parts = [operator,measure])
+    (measureParts : measure.children = some [number,unit])
+    (numberCategory : number.node.row.grammar.category = .lex .NUM)
+    (numberDependency : number.node.row.grammar.dependency = some .nummod)
+    (unitDependency : unit.node.row.grammar.dependency = none)
+    (numberTerminal : number.node.children = [])
+    (unitTerminal : unit.node.children = [])
+    (measureCategory : measure.node.row.grammar.category = .lex .NUM)
+    (measureDependency : measure.node.row.grammar.dependency = none)
+    (operatorTerminal : operator.node.children = [])
+    (operatorDependency : operator.node.row.grammar.dependency = none)
+    (operatorCategory : operator.node.row.grammar.category = .lex .VERB ∨
+      operator.node.row.grammar.category = .lex .ADJ)
+    (distinct : measure.id ≠ operator.id)
+    (numberBinding unitBinding operatorBinding : SourcePayloadBinding)
+    (numberBound : number.bound = .ok numberBinding)
+    (unitBound : unit.bound = .ok unitBinding)
+    (operatorBound : operator.bound = .ok operatorBinding)
+    (numberMeaning : numberBinding.meaning = some (.quantityMagnitude amount))
+    (unitMeaning : unitBinding.meaning = some (.quantityUnit scale))
+    (operatorMeaning : operatorBinding.meaning = some (.numericComparison operation)) :
+    phrase.measuredBound = .ok ⟨phrase,operator,operation,⟨number,unit,amount,scale⟩⟩ := by
+  have pair := measure.numberUnitPair_fromChildren number unit measureParts
+    numberCategory numberDependency unitDependency numberTerminal unitTerminal
+  obtain ⟨limit,measured,n,u,a,q⟩ := measure.measure_fromComponents number unit amount scale
+    pair numberBinding unitBinding numberBound unitBound numberMeaning unitMeaning
+  have limitExact : limit = ⟨number,unit,amount,scale⟩ := by
+    cases limit
+    simp_all
+  have markerSelected : parts.filter (fun part =>
+      let g := part.node.row.grammar
+      part.node.children.isEmpty && g.dependency.isNone &&
+        [PhraseStructure.Cat.lex .VERB,.lex .ADJ].contains g.category) = [operator] := by
+    rcases order with order | order <;> rcases operatorCategory with category | category <;>
+      simp [order,measureCategory,operatorTerminal,operatorDependency,category]
+  have measuredSelected : parts.filter (·.id != operator.id) = [measure] := by
+    rcases order with order | order <;> simp [order,distinct]
+  obtain ⟨bound,built,p,o,k,l⟩ :=
+    phrase.measuredBound_fromComponents operator measure parts operation operatorBinding limit
+      children markerSelected operatorBound operatorMeaning measuredSelected
+      measureCategory measureDependency measured
+  have boundExact : bound = ⟨phrase,operator,operation,⟨number,unit,amount,scale⟩⟩ := by
+    cases bound
+    simp_all
+  rw [boundExact] at built
+  exact built
+
 /-- An actual lower and upper quantity bound on one source nominal.
 Open-ended, competing, or differently measured constraints are not a band. -/
 structure BoundedQuantity (s : Selected db key) where
@@ -183,6 +238,58 @@ theorem Cursor.boundedQuantity_fromComponents (nominal head : Cursor s)
     simp only [lowerKind,upperKind] at intervalOk <;>
     simp only [Cursor.boundedQuantity,spine,measured,lowerKind,upperKind,
       pureOk,bind,Except.bind,intervalOk,ite_true,actualObject] <;> rfl
+
+/-- The original bound certificate has an exact constructed public band.
+This projection permits proof tooling to compose one checked measurement
+with another without normalizing either concrete source tree. -/
+theorem Cursor.boundedQuantity_exactFromComponents (nominal head : Cursor s)
+    (parts : List (Cursor s)) (lower upper : MeasuredBound s) (identity : ObjectId)
+    (spine : nominal.nominalWithDependents (· == .nummod) true = .ok (head,parts))
+    (measurements : parts.mapM Cursor.measuredBound = .ok [lower,upper] ∨
+      parts.mapM Cursor.measuredBound = .ok [upper,lower])
+    (lowerOperation : lower.operation = .ge ∨ lower.operation = .gt)
+    (upperOperation : upper.operation = .le ∨ upper.operation = .lt)
+    (sameScale : lower.limit.scale = upper.limit.scale)
+    (ordered : lower.limit.amount ≤ upper.limit.amount)
+    (nonempty : lower.limit.amount ≠ upper.limit.amount ∨
+      (lower.operation = .ge ∧ upper.operation = .le))
+    (actualObject : head.objectId = .ok identity) :
+    nominal.boundedQuantity = .ok ⟨nominal,⟨head.id,identity⟩,lower,upper⟩ := by
+  obtain ⟨band,built,n,t,l,u⟩ := nominal.boundedQuantity_fromComponents head parts lower upper identity
+    spine measurements lowerOperation upperOperation sameScale ordered nonempty actualObject
+  have exactBand : band = ⟨nominal,⟨head.id,identity⟩,lower,upper⟩ := by
+    cases band
+    simp_all
+  rw [exactBand] at built
+  exact built
+
+/-- Keep the exact original band read while projecting only the public
+source identity, operators, amounts and scales. The selected anchor may
+have been hydrated by another proof roster of the same record. -/
+theorem Cursor.boundedQuantity_projectedFromExact (nominal target head : Cursor s)
+    (lower upper : MeasuredBound s) (identity : ObjectId) (sourceId targetId : Nat)
+    (sourceExact : nominal.id = sourceId) (targetExact : target.id = targetId)
+    (sameId : sourceId = targetId)
+    (read : nominal.boundedQuantity = .ok ⟨nominal,⟨head.id,identity⟩,lower,upper⟩)
+    (loOp hiOp : Comparison) (loAmount hiAmount : Nat) (loUnit hiUnit : CnLaw.Quantitative.Unit)
+    (loOperation : lower.operation = loOp) (hiOperation : upper.operation = hiOp)
+    (loMagnitude : lower.limit.amount = loAmount) (hiMagnitude : upper.limit.amount = hiAmount)
+    (loScale : lower.limit.scale = loUnit) (hiScale : upper.limit.scale = hiUnit)
+    (loOperator hiOperator loNumber hiNumber loUnitNode hiUnitNode : Nat)
+    (loOperatorExact : lower.operator.id = loOperator) (hiOperatorExact : upper.operator.id = hiOperator)
+    (loNumberExact : lower.limit.number.id = loNumber) (hiNumberExact : upper.limit.number.id = hiNumber)
+    (loUnitExact : lower.limit.unit.id = loUnitNode) (hiUnitExact : upper.limit.unit.id = hiUnitNode) :
+    ∃ band, target.boundedQuantity = .ok band ∧ band.nominal.id = targetId ∧
+      band.target.identity = identity ∧ band.lower.operation = loOp ∧ band.upper.operation = hiOp ∧
+      band.lower.limit.amount = loAmount ∧ band.upper.limit.amount = hiAmount ∧
+      band.lower.limit.scale = loUnit ∧ band.upper.limit.scale = hiUnit ∧
+      band.lower.operator.id = loOperator ∧ band.upper.operator.id = hiOperator ∧
+      band.lower.limit.number.id = loNumber ∧ band.upper.limit.number.id = hiNumber ∧
+      band.lower.limit.unit.id = loUnitNode ∧ band.upper.limit.unit.id = hiUnitNode := by
+  have same := nominal.eq_of_id target (sourceExact.trans (sameId.trans targetExact.symm))
+  subst target
+  exact ⟨_,read,targetExact,rfl,loOperation,hiOperation,loMagnitude,hiMagnitude,loScale,hiScale,
+    loOperatorExact,hiOperatorExact,loNumberExact,hiNumberExact,loUnitExact,hiUnitExact⟩
 
 /-- A rational observation in a declared source unit. The denominator is
 the actual measurement convention (e.g. 100 integer hundredths per unit),
