@@ -17,7 +17,7 @@ Article 299-1 of the Criminal Law provides: 侮辱、诽谤或者以其他方式
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Month bounds: 5 negated, 6 and 36 established, 37 negated.
 
 ## Questions for legal review
