@@ -17,7 +17,7 @@ Article 210 of the Criminal Law provides: stealing VAT special invoices or other
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → referral established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → referral established.
 
 ## Questions for legal review
 
