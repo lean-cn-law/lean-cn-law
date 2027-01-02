@@ -18,7 +18,7 @@ Article 104 of the Criminal Law provides: organizing, planning or carrying out a
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 - Month bounds: in the 120–180 tier, 119 negated, 120 and 180 established, 181 negated; in the 36–120 tier, 35 negated, 36 and 120 established, 121 negated; in the 6–36 tier, 5 negated, 6 and 36 established, 37 negated.
 
 ## Questions for legal review
