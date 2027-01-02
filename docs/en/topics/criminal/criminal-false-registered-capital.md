@@ -18,7 +18,7 @@ Article 158 of the Criminal Law provides: applying for company registration by u
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Fixed-term: 5 months negated, 6 and 36 months established, 37 negated.
 - Fine ratio: with falsely reported capital of 100,000 yuan (10,000,000 fen), 99,999 fen (0.99999%) negated, 100,000 fen (1%) established, 500,000 fen (5%) established, 500,001 fen (5.00001%) negated.
 
