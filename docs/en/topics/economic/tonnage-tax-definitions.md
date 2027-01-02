@@ -16,7 +16,7 @@ Article 21 of the Ship Tonnage Tax Law provides: 本法及所附《吨税税目�
 
 ## Examples and boundaries
 
-- Six-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Six-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
