@@ -17,7 +17,7 @@ Article 418 of the Criminal Law provides: state organ personnel who engage in fa
 
 ## Examples and boundaries
 
-- Alternative plus conjunction: either recruitment favouritism established with serious circumstances → established; both acts negated → negated; serious circumstances negated → negated; one act undetermined with the rest established → undetermined.
+- Alternative plus conjunction: where serious circumstances hold, at least one of the two acts established → established; serious circumstances negated or both acts negated → negated; where serious circumstances hold, one act undetermined and the other established → established, one act undetermined and the other negated → undetermined.
 - Month bounds: 5 negated, 6 and 36 established, 37 negated.
 
 ## Questions for legal review
