@@ -638,23 +638,6 @@ private def checkRetainedNominalCoverage : CommandElabM Unit := do
     unless directRetainedNominalCoordinator raw marker == expected do
       throwError "unexpected retained nominal coordination coverage"
 
-/-- Keep the actual parser controls at the same production compile gate.
-The inventory recognizes this one exact command, not arbitrary run_cmd.
-Each independent positive/negative control still runs in its original order. -/
-private def checkArticleLayerParserControls : CommandElabM Unit := do
-  checkInheritedFields
-  checkConditionCoordinatorCoverage
-  checkDeclaredReferenceCoverage
-  checkExplicitSourceSpellingCoverage
-  checkExplicitGeometryCoverage
-  checkCaseGeometryCoverage
-  checkGroupedConditionSuffixCoverage
-  checkScopedDelimiterCoverage
-  checkNominalGeometryCoverage
-  checkRetainedNominalCoverage
-
-run_cmd checkArticleLayerParserControls
-
 -- The same canonical registry ordinal map is used for source geometry.
 private abbrev GeometryScope := CnLaw.Edition.SourceAliases × CnLaw.Syntax.Static.Interval
 
@@ -742,7 +725,23 @@ private def checkRetainedGeometryCoverage : CommandElabM Unit := do
     unless retainedGeometryCoverage scope .missing root marker == expected do
       throwError "unexpected retained case geometry coverage"
 
-run_cmd checkRetainedGeometryCoverage
+/-- Keep the actual parser controls at the same production compile gate.
+The inventory recognizes this one exact command, not arbitrary run_cmd.
+Each independent positive/negative control still runs in its original order. -/
+private def checkArticleLayerParserControls : CommandElabM Unit := do
+  checkInheritedFields
+  checkConditionCoordinatorCoverage
+  checkDeclaredReferenceCoverage
+  checkExplicitSourceSpellingCoverage
+  checkExplicitGeometryCoverage
+  checkCaseGeometryCoverage
+  checkGroupedConditionSuffixCoverage
+  checkScopedDelimiterCoverage
+  checkNominalGeometryCoverage
+  checkRetainedNominalCoverage
+  checkRetainedGeometryCoverage
+
+run_cmd checkArticleLayerParserControls
 
 -- An authored spelling and POS alone is not a semantic binding.
 -- This is a finding list, not a proof of coverage or of rule consumption.
