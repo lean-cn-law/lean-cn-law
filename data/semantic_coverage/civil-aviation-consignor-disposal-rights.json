@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_024",
+    "article": "123",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.ConsignorDisposalRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.ConsignorDisposalRights.art123_consignor_disposal_right_iff"
+  }
+]
