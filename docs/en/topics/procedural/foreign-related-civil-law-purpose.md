@@ -16,7 +16,7 @@ Article 1 of the Law on the Application of Laws to Foreign-Related Civil Relatio
 
 ## Examples and boundaries
 
-- Holds when all three purposes hold; negated when any purpose is negated; undetermined when partly undetermined.
+- Holds when all three purposes hold; negated when any purpose is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
