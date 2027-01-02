@@ -17,8 +17,8 @@ Article 289 of the Criminal Law provides: gathering a crowd to “smash and loot
 
 ## Examples and boundaries
 
-- Sentence 1 two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → referral established.
-- Sentence 2 three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → referral established.
+- Sentence 1 two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → referral established.
+- Sentence 2 three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → referral established.
 
 ## Questions for legal review
 
