@@ -1,0 +1,104 @@
+[
+  {
+    "law_id": "cn_03_001",
+    "article": "533",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.FixedPriceAdjustment",
+    "theorem": "CnLaw.Semantics.FixedPriceAdjustment.hardship_substantive_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "533",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.FixedPriceAdjustment",
+    "theorem": "CnLaw.Semantics.FixedPriceAdjustment.hardship_judicial_route_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "533",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.FixedPriceAdjustment",
+    "theorem": "CnLaw.Semantics.FixedPriceAdjustment.commercial_risk_excludes_hardship"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "533",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.FixedPriceAdjustment",
+    "theorem": "CnLaw.Semantics.FixedPriceAdjustment.no_negotiation_failure_no_judicial_route"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "574",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod",
+    "theorem": "CnLaw.Semantics.PerformanceDepositExactPeriod.depositClaimExactModel_sound"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "574",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod",
+    "theorem": "CnLaw.Semantics.PerformanceDepositExactPeriod.depositClaimExactModel_invalid_date"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "574",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod",
+    "theorem": "CnLaw.Semantics.PerformanceDepositExactPeriod.depositClaimExactModel_final_unknown"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "574",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod",
+    "theorem": "CnLaw.Semantics.PerformanceDepositExactPeriod.depositClaimExactModel_leap_year_divergence"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "574",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod",
+    "theorem": "CnLaw.Semantics.PerformanceDepositExactPeriod.depositClaimExactModel_nonleap_century_divergence"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "574",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod",
+    "theorem": "CnLaw.Semantics.PerformanceDepositExactPeriod.depositClaimExactModel_may2029_rollover"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "574",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod",
+    "theorem": "CnLaw.Semantics.PerformanceDepositExactPeriod.depositClaimExactModel_missing_calendar"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "912",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.WarehouseUrgency",
+    "theorem": "CnLaw.Semantics.WarehouseUrgency.damage_kind_boundary"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "912",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.WarehouseUrgency",
+    "theorem": "CnLaw.Semantics.WarehouseUrgency.danger_boundary"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "912",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.WarehouseUrgency",
+    "theorem": "CnLaw.Semantics.WarehouseUrgency.no_danger_only_notice"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "912",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.WarehouseUrgency",
+    "theorem": "CnLaw.Semantics.WarehouseUrgency.ordinary_notice_boundary"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1140",
+    "module": "CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses",
+    "theorem": "CnLaw.Semantics.ScribedWillWitnesses.unqualified_scribe_rejected"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1140",
+    "module": "CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses",
+    "theorem": "CnLaw.Semantics.ScribedWillWitnesses.interested_scribe_rejected"
+  }
+]
