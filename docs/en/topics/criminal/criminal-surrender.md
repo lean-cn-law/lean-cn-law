@@ -20,7 +20,7 @@ Article 423 of the Criminal Law provides: paragraph 1 — fearing death on the b
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 - Exclusivity: when elements are established and serious circumstances are undetermined, both tiers are undetermined.
 - Month bounds: in the 36–120 tier, 35 negated, 36 and 120 established, 121 negated; in the 120–180 tier, 119 negated, 120 and 180 established, 181 negated.
 
