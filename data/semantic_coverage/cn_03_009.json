@@ -51,12 +51,6 @@
     "law_id": "cn_03_009",
     "article": "18",
     "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
-    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_extinguished_restitution"
-  },
-  {
-    "law_id": "cn_03_009",
-    "article": "18",
-    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
     "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_defective_restitution"
   },
   {
