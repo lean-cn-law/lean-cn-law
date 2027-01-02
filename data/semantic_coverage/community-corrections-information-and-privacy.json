@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "26",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.InformationAndPrivacy",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.InformationAndPrivacy.art26_understanding_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "26",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.InformationAndPrivacy",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.InformationAndPrivacy.art26_verification_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "26",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.InformationAndPrivacy",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.InformationAndPrivacy.art26_privacy_protection_iff"
+  }
+]
