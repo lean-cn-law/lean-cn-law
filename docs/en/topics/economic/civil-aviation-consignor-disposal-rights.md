@@ -20,7 +20,7 @@ Article 123 of the Civil Aviation Law provides for the consignor's right of disp
 
 ## Examples and boundaries
 
-- Conjunctive models: hold when all requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Conjunctive models: hold when all requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 - Paragraph 4: terminates where the consignee's rights begin and no exception applies; negated where any exception holds.
 
 ## Questions for legal review
