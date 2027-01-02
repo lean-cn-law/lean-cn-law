@@ -16,7 +16,7 @@ Article 24 of the Insurance Law provides that where, after assessment under Art.
 
 ## Examples and boundaries
 
-- Day 3 holds, day 4 negated; negated when any of assessment, liability, notice or reasons is negated; undetermined when partly undetermined.
+- Day 3 holds, day 4 negated; negated when any of assessment, liability, notice or reasons is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
