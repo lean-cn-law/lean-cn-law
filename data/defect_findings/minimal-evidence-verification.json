@@ -1,0 +1,63 @@
+{
+  "schema": "cnlaw.defect_findings_shard.v1",
+  "findings": [
+    {
+      "id": "cn_09_003_art71_minimal-evidence-verification",
+      "law_id": "cn_09_003",
+      "articles": [
+        71,
+        84
+      ],
+      "topic_class": "obligation_or_ambiguity_gap",
+      "priority": "standard",
+      "title_zh": "算法证据限定披露后，双方还能检验哪些事实？",
+      "summary_zh": "待人工复核的解释对照。依民事诉讼法第84条考察诉中保全，按民事证据规定第27条第三款，在符合保全目的时选择对持有人利益影响最小的措施。另查个人信息处理对个人权益的影响。两者可能需要权衡。执行后分别检查第23条载体、第27条保全笔录、鉴定时第34条材料质证及民事诉讼法第71条的出示、质证与保密。",
+      "counterexample_zh": "假设60分通过，争议项加5分。甲由57加至62，乙本为62且无加项。即使两份分数均真实，仍不能仅从分数判断去掉争议项是否改变决定。若只争是否通过，另交反事实差异又会超过本例设定的信息上限。",
+      "quote": "证据应当在法庭上出示，并由当事人互相质证。对涉及国家秘密、商业秘密和个人隐私的证据应当保密，需要在法庭出示的，不得在公开开庭时出示。\n在证据可能灭失或者以后难以取得的情况下，当事人可以在诉讼过程中向人民法院申请保全证据，人民法院也可以主动采取保全措施。",
+      "lean_file": "CnLaw/Findings/MinimalEvidenceVerification.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.MinimalEvidenceVerification.disclosure_possible_iff",
+        "CnLaw.Findings.MinimalEvidenceVerification.changed_iff",
+        "CnLaw.Findings.MinimalEvidenceVerification.score_insufficient",
+        "CnLaw.Findings.MinimalEvidenceVerification.report_iff",
+        "CnLaw.Findings.MinimalEvidenceVerification.scope_tests",
+        "CnLaw.Findings.MinimalEvidenceVerification.exact_scope",
+        "CnLaw.Findings.MinimalEvidenceVerification.ranking_needs_review",
+        "CnLaw.Findings.MinimalEvidenceVerification.combined_queries",
+        "CnLaw.Findings.MinimalEvidenceVerification.authentic_score_still_insufficient",
+        "CnLaw.Findings.MinimalEvidenceVerification.reviewed_iff",
+        "CnLaw.Findings.MinimalEvidenceVerification.reviewed_scope",
+        "CnLaw.Findings.MinimalEvidenceVerification.outcome_reveals_peer",
+        "CnLaw.Findings.MinimalEvidenceVerification.jointMinimum_iff",
+        "CnLaw.Findings.MinimalEvidenceVerification.jointMinimum_negated_iff",
+        "CnLaw.Findings.MinimalEvidenceVerification.jointMinimum_pending_iff",
+        "CnLaw.Findings.MinimalEvidenceVerification.unrelated_ignored",
+        "CnLaw.Findings.MinimalEvidenceVerification.tradeoff_iff",
+        "CnLaw.Findings.MinimalEvidenceVerification.split_minima",
+        "CnLaw.Findings.MinimalEvidenceVerification.sample_status",
+        "CnLaw.Findings.MinimalEvidenceVerification.local_query_tests",
+        "CnLaw.Findings.MinimalEvidenceVerification.trusted_environment_tests",
+        "CnLaw.Findings.MinimalEvidenceVerification.result_tests",
+        "CnLaw.Findings.MinimalEvidenceVerification.separate_limits",
+        "CnLaw.Findings.MinimalEvidenceVerification.procedure_tests",
+        "CnLaw.Findings.MinimalEvidenceVerification.copy_status",
+        "CnLaw.Findings.MinimalEvidenceVerification.personal_privacy_tests",
+        "CnLaw.Findings.MinimalEvidenceVerification.result_without_record",
+        "CnLaw.Findings.MinimalEvidenceVerification.appraisal_requires_examination",
+        "CnLaw.Findings.MinimalEvidenceVerification.appraisal_status",
+        "CnLaw.Findings.MinimalEvidenceVerification.comparison_domain_tests",
+        "CnLaw.Findings.MinimalEvidenceVerification.alternatives",
+        "CnLaw.Findings.MinimalEvidenceVerification.comparison_tests",
+        "CnLaw.Findings.MinimalEvidenceVerification.preservation_tests",
+        "CnLaw.Findings.MinimalEvidenceVerification.stages_independent",
+        "CnLaw.Findings.MinimalEvidenceVerification.execution_safeguards",
+        "CnLaw.Findings.MinimalEvidenceVerification.proposal_safeguards",
+        "CnLaw.Findings.MinimalEvidenceVerification.preservation_routes"
+      ],
+      "summary_en": "An interpretation for legal review. For preservation during litigation under Civil Procedure Law art. 84, art. 27(3) of the civil evidence provisions requires the least impact on the holder's interests consistent with the preservation purpose. The impact on individuals may rank the options differently. Verify the medium, preservation record and examination of appraisal materials under arts. 23, 27 and 34 as applicable, and presentation, challenge and confidentiality under Civil Procedure Law art. 71.",
+      "target_citation": "《中华人民共和国个人信息保护法》第6条",
+      "official_url": "https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm"
+    }
+  ],
+  "proof_links": []
+}
