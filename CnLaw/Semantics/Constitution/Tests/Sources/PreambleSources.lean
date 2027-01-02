@@ -190,8 +190,26 @@ private def wrongCalendarOrdinal (e : Edition) : Option Bool := do
 -- The source-local typed identities are concepts / act types, not facts that
 -- those acts occurred, or new authority / obligations. Check every exact selected
 -- occurrence in all six historical versions, including distinct policy revisions.
-private def conceptMarkersAt (e : Edition) : Option Nat := do
+-- Check every independent expected marker, but select each active logical
+-- owner only once per edition and table. This is test iteration, not a
+-- source lookup cache or a new semantic projection.
+private def checkedMarkerRows {Payload : Type} (e : Edition)
+    (rows : List (ExpectedVariant × Lean.Name × Payload))
+    (check : {db : Registry Edition} → {key : ProvisionId} → {source : Selected db key} →
+      Cursor source → Payload → Bool) : Option Nat := do
   let db ← registry.toOption
+  let active := rows.filter (fun row => row.1.active e)
+  let mut count := 0
+  for owner in (active.map (fun row => row.1.owner)).eraseDups do
+    let source ← (db.atEdition (bodyKey owner) e).toOption
+    guard (source.record.site.source.provision.article == ArticleId.body)
+    for (_,field,payload) in active.filter (fun row => row.1.owner == owner) do
+      let hit ← (query source (owner ++ field)).toOption
+      guard (hit.cursor.modality.isNone && check hit.cursor payload)
+      count := count + 1
+  return count
+
+private def conceptMarkersAt (e : Edition) : Option Nat := do
   let rows : List (ExpectedVariant × Lean.Name × String × String) := [
     (⟨`paragraph6.sentence3, .enacted1982, .amended2018⟩, `regime, "cn.constitution.peoplesDemocraticDictatorship", "人民民主专政"),
     (⟨`paragraph7.sentence2, .enacted1982, .amended1988⟩, `conductModernization, "cn.preamble.conductModernization", "进行"),
@@ -320,22 +338,13 @@ private def conceptMarkersAt (e : Edition) : Option Nat := do
     (⟨`paragraph11.sentence2, .amended2018, .amended2018⟩, `establishEthnicRelations, "cn.preamble.establishSocialistEthnicRelations", "确立"),
     (⟨`paragraph11.sentence2, .amended2018, .amended2018⟩, `strengthenEthnicRelations, "cn.preamble.strengthenSocialistEthnicRelations", "加强"),
     (⟨`paragraph10.sentence2, .enacted1982, .amended2018⟩, `referredFront, "cn.preamble.patrioticUnitedFront", "这个统一战线")]
-  let mut count := 0
-  for (variant, field, identity, spelling) in rows do
-    if variant.active e then
-      let name := variant.owner
-      let selected ← (db.atEdition (bodyKey name) e).toOption
-      let hit ← (query selected (name ++ field)).toOption
-      guard (hit.cursor.objectId.toOption == some ⟨identity⟩ && hit.cursor.spelling == spelling &&
-        hit.cursor.modality.isNone && selected.record.site.source.provision.article == ArticleId.body)
-      count := count + 1
-  return count
+  checkedMarkerRows e rows fun c (identity,spelling) =>
+    c.objectId.toOption == some ⟨identity⟩ && c.spelling == spelling
 #guard supportedEditions.map conceptMarkersAt == [some 83, some 83, some 88, some 90, some 92, some 104]
 
 -- Independent source-bound identities and exact written historical-year data.
 -- In particular present-state deixis is not the ancient or nineteenth-century China.
 private def furtherMarkersAt (e : Edition) : Option Nat := do
-  let db ← registry.toOption
   let rows : List (ExpectedVariant × Lean.Name × String × Option ObjectId × Option CnLaw.Syntax.SourceAtomicMeaning) := [
     (⟨`paragraph1.sentence2, .enacted1982, .amended2018⟩, `ethnicPeoples, "中国各族人民", some ⟨"cn.preamble.chineseEthnicPeoples"⟩, none),
     (⟨`paragraph1.sentence2, .enacted1982, .amended2018⟩, `createCulture, "创造", some ⟨"cn.preamble.createChineseCulture"⟩, none),
@@ -497,25 +506,16 @@ private def furtherMarkersAt (e : Edition) : Option Nat := do
     (⟨`constitutionalDuty, .enacted1982, .amended2018⟩, `parties, "政党", some ⟨"cn.category.politicalParties"⟩, none),
     (⟨`constitutionalDuty, .enacted1982, .amended2018⟩, `associations, "社会团体", some ⟨"cn.category.socialAssociations"⟩, none),
     (⟨`constitutionalDuty, .enacted1982, .amended2018⟩, `units, "企业事业组织", some ⟨"cn.category.enterpriseAndInstitutionOrganizations"⟩, none)]
-  let mut count := 0
-  for (variant,field,spelling,identity,meaning) in rows do
-    if variant.active e then
-      let name := variant.owner
-      let selected ← (db.atEdition (bodyKey name) e).toOption
-      let hit ← (query selected (name ++ field)).toOption
-      guard (hit.cursor.spelling == spelling && hit.cursor.modality.isNone &&
-        selected.record.site.source.provision.article == ArticleId.body)
-      if let some expected := identity then guard (hit.cursor.objectId.toOption == some expected)
-      if let some expected := meaning then guard (hit.cursor.binding.bind (·.meaning) == some expected)
-      count := count + 1
-  return count
+  checkedMarkerRows e rows fun c (spelling,identity,meaning) =>
+    c.spelling == spelling &&
+    (identity.all fun expected => c.objectId.toOption == some expected) &&
+    (meaning.all fun expected => c.binding.bind (·.meaning) == some expected)
 #guard supportedEditions.map furtherMarkersAt == [some 143, some 143, some 148, some 148, some 148, some 146]
 
 -- Actual category versus named identity and selected amendment-specific qualifiers.
 -- Broad historical guidance/period strings are source scope anchors, not legal
 -- commencement, evidence of historical truth, or a concrete member roster.
 private def qualifierMarkersAt (e : Edition) : Option Nat := do
-  let db ← registry.toOption
   let rows : List (ExpectedVariant × Lean.Name × String × ObjectRef) := [
     (⟨`paragraph1.sentence1, .enacted1982, .amended2018⟩, `stateType, "国家", .organizationType ⟨"state"⟩),
     (⟨`paragraph2.sentence1, .enacted1982, .amended2018⟩, `feudalQualifier, "封建", .object ⟨"cn.preamble.feudalPoliticalStructure"⟩),
@@ -550,16 +550,8 @@ private def qualifierMarkersAt (e : Edition) : Option Nat := do
     (⟨`paragraph11.sentence2, .enacted1982, .amended2018⟩, `assistance, "互助", .object ⟨"cn.relation.ethnicMutualAssistance"⟩),
     (⟨`paragraph11.sentence2, .amended2018, .amended2018⟩, `harmony, "和谐", .object ⟨"cn.relation.ethnicHarmony"⟩),
     (⟨`constitutionalDuty, .enacted1982, .amended2018⟩, `fundamentalGuidelineQualifier, "根本", .object ⟨"cn.preamble.fundamentalGuidelineQualifier"⟩)]
-  let mut count := 0
-  for (variant,field,spelling,expected) in rows do
-    if variant.active e then
-      let name := variant.owner
-      let selected ← (db.atEdition (bodyKey name) e).toOption
-      let hit ← (query selected (name ++ field)).toOption
-      guard (hit.cursor.spelling == spelling && hit.cursor.objectReference.toOption == some expected &&
-        hit.cursor.modality.isNone && selected.record.site.source.provision.article == ArticleId.body)
-      count := count + 1
-  return count
+  checkedMarkerRows e rows fun c (spelling,expected) =>
+    c.spelling == spelling && c.objectReference.toOption == some expected
 #guard supportedEditions.map qualifierMarkersAt == [some 23, some 23, some 24, some 24, some 24, some 25]
 
 -- The independently registered source body is an ordinary internal document
@@ -570,7 +562,6 @@ private def qualifierMarkersAt (e : Edition) : Option Nat := do
 #guard supportedEditions.all fun e => !Corpus.coversDocument archive (Paragraph01.preamble :: shards) e (.ordinary 0)
 
 private def eventAspectMarkersAt (e : Edition) : Option Nat := do
-  let db ← registry.toOption
   let rows : List (ExpectedVariant × Lean.Name × String × CnLaw.Syntax.SourceAtomicMeaning × UD.DepRel) := [
     (⟨`paragraph1.sentence2, .enacted1982, .amended2018⟩, `perfective1, "了", .viewpoint .perfective, .aux),
     (⟨`paragraph2.sentence2, .enacted1982, .amended2018⟩, `perfective1, "了", .viewpoint .perfective, .aux),
@@ -612,17 +603,9 @@ private def eventAspectMarkersAt (e : Edition) : Option Nat := do
     (⟨`paragraph11.sentence2, .enacted1982, .amended2018⟩, `continuation1, "继续", .phase .continuation, .advmod),
     (⟨`constitutionStatus, .enacted1982, .amended2018⟩, `perfective1, "了", .viewpoint .perfective, .aux),
     (⟨`constitutionStatus, .enacted1982, .amended2018⟩, `perfective2, "了", .viewpoint .perfective, .aux)]
-  let mut count := 0
-  for (variant,name,word,meaning,role) in rows do
-    if variant.active e then
-      let owner := variant.owner
-      let source ← (db.atEdition (bodyKey owner) e).toOption
-      let hit ← (query source (owner ++ name)).toOption
-      guard (hit.cursor.spelling == word && hit.cursor.binding.bind (·.meaning) == some meaning &&
-        hit.cursor.node.row.grammar.dependency == some role && hit.cursor.modality.isNone &&
-        source.record.site.source.provision.article == .ordinary 0)
-      count := count + 1
-  return count
+  checkedMarkerRows e rows fun c (word,meaning,role) =>
+    c.spelling == word && c.binding.bind (·.meaning) == some meaning &&
+    c.node.row.grammar.dependency == some role
 #guard supportedEditions.map eventAspectMarkersAt == [some 35, some 35, some 37, some 37, some 37, some 37]
 
 -- Lexical descriptions are source-bound, not inferred factual outcomes.
@@ -669,7 +652,6 @@ private def copularDiscourseAt (e : Edition) : Option Bool := do
 #guard supportedEditions.all fun e => copularDiscourseAt e == some true
 
 private def lexicalMarkersAt (e : Edition) : Option Nat := do
-  let db ← registry.toOption
   let rows : List (ExpectedVariant × Lean.Name × String × CnLaw.Syntax.SourceAtomicMeaning) := [
     (⟨`paragraph2.sentence1, .enacted1982, .amended2018⟩, `gradualChange, "逐渐", .lexicalModifier .gradualChange),
     (⟨`paragraph5.sentence1, .enacted1982, .amended2018⟩, `eventualCulmination, "终于", .lexicalModifier .eventualCulmination),
@@ -686,17 +668,9 @@ private def lexicalMarkersAt (e : Edition) : Option Nat := do
     (⟨`paragraph10.sentence4, .amended1993, .amended2018⟩, `extendedDuration, "长期", .lexicalModifier .extendedDuration),
     (⟨`paragraph11.sentence3, .enacted1982, .amended2018⟩, `principalFocus, "主要", .lexicalModifier .principalFocus),
     (⟨`paragraph12.sentence2, .enacted1982, .amended2018⟩, `closeAssociation, "紧密地", .lexicalModifier .closeAssociation)]
-  let mut count := 0
-  for (variant,name,word,meaning) in rows do
-    if variant.active e then
-      let owner := variant.owner
-      let source ← (db.atEdition (bodyKey owner) e).toOption
-      let hit ← (query source (owner ++ name)).toOption
-      guard (hit.cursor.spelling == word && hit.cursor.binding.bind (·.meaning) == some meaning &&
-        hit.cursor.node.row.grammar.dependency == some .advmod && hit.cursor.modality.isNone &&
-        source.record.site.source.provision.article == .ordinary 0)
-      count := count + 1
-  return count
+  checkedMarkerRows e rows fun c (word,meaning) =>
+    c.spelling == word && c.binding.bind (·.meaning) == some meaning &&
+    c.node.row.grammar.dependency == some .advmod
 #guard supportedEditions.map lexicalMarkersAt == [some 11, some 11, some 12, some 13, some 13, some 13]
 
 -- Local event markers and shared predicate host are read by the same
@@ -1324,5 +1298,26 @@ private def linguisticModalSourcesAt (e : Edition) : Option Bool := do
       force.cursor.spelling == "要" && frame.modal.isNone && force.cursor.modality.isNone)
   return true
 #guard supportedEditions.all fun e => linguisticModalSourcesAt e == some true
+
+
+-- The batched loop still checks duplicate independent expectations, fails
+-- closed on an absent source/field or wrong spelling, and skips only an
+-- independently inactive version row.
+private def regimeMarker : ExpectedVariant × Lean.Name × String :=
+  (⟨`paragraph6.sentence3,.enacted1982,.amended2018⟩,`regime,"人民民主专政")
+#guard checkedMarkerRows .amended2018 [regimeMarker,regimeMarker]
+    (fun c word => c.spelling == word) == some 2
+#guard checkedMarkerRows .amended2018
+    [regimeMarker,(regimeMarker.1,regimeMarker.2.1,"wrong spelling")]
+    (fun c word => c.spelling == word) == none
+#guard checkedMarkerRows .amended2018
+    [regimeMarker,(regimeMarker.1,`testAbsentMarker,regimeMarker.2.2)]
+    (fun c word => c.spelling == word) == none
+#guard checkedMarkerRows .amended2018
+    [regimeMarker,({regimeMarker.1 with owner := `testAbsentOwner},regimeMarker.2.1,regimeMarker.2.2)]
+    (fun c word => c.spelling == word) == none
+#guard checkedMarkerRows .amended2018
+    [regimeMarker,({regimeMarker.1 with last := .amended1988},`testAbsentMarker,"inactive")]
+    (fun c word => c.spelling == word) == some 1
 
 end CheckPreamble
