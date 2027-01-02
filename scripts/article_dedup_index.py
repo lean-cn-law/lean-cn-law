@@ -77,10 +77,6 @@ _FACTSTATUS_COMBINATORS: frozenset[str] = frozenset(
 _SEMANTIC_TESTS_DIR = "tests/semantics"
 
 
-def _normalize_rel(path: str) -> str:
-    return path.strip().replace("\\", "/")
-
-
 def _module_directory(module: str) -> str:
     parts = [p for p in module.split(".") if p]
     if len(parts) > 1:
@@ -241,7 +237,7 @@ def _load_base_coverage_shards(root: Path, base_sha: str) -> list[tuple[str, lis
         parts = meta.split()
         if len(parts) < 3 or parts[1] != b"blob":
             continue
-        rel = path_bytes.decode("utf-8", errors="replace").replace("\\", "/")
+        rel = path_bytes.decode("utf-8", errors="surrogateescape")
         if rel.endswith(".json"):
             blob_specs.append((parts[2].decode("ascii"), rel))
 
@@ -308,11 +304,11 @@ def find_duplicate_article_registrations(
     """Flag changed coverage shards registering `(law_id, article)` in a different non-importing module."""
     changed_cov = sorted(
         {
-            _normalize_rel(p)
+            p
             for p in changed_paths
-            if _normalize_rel(p).startswith("data/semantic_coverage/")
-            and _normalize_rel(p).endswith(".json")
-            and (root / _normalize_rel(p)).is_file()
+            if p.startswith("data/semantic_coverage/")
+            and p.endswith(".json")
+            and (root / p).is_file()
         }
     )
     if not changed_cov:
@@ -406,11 +402,11 @@ def find_new_fragmented_law_directories(
     """One-way ratchet blocking newly invented `CnLaw/Semantics/<Dept>/<NewDir>` folders for an already-indexed law."""
     changed_cov = sorted(
         {
-            _normalize_rel(p)
+            p
             for p in changed_paths
-            if _normalize_rel(p).startswith("data/semantic_coverage/")
-            and _normalize_rel(p).endswith(".json")
-            and (root / _normalize_rel(p)).is_file()
+            if p.startswith("data/semantic_coverage/")
+            and p.endswith(".json")
+            and (root / p).is_file()
         }
     )
     if not changed_cov:
@@ -512,7 +508,7 @@ def find_evidence_only_semantics_modules(
 ) -> list[dict[str, Any]]:
     """Flag newly added `*Evidence.lean` or zero-definition theorem-only files under `CnLaw/Semantics/`."""
     findings: list[dict[str, Any]] = []
-    for raw_rel in sorted({_normalize_rel(p) for p in changed_paths}):
+    for raw_rel in sorted(set(changed_paths)):
         if not (raw_rel.startswith("CnLaw/Semantics/") and raw_rel.endswith(".lean")):
             continue
         target = root / raw_rel
@@ -889,7 +885,7 @@ def find_trivial_tautology_models(
     identity helpers inside rich multi-rule files remain `blocking=False` (advisory WARN).
     """
     findings: list[dict[str, Any]] = []
-    for raw_rel in sorted({_normalize_rel(p) for p in changed_paths}):
+    for raw_rel in sorted(set(changed_paths)):
         if not (raw_rel.startswith("CnLaw/Semantics/") and raw_rel.endswith(".lean")):
             continue
         target = root / raw_rel

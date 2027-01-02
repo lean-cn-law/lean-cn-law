@@ -7,6 +7,34 @@
 - `preflight_pr.py` 调用 `mapping_semantics.py` 扫描从共同祖先起变动的映射及本地修改。`mapping_quantities.py` 提取数量，`mapping_quantity_context.py` 核对单位、对象和档位。
 - `semantic_crosscheck.py` 读取提交快照，按需调用 `semantic_codex_adapter.py`。`semantic_pairing.py` 对齐问题，`semantic_cases.py` 比较同一输入下的候选答案，`semantic_witness.py` 计算区分见证。默认预检不调用模型。参见[贡献指南](../CONTRIBUTING.md)和[变异测试指南](../docs/semantic-mutation-testing.md)。
 
+### 预检入口 / Preflight entry point
+
+```sh
+python scripts/preflight_pr.py --base origin/main --fast
+```
+
+只复查 Git 卫生（BOM、行尾、双语文件对和热点隔离）可用 `python scripts/preflight_pr.py --base origin/main --hygiene-only`，不运行后续 Lean 等审查门禁。`origin/main` 必须是已存在的本地引用，也可改用本地提交。
+
+路径取自 Git 的 NUL 分隔输出；中文、首尾空格、制表符、换行和字面反斜杠不被改写。改名的两端分别记录；Git 报告的未跟踪嵌套仓（如 `vendor/`）只记为目录，不读取其中的文件。路径收集只在内存中刷新 Git 的文件状态，不回写暂存索引；内容未变的时间戳变化不算修改。
+
+BOM 和行尾检查分别读取有变化的三个版本：共同祖先至 `HEAD` 的提交结果、相对 `HEAD` 变更的暂存内容，以及未暂存或未被忽略的未跟踪文件。它不会逐条扫描中间提交；删除没有内容，含 NUL 字节的候选文本按二进制跳过。双语文件配对和需要读取 Class B 热点标记的检查只看工作树，不验证暂存版本。
+
+暂存区有未解决的冲突时，预检失败，不读取冲突路径的工作树内容，也不判定涉及该路径的双语配对；无关文件仍做 Git 卫生检查，但不运行后续门禁。对于变更路径或对应双语文件的符号链接（包括目录分量），预检不跟随，停止后续工作树检查。
+
+报告以带引号的仓库相对路径和来源定位；设置 `path` 时使用真实文件名（不要把报告中的 `\t` 或 `\\` 当作文件名原样复制）。以下命令只显示对象 ID 或路径状态，不打印正文：
+
+| 来源 | 本地定位 |
+| --- | --- |
+| `staged content`（暂存） | `git rev-parse --verify ":0:$path"`；有冲突时用 `git --literal-pathspecs ls-files -u -- "$path"` |
+| `committed HEAD`（已提交） | `git rev-parse --verify "HEAD:$path"`；改名或删除可比较共同祖先与 `HEAD` 的 `--name-status -M` |
+| `working tree`（工作树） | `git --literal-pathspecs status --short -- "$path"`，然后在本地编辑器打开该路径 |
+
+先修报告所指版本：暂存问题只重新暂存预期的改动（部分暂存时按块选择），不要把无关的工作树改动也暂存；已提交问题需用本地修复提交等方式更新 `HEAD`，只改工作树不会消除该项。重跑同一条预检命令确认。`--hygiene-only` 和 `--fast` 都不替代提请审查前的[完整作者预检](../CONTRIBUTING.md)。
+
+Use `python scripts/preflight_pr.py --base origin/main --hygiene-only` to recheck Git hygiene without downstream review gates. The base must already exist locally. Git's NUL-delimited paths keep leading/trailing whitespace, tabs, and literal backslashes. BOM/LF checks read changed `committed HEAD`, `staged content`, and `working tree` versions independently, not intermediate commits. Both rename endpoints are accounted for; deletions have no content, unmerged index entries fail, and candidates containing NUL bytes are skipped as binary. Changed paths or mapping counterparts reached through symlinks are not read; downstream working-tree checks stop.
+
+Use the actual repo-relative path, not its printed escapes, in the commands in the table. Fix the indicated version, re-stage only the intended hunks when relevant, and rerun the same preflight. `--hygiene-only` and `--fast` do not replace the [full author preflight](../CONTRIBUTING_EN.md) before requesting review.
+
 ## 工具分工
 
 | 目录 | 本次已归位的实现 |

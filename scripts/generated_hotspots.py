@@ -199,39 +199,42 @@ def extract_marker_block(text: str, start_marker: str, end_marker: str, label: s
     return text[start_idx + len(start_marker) : end_idx]
 
 
-def _normalize_rel(path: str) -> str:
-    return path.strip().replace("\\", "/")
-
-
-def _git_nul_paths(root: Path, *args: str) -> list[str]:
-    raw = subprocess.check_output(["git", *args, "-z"], cwd=root)
-    return sorted(
-        {
-            _normalize_rel(item)
-            for item in raw.decode("utf-8").split("\0")
-            if _normalize_rel(item)
-        }
+def _git_nul_records(root: Path, command: str, *args: str) -> list[bytes]:
+    raw = subprocess.check_output(
+        ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", command, "-z", *args],
+        cwd=root, stderr=subprocess.PIPE,
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""},
     )
+    return raw.split(b"\0")[:-1]
+
+
+def _git_nul_paths(root: Path, command: str, *args: str) -> set[str]:
+    return {os.fsdecode(path) for path in _git_nul_records(root, command, *args)}
+
+
+def _git_unstaged_paths(root: Path) -> set[str]:
+    """Use status's in-memory refresh; XY records with no rename folding have one literal path."""
+    records = _git_nul_records(root, "status", "--porcelain=v1", "--no-renames", "--untracked-files=no", "--")
+    return {os.fsdecode(record[3:]) for record in records if record[1:2] != b" "}
 
 
 def collect_topic_git_paths(root: Path, base_sha: str) -> dict[str, list[str]]:
     """Collect topic, staged, unstaged, and untracked paths preserving deletions & rename endpoints."""
-    from semantic_crosscheck import committed_scope
-
-    _, _, topic = committed_scope(root, base_sha)
-    committed = sorted({_normalize_rel(p) for p in topic if _normalize_rel(p)})
-    staged = _git_nul_paths(root, "diff", "--no-renames", "--cached", "--name-only")
-    unstaged = _git_nul_paths(root, "diff", "--no-renames", "--name-only")
+    fork = topic_merge_base(root, base_sha)
+    diff_flags = ("--no-relative", "--no-renames", "--no-ext-diff", "--no-textconv", "--name-only")
+    committed = _git_nul_paths(root, "diff", *diff_flags, fork, "HEAD", "--")
+    staged = _git_nul_paths(root, "diff", *diff_flags, "--cached", "--")
+    unstaged = _git_unstaged_paths(root)
     untracked = _git_nul_paths(root, "ls-files", "--others", "--exclude-standard")
-    uncommitted = sorted(set(staged) | set(unstaged) | set(untracked))
-    all_changed = sorted(set(committed) | set(uncommitted))
+    uncommitted = staged | unstaged | untracked
     return {
-        "committed": committed,
-        "staged": staged,
-        "unstaged": unstaged,
-        "untracked": untracked,
-        "uncommitted": uncommitted,
-        "all": all_changed,
+        "committed": sorted(committed),
+        "staged": sorted(staged),
+        "unstaged": sorted(unstaged),
+        "untracked": sorted(untracked),
+        "partially_staged": sorted(staged & unstaged),
+        "uncommitted": sorted(uncommitted),
+        "all": sorted(committed | uncommitted),
     }
 
 
@@ -246,13 +249,13 @@ def check_generated_hotspot_isolation(
 
     Returns a list of error messages (empty when clean).
     """
-    normalized = sorted({_normalize_rel(p) for p in changed_paths if _normalize_rel(p)})
-    changed_set = set(normalized)
+    changed_set = set(filter(None, changed_paths))
+    paths = sorted(changed_set)
     # The local opt-in and trusted bot dispatches permit only generated
     # outputs. They never exempt the central manifest from its own guard.
     if allow_hotspots:
-        normalized = []
-    if base_sha and ("corpus/manifest.json" in changed_set or FORBIDDEN_TOPIC_HOTSPOTS.intersection(normalized)):
+        paths = []
+    if base_sha and ("corpus/manifest.json" in changed_set or FORBIDDEN_TOPIC_HOTSPOTS.intersection(paths)):
         try:
             base_sha = topic_merge_base(root, base_sha)
         except TopicBaseError as exc:
@@ -262,7 +265,7 @@ def check_generated_hotspot_isolation(
 
     # 1. Class A: pure auto-generated global files.
     disallowed_class_a: list[str] = []
-    for rel in normalized:
+    for rel in paths:
         if rel not in CLASS_A_GENERATED_HOTSPOTS:
             continue
         allowed_generators = CLASS_A_GENERATOR_SCRIPTS.get(rel, frozenset())
@@ -279,7 +282,7 @@ def check_generated_hotspot_isolation(
         )
 
     # 2. Class B: mixed human-prose + auto-sync marker-block files.
-    for rel in normalized:
+    for rel in paths:
         marker_pairs = CLASS_B_MARKER_HOTSPOTS.get(rel)
         if not marker_pairs:
             continue

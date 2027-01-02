@@ -27,6 +27,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from generated_hotspots import collect_topic_git_paths  # noqa: E402
 from theorem_map_articles import (  # noqa: E402
     ManifestError,
     load_coverage_records,
@@ -879,24 +880,8 @@ def _extract_doc_declared_scopes(text: str, by_name: dict[str, int]) -> tuple[tu
 
 
 def _topic_changed_paths(root: Path, base: str) -> list[str]:
-    """List repo-relative added/modified/renamed-to paths from `base` (committed + uncommitted + untracked)."""
-    base_sha = subprocess.check_output(
-        ["git", "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}"],
-        cwd=root,
-        text=True,
-    ).strip()
-    committed_and_wt = subprocess.check_output(
-        ["git", "diff", "--name-only", "-M", "--diff-filter=AMR", base_sha],
-        cwd=root,
-        text=True,
-    ).splitlines()
-    untracked = subprocess.check_output(
-        ["git", "ls-files", "--others", "--exclude-standard"],
-        cwd=root,
-        text=True,
-    ).splitlines()
-    paths = sorted({p.strip().replace("\\", "/") for p in (*committed_and_wt, *untracked) if p.strip()})
-    return paths
+    """Use the same literal paths and topic scope as the author preflight."""
+    return collect_topic_git_paths(root, base)["all"]
 
 
 _URI_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")

@@ -17,12 +17,17 @@ import argparse
 import dataclasses
 import datetime as dt
 import json
+import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
+from codecs import BOM_UTF8
+from collections.abc import Iterable
+from contextlib import ExitStack
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -41,6 +46,7 @@ from generated_hotspots import (  # noqa: E402
 import semantic_coverage  # noqa: E402
 import semantic_mutation_check as mutation  # noqa: E402
 from mapping_semantics import scan_mapping_semantics  # noqa: E402
+from topic_base import TopicBaseError, topic_merge_base  # noqa: E402
 
 TEXT_SUFFIXES: frozenset[str] = frozenset(
     {".lean", ".py", ".md", ".json", ".jsonl", ".yml", ".yaml", ".toml", ".html", ".css", ".js", ".txt", ".sh"}
@@ -194,19 +200,173 @@ def resolve_base_sha(root: Path, base: str) -> str:
         ["git", "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}"],
         cwd=root,
         text=True,
+        stderr=subprocess.PIPE,
     ).strip()
 
 
 def collect_git_changes(root: Path, base_sha: str) -> dict[str, list[str]]:
-    collected = collect_topic_git_paths(root, base_sha)
-    all_changed = collected["all"]
-    mapping = sorted(p for p in all_changed if p.startswith(("docs/mapping/", "docs/en/mapping/")))
-    return {
-        "committed": collected["committed"],
-        "uncommitted": collected["uncommitted"],
-        "all": all_changed,
-        "mapping": mapping,
-    }
+    changes = collect_topic_git_paths(root, base_sha)
+    changes["mapping"] = [p for p in changes["all"] if p.startswith(("docs/mapping/", "docs/en/mapping/"))]
+    return changes
+
+
+def _is_text_path(rel: str) -> bool:
+    return Path(rel.rstrip(" \t")).suffix.lower() in TEXT_SUFFIXES
+
+
+def _text_flags(chunks: Iterable[bytes]) -> tuple[bool, bool] | None:
+    has_bom = has_cr = has_nul = False
+    for index, chunk in enumerate(chunks):
+        if index == 0:
+            has_bom = chunk.startswith(BOM_UTF8)
+        has_cr = has_cr or b"\r" in chunk
+        has_nul = has_nul or b"\0" in chunk
+    return None if has_nul else (has_bom, has_cr)
+
+
+def _report_text_hygiene(
+    label: str, flags: tuple[bool, bool] | None, errors: list[str], notes: list[str],
+) -> None:
+    if flags is None:
+        notes.append(f"{label}: binary (NUL byte); BOM and line endings not checked")
+        return
+    has_bom, has_cr = flags
+    if has_bom:
+        errors.append(f"{label}: unexpected UTF-8 BOM")
+    if has_cr:
+        errors.append(f"{label}: unexpected CR/CRLF line ending (must be LF)")
+
+
+def _blob_chunks(stream: BinaryIO, remaining: int) -> Iterable[bytes]:
+    while remaining:
+        size = min(remaining, 65536)
+        chunk = stream.read(size)
+        if len(chunk) != size:
+            raise OSError
+        yield chunk
+        remaining -= size
+    if stream.read(1) != b"\n":
+        raise OSError
+
+
+def _git_text_hygiene(
+    root: Path, changes: dict[str, list[str]], base_sha: str, errors: list[str], notes: list[str],
+) -> set[str]:
+    snapshots = []
+    if any(_is_text_path(rel) for rel in changes["committed"]):
+        snapshots.append(("committed HEAD", (topic_merge_base(root, base_sha), "HEAD")))
+    if changes["staged"]:
+        snapshots.append(("staged content", ("--cached",)))
+
+    blobs: dict[bytes, list[str]] = {}
+    conflicts: set[str] = set()
+    env = {**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""}
+    for source, args in snapshots:
+        diff = subprocess.check_output(
+            ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "diff",
+             "--raw", "--no-abbrev", "--no-relative", "--no-renames",
+             "--no-ext-diff", "--no-textconv", "-z", *args, "--"],
+            cwd=root, env=env, stderr=subprocess.DEVNULL,
+        )
+        records = iter(diff.split(b"\0")[:-1])
+        for metadata, path in zip(records, records, strict=True):
+            _, mode, _, oid, status = metadata.split()
+            rel = os.fsdecode(path)
+            label = f"{rel!r} ({source})"
+            if status == b"U":
+                conflicts.add(rel)
+            elif _is_text_path(rel):
+                if status == b"D":
+                    notes.append(f"{label}: absent (deletion or rename source); content not checked")
+                elif mode not in (b"100644", b"100755"):
+                    notes.append(f"{label}: not a regular Git blob; content not checked")
+                else:
+                    blobs.setdefault(oid, []).append(label)
+    if not blobs:
+        return conflicts
+
+    with subprocess.Popen(
+        ["git", "--no-replace-objects", "cat-file", "--batch"], cwd=root,
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env,
+    ) as proc:
+        assert proc.stdin is not None and proc.stdout is not None
+        for oid, labels in blobs.items():
+            try:
+                proc.stdin.write(oid + b"\n")
+                proc.stdin.flush()
+                header = proc.stdout.readline().split()
+                if len(header) != 3 or header[:2] != [oid, b"blob"] or not header[2].isdigit():
+                    raise OSError
+                flags = _text_flags(_blob_chunks(proc.stdout, int(header[2])))
+            except OSError:
+                errors.extend(f"{label}: local Git blob unavailable; content not checked" for label in labels)
+                continue
+            for label in labels:
+                _report_text_hygiene(label, flags, errors, notes)
+    if proc.returncode:
+        errors.append("Local Git blob reader failed; some content may not have been checked")
+    return conflicts
+
+
+def _mapping_suffix(rel: str) -> str | None:
+    if rel.endswith(".md") and Path(rel).name != "README.md":
+        for prefix in ("docs/mapping/", "docs/en/mapping/"):
+            if rel.startswith(prefix):
+                return rel.removeprefix(prefix)
+    return None
+
+
+def _worktree_kind(root: Path, rel: str) -> str:
+    parts = rel.removesuffix("/").split("/")
+    if {"", ".", ".."}.intersection(parts):
+        return "invalid Git path"
+    if rel.endswith("/"):
+        return "directory record"
+    path = root
+    for part in parts:
+        path /= part
+        try:
+            mode = path.lstat().st_mode
+        except (FileNotFoundError, NotADirectoryError):
+            return "absent"
+        except OSError:
+            return "unavailable"
+        if stat.S_ISLNK(mode):
+            return "symlink"
+    if stat.S_ISREG(mode):
+        return "file"
+    return "absent" if stat.S_ISDIR(mode) else "special file"
+
+
+def _worktree_kinds(root: Path, paths: list[str]) -> dict[str, str]:
+    candidates = set(paths)
+    for rel in paths:
+        suffix = _mapping_suffix(rel)
+        if suffix is not None:
+            candidates.update((f"docs/mapping/{suffix}", f"docs/en/mapping/{suffix}"))
+    return {rel: _worktree_kind(root, rel) for rel in sorted(candidates)}
+
+
+_UNSAFE_WORKTREE_KINDS = {"symlink", "special file", "unavailable", "invalid Git path"}
+
+
+def _open_worktree_text(root: Path, rel: str) -> BinaryIO:
+    parts = rel.split("/")
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    with ExitStack() as stack:
+        parent = os.open(root, directory_flags)
+        stack.callback(os.close, parent)
+        for part in parts[:-1]:
+            parent = os.open(part, directory_flags, dir_fd=parent)
+            stack.callback(os.close, parent)
+        fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise OSError
+            return os.fdopen(fd, "rb")
+        except OSError:
+            os.close(fd)
+            raise
 
 
 def check_hygiene(
@@ -215,10 +375,12 @@ def check_hygiene(
     *,
     allow_hotspots: bool = False,
     base_sha: str | None = None,
+    worktree: dict[str, str] | None = None,
 ) -> CheckResult:
     errors: list[str] = []
-    warnings: list[str] = []
+    notes: list[str] = []
     all_paths = changes["all"]
+    worktree = _worktree_kinds(root, all_paths) if worktree is None else worktree
     uncommitted = set(changes["uncommitted"])
 
     # 1. Warn/fail when Semantics Lean files are uncommitted (committed-diff gates only read base..HEAD).
@@ -233,46 +395,65 @@ def check_hygiene(
             f"commit these files to local HEAD first: {uncommitted_sem[:5]}"
         )
 
-    # 2. UTF-8 (no BOM) & LF line ending hygiene on changed text files.
-    for rel in all_paths:
-        path = root / rel
-        if not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES:
+    git_errors: list[str] = []
+    conflicts: set[str] = set()
+    if base_sha is not None and "staged" in changes:
+        conflicts = _git_text_hygiene(root, changes, base_sha, git_errors, notes)
+        working_paths = sorted(set(changes["unstaged"]) | set(changes["untracked"]))
+    else:
+        working_paths = all_paths
+    errors.extend(git_errors)
+    errors.extend(
+        f"{rel!r} (staged content): unmerged; no single staged version (working tree not checked)"
+        for rel in sorted(conflicts)
+    )
+    worktree.update(dict.fromkeys(conflicts, "unmerged"))
+    unsafe = {rel: kind for rel, kind in worktree.items() if kind in _UNSAFE_WORKTREE_KINDS}
+    for rel, kind in unsafe.items():
+        errors.append(f"{rel!r} (working tree): {kind}; not followed or read")
+    for rel in working_paths:
+        if rel in conflicts or rel in unsafe:
             continue
-        raw = path.read_bytes()
-        if raw.startswith(b"\xef\xbb\xbf"):
-            errors.append(f"{rel}: unexpected UTF-8 BOM")
-        if b"\r" in raw:
-            errors.append(f"{rel}: unexpected CR/CRLF line ending (must be LF)")
+        label = f"{rel!r} (working tree)"
+        if worktree[rel] == "directory record":
+            notes.append(f"{label}: directory record; content not checked")
+            continue
+        if not _is_text_path(rel):
+            continue
+        if worktree[rel] == "absent":
+            notes.append(f"{label}: no regular file (missing or deleted); content not checked")
+            continue
+        try:
+            with _open_worktree_text(root, rel) as stream:
+                flags = _text_flags(iter(lambda: stream.read(65536), b""))
+                _report_text_hygiene(label, flags, errors, notes)
+        except OSError:
+            worktree[rel] = unsafe[rel] = "unavailable"
+            errors.append(f"{label}: cannot safely read file; content not checked")
 
-    # 3. Two-class generated hotspot isolation (Class A pure generated & Class B marker blocks).
-    errors.extend(check_generated_hotspot_isolation(root, base_sha, all_paths, allow_hotspots=allow_hotspots))
-
-    # 4. Bilingual mapping shard symmetry (allows joint removal, catches one-sided add or delete).
-    checked_mapping_pairs: set[str] = set()
-    for rel in all_paths:
-        if rel.startswith("docs/mapping/") and rel.endswith(".md") and Path(rel).name != "README.md":
-            suffix = rel.removeprefix("docs/mapping/")
-        elif rel.startswith("docs/en/mapping/") and rel.endswith(".md") and Path(rel).name != "README.md":
-            suffix = rel.removeprefix("docs/en/mapping/")
-        else:
-            continue
-        if suffix in checked_mapping_pairs:
-            continue
-        checked_mapping_pairs.add(suffix)
-        zh_rel = f"docs/mapping/{suffix}"
-        en_rel = f"docs/en/mapping/{suffix}"
-        zh_exists = (root / zh_rel).is_file()
-        en_exists = (root / en_rel).is_file()
-        if zh_exists and not en_exists:
-            errors.append(f"{zh_rel}: missing paired English mapping shard {en_rel}")
-        elif en_exists and not zh_exists:
-            errors.append(f"{en_rel}: missing paired Chinese mapping shard {zh_rel}")
+    if not unsafe:
+        file_paths = [rel for rel in all_paths if worktree[rel] not in {"directory record", "unmerged"}]
+        errors.extend(check_generated_hotspot_isolation(root, base_sha, file_paths, allow_hotspots=allow_hotspots))
+        for suffix in sorted({suffix for rel in file_paths if (suffix := _mapping_suffix(rel)) is not None}):
+            zh_rel, en_rel = f"docs/mapping/{suffix}", f"docs/en/mapping/{suffix}"
+            if zh_rel in conflicts or en_rel in conflicts:
+                continue
+            zh_exists, en_exists = worktree[zh_rel] == "file", worktree[en_rel] == "file"
+            if zh_exists and not en_exists:
+                errors.append(f"{zh_rel!r} (working tree): missing paired English mapping shard {en_rel!r}")
+            elif en_exists and not zh_exists:
+                errors.append(f"{en_rel!r} (working tree): missing paired Chinese mapping shard {zh_rel!r}")
 
     if errors:
-        return CheckResult("git_hygiene", "FAIL", f"{len(errors)} hygiene issue(s)", errors)
-    if warnings:
-        return CheckResult("git_hygiene", "WARN", f"{len(warnings)} hygiene warning(s)", warnings)
-    return CheckResult("git_hygiene", "PASS", f"Checked {len(all_paths)} changed path(s): UTF-8/LF, symmetry & hotspot isolation OK")
+        detail = f"{len(errors)} hygiene issue(s)"
+        if any(" (staged content):" in item for item in git_errors):
+            detail += "; review `git diff --cached`, then re-stage only the intended changes"
+        if unsafe:
+            detail += "; other working-tree checks must not run through these paths"
+        return CheckResult("git_hygiene", "FAIL", detail, errors + notes)
+    return CheckResult(
+        "git_hygiene", "PASS", f"Checked {len(all_paths)} changed path(s): BOM/LF, symmetry & hotspot isolation", notes,
+    )
 
 
 def scan_static_pitfalls(root: Path, all_paths: list[str]) -> CheckResult:
@@ -779,6 +960,7 @@ def run_preflight(
     base: str,
     *,
     fast: bool = False,
+    hygiene_only: bool = False,
     skip_mutation: bool = False,
     fail_on_survived: bool = False,
     allow_hotspots: bool = False,
@@ -790,6 +972,10 @@ def run_preflight(
     base_sha = resolve_base_sha(root, base)
     changes = collect_git_changes(root, base_sha)
     all_paths = changes["all"]
+    worktree = _worktree_kinds(root, all_paths)
+    hygiene = check_hygiene(root, changes, allow_hotspots=allow_hotspots, base_sha=base_sha, worktree=worktree)
+    if hygiene_only or (_UNSAFE_WORKTREE_KINDS | {"unmerged"}).intersection(worktree.values()):
+        return int(hygiene.status == "FAIL"), [hygiene]
     committed_sem = [
         p for p in changes["committed"]
         if p.startswith("CnLaw/Semantics/") and p.endswith(".lean") and (root / p).is_file()
@@ -803,8 +989,7 @@ def run_preflight(
         if p.startswith("data/semantic_coverage/") and p.endswith(".json") and (root / p).is_file()
     ]
 
-    results: list[CheckResult] = []
-    results.append(check_hygiene(root, changes, allow_hotspots=allow_hotspots, base_sha=base_sha))
+    results = [hygiene]
     results.append(check_coverage_classification(root, changes))
     results.append(scan_static_pitfalls(root, all_paths))
     results.append(check_article_dedup_and_quality(root, base_sha, all_paths))
@@ -1019,10 +1204,15 @@ def collect_local_evolution_cues(root: Path, *, today: dt.date | None = None) ->
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="origin/main", help="Comparison Git commit or ref (default: origin/main)")
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--fast",
         action="store_true",
         help="Run topic isolation, mapping binding, conformance, NormVerify, readability and mutation without full national rebuild",
+    )
+    mode.add_argument(
+        "--hygiene-only", action="store_true",
+        help="Check Git hygiene and print snapshot locations without running the downstream review gates",
     )
     parser.add_argument("--skip-mutation", action="store_true", help="Skip semantic mutation testing")
     parser.add_argument(
@@ -1047,6 +1237,7 @@ def main(argv: list[str] | None = None) -> int:
             ROOT,
             args.base,
             fast=args.fast,
+            hygiene_only=args.hygiene_only,
             skip_mutation=args.skip_mutation,
             fail_on_survived=args.fail_on_survived,
             allow_hotspots=args.allow_hotspots,
@@ -1055,8 +1246,8 @@ def main(argv: list[str] | None = None) -> int:
             pr_body_file=args.pr_body_file,
             semantic_evidence=args.semantic_evidence,
         )
-    except (subprocess.CalledProcessError, OSError) as exc:
-        print(f"Preflight failed to resolve repository state: {exc}", file=sys.stderr)
+    except (subprocess.CalledProcessError, OSError, TopicBaseError):
+        print("Preflight could not read the local Git state; check --base, HEAD and the index.", file=sys.stderr)
         return 2
 
     print("\n=== PR Preflight Summary ===")
@@ -1065,19 +1256,20 @@ def main(argv: list[str] | None = None) -> int:
         for item in r.items:
             print(item if r.name == "pr_body_file_count" and item.startswith(_RECEIPT) else f"         - {item}")
 
-    local_cues = collect_local_evolution_cues(ROOT)
-    if local_cues:
-        print(
-            f"\n[SELF-EVOLUTION] Local debt detected: {'; '.join(local_cues[:3])}. "
-            "Open a separate small fix PR from origin/main (never mix into topic PRs) "
-            "or run: python scripts/rsi_self_evolution.py --agent-queue"
-        )
-    else:
-        print(
-            "\n[SELF-EVOLUTION] Hit a script/doc/preflight bug during this PR? "
-            "Never silently work around it — open a separate small fix PR from origin/main "
-            "(or inspect: python scripts/rsi_self_evolution.py --agent-queue)"
-        )
+    if len(results) > 1:
+        local_cues = collect_local_evolution_cues(ROOT)
+        if local_cues:
+            print(
+                f"\n[SELF-EVOLUTION] Local debt detected: {'; '.join(local_cues[:3])}. "
+                "Open a separate small fix PR from origin/main (never mix into topic PRs) "
+                "or run: python scripts/rsi_self_evolution.py --agent-queue"
+            )
+        else:
+            print(
+                "\n[SELF-EVOLUTION] Hit a script/doc/preflight bug during this PR? "
+                "Never silently work around it — open a separate small fix PR from origin/main "
+                "(or inspect: python scripts/rsi_self_evolution.py --agent-queue)"
+            )
 
     if args.json_out is not None:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
