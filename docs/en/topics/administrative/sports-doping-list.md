@@ -16,7 +16,7 @@ Article 56 of the Sports Law provides: 国务院体育行政部门会同国务�
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
