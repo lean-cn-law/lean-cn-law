@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.Sports.SportsEventGradedManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SportsEventGradedManagement.art50_sports_event_graded_management_iff"
+  }
+]
