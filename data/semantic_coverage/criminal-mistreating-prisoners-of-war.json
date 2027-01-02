@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "448", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MistreatingPrisonersOfWarCrime", "theorem": "CnLaw.Semantics.CriminalMistreatingPrisonersOfWar.art448_elements_iff"},
+  {"law_id": "cn_08_001", "article": "448", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MistreatingPrisonersOfWarCrime", "theorem": "CnLaw.Semantics.CriminalMistreatingPrisonersOfWar.art448_fixed_term_bounds_iff"}
+]
