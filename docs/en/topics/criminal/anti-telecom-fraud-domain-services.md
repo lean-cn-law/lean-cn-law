@@ -16,7 +16,7 @@ Article 24 of the Anti-Telecom and Online Fraud Law provides: 提供域名解析
 
 ## Examples and boundaries
 
-- Five-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Five-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
