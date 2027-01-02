@@ -17,7 +17,7 @@ Article 23 of the Blood Donation Law provides that health administrative departm
 
 ## Examples and boundaries
 
-- Holds when all conjunctive requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all conjunctive requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
