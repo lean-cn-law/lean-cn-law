@@ -16,7 +16,7 @@ Article 69 of the Sports Law provides: 国家制定体育产业发展规划，�
 
 ## Examples and boundaries
 
-- Six-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Six-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
