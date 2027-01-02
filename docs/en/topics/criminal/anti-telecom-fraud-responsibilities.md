@@ -20,7 +20,7 @@ Article 6 of the Anti-Telecom and Online Fraud Law provides: 国务院建立反�
 
 ## Examples and boundaries
 
-- Each group is a conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Each group is a conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
