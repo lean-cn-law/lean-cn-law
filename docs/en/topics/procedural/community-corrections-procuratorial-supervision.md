@@ -17,7 +17,7 @@ Article 62 of the Community Corrections Law provides: 人民检察院发现社�
 
 ## Examples and boundaries
 
-- Two-way and three-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Two-way and three-way conjunctions: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
