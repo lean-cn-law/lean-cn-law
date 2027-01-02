@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "12",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.LocalAssistance",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.LocalAssistance.art12_residents_assistance_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "12",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.LocalAssistance",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.LocalAssistance.art12_related_parties_assistance_iff"
+  }
+]
