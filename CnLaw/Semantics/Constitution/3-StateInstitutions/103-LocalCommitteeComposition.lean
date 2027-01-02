@@ -289,7 +289,7 @@ private def conflict103 (edition : CnLaw.Semantics.Constitution.Edition)
     actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ &&
       inclusive == ⟨"relation.rank.atLeast"⟩ && rank == ⟨"cn.rank.local.county"⟩ &&
       committee == ⟨"cn.organ.localCongress.standingCommittee"⟩ &&
-      mode == .prohibition && categories == scope.map (fun key => ObjectRef.category ⟨"cn.classification.state-organ"⟩ ⟨key⟩) &&
+      mode == .prohibition && categories == scope.map (fun (key : String) => ObjectRef.category ⟨"cn.classification.state-organ"⟩ ⟨key⟩) &&
       holding == ⟨"cn.action.holdOffice"⟩ && office == ⟨"cn.role.office"⟩ &&
       missing == (if e == .amended2018 then some (none,none) else none)
 #guard
