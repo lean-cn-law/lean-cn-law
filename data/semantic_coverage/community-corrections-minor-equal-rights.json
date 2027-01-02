@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "57",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorEqualRights",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorEqualRights.art57_equal_rights_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "57",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorEqualRights",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorEqualRights.art57_discrimination_handling_iff"
+  }
+]
