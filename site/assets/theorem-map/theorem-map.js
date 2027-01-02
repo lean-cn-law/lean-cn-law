@@ -284,10 +284,22 @@
       try { out.push(decodeURIComponent(parts[i])); } catch (e) { return null; }
     }
     if (out[0] === 'browse' && out.length >= 2 && out.length <= 4 && byId[out[1]]) {
-      var parsed = { type: 'browse', law: out[1], art: out.length >= 3 ? out[2] : null, th: null };
-      if (out.length === 4 && /^\d+$/.test(out[3])) {
-        var th = parseInt(out[3], 10);
-        if (String(th) === out[3]) parsed.th = th;
+      var law = byId[out[1]];
+      var parsed = { type: 'browse', law: out[1], art: null, th: null };
+      if (out.length >= 3) {
+        var artObj = null;
+        for (var j = 0; j < law.arts.length; j++) {
+          if (law.arts[j].n === out[2]) { artObj = law.arts[j]; break; }
+        }
+        if (!artObj) return null;
+        parsed.art = artObj.n;
+        if (out.length === 4) {
+          if (!/^\d+$/.test(out[3])) return null;
+          var th = parseInt(out[3], 10);
+          if (String(th) !== out[3]) return null;
+          if (!artObj.ths.some(function (t) { return t.idx === th; })) return null;
+          parsed.th = th;
+        }
       }
       return parsed;
     }
@@ -324,6 +336,9 @@
     } else {
       st.node = null;
       setTab('network');
+      if (window.__theoremMap && typeof window.__theoremMap.unpin === 'function') {
+        window.__theoremMap.unpin();
+      }
     }
     syncHash();
   }

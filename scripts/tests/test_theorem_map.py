@@ -934,9 +934,16 @@ class DeepLinkAndVerifyCommandTests(unittest.TestCase):
                 "covered": True,
                 "arts": [
                     {
+                        "n": "612",
+                        "ths": [
+                            {"idx": 4753, "name": "CnLaw.Semantics.Demo.thm612", "short": "thm612"}
+                        ],
+                    },
+                    {
                         "n": "962",
                         "ths": [
-                            {"idx": 101, "name": "CnLaw.Semantics.Demo.thmA", "short": "thmA"}
+                            {"idx": 101, "name": "CnLaw.Semantics.Demo.thmA", "short": "thmA"},
+                            {"idx": 171, "name": "CnLaw.Semantics.Demo.thm171", "short": "thm171"},
                         ],
                     },
                     {
@@ -995,8 +1002,18 @@ class DeepLinkAndVerifyCommandTests(unittest.TestCase):
             "<script>window.calls = [];\n"
             f"window.EXPLAIN = {json.dumps(self.FIXTURE_LAWS, ensure_ascii=False)};\n"
             "window.__theoremMap = {\n"
+            "  atlas: { pinned: null, pinnedClosure: null },\n"
             "  layout: function () { window.calls.push('layout'); },\n"
-            "  showNode: function (idx) { window.calls.push(idx); },\n"
+            "  showNode: function (idx) {\n"
+            "    window.calls.push(idx);\n"
+            "    this.atlas.pinned = idx;\n"
+            "    this.atlas.pinnedClosure = { node: idx };\n"
+            "  },\n"
+            "  unpin: function () {\n"
+            "    window.calls.push('unpin');\n"
+            "    this.atlas.pinned = null;\n"
+            "    this.atlas.pinnedClosure = null;\n"
+            "  },\n"
             "  closure: function () { return { before: { size: 0 }, after: { size: 0 } }; },\n"
             "  engine: { IN_E: null }\n"
             "};\n</script>\n"
@@ -1091,6 +1108,53 @@ class DeepLinkAndVerifyCommandTests(unittest.TestCase):
             check(q('[data-art="962"]').getAttribute("aria-pressed") === "true", "valid deep link article after prototype-key hashes");
             check(location.hash === "#browse/cn_03_001/962", "valid deep link hash kept after prototype-key hashes: " + location.hash);
 
+            for (const badHash of [
+              "#browse/cn_03_001/99999",
+              "#browse/cn_03_001/612/999999",
+              "#browse/cn_03_001/962/4753",
+              "#browse/cn_03_001/962/notanumber",
+            ]) {
+              location.hash = badHash;
+              await tick();
+              check(!network.hidden && browse.hidden, "invalid browse hash should fall back to network: " + badHash);
+              check(location.hash === "", "invalid browse hash should be cleared: " + badHash + " -> " + location.hash);
+            }
+
+            location.hash = "#browse/cn_03_001/612/4753";
+            await tick();
+            check(!browse.hidden && network.hidden, "valid 612/4753 deep link should open browse");
+            check(q('[data-art="612"]').getAttribute("aria-pressed") === "true", "valid 612 article");
+            const on612 = q('[data-lawdetail] .th-card.th-on');
+            check(on612 && on612.dataset.idx === "4753", "valid 612/4753 highlight");
+            check(location.hash === "#browse/cn_03_001/612/4753", "valid 612/4753 hash kept: " + location.hash);
+
+            location.hash = "#browse/cn_03_001/962/171";
+            await tick();
+            check(!browse.hidden && network.hidden, "valid 962/171 deep link should open browse");
+            check(q('[data-art="962"]').getAttribute("aria-pressed") === "true", "valid 962 article");
+            const on962 = q('[data-lawdetail] .th-card.th-on');
+            check(on962 && on962.dataset.idx === "171", "valid 962/171 highlight");
+            check(location.hash === "#browse/cn_03_001/962/171", "valid 962/171 hash kept: " + location.hash);
+
+            location.hash = "#node/4753";
+            await tick();
+            check(!network.hidden && browse.hidden, "node 4753 should show network");
+            check(location.hash === "#node/4753", "node 4753 hash kept: " + location.hash);
+            check(window.__theoremMap.atlas.pinned === 4753 && window.__theoremMap.atlas.pinnedClosure !== null, "node 4753 should pin");
+
+            location.hash = "#node/999999";
+            await tick();
+            check(!network.hidden && browse.hidden, "invalid node should keep network");
+            check(location.hash === "", "invalid node hash should be cleared: " + location.hash);
+            check(window.calls.indexOf("unpin") >= 0, "invalid node fallback should call unpin()");
+            check(window.__theoremMap.atlas.pinned === null && window.__theoremMap.atlas.pinnedClosure === null, "invalid node fallback should clear pinned state");
+
+            location.hash = "#node/171";
+            await tick();
+            check(!network.hidden && browse.hidden, "node 171 after invalid node should show network");
+            check(location.hash === "#node/171", "node 171 hash kept: " + location.hash);
+            check(window.__theoremMap.atlas.pinned === 171 && window.__theoremMap.atlas.pinnedClosure && window.__theoremMap.atlas.pinnedClosure.node === 171, "node 171 should pin after invalid node fallback");
+
             document.body.textContent = "passed";
           } catch (error) { document.body.textContent = error.message; }
         });
@@ -1103,9 +1167,9 @@ class DeepLinkAndVerifyCommandTests(unittest.TestCase):
           const tick = () => new Promise((r) => setTimeout(r, 20));
           try {
             await tick();
-            check(!q('[data-lawtab-panel="network"]').hidden, "prototype-key hash should fall back to network");
-            check(q('[data-lawtab-panel="browse"]').hidden, "prototype-key hash should keep browse hidden");
-            check(location.hash === "", "prototype-key hash should be cleared: " + location.hash);
+            check(!q('[data-lawtab-panel="network"]').hidden, "invalid hash should fall back to network");
+            check(q('[data-lawtab-panel="browse"]').hidden, "invalid hash should keep browse hidden");
+            check(location.hash === "", "invalid hash should be cleared: " + location.hash);
             document.body.textContent = "passed";
           } catch (error) { document.body.textContent = error.message; }
         });
@@ -1135,6 +1199,9 @@ class DeepLinkAndVerifyCommandTests(unittest.TestCase):
                     ("proto", base + "proto.html#browse/__proto__/962"),
                     ("constructor", base + "proto.html#browse/constructor/962"),
                     ("toString", base + "proto.html#browse/toString/962"),
+                    ("bad-art", base + "proto.html#browse/cn_03_001/99999"),
+                    ("bad-th", base + "proto.html#browse/cn_03_001/612/999999"),
+                    ("mismatched-th", base + "proto.html#browse/cn_03_001/962/4753"),
                 ):
                     with self.subTest(name=name):
                         with tempfile.TemporaryDirectory() as profile:
