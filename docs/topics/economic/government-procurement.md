@@ -31,7 +31,7 @@
 
 [规则目录](../../../CnLaw/Semantics/Economic/GovernmentProcurement)中的 Route、Party、Tender、Policy、Collusion、Abandon、Fulfil、Contest 分别处理采购方式、当事人、招标程序、政策、串通、废标、合同和救济。Formal、Deepen、Extern 补充分项条件和转引规范。Cross 对照衔接问题。原有采购模块继续独立构建。
 
-- [核心条文目录](../../../data/government_procurement/articles.csv)保留三部规范共 255 条的原文摘要值。[关联表](../../../data/government_procurement/relations.csv)记录核对路径，主题关联不等于法定转引。
+- [核心条文目录](../../../data/government_procurement/articles.csv)保留三部规范共 255 条的原文摘要值，口径为去空白后的条文全文（含句末标点）的 SHA-256。财政部令第 87 号第 56 条原登记摘要 `1dabafd8658a57c7fb207010f8b504dac4e37e56060e314c01da5637c41ded70` 对应去掉句末“。”的同一文本，属单字符截断，已更正为全文摘要 `d48e2ad8a431f8f4ac1ae700774d92fbee37bc9488f71b2f2c27d871188687e1`；官方正文未改动。[关联表](../../../data/government_procurement/relations.csv)记录核对路径，主题关联不等于法定转引。
 - [逐条表](../../../data/government_procurement/coverage.csv)中，`modeled` 指表中所列范围已有可执行规则，`partial` 需同时阅读 `gap`，`context` 只作背景。查 `module`、`definition` 和 `theorem` 可定位完整声明名。法源绑定内含原文摘录，全文及版别由[来源表](../../../data/government_procurement/sources.csv)定位。待登记的配套文件保留独立标识。
 - [36 份公开材料](../../../data/government_procurement/cases.json)仅作校准。80 个争点中，45 个一致、12 个依赖外部输入、9 个不一致、14 个未覆盖。公开材料没有写明的事实及意见分歧不由证明补齐。
 
