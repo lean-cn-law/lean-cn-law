@@ -19,7 +19,7 @@ Article 228 of the Criminal Law provides: for profit, violating land administrat
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Exclusivity: when elements are established and especially serious, the basic tier is negated; when serious circumstances are undetermined and not especially serious, the basic tier is undetermined.
 - Month bounds: in the 6–36 tier, 5 negated, 6 and 36 established, 37 negated; in the 36–84 tier, 35 negated, 36 and 84 established, 85 negated.
 - Fine ratio: with price of 100,000 yuan (10,000,000 fen), 499,999 fen negated, 500,000 fen (5%) established, 2,000,000 fen (20%) established, 2,000,001 fen negated.
