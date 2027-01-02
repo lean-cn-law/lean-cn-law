@@ -16,7 +16,7 @@ Article 85 of the Sports Law provides: 国家推进体育公园建设，鼓励�
 
 ## Examples and boundaries
 
-- Four-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Four-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
