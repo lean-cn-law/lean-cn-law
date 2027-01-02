@@ -16,7 +16,7 @@ Article 11 of the Ship Tonnage Tax Law provides: 符合本法第九条第一款�
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: all necessary conditions established → established; any element explicitly negated → negated; with no element negated, an undetermined element → undetermined.
 
 ## Questions for legal review
 
