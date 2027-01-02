@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_019",
+    "article": "32",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.UnauthorizedSignatureUse",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.UnauthorizedSignatureUse.art32_unauthorized_use_iff"
+  }
+]
