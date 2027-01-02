@@ -16,7 +16,7 @@ Article 33 of the Metrology Law provides: 国务院计量行政部门根据本�
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: all necessary conditions established → established; any element explicitly negated → negated; with no element negated, an undetermined element → undetermined.
 
 ## Questions for legal review
 
