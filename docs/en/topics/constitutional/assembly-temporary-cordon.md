@@ -16,7 +16,7 @@ Article 22 of the Law on Assemblies, Processions and Demonstrations provides tha
 
 ## Examples and boundaries
 
-- Holds when both requirements hold and no unauthorised crossing; negated when any fails; undetermined when partly undetermined.
+- Holds when both requirements hold and no unauthorised crossing; negated when any fails; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
