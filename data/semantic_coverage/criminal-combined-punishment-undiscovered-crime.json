@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "70", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CombinedPunishmentUndiscoveredCrime", "theorem": "CnLaw.Semantics.CriminalCombinedPunishmentUndiscovered.art70_elements_iff"},
+  {"law_id": "cn_08_001", "article": "70", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CombinedPunishmentUndiscoveredCrime", "theorem": "CnLaw.Semantics.CriminalCombinedPunishmentUndiscovered.art70_term_credit_iff"}
+]
