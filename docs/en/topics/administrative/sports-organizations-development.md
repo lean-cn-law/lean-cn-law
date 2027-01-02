@@ -16,7 +16,7 @@ Article 61 of the Sports Law provides: 国家鼓励、支持体育组织依照�
 
 ## Examples and boundaries
 
-- Four-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Four-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
