@@ -16,7 +16,7 @@ Article 62 of the Criminal Law provides: where an offender has circumstances for
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 
 ## Questions for legal review
 
