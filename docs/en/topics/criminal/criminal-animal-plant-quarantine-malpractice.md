@@ -20,7 +20,7 @@ Article 413 of the Criminal Law has two paragraphs: paragraph 1 — quarantine p
 
 ## Examples and boundaries
 
-- Para. 1 two-way conjunction / para. 2 conjunction plus three alternatives: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Para. 1 two-way conjunction / para. 2 conjunction plus three alternatives: all conditions established → established; any condition explicitly negated → negated; with no condition negated, an undetermined condition → undetermined.
 - Exclusivity (para. 1): when elements are established and serious consequences are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–60 tier, 5 negated, 6 and 60 established, 61 negated; in the 60–120 tier, 59 negated, 60 and 120 established, 121 negated; in the 6–36 tier, 5 negated, 6 and 36 established, 37 negated.
 
