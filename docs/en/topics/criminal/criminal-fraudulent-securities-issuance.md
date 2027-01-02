@@ -19,7 +19,7 @@ Article 160 of the Criminal Law provides: concealing important facts or fabricat
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Exclusivity: when elements are established and especially serious circumstances are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–60 tier, 5 negated, 6 and 60 established, 61 negated; in the 60–180 tier, 59 negated, 60 and 180 established, 181 negated.
 - Fine ratio: with illegally raised funds of 100,000 yuan (10,000,000 fen), 1,999,999 fen (19.99999%) negated, 2,000,000 fen (20%) established, 10,000,000 fen (100%) established, 10,000,001 fen (100.00001%) negated.
