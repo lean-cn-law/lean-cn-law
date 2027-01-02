@@ -497,7 +497,7 @@ theorem dataSecurity_art45_para2_omits_individual_fine :
     dslArt45PersonFineOptionWan .coreDataNonCriminal = none := by
   decide
 
-/-! ## 10. 个人所得税法第2、3条（非居民前四项税率真空）与第12、13条（境外经营所得期限冲突）（高优先级 #39，常规 #60） -/
+/-! ## 10. 个人所得税法第2、3条（未读税率表一注 2 的初筛）与第12、13条（境外经营所得期限冲突）（高优先级 #39，常规 #60） -/
 
 inductive TaxpayerResidency where
   | resident
@@ -541,7 +541,7 @@ def pitArt3LiteralRate (r : TaxpayerResidency) (c : IncomeCategory9) : Option Pi
     | .interestDividend | .propertyLease | .propertyTransfer | .incidental => some .flat20
     | .wages | .laborService | .authorRemun | .royalty => none
 
-/-- 严格证明非居民个人前四项所得在第3条税率表中全部落空（居民个人 9 项全覆盖）。 -/
+/-- 只读第 2、3 条正文时，非居民前四项未匹配。税率表一注 2 的复核见 NonresidentIncomeTax.lean。 -/
 theorem pit_art2_art3_nonresident_four_categories_rate_vacuum :
     pitArt3LiteralRate .nonResident .wages = none ∧
     pitArt3LiteralRate .nonResident .laborService = none ∧
