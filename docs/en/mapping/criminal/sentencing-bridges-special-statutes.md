@@ -14,3 +14,27 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.SentencingBridgesAndSpecialSt
 | Counterespionage Law Arts. 62, 63 and Administrative Compulsion Law Art. 28 | Counterespionage Law Article 63 defines three categories of case-related property subject to recovery, confiscation, or hazard elimination (illegal proceeds and personal property used to commit espionage, unlawfully acquired or held state-secret materials, and unlawful dedicated espionage equipment), while Article 62(1) specifies three disposal tracks for sealed, seized, or frozen property: transfer under criminal procedure when a crime is suspected, confiscation or destruction when non-criminal unlawful facts exist and the property is legally subject to confiscation or destruction, and unsealing and timely return when no unlawful facts exist or the property is unrelated to the case. Across all 16 combinations of suspected crime, unlawful fact, case relatedness, and confiscability or destructibility, non-criminal case-related property with unlawful facts that is not subject to confiscation or destruction (such as a personal vehicle used solely to obstruct non-espionage task execution) uniquely falls outside all three internal branches of Article 62(1). Supplementing Article 62 with Administrative Compulsion Law Article 28 mandates unsealing and immediate return once the administrative disposition is made and continued seizure is unnecessary, the seizure period expires, or custody is otherwise no longer needed. The closed special-law reading and the general-law supplementation reading strictly disagree on post-disposition return of such property (corresponding to Item 12 of the Criminal Law semantic review queue, [GitHub Issue #448](https://github.com/lean-cn-law/lean-cn-law/issues/448)). | `art63MandatoryRecovery_iff`, `confiscableOrDestructibleUnderArt63_iff`, `art62InternalDisposal_gap_iff`, `adminCompulsionArt28_fills_non_confiscable_gap`, `art62_unseal_candidates_disagree` |
 
 Custodial terms and occupational-prohibition durations are represented in whole months, monetary fines in exact integer fen (CNY 1 = 100 fen), and unresolved or contradictory external evidentiary inputs remain undetermined or return empty options without silent presumption. Quantitative blood-alcohol or overloading thresholds for dangerous driving, minimum service intervals for commutation or parole, concurrence priority among administrative fine provisions, and specialized national-security enforcement rules require separate external assessment. Competing readings across all five review items are recorded as unverified candidate interpretations pending doctrinal, legislative, and judicial review.
+
+### Does comparing start dates after successful probation require a release date?
+
+[Review of item 2](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-8034945783) considers a possible start date when the original sentence will no longer be executed. [Criminal Law](https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250311_1958931.html) Article 37-1 names completion of the sentence and release on parole. Successful completion under Article 76 is a separate event. Where suspension was revoked and the sentence enforced, use the actual outcome.
+
+[The comparison](../../../../CnLaw/Semantics/Criminal/GeneralProvisions/SentencingBridgesAndSpecialStatutes.lean#L318-L357) requires a known decision on eligibility for the general occupational prohibition and a known outcome. These examples assume an eligible case with a proposed 36-month term.
+
+| Outcome | Dates required for comparison | Literal reading | Two proposed readings |
+| --- | --- | --- | --- |
+| Sentence served | Completion | Completion | Both use completion |
+| Parole | Release on parole | Release on parole | Both use release on parole |
+| Successful probation without execution of the sentence | Judgment finality and expiry of probation | No express start | Finality and expiry respectively |
+
+If either date in row three is missing, the joint comparison pauses. With both dates available, leave the release field empty. Rows one and two need no probation dates. Dates are externally verified labels. This model does not validate the calendar or derive an expiry date. A negative finding on eligibility yields no window under any reading even if the evidence is complete.
+
+| Check | Theorem |
+| --- | --- |
+| Successful probation without a release date | `art37_1_probation_without_execution_day` |
+| Completion or parole without probation dates | `art37_1_nonprobation_without_probation_dates` |
+| No window when eligibility is ruled out | `art37_1_excluded_has_no_window` |
+| Otherwise eligible, with the sentencing record or proposed length of the ban missing | `art37_1_missing_penalty_or_term` |
+| Otherwise established under the Article 76 model, with the original custodial term missing | `art76_missing_original_term` |
+
+The last two rows remain unresolved. The Article 76 model helps check the evidence. Users must verify the outcome before entering it. For school staff, first check [the special rule for the same work](../findings/school-staff-occupation.md).

@@ -325,7 +325,7 @@ private theorem negative (a : FactStatus) :
         "第76条缓刑考验期满原判刑罚不再执行之终局状态。"⟩]
      methods := [.literal, .systematic, .purposive]
      conclusion := "在满足第37条之一职业禁止实体要件且缓刑考验期满结案的已查明案件上，字面读法与两类缓刑起算补正读法就起算窗口是否存在给出相反结论。"
-     scopeNote := "三类候选均标为 .unverified，供法学专家结合最高法相关审理实务与立法原意复核。" },
+     scopeNote := "三种解释均待核。刑满、假释查相应日期。缓刑顺利期满时，为比较两种补正读法，同时查判决确定日和期满日。日期标号及先后顺序由外部核实。" },
    fun mode => {
      id := match mode with
        | none       => "art37_1.start_anchor.literal_exec_or_parole_only"
@@ -344,10 +344,12 @@ private theorem negative (a : FactStatus) :
      status := .unverified
      applies := fun f =>
        art37_1OrderApplicable.expected f ≠ .undetermined ∧
-       f.anchorOutcome.isSome = true ∧
-       f.executionOrParoleDay.isSome = true ∧
-       f.probationEffectiveDay.isSome = true ∧
-       f.probationExpiryDay.isSome = true
+       match f.anchorOutcome with
+       | some .penaltyExecutedInFull | some .paroleGranted =>
+         f.executionOrParoleDay.isSome = true
+       | some .probationCompletedNoExecution =>
+         f.probationEffectiveDay.isSome = true ∧ f.probationExpiryDay.isSome = true
+       | none => False
      holds := fun f =>
        match mode with
        | none       => (art37_1LiteralStartWindow.expected f).isSome = true
@@ -484,10 +486,10 @@ theorem art37_1_start_anchor_candidates_disagree :
     (∀ mode : Option Bool, ∀ f : OccupationalBanFacts,
       (art37_1StartAnchorCandidate.expected mode).applies f ↔
         art37_1OrderApplicable.expected f ≠ .undetermined ∧
-        f.anchorOutcome.isSome = true ∧
-        f.executionOrParoleDay.isSome = true ∧
-        f.probationEffectiveDay.isSome = true ∧
-        f.probationExpiryDay.isSome = true) ∧
+        ((f.anchorOutcome = some .penaltyExecutedInFull ∨
+          f.anchorOutcome = some .paroleGranted) ∧ f.executionOrParoleDay.isSome = true ∨
+         f.anchorOutcome = some .probationCompletedNoExecution ∧
+           f.probationEffectiveDay.isSome = true ∧ f.probationExpiryDay.isSome = true)) ∧
     Interpretation.DisagreeOn
       (art37_1StartAnchorCandidate.expected none).applies
       (art37_1StartAnchorCandidate.expected none).holds
@@ -498,7 +500,9 @@ theorem art37_1_start_anchor_candidates_disagree :
       (art37_1StartAnchorCandidate.expected (some true)).holds := by
   refine ⟨rfl, rfl, rfl, rfl, by decide, by decide, ?_, ?_, ?_⟩
   · intro mode f
-    rfl
+    cases h : f.anchorOutcome with
+    | none => simp [art37_1StartAnchorCandidate, h]
+    | some kind => cases kind <;> simp [art37_1StartAnchorCandidate, h]
   · let witness : OccupationalBanFacts := {
       nexus := fun | .usedOccupationalConvenience => .established
                    | .breachedSpecificOccupationalDuty => .negated
@@ -508,7 +512,7 @@ theorem art37_1_start_anchor_candidates_disagree :
       otherLawOrAdminRegOverrides := .negated
       proposedBanMonths := some 36
       anchorOutcome := some .probationCompletedNoExecution
-      executionOrParoleDay := some 0
+      executionOrParoleDay := none
       probationEffectiveDay := some 20240401
       probationExpiryDay := some 20260401
       violatedCourtBanDecision := .negated
@@ -526,7 +530,7 @@ theorem art37_1_start_anchor_candidates_disagree :
       otherLawOrAdminRegOverrides := .negated
       proposedBanMonths := some 60
       anchorOutcome := some .probationCompletedNoExecution
-      executionOrParoleDay := some 0
+      executionOrParoleDay := none
       probationEffectiveDay := some 20240401
       probationExpiryDay := some 20260401
       violatedCourtBanDecision := .negated
@@ -535,6 +539,77 @@ theorem art37_1_start_anchor_candidates_disagree :
     · dsimp only [witness, art37_1StartAnchorCandidate]; decide
     · dsimp only [witness, art37_1StartAnchorCandidate]; decide
     · dsimp only [witness, art37_1StartAnchorCandidate]; decide
+
+/-- 顺利期满时，无需填入刑满日或假释日。同一份已核实材料可以对照三种解释。 -/
+theorem art37_1_probation_without_execution_day (f : OccupationalBanFacts)
+    (start stop months : Nat)
+    (ha : art37_1OrderApplicable.expected f = .established)
+    (hk : f.anchorOutcome = some .probationCompletedNoExecution)
+    (hs : f.probationEffectiveDay = some start) (he : f.probationExpiryDay = some stop)
+    (hm : f.proposedBanMonths = some months) :
+    let r := { f with executionOrParoleDay := none }
+    (∀ mode, (art37_1StartAnchorCandidate.expected mode).applies r) ∧
+    art37_1LiteralStartWindow.expected r = none ∧
+    art37_1ProbationBridgedWindow.expected true r = some (start, months) ∧
+    art37_1ProbationBridgedWindow.expected false r = some (stop, months) := by
+  have ha' : art37_1OrderApplicable.expected { f with executionOrParoleDay := none } =
+      .established := ha
+  simp only [art37_1StartAnchorCandidate, art37_1LiteralStartWindow,
+    art37_1ProbationBridgedWindow, ha']
+  simp [hk, hs, he, hm]
+
+/-- 刑满、假释只核对应日期。两种补正读法都保留该日期，无需缓刑材料。 -/
+theorem art37_1_nonprobation_without_probation_dates (f : OccupationalBanFacts)
+    (day months : Nat)
+    (ha : art37_1OrderApplicable.expected f = .established)
+    (hk : f.anchorOutcome = some .penaltyExecutedInFull ∨ f.anchorOutcome = some .paroleGranted)
+    (hd : f.executionOrParoleDay = some day) (hm : f.proposedBanMonths = some months) :
+    let r := { f with probationEffectiveDay := none, probationExpiryDay := none }
+    (∀ mode, (art37_1StartAnchorCandidate.expected mode).applies r) ∧
+    art37_1LiteralStartWindow.expected r = some (day, months) ∧
+    ∀ b, art37_1ProbationBridgedWindow.expected b r = some (day, months) := by
+  have ha' : art37_1OrderApplicable.expected
+      { f with probationEffectiveDay := none, probationExpiryDay := none } = .established := ha
+  simp only [art37_1StartAnchorCandidate, art37_1LiteralStartWindow,
+    art37_1ProbationBridgedWindow, ha']
+  rcases hk with h | h <;> simp [h, hd, hm]
+
+/-- 能比较不等于符合宣告条件。已排除适格性时，任何一种候选均无肯定结论。 -/
+theorem art37_1_excluded_has_no_window (f : OccupationalBanFacts)
+    (h : art37_1OrderApplicable.expected f = .negated) (mode : Option Bool) :
+    ¬ (art37_1StartAnchorCandidate.expected mode).holds f := by
+  cases mode with
+  | none => simp [art37_1StartAnchorCandidate, art37_1LiteralStartWindow, h]
+  | some b => cases b <;> simp [art37_1StartAnchorCandidate, art37_1ProbationBridgedWindow, h]
+
+/-- 已具备一般条件时，单独抽去判刑记录或拟定月数，适格性回到待核，
+    即使日期都在，也不能以“不具备条件”参加比较。 -/
+theorem art37_1_missing_penalty_or_term (f : OccupationalBanFacts)
+    (ha : art37_1OrderApplicable.expected f = .established) :
+    ∀ r ∈ [{ f with sentencedToCriminalPenalty := .undetermined },
+           { f with proposedBanMonths := none }],
+      art37_1OrderApplicable.expected r = .undetermined ∧
+      ∀ mode, ¬ (art37_1StartAnchorCandidate.expected mode).applies r := by
+  obtain ⟨ho, hn, he, hs, hp, m, hm, hlo, hhi⟩ :=
+    (art37_1Order_and_violation_iff f).2.1.mp ha
+  have hn' := (either _ _).mpr hn
+  have hv : art37_1DurationMonthsValid m = true := decide_eq_true ⟨hlo, hhi⟩
+  intro r hr
+  have hu : art37_1OrderApplicable.expected r = .undetermined := by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+    rcases hr with rfl | rfl <;>
+      simp only [art37_1OrderApplicable, ho, hn', he, hs, hp, hm, hv] <;> rfl
+  exact ⟨hu, fun _ h => h.1 hu⟩
+
+/-- 用第 76 条模型核对顺利期满时，若只缺原判刑期，结案前提仍待核。 -/
+theorem art76_missing_original_term (p : ProbationFacts)
+    (h : art76OriginalPenaltyNonExecution.expected p = .established) :
+    art76OriginalPenaltyNonExecution.expected { p with custodyMonths := none } =
+      .undetermined := by
+  obtain ⟨_, hc, hr, hn, hi, hf, hg⟩ :=
+    (art72_art76_probation_non_execution_iff p).2.2.mp h
+  simp only [art76OriginalPenaltyNonExecution, art72ProbationMode, hc, hr, hn, hi, hf, hg]
+  rfl
 
 /-! ## 二、《刑法》第133条之一危险驾驶罪 × 第42、45、69条有期徒刑吸收拘役倒挂（#448 第3项） -/
 
