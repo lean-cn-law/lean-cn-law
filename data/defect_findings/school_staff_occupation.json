@@ -1,0 +1,23 @@
+{
+  "schema": "cnlaw.defect_findings_shard.v1",
+  "findings": [],
+  "proof_links": [
+    {
+      "target_channel": "national_semantic_300",
+      "target_id": "7787f7ed5987",
+      "lean_file": "CnLaw/Findings/NationalAudit/SchoolStaffOccupation.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.NationalAudit.SchoolStaffOccupation.special_iff",
+        "CnLaw.Findings.NationalAudit.SchoolStaffOccupation.other_crime_iff",
+        "CnLaw.Findings.NationalAudit.SchoolStaffOccupation.general_status",
+        "CnLaw.Findings.NationalAudit.SchoolStaffOccupation.general_iff",
+        "CnLaw.Findings.NationalAudit.SchoolStaffOccupation.incomplete_classification",
+        "CnLaw.Findings.NationalAudit.SchoolStaffOccupation.special_excludes_all_dates",
+        "CnLaw.Findings.NationalAudit.SchoolStaffOccupation.gap_iff",
+        "CnLaw.Findings.NationalAudit.SchoolStaffOccupation.years_match_months",
+        "CnLaw.Findings.NationalAudit.SchoolStaffOccupation.no_window_two_reasons"
+      ],
+      "counterexample_zh": "学校行政人员利用职业便利实施犯罪，判处有期徒刑一年、缓刑二年，考验期顺利届满。假定预防再犯罪有必要，拟核对三年一般职业禁止，岗位需密切接触未成年人。若本案是《关于落实从业禁止制度的意见》第三条第一款所列暴力伤害犯罪，依特别规定处理，不进入同一工作的一般职业禁止起算比较。若确属其他犯罪，且没有其他特别限制并满足一般职业禁止条件，才有文义未列起算日和两种补正读法给出日期的分歧。另查考验期内禁止令和单位招聘、在职查验。"
+    }
+  ]
+}
