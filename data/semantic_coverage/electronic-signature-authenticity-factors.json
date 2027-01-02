@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_019",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.AuthenticityFactors",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.AuthenticityFactors.art8_authenticity_factors_iff"
+  }
+]
