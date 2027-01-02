@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_defect_ledger  # noqa: E402
 import build_site  # noqa: E402
+import sync_status_allowlist  # noqa: E402
 
 
 class RepoInfraTests(unittest.TestCase):
@@ -297,6 +298,13 @@ class RepoInfraTests(unittest.TestCase):
         self.assertGreater(idx_ledger, 0)
         self.assertGreater(idx_sync, idx_ledger, "build_defect_ledger.py must run before sync_registry.py")
         self.assertGreater(idx_site, idx_sync, "sync_registry.py must run before build_site.py")
+        self.assertIn("python3 scripts/sync_status_allowlist.py", wf)
+        self.assertNotIn("Refusing to auto-write", wf)
+        self.assertNotIn("git add -- \\", wf)
+        retry_sh = (ROOT / "scripts" / "sync_status_retry.sh").read_text(encoding="utf-8")
+        self.assertIn("python3 scripts/sync_status_allowlist.py", retry_sh)
+        self.assertNotIn("sync-status.yml#allowlist", retry_sh)
+        self.assertNotIn("git add -- \\", retry_sh)
         for rel in (
             "results/unified_defects_ledger.json",
             "site/assets/defects_ledger.json",
@@ -309,9 +317,8 @@ class RepoInfraTests(unittest.TestCase):
             "site/assets/theorem-map/progress-data.js",
             "site/assets/theorem-map/explain-data.js",
         ):
-            self.assertGreaterEqual(
-                wf.count(rel), 2, f"Expected {rel} in both allowlist and git add in sync-status.yml"
-            )
+            self.assertIn(rel, sync_status_allowlist.ALLOWLIST)
+            self.assertNotIn(rel, wf, f"sync-status.yml must not duplicate allowlist entry {rel}")
 
     def test_topic_isolation_for_defect_ledger_and_volatile_portal_pages(self) -> None:
         from tempfile import TemporaryDirectory
@@ -394,6 +401,154 @@ class RepoInfraTests(unittest.TestCase):
             rel = py.relative_to(ROOT).as_posix()
             all_issues.extend(_find_pep701_fstring_hazards(py.read_text(encoding="utf-8"), rel))
         self.assertEqual(all_issues, [])
+
+
+class SyncStatusAllowlistTests(unittest.TestCase):
+    def run_guard(self, status_text: str, prepare=None):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as tmp, \
+             patch.object(sync_status_allowlist.subprocess, "check_output", return_value=status_text) as status, \
+             patch.object(sync_status_allowlist.subprocess, "run") as add, \
+             redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+            root = Path(tmp)
+            if prepare is not None:
+                prepare(root)
+            code = sync_status_allowlist.main(root)
+        return code, out.getvalue(), err.getvalue(), root, status, add
+
+    def test_guard_stages_only_allowlisted_changes(self) -> None:
+        code, out, err, root, status, add = self.run_guard(
+            " M site/index.html\n M README.md\n?? reports/norm_verify_article_conclusions.json\n"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertEqual(status.call_args.args[0], ["git", "status", "--porcelain", "-uall"])
+        self.assertEqual(status.call_args.kwargs["cwd"], root)
+        self.assertIn("Allowlist check passed (3 changed files).", out)
+        self.assertEqual(
+            add.call_args.args[0],
+            ["git", "add", "--", "site/index.html", "README.md",
+             "reports/norm_verify_article_conclusions.json"],
+        )
+        self.assertEqual(add.call_args.kwargs["cwd"], root)
+        self.assertTrue(add.call_args.kwargs["check"])
+
+    def test_guard_refuses_unexpected_paths_before_staging(self) -> None:
+        code, out, err, root, status, add = self.run_guard(
+            " M site/index.html\n M docs/review/links/2026-12-17-art117.jsonl\n"
+        )
+        self.assertEqual(code, 1)
+        self.assertIn(
+            "::error::Refusing to auto-write unexpected path outside allowlist: "
+            "docs/review/links/2026-12-17-art117.jsonl",
+            err,
+        )
+        self.assertNotIn("Allowlist check passed", out)
+        add.assert_not_called()
+
+    def test_guard_fails_closed_on_renames_quotes_and_clean_trees(self) -> None:
+        for status_text in (
+            "R  CnLaw.lean -> scripts/renamed.py\n",
+            '?? "docs/other file.jsonl"\n',
+        ):
+            with self.subTest(status=status_text):
+                code, out, err, root, status, add = self.run_guard(status_text)
+                self.assertEqual(code, 1)
+                self.assertIn("outside allowlist", err)
+                add.assert_not_called()
+        code, out, err, root, status, add = self.run_guard("")
+        self.assertEqual(code, 0)
+        self.assertIn("Allowlist check passed (0 changed files).", out)
+        add.assert_not_called()
+
+    def test_guard_stages_allowlisted_deletions(self) -> None:
+        code, out, err, root, status, add = self.run_guard(" D docs/STATUS.md\n")
+        self.assertEqual(code, 0)
+        self.assertEqual(add.call_args.args[0], ["git", "add", "--", "docs/STATUS.md"])
+
+    def test_guard_validates_generated_normverify_leaves(self) -> None:
+        header = (
+            "-- @norm-verify-advisory\n"
+            "-- Generated by scripts/build_norm_verify.py; do not hand-edit.\n"
+        )
+        leaf = "CnLaw/Generated/Administrative/S026/NormVerify.lean"
+
+        def write_valid_leaf(root: Path) -> None:
+            target = root / leaf
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(header + "import CnLawNormVerify\n", encoding="utf-8", newline="\n")
+
+        code, out, err, root, status, add = self.run_guard(f"?? {leaf}\n", write_valid_leaf)
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn("Allowlist check passed (1 changed files).", out)
+        self.assertEqual(add.call_args.args[0], ["git", "add", "--", leaf])
+
+        def write_headerless_leaf(root: Path) -> None:
+            target = root / leaf
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("-- hand-edited without header\n", encoding="utf-8", newline="\n")
+
+        code, out, err, root, status, add = self.run_guard(f"?? {leaf}\n", write_headerless_leaf)
+        self.assertEqual(code, 1)
+        self.assertIn("missing advisory header", err)
+        add.assert_not_called()
+
+        def link_leaf(root: Path) -> None:
+            target = root / leaf
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.symlink_to("elsewhere.lean")
+
+        code, out, err, root, status, add = self.run_guard(f"?? {leaf}\n", link_leaf)
+        self.assertEqual(code, 1)
+        self.assertIn("Refusing symlink", err)
+        add.assert_not_called()
+
+        code, out, err, root, status, add = self.run_guard(
+            "?? CnLaw/Generated/Dept/Sub/Extra/NormVerify.lean\n"
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("outside allowlist", err)
+        add.assert_not_called()
+
+    def test_allowlist_entries_are_unique_existing_repo_paths(self) -> None:
+        entries = sync_status_allowlist.ALLOWLIST
+        self.assertEqual(len(entries), len(set(entries)))
+        self.assertEqual(
+            set(entries),
+            {
+                "CnLaw.lean", "CnLaw/AxiomAudit.lean",
+                "CnLaw/Generated/CorpusDigests.lean", "CnLaw/Generated/SkeletonProofs.lean",
+                "CnLaw/Generated/DatedReferenceData.lean", "CnLaw/Generated/ValidityEvents.lean",
+                "CnLaw/Generated/EditionHistory.lean", "CnLaw/Generated/NormVerify.lean",
+                "docs/README.md", "docs/en/README.md",
+                "docs/legal-mapping.md", "docs/en/legal-mapping.md",
+                "docs/STATUS.md", "docs/en/STATUS.md",
+                "README.md", "README_EN.md",
+                "reports/citation_index.json", "reports/skeleton_audit.json",
+                "reports/civil_structure_refs.json", "reports/outdated_references.json",
+                "reports/norm_verify_article_conclusions.json",
+                "results/SCHEMA.md", "results/faults.csv", "results/faults.json", "results/faults.jsonl",
+                "results/summary.csv", "results/summary.json",
+                "results/by-family/reference.csv", "results/by-family/numbering.csv",
+                "results/by-family/wording.csv", "results/by-family/logic.csv",
+                "results/by-family/outdated.csv",
+                "site/docs/dashboard.html", "site/en/docs/dashboard.html",
+                "site/defects/index.html", "site/en/defects/index.html",
+                "site/theorem-map/index.html", "site/en/theorem-map/index.html",
+                "site/assets/theorem-map/progress-data.js", "site/assets/theorem-map/explain-data.js",
+                "results/unified_defects_ledger.json", "site/assets/defects_ledger.json",
+                "site/index.html", "site/en/index.html",
+                "site/research/phase-3.html", "site/en/research/phase-3.html",
+            },
+        )
+        for rel in entries:
+            self.assertFalse(rel.startswith("/") or ".." in rel.split("/"), rel)
+            self.assertTrue((ROOT / rel).is_file(), rel)
 
 
 if __name__ == "__main__":

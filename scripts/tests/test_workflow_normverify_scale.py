@@ -155,13 +155,20 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
         self.assertIn("python3 scripts/build_norm_verify.py --sync-aggregate\n", regen_step)
         self.assertIn("python3 scripts/build_norm_verify.py --sync-aggregate --check\n", regen_step)
         self.assertNotIn("python3 scripts/build_norm_verify.py\n", regen_step)
-        self.assertGreaterEqual(wf.count("CnLaw/Generated/NormVerify.lean"), 2)
+        self.assertIn("python3 scripts/sync_status_allowlist.py", wf)
+        allowlist_src = (ROOT / "scripts/sync_status_allowlist.py").read_text(encoding="utf-8")
+        self.assertIn('"CnLaw/Generated/NormVerify.lean"', allowlist_src)
+        self.assertIn("NORMVERIFY_LEAF_RE", allowlist_src)
 
     def test_sync_status_allowlist_script_executes_fail_closed(self) -> None:
         wf = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
-        match = re.search(r"python3 - <<'PY'\n(.*?)\n          PY", wf, re.S)
-        self.assertIsNotNone(match, "Could not locate inline allowlist Python block in sync-status.yml")
-        script = textwrap.dedent(match.group(1))
+        self.assertIn("python3 scripts/sync_status_allowlist.py", wf)
+        self.assertNotIn("python3 - <<'PY'", wf)
+        retry_sh = (ROOT / "scripts/sync_status_retry.sh").read_text(encoding="utf-8")
+        self.assertIn("python3 scripts/sync_status_allowlist.py", retry_sh)
+        self.assertNotIn("sync-status.yml#allowlist", retry_sh)
+        script = ROOT / "scripts/sync_status_allowlist.py"
+        self.assertTrue(script.is_file())
 
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
@@ -186,7 +193,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
 
             def run_allowlist() -> subprocess.CompletedProcess[str]:
                 return subprocess.run(
-                    [sys.executable, "-c", script],
+                    [sys.executable, str(script), "--root", str(repo)],
                     cwd=repo,
                     text=True,
                     capture_output=True,
@@ -213,6 +220,9 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             ok = run_allowlist()
             self.assertEqual(ok.returncode, 0, ok.stderr)
             self.assertIn("Allowlist check passed (4 changed files).", ok.stdout)
+            # The script staged the verified changes; unstage so the next run starts from
+            # the freshly regenerated worktree rather than an index with staged renames.
+            git("reset", "-q")
 
             # 2. Missing advisory header in NormVerify.lean fails closed.
             bad_header = repo / "CnLaw/Generated/Administrative/S026/NormVerify.lean"
@@ -1044,8 +1054,9 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
     def test_sync_status_workflow_push_carry_forward_step(self) -> None:
         wf = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
 
-        # Keep exactly one python3 - <<'PY' heredoc (the allowlist step) so existing regex extraction stays intact.
-        self.assertEqual(len(re.findall(r"python3 - <<'PY'", wf)), 1)
+        # The allowlist verifier is extracted to scripts/sync_status_allowlist.py; no inline heredoc remains.
+        self.assertEqual(len(re.findall(r"python3 - <<'PY'", wf)), 0)
+        self.assertIn("python3 scripts/sync_status_allowlist.py", wf)
 
         idx_refresh = wf.find("- name: Refresh actual NormVerify article conclusions")
         idx_carry = wf.find("- name: Preserve fresher NormVerify article conclusions from open rolling sync PR")
