@@ -47,6 +47,16 @@ def checkedSites (articles : List (Article Edition Label Bindings))
   let editions ← supportedEditions.mapM fun e => checkedSitesIn db article e verify
   return editions.flatten
 
+/-- Check independently expected historical row count, edition count and article
+number at each pinned source. Failure to read any selected source remains false. -/
+def checkOrdinarySites (article : Article Edition Label Bindings)
+    (rowsExpected editionsExpected : Nat) (articleAt : String → Nat) : Bool := Id.run do
+  let some rows := checkedSites [article] article | return false
+  return rows.length == rowsExpected &&
+    (rows.map (·.source.provision.edition)).eraseDups.length == editionsExpected &&
+    rows.all (fun row => row.source.provision.article == .ordinary
+      (articleAt row.source.provision.edition))
+
 /-- Direct child spellings of each occurrence in the selected source index.
 Offsets are character offsets, not bytes. Missing child IDs abort the check. -/
 def childSpellings (index : Index Label Bindings) : Option (List (List String)) :=

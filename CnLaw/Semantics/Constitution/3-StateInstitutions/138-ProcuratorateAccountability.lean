@@ -58,13 +58,8 @@ open CnLaw CnLaw.Syntax.Static CnLaw.Objects
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple ProcuratorateAccountability
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
-private def sourceChecks : Bool := Id.run do
-  let some rows := checkedSites [article138] article138 | return false
-  return rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
-    rows.all (fun row => row.source.provision.article == .ordinary
-      (if row.source.provision.edition == "2018-03-11" then 138 else 133))
-
-#guard sourceChecks
+#guard checkOrdinarySites article138 12 6 (fun edition =>
+  if edition == "2018-03-11" then 138 else 133)
 
 private def actualBindings : Option Bool := do
   let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [article1,article2,article3,article138]).toOption
@@ -75,7 +70,7 @@ private def actualBindings : Option Bool := do
     guard ((query s0 `procuratorateLocalAccountability.notDeclared).toOption.isNone)
     let s1 ← (db.atEdition (article138.key `procuratorateLocalAccountability) e).toOption
     let h1 ← (query s1 `procuratorateLocalAccountability.upper).toOption
-    guard (h1.cursor.identity == some ⟨"cn.qualifier.upperLevel"⟩)
+    guard (h1.cursor.identity == some ⟨"cn.relation.superiorLevel"⟩)
     guard ((query s1 `procuratorateLocalAccountability.notDeclared).toOption.isNone)
   return true
 

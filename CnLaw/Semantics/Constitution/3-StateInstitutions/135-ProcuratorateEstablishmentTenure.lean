@@ -99,13 +99,8 @@ open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple ProcuratorateEstablishmentTenure
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
-private def sourceChecks : Bool := Id.run do
-  let some rows := checkedSites [article135] article135 | return false
-  return rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
-    rows.all (fun row => row.source.provision.article == .ordinary
-      (if row.source.provision.edition == "2018-03-11" then 135 else 130))
-
-#guard sourceChecks
+#guard checkOrdinarySites article135 18 6 (fun edition =>
+  if edition == "2018-03-11" then 135 else 130)
 
 #guard Tests.TenureEvidence.establishmentBindings [article1,article2,article3,article135]
   article135 `procuratorateEstablishment ⟨"cn-spp"⟩ ⟨"prc.local_people_procuratorate"⟩

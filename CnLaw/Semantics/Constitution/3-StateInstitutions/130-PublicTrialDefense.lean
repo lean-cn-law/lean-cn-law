@@ -57,13 +57,8 @@ open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple PublicTrialDefense
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
-private def sourceChecks : Bool := Id.run do
-  let some rows := checkedSites [article130] article130 | return false
-  return rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
-    rows.all (fun row => row.source.provision.article == .ordinary
-      (if row.source.provision.edition == "2018-03-11" then 130 else 125))
-
-#guard sourceChecks
+#guard checkOrdinarySites article130 12 6 (fun edition =>
+  if edition == "2018-03-11" then 130 else 125)
 
 private def actualBindings : Option Bool := do
   let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [article1,article2,article3,RuleOfLaw.article5,CourtNature.article128,article130]).toOption

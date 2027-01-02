@@ -98,13 +98,8 @@ open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple CourtEstablishmentTenure
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
-private def sourceChecks : Bool := Id.run do
-  let some rows := checkedSites [article129] article129 | return false
-  return rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
-    rows.all (fun row => row.source.provision.article == .ordinary
-      (if row.source.provision.edition == "2018-03-11" then 129 else 124))
-
-#guard sourceChecks
+#guard checkOrdinarySites article129 18 6 (fun edition =>
+  if edition == "2018-03-11" then 129 else 124)
 
 -- The physical article 129 changed meaning upon the 2018 renumbering.
 -- Its earlier archived wording cannot be reused for the present court article.

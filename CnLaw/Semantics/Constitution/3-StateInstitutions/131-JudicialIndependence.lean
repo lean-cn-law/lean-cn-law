@@ -57,13 +57,8 @@ open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple JudicialIndependence
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
-private def sourceChecks : Bool := Id.run do
-  let some rows := checkedSites [article131] article131 | return false
-  return rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
-    rows.all (fun row => row.source.provision.article == .ordinary
-      (if row.source.provision.edition == "2018-03-11" then 131 else 126))
-
-#guard sourceChecks
+#guard checkOrdinarySites article131 6 6 (fun edition =>
+  if edition == "2018-03-11" then 131 else 126)
 
 #guard Tests.InstitutionEvidence.independenceBindings [article1,article2,article3,article131]
   article131 `courtIndependence ⟨"cn.constitution.trialWork"⟩ == some true
