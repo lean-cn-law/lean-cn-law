@@ -18,7 +18,7 @@ Article 426 of the Criminal Law provides: using violence or threats to obstruct 
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 - Exclusivity: when elements are established and especially serious circumstances are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–60 tier, 5 negated, 6 and 60 established, 61 negated; in the 60–120 tier, 59 negated, 60 and 120 established, 121 negated; in the 120–180 tier, 119 negated, 120 and 180 established, 181 negated.
 
