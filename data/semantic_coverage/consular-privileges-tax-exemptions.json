@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_019",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.ConsularPrivileges.TaxExemptions",
+    "theorem": "CnLaw.Semantics.Constitutional.ConsularPrivileges.TaxExemptions.art5_premises_exemption_iff"
+  }
+]
