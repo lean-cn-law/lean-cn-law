@@ -17,7 +17,7 @@ Article 20 of the Anti-Telecom and Online Fraud Law provides: 国务院公安部
 
 ## Examples and boundaries
 
-- Three-way and two-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way and two-way conjunctions: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
