@@ -20,7 +20,7 @@ Article 3 of the Red Cross Law provides for individual membership, group members
 ## Examples and boundaries
 
 - Paragraphs 1 and 2 are three-requirement conjunctions; paragraphs 3 and 4 have a single requirement.
-- Holds when all requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
