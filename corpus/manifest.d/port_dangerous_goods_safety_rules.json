@@ -1,0 +1,20 @@
+{
+  "id": "port_dangerous_goods_safety_rules",
+  "department": "Economic",
+  "local_file": "corpus/port_dangerous_goods_safety_rules.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xxgk.mot.gov.cn/jigou/fgs/202308/t20230818_3892676.html",
+  "title_zh": "港口危险货物安全管理规定",
+  "title_en": "Provisions on the Safety Administration of Dangerous Goods at Ports",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2017-09-04",
+  "amended_date": "2023-08-03",
+  "effective_date": "2023-08-03",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "8ea408c48e2fa3601b3aee60dc0347aaf5ca59a8f62d526e1c04bae6fb46fe4b",
+  "bytes": 47166,
+  "lines": 511,
+  "document_number": "交通运输部令2023年第8号"
+}
