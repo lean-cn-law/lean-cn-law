@@ -17,7 +17,7 @@ Article 24 of the Criminal Law provides: voluntarily abandoning a crime, or volu
 
 ## Examples and boundaries
 
-- Conjunction plus alternative: crime in progress and (abandons ∨ prevents the result) → established; any element negated → negated; both modes negated → negated; one mode undetermined with the rest established → undetermined.
+- Conjunction plus alternative: where crime in progress holds, at least one of voluntary abandonment or voluntary effective prevention of the result established → established; crime not in progress or both modes negated → negated; where crime in progress holds, one mode undetermined and the other established → established, one mode undetermined and the other negated → undetermined.
 - Exclusivity: when voluntary desistance is established and whether harm was caused is undetermined, both tiers are undetermined.
 
 ## Questions for legal review
