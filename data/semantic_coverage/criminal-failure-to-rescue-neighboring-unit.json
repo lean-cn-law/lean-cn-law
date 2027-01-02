@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "429", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FailureToRescueNeighboringUnitCrime", "theorem": "CnLaw.Semantics.CriminalFailureToRescueNeighboringUnit.art429_elements_iff"},
+  {"law_id": "cn_08_001", "article": "429", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FailureToRescueNeighboringUnitCrime", "theorem": "CnLaw.Semantics.CriminalFailureToRescueNeighboringUnit.art429_fixed_term_bounds_iff"}
+]
