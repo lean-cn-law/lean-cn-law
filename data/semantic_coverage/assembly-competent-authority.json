@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_015",
+    "article": "6",
+    "module": "CnLaw.Semantics.Constitutional.Assembly.CompetentAuthority",
+    "theorem": "CnLaw.Semantics.Constitutional.Assembly.CompetentAuthority.art6_local_authority_iff"
+  }
+]
