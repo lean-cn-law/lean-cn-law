@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "1",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.Purpose",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.Purpose.art1_legislative_purpose_iff"
+  }
+]
