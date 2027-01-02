@@ -19,7 +19,7 @@ Article 29 of the Insurance Law prohibits the reinsurer from demanding premium f
 ## Examples and boundaries
 
 - Paragraphs 1 and 2: hold where the conduct is absent; negated where present; undetermined when undetermined.
-- Paragraph 3: holds where either requirement is negated; negated where both are established; undetermined when partly undetermined.
+- Paragraph 3: holds where either requirement is negated; negated where both are established; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
