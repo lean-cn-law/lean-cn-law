@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "50",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.EscapeCapture",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.EscapeCapture.art50_capture_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "50",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.EscapeCapture",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.EscapeCapture.art50_assistance_iff"
+  }
+]
