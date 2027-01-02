@@ -1,0 +1,3 @@
+[
+  {"law_id": "cn_08_001", "article": "23", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CrimeAttemptCrime", "theorem": "CnLaw.Semantics.CriminalCrimeAttempt.art23_attempt_iff"}
+]
