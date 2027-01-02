@@ -1,0 +1,20 @@
+{
+  "id": "nuclear_facility_safety_license_procedures",
+  "department": "Administrative",
+  "local_file": "corpus/nuclear_facility_safety_license_procedures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.moj.gov.cn/pub/sfbgw/flfggz/flfggzbmgz/202101/t20210105_146385.html",
+  "title_zh": "核动力厂、研究堆、核燃料循环设施安全许可程序规定",
+  "title_en": "Provisions on Safety Licensing Procedures for Nuclear Power Plants, Research Reactors and Nuclear Fuel Cycle Facilities",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2019-08-26",
+  "amended_date": "2019-08-26",
+  "effective_date": "2019-10-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "388a29a04e5ba898ac74d5f60b0352b14cce09cd4d23f6a0f72d4fbefc3e34cc",
+  "bytes": 19019,
+  "lines": 291,
+  "document_number": "生态环境部令第8号"
+}

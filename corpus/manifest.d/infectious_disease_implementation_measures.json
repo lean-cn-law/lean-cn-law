@@ -1,0 +1,20 @@
+{
+  "id": "infectious_disease_implementation_measures",
+  "department": "Administrative",
+  "local_file": "corpus/infectious_disease_implementation_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1451",
+  "title_zh": "中华人民共和国传染病防治法实施办法",
+  "title_en": "Implementation Measures of the Infectious Disease Prevention and Control Law of the People's Republic of China",
+  "norm_level": "adminRegulation",
+  "enacted_date": "1991-12-06",
+  "amended_date": "1991-12-06",
+  "effective_date": "1991-12-06",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "18859818aa101702b35445e2131bb9508e9e5bc768d63657d25e617b41c2cc31",
+  "bytes": 29971,
+  "lines": 431,
+  "document_number": "中华人民共和国卫生部令第17号"
+}

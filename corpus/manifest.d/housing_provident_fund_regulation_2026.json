@@ -1,0 +1,20 @@
+{
+  "id": "housing_provident_fund_regulation_2026",
+  "department": "Social",
+  "local_file": "corpus/housing_provident_fund_regulation_2026.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1822",
+  "title_zh": "住房公积金管理条例",
+  "title_en": "Regulations on the Administration of Housing Provident Funds",
+  "norm_level": "adminRegulation",
+  "enacted_date": "1999-04-03",
+  "amended_date": "2026-08-10",
+  "effective_date": "2026-09-20",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "a945d8d89d739f29622fae55dc933741f2aad6c4ce5bf6c33566928679e77c64",
+  "bytes": 17410,
+  "lines": 247,
+  "document_number": "中华人民共和国国务院令第262号"
+}

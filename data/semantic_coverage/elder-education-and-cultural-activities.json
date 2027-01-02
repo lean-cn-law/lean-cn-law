@@ -1,0 +1,80 @@
+[
+  {
+    "law_id": "cn_06_012",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.study_right_iff"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.study_right_excluded"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.study_right_at_sixty"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.policy_gap_iff"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.policy_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.government_gap_iff"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.government_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.policy_and_government_can_diverge"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "72",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.purpose_match_iff"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "72",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.purpose_match_excluded"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "72",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.adaptation_matters"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.activity_does_not_settle_investment"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation",
+    "theorem": "CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.education_and_activity_sources"
+  }
+]

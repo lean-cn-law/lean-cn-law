@@ -2120,6 +2120,21 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "assembly_procession_implementation_regulation",
+      "title_zh": "中华人民共和国集会游行示威法实施条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 33,
+      "paragraphs": 48,
+      "items": 10,
+      "open_texture_articles": 12,
+      "open_texture_breakdown": {
+        "discretionaryMay": 10,
+        "reasonableScope": 4
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "auction_law",
       "title_zh": "中华人民共和国拍卖法",
       "norm_level": "nationalLaw",
@@ -2133,6 +2148,88 @@
         "discretionaryMay": 13,
         "reasonableScope": 2,
         "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "auto_three_guarantees_provisional_rules",
+      "title_zh": "家用汽车产品修理、更换、退货责任规定",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 48,
+      "paragraphs": 83,
+      "items": 19,
+      "open_texture_articles": 21,
+      "open_texture_breakdown": {
+        "discretionaryMay": 11,
+        "fairnessOrGoodFaith": 1,
+        "reasonableScope": 6,
+        "severityThreshold": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "cadre_retirement_resettlement_provisional_measures",
+      "title_zh": "国务院关于安置老弱病残干部的暂行办法",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 16,
+      "paragraphs": 23,
+      "items": 3,
+      "open_texture_articles": 12,
+      "open_texture_breakdown": {
+        "discretionaryMay": 11,
+        "reasonableScope": 5
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "certified_public_accountants_law_2027",
+      "title_zh": "中华人民共和国注册会计师法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "",
+      "articles": 60,
+      "paragraphs": 86,
+      "items": 40,
+      "open_texture_articles": 21,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 3,
+        "discretionaryMay": 17,
+        "indeterminateStandard": 2,
+        "reasonableScope": 2,
+        "severityThreshold": 4
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "civil_building_energy_saving_regulation_2026",
+      "title_zh": "民用建筑节能条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 45,
+      "paragraphs": 77,
+      "items": 11,
+      "open_texture_articles": 10,
+      "open_texture_breakdown": {
+        "reasonableScope": 2,
+        "discretionaryMay": 1,
+        "severityThreshold": 7
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "coal_mine_safety_regulation",
+      "title_zh": "煤矿安全生产条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 76,
+      "paragraphs": 121,
+      "items": 97,
+      "open_texture_articles": 18,
+      "open_texture_breakdown": {
+        "reasonableScope": 14,
+        "discretionaryMay": 3,
+        "indeterminateStandard": 1
       },
       "parenthesis_issues": 0
     },
@@ -2154,6 +2251,22 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "credit_reporting_regulation",
+      "title_zh": "征信业管理条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 47,
+      "paragraphs": 79,
+      "items": 32,
+      "open_texture_articles": 14,
+      "open_texture_breakdown": {
+        "reasonableScope": 3,
+        "discretionaryMay": 9,
+        "severityThreshold": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "detention_center_regulation",
       "title_zh": "拘留所条例",
       "norm_level": "adminRegulation",
@@ -2171,6 +2284,21 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "drug_medical_food_ad_review_measures",
+      "title_zh": "药品、医疗器械、保健食品、特殊医学用途配方食品广告审查管理暂行办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 34,
+      "paragraphs": 51,
+      "items": 24,
+      "open_texture_articles": 6,
+      "open_texture_breakdown": {
+        "discretionaryMay": 5,
+        "indeterminateStandard": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "earthquake_forecast_administration_regulation",
       "title_zh": "地震预报管理条例",
       "norm_level": "adminRegulation",
@@ -2182,6 +2310,69 @@
       "open_texture_breakdown": {
         "discretionaryMay": 5,
         "reasonableScope": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "emergency_procurement_interim_measures",
+      "title_zh": "紧急采购管理暂行办法",
+      "norm_level": "normativeDocument",
+      "china_law_path": "",
+      "articles": 29,
+      "paragraphs": 46,
+      "items": 7,
+      "open_texture_articles": 11,
+      "open_texture_breakdown": {
+        "reasonableScope": 7,
+        "discretionaryMay": 6,
+        "publicOrderGoodMorals": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "employee_home_leave_provisional_rules",
+      "title_zh": "国务院关于职工探亲待遇的规定",
+      "norm_level": "normativeDocument",
+      "china_law_path": "",
+      "articles": 9,
+      "paragraphs": 11,
+      "items": 3,
+      "open_texture_articles": 5,
+      "open_texture_breakdown": {
+        "reasonableScope": 2,
+        "discretionaryMay": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "energy_conservation_carbon_review_measures",
+      "title_zh": "固定资产投资项目节能审查和碳排放评价办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 34,
+      "paragraphs": 44,
+      "items": 22,
+      "open_texture_articles": 4,
+      "open_texture_breakdown": {
+        "reasonableScope": 4
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "express_market_administration_measures",
+      "title_zh": "快递市场管理办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 57,
+      "paragraphs": 87,
+      "items": 51,
+      "open_texture_articles": 26,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 3,
+        "fairnessOrGoodFaith": 2,
+        "discretionaryMay": 14,
+        "reasonableScope": 7,
+        "severityThreshold": 6
       },
       "parenthesis_issues": 0
     },
@@ -2373,6 +2564,122 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "highway_safety_protection_regulation",
+      "title_zh": "公路安全保护条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 77,
+      "paragraphs": 121,
+      "items": 44,
+      "open_texture_articles": 21,
+      "open_texture_breakdown": {
+        "fairnessOrGoodFaith": 1,
+        "reasonableScope": 9,
+        "discretionaryMay": 11,
+        "indeterminateStandard": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "hotel_security_administration_measures",
+      "title_zh": "旅馆业治安管理办法",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 20,
+      "paragraphs": 24,
+      "items": 0,
+      "open_texture_articles": 3,
+      "open_texture_breakdown": {
+        "reasonableScope": 1,
+        "discretionaryMay": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "household_auto_repair_replace_return_rules",
+      "title_zh": "家用汽车产品修理更换退货责任规定",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 42,
+      "paragraphs": 66,
+      "items": 30,
+      "open_texture_articles": 16,
+      "open_texture_breakdown": {
+        "discretionaryMay": 11,
+        "fairnessOrGoodFaith": 1,
+        "reasonableScope": 2,
+        "indeterminateStandard": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "housing_lease_regulation",
+      "title_zh": "住房租赁条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 50,
+      "paragraphs": 72,
+      "items": 29,
+      "open_texture_articles": 12,
+      "open_texture_breakdown": {
+        "fairnessOrGoodFaith": 1,
+        "publicOrderGoodMorals": 1,
+        "discretionaryMay": 6,
+        "reasonableScope": 4,
+        "severityThreshold": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "housing_provident_fund_regulation_2026",
+      "title_zh": "住房公积金管理条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 50,
+      "paragraphs": 79,
+      "items": 34,
+      "open_texture_articles": 9,
+      "open_texture_breakdown": {
+        "discretionaryMay": 8,
+        "reasonableScope": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "import_export_commodity_inspection_regulation",
+      "title_zh": "中华人民共和国进出口商品检验法实施条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 59,
+      "paragraphs": 95,
+      "items": 0,
+      "open_texture_articles": 24,
+      "open_texture_breakdown": {
+        "discretionaryMay": 16,
+        "reasonableScope": 7,
+        "severityThreshold": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "infectious_disease_implementation_measures",
+      "title_zh": "中华人民共和国传染病防治法实施办法",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 76,
+      "paragraphs": 132,
+      "items": 65,
+      "open_texture_articles": 19,
+      "open_texture_breakdown": {
+        "discretionaryMay": 14,
+        "reasonableScope": 7
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "investor_suitability_measures",
       "title_zh": "证券期货投资者适当性管理办法",
       "norm_level": "departmentalRule",
@@ -2385,6 +2692,21 @@
         "reasonableScope": 23,
         "discretionaryMay": 7,
         "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "medical_insurance_fund_implementation_rules",
+      "title_zh": "医疗保障基金使用监督管理条例实施细则",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 46,
+      "paragraphs": 69,
+      "items": 58,
+      "open_texture_articles": 28,
+      "open_texture_breakdown": {
+        "reasonableScope": 12,
+        "discretionaryMay": 20
       },
       "parenthesis_issues": 0
     },
@@ -2421,6 +2743,40 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "minimum_wage_provisions",
+      "title_zh": "最低工资规定",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 15,
+      "paragraphs": 23,
+      "items": 3,
+      "open_texture_articles": 4,
+      "open_texture_breakdown": {
+        "reasonableScope": 2,
+        "discretionaryMay": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "minor_online_protection_regulation",
+      "title_zh": "未成年人网络保护条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 60,
+      "paragraphs": 85,
+      "items": 9,
+      "open_texture_articles": 26,
+      "open_texture_breakdown": {
+        "reasonableScope": 15,
+        "fairnessOrGoodFaith": 2,
+        "publicOrderGoodMorals": 2,
+        "discretionaryMay": 5,
+        "indeterminateStandard": 1,
+        "severityThreshold": 7
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "museum_regulation",
       "title_zh": "博物馆条例",
       "norm_level": "adminRegulation",
@@ -2435,6 +2791,37 @@
         "reasonableScope": 3,
         "discretionaryMay": 3,
         "severityThreshold": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "notarization_procedure_rules",
+      "title_zh": "公证程序规则",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 74,
+      "paragraphs": 130,
+      "items": 70,
+      "open_texture_articles": 26,
+      "open_texture_breakdown": {
+        "discretionaryMay": 24,
+        "reasonableScope": 3,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "nuclear_facility_safety_license_procedures",
+      "title_zh": "核动力厂、研究堆、核燃料循环设施安全许可程序规定",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 34,
+      "paragraphs": 66,
+      "items": 66,
+      "open_texture_articles": 7,
+      "open_texture_breakdown": {
+        "discretionaryMay": 6,
+        "reasonableScope": 2
       },
       "parenthesis_issues": 0
     },
@@ -2454,6 +2841,40 @@
         "fairnessOrGoodFaith": 2,
         "indeterminateStandard": 1,
         "severityThreshold": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "patent_law_implementation_rules_2024",
+      "title_zh": "中华人民共和国专利法实施细则",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 149,
+      "paragraphs": 284,
+      "items": 138,
+      "open_texture_articles": 61,
+      "open_texture_breakdown": {
+        "discretionaryMay": 53,
+        "reasonableScope": 8,
+        "fairnessOrGoodFaith": 1,
+        "indeterminateStandard": 2,
+        "publicOrderGoodMorals": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "personal_info_compliance_audit_measures",
+      "title_zh": "个人信息保护合规审计管理办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 20,
+      "paragraphs": 25,
+      "items": 3,
+      "open_texture_articles": 4,
+      "open_texture_breakdown": {
+        "discretionaryMay": 2,
+        "severityThreshold": 1,
+        "reasonableScope": 3
       },
       "parenthesis_issues": 0
     },
@@ -2492,6 +2913,39 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "procurement_agency_supervision_inspection_measures",
+      "title_zh": "政府采购代理机构监督检查暂行办法",
+      "norm_level": "normativeDocument",
+      "china_law_path": "",
+      "articles": 37,
+      "paragraphs": 41,
+      "items": 37,
+      "open_texture_articles": 4,
+      "open_texture_breakdown": {
+        "reasonableScope": 2,
+        "fairnessOrGoodFaith": 1,
+        "discretionaryMay": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "procurement_demand_management_measures",
+      "title_zh": "政府采购需求管理办法",
+      "norm_level": "normativeDocument",
+      "china_law_path": "",
+      "articles": 44,
+      "paragraphs": 70,
+      "items": 11,
+      "open_texture_articles": 19,
+      "open_texture_breakdown": {
+        "reasonableScope": 6,
+        "discretionaryMay": 13,
+        "publicOrderGoodMorals": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "public_security_supervision_regulation",
       "title_zh": "公安机关督察条例",
       "norm_level": "adminRegulation",
@@ -2518,6 +2972,55 @@
       "open_texture_articles": 5,
       "open_texture_breakdown": {
         "discretionaryMay": 5
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "road_traffic_violation_points_measures",
+      "title_zh": "道路交通安全违法行为记分管理办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 37,
+      "paragraphs": 53,
+      "items": 63,
+      "open_texture_articles": 7,
+      "open_texture_breakdown": {
+        "discretionaryMay": 6,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "rural_land_contract_arbitration_rules",
+      "title_zh": "农村土地承包经营纠纷仲裁规则",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 62,
+      "paragraphs": 122,
+      "items": 43,
+      "open_texture_articles": 27,
+      "open_texture_breakdown": {
+        "discretionaryMay": 23,
+        "fairnessOrGoodFaith": 1,
+        "indeterminateStandard": 1,
+        "reasonableScope": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "savings_administration_regulation",
+      "title_zh": "储蓄管理条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 40,
+      "paragraphs": 47,
+      "items": 26,
+      "open_texture_articles": 15,
+      "open_texture_breakdown": {
+        "discretionaryMay": 13,
+        "indeterminateStandard": 1,
+        "reasonableScope": 2,
+        "severityThreshold": 1
       },
       "parenthesis_issues": 0
     },
@@ -2573,6 +3076,24 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "supervision_law_implementation_regulation_2025",
+      "title_zh": "中华人民共和国监察法实施条例",
+      "norm_level": "supervisionRegulation",
+      "china_law_path": "",
+      "articles": 329,
+      "paragraphs": 609,
+      "items": 231,
+      "open_texture_articles": 167,
+      "open_texture_breakdown": {
+        "discretionaryMay": 120,
+        "reasonableScope": 70,
+        "publicOrderGoodMorals": 4,
+        "severityThreshold": 7,
+        "indeterminateStandard": 7
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "surveying_results_administration_regulation",
       "title_zh": "中华人民共和国测绘成果管理条例",
       "norm_level": "adminRegulation",
@@ -2605,18 +3126,86 @@
         "severityThreshold": 5
       },
       "parenthesis_issues": 0
+    },
+    {
+      "id": "tobacco_monopoly_implementation_regulation",
+      "title_zh": "中华人民共和国烟草专卖法实施条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 66,
+      "paragraphs": 77,
+      "items": 30,
+      "open_texture_articles": 13,
+      "open_texture_breakdown": {
+        "reasonableScope": 3,
+        "discretionaryMay": 10,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "toll_road_administration_regulation",
+      "title_zh": "收费公路管理条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 60,
+      "paragraphs": 84,
+      "items": 22,
+      "open_texture_articles": 16,
+      "open_texture_breakdown": {
+        "reasonableScope": 10,
+        "discretionaryMay": 5,
+        "fairnessOrGoodFaith": 1,
+        "publicOrderGoodMorals": 1,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "toll_road_rights_transfer_measures",
+      "title_zh": "收费公路权益转让办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 50,
+      "paragraphs": 76,
+      "items": 80,
+      "open_texture_articles": 9,
+      "open_texture_breakdown": {
+        "fairnessOrGoodFaith": 2,
+        "reasonableScope": 2,
+        "discretionaryMay": 4,
+        "publicOrderGoodMorals": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "veterans_resettlement_regulation_2024",
+      "title_zh": "退役军人安置条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 93,
+      "paragraphs": 154,
+      "items": 35,
+      "open_texture_articles": 35,
+      "open_texture_breakdown": {
+        "fairnessOrGoodFaith": 1,
+        "reasonableScope": 10,
+        "discretionaryMay": 28,
+        "indeterminateStandard": 1
+      },
+      "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 166,
-    "articles": 6567,
+    "corpora_count": 202,
+    "articles": 8645,
     "unnumbered_sections": 10,
-    "paragraphs": 9959,
-    "items": 3889,
-    "open_texture_articles": 2240,
+    "paragraphs": 13319,
+    "items": 5335,
+    "open_texture_articles": 2972,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1520,
-    "in_scope_resolved_refs": 1520,
+    "resolved_refs": 1819,
+    "in_scope_resolved_refs": 1819,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,

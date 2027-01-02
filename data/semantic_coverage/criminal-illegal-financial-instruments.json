@@ -1,0 +1,7 @@
+[
+  {"law_id": "cn_08_001", "article": "188", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IllegalFinancialInstrumentsIssuanceCrime", "theorem": "CnLaw.Semantics.CriminalIllegalFinancialInstruments.art188_elements_iff"},
+  {"law_id": "cn_08_001", "article": "188", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IllegalFinancialInstrumentsIssuanceCrime", "theorem": "CnLaw.Semantics.CriminalIllegalFinancialInstruments.art188_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "188", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IllegalFinancialInstrumentsIssuanceCrime", "theorem": "CnLaw.Semantics.CriminalIllegalFinancialInstruments.art188_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "188", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IllegalFinancialInstrumentsIssuanceCrime", "theorem": "CnLaw.Semantics.CriminalIllegalFinancialInstruments.art188_aggravated_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "188", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IllegalFinancialInstrumentsIssuanceCrime", "theorem": "CnLaw.Semantics.CriminalIllegalFinancialInstruments.art188_unit_crime_iff"}
+]

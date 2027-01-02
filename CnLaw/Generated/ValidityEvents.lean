@@ -18,6 +18,8 @@ def checkedNationalFragments : List CnLaw.Statute := [
 
 def edition_annual_leave_regulation_2007_12_14 : CnLaw.Edition.Reference := ⟨"annual_leave_regulation", "2007-12-14"⟩
 
+def edition_auto_three_guarantees_provisional_rules_2012_12_29 : CnLaw.Edition.Reference := ⟨"auto_three_guarantees_provisional_rules", "2012-12-29"⟩
+
 def edition_beneficial_ownership_measures_2024_04_29 : CnLaw.Edition.Reference := ⟨"beneficial_ownership_measures", "2024-04-29"⟩
 
 def edition_bride_price_rules_2023_11_13 : CnLaw.Edition.Reference := ⟨"bride_price_rules", "2023-11-13"⟩
@@ -54,7 +56,11 @@ def edition_construction_wage_guarantee_2021_08_17 : CnLaw.Edition.Reference := 
 
 def edition_consumer_protection_impl_2024_03_15 : CnLaw.Edition.Reference := ⟨"consumer_protection_impl", "2024-03-15"⟩
 
+def edition_credit_reporting_regulation_2013_01_21 : CnLaw.Edition.Reference := ⟨"credit_reporting_regulation", "2013-01-21"⟩
+
 def edition_detention_center_regulation_2012_02_23 : CnLaw.Edition.Reference := ⟨"detention_center_regulation", "2012-02-23"⟩
+
+def edition_emergency_procurement_interim_measures_2026_09_07 : CnLaw.Edition.Reference := ⟨"emergency_procurement_interim_measures", "2026-09-07"⟩
 
 def edition_facial_recognition_rules_2021_06_08 : CnLaw.Edition.Reference := ⟨"facial_recognition_rules", "2021-06-08"⟩
 
@@ -69,6 +75,8 @@ def edition_government_procurement_framework_measures_2022_01_14 : CnLaw.Edition
 def edition_government_procurement_innovation_measures_2024_04_24 : CnLaw.Edition.Reference := ⟨"government_procurement_innovation_measures", "2024-04-24"⟩
 
 def edition_government_procurement_regulation_2015_01_30 : CnLaw.Edition.Reference := ⟨"government_procurement_regulation", "2015-01-30"⟩
+
+def edition_housing_lease_regulation_2025_07_16 : CnLaw.Edition.Reference := ⟨"housing_lease_regulation", "2025-07-16"⟩
 
 def edition_income_tax_impl_2018_12_18 : CnLaw.Edition.Reference := ⟨"income_tax_impl", "2018-12-18"⟩
 
@@ -94,15 +102,25 @@ def edition_meteorological_facilities_protection_regulation_2016_02_06 : CnLaw.E
 
 def edition_migrant_worker_wage_payment_regulation_2019_12_30 : CnLaw.Edition.Reference := ⟨"migrant_worker_wage_payment_regulation", "2019-12-30"⟩
 
+def edition_minor_online_protection_regulation_2023_10_16 : CnLaw.Edition.Reference := ⟨"minor_online_protection_regulation", "2023-10-16"⟩
+
 def edition_museum_regulation_2015_02_09 : CnLaw.Edition.Reference := ⟨"museum_regulation", "2015-02-09"⟩
 
 def edition_network_data_security_regulation_2024_09_24 : CnLaw.Edition.Reference := ⟨"network_data_security_regulation", "2024-09-24"⟩
 
 def edition_online_consumer_interp1_2022_02_15 : CnLaw.Edition.Reference := ⟨"online_consumer_interp1", "2022-02-15"⟩
 
+def edition_personal_info_compliance_audit_measures_2025_02_12 : CnLaw.Edition.Reference := ⟨"personal_info_compliance_audit_measures", "2025-02-12"⟩
+
 def edition_private_fund_regulation_2023_07_03 : CnLaw.Edition.Reference := ⟨"private_fund_regulation", "2023-07-03"⟩
 
+def edition_procurement_demand_management_measures_2021_04_30 : CnLaw.Edition.Reference := ⟨"procurement_demand_management_measures", "2021-04-30"⟩
+
 def edition_public_security_supervision_regulation_2011_08_24 : CnLaw.Edition.Reference := ⟨"public_security_supervision_regulation", "2011-08-24"⟩
+
+def edition_road_traffic_violation_points_measures_2021_12_17 : CnLaw.Edition.Reference := ⟨"road_traffic_violation_points_measures", "2021-12-17"⟩
+
+def edition_rural_land_contract_arbitration_rules_2009_12_29 : CnLaw.Edition.Reference := ⟨"rural_land_contract_arbitration_rules", "2009-12-29"⟩
 
 def edition_securities_futures_investment_consulting_1997_12_25 : CnLaw.Edition.Reference := ⟨"securities_futures_investment_consulting", "1997-12-25"⟩
 
@@ -114,10 +132,13 @@ def edition_social_insurance_law_implementation_2011_06_29 : CnLaw.Edition.Refer
 
 def edition_state_secrets_implementation_regulation_2024_07_10 : CnLaw.Edition.Reference := ⟨"state_secrets_implementation_regulation", "2024-07-10"⟩
 
+def edition_toll_road_administration_regulation_2004_09_13 : CnLaw.Edition.Reference := ⟨"toll_road_administration_regulation", "2004-09-13"⟩
+
 def edition_traffic_accident_interp2_2025_12_23 : CnLaw.Edition.Reference := ⟨"traffic_accident_interp2", "2025-12-23"⟩
 
 def knownEditions : List CnLaw.Edition.Reference := [
   edition_annual_leave_regulation_2007_12_14,
+  edition_auto_three_guarantees_provisional_rules_2012_12_29,
   edition_beneficial_ownership_measures_2024_04_29,
   edition_bride_price_rules_2023_11_13,
   edition_civil_code_contract_general_interp_2023_05_23,
@@ -136,7 +157,9 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_construction_contract_interp2_2026_03_17,
   edition_construction_wage_guarantee_2021_08_17,
   edition_consumer_protection_impl_2024_03_15,
+  edition_credit_reporting_regulation_2013_01_21,
   edition_detention_center_regulation_2012_02_23,
+  edition_emergency_procurement_interim_measures_2026_09_07,
   edition_facial_recognition_rules_2021_06_08,
   edition_foreign_related_civil_law_2010_10_28,
   edition_generative_ai_service_interim_measures_2023_07_10,
@@ -144,6 +167,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_government_procurement_framework_measures_2022_01_14,
   edition_government_procurement_innovation_measures_2024_04_24,
   edition_government_procurement_regulation_2015_01_30,
+  edition_housing_lease_regulation_2025_07_16,
   edition_income_tax_impl_2018_12_18,
   edition_ip_punitive_interp_2026_04_07,
   edition_labor_arbitration_law_2007_12_29,
@@ -156,16 +180,22 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_medical_security_fund_regulation_2021_01_15,
   edition_meteorological_facilities_protection_regulation_2016_02_06,
   edition_migrant_worker_wage_payment_regulation_2019_12_30,
+  edition_minor_online_protection_regulation_2023_10_16,
   edition_museum_regulation_2015_02_09,
   edition_network_data_security_regulation_2024_09_24,
   edition_online_consumer_interp1_2022_02_15,
+  edition_personal_info_compliance_audit_measures_2025_02_12,
   edition_private_fund_regulation_2023_07_03,
+  edition_procurement_demand_management_measures_2021_04_30,
   edition_public_security_supervision_regulation_2011_08_24,
+  edition_road_traffic_violation_points_measures_2021_12_17,
+  edition_rural_land_contract_arbitration_rules_2009_12_29,
   edition_securities_futures_investment_consulting_1997_12_25,
   edition_sme_payment_regulation_2025_03_17,
   edition_social_assistance_law_2026_04_30,
   edition_social_insurance_law_implementation_2011_06_29,
   edition_state_secrets_implementation_regulation_2024_07_10,
+  edition_toll_road_administration_regulation_2004_09_13,
   edition_traffic_accident_interp2_2025_12_23
 ]
 
@@ -173,6 +203,9 @@ def nationalName_cn_02_055 : CnLaw.Edition.NamedReference := ⟨edition_cn_02_05
 
 def review_annual_leave_regulation_2007_12_14_10_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_annual_leave_regulation_2007_12_14 ⟨10, 0⟩ "1" "本条例自2008年1月1日起施行。"), ⟨[⟨.corpus "annual_leave_regulation", 20080101, .commencement⟩]⟩, true⟩
+
+def review_auto_three_guarantees_provisional_rules_2012_12_29_48_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_auto_three_guarantees_provisional_rules_2012_12_29 ⟨48, 0⟩ "1" "本规定自2013年10月1日起施行。"), ⟨[⟨.corpus "auto_three_guarantees_provisional_rules", 20131001, .commencement⟩]⟩, true⟩
 
 def review_beneficial_ownership_measures_2024_04_29_17_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_beneficial_ownership_measures_2024_04_29 ⟨17, 0⟩ "1" "本办法自2024年11月1日起施行。"), ⟨[⟨.corpus "beneficial_ownership_measures", 20241101, .commencement⟩]⟩, true⟩
@@ -228,8 +261,14 @@ def review_construction_wage_guarantee_2021_08_17_29_1 : ReviewedValidity :=
 def review_consumer_protection_impl_2024_03_15_53_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_consumer_protection_impl_2024_03_15 ⟨53, 0⟩ "1" "本条例自2024年7月1日起施行。"), ⟨[⟨.corpus "consumer_protection_impl", 20240701, .commencement⟩]⟩, true⟩
 
+def review_credit_reporting_regulation_2013_01_21_47_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_credit_reporting_regulation_2013_01_21 ⟨47, 0⟩ "1" "本条例自2013年3月15日起施行。"), ⟨[⟨.corpus "credit_reporting_regulation", 20130315, .commencement⟩]⟩, true⟩
+
 def review_detention_center_regulation_2012_02_23_35_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_detention_center_regulation_2012_02_23 ⟨35, 0⟩ "1" "本条例自2012年4月1日起施行。"), ⟨[⟨.corpus "detention_center_regulation", 20120401, .commencement⟩]⟩, true⟩
+
+def review_emergency_procurement_interim_measures_2026_09_07_29_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_emergency_procurement_interim_measures_2026_09_07 ⟨29, 0⟩ "1" "本办法自2026年10月1日起施行。"), ⟨[⟨.corpus "emergency_procurement_interim_measures", 20261001, .commencement⟩]⟩, true⟩
 
 def review_facial_recognition_rules_2021_06_08_16_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_facial_recognition_rules_2021_06_08 ⟨16, 0⟩ "1" "本规定自2021年8月1日起施行。"), ⟨[⟨.corpus "facial_recognition_rules", 20210801, .commencement⟩]⟩, true⟩
@@ -251,6 +290,9 @@ def review_government_procurement_innovation_measures_2024_04_24_42_1 : Reviewed
 
 def review_government_procurement_regulation_2015_01_30_79_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_government_procurement_regulation_2015_01_30 ⟨79, 0⟩ "1" "本条例自2015年3月1日起施行。"), ⟨[⟨.corpus "government_procurement_regulation", 20150301, .commencement⟩]⟩, true⟩
+
+def review_housing_lease_regulation_2025_07_16_50_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_housing_lease_regulation_2025_07_16 ⟨50, 0⟩ "1" "本条例自2025年9月15日起施行。"), ⟨[⟨.corpus "housing_lease_regulation", 20250915, .commencement⟩]⟩, true⟩
 
 def review_income_tax_impl_2018_12_18_36_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_income_tax_impl_2018_12_18 ⟨36, 0⟩ "1" "本条例自2019年1月1日起施行。"), ⟨[⟨.corpus "income_tax_impl", 20190101, .commencement⟩]⟩, true⟩
@@ -288,6 +330,9 @@ def review_meteorological_facilities_protection_regulation_2016_02_06_26_1 : Rev
 def review_migrant_worker_wage_payment_regulation_2019_12_30_64_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_migrant_worker_wage_payment_regulation_2019_12_30 ⟨64, 0⟩ "1" "本条例自2020年5月1日起施行。"), ⟨[⟨.corpus "migrant_worker_wage_payment_regulation", 20200501, .commencement⟩]⟩, true⟩
 
+def review_minor_online_protection_regulation_2023_10_16_60_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_minor_online_protection_regulation_2023_10_16 ⟨60, 0⟩ "1" "本条例自2024年1月1日起施行。"), ⟨[⟨.corpus "minor_online_protection_regulation", 20240101, .commencement⟩]⟩, true⟩
+
 def review_museum_regulation_2015_02_09_47_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_museum_regulation_2015_02_09 ⟨47, 0⟩ "1" "本条例自2015年3月20日起施行。"), ⟨[⟨.corpus "museum_regulation", 20150320, .commencement⟩]⟩, true⟩
 
@@ -297,11 +342,23 @@ def review_network_data_security_regulation_2024_09_24_64_1 : ReviewedValidity :
 def review_online_consumer_interp1_2022_02_15_20_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_online_consumer_interp1_2022_02_15 ⟨20, 0⟩ "1" "本规定自2022年3月15日起施行。"), ⟨[⟨.corpus "online_consumer_interp1", 20220315, .commencement⟩]⟩, true⟩
 
+def review_personal_info_compliance_audit_measures_2025_02_12_20_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_personal_info_compliance_audit_measures_2025_02_12 ⟨20, 0⟩ "1" "本办法自2025年5月1日起施行。"), ⟨[⟨.corpus "personal_info_compliance_audit_measures", 20250501, .commencement⟩]⟩, true⟩
+
 def review_private_fund_regulation_2023_07_03_62_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_private_fund_regulation_2023_07_03 ⟨62, 0⟩ "1" "本条例自2023年9月1日起施行。"), ⟨[⟨.corpus "private_fund_regulation", 20230901, .commencement⟩]⟩, true⟩
 
+def review_procurement_demand_management_measures_2021_04_30_44_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_procurement_demand_management_measures_2021_04_30 ⟨44, 0⟩ "1" "本办法自2021年7月1日起施行。"), ⟨[⟨.corpus "procurement_demand_management_measures", 20210701, .commencement⟩]⟩, true⟩
+
 def review_public_security_supervision_regulation_2011_08_24_18_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_public_security_supervision_regulation_2011_08_24 ⟨18, 0⟩ "1" "本条例自2011年10月1日起施行。"), ⟨[⟨.corpus "public_security_supervision_regulation", 20111001, .commencement⟩]⟩, true⟩
+
+def review_road_traffic_violation_points_measures_2021_12_17_37_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_road_traffic_violation_points_measures_2021_12_17 ⟨37, 0⟩ "1" "本办法自2022年4月1日起施行。"), ⟨[⟨.corpus "road_traffic_violation_points_measures", 20220401, .commencement⟩]⟩, true⟩
+
+def review_rural_land_contract_arbitration_rules_2009_12_29_62_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_rural_land_contract_arbitration_rules_2009_12_29 ⟨62, 0⟩ "1" "本规则自2010年1月1日起施行。"), ⟨[⟨.corpus "rural_land_contract_arbitration_rules", 20100101, .commencement⟩]⟩, true⟩
 
 def review_securities_futures_investment_consulting_1997_12_25_38_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_securities_futures_investment_consulting_1997_12_25 ⟨38, 0⟩ "1" "本办法自1998年4月1日起施行。"), ⟨[⟨.corpus "securities_futures_investment_consulting", 19980401, .commencement⟩]⟩, true⟩
@@ -318,11 +375,15 @@ def review_social_insurance_law_implementation_2011_06_29_30_1 : ReviewedValidit
 def review_state_secrets_implementation_regulation_2024_07_10_74_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_state_secrets_implementation_regulation_2024_07_10 ⟨74, 0⟩ "1" "本条例自2024年9月1日起施行。"), ⟨[⟨.corpus "state_secrets_implementation_regulation", 20240901, .commencement⟩]⟩, true⟩
 
+def review_toll_road_administration_regulation_2004_09_13_60_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_toll_road_administration_regulation_2004_09_13 ⟨60, 0⟩ "1" "本条例自2004年11月1日起施行。"), ⟨[⟨.corpus "toll_road_administration_regulation", 20041101, .commencement⟩]⟩, true⟩
+
 def review_traffic_accident_interp2_2025_12_23_12_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_traffic_accident_interp2_2025_12_23 ⟨12, 0⟩ "1" "本解释自2026年6月30日起施行。"), ⟨[⟨.corpus "traffic_accident_interp2", 20260630, .commencement⟩]⟩, true⟩
 
 def reviewed : List ReviewedValidity := [
   review_annual_leave_regulation_2007_12_14_10_1,
+  review_auto_three_guarantees_provisional_rules_2012_12_29_48_1,
   review_beneficial_ownership_measures_2024_04_29_17_1,
   review_bride_price_rules_2023_11_13_7_1,
   review_civil_code_contract_general_interp_2023_05_23_69_1,
@@ -341,7 +402,9 @@ def reviewed : List ReviewedValidity := [
   review_construction_contract_interp2_2026_03_17_23_1,
   review_construction_wage_guarantee_2021_08_17_29_1,
   review_consumer_protection_impl_2024_03_15_53_1,
+  review_credit_reporting_regulation_2013_01_21_47_1,
   review_detention_center_regulation_2012_02_23_35_1,
+  review_emergency_procurement_interim_measures_2026_09_07_29_1,
   review_facial_recognition_rules_2021_06_08_16_1,
   review_foreign_related_civil_law_2010_10_28_52_1,
   review_generative_ai_service_interim_measures_2023_07_10_24_1,
@@ -349,6 +412,7 @@ def reviewed : List ReviewedValidity := [
   review_government_procurement_framework_measures_2022_01_14_52_1,
   review_government_procurement_innovation_measures_2024_04_24_42_1,
   review_government_procurement_regulation_2015_01_30_79_1,
+  review_housing_lease_regulation_2025_07_16_50_1,
   review_income_tax_impl_2018_12_18_36_1,
   review_ip_punitive_interp_2026_04_07_14_1,
   review_labor_arbitration_law_2007_12_29_54_1,
@@ -361,22 +425,29 @@ def reviewed : List ReviewedValidity := [
   review_medical_security_fund_regulation_2021_01_15_50_1,
   review_meteorological_facilities_protection_regulation_2016_02_06_26_1,
   review_migrant_worker_wage_payment_regulation_2019_12_30_64_1,
+  review_minor_online_protection_regulation_2023_10_16_60_1,
   review_museum_regulation_2015_02_09_47_1,
   review_network_data_security_regulation_2024_09_24_64_1,
   review_online_consumer_interp1_2022_02_15_20_1,
+  review_personal_info_compliance_audit_measures_2025_02_12_20_1,
   review_private_fund_regulation_2023_07_03_62_1,
+  review_procurement_demand_management_measures_2021_04_30_44_1,
   review_public_security_supervision_regulation_2011_08_24_18_1,
+  review_road_traffic_violation_points_measures_2021_12_17_37_1,
+  review_rural_land_contract_arbitration_rules_2009_12_29_62_1,
   review_securities_futures_investment_consulting_1997_12_25_38_1,
   review_sme_payment_regulation_2025_03_17_37_1,
   review_social_assistance_law_2026_04_30_78_1,
   review_social_insurance_law_implementation_2011_06_29_30_1,
   review_state_secrets_implementation_regulation_2024_07_10_74_1,
+  review_toll_road_administration_regulation_2004_09_13_60_1,
   review_traffic_accident_interp2_2025_12_23_12_1
 ]
 
 -- Fixed original text with unresolved commencement metadata; advisory only.
 def unresolved : List (SourceText × String) := [
   (SourceText.inEdition ⟨"auction_law", "2015-04-24"⟩ ⟨68, 0⟩ "1" "本法自1997年1月1日起施行。", "exact clause and version commencement metadata disagree"),
+  (SourceText.inEdition ⟨"civil_building_energy_saving_regulation_2026", "2026-08-08"⟩ ⟨45, 0⟩ "1" "本条例自2008年10月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"condominium_ownership_interp", "2020-12-23"⟩ ⟨19, 0⟩ "1" "本解释自2009年10月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"consumer_protection_law", "2013-10-25"⟩ ⟨63, 0⟩ "1" "本法自1994年1月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"ecological_punitive_interp", "2026-07-27"⟩ ⟨13, 0⟩ "1" "本规定自2022年1月20日起施行。", "exact clause and version commencement metadata disagree"),

@@ -54117,6 +54117,26 @@ Module and namespace `CnLaw.Semantics.Social.ElderCare.GuardianshipAndServices`.
 
 ---
 
+## Education and community activities for older people
+
+Articles 71 and 72 of the [Law on the Protection of the Rights and Interests of Older People](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_3c63a2ea4deb48c3810cfe7390a591e8.html) as [amended with effect from 29 December 2018](https://www.12371.cn/2018/12/30/ARTI1546152267123348.shtml). The status test under Article 2 is reused. Cross-article rows list the relevant provisions and register the first article.
+
+Module and theorem prefix `CnLaw.Semantics.Social.ElderCare.EducationAndParticipation`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 71(1) and Art. 2 | Citizens who have reached their 60th birthday have the right to continue their education under this Law. Failure to meet the age or citizenship condition excludes this provision. | `study_right_iff`, `study_right_excluded` |
+| Art. 71(1) and Art. 2 | The age condition is met at 60. If age or citizenship is unknown, establishing the other condition alone does not settle eligibility. | `study_right_at_sixty` |
+| Art. 71(2) | The state develops education for older people, includes it in the lifelong education system and encourages society to provide well-run schools of various kinds for older people. | `policy_gap_iff`, `policy_gap_excluded` |
+| Art. 71(3) | Governments at all levels must strengthen leadership, coordinate planning and increase investment in education for older people. | `government_gap_iff`, `government_gap_excluded` |
+| Art. 71(2) and (3) | A gap in national measures and a gap in a particular government’s education work can arise independently. Evidence of encouragement for schools run by society may also be inconclusive. | `policy_and_government_can_diverge` |
+| Art. 72 | For a particular event, assess measures by the state and society, its cultural, sports or recreational nature, community participation, suitability for older people and the aim of enriching their spiritual and cultural life. | `purpose_match_iff`, `purpose_match_excluded` |
+| Art. 72 | A community sports event must still be suitable for older people to match the statutory purpose. Proven unsuitability differs from uncertain suitability. | `adaptation_matters` |
+| Art. 71(3) and Art. 72 | Even when a cultural event fits the purpose of Article 72, an increase in investment in education for older people requires separate evidence. | `activity_does_not_settle_investment` |
+| Art. 71(1)–(3) and Art. 72 | Check all four passages against their provisions and edition. | `education_and_activity_sources` |
+
+---
+
 ## Elder support · care, housing, assets and oversight
 
 [Law of the PRC on Protection of the Rights and Interests of the Elderly](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_3c63a2ea4deb48c3810cfe7390a591e8.html) (third amendment effective 2018-12-29, `cn_06_012`). Module and namespace `CnLaw.Semantics.Social.ElderSupport.HousingAndPerformance`.
@@ -55655,6 +55675,34 @@ The [implementing measures][rules] (2023 revision) identify the examinee as reci
 [rules]: https://www.fxqhm.gov.cn/content/2026/1090625.html
 [code]: https://nmca.miit.gov.cn/zwgk/zcwj/flfg/art/2021/art_fa4b2d35db784827b280bc785e8df7d5.html
 [registration]: https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202505/t20250508_4084522.html
+
+---
+
+## Maternal and Infant Health Care Law Arts. 1–6: General Provisions (Chapter Batch)
+
+The [Maternal and Infant Health Care Law of the People's Republic of China](https://wjw.beijing.gov.cn/zwgk_20040/zcwj2022/flfg/202304/t20230407_2992827.html) (`cn_06_011`) was amended for the second time on 2017-11-04 and took effect on 2017-11-05. This chapter batch covers Chapter 1 General Provisions Arts. 1–6 (Arts. 2, 3 and 4 each have two paragraphs), 9 models in total.
+
+Module `CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions`, same namespace. It does not duplicate existing `MaternalInfantHealth.CareServices`, `MedicalAdvice`, `Appraisal`, `RegionalResponsibilities`, `Practice` or the in-flight Arts. 21/24 PR.
+
+| Provision | Premises, result and boundary | Proof |
+| --- | --- | --- |
+| Art. 1 | Safeguard mothers' and infants' health ∧ improve birth population quality ∧ according to the Constitution → legislative purposes hold. | `art1_iff`, `art1_negated_iff`, `art1_edges` |
+| Art. 2(1) | Develop maternal/infant health undertakings ∧ provide necessary conditions and material assistance ∧ enable mothers/infants to obtain health care services → requirement holds. | `art2_paragraph1_iff`, `art2_paragraph1_negated_iff`, `art2_paragraph1_edges` |
+| Art. 2(2) | Remote or poverty-stricken area → state gives support; otherwise not triggered. | `art2_paragraph2_iff`, `art2_paragraph2_negated_iff`, `art2_paragraph2_edges` |
+| Art. 3(1) | People's governments at all levels → lead maternal and infant health work. | `art3_paragraph1_iff`, `art3_paragraph1_negated_iff`, `art3_paragraph1_edges` |
+| Art. 3(2) | Maternal and infant health undertaking → included in national economic and social development plan. | `art3_paragraph2_iff`, `art3_paragraph2_negated_iff`, `art3_paragraph2_edges` |
+| Art. 4(1) | State Council health administrative department → administer national work ∧ propose graded/classified guidance principles ∧ supervise/regulate. | `art4_paragraph1_iff`, `art4_paragraph1_negated_iff`, `art4_paragraph1_edges` |
+| Art. 4(2) | Other relevant State Council departments ∧ within their duties → cooperate with health department. | `art4_paragraph2_iff`, `art4_paragraph2_negated_iff`, `art4_paragraph2_edges` |
+| Art. 5 | Encourage/support education/research ∧ promote advanced/practical technologies ∧ popularize scientific knowledge → requirement holds. | `art5_iff`, `art5_negated_iff`, `art5_edges` |
+| Art. 6 | Outstanding performance in work ∨ significant achievement in research → reward; neither ground means not triggered. | `art6_iff`, `art6_negated_iff`, `art6_edges` |
+
+**Not included in this batch.** Among Arts. 7–39, remaining uncovered Arts. 12, 13, 15, 34–36, 38, 39 are left for later batches; Arts. 21 and 24 have an in-flight thematic PR and are not duplicated; other articles are covered by existing modules. "Remote or poverty-stricken area" in Art. 2(2), "graded and classified guidance principles" in Art. 4, and "outstanding performance/significant achievement" in Art. 6 are left to external facts or authoritative interpretation; nothing here characterises a legislative defect.
+
+**Usage note.** All 9 models give dual iff characterisations for `.established` and `.negated` (#3066), which together exhaust the three values.
+
+**Validation.** `lake build CnLaw.Semantics.Social.MaternalInfantHealth.GeneralProvisions`; `python scripts/check_semantics_conformance.py --base origin/main`; `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Social/MaternalInfantHealth/GeneralProvisions.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; 24/24 killed, 0 survived); `python scripts/check_anti_false_negative.py --files CnLaw/Semantics/Social/MaternalInfantHealth/GeneralProvisions.lean` (0 blocking). Public theorems depend only on `propext`, `Classical.choice`, `Quot.sound`.
+
+**Source quotation check.** Every quotation was checked verbatim against `corpus/national/cn_06_011/articles/第001至006条.md`; national coverage registration is in [`data/semantic_coverage/maternal-health-general-provisions.json`](../../data/semantic_coverage/maternal-health-general-provisions.json).
 
 ---
 
@@ -61005,6 +61053,29 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.AnimalPlantEpidemicCrime` · 
 
 ---
 
+## Criminal Law Art. 340: illegally fishing aquatic products
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 340. Where the circumstances are serious, fishing in a closed area, during a closed season or with prohibited gear or methods in violation of aquatic resource protection regulations is punishable by fixed-term imprisonment of not more than three years, criminal detention, public surveillance or a fine. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.AquaticResourceFishingCrime` · namespace `CnLaw.Semantics.CriminalAquaticResourceFishing`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 340 (elements) | Violates aquatic resource protection regulations ∧ (fishes in a closed area ∨ closed season ∨ with prohibited tools or methods) ∧ serious circumstances → elements established. | `art340_elements_iff`, `art340_elements_negated_iff`, `art340_elements_edges` |
+| Article 340 fixed-term bounds | Fixed-term imprisonment ranges from 6 to 36 months inclusive under Articles 45 and 99. The test excludes criminal detention, public surveillance and fines. | `art340_fixed_term_bounds_iff`, `art340_fixed_term_bounds_negated_iff`, `art340_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “aquatic resource protection regulations”, “closed fishing area”, “closed fishing season”, “prohibited tools or methods”, “aquatic products” and “serious circumstances”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention, public surveillance and fines — all determined by external norms or facts.
+
+The month test takes a known proposed term of imprisonment under Article 340. The Article 45 exceptions for commutation under Article 50 and combined sentences under Article 69 are outside its scope. An unknown term must not be entered as zero. A known term of 5 or 37 months illustrates an out-of-range input.
+
+**Scope note.** The elements of Article 340 are “violates aquatic resource protection regulations ∧ (closed area ∨ closed season ∨ prohibited tools or methods) ∧ serious circumstances”; the sanction is fixed-term imprisonment of not more than three years, criminal detention, public surveillance or a fine; fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AquaticResourceFishingCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (see CI for the commit); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AquaticResourceFishingCrime.lean --check-downstream` (31 candidates generated, 24 sampled locally under the default cap, all 24 valid and killed). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第340条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-aquatic-resource-fishing.json`](../../data/semantic_coverage/criminal-aquatic-resource-fishing.json).
+
+---
+
 ## Criminal Law Art. 296: illegal assembly, procession or demonstration
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 296: holding an assembly, procession or demonstration without applying in accordance with the law or where the application is not granted, or not proceeding in accordance with the permitted starting and ending time, place and route, and refusing to obey an order of dispersal, thereby seriously disrupting social order — the persons in charge and directly responsible persons of the assembly, procession or demonstration are punished with up to five years, criminal detention, public surveillance or deprivation of political rights. Articles 45 and 99 support the month bounds.
@@ -62321,6 +62392,31 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.IllegalDebtCollectionCrime` �
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IllegalDebtCollectionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IllegalDebtCollectionCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第293条之一.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-illegal-debt-collection.json`](../../data/semantic_coverage/criminal-illegal-debt-collection.json).
+
+---
+
+## Criminal Law Art. 188: illegally issuing financial instruments
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 188: where a member of staff of a bank or other financial institution, in violation of regulations, issues a letter of credit or other guarantee letter, negotiable instrument, certificate of deposit or credit reference certificate for another person, and the circumstances are serious, the person is punished with fixed-term imprisonment of not more than five years or criminal detention; where the circumstances are especially serious, the person is punished with fixed-term imprisonment of not less than five years. Where a unit commits the crime of the preceding paragraph, the unit is fined, and the persons directly in charge and other persons directly responsible are punished according to the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.IllegalFinancialInstrumentsIssuanceCrime` · namespace `CnLaw.Semantics.CriminalIllegalFinancialInstruments`. Distinct from the other articles of the same section; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 188 paragraph 1 (elements) | Member of staff of a bank or other financial institution ∧ violates regulations ∧ issues for another person ∧ (letter of credit ∨ other guarantee letter ∨ negotiable instrument ∨ certificate of deposit ∨ credit reference certificate, strong Kleene disjunction) ∧ circumstances serious → elements established; the elements are negated if the subject, the violation, the issuance for another, any of the five instruments or the seriousness requirement fails. | `art188_elements_iff`, `art188_elements_negated_iff`, `art188_elements_edges` |
+| Article 188 paragraph 1 (disjunction of the five instruments) | Letter of credit ∨ other guarantee letter ∨ negotiable instrument ∨ certificate of deposit ∨ credit reference certificate judged by strong Kleene disjunction: any one established makes it established, all five negated makes it negated, otherwise undetermined. | `art188_qualifying_instruments_established_iff`, `art188_qualifying_instruments_negated_iff` |
+| Article 188 paragraph 1 (two penalty tiers) | Elements established ∧ circumstances especially serious negated → basic tier (fixed-term imprisonment of not more than five years or criminal detention); elements established ∧ circumstances especially serious → aggravated tier (fixed-term imprisonment of not less than five years); the two tiers are mutually exclusive. | `art188_penalty_tiers_iff`, `art188_penalty_tiers_negated_iff`, `art188_penalty_tiers_exclusive`, `art188_penalty_tiers_edges` |
+| Basic tier fixed-term bounds | The fixed-term part of “fixed-term imprisonment of not more than five years or criminal detention” is 6 to 60 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention is outside this model. | `art188_basic_fixed_term_bounds_iff`, `art188_basic_fixed_term_bounds_negated_iff`, `art188_basic_fixed_term_bounds_edges` |
+| Aggravated tier fixed-term bounds | The fixed-term part of “fixed-term imprisonment of not less than five years” is 60 to 180 months (Article 99 “not less than” inclusive; Article 45 fifteen-year ceiling). | `art188_aggravated_fixed_term_bounds_iff`, `art188_aggravated_fixed_term_bounds_negated_iff`, `art188_aggravated_fixed_term_bounds_edges` |
+| Article 188 paragraph 2 (unit crime referral) | Unit ∧ commits the crime of paragraph 1 of Article 188 → paragraph 2 is established: the unit is fined, and the persons directly in charge and other persons directly responsible are punished according to the preceding paragraph. | `art188_unit_crime_iff`, `art188_unit_crime_negated_iff`, `art188_unit_crime_edges` |
+
+**Outside this module.** The assessment of “member of staff of a bank or other financial institution”, “violates regulations”, “issues for another person”, “letter of credit”, “other guarantee letter”, “negotiable instrument”, “certificate of deposit”, “credit reference certificate”, “circumstances serious”, “circumstances especially serious”, “unit” and “persons directly in charge and other persons directly responsible”; criminal detention; surrender, meritorious service, combined punishment for several crimes and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** Article 188 paragraph 1 elements are member of staff of a bank or other financial institution ∧ violates regulations ∧ issues for another person ∧ (letter of credit ∨ other guarantee letter ∨ negotiable instrument ∨ certificate of deposit ∨ credit reference certificate) ∧ circumstances serious, with the five instruments judged by strong Kleene disjunction; the two tiers are partitioned exclusively by “circumstances especially serious”; fixed-term month bounds follow Articles 45 and 99 (6–60 and 60–180 months); paragraph 2 is the dual-punishment referral for a unit committing the crime of the preceding paragraph. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values; the two tiers are also proved mutually exclusive. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IllegalFinancialInstrumentsIssuanceCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IllegalFinancialInstrumentsIssuanceCrime.lean --check-downstream` (results in the topic note). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第188条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-illegal-financial-instruments.json`](../../data/semantic_coverage/criminal-illegal-financial-instruments.json).
 
 ---
 
@@ -63746,6 +63842,52 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.ViolentInterferenceMarriageCr
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ViolentInterferenceMarriageCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ViolentInterferenceMarriageCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第257条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-violent-interference-marriage.json`](../../data/semantic_coverage/criminal-violent-interference-marriage.json).
+
+---
+
+## Criminal Law Art. 376: refusing or evading call-up or military training in wartime; refusing or evading military service in wartime
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 376 (two paragraphs): paragraph 1 — reserve personnel refusing or evading call-up or military training in wartime, if the circumstances are serious: up to three years or criminal detention. Paragraph 2 — a citizen refusing or evading military service in wartime, if the circumstances are serious: up to two years or criminal detention. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.WartimeDraftEvasionCrime` · namespace `CnLaw.Semantics.CriminalWartimeDraftEvasion`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 376 para. 1 (elements) | Reserve personnel ∧ refuses or evades call-up or military training in wartime ∧ serious circumstances → elements established. | `art376_para1_elements_iff`, `art376_para1_elements_negated_iff`, `art376_para1_elements_edges` |
+| Article 376 para. 1 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art376_para1_fixed_term_bounds_iff`, `art376_para1_fixed_term_bounds_negated_iff`, `art376_para1_fixed_term_bounds_edges` |
+| Article 376 para. 2 (elements) | Citizen ∧ refuses or evades military service in wartime ∧ serious circumstances → elements established. | `art376_para2_elements_iff`, `art376_para2_elements_negated_iff`, `art376_para2_elements_edges` |
+| Article 376 para. 2 fixed-term bounds | Up to two years is 6 to 24 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art376_para2_fixed_term_bounds_iff`, `art376_para2_fixed_term_bounds_negated_iff`, `art376_para2_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “reserve personnel”, “wartime”, “call-up”, “military training”, “military service” and “serious circumstances”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The two paragraphs of Article 376 are modeled separately: para. 1 applies to reserve personnel with up to three years or criminal detention; para. 2 applies to citizens with up to two years or criminal detention; fixed-term months follow Articles 45 and 99 (6–36, 6–24). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.WartimeDraftEvasionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (see CI for the commit); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/WartimeDraftEvasionCrime.lean --check-downstream` (46 candidates generated, 24 selected deterministically under the default cap, all 24 valid and killed). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第376条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-war-time-draft-evasion.json`](../../data/semantic_coverage/criminal-war-time-draft-evasion.json).
+
+---
+
+## Criminal Law Art. 380: refusing or intentionally delaying military orders in wartime
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 380: in wartime refusing or intentionally delaying military orders, if the circumstances are serious: a fine on the unit, and for the directly responsible persons in charge and other directly responsible persons, up to five years or criminal detention; causing serious consequences: five years or more. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.WartimeMilitaryOrderCrime` · namespace `CnLaw.Semantics.CriminalWartimeMilitaryOrder`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 380 (elements) | (Refuses military orders in wartime ∨ intentionally delays military orders in wartime) ∧ serious circumstances → elements established. | `art380_elements_iff`, `art380_elements_negated_iff`, `art380_elements_edges` |
+| Article 380 (two penalty tiers) | Elements established ∧ no serious consequences → basic tier (up to five years or criminal detention); elements established ∧ serious consequences → aggravated tier (five years or more); the tiers are exclusive. | `art380_penalty_tiers_iff`, `art380_penalty_tiers_negated_iff`, `art380_penalty_tiers_exclusive`, `art380_penalty_tiers_edges` |
+| Article 380 basic fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art380_basic_fixed_term_bounds_iff`, `art380_basic_fixed_term_bounds_negated_iff`, `art380_basic_fixed_term_bounds_edges` |
+| Article 380 aggravated fixed-term bounds | Five years or more, capped at fifteen years by Article 45, is 60 to 180 months (Article 99 inclusive). | `art380_aggravated_fixed_term_bounds_iff`, `art380_aggravated_fixed_term_bounds_negated_iff`, `art380_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “wartime”, “military orders”, “refuses”, “intentionally delays”, “serious circumstances”, “serious consequences”, “unit” and “directly responsible persons in charge and other directly responsible persons”, and the amount of fines; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 380 are “(refuses military orders in wartime ∨ intentionally delays military orders in wartime) ∧ serious circumstances”; the penalty has a basic and a serious-consequences tier (mutually exclusive); the article imposes a fine on the unit and punishes the directly responsible persons; fixed-term months follow Articles 45 and 99 (6–60, 60–180). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.WartimeMilitaryOrderCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/WartimeMilitaryOrderCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第380条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-wartime-military-order.json`](../../data/semantic_coverage/criminal-wartime-military-order.json).
 
 ---
 
