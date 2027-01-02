@@ -16,7 +16,7 @@ Article 1 of the Electronic Signature Law states three purposes: standardising c
 
 ## Examples and boundaries
 
-- Holds when all three hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all three hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
