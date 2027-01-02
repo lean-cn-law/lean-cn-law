@@ -16,7 +16,7 @@ Article 362 of the Criminal Law provides: personnel of hotels, catering services
 
 ## Examples and boundaries
 
-- Four-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → referral established.
+- Four-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → referral established.
 
 ## Questions for legal review
 
