@@ -26,7 +26,7 @@ formalized_article article49
       | PUNCT "、"
       | NOUN "母亲" .conj export_term motherTerm =>
           model mother : ObjectId := ⟨"cn.constitution.art49.mother"⟩
-      | CCONJ "和", { explanation := "连接最后两项。" }
+      | CCONJ "和"
       | NOUN "儿童" .conj export_term childrenTerm =>
           model children := cultivateFullDevelopment.children =>
             { explanation := "沿用第四十六条的儿童，不与亲子关系中的子女混同。" }
@@ -146,7 +146,7 @@ formalized_article article49
                   { explanation := "老人独立列举，不预设年龄界线。" }
             | PUNCT "、"
             | NOUN "妇女" .conj => use_term equalLifeRights.womenTerm as women
-            | CCONJ "和", { explanation := "连接最后两项。" }
+            | CCONJ "和"
             | NOUN "儿童" .conj => use_term protectFamily.childrenTerm as children
     | PUNCT "。"
 

@@ -37,7 +37,7 @@ formalized_article article50
               | NOUN "权利" =>
                   model right : ObjectId := ⟨"cn.constitution.art50.right"⟩ =>
                     { explanation := "权利存否不由利益推定。" }
-              | CCONJ "和", { explanation := "并列两类保护对象。" }
+              | CCONJ "和"
               | NOUN "利益" .conj =>
                   model interest : ObjectId := ⟨"cn.constitution.art50.interest"⟩ =>
                     { explanation := "利益与权利分别取证。" }
@@ -68,7 +68,7 @@ formalized_article article50
               , { adjunctDistribution := .distributive }
             | NOUN
               | NOUN "权利" => model localRight := protectOverseas.right => { explanation := "权利存否不由利益推定。" }
-              | CCONJ "和", { explanation := "并列两类保护对象。" }
+              | CCONJ "和"
               | NOUN "利益" .conj =>
                   model localInterest := protectOverseas.interest =>
                     { explanation := "利益与权利分别取证。" }

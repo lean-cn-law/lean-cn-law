@@ -34,7 +34,7 @@ formalized_article article51
               | NOUN "自由" export_term freedomTerm =>
                   model freedom : ObjectId := ⟨"cn.constitution.art51.freedom"⟩ =>
                     { explanation := "可单独行使自由，不要求同时行使两类。" }
-              | CCONJ "和", { explanation := "并列两类行使对象。" }
+              | CCONJ "和"
               | NOUN "权利" .conj export_term rightTerm =>
                   model entitlement := protectOverseas.right =>
                     { explanation := "权利本身与行使权利的行为有别。" }

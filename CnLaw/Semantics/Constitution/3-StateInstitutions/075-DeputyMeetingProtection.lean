@@ -35,7 +35,7 @@ formalized_article article75
           | NOUN "发言" =>
               model speak : ObjectId := ⟨"cn.constitution.art75.speak"⟩ =>
                 { explanation := "会议发言属于列明保障行为。" }
-          | CCONJ "和", { explanation := "并列发言和表决。" }
+          | CCONJ "和"
           | NOUN "表决" .conj =>
               model vote : ObjectId := ⟨"cn.constitution.art75.vote"⟩ =>
                 { explanation := "会议表决属于列明保障行为。" }

@@ -62,7 +62,7 @@ formalized_article article66
     | NOUN .nsubj
       | NOUN "委员长" => use_term offices.chairTerm as chair =>
           { explanation := "对应常委会职务。" }
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
+      | PUNCT "、"
       | NOUN "副委员长" .conj => use_term offices.viceChairTerm as viceChair =>
           { explanation := "对应常委会职务。" }
     | VERB as limitFrame

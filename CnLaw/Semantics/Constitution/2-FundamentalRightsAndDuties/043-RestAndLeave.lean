@@ -76,7 +76,7 @@ formalized_article article43
               | NOUN "时间" =>
                   model workingTime : ObjectId := ⟨"cn.constitution.art43.workingTime"⟩ =>
                     { explanation := "应规定工作时间，不由本条填入数值。" }
-            | CCONJ "和", { explanation := "并列工作时间、休假制度。" }
+            | CCONJ "和"
             | NOUN .conj export_term leaveSystemTerm
               | VERB "休假" .compound =>
                   model leave : ObjectId := ⟨"cn.constitution.art43.leave"⟩ =>

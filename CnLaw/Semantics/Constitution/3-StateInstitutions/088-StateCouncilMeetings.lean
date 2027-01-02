@@ -33,7 +33,7 @@ formalized_article article88
     | NOUN .nsubj
       | NOUN "副总理" =>
           model vice : ObjectId := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.viceSeat
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
+      | PUNCT "、"
       | NOUN "国务委员" .conj =>
           model councillor : ObjectId := composition.councillorSeat
     | VERB model dutyKind : NKind := .duty
@@ -49,13 +49,13 @@ formalized_article article88
     | NOUN .nsubj
       | NOUN "总理" =>
           model premier := councilResponsibility.head
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
+      | PUNCT "、"
       | NOUN "副总理" .conj =>
           model vice : ObjectId := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.viceSeat
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
+      | PUNCT "、"
       | NOUN "国务委员" .conj =>
           model councillor : ObjectId := composition.councillorSeat
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
+      | PUNCT "、"
       | NOUN "秘书长" .conj =>
           model secretary : ObjectId := composition.secretarySeat
     | VERB model definitionKind : NKind := .definition

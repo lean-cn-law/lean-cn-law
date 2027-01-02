@@ -34,9 +34,9 @@ formalized_article article87
   | S limit source 87 "2"
     | NOUN .nsubj
       | NOUN "总理" => model premier := councilResponsibility.head
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
+      | PUNCT "、"
       | NOUN "副总理" .conj => model vice := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.viceSeat
-      | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
+      | PUNCT "、"
       | NOUN "国务委员" .conj => model councillor := composition.councillorSeat
     | VERB as limitFrame
       | VERB .adjunction .advcl

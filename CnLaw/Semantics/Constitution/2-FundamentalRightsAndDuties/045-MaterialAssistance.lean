@@ -122,7 +122,7 @@ formalized_article article45
           | NOUN "社会救济" .conj export_term socialReliefTerm =>
               model relief : ObjectId := ⟨"cn.constitution.art45.relief"⟩ =>
                 { explanation := "社会救济是另一项事业，不被社会保险吸收。" }
-          | CCONJ "和", { explanation := "并列第三项事业。" }
+          | CCONJ "和"
           | NOUN .conj use_term promotePublicHealth.healthServicesTerm
             | NOUN .compound
               | NOUN "医疗" =>

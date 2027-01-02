@@ -408,7 +408,7 @@ formalized_article article89
               | NOUN
                 | NOUN "权利" =>
                     model rightBinding139 : ObjectId := ⟨"cn.qualifier.right"⟩
-                | CCONJ "和", { explanation := "连接两个保护对象。" }
+                | CCONJ "和"
                 | NOUN "利益" .conj =>
                     model interestBinding141 : ObjectId := ⟨"cn.qualifier.interest"⟩
           | PUNCT "；"

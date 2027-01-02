@@ -73,7 +73,7 @@ formalized_article article90
               | NOUN "委员会会议" =>
                   model commissionMeeting : ObjectId := ⟨"cn.constitution.art90.commissionMeeting"⟩ =>
                     { explanation := "委员会的会议。" }
-            | PUNCT "、", { explanation := "并列两种委员会会议称谓。" }
+            | PUNCT "、"
             | NOUN .conj
               , { description := "委务会议对应本委员会主任。", pairedWith := some `commissionHead }
               | NOUN "委务会议" =>
@@ -104,7 +104,7 @@ formalized_article article90
   | S publication source 90 "2"
     | NOUN .nsubj
       | NOUN "各部" => use_term departmentResponsibility.ministryTerm as ministry => { explanation := "国务院各部。" }
-      | PUNCT "、", { explanation := "发文主体为两个部门类别。" }
+      | PUNCT "、"
       | NOUN "各委员会" .conj =>
           use_term departmentResponsibility.commissionTerm as commission =>
             { explanation := "国务院各委员会。" }
@@ -125,11 +125,11 @@ formalized_article article90
             | NOUN "行政法规" =>
                 model regulationBasis : ObjectId := ⟨"cn.constitution.art90.regulationBasis"⟩ =>
                   { explanation := "国务院行政法规作为发文依据。" }
-            | PUNCT "、", { explanation := "区分三种依据文书。" }
+            | PUNCT "、"
             | NOUN "决定" .conj =>
                 model decisionBasis : ObjectId := ⟨"cn.constitution.art90.decisionBasis"⟩ =>
                   { explanation := "国务院决定作为发文依据。" }
-            | PUNCT "、", { explanation := "列举第三种依据文书。" }
+            | PUNCT "、"
             | NOUN "命令" .conj =>
                 model orderBasis : ObjectId := ⟨"cn.constitution.art90.orderBasis"⟩ =>
                   { explanation := "国务院命令作为发文依据。" }
@@ -154,11 +154,11 @@ formalized_article article90
         | NOUN "命令" =>
             model order : ObjectId := ⟨"cn.constitution.art90.order"⟩ =>
               { explanation := "部委发布的命令。" }
-        | PUNCT "、", { explanation := "列举三种发文类型。" }
+        | PUNCT "、"
         | NOUN "指示" .conj =>
             model instruction : ObjectId := ⟨"cn.constitution.art90.instruction"⟩ =>
               { explanation := "部委发布的指示。" }
-        | CCONJ "和", { explanation := "最后一项同属可发布的文种。" }
+        | CCONJ "和"
         | NOUN "规章" .conj =>
             model departmentalRule : ObjectId := ⟨"cn.constitution.art90.rule"⟩ =>
               { explanation := "部委发布的规章。" }

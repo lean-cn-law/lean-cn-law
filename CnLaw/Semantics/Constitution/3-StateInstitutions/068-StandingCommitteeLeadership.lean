@@ -42,7 +42,7 @@ formalized_article article68
   | S assistance source 68 "1"
     | NOUN .nsubj
       | NOUN "副委员长" => use_term offices.viceChairTerm as vice
-      | PUNCT "、", { explanation := "两类协助职务的并列分隔。" }
+      | PUNCT "、"
       | NOUN "秘书长" .conj =>
           use_term offices.secretaryTerm as secretary
     | VERB model dutyKind : NKind := .duty
@@ -56,10 +56,10 @@ formalized_article article68
   | S chairsMeeting source 68 "2"
     | NOUN .nsubj
       | NOUN "委员长" => use_term offices.chairTerm as chair
-      | PUNCT "、", { explanation := "组成职务的并列分隔。" }
+      | PUNCT "、"
       | NOUN "副委员长" .conj =>
           use_term offices.viceChairTerm as vice
-      | PUNCT "、", { explanation := "组成职务的并列分隔。" }
+      | PUNCT "、"
       | NOUN "秘书长" .conj =>
           use_term offices.secretaryTerm as secretary
     | VERB

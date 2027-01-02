@@ -123,11 +123,11 @@ formalized_article article70
           | VERB "研究" =>
               model study : ObjectId := ⟨"cn.constitution.art70.study"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。" }
-          | PUNCT "、", { explanation := "分隔研究与审议。" }
+          | PUNCT "、"
           | VERB "审议" .conj =>
               model consider : ObjectId := ⟨"cn.constitution.art70.consider"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。" }
-          | CCONJ "和", { explanation := "连结拟订与其前的并列动作。" }
+          | CCONJ "和"
           | VERB "拟订" .conj =>
               model draft : ObjectId := ⟨"cn.constitution.art70.draft"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。" }

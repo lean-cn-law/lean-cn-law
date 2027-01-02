@@ -43,7 +43,7 @@ formalized_article article103
                       { explanation := "未明示副主任人数。" }
                 | NOUN "人" =>
                     model viceUnit : CnLaw.Quantitative.Unit := .count
-            | CCONJ "和", { explanation := "并列列出委员。" }
+            | CCONJ "和"
             | NOUN .conj
               | NOUN "委员" =>
                   model ordinary : ObjectId := ⟨"cn.office.localCommittee.member"⟩ =>
@@ -83,7 +83,7 @@ formalized_article article103
     | VERB as electionFrames
       | VERB
         | VERB "选举" => model elect := executiveHeads.elect => { explanation := "本级人大选举。" }
-        | CCONJ "并", { explanation := "并列罢免职权。" }
+        | CCONJ "并"
         | VERB .conj
           | AUX "有权" .aux => model mode := (.power : NKind) => { explanation := "有权不等于已行使。" }
           | VERB "罢免" => model remove := executiveHeads.remove => { explanation := "罢免本级常委会组成人员。" }
