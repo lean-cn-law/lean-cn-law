@@ -16,7 +16,7 @@ Article 7 of the Regulations provides that embassy personnel enjoy freedom of mo
 
 ## Examples and boundaries
 
-- Holds where freedom holds and the person is not in a restricted area; negated where in a restricted area or freedom fails; undetermined when the rest hold and some condition is undetermined.
+- Holds where freedom holds and the person is not in a restricted area; negated where freedom fails or the person is in a restricted area; undetermined where freedom holds and restricted-area status is undetermined.
 
 ## Questions for legal review
 
