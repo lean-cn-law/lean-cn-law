@@ -1,0 +1,22 @@
+{
+  "schema": "cnlaw.defect_findings_shard.v1",
+  "findings": [],
+  "proof_links": [
+    {
+      "target_channel": "national_semantic_300",
+      "target_id": "b6eddccdca4c",
+      "lean_file": "CnLaw/Findings/CompanyHalfControl.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.CompanyHalfControl.tied_votes",
+        "CnLaw.Findings.CompanyHalfControl.charter_vote_comparison",
+        "CnLaw.Findings.CompanyHalfControl.at_half_status",
+        "CnLaw.Findings.CompanyHalfControl.buyout_gain_iff",
+        "CnLaw.Findings.CompanyHalfControl.joint_gain_iff",
+        "CnLaw.Findings.CompanyHalfControl.actual_controller",
+        "CnLaw.Findings.CompanyHalfControl.buyout_only_changes",
+        "CnLaw.Findings.CompanyHalfControl.pending_influence"
+      ],
+      "counterexample_zh": "甲出资占有限责任公司资本总额的一半。若表决权也恰半，仅甲赞成达不到普通决议的过半数门槛。另设章程给甲六成表决权，独立查明其足以对决议产生重大影响。甲滥用股东权利并造成严重损害时，另一股东依据第 89 条第 3 款请求回购的模型结果随第 265 条第 2 项的读法改变。若另证实甲是实际控制人，指示董事实施损害公司利益的行为，则两种读法均能满足第 192 条的主体条件。"
+    }
+  ]
+}
