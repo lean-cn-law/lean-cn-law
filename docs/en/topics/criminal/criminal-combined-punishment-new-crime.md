@@ -17,7 +17,7 @@ Article 71 of the Criminal Law provides: after the judgment is pronounced but be
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Unserved term: with a prior sentence of 240 months and 12 months executed, 228 months unserved is established; 227 and 229 are negated; 240 executed with 0 unserved is established; 241 executed (exceeding the prior sentence) is negated.
 
 ## Questions for legal review
