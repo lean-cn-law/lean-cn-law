@@ -1,6 +1,6 @@
 # 独立 PR 审查输出格式与机审规则
 
-> 本文件定义**人类维护者一眼看懂、且能被 [`scripts/repo_rsi_digest.py`](../../../scripts/repo_rsi_digest.py) 与 [`scripts/rsi_self_evolution.py`](../../../scripts/rsi_self_evolution.py) 准确解析**的正式 PR 审查协议。可见标签统一使用直观中文，不暴露 `S / K / E / W / G` 等内部单字母代号。
+> 本文件定义**人类维护者一眼看懂的正式 PR 审查协议**，其中审查格式由 [`scripts/repo_rsi_digest.py`](../../../scripts/repo_rsi_digest.py) 解析，`[后继增强]` / `[基建进化]` 规格由 [`scripts/rsi_self_evolution.py`](../../../scripts/rsi_self_evolution.py) 采集入账。可见标签统一使用直观中文，不暴露 `S / K / E / W / G` 等内部单字母代号。
 
 ## 一、标准输出模板
 

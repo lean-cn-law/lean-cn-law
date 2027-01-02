@@ -12,7 +12,7 @@
 
 1. **受信任基线与反绕过**：PR 分流（如 `scripts/verification/ci_scope.py`）和延迟豁免（如 `scripts/verification/normverify_deferrals.json`）必须从受信任基线（`HEAD^1`）读取，确保待审 PR 无法通过修改分类器或豁免文件自我放行。
 2. **Fork 安全与最小权限**：严禁使用 `pull_request_target` 检出并执行不可信 Fork 代码；确认最小 `permissions`、隔离 `environment` 与凭据边界（如 `publish-community.yml` 的 `permissions: {}`、`environment: generated-sync` 与限定目标官网仓库不变量）。
-3. **必需检查与分片完整**：确认 `verify`（含 `verify-core`、4 路并行 `verify-regressions` 分片及 PR 上的 `verify-advisory`）与 `verify-national` 必需检查名保持不变；`docs_only` 快速通道仅跳过 Lean 编译与公理审计步骤，且测试回归断言校验实际执行命令而非易绕过的子串匹配；缓存键确定稳定、步骤顺序正确。
+3. **必需检查与分片完整**：确认 `verify`（内部通过 `scripts/verification/run_ci_workers.py core` 执行核心校验与回归分片，并在 PR 上运行 `scripts/mutation_advisory.py` 建议性变异检查）、`verify-national`（调用 `run_ci_workers.py national`）及 `report-sync-results` 作业契约不变（必需检查名 `verify`、`verify-national` 与 `merge-gate` 不得改动）；`docs_only` 快速通道仅跳过 Lean 编译与公理审计步骤，且测试回归断言校验实际执行命令而非易绕过的子串匹配；缓存键确定稳定、步骤顺序正确。
 
 ## 三、语料、抽取器与复核事件链（仅改动 `corpus/`、`data/`、`results/`、`docs/review/` JSONL 时必查）
 

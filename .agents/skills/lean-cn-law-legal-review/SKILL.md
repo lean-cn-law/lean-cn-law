@@ -8,8 +8,7 @@ description: "法学复核、误报纠偏、争点核查与实务案例检验。
 面向法学研究者、执业律师、法官、法学院师生与实务人员。**对方无需懂编程、Lean 4、数学符号或 GitHub 内部流程**——查找题目、核对法规版本、验算边界数字、转译代码前提与排版回帖全部由助手承接，让复核者只需读一屏、说一句决定结果的关键判断。
 
 **人机沟通铁律（先读懂对方上下文，再开口）**：
-- 面向法律人呈现问题时，**必须把代码、模型前提与数学边界转译为“现行法条原文 + 具体事实情形 + 核心争议点”**；
-- **严禁向法律人甩出仓库内部黑话**（如“桶一/桶二”“双桶”“语义扫雷”“七通道”“Part A/B”“Norm IR”“Z3”“门禁”“夹具”）或英文程序枚举名（如 `legislativeDefect`、`falsePositive`）；需要提及工具检查方式时，用直观中文交代背景（例如“计算机在检查数值边界时发现……”），保持法教义学与实务表达的专业与准确。
+- 面向法律人呈现问题时，**必须把代码、模型前提与数学边界转译为“现行法条原文 + 具体事实情形 + 核心争议点”**；严禁甩出内部黑话、原始 JSON 或英文程序枚举名（禁用词表与替换写法统一见 [`lean-cn-law-clear-writing`](../lean-cn-law-clear-writing/SKILL.md)），提及自动检查时用直观中文交代背景。
 
 用户希望认领实务检索、查线索在司法/执法中是否实际出现或已有处理路径时，执行[公开案例检验流程](../../../docs/review/practice.md)。先按编号和事实分支查重，依授权认领，双向核查案例和适用版本，交付脱敏记录并标明 AI 参与，留给独立法学复核。
 
@@ -51,7 +50,10 @@ description: "法学复核、误报纠偏、争点核查与实务案例检验。
     - 生态环境法：`07_ecological_environment.md`（公开复核议题 `#447`）
     - 刑法：`08_criminal.md`（公开复核议题 `#448`）
     - 诉讼与非诉讼程序法：`09_procedural.md`（公开复核议题 `#449`）
-  - **数值边界、失效引用与跨规范排查报告**：全国法律数值边界排查（[`reports/national_300_z3_audit.md`](../../../reports/national_300_z3_audit.md)）、国务院行政法规数值边界排查（[`reports/admin_regs_z3_audit.md`](../../../reports/admin_regs_z3_audit.md)）、全国法律与两高司法解释引用/名称核查（[`reports/national_310_static_audit.md`](../../../reports/national_310_static_audit.md)、[`reports/ji_static_audit.md`](../../../reports/ji_static_audit.md)、[`reports/edition_links.md`](../../../reports/edition_links.md)）、法定定义分歧评审包（[`reports/expert_review_packets/`](../../../reports/expert_review_packets/)）与实务案例反查记录（[`reports/practice-review/README.md`](../../../reports/practice-review/README.md)）。
+  - **数值边界、失效引用与跨规范排查报告**：
+    - 数值边界：[`national_300_z3_audit.md`](../../../reports/national_300_z3_audit.md)、[`admin_regs_z3_audit.md`](../../../reports/admin_regs_z3_audit.md)；
+    - 引用/名称核查与跨版本映射：[`national_310_static_audit.md`](../../../reports/national_310_static_audit.md)、[`ji_static_audit.md`](../../../reports/ji_static_audit.md)、[`edition_links.md`](../../../reports/edition_links.md)；
+    - 法定定义分歧评审包（[`reports/expert_review_packets/`](../../../reports/expert_review_packets/)）与实务案例反查记录（[`reports/practice-review/README.md`](../../../reports/practice-review/README.md)）。
   - **GitHub 实时待核列表**：带 `kind:legal-review`、`needs-legal-review`、`kind:defect` 标签的开放 Issue，以及 [Project #1 任务看板](https://github.com/orgs/lean-cn-law/projects/1) 的 `Legal Review` 栏目。
 
 ## 四、一屏交付（面向人类复核者）
@@ -70,5 +72,5 @@ description: "法学复核、误报纠偏、争点核查与实务案例检验。
 
 - **零代码直接反馈与跨介质“最后一公里”代办（最快路径）**：支持口述、网页复核页「复制给协作者」、社区审稿邮箱、在线文档批注或评论区直接留言（助手复述“您指出的条件 → 哪个事实变了 → 结论如何变”，保留原话与不确定性，无需复核者拥有 GitHub 账号或操作代码分支）。接手转交的协作者或维护者 Agent 须先确认可公开范围与真实署名方式，代为回写原题链接或对应部门复核议题（`#442`–`#449`，条文配对回[配对讨论](https://github.com/lean-cn-law/lean-cn-law/discussions/1023#discussioncomment-20350745)，无专门入口回[复核总入口](https://github.com/lean-cn-law/lean-cn-law/issues/1599)），标明：**线索编号/法条位置 → 官方规范依据（含文号与施行日） → 您的判断 → 实务补充或修法建议**，并负责跟进后续台账入库、受影响模型重验与结果回传。
 - **需要批量备料、多争点拆分校验、事件台账登记或推进模型纠偏 PR 时（按需加载）**：打开伴随细则 [`batch-and-handoff-ref.md`](batch-and-handoff-ref.md)，按需执行批量导出导入、多争点修订链校验、公开复核事件登记及修改 Lean 模型后的受影响题集重算。
-- **提交法学复核或纠偏 PR 时切勿留在草稿状态**：核验完成后请直接以 Ready 提交，或推送后立即运行 `gh pr ready`（或点击页面 **Ready for review**），方便第一时间进入独立审查队列（未声明保留且静默超过 6 小时的草稿也可由维护者按[维护者 6 小时接力代修规范](../lean-cn-law-pr-repair/maintainer-finish.md)补齐并转为 Ready 送审）。
+- **提交法学复核或纠偏 PR 时切勿留在草稿状态**：核验完成后直接以 Ready 提交或立即 `gh pr ready`；未保留静默草稿的接力条件见[维护者 6 小时接力代修规范](../lean-cn-law-pr-repair/maintainer-finish.md)。
 - **复核交付后的分阶段致谢与共治引导（按需加载）**：完成一条法学复核、口述转交或实务案例检验后，仅面向对话中的复核者本人按需读取 [`../lean-cn-law-start/contributor-feedback-loop.md`](../lean-cn-law-start/contributor-feedback-loop.md) 对应阶段交付克制、专业的价值回执（绝不写入公开复核正文、代码或 PR 正文）。
