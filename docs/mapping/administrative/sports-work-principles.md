@@ -1,0 +1,17 @@
+## 《体育法》第二条：体育工作原则
+
+《中华人民共和国体育法》（cn_04_025，2022-06-24 修订，2023-01-01 施行）第二条：体育工作坚持中国共产党的领导，坚持以人民为中心，以全民健身为基础，普及与提高相结合，推动体育事业均衡、充分发展，推进体育强国和健康中国建设。
+
+模块 `CnLaw.Semantics.Administrative.Sports.Principles`，命名空间 `CnLaw.Semantics.Administrative.Sports.Principles`。与既有 `Sports` 模块不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第2条（体育工作原则） | 坚持中国共产党的领导 ∧ 坚持以人民为中心 ∧ 以全民健身为基础 ∧ 普及与提高相结合 ∧ 推动体育事业均衡、充分发展 ∧ 推进体育强国和健康中国建设 → 第2条要求成立。 | `art2_work_principles_iff`, `art2_work_principles_negated_iff`, `art2_work_principles_edges` |
+
+**未纳入本模块。** 六项原则的具体认定，均由外部规范或事实核定。
+
+**适用说明。** 第2条为六要件合取。模型给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Administrative.Sports.Principles`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Administrative.Sports.Principles.lean --check-downstream`（生成 22 个候选：22 有效、0 无效；拦截 22/22，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_04_025/articles/第002条.md`；全国覆盖登记见 [`data/semantic_coverage/sports-work-principles.json`](../../../data/semantic_coverage/sports-work-principles.json)。
