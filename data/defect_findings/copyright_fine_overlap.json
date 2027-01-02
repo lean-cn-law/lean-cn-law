@@ -1,0 +1,41 @@
+{
+  "schema": "cnlaw.defect_findings_shard.v1",
+  "findings": [],
+  "proof_links": [
+    {
+      "target_channel": "admin_regs_z3",
+      "target_id": "1b920dd8fe22",
+      "lean_file": "CnLaw/Findings/CopyrightFineOverlap.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.CopyrightFineOverlap.removed_iff",
+        "CnLaw.Findings.CopyrightFineOverlap.unique_break",
+        "CnLaw.Findings.CopyrightFineOverlap.one_cent_controls"
+      ],
+      "counterexample_zh": "未经许可通过信息网络向公众提供作品，已排除例外。假定该行为同时满足条例第 18 条及 2021 年 6 月 1 日起施行的著作权法第 53 条第 1 项，损害公共利益，两处经营额均为 50,000 元。条例按字面两档均命中，拟罚 49,999.99 元落在其中一档。按上位法普通幅度，仅适用一至五倍档，该金额少 1 分。是否并处罚款另查。"
+    },
+    {
+      "target_channel": "admin_regs_z3",
+      "target_id": "c9141c8633ca",
+      "lean_file": "CnLaw/Findings/CopyrightFineOverlap.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.CopyrightFineOverlap.comparison_bounds",
+        "CnLaw.Findings.CopyrightFineOverlap.scope_results",
+        "CnLaw.Findings.CopyrightFineOverlap.separate_public_harm",
+        "CnLaw.Findings.CopyrightFineOverlap.removed_iff"
+      ],
+      "counterexample_zh": "假定故意提供主要用于破坏技术措施的装置，符合条例第 19 条第 1 项，经营额 50,000 元。仅凭这些事实还不能套用著作权法第 53 条的罚款幅度。需另核同一行为是否满足该条第 6 项、是否同时损害公共利益、时点与金额口径。条件成立时，上位法普通幅度只落入一至五倍档。"
+    },
+    {
+      "target_channel": "admin_regs_z3",
+      "target_id": "94b8b6999c17",
+      "lean_file": "CnLaw/Findings/CopyrightFineOverlap.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.CopyrightFineOverlap.multiple_iff",
+        "CnLaw.Findings.CopyrightFineOverlap.cap_iff",
+        "CnLaw.Findings.CopyrightFineOverlap.matches_proposed_range",
+        "CnLaw.Findings.CopyrightFineOverlap.removed_iff"
+      ],
+      "counterexample_zh": "实施条例第 36 条仍引旧法第 48 条。假定同一行为同时满足现行著作权法第 53 条，损害公共利益且两处经营额口径一致。从 49,999.99 元增至 50,000 元时，上位法普通幅度从二十五万元以下档转到一至五倍档。经营额难以计算已查明时适用前一档，仅缺资料时保留待核。"
+    }
+  ]
+}
