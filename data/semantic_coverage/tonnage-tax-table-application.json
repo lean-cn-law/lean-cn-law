@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_051",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.TonnageTax.TaxTableApplication",
+    "theorem": "CnLaw.Semantics.Economic.TonnageTax.TaxTableApplication.art2_tax_table_application_iff"
+  }
+]
