@@ -16,7 +16,7 @@ Article 19 of the Ship Tonnage Tax Law provides: 吨税税款、税款滞纳金�
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: all necessary conditions established → established; any element explicitly negated → negated; with no element negated, an undetermined element → undetermined.
 
 ## Questions for legal review
 
