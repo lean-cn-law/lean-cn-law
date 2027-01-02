@@ -16,7 +16,7 @@ Article 82 of the Sports Law provides: 县级以上地方人民政府应当将�
 
 ## Examples and boundaries
 
-- Five-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Five-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
