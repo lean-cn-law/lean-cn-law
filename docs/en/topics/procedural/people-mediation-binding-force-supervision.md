@@ -17,7 +17,7 @@ Article 31 of the People's Mediation Law provides that mediation agreements have
 
 ## Examples and boundaries
 
-- Each paragraph holds when both requirements hold; negated when either is negated; undetermined when partly undetermined.
+- Each paragraph holds when both requirements hold; negated when either is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
