@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "16",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IrresistibleOrUnforeseeableCauseCrime",
+    "theorem": "CnLaw.Semantics.CriminalIrresistibleOrUnforeseeableCause.art16_no_crime_iff"
+  }
+]
