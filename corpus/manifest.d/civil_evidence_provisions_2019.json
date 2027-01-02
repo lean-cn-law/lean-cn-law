@@ -1,0 +1,20 @@
+{
+  "id": "civil_evidence_provisions_2019",
+  "department": "Procedural",
+  "local_file": "corpus/civil_evidence_provisions_2019.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "http://gongbao.court.gov.cn/Details/0c15319f2bdbabb8e398035f775385.html",
+  "title_zh": "最高人民法院关于民事诉讼证据的若干规定",
+  "title_en": "Provisions of the Supreme People's Court on Evidence in Civil Litigation (2019 Amendment)",
+  "norm_level": "judicialInterpretation",
+  "enacted_date": "2001-12-21",
+  "amended_date": "2019-12-25",
+  "effective_date": "2020-05-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "c7f6500235275b340c41d2e19319916094dfdf61759952c7e06c2f9a1dca80f4",
+  "bytes": 37166,
+  "lines": 540,
+  "document_number": "法释〔2001〕33号"
+}
