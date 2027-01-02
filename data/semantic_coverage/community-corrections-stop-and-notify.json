@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "31",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.StopAndNotify",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.StopAndNotify.art31_stop_violation_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "31",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.StopAndNotify",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.StopAndNotify.art31_notify_police_iff"
+  }
+]
