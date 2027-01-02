@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_032",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.RewardsForDonation",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.RewardsForDonation.art17_rewards_for_donation_iff"
+  }
+]
