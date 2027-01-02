@@ -16,7 +16,7 @@ Article 7 of the Territorial Sea and Contiguous Zone Law provides: 外国潜水�
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
