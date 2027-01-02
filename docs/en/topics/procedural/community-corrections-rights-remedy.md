@@ -18,7 +18,7 @@ Article 34 of the Community Corrections Law provides: 开展社区矫正工作�
 
 ## Examples and boundaries
 
-- Each group is a conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Each group is a conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
