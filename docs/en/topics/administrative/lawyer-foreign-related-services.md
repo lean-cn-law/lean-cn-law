@@ -16,7 +16,7 @@ Article 7 of the Law of Lawyers provides: 国家积极发展涉外法律服务�
 
 ## Examples and boundaries
 
-- Six-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Six-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
