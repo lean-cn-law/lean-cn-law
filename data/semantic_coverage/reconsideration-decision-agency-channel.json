@@ -1,0 +1,38 @@
+[
+  {
+    "law_id": "cn_04_036",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.DecisionAgencyChannel",
+    "theorem": "CnLaw.Semantics.Reconsideration.DecisionAgencyChannel.non_uphold_no_day_is_late"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.DecisionAgencyChannel",
+    "theorem": "CnLaw.Semantics.Reconsideration.DecisionAgencyChannel.uphold_day_six_is_late"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.DecisionAgencyChannel",
+    "theorem": "CnLaw.Semantics.Reconsideration.DecisionAgencyChannel.non_uphold_clock_never_starts"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.DecisionAgencyChannel",
+    "theorem": "CnLaw.Semantics.Reconsideration.DecisionAgencyChannel.direct_clock_starts"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.DecisionAgencyChannel",
+    "theorem": "CnLaw.Semantics.Reconsideration.DecisionAgencyChannel.uphold_clock_starts_at_transfer"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.DecisionAgencyChannel",
+    "theorem": "CnLaw.Semantics.Reconsideration.DecisionAgencyChannel.channels_differ"
+  }
+]
