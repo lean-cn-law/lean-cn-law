@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "43",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.SocialRights",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.SocialRights.art43_social_rights_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "43",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.SocialRights",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.SocialRights.art43_institution_assistance_iff"
+  }
+]
