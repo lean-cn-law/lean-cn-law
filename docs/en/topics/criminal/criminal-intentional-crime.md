@@ -17,7 +17,7 @@ Article 14 of the Criminal Law provides: knowingly committing an act that will c
 
 ## Examples and boundaries
 
-- Para. 1 three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Para. 1 three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
