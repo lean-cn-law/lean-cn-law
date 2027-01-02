@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "24", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.VoluntaryDesistanceCrime", "theorem": "CnLaw.Semantics.CriminalVoluntaryDesistance.art24_elements_iff"},
+  {"law_id": "cn_08_001", "article": "24", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.VoluntaryDesistanceCrime", "theorem": "CnLaw.Semantics.CriminalVoluntaryDesistance.art24_disposition_tiers_iff"}
+]
