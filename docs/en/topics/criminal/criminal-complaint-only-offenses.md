@@ -18,7 +18,7 @@ Article 98 of the Criminal Law provides: “handling only upon complaint” as u
 ## Examples and boundaries
 
 - Para. 1: complaint-only offence and victim complains → first tier established, second negated; victim does not complain → second tier established; victim's complaint undetermined → both tiers undetermined.
-- Para. 2: both elements established → established; any element negated → negated; an undetermined element → undetermined.
+- Para. 2: both elements established → established; any element negated → negated; with no element negated, an undetermined element → undetermined.
 
 ## Questions for legal review
 
