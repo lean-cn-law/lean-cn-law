@@ -45,7 +45,7 @@ open CnLaw CnLaw.Organization CnLaw.LawSource CnLaw.Interpretation
 
 @[legal_model] def art17GoalModel : LegalModel (Art17GoalFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 17, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 17, "1"⟩,
      "中华人民共和国发展对外关系，坚持维护中国特色社会主义制度，维护国家主权、统一和领土完整，服务国家经济社会发展。"⟩
     "第17条确立发展对外关系的三项核心目标要求，三者合取成立。"
     "仅核对第17条总体目标导向，不代替具体对外决策程序审查。"
@@ -105,7 +105,7 @@ theorem art17_goal_iff (f : Art17GoalFacts) :
 @[legal_model] def art18GlobalInitiatives : LegalModel (List Art18GlobalInitiative) :=
   LegalModel.ofAtoms
     (Reading.literal
-      ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 18, "1"⟩,
+      ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 18, "1"⟩,
        "中华人民共和国推动践行全球发展倡议、全球安全倡议、全球文明倡议，推进全方位、多层次、宽领域、立体化的对外工作布局。"⟩
       "第18条第1款明列全球发展倡议、全球安全倡议与全球文明倡议三项倡议。"
       "第2款另规定大国协调、周边国家、发展中国家及多边主义全球治理布局。")
@@ -142,7 +142,7 @@ theorem art17_goal_iff (f : Art17GoalFacts) :
     art18LayoutAligned
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 18, "2"⟩,
+      [.related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 18, "2"⟩,
         "中华人民共和国促进大国协调和良性互动，按照亲诚惠容理念和与邻为善、以邻为伴方针发展同周边国家关系，秉持真实亲诚理念和正确义利观同发展中国家团结合作，维护和践行多边主义，参与全球治理体系改革和建设。"⟩
         "第18条第2款规定分类对外关系方针与多边主义。"])
     (externalFacts := ["各项倡议与对外布局要素的落实状态。"])
@@ -179,14 +179,14 @@ theorem art18_layout_iff (f : Art18LayoutFacts) :
 
 @[legal_model] def art19OrderModel : LegalModel (Art19IntlOrderFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 19, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 19, "1"⟩,
      "中华人民共和国维护以联合国为核心的国际体系，维护以国际法为基础的国际秩序，维护以联合国宪章宗旨和原则为基础的国际关系基本准则。"⟩
     "第19条第1款确立“三个维护”国际秩序基准，第2款确立共商共建共享全球治理观与国际规则参与。"
     "不代替具体国际法义务或国际组织章程的个别审查。"
     art19OrderAligned
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 19, "2"⟩,
+      [.related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 19, "2"⟩,
         "中华人民共和国坚持共商共建共享的全球治理观，参与国际规则制定，推动国际关系民主化，推动经济全球化朝着开放、包容、普惠、平衡、共赢方向发展。"⟩
         "第19条第2款规定全球治理观与经济全球化方向。"])
     (externalFacts := ["各项国际秩序与全球治理要素的核定结果。"])
@@ -237,20 +237,20 @@ theorem art19_order_iff (f : Art19IntlOrderFacts) :
 
 @[legal_model] def art20SecurityModel : LegalModel (Art20SecurityFacts → Art20Outcome) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 20, "3"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 20, "3"⟩,
      "中华人民共和国支持和参与联合国安全理事会授权的维持和平行动，坚持维持和平行动基本原则，尊重主权国家领土完整与政治独立，保持公平立场。"⟩
     "第20条第3款以安理会授权、尊重主权领土完整与政治独立及公平立场为参与维持和平行动前提；第4款绝对禁止一切形式大规模杀伤性武器扩散活动。"
     "不代替《联合国宪章》具体决议条款与国内出口管制法核查。"
     art20Evaluate
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 20, "1"⟩,
+      [.related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 20, "1"⟩,
         "中华人民共和国坚持共同、综合、合作、可持续的全球安全观，加强国际安全合作，完善参与全球安全治理机制。"⟩
         "第20条第1款确立全球安全观。",
-       .related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 20, "2"⟩,
+       .related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 20, "2"⟩,
         "中华人民共和国履行联合国安全理事会常任理事国责任，维护国际和平与安全，维护联合国安全理事会权威与地位。"⟩
         "第20条第2款规定安理会常任理事国责任。",
-       .related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 20, "4"⟩,
+       .related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 20, "4"⟩,
         "中华人民共和国维护国际军备控制、裁军与防扩散体系，反对军备竞赛，反对和禁止一切形式的大规模杀伤性武器相关扩散活动，履行相关国际义务，开展防扩散国际合作。"⟩
         "第20条第4款规定军控、裁军与严禁大规模杀伤性武器扩散。"])
     (externalFacts := ["维和行动是否获安理会授权及符合维和基本原则、活动是否涉及大规模杀伤性武器扩散。"])
@@ -310,7 +310,7 @@ theorem art20_peacekeeping_and_wmd_boundaries (f : Art20SecurityFacts) :
 
 @[legal_model] def art21DevelopmentModel : LegalModel (Art21DevelopmentFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 21, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 21, "1"⟩,
      "中华人民共和国坚持公平普惠、开放合作、全面协调、创新联动的全球发展观，促进经济、社会、环境协调可持续发展和人的全面发展。"⟩
     "第21条确立全球发展观、经济社会环境协调可持续发展与人的全面发展三项合取目标。"
     "属目标任务条款，具体指标由相关发展合作协议与规划确定。"
@@ -344,7 +344,7 @@ theorem art21_development_iff (f : Art21DevelopmentFacts) :
 
 @[legal_model] def art22HumanRightsModel : LegalModel (Art22HumanRightsFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 22, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 22, "1"⟩,
      "中华人民共和国尊重和保障人权，坚持人权的普遍性原则同本国实际相结合，促进人权全面协调发展，在平等和相互尊重的基础上开展人权领域国际交流与合作，推动国际人权事业健康发展。"⟩
     "第22条要求人权国际交流与合作须尊重和保障人权、坚持普遍性原则同本国实际相结合并以平等和相互尊重为基础。"
     "不替代具体国际人权公约的履约审查条款。"
@@ -374,7 +374,7 @@ theorem art22_human_rights_iff (f : Art22HumanRightsFacts) :
 @[legal_model] def art23CommonValues : LegalModel (List Art23CommonValue) :=
   LegalModel.ofAtoms
     (Reading.literal
-      ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 23, "1"⟩,
+      ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 23, "1"⟩,
        "中华人民共和国主张世界各国超越国家、民族、文化差异，弘扬和平、发展、公平、正义、民主、自由的全人类共同价值。"⟩
       "第23条明列和平、发展、公平、正义、民主、自由六项全人类共同价值。"
       "仅记录原文列举的六项价值名称。")
@@ -437,7 +437,7 @@ theorem art23_common_values_iff (f : Art23Facts) :
 
 @[legal_model] def art24CivilizationModel : LegalModel (Art24CivilizationFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 24, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 24, "1"⟩,
      "中华人民共和国坚持平等、互鉴、对话、包容的文明观，尊重文明多样性，推动不同文明交流对话。"⟩
     "第24条确立平等、互鉴、对话、包容的文明观与尊重多样性、推动交流对话三项合取目标。"
     "属文化文明对外政策目标条款。"
@@ -471,7 +471,7 @@ theorem art24_civilization_iff (f : Art24CivilizationFacts) :
 
 @[legal_model] def art25ClimateModel : LegalModel (Art25ClimateFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 25, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 25, "1"⟩,
      "中华人民共和国积极参与全球环境气候治理，加强绿色低碳国际合作，共谋全球生态文明建设，推动构建公平合理、合作共赢的全球环境气候治理体系。"⟩
     "第25条确立参与全球环境气候治理、绿色低碳国际合作与生态文明建设三项合取方向。"
     "不替代具体国际气候条约减排义务核验。"
@@ -510,7 +510,7 @@ theorem art25_climate_iff (f : Art25ClimateFacts) :
 
 @[legal_model] def art26EconomicModel : LegalModel (Art26EconomicFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 26, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 26, "1"⟩,
      "中华人民共和国坚持推进高水平对外开放，发展对外贸易，积极促进和依法保护外商投资，鼓励开展对外投资等对外经济合作，推动共建“一带一路”高质量发展，维护多边贸易体制，反对单边主义和保护主义，推动建设开放型世界经济。"⟩
     "第26条要求推进高水平对外开放、依法保护外商投资、鼓励对外经济合作与“一带一路”共建、维护多边贸易体制且反对单边主义和保护主义。"
     "具体外贸与外商投资准入规则仍须依《对外贸易法》《外商投资法》等单行法审查。"
@@ -554,16 +554,16 @@ theorem art26_protectionism_violates_policy (f : Art26EconomicFacts)
 @[legal_model] def art27AidMethods : LegalModel (List Art27AidMethod) :=
   LegalModel.ofAtoms
     (Reading.literal
-      ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 27, "1"⟩,
+      ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 27, "1"⟩,
        "中华人民共和国通过经济、技术、物资、人才、管理等方式开展对外援助，促进发展中国家经济发展和社会进步，增强其自主可持续发展能力，推动国际发展合作。"⟩
       "第27条第1款明列经济、技术、物资、人才、管理五种对外援助方式。"
       "条文含“等方式”保留开放性，第3款对全部对外援助施加三项强制红线。")
-    [("经济", .economic), ("技术", .technical), ("物资", .material),
+    [("通过经济", .economic), ("技术", .technical), ("物资", .material),
      ("人才", .talent), ("管理", .management)]
 
 @[legal_model] def art27AidMethodMapping : LegalModel.EnumerationMapping art27AidMethods :=
   art27AidMethods.mapAtoms
-    [("经济", .economic), ("技术", .technical), ("物资", .material),
+    [("通过经济", .economic), ("技术", .technical), ("物资", .material),
      ("人才", .talent), ("管理", .management)]
 
 /-- 第27条对外援助与人道主义援助审查输入。 -/
@@ -584,7 +584,7 @@ theorem art26_protectionism_violates_policy (f : Art26EconomicFacts)
 
 @[legal_model] def art27AidModel : LegalModel (Art27AidFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 27, "3"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 27, "3"⟩,
      "中华人民共和国开展对外援助坚持尊重他国主权，不干涉他国内政，不附加任何政治条件。"⟩
     "开展对外援助与国际人道主义援助须同时满足尊重他国主权、不干涉他国内政、不附加任何政治条件三项红线；附加任何政治条件或干涉内政即违反本条。"
     "不代替具体对外援助预算审批与涉外项目管理办法。"
@@ -592,7 +592,7 @@ theorem art26_protectionism_violates_policy (f : Art26EconomicFacts)
     (methods := [.literal, .systematic])
     (supporting :=
       [.related art27AidMethods.reading.source "第27条第1款规定发展援助五类方式及目标。",
-       .related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 27, "2"⟩,
+       .related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 27, "2"⟩,
         "中华人民共和国开展国际人道主义合作和援助，加强防灾减灾救灾国际合作，协助有关国家应对人道主义紧急状况。"⟩
         "第27条第2款规定国际人道主义合作和援助。"])
     (externalFacts := ["对外援助项目是否尊重受援国主权、是否干涉内政、是否附加任何政治条件。"])
@@ -637,7 +637,7 @@ theorem art27_undetermined_condition_preserves_undetermined (f : Art27AidFacts)
 @[legal_model] def art28ExchangeDomains : LegalModel (List Art28ExchangeDomain) :=
   LegalModel.ofAtoms
     (Reading.literal
-      ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 28, "1"⟩,
+      ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 28, "1"⟩,
        "中华人民共和国根据发展对外关系的需要，开展教育、科技、文化、卫生、体育、社会、生态、军事、安全、法治等领域交流合作。"⟩
       "第28条明列教育、科技、文化、卫生、体育、社会、生态、军事、安全、法治十个交流合作领域，并以“等领域”保留开放性。"
       "开展具体领域交流合作仍须遵守各该领域的专门法与职权分工。")
@@ -688,7 +688,7 @@ theorem art28_domain_exchange_iff (f : Art28Facts) :
 
 @[legal_model] def art29Model : LegalModel (Art29RuleOfLawFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 29, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 29, "1"⟩,
      "国家统筹推进国内法治和涉外法治，加强涉外领域立法，加强涉外法治体系建设。"⟩
     "第29条将统筹国内法治和涉外法治、加强涉外领域立法与加强涉外法治体系建设确立为制度建设基础任务。"
     "具体立法权限与程序仍适用《立法法》。"
@@ -727,7 +727,7 @@ theorem art29_rule_of_law_iff (f : Art29RuleOfLawFacts) :
 
 @[legal_model] def art32Model : LegalModel (Art32EnforcementFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 32, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 32, "1"⟩,
      "国家在遵守国际法基本原则和国际关系基本准则的基础上，加强涉外领域法律法规的实施和适用，并依法采取执法、司法等措施，维护国家主权、安全、发展利益，保护中国公民、组织合法权益。"⟩
     "第32条规定采取涉外执法、司法等措施须遵守国际法基本原则和国际关系基本准则并具有国内法依据，服务于维护国家核心利益或保护中国公民、组织合法权益。"
     "不替代具体域外适用条款或程序法的管辖要件审查。"
@@ -774,14 +774,14 @@ theorem art32_enforcement_iff (f : Art32EnforcementFacts) :
 
 @[legal_model] def art34Model : LegalModel (Art34DiplomaticFacts → Art34Outcome) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 34, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 34, "1"⟩,
      "中华人民共和国在一个中国原则基础上，按照和平共处五项原则同世界各国建立和发展外交关系。"⟩
     "第34条第1款将“一个中国原则”与和平共处五项原则确立为建立和发展外交关系的刚性前提；第2款授权依据条约、国际法基本原则和国际关系基本准则采取变更或终止外交、领事关系等必要外交行动。"
     "两款前提分别独立核定；是否实际采取外交行动属国家外交裁量。"
     art34Evaluate
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 34, "2"⟩,
+      [.related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 34, "2"⟩,
         "中华人民共和国根据缔结或者参加的条约和协定、国际法基本原则和国际关系基本准则，有权采取变更或者终止外交、领事关系等必要外交行动。"⟩
         "第34条第2款规定变更或终止外交、领事关系等必要外交行动依据。"])
     (externalFacts := ["对方国家是否坚持一个中国原则、是否符合和平共处五项原则、拟采取外交行动是否具备条约或国际法依据及必要性。"])
@@ -816,12 +816,12 @@ theorem art34_outcomes_iff (f : Art34DiplomaticFacts) :
 @[legal_model] def art36Beneficiaries : LegalModel (List Art36ImmunityBeneficiary) :=
   LegalModel.ofAtoms
     (Reading.literal
-      ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 36, "1"⟩,
+      ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 36, "1"⟩,
        "中华人民共和国依据有关法律和缔结或者参加的条约和协定，给予外国外交机构、外国国家官员、国际组织及其官员相应的特权与豁免。"⟩
       "第36条第1款明列外国外交机构、外国国家官员、国际组织及其官员享有特权与豁免；第2款明列外国国家及其财产享有豁免。"
       "具体豁免例外及对等原则另见《外国国家豁免法》《外国中央银行财产司法强制措施豁免法》与外交/领事特权与豁免条例。"
       (supporting :=
-        [.related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 36, "2"⟩,
+        [.related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 36, "2"⟩,
           "中华人民共和国依据有关法律和缔结或者参加的条约和协定，给予外国国家及其财产豁免。"⟩
           "第36条第2款规定外国国家及其财产豁免。"]))
     [("外国外交机构", .foreignDiplomaticMission),
@@ -950,14 +950,14 @@ theorem art36_basis_reading_disagree :
 
 @[legal_model] def art37Model : LegalModel (Art37OverseasFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 37, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 37, "1"⟩,
      "国家依法采取必要措施，保护中国公民和组织在海外的安全和正当权益，保护国家的海外利益不受威胁和侵害。"⟩
     "第37条第1款授权国家为保护海外中国公民与组织安全和正当权益或保护国家海外利益而依法采取必要措施。"
     "具体领事保护与协助程序另见《中华人民共和国领事保护与协助条例》。"
     art37ProtectionPermitted
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 37, "2"⟩,
+      [.related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 37, "2"⟩,
         "国家加强海外利益保护体系、工作机制和能力建设。"⟩
         "第37条第2款规定海外利益保护体系、工作机制和能力建设。"])
     (externalFacts := ["拟采取措施是否依法且必要、保护对象是否为海外中国公民/组织或国家海外利益。"])
@@ -987,8 +987,8 @@ theorem art37_protection_iff (f : Art37OverseasFacts) :
 @[legal_model] def art38ForeignSubjects : LegalModel (List Art38ForeignSubject) :=
   LegalModel.ofAtoms
     (Reading.literal
-      ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 38, "1"⟩,
-       "中华人民共和国依法保护在中国境内的外国人和外国组织的合法权利和利益。"⟩
+      ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 38, "1"⟩,
+       "外国人和外国组织"⟩
       "第38条全条规范对象为外国人与外国组织两类主体，第2款分别规定外国人入境停留居留权能与外国组织境内活动管理。"
       "第1款与第3款以“在中国境内”为属地限定。")
     [("外国人", .foreignIndividual),
@@ -1040,16 +1040,17 @@ theorem art37_protection_iff (f : Art37OverseasFacts) :
 
 @[legal_model] def art38Model : LegalModel (Art38Facts → Art38Outcome) :=
   LegalModel.literal
-    art38ForeignSubjects.reading.source
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 38, "1"⟩,
+     "中华人民共和国依法保护在中国境内的外国人和外国组织的合法权利和利益。"⟩
     "第38条分别确立中国境内外国人和外国组织合法权益保护、外国人入境停留居留管辖与外国组织在境内活动管理，以及境内守法与三项禁止红线。"
     "第2款外国组织管理权限以活动发生地（`activityInChinaTerritory`）为准，不因在华设有机构即推论对该组织境外独立活动具本款管理权；具体出境入境管理与境外非政府组织境内活动管理规则另见对应单行法律。"
     art38Evaluate
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 38, "2"⟩,
+      [.related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 38, "2"⟩,
         "国家有权准许或者拒绝外国人入境、停留居留，依法对外国组织在境内的活动进行管理。"⟩
         "第38条第2款区分外国人入境停留居留权能与外国组织在境内活动管理。",
-       .related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 38, "3"⟩,
+       .related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 38, "3"⟩,
         "在中国境内的外国人和外国组织应当遵守中国法律，不得危害中国国家安全、损害社会公共利益、破坏社会公共秩序。"⟩
         "第38条第3款规定守法义务与三项禁止红线。"])
     (externalFacts := ["主体类别、主体是否位于中国境内、涉案活动是否发生在中国境内、权益是否合法、是否守法及是否触犯三项禁止红线。"])
@@ -1105,17 +1106,17 @@ theorem art38_para2_subject_asymmetry (f : Art38Facts) :
 
 @[legal_model] def art39Model : LegalModel (Art39CooperationFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 39, "2"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 39, "2"⟩,
      "中华人民共和国根据缔结或者参加的条约和协定，或者按照平等互惠原则，同外国、国际组织在执法、司法领域开展国际合作。"⟩
     "第39条第2款明确以显式析取“或者”连接条约协定依据与平等互惠原则，二者具备其一即可同外国或国际组织开展执法、司法国际合作。"
     "具体刑事司法协助与引渡程序另适用《国际刑事司法协助法》与《引渡法》。"
     art39CooperationPermitted
     (methods := [.literal, .systematic])
     (supporting :=
-      [.related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 39, "1"⟩,
+      [.related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 39, "1"⟩,
         "中华人民共和国加强多边双边法治对话，推进对外法治交流合作。"⟩
         "第39条第1款规定多边双边法治对话。",
-       .related ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 39, "3"⟩,
+       .related ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 39, "3"⟩,
         "国家深化拓展对外执法合作工作机制，完善司法协助体制机制，推进执法、司法领域国际合作。国家加强打击跨国犯罪、反腐败等国际合作。"⟩
         "第39条第3款规定执法司法合作机制及打击跨国犯罪、反腐败合作。"])
     (externalFacts := ["合作对象是否为外国或国际组织、是否存在适用条约协定或符合平等互惠原则。"])
@@ -1144,7 +1145,7 @@ theorem art39_cooperation_iff (f : Art39CooperationFacts) :
 
 @[legal_model] def art40Model : LegalModel (Art40GuaranteeFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 40, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 40, "1"⟩,
      "国家健全对外工作综合保障体系，增强发展对外关系、维护国家利益的能力。"⟩
     "第40条要求健全对外工作综合保障体系并增强发展对外关系与维护国家利益能力。"
     "属第五章总括保障条款，具体经费、人才、公众支持与国际传播保障分见第41至44条。"
@@ -1172,7 +1173,7 @@ theorem art40_guarantee_iff (f : Art40GuaranteeFacts) :
 
 @[legal_model] def art41Model : LegalModel (Art41FundingFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 41, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 41, "1"⟩,
      "国家保障对外工作所需经费，建立与发展对外关系需求和国民经济发展水平相适应的经费保障机制。"⟩
     "第41条确立对外工作经费保障义务及与对外关系需求、国民经济发展水平双适应机制。"
     "具体预算编制与拨付程序仍适用《预算法》。"
@@ -1202,7 +1203,7 @@ theorem art41_funding_iff (f : Art41FundingFacts) :
 @[legal_model] def art42TalentStages : LegalModel (List Art42TalentStage) :=
   LegalModel.ofAtoms
     (Reading.literal
-      ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 42, "1"⟩,
+      ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 42, "1"⟩,
        "国家加强对外工作人才队伍建设，采取措施推动做好人才培养、使用、管理、服务、保障等工作。"⟩
       "第42条明列对外工作人才的培养、使用、管理、服务、保障五个环节。"
       "条文中“等工作”保留开放外延，具体公务员或驻外人员管理适用专门法。")
@@ -1258,7 +1259,7 @@ theorem art42_talent_iff (f : Art42TalentFacts) :
 
 @[legal_model] def art43Model : LegalModel (Art43PublicSupportFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 43, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 43, "1"⟩,
      "国家通过多种形式促进社会公众理解和支持对外工作。"⟩
     "第43条要求通过多种形式促进社会公众理解和支持对外工作。"
     "不限定具体宣传或公共外交形式。"
@@ -1284,7 +1285,7 @@ theorem art43_public_support_iff (f : Art43PublicSupportFacts) :
 
 @[legal_model] def art44Model : LegalModel (Art44CommFacts → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_02_051", "2023-07-01", .ordinary 44, "1"⟩,
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 44, "1"⟩,
      "国家推进国际传播能力建设，推动世界更好了解和认识中国，促进人类文明交流互鉴。"⟩
     "第44条确立推进国际传播能力建设、增进世界了解认识中国与促进文明交流互鉴三项合取目标。"
     "属对外传播与文明互鉴保障条款。"
@@ -1328,5 +1329,741 @@ example :
     art39CooperationPermitted ⟨.established, .negated, .established⟩ = .established ∧
     art39CooperationPermitted ⟨.established, .negated, .undetermined⟩ = .undetermined := by
   decide
+
+/-! ## 逐条逐款原文词项映射与规范投影核验（第17至29、32、34、36、39至44条；第37、38条由 ProtectionAndJurisdiction 核验） -/
+
+/-- 第17至29、32、34、36、39至44条逐款规范文本核验条款锚点。
+注：第20条第4款上游两则规范引文合集遗漏“中华人民共和国”及“履行相关国际义务，开展防扩散国际合作”共24字，
+本模块通过 `art20p4UncoveredFrame` 完整映射该款全文并通过两条精确摘录投影核验上游记录，如实呈现第20条上游覆盖上限（`partial`）。 -/
+@[legal_model, legal_non_action] inductive TasksRegimesNormClause where
+  | art17GoalClause
+  | art18p1InitiativesClause
+  | art18p2DiplomacyLayoutClause
+  | art19p1IntlOrderClause
+  | art19p2GlobalGovernanceClause
+  | art20p1GlobalSecurityClause
+  | art20p2UnscP5Clause
+  | art20p3PeacekeepingClause
+  | art20p4ProhibitionClause
+  | art20p4DutyClause
+  | art20p4FullTextFrame
+  | art21DevelopmentClause
+  | art22HumanRightsClause
+  | art23CommonValuesClause
+  | art24CivilizationClause
+  | art25ClimateClause
+  | art26EconomicClause
+  | art27p1AidMethodsClause
+  | art27p2HumanitarianClause
+  | art27p3AidRedlinesClause
+  | art28ExchangeDomainsClause
+  | art29RuleOfLawClause
+  | art32EnforcementClause
+  | art34p1EstablishTiesClause
+  | art34p2ModifyTiesClause
+  | art36p1DiplomaticImmunityClause
+  | art36p2StateImmunityClause
+  | art39p1RuleOfLawDialogueClause
+  | art39p2JudicialCooperationClause
+  | art39p3MechanismAndAntiCrimeClause
+  | art40SupportSystemClause
+  | art41FundingClause
+  | art42TalentClause
+  | art43PublicSupportClause
+  | art44IntlCommClause
+  deriving DecidableEq, Repr
+
+@[legal_model] def art17NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 17, "1"⟩,
+     "中华人民共和国发展对外关系，坚持维护中国特色社会主义制度，维护国家主权、统一和领土完整，服务国家经济社会发展。"⟩
+    "第17条核心目标整款锚点。"
+    "对应本模块 `art17GoalAligned`。"
+    [.art17GoalClause]
+
+@[legal_model] def art17NormClauseMapping : LegalModel.EnumerationMapping art17NormClauseModel :=
+  art17NormClauseModel.mapSingleExplicit
+    "中华人民共和国发展对外关系，坚持维护中国特色社会主义制度，维护国家主权、统一和领土完整，服务国家经济社会发展"
+    [.art17GoalClause]
+
+@[norm_projection] def art17NormProjection : LegalModel.EnumerationProjection art17NormClauseModel :=
+  art17NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art17NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "，服务国家经济社会发展" "", none),
+                  (fun t => t.replace "、统一和领土完整" "", none)])
+
+@[legal_model] def art18p1NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  art18GlobalInitiatives.withExpected [.art18p1InitiativesClause]
+    "第18条第1款三大全球倡议与对外工作布局整款锚点。"
+
+@[legal_model] def art18p1NormClauseMapping : LegalModel.EnumerationMapping art18p1NormClauseModel :=
+  art18p1NormClauseModel.mapSingleExplicit
+    "中华人民共和国推动践行全球发展倡议、全球安全倡议、全球文明倡议，推进全方位、多层次、宽领域、立体化的对外工作布局"
+    [.art18p1InitiativesClause]
+
+@[norm_projection] def art18p1NormProjection : LegalModel.EnumerationProjection art18p1NormClauseModel :=
+  art18p1NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art18p1NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "、全球文明倡议" "", none),
+                  (fun t => t.replace "、立体化" "", none)])
+
+@[legal_model] def art18p2NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 18, "2"⟩,
+     "中华人民共和国促进大国协调和良性互动，按照亲诚惠容理念和与邻为善、以邻为伴方针发展同周边国家关系，秉持真实亲诚理念和正确义利观同发展中国家团结合作，维护和践行多边主义，参与全球治理体系改革和建设。"⟩
+    "第18条第2款分类对外关系方针与多边主义整款锚点。"
+    "对应本模块 `art18LayoutAligned`。"
+    [.art18p2DiplomacyLayoutClause]
+
+@[legal_model] def art18p2NormClauseMapping : LegalModel.EnumerationMapping art18p2NormClauseModel :=
+  art18p2NormClauseModel.mapSingleExplicit
+    "中华人民共和国促进大国协调和良性互动，按照亲诚惠容理念和与邻为善、以邻为伴方针发展同周边国家关系，秉持真实亲诚理念和正确义利观同发展中国家团结合作，维护和践行多边主义，参与全球治理体系改革和建设"
+    [.art18p2DiplomacyLayoutClause]
+
+@[norm_projection] def art18p2NormProjection : LegalModel.EnumerationProjection art18p2NormClauseModel :=
+  art18p2NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art18p2NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "维护和践行多边主义，" "", none),
+                  (fun t => t.replace "和正确义利观" "", none)])
+
+@[legal_model] def art19p1NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 19, "1"⟩,
+     "中华人民共和国维护以联合国为核心的国际体系，维护以国际法为基础的国际秩序，维护以联合国宪章宗旨和原则为基础的国际关系基本准则。"⟩
+    "第19条第1款三个维护国际秩序整款锚点。"
+    "对应本模块 `art19OrderAligned`。"
+    [.art19p1IntlOrderClause]
+
+@[legal_model] def art19p1NormClauseMapping : LegalModel.EnumerationMapping art19p1NormClauseModel :=
+  art19p1NormClauseModel.mapSingleExplicit
+    "中华人民共和国维护以联合国为核心的国际体系，维护以国际法为基础的国际秩序，维护以联合国宪章宗旨和原则为基础的国际关系基本准则"
+    [.art19p1IntlOrderClause]
+
+@[norm_projection] def art19p1NormProjection : LegalModel.EnumerationProjection art19p1NormClauseModel :=
+  art19p1NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art19p1NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "，维护以国际法为基础的国际秩序" "", none),
+                  (fun t => t.replace "宗旨和原则" "原则", none)])
+
+@[legal_model] def art19p2NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 19, "2"⟩,
+     "中华人民共和国坚持共商共建共享的全球治理观，参与国际规则制定，推动国际关系民主化，推动经济全球化朝着开放、包容、普惠、平衡、共赢方向发展。"⟩
+    "第19条第2款全球治理观与经济全球化整款锚点。"
+    "对应本模块 `art19OrderAligned`。"
+    [.art19p2GlobalGovernanceClause]
+
+@[legal_model] def art19p2NormClauseMapping : LegalModel.EnumerationMapping art19p2NormClauseModel :=
+  art19p2NormClauseModel.mapSingleExplicit
+    "中华人民共和国坚持共商共建共享的全球治理观，参与国际规则制定，推动国际关系民主化，推动经济全球化朝着开放、包容、普惠、平衡、共赢方向发展"
+    [.art19p2GlobalGovernanceClause]
+
+@[norm_projection] def art19p2NormProjection : LegalModel.EnumerationProjection art19p2NormClauseModel :=
+  art19p2NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art19p2NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "、共赢" "", none),
+                  (fun t => t.replace "参与国际规则制定，" "", none)])
+
+@[legal_model] def art20p1NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 20, "1"⟩,
+     "中华人民共和国坚持共同、综合、合作、可持续的全球安全观，加强国际安全合作，完善参与全球安全治理机制。"⟩
+    "第20条第1款全球安全观整款锚点。"
+    "对应本模块 `art20Evaluate`。"
+    [.art20p1GlobalSecurityClause]
+
+@[legal_model] def art20p1NormClauseMapping : LegalModel.EnumerationMapping art20p1NormClauseModel :=
+  art20p1NormClauseModel.mapSingleExplicit
+    "中华人民共和国坚持共同、综合、合作、可持续的全球安全观，加强国际安全合作，完善参与全球安全治理机制"
+    [.art20p1GlobalSecurityClause]
+
+@[norm_projection] def art20p1NormProjection : LegalModel.EnumerationProjection art20p1NormClauseModel :=
+  art20p1NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art20p1NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["中央军事委员会"])
+    (variants := [(fun t => t.replace "、可持续" "", none),
+                  (fun t => t.replace "，完善参与全球安全治理机制" "", none)])
+
+@[legal_model] def art20p2NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 20, "2"⟩,
+     "中华人民共和国履行联合国安全理事会常任理事国责任，维护国际和平与安全，维护联合国安全理事会权威与地位。"⟩
+    "第20条第2款安理会常任理事国责任整款锚点。"
+    "对应本模块 `art20Evaluate`。"
+    [.art20p2UnscP5Clause]
+
+@[legal_model] def art20p2NormClauseMapping : LegalModel.EnumerationMapping art20p2NormClauseModel :=
+  art20p2NormClauseModel.mapSingleExplicit
+    "中华人民共和国履行联合国安全理事会常任理事国责任，维护国际和平与安全，维护联合国安全理事会权威与地位"
+    [.art20p2UnscP5Clause]
+
+@[norm_projection] def art20p2NormProjection : LegalModel.EnumerationProjection art20p2NormClauseModel :=
+  art20p2NormClauseMapping.statement .duty "中华人民共和国"
+    (decode := art20p2NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "权威与地位" "权威", none),
+                  (fun t => t.replace "常任理事国" "理事国", none)])
+
+@[legal_model] def art20p3NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 20, "3"⟩,
+     "中华人民共和国支持和参与联合国安全理事会授权的维持和平行动，坚持维持和平行动基本原则，尊重主权国家领土完整与政治独立，保持公平立场。"⟩
+    "第20条第3款安理会授权维和行动整款锚点。"
+    "对应本模块 `art20_peacekeeping_and_wmd_boundaries`。"
+    [.art20p3PeacekeepingClause]
+
+@[legal_model] def art20p3NormClauseMapping : LegalModel.EnumerationMapping art20p3NormClauseModel :=
+  art20p3NormClauseModel.mapSingleExplicit
+    "中华人民共和国支持和参与联合国安全理事会授权的维持和平行动，坚持维持和平行动基本原则，尊重主权国家领土完整与政治独立，保持公平立场"
+    [.art20p3PeacekeepingClause]
+
+@[norm_projection] def art20p3NormProjection : LegalModel.EnumerationProjection art20p3NormClauseModel :=
+  art20p3NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art20p3NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["中央军事委员会"])
+    (variants := [(fun t => t.replace "联合国安全理事会授权的" "", none),
+                  (fun t => t.replace "，保持公平立场" "", none)])
+
+@[legal_model] def art20p4ProhibitionClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 20, "4"⟩,
+     "反对军备竞赛，反对和禁止一切形式的大规模杀伤性武器相关扩散活动"⟩
+    "第20条第4款反军备竞赛与禁止大规模杀伤性武器扩散摘录锚点。"
+    "精确对应第20条第4款第1条禁止性规范记录。"
+    [.art20p4ProhibitionClause]
+
+@[legal_model] def art20p4ProhibitionClauseMapping :
+    LegalModel.EnumerationMapping art20p4ProhibitionClauseModel :=
+  art20p4ProhibitionClauseModel.mapSingleExplicit
+    "反对军备竞赛，反对和禁止一切形式的大规模杀伤性武器相关扩散活动"
+    [.art20p4ProhibitionClause]
+
+@[norm_projection] def art20p4ProhibitionProjection :
+    LegalModel.EnumerationProjection art20p4ProhibitionClauseModel :=
+  art20p4ProhibitionClauseMapping.statement .prohibition "中华人民共和国"
+    (decode := art20p4ProhibitionClauseMapping.decodeWrapped "" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "反对军备竞赛，" "", none),
+                  (fun t => t.replace "一切形式的" "", none)])
+
+@[legal_model] def art20p4DutyClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 20, "4"⟩,
+     "维护国际军备控制、裁军与防扩散体系"⟩
+    "第20条第4款维护军控裁军与防扩散体系及履行国际义务摘录锚点。"
+    "精确对应第20条第4款第2条义务规范记录。"
+    [.art20p4DutyClause]
+
+@[legal_model] def art20p4DutyClauseMapping :
+    LegalModel.EnumerationMapping art20p4DutyClauseModel :=
+  art20p4DutyClauseModel.mapSingleExplicit
+    "维护国际军备控制、裁军与防扩散体系"
+    [.art20p4DutyClause]
+
+@[norm_projection] def art20p4DutyProjection :
+    LegalModel.EnumerationProjection art20p4DutyClauseModel :=
+  art20p4DutyClauseMapping.statement .duty "中华人民共和国"
+    (decode := art20p4DutyClauseMapping.decodeExact
+      "维护国际军备控制、裁军与防扩散体系，履行相关国际义务，开展防扩散国际合作"
+      "维护国际军备控制、裁军与防扩散体系")
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "，开展防扩散国际合作" "", none),
+                  (fun t => t.replace "、裁军" "", none)])
+
+@[legal_model] def art20p4FullTextFrameModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 20, "4"⟩,
+     "中华人民共和国维护国际军备控制、裁军与防扩散体系，反对军备竞赛，反对和禁止一切形式的大规模杀伤性武器相关扩散活动，履行相关国际义务，开展防扩散国际合作。"⟩
+    "第20条第4款全文词项映射锚点，覆盖上游规范引文未收载的“中华人民共和国”与“履行相关国际义务，开展防扩散国际合作”共24字。"
+    "如实反映上游引文截断上限（`partial`），不虚构额外投影。"
+    [.art20p4FullTextFrame]
+
+@[legal_model] def art20p4FullTextFrameMapping :
+    LegalModel.EnumerationMapping art20p4FullTextFrameModel :=
+  art20p4FullTextFrameModel.mapSingleExplicit
+    "中华人民共和国维护国际军备控制、裁军与防扩散体系，反对军备竞赛，反对和禁止一切形式的大规模杀伤性武器相关扩散活动，履行相关国际义务，开展防扩散国际合作"
+    [.art20p4FullTextFrame]
+
+@[legal_model] def art21NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 21, "1"⟩,
+     "中华人民共和国坚持公平普惠、开放合作、全面协调、创新联动的全球发展观，促进经济、社会、环境协调可持续发展和人的全面发展。"⟩
+    "第21条全球发展观整款锚点。"
+    "对应本模块 `art21DevelopmentAligned`。"
+    [.art21DevelopmentClause]
+
+@[legal_model] def art21NormClauseMapping : LegalModel.EnumerationMapping art21NormClauseModel :=
+  art21NormClauseModel.mapSingleExplicit
+    "中华人民共和国坚持公平普惠、开放合作、全面协调、创新联动的全球发展观，促进经济、社会、环境协调可持续发展和人的全面发展"
+    [.art21DevelopmentClause]
+
+@[norm_projection] def art21NormProjection : LegalModel.EnumerationProjection art21NormClauseModel :=
+  art21NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art21NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "和人的全面发展" "", none),
+                  (fun t => t.replace "、创新联动" "", none)])
+
+@[legal_model] def art22NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 22, "1"⟩,
+     "中华人民共和国尊重和保障人权，坚持人权的普遍性原则同本国实际相结合，促进人权全面协调发展，在平等和相互尊重的基础上开展人权领域国际交流与合作，推动国际人权事业健康发展。"⟩
+    "第22条人权交流合作整款锚点。"
+    "对应本模块 `art22HumanRightsAligned`。"
+    [.art22HumanRightsClause]
+
+@[legal_model] def art22NormClauseMapping : LegalModel.EnumerationMapping art22NormClauseModel :=
+  art22NormClauseModel.mapSingleExplicit
+    "中华人民共和国尊重和保障人权，坚持人权的普遍性原则同本国实际相结合，促进人权全面协调发展，在平等和相互尊重的基础上开展人权领域国际交流与合作，推动国际人权事业健康发展"
+    [.art22HumanRightsClause]
+
+@[norm_projection] def art22NormProjection : LegalModel.EnumerationProjection art22NormClauseModel :=
+  art22NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art22NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "同本国实际相结合" "", none),
+                  (fun t => t.replace "和相互尊重" "", none)])
+
+@[legal_model] def art23NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  art23CommonValues.withExpected [.art23CommonValuesClause]
+    "第23条全人类共同价值整款锚点。"
+
+@[legal_model] def art23NormClauseMapping : LegalModel.EnumerationMapping art23NormClauseModel :=
+  art23NormClauseModel.mapSingleExplicit
+    "中华人民共和国主张世界各国超越国家、民族、文化差异，弘扬和平、发展、公平、正义、民主、自由的全人类共同价值"
+    [.art23CommonValuesClause]
+
+@[norm_projection] def art23NormProjection : LegalModel.EnumerationProjection art23NormClauseModel :=
+  art23NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art23NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "、自由" "", none),
+                  (fun t => t.replace "超越国家、民族、文化差异，" "", none)])
+
+@[legal_model] def art24NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 24, "1"⟩,
+     "中华人民共和国坚持平等、互鉴、对话、包容的文明观，尊重文明多样性，推动不同文明交流对话。"⟩
+    "第24条文明观整款锚点。"
+    "对应本模块 `art24CivilizationAligned`。"
+    [.art24CivilizationClause]
+
+@[legal_model] def art24NormClauseMapping : LegalModel.EnumerationMapping art24NormClauseModel :=
+  art24NormClauseModel.mapSingleExplicit
+    "中华人民共和国坚持平等、互鉴、对话、包容的文明观，尊重文明多样性，推动不同文明交流对话"
+    [.art24CivilizationClause]
+
+@[norm_projection] def art24NormProjection : LegalModel.EnumerationProjection art24NormClauseModel :=
+  art24NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art24NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "、包容" "", none),
+                  (fun t => t.replace "，推动不同文明交流对话" "", none)])
+
+@[legal_model] def art25NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 25, "1"⟩,
+     "中华人民共和国积极参与全球环境气候治理，加强绿色低碳国际合作，共谋全球生态文明建设，推动构建公平合理、合作共赢的全球环境气候治理体系。"⟩
+    "第25条全球环境气候治理整款锚点。"
+    "对应本模块 `art25ClimateAligned`。"
+    [.art25ClimateClause]
+
+@[legal_model] def art25NormClauseMapping : LegalModel.EnumerationMapping art25NormClauseModel :=
+  art25NormClauseModel.mapSingleExplicit
+    "中华人民共和国积极参与全球环境气候治理，加强绿色低碳国际合作，共谋全球生态文明建设，推动构建公平合理、合作共赢的全球环境气候治理体系"
+    [.art25ClimateClause]
+
+@[norm_projection] def art25NormProjection : LegalModel.EnumerationProjection art25NormClauseModel :=
+  art25NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art25NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "绿色低碳" "", none),
+                  (fun t => t.replace "，共谋全球生态文明建设" "", none)])
+
+@[legal_model] def art26NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 26, "1"⟩,
+     "中华人民共和国坚持推进高水平对外开放，发展对外贸易，积极促进和依法保护外商投资，鼓励开展对外投资等对外经济合作，推动共建“一带一路”高质量发展，维护多边贸易体制，反对单边主义和保护主义，推动建设开放型世界经济。"⟩
+    "第26条高水平对外开放与对外经贸合作整款锚点。"
+    "对应本模块 `art26EconomicAligned`。"
+    [.art26EconomicClause]
+
+@[legal_model] def art26NormClauseMapping : LegalModel.EnumerationMapping art26NormClauseModel :=
+  art26NormClauseModel.mapSingleExplicit
+    "中华人民共和国坚持推进高水平对外开放，发展对外贸易，积极促进和依法保护外商投资，鼓励开展对外投资等对外经济合作，推动共建“一带一路”高质量发展，维护多边贸易体制，反对单边主义和保护主义，推动建设开放型世界经济"
+    [.art26EconomicClause]
+
+@[norm_projection] def art26NormProjection : LegalModel.EnumerationProjection art26NormClauseModel :=
+  art26NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art26NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "反对单边主义和保护主义，" "", none),
+                  (fun t => t.replace "依法保护外商投资" "保护外商投资", none)])
+
+@[legal_model] def art27p1NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  art27AidMethods.withExpected [.art27p1AidMethodsClause]
+    "第27条第1款对外援助方式与目标整款锚点。"
+
+@[legal_model] def art27p1NormClauseMapping : LegalModel.EnumerationMapping art27p1NormClauseModel :=
+  art27p1NormClauseModel.mapSingleExplicit
+    "中华人民共和国通过经济、技术、物资、人才、管理等方式开展对外援助，促进发展中国家经济发展和社会进步，增强其自主可持续发展能力，推动国际发展合作"
+    [.art27p1AidMethodsClause]
+
+@[norm_projection] def art27p1NormProjection : LegalModel.EnumerationProjection art27p1NormClauseModel :=
+  art27p1NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art27p1NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "、管理" "", none),
+                  (fun t => t.replace "，推动国际发展合作" "", none)])
+
+@[legal_model] def art27p2NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 27, "2"⟩,
+     "中华人民共和国开展国际人道主义合作和援助，加强防灾减灾救灾国际合作，协助有关国家应对人道主义紧急状况。"⟩
+    "第27条第2款国际人道主义合作与援助整款锚点。"
+    "对应本模块 `art27AidPermitted`。"
+    [.art27p2HumanitarianClause]
+
+@[legal_model] def art27p2NormClauseMapping : LegalModel.EnumerationMapping art27p2NormClauseModel :=
+  art27p2NormClauseModel.mapSingleExplicit
+    "中华人民共和国开展国际人道主义合作和援助，加强防灾减灾救灾国际合作，协助有关国家应对人道主义紧急状况"
+    [.art27p2HumanitarianClause]
+
+@[norm_projection] def art27p2NormProjection : LegalModel.EnumerationProjection art27p2NormClauseModel :=
+  art27p2NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art27p2NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "加强防灾减灾救灾国际合作，" "", none),
+                  (fun t => t.replace "紧急状况" "困难", none)])
+
+@[legal_model] def art27p3NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 27, "3"⟩,
+     "中华人民共和国开展对外援助坚持尊重他国主权，不干涉他国内政，不附加任何政治条件。"⟩
+    "第27条第3款对外援助三项红线整款锚点。"
+    "对应本模块 `art27_aid_redlines_iff`。"
+    [.art27p3AidRedlinesClause]
+
+@[legal_model] def art27p3NormClauseMapping : LegalModel.EnumerationMapping art27p3NormClauseModel :=
+  art27p3NormClauseModel.mapSingleExplicit
+    "中华人民共和国开展对外援助坚持尊重他国主权，不干涉他国内政，不附加任何政治条件"
+    [.art27p3AidRedlinesClause]
+
+@[norm_projection] def art27p3NormProjection : LegalModel.EnumerationProjection art27p3NormClauseModel :=
+  art27p3NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art27p3NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "，不附加任何政治条件" "", none),
+                  (fun t => t.replace "不干涉他国内政，" "", none)])
+
+@[legal_model] def art28NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  art28ExchangeDomains.withExpected [.art28ExchangeDomainsClause]
+    "第28条十类对外交流合作领域整款锚点。"
+
+@[legal_model] def art28NormClauseMapping : LegalModel.EnumerationMapping art28NormClauseModel :=
+  art28NormClauseModel.mapSingleExplicit
+    "中华人民共和国根据发展对外关系的需要，开展教育、科技、文化、卫生、体育、社会、生态、军事、安全、法治等领域交流合作"
+    [.art28ExchangeDomainsClause]
+
+@[norm_projection] def art28NormProjection : LegalModel.EnumerationProjection art28NormClauseModel :=
+  art28NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art28NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (prerequisites := ["根据发展对外关系的需要"])
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "、法治" "", none),
+                  (fun t => t.replace "根据发展对外关系的需要，" "", none)])
+
+@[legal_model] def art29NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 29, "1"⟩,
+     "国家统筹推进国内法治和涉外法治，加强涉外领域立法，加强涉外法治体系建设。"⟩
+    "第29条涉外法治体系建设整款锚点。"
+    "对应本模块 `art29RuleOfLawAligned`。"
+    [.art29RuleOfLawClause]
+
+@[legal_model] def art29NormClauseMapping : LegalModel.EnumerationMapping art29NormClauseModel :=
+  art29NormClauseModel.mapSingleExplicit
+    "国家统筹推进国内法治和涉外法治，加强涉外领域立法，加强涉外法治体系建设"
+    [.art29RuleOfLawClause]
+
+@[norm_projection] def art29NormProjection : LegalModel.EnumerationProjection art29NormClauseModel :=
+  art29NormClauseMapping.statement .duty "国家"
+    (decode := art29NormClauseMapping.decodeWrapped "国家" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "，加强涉外法治体系建设" "", none),
+                  (fun t => t.replace "国内法治和" "", none)])
+
+@[legal_model] def art32NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 32, "1"⟩,
+     "国家在遵守国际法基本原则和国际关系基本准则的基础上，加强涉外领域法律法规的实施和适用，并依法采取执法、司法等措施，维护国家主权、安全、发展利益，保护中国公民、组织合法权益。"⟩
+    "第32条涉外法律法规实施适用与执法司法措施整款锚点。"
+    "对应本模块 `art32EnforcementPermitted`。"
+    [.art32EnforcementClause]
+
+@[legal_model] def art32NormClauseMapping : LegalModel.EnumerationMapping art32NormClauseModel :=
+  art32NormClauseModel.mapSingleExplicit
+    "国家在遵守国际法基本原则和国际关系基本准则的基础上，加强涉外领域法律法规的实施和适用，并依法采取执法、司法等措施，维护国家主权、安全、发展利益，保护中国公民、组织合法权益"
+    [.art32EnforcementClause]
+
+@[norm_projection] def art32NormProjection : LegalModel.EnumerationProjection art32NormClauseModel :=
+  art32NormClauseMapping.statement .duty "国家"
+    (decode := art32NormClauseMapping.decodeWrapped
+      "国家在遵守国际法基本原则和国际关系基本准则的基础上，" "")
+    (prerequisites := ["在遵守国际法基本原则和国际关系基本准则的基础上"])
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "并依法采取执法、司法等措施，" "", none),
+                  (fun t => t.replace "，保护中国公民、组织合法权益" "", none)])
+
+@[legal_model] def art34p1NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 34, "1"⟩,
+     "中华人民共和国在一个中国原则基础上，按照和平共处五项原则同世界各国建立和发展外交关系。"⟩
+    "第34条第1款一个中国原则建立发展外交关系整款锚点。"
+    "对应本模块 `art34_one_china_required_for_diplomatic_ties`。"
+    [.art34p1EstablishTiesClause]
+
+@[legal_model] def art34p1NormClauseMapping : LegalModel.EnumerationMapping art34p1NormClauseModel :=
+  art34p1NormClauseModel.mapSingleExplicit
+    "中华人民共和国在一个中国原则基础上，按照和平共处五项原则同世界各国建立和发展外交关系"
+    [.art34p1EstablishTiesClause]
+
+@[norm_projection] def art34p1NormProjection : LegalModel.EnumerationProjection art34p1NormClauseModel :=
+  art34p1NormClauseMapping.statement .purpose "中华人民共和国"
+    (decode := art34p1NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (prerequisites := ["在一个中国原则基础上"])
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "在一个中国原则基础上，" "", none),
+                  (fun t => t.replace "按照和平共处五项原则" "", none)])
+
+@[legal_model] def art34p2NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 34, "2"⟩,
+     "中华人民共和国根据缔结或者参加的条约和协定、国际法基本原则和国际关系基本准则，有权采取变更或者终止外交、领事关系等必要外交行动。"⟩
+    "第34条第2款变更或终止外交领事关系权利整款锚点。"
+    "对应本模块 `art34_outcomes_iff`。"
+    [.art34p2ModifyTiesClause]
+
+@[legal_model] def art34p2NormClauseMapping : LegalModel.EnumerationMapping art34p2NormClauseModel :=
+  art34p2NormClauseModel.mapSingleExplicit
+    "中华人民共和国根据缔结或者参加的条约和协定、国际法基本原则和国际关系基本准则，有权采取变更或者终止外交、领事关系等必要外交行动"
+    [.art34p2ModifyTiesClause]
+
+@[norm_projection] def art34p2NormProjection : LegalModel.EnumerationProjection art34p2NormClauseModel :=
+  art34p2NormClauseMapping.statement .right "中华人民共和国"
+    (decode := art34p2NormClauseMapping.decodeWrapped
+      "中华人民共和国根据缔结或者参加的条约和协定、国际法基本原则和国际关系基本准则，" "")
+    (prerequisites := ["根据缔结或者参加的条约和协定、国际法基本原则和国际关系基本准则"])
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "或者终止" "", none),
+                  (fun t => t.replace "、领事" "", none)])
+
+@[legal_model] def art36p1NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 36, "1"⟩,
+     "中华人民共和国依据有关法律和缔结或者参加的条约和协定，给予外国外交机构、外国国家官员、国际组织及其官员相应的特权与豁免。"⟩
+    "第36条第1款外交机构官员及国际组织特权与豁免整款锚点。"
+    "对应本模块 `art36Evaluate` 第1款分量。"
+    [.art36p1DiplomaticImmunityClause]
+
+@[legal_model] def art36p1NormClauseMapping : LegalModel.EnumerationMapping art36p1NormClauseModel :=
+  art36p1NormClauseModel.mapSingleExplicit
+    "中华人民共和国依据有关法律和缔结或者参加的条约和协定，给予外国外交机构、外国国家官员、国际组织及其官员相应的特权与豁免"
+    [.art36p1DiplomaticImmunityClause]
+
+@[norm_projection] def art36p1NormProjection : LegalModel.EnumerationProjection art36p1NormClauseModel :=
+  art36p1NormClauseMapping.statement .duty "中华人民共和国"
+    (decode := art36p1NormClauseMapping.decodeWrapped
+      "中华人民共和国依据有关法律和缔结或者参加的条约和协定，" "")
+    (prerequisites := ["依据有关法律和缔结或者参加的条约和协定"])
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "、国际组织及其官员" "", none),
+                  (fun t => t.replace "特权与" "", none)])
+
+@[legal_model] def art36p2NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 36, "2"⟩,
+     "中华人民共和国依据有关法律和缔结或者参加的条约和协定，给予外国国家及其财产豁免。"⟩
+    "第36条第2款外国国家及其财产豁免整款锚点。"
+    "对应本模块 `art36Evaluate` 第2款分量。"
+    [.art36p2StateImmunityClause]
+
+@[legal_model] def art36p2NormClauseMapping : LegalModel.EnumerationMapping art36p2NormClauseModel :=
+  art36p2NormClauseModel.mapSingleExplicit
+    "中华人民共和国依据有关法律和缔结或者参加的条约和协定，给予外国国家及其财产豁免"
+    [.art36p2StateImmunityClause]
+
+@[norm_projection] def art36p2NormProjection : LegalModel.EnumerationProjection art36p2NormClauseModel :=
+  art36p2NormClauseMapping.statement .duty "中华人民共和国"
+    (decode := art36p2NormClauseMapping.decodeWrapped
+      "中华人民共和国依据有关法律和缔结或者参加的条约和协定，" "")
+    (prerequisites := ["依据有关法律和缔结或者参加的条约和协定"])
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "及其财产" "", none),
+                  (fun t => t.replace "豁免" "特权", none)])
+
+@[legal_model] def art39p1NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 39, "1"⟩,
+     "中华人民共和国加强多边双边法治对话，推进对外法治交流合作。"⟩
+    "第39条第1款多边双边法治对话整款锚点。"
+    "对应本模块 `art39Model`。"
+    [.art39p1RuleOfLawDialogueClause]
+
+@[legal_model] def art39p1NormClauseMapping : LegalModel.EnumerationMapping art39p1NormClauseModel :=
+  art39p1NormClauseModel.mapSingleExplicit
+    "中华人民共和国加强多边双边法治对话，推进对外法治交流合作"
+    [.art39p1RuleOfLawDialogueClause]
+
+@[norm_projection] def art39p1NormProjection : LegalModel.EnumerationProjection art39p1NormClauseModel :=
+  art39p1NormClauseMapping.statement .duty "中华人民共和国"
+    (decode := art39p1NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "双边" "", none),
+                  (fun t => t.replace "，推进对外法治交流合作" "", none)])
+
+@[legal_model] def art39p2NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 39, "2"⟩,
+     "中华人民共和国根据缔结或者参加的条约和协定，或者按照平等互惠原则，同外国、国际组织在执法、司法领域开展国际合作。"⟩
+    "第39条第2款执法司法国际合作双轨依据整款锚点。"
+    "对应本模块 `art39CooperationPermitted`。"
+    [.art39p2JudicialCooperationClause]
+
+@[legal_model] def art39p2NormClauseMapping : LegalModel.EnumerationMapping art39p2NormClauseModel :=
+  art39p2NormClauseModel.mapSingleExplicit
+    "中华人民共和国根据缔结或者参加的条约和协定，或者按照平等互惠原则，同外国、国际组织在执法、司法领域开展国际合作"
+    [.art39p2JudicialCooperationClause]
+
+@[norm_projection] def art39p2NormProjection : LegalModel.EnumerationProjection art39p2NormClauseModel :=
+  art39p2NormClauseMapping.statement .permission "中华人民共和国"
+    (decode := art39p2NormClauseMapping.decodeWrapped "中华人民共和国" "")
+    (prerequisites := ["根据缔结或者参加的条约和协定，或者按照平等互惠原则"])
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "，或者按照平等互惠原则" "", none),
+                  (fun t => t.replace "、司法" "", none)])
+
+@[legal_model] def art39p3NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 39, "3"⟩,
+     "国家深化拓展对外执法合作工作机制，完善司法协助体制机制，推进执法、司法领域国际合作。国家加强打击跨国犯罪、反腐败等国际合作。"⟩
+    "第39条第3款对外执法司法合作机制及反腐败国际合作整款锚点。"
+    "对应本模块 `art39Model`。"
+    [.art39p3MechanismAndAntiCrimeClause]
+
+@[legal_model] def art39p3NormClauseMapping : LegalModel.EnumerationMapping art39p3NormClauseModel :=
+  art39p3NormClauseModel.mapSingleExplicit
+    "国家深化拓展对外执法合作工作机制，完善司法协助体制机制，推进执法、司法领域国际合作。国家加强打击跨国犯罪、反腐败等国际合作"
+    [.art39p3MechanismAndAntiCrimeClause]
+
+@[norm_projection] def art39p3NormProjection : LegalModel.EnumerationProjection art39p3NormClauseModel :=
+  art39p3NormClauseMapping.statement .duty "国家"
+    (decode := art39p3NormClauseMapping.decodeExact
+      "深化拓展对外执法合作工作机制，完善司法协助体制机制，推进执法、司法领域国际合作；加强打击跨国犯罪、反腐败等国际合作"
+      "国家深化拓展对外执法合作工作机制，完善司法协助体制机制，推进执法、司法领域国际合作。国家加强打击跨国犯罪、反腐败等国际合作")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "、反腐败" "", none),
+                  (fun t => t.replace "完善司法协助体制机制，" "", none)])
+
+@[legal_model] def art40NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 40, "1"⟩,
+     "国家健全对外工作综合保障体系，增强发展对外关系、维护国家利益的能力。"⟩
+    "第40条对外工作综合保障体系整款锚点。"
+    "对应本模块 `art40GuaranteeMet`。"
+    [.art40SupportSystemClause]
+
+@[legal_model] def art40NormClauseMapping : LegalModel.EnumerationMapping art40NormClauseModel :=
+  art40NormClauseModel.mapSingleExplicit
+    "国家健全对外工作综合保障体系，增强发展对外关系、维护国家利益的能力"
+    [.art40SupportSystemClause]
+
+@[norm_projection] def art40NormProjection : LegalModel.EnumerationProjection art40NormClauseModel :=
+  art40NormClauseMapping.statement .duty "国家"
+    (decode := art40NormClauseMapping.decodeWrapped "国家" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "、维护国家利益" "", none),
+                  (fun t => t.replace "综合" "", none)])
+
+@[legal_model] def art41NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 41, "1"⟩,
+     "国家保障对外工作所需经费，建立与发展对外关系需求和国民经济发展水平相适应的经费保障机制。"⟩
+    "第41条对外工作经费保障机制整款锚点。"
+    "对应本模块 `art41FundingCompliant`。"
+    [.art41FundingClause]
+
+@[legal_model] def art41NormClauseMapping : LegalModel.EnumerationMapping art41NormClauseModel :=
+  art41NormClauseModel.mapSingleExplicit
+    "国家保障对外工作所需经费，建立与发展对外关系需求和国民经济发展水平相适应的经费保障机制"
+    [.art41FundingClause]
+
+@[norm_projection] def art41NormProjection : LegalModel.EnumerationProjection art41NormClauseModel :=
+  art41NormClauseMapping.statement .duty "国家"
+    (decode := art41NormClauseMapping.decodeWrapped "国家" "")
+    (wrongActors := ["财政部"])
+    (variants := [(fun t => t.replace "和国民经济发展水平" "", none),
+                  (fun t => t.replace "保障对外工作所需经费，" "", none)])
+
+@[legal_model] def art42NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  art42TalentStages.withExpected [.art42TalentClause]
+    "第42条对外工作人才队伍建设整款锚点。"
+
+@[legal_model] def art42NormClauseMapping : LegalModel.EnumerationMapping art42NormClauseModel :=
+  art42NormClauseModel.mapSingleExplicit
+    "国家加强对外工作人才队伍建设，采取措施推动做好人才培养、使用、管理、服务、保障等工作"
+    [.art42TalentClause]
+
+@[norm_projection] def art42NormProjection : LegalModel.EnumerationProjection art42NormClauseModel :=
+  art42NormClauseMapping.statement .duty "国家"
+    (decode := art42NormClauseMapping.decodeWrapped "国家" "")
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "、保障" "", none),
+                  (fun t => t.replace "、使用" "", none)])
+
+@[legal_model] def art43NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 43, "1"⟩,
+     "国家通过多种形式促进社会公众理解和支持对外工作。"⟩
+    "第43条社会公众理解与支持整款锚点。"
+    "对应本模块 `art43PublicSupportMet`。"
+    [.art43PublicSupportClause]
+
+@[legal_model] def art43NormClauseMapping : LegalModel.EnumerationMapping art43NormClauseModel :=
+  art43NormClauseModel.mapSingleExplicit
+    "国家通过多种形式促进社会公众理解和支持对外工作"
+    [.art43PublicSupportClause]
+
+@[norm_projection] def art43NormProjection : LegalModel.EnumerationProjection art43NormClauseModel :=
+  art43NormClauseMapping.statement .duty "国家"
+    (decode := art43NormClauseMapping.decodeWrapped "国家" "")
+    (wrongActors := ["外交部"])
+    (variants := [(fun t => t.replace "通过多种形式" "", none),
+                  (fun t => t.replace "和支持" "", none)])
+
+@[legal_model] def art44NormClauseModel : LegalModel (List TasksRegimesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_02_051", "2023-06-28", .ordinary 44, "1"⟩,
+     "国家推进国际传播能力建设，推动世界更好了解和认识中国，促进人类文明交流互鉴。"⟩
+    "第44条国际传播能力建设整款锚点。"
+    "对应本模块 `art44CommMet`。"
+    [.art44IntlCommClause]
+
+@[legal_model] def art44NormClauseMapping : LegalModel.EnumerationMapping art44NormClauseModel :=
+  art44NormClauseModel.mapSingleExplicit
+    "国家推进国际传播能力建设，推动世界更好了解和认识中国，促进人类文明交流互鉴"
+    [.art44IntlCommClause]
+
+@[norm_projection] def art44NormProjection : LegalModel.EnumerationProjection art44NormClauseModel :=
+  art44NormClauseMapping.statement .duty "国家"
+    (decode := art44NormClauseMapping.decodeWrapped "国家" "")
+    (wrongActors := ["国务院"])
+    (variants := [(fun t => t.replace "，促进人类文明交流互鉴" "", none),
+                  (fun t => t.replace "和认识" "", none)])
 
 end CnLaw.Semantics.Constitutional.ForeignRelationsTreaties.ForeignRelationsTasksRegimesGuarantees
