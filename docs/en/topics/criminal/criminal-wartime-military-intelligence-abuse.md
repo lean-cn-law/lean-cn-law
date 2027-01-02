@@ -18,7 +18,7 @@ Article 422 of the Criminal Law provides: intentionally concealing or falsely re
 
 ## Examples and boundaries
 
-- Alternative plus conjunction: either act established with harm to military operations → established; both acts negated → negated; harm to military operations negated → negated; one act undetermined with the rest established → undetermined.
+- Alternative plus conjunction: where harm to military operations holds, either act established → established; harm negated or both acts negated → negated; where harm holds, one act undetermined and the other established → established, one act undetermined and the other negated → undetermined.
 - Exclusivity: when elements are established and major losses are undetermined, both tiers are undetermined.
 - Month bounds: in the 36–120 tier, 35 negated, 36 and 120 established, 121 negated; in the 120–180 tier, 119 negated, 120 and 180 established, 181 negated.
 
