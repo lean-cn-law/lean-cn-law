@@ -18,7 +18,7 @@ Article 410 of the Criminal Law provides: state organ personnel who engage in fa
 
 ## Examples and boundaries
 
-- Conjunction plus alternative plus serious circumstances: any element negated → negated; both acts negated → negated; one act undetermined with the rest established → undetermined.
+- Conjunction plus alternative plus serious circumstances: either of the two acts established suffices; where the three common conditions all hold, one act undetermined and the other established → established, one act undetermined and the other negated → undetermined; both acts negated, or any of the three common conditions negated → negated.
 - Exclusivity: when elements are established and especially major losses are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–36 tier, 5 negated, 6 and 36 established, 37 negated; in the 36–84 tier, 35 negated, 36 and 84 established, 85 negated.
 
