@@ -1,0 +1,23 @@
+{
+  "schema": "cnlaw.defect_findings_shard.v1",
+  "findings": [],
+  "proof_links": [
+    {
+      "target_channel": "national_semantic_300",
+      "target_id": "eeb82cd763e3",
+      "lean_file": "CnLaw/Findings/NationalAudit/CustodyRanges.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.NationalAudit.CustodyRanges.execution_plans",
+        "CnLaw.Findings.NationalAudit.CustodyRanges.ceiling_falls_iff",
+        "CnLaw.Findings.NationalAudit.CustodyRanges.weak_failure_iff",
+        "CnLaw.Findings.NationalAudit.CustodyRanges.maximum_drop",
+        "CnLaw.Findings.NationalAudit.CustodyRanges.chosen_months",
+        "CnLaw.Findings.NationalAudit.CustodyRanges.not_every_choice_shortens",
+        "CnLaw.Findings.NationalAudit.CustodyRanges.lost_choice_iff",
+        "CnLaw.Findings.NationalAudit.CustodyRanges.draft_overlap",
+        "CnLaw.Findings.NationalAudit.CustodyRanges.draft_not_current"
+      ],
+      "counterexample_zh": "两罪各判拘役六个月，决定执行月数可在六至十二个月之间选择，例如九个月。若同一判决另有一罪判有期徒刑六个月，只执行六个月有期徒刑，原来可选的九个月落在新范围之外。若另有两罪各判有期徒刑六个月，区间仍为六至十二个月，虽可分别选出十一和十个月，两个端点均未下降。只比较决定执行的月数，羁押折抵和刑种整体轻重另核。"
+    }
+  ]
+}

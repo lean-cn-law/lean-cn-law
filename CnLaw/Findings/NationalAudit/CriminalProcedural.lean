@@ -44,9 +44,9 @@ theorem criminal_art37_1_probation_start_date_empty (d : Nat) :
     criminalArt37_1PatchedStartDay .probationPeriodCompleted d = d := by
   exact ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## 2. 刑法第69条：有期徒刑吸收拘役在刑期交叉区间致增加犯罪反减刑（刑法高优先级 #03） -/
+/-! ## 2. 刑法第69条：有期徒刑吸收拘役时决定执行的月数可能缩短（刑法高优先级 #03） -/
 
-/-- 《刑法》第69条字面实际执行月数：
+/-- 《刑法》第69条字面决定执行的月数：
 - 仅数罪拘役并罚（`imprisonMonths = none`）：最高可达 12 个月（第69条第1款）；
 - 数罪中增加一罪判处有期徒刑（`imprisonMonths = some im`，依第45条最低 6 个月）：
   依第69条第2款“数罪中有判处有期徒刑和拘役的，执行有期徒刑”，拘役全部被吸收，仅执行 `im` 个月。 -/
@@ -55,7 +55,8 @@ def criminalArt69ExecutedMonths (detentionMonths : Nat) (imprisonMonths : Option
   | none    => detentionMonths
   | some im => im
 
-/-- 精确倒挂反例：两罪拘役并罚 12 个月，另加一罪判 6 个月有期徒刑后，吸收规则使实际服刑骤降至 6 个月（反减刑 6 个月）。 -/
+/-- 两罪只判拘役，取并罚上限 12 个月。若同一判决另有一罪判 6 个月有期徒刑，
+决定执行 6 个月有期徒刑。两组可选区间的比较见 CustodyRanges。 -/
 theorem criminal_art69_absorption_inversion_witness :
     criminalArt69ExecutedMonths 12 none = 12 ∧
     criminalArt69ExecutedMonths 12 (some 6) = 6 ∧
@@ -63,8 +64,8 @@ theorem criminal_art69_absorption_inversion_witness :
   decide
 
 /-- 全称倒挂区间刻画与修法补丁：
-对任意 `6 ≤ im < det ≤ 12`，增加一罪判处 `im` 个月有期徒刑恒严格减少实际服刑月数；
-修法设定“执行刑期不得低于原拘役并罚总和（`max det im`）”后全称单调不降。 -/
+对任意 `6 ≤ im < det ≤ 12`，增加一罪判处 `im` 个月有期徒刑使给定的决定刑月数下降；
+修法设定“执行刑期不得低于原拘役组已选定的月数（`max det im`）”后全称单调不降。 -/
 def criminalArt69PatchedExecutedMonths (detentionMonths : Nat) (imprisonMonths : Option Nat) : Nat :=
   match imprisonMonths with
   | none    => detentionMonths
