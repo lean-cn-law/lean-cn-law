@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "222", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FalseAdvertisingCrime", "theorem": "CnLaw.Semantics.CriminalFalseAdvertising.art222_elements_iff"},
+  {"law_id": "cn_08_001", "article": "222", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FalseAdvertisingCrime", "theorem": "CnLaw.Semantics.CriminalFalseAdvertising.art222_fixed_term_bounds_iff"}
+]
