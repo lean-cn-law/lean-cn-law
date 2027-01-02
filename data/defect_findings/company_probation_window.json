@@ -1,0 +1,19 @@
+{
+  "schema": "cnlaw.defect_findings_shard.v1",
+  "findings": [],
+  "proof_links": [
+    {
+      "target_channel": "national_semantic_300",
+      "target_id": "01c74559f48c",
+      "lean_file": "CnLaw/Findings/CompanyProbationWindow.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.CompanyProbationWindow.difference_iff",
+        "CnLaw.Findings.CompanyProbationWindow.removal_change_iff",
+        "CnLaw.Findings.CompanyProbationWindow.change_at_finality",
+        "CnLaw.Findings.CompanyProbationWindow.second_anniversary",
+        "CnLaw.Findings.CompanyProbationWindow.candidate_not_current"
+      ],
+      "counterexample_zh": "设职务侵占案判决于 2024 年 9 月 1 日确定，缓刑考验期于 2028 年 8 月 31 日期满，未撤销，无其他禁任事由。2025 年 1 月 1 日核查时，现有公历模型尚未进入期满后二年区间。若采纳考验期内也禁任的体系解释，结果改变。若另有失信被执行人事由，两种读法下均禁任。仅凭期间起点不能断言考验期内可以任职。"
+    }
+  ]
+}
