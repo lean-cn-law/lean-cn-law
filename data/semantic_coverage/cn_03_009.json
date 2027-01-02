@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_03_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_sound"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_start_day_excluded"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_invalid_date"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_missing_start"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_unknown_propagates"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_leap_day_no_corresponding"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_cross_year_rollover"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "18",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_active_no_restitution"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "18",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_defective_restitution"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "18",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_missing_none"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "18",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLifecycleExactModel_unknown_propagates"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "107",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLegacyFixedDayVsCalendarRequestedExamples"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "107",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billPeriodComputationModel_adapter"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "107",
+    "module": "CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriodsExact",
+    "theorem": "CnLaw.Semantics.BillLimitationExactPeriod.billLimitationExactModel_adapter"
+  }
+]
