@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "6",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Funding",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Funding.art6_budget_inclusion_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "6",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Funding",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Funding.art6_assistance_funding_iff"
+  }
+]
