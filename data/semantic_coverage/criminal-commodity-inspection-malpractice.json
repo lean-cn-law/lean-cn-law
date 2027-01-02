@@ -1,0 +1,8 @@
+[
+  {"law_id": "cn_08_001", "article": "412", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommodityInspectionMalpracticeCrime", "theorem": "CnLaw.Semantics.CriminalCommodityInspectionMalpractice.art412_para1_elements_iff"},
+  {"law_id": "cn_08_001", "article": "412", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommodityInspectionMalpracticeCrime", "theorem": "CnLaw.Semantics.CriminalCommodityInspectionMalpractice.art412_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "412", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommodityInspectionMalpracticeCrime", "theorem": "CnLaw.Semantics.CriminalCommodityInspectionMalpractice.art412_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "412", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommodityInspectionMalpracticeCrime", "theorem": "CnLaw.Semantics.CriminalCommodityInspectionMalpractice.art412_aggravated_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "412", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommodityInspectionMalpracticeCrime", "theorem": "CnLaw.Semantics.CriminalCommodityInspectionMalpractice.art412_para2_elements_iff"},
+  {"law_id": "cn_08_001", "article": "412", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommodityInspectionMalpracticeCrime", "theorem": "CnLaw.Semantics.CriminalCommodityInspectionMalpractice.art412_para2_fixed_term_bounds_iff"}
+]
