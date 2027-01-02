@@ -17,8 +17,8 @@ Article 361 of the Criminal Law provides: personnel of hotels, catering services
 
 ## Examples and boundaries
 
-- Para. 1 three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → referral established.
-- Para. 2 two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Para. 1 three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → referral established.
+- Para. 2 two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 
 ## Questions for legal review
 
