@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_032",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.LeadingGroups",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.LeadingGroups.art7_leading_groups_iff"
+  }
+]
