@@ -16,7 +16,7 @@ Article 30 of the Intangible Cultural Heritage Law provides that county-level an
 
 ## Examples and boundaries
 
-- Holds where the subject and support-as-needed requirements hold and any one measure holds; negated where all four measures are negated; undetermined when the rest hold and some condition is undetermined.
+- Where the subject and support-as-needed requirements both hold: at least one of the four measures established → established; all four measures negated → negated; none of the four measures established and some measure undetermined → undetermined; subject or support requirement negated → negated.
 
 ## Questions for legal review
 
