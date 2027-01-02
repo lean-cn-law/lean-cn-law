@@ -17,7 +17,7 @@ Article 379 of the Criminal Law provides: in wartime, knowingly providing a shel
 
 ## Examples and boundaries
 
-- Conjunction plus alternative: knowingly and either shelter or property provided with serious circumstances → established; not knowing → negated; both forms of providing negated → negated; serious circumstances negated → negated; one form undetermined with the rest established → undetermined.
+- Conjunction plus alternative: knowingly and either shelter or property provided with serious circumstances → established; not knowing → negated; both forms of providing negated → negated; serious circumstances negated → negated; where knowledge and serious circumstances both hold, one form undetermined and the other established → established; one form undetermined and the other negated → undetermined.
 - Month bounds: 5 negated, 6 and 36 established, 37 negated.
 
 ## Questions for legal review
