@@ -38,7 +38,12 @@ class ReviewRegistryPlanTests(unittest.TestCase):
         self.assertIn("Fixture.C.article",driver)
         self.assertNotIn("Fixture.A.article",driver)
         self.assertIn("fixtureA",unavailable)
+        self.assertEqual(p.active_positions,(("1","1"),("2","1")))
         self.assertEqual(len(p.digest()),64)
+        # An independently supplied archive is not an active author roster.
+        plans,unavailable=plan_registries(*self.fixture(),as_of_day=0,packet_reserved=set(),selected={"fixtureA":"current"})
+        self.assertEqual(plans,[])
+        self.assertIn("active authored source positions",unavailable["fixtureA"])
 
     def test_provider_and_edition_guards(self):
         rows,authors,old,new,newmods=self.fixture()

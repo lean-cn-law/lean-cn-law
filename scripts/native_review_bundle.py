@@ -1,6 +1,7 @@
 """Native registry review custody, distinct from the approved packet gate."""
 from __future__ import annotations
 import hashlib
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -65,7 +66,23 @@ def validate_workbench(path,head,plan,inventory_sha,emission):
                    inventory=inventory_sha,plan=plan.digest(),emission=emission)
     require(data.get("sourceRef")==head and data.get("nativeSelection")==selection
             and "staticSelection" not in data,"native registry cannot claim packet approval")
-    return checked_workbench(data,plan.edition,plan.law,"foreign native registry instrument")
+    count=checked_workbench(data,plan.edition,plan.law,"foreign native registry instrument")
+    # Every selected actual source occurrence must be exported, not every
+    # paragraph in the independently preserved printed article. A paragraph
+    # can contain multiple distinct authored sentence positions.
+    actual=Counter()
+    for group in data.get("groups",[]):
+        for row in group.get("syntaxRows",[]):
+            src=row["source"];paragraph=src.get("paragraph");pos=src["position"]
+            # Corpus.indexed permits the paragraph key or its explicit sentence
+            # key, without descendants. Neither can name another printed point.
+            physical=pos["path"];label=str(physical[0]);ordinal=physical[1] if len(physical)==2 else 1
+            require(src.get("articleKey")==pos["articleKey"] and
+                    paragraph in (label,f"{label}[{ordinal}]"),"authored source address differs from printed position")
+            actual[(pos["articleKey"],paragraph)]+=1
+    require(plan.active_positions and actual==Counter(plan.active_positions),
+            "native review rows differ from actual active authored source positions")
+    return count
 
 
 def produce_native(root,stage,inventory_path,head,approval,selection,index,packet_reserved,*,include_norms=False):

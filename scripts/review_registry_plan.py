@@ -17,6 +17,8 @@ class RegistryPlan:
     family: str
     family_module: str
     authors: tuple[tuple[str,str], ...]
+    # One occurrence per actual authored source row, including repeated paragraphs.
+    active_positions: tuple[tuple[str,str], ...] = ()
 
     def digest(self) -> str:
         return signature(asdict(self))
@@ -69,8 +71,16 @@ def plan_registries(author_records, author_modules, independent_modules,
         if provider is None:
             unavailable[law] = "registered edition lacks an independent archive"
             continue
+        positions = [(p["article"],p["paragraph"])
+            for row in author_records if row["kind"]=="author" and row["law"]==law
+            for p in row["positions"] if p["edition"]==key]
+        if any(not all(isinstance(v,str) and v for v in position) for position in positions):
+            raise ValueError("invalid active authored source position")
+        if not positions:
+            unavailable[law] = "registered edition lacks actual active authored source positions"
+            continue
         plans.append(RegistryPlan(law,key,editions[key],basis,provider,
-                                  family,family_module,tuple(sorted(f["authors"]))))
+                                  family,family_module,tuple(sorted(f["authors"])),tuple(sorted(positions))))
     return plans, unavailable
 
 

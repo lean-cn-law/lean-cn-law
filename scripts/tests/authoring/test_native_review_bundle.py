@@ -1,5 +1,6 @@
 """A nonlegal metadata fixture exercises independent native and packet custody."""
 import json
+from copy import deepcopy
 from pathlib import Path
 import sys
 import tempfile
@@ -34,7 +35,7 @@ class NativeReviewBundleTests(unittest.TestCase):
                                packet_reserved={"fixturePacket"},selected=selection)
         plan=plans[0];emission="c"*64
         row=dict(source=dict(law=law,edition=edition,identity="fixture-owner",registration="registered",
-                            position=dict(articleKey="1",path=[1,1])),grammarReview=dict(schema=2))
+                            articleKey="1",paragraph="1",position=dict(articleKey="1",path=[1,1])),grammarReview=dict(schema=2))
         workbench=dict(sourceRef=head,groups=[dict(syntaxRows=[row])],nativeSelection=dict(
             kind="registered-native-registry",law=law,edition=edition,inventory=inv_sha,
             plan=plan.digest(),emission=emission))
@@ -76,6 +77,43 @@ class NativeReviewBundleTests(unittest.TestCase):
                 path.write_text(json.dumps(w),"utf8");receipt.write_text(json.dumps(m),"utf8")
                 (d/"extra.json").write_text("{}")
                 with self.assertRaises(ValueError):site.validate_bundle(root,d)
+
+    def test_active_authored_sentence_roster_not_whole_article(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);head,module,d,path,w,m=self.fixture(root)
+            inventory=json.loads((d/native.INVENTORY).read_text())
+            source=inventory["records"][0]
+            # Two distinct sentences in one authored paragraph, and another
+            # authored article. A printed paragraph not authored is not required.
+            source["positions"] += [dict(edition="registered",article="1",paragraph="1"),
+                                     dict(edition="registered",article="2",paragraph="2")]
+            plans,_=plan_registries(inventory["records"],inventory["authors"],[],
+                                  inventory["generatedRecords"],inventory["generatedProviders"],
+                                  as_of_day=0,packet_reserved=set(),selected={"fixtureNative":"registered"})
+            plan=plans[0]
+            inv_sha=m["native"]["inventory"];emission=m["native"]["entries"][0]["emission"]
+            w["nativeSelection"]["plan"]=plan.digest()
+            first=w["groups"][0]["syntaxRows"][0]
+            second=deepcopy(first);second["source"].update(identity="another-owner",position=dict(articleKey="1",path=[1,2]))
+            third=deepcopy(first);third["source"].update(identity="third-owner",articleKey="2",paragraph="2",position=dict(articleKey="2",path=[2,1]))
+            def validate(rows):
+                w["groups"][0]["syntaxRows"]=rows;path.write_text(json.dumps(w),"utf8")
+                return native.validate_workbench(path,head,plan,inv_sha,emission)
+            self.assertEqual(validate([first,second,third]),3)
+            with self.assertRaisesRegex(ValueError,"active authored source positions"):
+                validate([first,second])  # omitted one actual source owner
+            with self.assertRaisesRegex(ValueError,"repeated printed source position"):
+                repeated=deepcopy(second);repeated["source"]["position"]=first["source"]["position"]
+                validate([first,repeated,third])
+            with self.assertRaisesRegex(ValueError,"active authored source positions"):
+                wrong=deepcopy(third);wrong["source"].update(paragraph="1",position=dict(articleKey="2",path=[1,1]))
+                validate([first,second,wrong])  # same article, unmodeled paragraph
+            with self.assertRaisesRegex(ValueError,"authored source address differs"):
+                wrong=deepcopy(third);wrong["source"]["position"]["path"]=[1,1]
+                validate([first,second,wrong])  # relabelled logical key cannot hide physical mismatch
+            with self.assertRaisesRegex(ValueError,"selected source mismatch"):
+                wrong=deepcopy(third);wrong["source"]["edition"]="other"
+                validate([first,second,wrong])
 
     def test_combined_manifest_keeps_two_validation_boundaries(self):
         with tempfile.TemporaryDirectory() as tmp:
