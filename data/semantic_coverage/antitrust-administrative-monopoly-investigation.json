@@ -1,0 +1,614 @@
+[
+  {
+    "law_id": "cn_05_041",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art39_designated_dealing_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art39_designated_dealing_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art39_designated_dealing_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art39_designated_dealing_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art40_agreement_barrier_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art40_agreement_barrier_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art40_agreement_barrier_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art41_free_circulation_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art41_free_circulation_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art41_free_circulation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art41_free_circulation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art41_free_circulation_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art42_tender_exclusion_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art42_tender_exclusion_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art42_tender_exclusion_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art43_branch_investment_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art43_branch_investment_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art43_branch_investment_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art44_compelled_monopoly_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art44_compelled_monopoly_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art44_compelled_monopoly_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art45_restriction_rules_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art45_restriction_rules_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art45_restriction_rules_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art45_restriction_rules_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_investigation_power_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_investigation_power_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_investigation_power_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_investigation_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_investigation_power_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_reporting_right_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_reporting_right_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_reporting_right_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_reporting_right_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_reporting_right_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_reporter_confidentiality_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_reporter_confidentiality_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_reporter_confidentiality_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_reporter_confidentiality_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_reporter_confidentiality_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_written_report_duty_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_written_report_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_written_report_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art46_written_report_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art47_measure_authority_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art47_measure_authority_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art47_measure_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art47_measure_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art47_measure_authority_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art47_measure_approval_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art47_measure_approval_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art47_measure_approval_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art47_measure_approval_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art48_two_officers_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art48_two_officers_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art48_two_officers_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art48_two_officers_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art48_two_officers_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art48_interview_record_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art48_interview_record_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art48_interview_record_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art48_interview_record_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art49_confidentiality_duty_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art49_confidentiality_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art49_confidentiality_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art49_confidentiality_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art49_confidentiality_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art50_cooperation_and_non_obstruction_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art50_cooperation_and_non_obstruction_components_distinct"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art50_cooperation_and_non_obstruction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art50_cooperation_and_non_obstruction_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art51_statement_and_verification_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art51_statement_and_verification_components_distinct"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art51_statement_and_verification_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art51_statement_and_verification_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art52_decision_and_publication_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art52_decision_and_publication_components_distinct"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art52_decision_and_publication_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art52_decision_and_publication_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_suspension_discretion_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_suspension_discretion_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_suspension_content_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_suspension_content_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_suspension_content_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_suspension_content_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_suspension_content_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_supervision_and_termination_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_supervision_and_termination_components_distinct"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_supervision_and_termination_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_supervision_and_termination_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_resume_grounds_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_resume_grounds_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_resume_grounds_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art53_resume_grounds_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art54_admin_monopoly_cooperation_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art54_admin_monopoly_cooperation_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art54_admin_monopoly_cooperation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art54_admin_monopoly_cooperation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art54_admin_monopoly_cooperation_provision_article"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art55_interview_authority_states"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art55_interview_authority_established_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation",
+    "theorem": "CnLaw.Semantics.Economic.MarketRegulation.AdministrativeMonopolyAndInvestigation.art55_interview_authority_provision_article"
+  }
+]
