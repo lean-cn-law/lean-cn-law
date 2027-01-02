@@ -18,7 +18,7 @@ Article 34 of the Anti-Telecom and Online Fraud Law provides: 公安机关应当
 
 ## Examples and boundaries
 
-- Three-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunctions: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
