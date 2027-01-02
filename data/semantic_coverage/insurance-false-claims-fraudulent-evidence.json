@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_010",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.FalseClaimsAndFraud",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.FalseClaimsAndFraud.art27_false_accident_claim_iff"
+  }
+]
