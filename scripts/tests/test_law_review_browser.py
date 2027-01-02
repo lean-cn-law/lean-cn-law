@@ -92,6 +92,17 @@ window.addEventListener('load', async () => {
     document.getElementById('datejump').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
     await wait(777);
     document.getElementById('older').click();await wait(776);
+    const reviewLink=document.getElementById('review-link');
+    document.querySelector('#article-2 h3 a').click();
+    for(let n=0;n<250&&(!location.hash.includes('article=2')||!document.querySelector('#article-2 .unresolved-block')||reviewLink.hasAttribute('href'));n++)await new Promise(r=>setTimeout(r,12));
+    check(location.hash.includes('article=2')&&document.querySelector('#article-2 .unresolved-block')?.textContent.includes('Unsegmented test block.'),'unresolved source not preserved');
+    check(!reviewLink.hasAttribute('href')&&reviewLink.getAttribute('aria-disabled')==='true','unresolved article has active sentence review');
+    const savedHash=location.hash;reviewLink.click();await new Promise(r=>setTimeout(r,40));
+    check(location.hash===savedHash&&!document.querySelector('.source-unavailable'),'disabled review left original text');
+    document.querySelector('#article-3 .sentence-link').click();
+    for(let n=0;n<250&&document.querySelector('#quote-text')?.textContent!=='Source only.';n++)await new Promise(r=>setTimeout(r,12));
+    check(document.querySelector('#quote-text')?.textContent==='Source only.'&&document.querySelector('#pane')?.textContent.includes('仅有独立原文'),'verified sentence without semantic packet not reviewable');
+    check(reviewLink.hasAttribute('href')&&reviewLink.getAttribute('aria-disabled')===null,'valid source review remained disabled');
     document.body.dataset.qa='pass';
   }catch(e){document.body.dataset.qa=e.message;}
 });
@@ -125,6 +136,12 @@ window.addEventListener('load', async () => {
                     data = dict(law="fixture", title="Nonlegal test", edition=v["edition"], effective=v["effective"],
                                 source="test", sha256="test", articles=[dict(article="1", label="Test", chapter="Test",
                                 paragraphs=[dict(address="1", sentences=["Test sentence."])])])
+                    if i==776:
+                        data["articles"].extend([
+                            dict(article="2", label="Unsegmented", chapter="Test",
+                                 paragraphs=[dict(address="1", sentences=[], unresolvedText="Unsegmented test block.")]),
+                            dict(article="3", label="Source only", chapter="Test",
+                                 paragraphs=[dict(address="1", sentences=["Source only."])])])
                     if i==500:data["articles"][0]["reviews"]={"1-1-1":{"current":"wrong.json"}}
                     if i==501:data["articles"][0]["reviews"]={"1-1-1":{"current":"valid.json"}}
                 else:
