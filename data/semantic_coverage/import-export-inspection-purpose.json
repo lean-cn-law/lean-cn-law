@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_008",
+    "article": "1",
+    "module": "CnLaw.Semantics.Economic.ImportExportInspection.Purpose",
+    "theorem": "CnLaw.Semantics.Economic.ImportExportInspection.Purpose.art1_purpose_iff"
+  }
+]
