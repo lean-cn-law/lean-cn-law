@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "162", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LiquidatingCompanyFraudCrime", "theorem": "CnLaw.Semantics.CriminalLiquidatingCompanyFraud.art162_elements_iff"},
+  {"law_id": "cn_08_001", "article": "162", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LiquidatingCompanyFraudCrime", "theorem": "CnLaw.Semantics.CriminalLiquidatingCompanyFraud.art162_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "162", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LiquidatingCompanyFraudCrime", "theorem": "CnLaw.Semantics.CriminalLiquidatingCompanyFraud.art162_fine_bounds_iff"}
+]
