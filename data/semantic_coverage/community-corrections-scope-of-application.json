@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "2",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.ScopeOfApplication",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.ScopeOfApplication.art2_community_correction_applicability_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "2",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.ScopeOfApplication",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.ScopeOfApplication.art2_scope_of_law_iff"
+  }
+]
