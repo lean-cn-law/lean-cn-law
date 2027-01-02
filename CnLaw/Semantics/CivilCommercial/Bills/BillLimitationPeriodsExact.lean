@@ -105,6 +105,20 @@ def billLimitationCalendarSpec : BillRightCategory → PeriodSpec
   | .recourseAgainstPrior     => .months 6
   | .reRecourseAgainstPrior   => .months 3
 
+/-- 第 17 条各项权利与第 18 条适格被请求人角色的对应：只有针对出票人或承兑人本身的
+    票据权利因时效消灭，才触发第 18 条利益返还请求权。第（一）项到期日起二年与见票即付
+    汇票、本票出票日起二年对应出票人或承兑人；第（二）项支票出票人六个月仅对应出票人
+    （支票无承兑人）；第（三）（四）项对前手的追索权、再追索权不对应第 18 条被请求人
+    （最高法票据纠纷规定第 17 条明确六个月追索期不包括对出票人的追索权）。 -/
+@[legal_auxiliary "第 17 条权利类别与第 18 条适格被请求主体的对应辅助：按第 17 条各项权利主体及最高法票据纠纷规定第 17 条限定第 18 条时效丧失事由归属，不独立作法律判断。"]
+def billLimitationCategoryMatchesRole (category : BillRightCategory)
+    (targetRole : RestitutionTargetRole) : Bool :=
+  match category, targetRole with
+  | .drawerOrAcceptorMaturity, .drawer | .drawerOrAcceptorMaturity, .acceptor => true
+  | .sightDraftOrNoteIssue, .drawer | .sightDraftOrNoteIssue, .acceptor => true
+  | .checkDrawerIssue, .drawer => true
+  | _, _ => false
+
 /-! ## 二、第 107 条期间计算规则与第 18 条利益返还请求权绑定 -/
 
 /-- 第 107 条期间计算规则：开始当日不计入，按公历到期对应日或月末日计算，末日法定
@@ -142,15 +156,18 @@ def billLimitationCalendarSpec : BillRightCategory → PeriodSpec
     (methods := [.literal, .systematic])
     (externalFacts := ["票面金额、已支付金额、被请求主体是否为出票人或承兑人", "票据权利是否因时效届满或记载事项欠缺而丧失"])
 
-/-- 第 18 条衔接辅助：把第 17 条精确时效状态与记载欠缺事实转为既有第 18 条输入。 -/
-@[legal_auxiliary "第 18 条衔接辅助：将第 17 条时效状态与记载欠缺事实填入既有利益返还请求权输入，不独立作法律判断。"]
-def billRestitutionAfterLimitation (status : BillLimitationStatus)
+/-- 第 18 条衔接辅助：把第 17 条精确时效状态、超期权利类别与记载欠缺事实转为既有
+    第 18 条输入；仅当超期权利类别对应被请求人身份时才认定因时效届满丧失票据权利。 -/
+@[legal_auxiliary "第 18 条衔接辅助：将第 17 条时效状态、权利类别与记载欠缺事实填入既有利益返还请求权输入，并核对超期权利类别与被请求人角色的对应，不独立作法律判断。"]
+def billRestitutionAfterLimitation (category : BillRightCategory)
+    (status : BillLimitationStatus)
     (faceAmountFen : Option Nat) (paidAmountFen : Nat)
     (targetRole : RestitutionTargetRole) (hasDefectiveParticulars : Bool) :
     Option RestitutionOutcome :=
   let active := status == .activeWithinPeriod || status == .notYetStarted
   let reason : Option BillRightLossReason :=
-    if status == .extinguishedByLimitation then
+    if status == .extinguishedByLimitation &&
+        billLimitationCategoryMatchesRole category targetRole then
       some .limitationExpired
     else if hasDefectiveParticulars then
       some .defectiveParticulars
@@ -211,14 +228,14 @@ def billRestitutionAfterLimitation (status : BillLimitationStatus)
   LegalModel.literal
     (.inEdition ⟨"cn_03_009", "2004-08-28"⟩ (.ordinary 18) "1"
       "持票人因超过票据权利时效或者因票据记载事项欠缺而丧失票据权利的，仍享有民事权利，可以请求出票人或者承兑人返还其与未支付的票据金额相当的利益。")
-    "以第 17 条精确公历时效结果判断票据权利是否因超过时效消灭，并衔接第 18 条：因时效届满或记载事项欠缺丧失票据权利且存在未支付金额时，对出票人或承兑人成立与未支付金额相当的利益返还请求权；权利仍在时效内或未丧失时不成立第 18 条请求权。"
-    "只核第 17 条时效结果向第 18 条请求权的衔接；不决定第 18 条民事请求权自身的诉讼时效，也不改变旧模块第 18 条金额规则。"
+    "以第 17 条精确公历时效结果判断票据权利是否因超过时效消灭，并衔接第 18 条：仅当超期的票据权利类别对应第 18 条适格被请求人（出票人或承兑人）时，因时效届满丧失票据权利且存在未支付金额才成立与未支付金额相当的利益返还请求权；因记载事项欠缺丧失权利时亦同；权利仍在时效内、未丧失，或仅对前手追索权等不对应被请求人的权利超期时不成立第 18 条请求权。"
+    "只核第 17 条时效结果向第 18 条请求权的衔接；对前手追索权、再追索权消灭不触发对出票人或承兑人的第 18 条利益返还请求（最高法票据纠纷规定第 17 条）；不决定第 18 条民事请求权自身的诉讼时效，也不改变旧模块第 18 条金额规则。"
     (fun sched f faceAmountFen paidAmountFen targetRole hasDefectiveParticulars =>
       match billLimitationExactModel.expected sched f with
       | .unknown reason => .unknown reason
       | .determined none => .determined none
       | .determined (some status) =>
-        match billRestitutionAfterLimitation status faceAmountFen paidAmountFen
+        match billRestitutionAfterLimitation f.category status faceAmountFen paidAmountFen
             targetRole hasDefectiveParticulars with
         | none => .determined none
         | some outcome => .determined (some (status, outcome)))
@@ -265,7 +282,7 @@ theorem billLifecycleExactModel_adapter (sched : DaySchedule)
        | .unknown reason => .unknown reason
        | .determined none => .determined none
        | .determined (some status) =>
-         match billRestitutionAfterLimitation status faceAmountFen paidAmountFen
+         match billRestitutionAfterLimitation f.category status faceAmountFen paidAmountFen
              targetRole hasDefectiveParticulars with
          | none => .determined none
          | some outcome => .determined (some (status, outcome))) := by
@@ -676,13 +693,15 @@ theorem billLifecycleExactModel_active_no_restitution
     simp [billRestitutionAfterLimitation, billArticle18RestitutionModel, LegalModel.literal,
       evalRestitutionClaim]
 
-/-- 第 17—18 条联动全称定理：因超过第 17 条时效而丧失票据权利且存在未支付金额时，
-    对出票人或承兑人成立第 18 条与未支付金额相当的利益返还请求权。 -/
+/-- 第 17—18 条联动全称定理：因超过第 17 条时效丧失针对出票人或承兑人本身的票据权利
+    （即超期权利类别与被请求人角色匹配）且存在未支付金额时，成立第 18 条与未支付金额
+    相当的利益返还请求权。第 18 条不得由对前手追索权等其他权利类别的超期触发。 -/
 theorem billLifecycleExactModel_extinguished_restitution
     {sched : DaySchedule} {f : BillLimitationExactFacts}
     {face paid : Nat} {role : RestitutionTargetRole}
     (hstatus : billLimitationExactModel.expected sched f =
       .determined (some .extinguishedByLimitation))
+    (hcategory : billLimitationCategoryMatchesRole f.category role = true)
     (hpaid : paid < face)
     (hrole : role = .drawer ∨ role = .acceptor) :
     billLifecycleExactModel.expected sched f (some face) paid role false =
@@ -691,7 +710,7 @@ theorem billLifecycleExactModel_extinguished_restitution
   rw [billLifecycleExactModel_adapter, hstatus]
   rcases hrole with rfl | rfl <;>
     simp [billRestitutionAfterLimitation, billArticle18RestitutionModel, LegalModel.literal,
-      evalRestitutionClaim, unpaidBillAmountFen, hne, beq_iff_eq]
+      evalRestitutionClaim, unpaidBillAmountFen, hne, hcategory, beq_iff_eq]
 
 /-- 第 17—18 条联动全称定理：因记载事项欠缺丧失票据权利且存在未支付金额时，即使
     时效尚未届满，也触发第 18 条利益返还请求权。 -/
@@ -716,6 +735,70 @@ theorem billLifecycleExactModel_defective_restitution
     rcases hrole with rfl | rfl <;>
       simp [billRestitutionAfterLimitation, billArticle18RestitutionModel, LegalModel.literal,
         evalRestitutionClaim, unpaidBillAmountFen, hne, beq_iff_eq]
+
+/-- 第 17 条五类权利与第 18 条适格被请求人角色的对应清单：对前手追索权、再追索权
+    及支票承兑人均不对应第 18 条利益返还请求权。 -/
+@[legal_auxiliary "纯对应表枚举复核：逐项核对 billLimitationCategoryMatchesRole 的五类权利与三类被请求主体取值，不新增独立法律判断。"]
+theorem billLimitationCategoryMatchesRole_cases :
+    billLimitationCategoryMatchesRole .drawerOrAcceptorMaturity .drawer = true ∧
+    billLimitationCategoryMatchesRole .drawerOrAcceptorMaturity .acceptor = true ∧
+    billLimitationCategoryMatchesRole .sightDraftOrNoteIssue .drawer = true ∧
+    billLimitationCategoryMatchesRole .sightDraftOrNoteIssue .acceptor = true ∧
+    billLimitationCategoryMatchesRole .checkDrawerIssue .drawer = true ∧
+    billLimitationCategoryMatchesRole .checkDrawerIssue .acceptor = false ∧
+    billLimitationCategoryMatchesRole .recourseAgainstPrior .drawer = false ∧
+    billLimitationCategoryMatchesRole .recourseAgainstPrior .acceptor = false ∧
+    billLimitationCategoryMatchesRole .reRecourseAgainstPrior .drawer = false ∧
+    billLimitationCategoryMatchesRole .reRecourseAgainstPrior .acceptor = false := by
+  decide
+
+/-- 同票不同期限回归见证（对应 #5372 反例）：定日付款汇票票面 10,000 分、未付款，
+    2024-03-05 到期并提示拒付；2024-09-06 核对时对前手六个月追索期已届满，但对出票人、
+    承兑人的二年票据权利仍在，故向出票人或承兑人不成立第 18 条利益返还请求权。 -/
+theorem billLifecycleExactModel_recourse_expiry_no_drawer_restitution :
+    let sched : DaySchedule := fun _ => .workday
+    let start : Ymd := ⟨2024, 3, 5⟩
+    let check : Ymd := ⟨2024, 9, 6⟩
+    let fPrior := billExactFactsFor .recourseAgainstPrior start check .noRollover
+    let fDrawer := billExactFactsFor .drawerOrAcceptorMaturity start check .noRollover
+    billLimitationExactModel.expected sched fPrior =
+        .determined (some .extinguishedByLimitation) ∧
+    billLimitationExactModel.expected sched fDrawer =
+        .determined (some .activeWithinPeriod) ∧
+    billLifecycleExactModel.expected sched fPrior (some 10000) 0 .drawer false =
+        .determined (some (.extinguishedByLimitation, .noStatutoryLossReason)) ∧
+    billLifecycleExactModel.expected sched fPrior (some 10000) 0 .acceptor false =
+        .determined (some (.extinguishedByLimitation, .noStatutoryLossReason)) ∧
+    billLifecycleExactModel.expected sched fDrawer (some 10000) 0 .drawer false =
+        .determined (some (.activeWithinPeriod, .billRightStillActive)) ∧
+    billLifecycleExactModel.expected sched fDrawer (some 10000) 0 .acceptor false =
+        .determined (some (.activeWithinPeriod, .billRightStillActive)) := by
+  simp only [billLimitationExactModel_adapter, billLifecycleExactModel_adapter,
+    billExactFactsFor, billExactDatesValid, billExactOptionYmdValid,
+    billLimitationExactStartDate?, billLimitationCalendarSpec,
+    billRestitutionAfterLimitation, billLimitationCategoryMatchesRole,
+    billArticle18RestitutionModel, LegalModel.literal, evalRestitutionClaim]
+  decide
+
+/-- 同票到期日权利二年届满的对照见证：2024-03-05 到期的同一 10,000 分汇票，
+    2026-03-06 核对时对出票人、承兑人的二年票据权利消灭，方成立第 18 条
+    与未支付票据金额相当的利益返还请求权。 -/
+theorem billLifecycleExactModel_drawer_maturity_expiry_restitution :
+    let sched : DaySchedule := fun _ => .workday
+    let f := billExactFactsFor .drawerOrAcceptorMaturity ⟨2024, 3, 5⟩ ⟨2026, 3, 6⟩ .noRollover
+    billLimitationExactModel.expected sched f =
+        .determined (some .extinguishedByLimitation) ∧
+    billLifecycleExactModel.expected sched f (some 10000) 0 .drawer false =
+        .determined (some (.extinguishedByLimitation, .civilRestitutionClaim 10000)) ∧
+    billLifecycleExactModel.expected sched f (some 10000) 0 .acceptor false =
+        .determined (some (.extinguishedByLimitation, .civilRestitutionClaim 10000)) := by
+  simp only [billLimitationExactModel_adapter, billLifecycleExactModel_adapter,
+    billExactFactsFor, billExactDatesValid, billExactOptionYmdValid,
+    billLimitationExactStartDate?, billLimitationCalendarSpec,
+    billRestitutionAfterLimitation, billLimitationCategoryMatchesRole,
+    billArticle18RestitutionModel, LegalModel.literal, evalRestitutionClaim,
+    unpaidBillAmountFen]
+  decide
 
 /-- 第 17—18 条联动未知传播：第 17 条精确入口返回未知时，联动入口返回相同原因。 -/
 theorem billLifecycleExactModel_unknown_propagates
@@ -781,7 +864,7 @@ theorem billLifecycleExactModel_old_approx_early_restitution_witness :
   · exact billLifecycleExactModel_active_no_restitution (sched := fun _ => .workday)
       (status := .activeWithinPeriod) (face := 10000000) h1 (Or.inl rfl) 4000000 .acceptor
   · exact billLifecycleExactModel_extinguished_restitution (sched := fun _ => .workday)
-      (face := 10000000) (paid := 4000000) h2 (by omega) (Or.inr rfl)
+      (face := 10000000) (paid := 4000000) h2 (by decide) (by omega) (Or.inr rfl)
 
 /-- 第 18 条金额守恒复核（引用旧模块）：已付不超过票面时，已付与未付之和等于票面。 -/
 @[legal_auxiliary "第 18 条金额守恒的算术复核引理：直接复用旧模块守恒定理，不新增法律判断。"]
