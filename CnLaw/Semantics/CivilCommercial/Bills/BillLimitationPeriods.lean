@@ -1,13 +1,14 @@
-import Init
+import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 
 /-!
 # CnLaw.Semantics.BillLimitationPeriods — 《票据法》票据权利时效与利益返还请求权语义建模与守恒证明
 
-版本与外部官本声明：本模块依据《中华人民共和国票据法（2004）》（中华人民共和国主席令第 22 号，
-2004 年 8 月 28 日起施行；经聚法现行有效版本核对，暂未收录于仓库 `corpus/`，原文取自第五批交接包
-`batch5_fulltexts/negotiable_instruments_law.txt`）第十七条与第十八条，对四项五档票据权利消灭时效
-及丧失票据权利后的票据利益返还请求权进行 Lean 4 正面核验。注释中所有法条引文均已剔除非官本编者方括号标题，
-仅逐字引用正式条文原文。
+《中华人民共和国票据法》2004 年修正版（2004 年 8 月 28 日施行），
+见 `corpus/national/cn_03_009/articles/第017条.md`、`第018条.md`。
+本模块按旧日数近似计算期限。联动计算时另核所选权利与被请求人的对应关系。
+《最高人民法院关于审理票据纠纷案件若干问题的规定》（2020 年修正）第 17 条
+明确对前手的追索不包括对出票人的追索。
 
 计量口径：货币金额统一以分（fen）为计量单位（1 元 = 100 分）；日期以日序号自然数表示，起算日、行使日
 与票据金额均以 `Option Nat` 承载缺失情形（`none` 表示未核定或尚未发生，不静默归零）。期间起算口径与
@@ -21,7 +22,7 @@ import Init
    （三） 持票人对前手的追索权，自被拒绝承兑或者被拒绝付款之日起六个月；
    （四） 持票人对前手的再追索权，自清偿日或者被提起诉讼之日起三个月。”
    经证明：五类权利情形法定月数依次为 24、24、6、6、3 个月，平年整日近似依次为 730、730、180、180、90 日，
-   且呈现严格的递减序关系（`art17_five_categories_months_and_days`、`art17_limitation_hierarchy`）；
+   五档对应三种时长，按 24、6、3 个月递减（`art17_five_categories_months_and_days`、`art17_limitation_hierarchy`）；
    起算日当日不计入期间、起算次日落入期间、届满当日仍在期间内、届满次日即因超过时效而消灭
    （`art17_start_day_excluded`、`art17_next_day_timely`、`art17_expiry_day_timely`、`art17_after_expiry_extinguished`）；
    起算日或行使日缺失（`none`）时返回 `none` 不静默归零（`art17_missing_start_returns_none`、`art17_missing_exercise_returns_none`）。
@@ -48,11 +49,13 @@ import Init
 
 namespace CnLaw.Semantics.BillLimitationPeriods
 
+open CnLaw CnLaw.LawSource CnLaw.LegalModel
+
 /-! ## 一、票据权利类型与四项五档法定期间（第 17 条） -/
 
 /-- 第 17 条：票据权利消灭时效适用的五类法定情形（四项五档）。 -/
-inductive BillRightCategory where
-  /-- 第 17 条第 1 项前段：持票人对非见票即付汇票、本票的出票人和承兑人的权利，自到期日起二年。 -/
+@[legal_model, legal_non_action] inductive BillRightCategory where
+  /-- 第 17 条第 1 项前段：持票人对非见票即付汇票的出票人和承兑人的权利，自到期日起二年。 -/
   | drawerOrAcceptorMaturity
   /-- 第 17 条第 1 项后段：见票即付的汇票、本票，自出票日起二年。 -/
   | sightDraftOrNoteIssue
@@ -65,7 +68,7 @@ inductive BillRightCategory where
   deriving Repr, DecidableEq
 
 /-- 第 17 条：各类票据权利的起算事件法定口径。 -/
-inductive LimitationStartBasis where
+@[legal_model, legal_non_action] inductive LimitationStartBasis where
   | maturityDate
   | issueDate
   | dishonorDate
@@ -73,7 +76,7 @@ inductive LimitationStartBasis where
   deriving Repr, DecidableEq
 
 /-- 第 17 条：各类票据权利对应的法定期限月数（二年 = 24 个月，六个月 = 6 个月，三个月 = 3 个月）。 -/
-def limitationMonths : BillRightCategory → Nat
+@[legal_model] def limitationMonths : BillRightCategory → Nat
   | .drawerOrAcceptorMaturity => 24
   | .sightDraftOrNoteIssue    => 24
   | .checkDrawerIssue         => 6
@@ -81,7 +84,7 @@ def limitationMonths : BillRightCategory → Nat
   | .reRecourseAgainstPrior   => 3
 
 /-- 第 17 条：各类票据权利期限的平年整日算术近似（二年 730 日、六个月 180 日、三个月 90 日）。 -/
-def limitationDaysApprox : BillRightCategory → Nat
+@[legal_model] def limitationDaysApprox : BillRightCategory → Nat
   | .drawerOrAcceptorMaturity => 730
   | .sightDraftOrNoteIssue    => 730
   | .checkDrawerIssue         => 180
@@ -89,7 +92,7 @@ def limitationDaysApprox : BillRightCategory → Nat
   | .reRecourseAgainstPrior   => 90
 
 /-- 第 17 条：各类票据权利的法定起算基准日类型。 -/
-def startBasisOf : BillRightCategory → LimitationStartBasis
+@[legal_model] def startBasisOf : BillRightCategory → LimitationStartBasis
   | .drawerOrAcceptorMaturity => .maturityDate
   | .sightDraftOrNoteIssue    => .issueDate
   | .checkDrawerIssue         => .issueDate
@@ -97,7 +100,7 @@ def startBasisOf : BillRightCategory → LimitationStartBasis
   | .reRecourseAgainstPrior   => .settlementOrSuitDate
 
 /-- 第 17 条：五类法定情形的完整列举。 -/
-def allBillRightCategories : List BillRightCategory :=
+@[legal_model] def allBillRightCategories : List BillRightCategory :=
   [ .drawerOrAcceptorMaturity
   , .sightDraftOrNoteIssue
   , .checkDrawerIssue
@@ -108,7 +111,7 @@ def allBillRightCategories : List BillRightCategory :=
 /-! ## 二、票据权利时效判定（第 17 条，含次日起算与缺失值保留） -/
 
 /-- 第 17 条：票据权利时效状态判定结果。 -/
-inductive BillLimitationStatus where
+@[legal_model, legal_non_action] inductive BillLimitationStatus where
   /-- 行使日早于或等于起算日，尚未进入起算次日开始的期间。 -/
   | notYetStarted
   /-- 行使日落于起算次日至届满日闭区间内，票据权利仍在时效内有效。 -/
@@ -118,14 +121,14 @@ inductive BillLimitationStatus where
   deriving Repr, DecidableEq
 
 /-- 第 17 条：票据权利时效核验输入；起算日与行使日均为 `Option Nat`，缺失时不静默归零。 -/
-structure BillLimitationInput where
+@[legal_model] structure BillLimitationInput where
   category : BillRightCategory
   startDay : Option Nat
   exerciseDay : Option Nat
   deriving Repr, DecidableEq
 
 /-- 第 17 条：依《民法典》第 201 条第 1 款次日起算闭区间规则判定票据权利时效状态。 -/
-def evalBillLimitation (inp : BillLimitationInput) : Option BillLimitationStatus :=
+@[legal_model] def evalBillLimitation (inp : BillLimitationInput) : Option BillLimitationStatus :=
   match inp.startDay, inp.exerciseDay with
   | some s, some d =>
     let span := limitationDaysApprox inp.category
@@ -140,20 +143,20 @@ def evalBillLimitation (inp : BillLimitationInput) : Option BillLimitationStatus
 /-! ## 三、票据利益返还请求权衔接（第 18 条） -/
 
 /-- 第 18 条：票据权利丧失事由（超过票据权利时效或票据记载事项欠缺）。 -/
-inductive BillRightLossReason where
+@[legal_model, legal_non_action] inductive BillRightLossReason where
   | limitationExpired
   | defectiveParticulars
   deriving Repr, DecidableEq
 
 /-- 第 18 条：被请求主体身份（仅出票人或者承兑人负第 18 条利益返还义务）。 -/
-inductive RestitutionTargetRole where
+@[legal_model, legal_non_action] inductive RestitutionTargetRole where
   | drawer
   | acceptor
   | otherPriorParty
   deriving Repr, DecidableEq
 
 /-- 第 18 条：票据利益返还请求权核验输入；金额统一以分为单位。 -/
-structure RestitutionClaimInput where
+@[legal_model] structure RestitutionClaimInput where
   faceAmountFen : Option Nat
   paidAmountFen : Nat
   targetRole : RestitutionTargetRole
@@ -162,7 +165,7 @@ structure RestitutionClaimInput where
   deriving Repr, DecidableEq
 
 /-- 第 18 条：票据利益返还请求权判定结果。 -/
-inductive RestitutionOutcome where
+@[legal_model, legal_non_action] inductive RestitutionOutcome where
   /-- 成立民事利益返还请求权，并给出与未支付票据金额相当的法定请求上限（分）。 -/
   | civilRestitutionClaim (unpaidAmountFen : Nat)
   /-- 票据权利尚未丧失，应行使票据权利而非第 18 条利益返还请求权。 -/
@@ -176,12 +179,12 @@ inductive RestitutionOutcome where
   deriving Repr, DecidableEq
 
 /-- 第 18 条：计算未支付的票据金额（分）。 -/
-def unpaidBillAmountFen (faceAmountFen paidAmountFen : Nat) : Nat :=
+@[legal_model] def unpaidBillAmountFen (faceAmountFen paidAmountFen : Nat) : Nat :=
   faceAmountFen - paidAmountFen
 
 /-- 第 18 条：依“持票人因超过票据权利时效或者因票据记载事项欠缺而丧失票据权利的，仍享有民事权利，
 可以请求出票人或者承兑人返还其与未支付的票据金额相当的利益”判定返还请求权。 -/
-def evalRestitutionClaim (inp : RestitutionClaimInput) : Option RestitutionOutcome :=
+@[legal_model] def evalRestitutionClaim (inp : RestitutionClaimInput) : Option RestitutionOutcome :=
   match inp.faceAmountFen with
   | none => none
   | some face =>
@@ -200,34 +203,242 @@ def evalRestitutionClaim (inp : RestitutionClaimInput) : Option RestitutionOutco
           else
             some (.civilRestitutionClaim unpaid)
 
-/-- 第 17–18 条联动入口：由第 17 条时效判定直接衔接第 18 条利益返还请求权。 -/
-def evalBillLifecycle (lim : BillLimitationInput)
+/-- 选中的期限能否用于这名第 18 条被请求人。
+    见票即付汇票与本票共用一档起算日。角色须另行核实，不从票据种类推定承兑事实。
+    当事人须另核同一票据、同一债务人及中断事由。 -/
+@[legal_model] def limitationReachesTarget : BillRightCategory → RestitutionTargetRole → Bool
+  | .drawerOrAcceptorMaturity, .drawer
+  | .drawerOrAcceptorMaturity, .acceptor
+  | .sightDraftOrNoteIssue, .drawer
+  | .sightDraftOrNoteIssue, .acceptor
+  | .checkDrawerIssue, .drawer => true
+  | _, _ => false
+
+/-- 日数近似入口。第 17 条的状态只描述输入类别，对第 18 条另核被请求人。
+    记载欠缺须已导致对该人失权。类别错配且无独立失权事实时，不能据此推断该人是否负返还义务。 -/
+@[legal_model] def evalBillLifecycle (lim : BillLimitationInput)
     (faceAmountFen : Option Nat) (paidAmountFen : Nat)
     (targetRole : RestitutionTargetRole) (hasDefectiveParticulars : Bool)
     : Option (BillLimitationStatus × RestitutionOutcome) :=
   match evalBillLimitation lim with
   | none => none
   | some status =>
-    let active := status == .activeWithinPeriod || status == .notYetStarted
-    let reason : Option BillRightLossReason :=
-      if status == .extinguishedByLimitation then
-        some .limitationExpired
-      else if hasDefectiveParticulars then
-        some .defectiveParticulars
-      else
-        none
-    let restInput : RestitutionClaimInput :=
-      { faceAmountFen := faceAmountFen
-      , paidAmountFen := paidAmountFen
-      , targetRole := targetRole
-      , lossReason := reason
-      , billRightStillActive := active && !hasDefectiveParticulars
-      }
-    match evalRestitutionClaim restInput with
-    | none => none
-    | some outcome => some (status, outcome)
+    if targetRole = .otherPriorParty then
+      faceAmountFen.map (fun _ => (status, .ineligibleTarget))
+    else if hasDefectiveParticulars || limitationReachesTarget lim.category targetRole then
+      let expired := status == .extinguishedByLimitation
+      let result := evalRestitutionClaim
+        { faceAmountFen, paidAmountFen, targetRole
+          lossReason := if hasDefectiveParticulars then some .defectiveParticulars
+                        else if expired then some .limitationExpired else none
+          billRightStillActive := !expired && !hasDefectiveParticulars }
+      result.map (fun outcome => (status, outcome))
+    else none
+
+/-! ### 法定期间、主体和返还要件的对应关系 -/
+
+@[legal_source] def rightPeriodsText : SourceText where
+  provision := ⟨.registered "cn_03_009", "2004-08-28", .ordinary 17, "1"⟩
+  quotation := "票据权利在下列期限内不行使而消灭：\n（一）持票人对票据的出票人和承兑人的权利，自票据到期日起二年。见票即付的汇票、本票，自出票日起二年；\n（二）持票人对支票出票人的权利，自出票日起六个月；\n（三）持票人对前手的追索权，自被拒绝承兑或者被拒绝付款之日起六个月；\n（四）持票人对前手的再追索权，自清偿日或者被提起诉讼之日起三个月。"
+
+@[legal_source] def restitutionText : SourceText where
+  provision := ⟨.registered "cn_03_009", "2004-08-28", .ordinary 18, "1"⟩
+  quotation := "持票人因超过票据权利时效或者因票据记载事项欠缺而丧失票据权利的，仍享有民事权利，可以请求出票人或者承兑人返还其与未支付的票据金额相当的利益。"
+
+@[legal_source] def priorRecourseText : SourceText where
+  provision := ⟨.pending "spc-bill-disputes-2020" "最高人民法院关于审理票据纠纷案件若干问题的规定",
+    "2021-01-01", .ordinary 17, "1"⟩
+  quotation := "票据法第十七条第一款第（三）、（四）项规定的持票人对前手的追索权，不包括对票据出票人的追索权。"
+
+@[legal_model] def listedPeriods : LegalModel (List (BillRightCategory × LimitationStartBasis × Nat)) :=
+  ⟨.literal rightPeriodsText "四项分五档，分别对应起算事实与月数。"
+    "二年折为二十四个月，仅供逐项核对。",
+   allBillRightCategories.map fun c => (c, startBasisOf c, limitationMonths c)⟩
+
+@[legal_model] def listedPeriodsMapping : EnumerationMapping listedPeriods :=
+  .ofAtoms [("自票据到期日起二年", (.drawerOrAcceptorMaturity, .maturityDate, 24)),
+    ("见票即付的汇票、本票，自出票日起二年", (.sightDraftOrNoteIssue, .issueDate, 24)),
+    ("对支票出票人的权利，自出票日起六个月", (.checkDrawerIssue, .issueDate, 6)),
+    ("自被拒绝承兑或者被拒绝付款之日起六个月", (.recourseAgainstPrior, .dishonorDate, 6)),
+    ("自清偿日或者被提起诉讼之日起三个月", (.reRecourseAgainstPrior, .settlementOrSuitDate, 3))]
+
+@[legal_source] def nextDayText : SourceText where
+  provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 201, "1"⟩
+  quotation := "按照年、月、日计算期间的，开始的当日不计入，自下一日开始计算。"
+
+@[legal_model] def beforePeriod : LegalModel (List BillLimitationStatus) :=
+  ⟨.literal nextDayText "次日起算，开始当日未进入计算区间。"
+    "只标记日期位置，不据此否定票据权利的存在。", [.notYetStarted]⟩
+
+@[legal_model] def beforePeriodMapping : EnumerationMapping beforePeriod :=
+  .single beforePeriod "开始的当日不计入"
+
+@[legal_model] def periodStates : LegalModel (List BillLimitationStatus) :=
+  ⟨.literal rightPeriodsText "区分仍在期内和超过期间消灭。"
+    "仅计算所选权利的期间，时效消灭以期内未行使为前提。"
+    [.related nextDayText "开始当日不计入。"],
+    [.activeWithinPeriod, .extinguishedByLimitation]⟩
+
+@[legal_model] def periodStatesMapping : EnumerationMapping periodStates :=
+  .ofAtoms [("期限内", .activeWithinPeriod), ("不行使而消灭", .extinguishedByLimitation)]
+
+@[legal_model] def lossReasons : LegalModel (List BillRightLossReason) :=
+  ⟨.literal restitutionText "超过时效和记载欠缺是两条独立失权路径。"
+    "均须核实对同一被请求人实际失权。", [.limitationExpired, .defectiveParticulars]⟩
+
+@[legal_model] def lossReasonsMapping : EnumerationMapping lossReasons :=
+  .ofAtoms [("超过票据权利时效", .limitationExpired), ("票据记载事项欠缺", .defectiveParticulars)]
+
+@[legal_model] def targets : LegalModel (List RestitutionTargetRole) :=
+  ⟨.literal restitutionText "被请求人限出票人或承兑人。"
+    "兼具不同身份时须按本次具体请求的身份核实。", [.drawer, .acceptor]⟩
+
+@[legal_model] def targetsMapping : EnumerationMapping targets :=
+  .ofAtoms [("出票人", .drawer), ("承兑人", .acceptor)]
+
+attribute [legal_auxiliary "仅作为第 18 条列举对象之外的前手对照，不授予请求权"]
+  RestitutionTargetRole.otherPriorParty
+
+/-- 布尔位明示引文中的条件是否满足。未满足时列出对应的拒绝原因。 -/
+@[legal_model] def restitutionChecks : LegalModel (List (Bool × RestitutionOutcome)) :=
+  ⟨.literal restitutionText "核对失权、失权事由、未付数额和请求对象。"
+    "假表示不满足对应引文所列要件。真表示全部要件满足，以未付一分为例。",
+    [(false, .billRightStillActive), (false, .noStatutoryLossReason), (false, .noUnpaidAmount),
+      (false, .ineligibleTarget), (true, .civilRestitutionClaim 1)]⟩
+
+@[legal_model] def restitutionChecksMapping : EnumerationMapping restitutionChecks :=
+  .ofAtoms [("丧失票据权利", (false, .billRightStillActive)),
+    ("因超过票据权利时效或者因票据记载事项欠缺", (false, .noStatutoryLossReason)),
+    ("未支付的票据金额", (false, .noUnpaidAmount)),
+    ("出票人或者承兑人", (false, .ineligibleTarget)),
+    ("返还其与未支付的票据金额相当的利益", (true, .civilRestitutionClaim 1))]
+
+@[legal_model] def legacyPeriodModel : LegalModel (BillLimitationInput → Option BillLimitationStatus) :=
+  ⟨{ periodStates.reading with
+       conclusion := "日序号近似计算下，起算日不计入，超过末日才判时效消灭。"
+       scopeNote := "历史算例对照专用。公历及休假日顺延另见精确期间模型。"
+       externalFacts := ["所选权利类别、起算日和行使日，未发生中断。"] },
+    evalBillLimitation⟩
+
+@[legal_model] def limitationTargetModel :
+    LegalModel (BillRightCategory → RestitutionTargetRole → Bool) :=
+  ⟨{ source := restitutionText, methods := [.literal, .systematic]
+     conclusion := "对前手的追索和再追索期限均不能确定对出票人或承兑人的失权。支票只核出票人。"
+     scopeNote := "第 17 条第 1 款第 1 项核已查明的出票人或承兑人。本票由出票人付款，见票即付本身不足以推定承兑事实。"
+     supporting := [
+       .related rightPeriodsText "分主体和起算事由核定期限。",
+       .authoritative priorRecourseText "追索、再追索的前手不含出票人。",
+       .related (.inEdition ⟨"cn_03_009", "2004-08-28"⟩ (.ordinary 40) "3"
+         "见票即付的汇票无需提示承兑。") "见票即付事实本身不能证明有承兑人。",
+       .related (.inEdition ⟨"cn_03_009", "2004-08-28"⟩ (.ordinary 73) "1"
+         "本票是出票人签发的，承诺自己在见票时无条件支付确定的金额给收款人或者持票人的票据。")
+         "本票由出票人承诺自己付款。"]
+     externalFacts := ["同一票据、实际被请求人身份、该人对应的起算和中断事实。"] },
+   limitationReachesTarget⟩
+
+@[legal_model] def legacyLifecycleModel :
+    LegalModel (BillLimitationInput → Option Nat → Nat → RestitutionTargetRole → Bool →
+      Option (BillLimitationStatus × RestitutionOutcome)) :=
+  ⟨{ limitationTargetModel.reading with
+       conclusion := "所选权利对该人已过期，或已确认因记载欠缺对该人失权，方核未支付金额。"
+       scopeNote := "日数近似对照。类别错配且无独立失权事由时不判断该人是否负返还义务。"
+       externalFacts := limitationTargetModel.reading.externalFacts ++
+         ["票面金额、已支付金额，是否因记载欠缺对该人失权。"] },
+    evalBillLifecycle⟩
+
+/-- 联动模型的主法源、对本票和见票即付汇票的范围说明，以及司法解释的前手限定。
+    两个第 17 条分属不同文件，须同时核对法源、版次、条号与款号。 -/
+theorem art18_target_sources :
+    (legacyLifecycleModel.reading.source :: legacyLifecycleModel.supporting).map (·.provision) =
+      [⟨.registered "cn_03_009", "2004-08-28", .ordinary 18, "1"⟩,
+       ⟨.registered "cn_03_009", "2004-08-28", .ordinary 17, "1"⟩,
+       ⟨.pending "spc-bill-disputes-2020" "最高人民法院关于审理票据纠纷案件若干问题的规定",
+         "2021-01-01", .ordinary 17, "1"⟩,
+       ⟨.registered "cn_03_009", "2004-08-28", .ordinary 40, "3"⟩,
+       ⟨.registered "cn_03_009", "2004-08-28", .ordinary 73, "1"⟩] := by
+  decide +kernel
 
 /-! ## 四、全称定理、守恒定理与具体算例（第 17–18 条） -/
+
+/-- 第 17 条五类期间与三种被请求人的对应。角色是同一票据上已查明的身份。
+    对见票即付汇票，只有另已查明承兑人时才可输入该角色。本票没有这一身份。 -/
+theorem legacy_target_iff (category : BillRightCategory) (role : RestitutionTargetRole) :
+    limitationReachesTarget category role = true ↔
+      (role = .drawer ∧ (category = .drawerOrAcceptorMaturity ∨
+        category = .sightDraftOrNoteIssue ∨ category = .checkDrawerIssue)) ∨
+      (role = .acceptor ∧ (category = .drawerOrAcceptorMaturity ∨
+        category = .sightDraftOrNoteIssue)) := by
+  cases category <;> cases role <;> decide +kernel
+
+/-- 所选期限与该人不符，也未确认因记载欠缺对其失权。
+    不能从另一项权利的时效推出该人的返还义务。 -/
+theorem legacy_unrelated (lim : BillLimitationInput) (role : RestitutionTargetRole)
+    (hrole : role = .drawer ∨ role = .acceptor)
+    (hm : limitationReachesTarget lim.category role = false)
+    (face : Option Nat) (paid : Nat) :
+    evalBillLifecycle lim face paid role false = none := by
+  rcases hrole with rfl | rfl <;> cases h : evalBillLimitation lim <;>
+    simp [evalBillLifecycle, h, hm]
+
+/-- 对前手的两种期间都不能证明对出票人、承兑人失权，覆盖起算日未知和任意日序。 -/
+theorem legacy_prior_periods (start exercise face : Option Nat) (paid : Nat)
+    (role : RestitutionTargetRole) (hr : role = .drawer ∨ role = .acceptor) :
+    evalBillLifecycle ⟨.recourseAgainstPrior, start, exercise⟩ face paid role false = none ∧
+    evalBillLifecycle ⟨.reRecourseAgainstPrior, start, exercise⟩ face paid role false = none := by
+  constructor <;> apply legacy_unrelated _ _ hr <;> rcases hr with rfl | rfl <;> rfl
+
+/-- 原入口联动计算的缺项。不得把缺失的日期或金额静默换算为零。 -/
+theorem legacy_absent (lim : BillLimitationInput) (face : Option Nat) (paid : Nat)
+    (role : RestitutionTargetRole) (defect : Bool)
+    (h : lim.startDay = none ∨ lim.exerciseDay = none ∨ face = none) :
+    evalBillLifecycle lim face paid role defect = none := by
+  rcases h with h | h | rfl
+  · simp [evalBillLifecycle, evalBillLimitation, h]
+  · cases hs : lim.startDay <;> simp [evalBillLifecycle, evalBillLimitation, hs, h]
+  · cases he : evalBillLimitation lim <;> simp [evalBillLifecycle, he, evalRestitutionClaim]
+
+/-- 一项期间已有结果时，返还请求的全部条件。记载欠缺位表示已因该事由对该人失权。
+    覆盖未付、付清、超付及三种时效状态。 -/
+theorem legacy_claim_iff {lim : BillLimitationInput} {state : BillLimitationStatus}
+    (hstate : evalBillLimitation lim = some state)
+    (face paid amount : Nat) (role : RestitutionTargetRole) (defect : Bool) :
+    evalBillLifecycle lim (some face) paid role defect =
+      some (state, .civilRestitutionClaim amount) ↔
+      (role = .drawer ∨ role = .acceptor) ∧
+      (defect = true ∨
+        (limitationReachesTarget lim.category role = true ∧ state = .extinguishedByLimitation)) ∧
+      paid < face ∧ amount = face - paid := by
+  by_cases h : paid < face
+  · have hn := Nat.ne_of_gt (Nat.sub_pos_of_lt h)
+    cases role <;> cases defect <;> cases state <;>
+      simp [evalBillLifecycle, hstate, evalRestitutionClaim, unpaidBillAmountFen, h, hn, beq_iff_eq]
+    all_goals first | exact eq_comm | exact fun _ => eq_comm
+  · have hz := Nat.sub_eq_zero_of_le (Nat.le_of_not_gt h)
+    cases role <;> cases defect <;> cases state <;>
+      simp [evalBillLifecycle, hstate, evalRestitutionClaim, unpaidBillAmountFen, h, hz]
+    all_goals split <;> simp_all
+
+/-- 同日拒付和到期。第 181 日追索日数已过，对出票人仍在两年近似期内。
+    第 730 日与第 731 日分列，使用相同未付余额。 -/
+theorem legacy_respondent_example :
+    let right := fun category d => evalBillLifecycle ⟨category, some 0, some d⟩
+      (some 10000) 4000 .drawer false
+    evalBillLimitation ⟨.recourseAgainstPrior, some 0, some 181⟩ =
+      some .extinguishedByLimitation ∧
+    right .recourseAgainstPrior 181 = none ∧
+    right .drawerOrAcceptorMaturity 181 = some (.activeWithinPeriod, .billRightStillActive) ∧
+    right .drawerOrAcceptorMaturity 730 = some (.activeWithinPeriod, .billRightStillActive) ∧
+    right .drawerOrAcceptorMaturity 731 =
+      some (.extinguishedByLimitation, .civilRestitutionClaim 6000) := by decide
+
+/-- 同一前手期间无法补证出票人失权。另有记载欠缺导致对该人失权时才另核。
+    已付清和其他前手仍被排除。 -/
+theorem legacy_independent_loss :
+    let examine := evalBillLifecycle ⟨.reRecourseAgainstPrior, some 0, some 91⟩ (some 10000)
+    examine 4000 .drawer false = none ∧
+    examine 4000 .drawer true = some (.extinguishedByLimitation, .civilRestitutionClaim 6000) ∧
+    examine 10000 .drawer true = some (.extinguishedByLimitation, .noUnpaidAmount) ∧
+    examine 4000 .otherPriorParty true = some (.extinguishedByLimitation, .ineligibleTarget) := by decide
 
 /-- 第 17 条：四项五档法定情形总数守恒为 5，且月数与平年整日近似严格对应。 -/
 theorem art17_five_categories_months_and_days :
@@ -244,7 +455,7 @@ theorem art17_five_categories_months_and_days :
     limitationDaysApprox .reRecourseAgainstPrior = 90 := by
   decide
 
-/-- 第 17 条：五档票据权利时效呈现递减序关系（2 年 > 6 个月 > 3 个月）。 -/
+/-- 第 17 条：五档票据权利时效对应三种时长（2 年 > 6 个月 > 3 个月）。 -/
 theorem art17_limitation_hierarchy :
     limitationMonths .reRecourseAgainstPrior < limitationMonths .recourseAgainstPrior ∧
     limitationMonths .recourseAgainstPrior = limitationMonths .checkDrawerIssue ∧
@@ -419,7 +630,7 @@ theorem art18_restitution_concrete :
   decide
 
 /-- Main.lean 演示输出入口：展示《票据法》第 17–18 条票据权利时效与利益返还算例。 -/
-def demoOutput : IO Unit := do
+@[legal_auxiliary "终端输出历史算例，不产生独立的法律判断"] def demoOutput : IO Unit := do
   let day830 := evalBillLifecycle
     { category := .drawerOrAcceptorMaturity, startDay := some 100, exerciseDay := some 830 }
     (some 10000000) 4000000 .acceptor false
