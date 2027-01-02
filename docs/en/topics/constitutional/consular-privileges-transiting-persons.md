@@ -17,7 +17,7 @@ Article 23 of the Regulations provides that two categories of persons enjoy nece
 
 ## Examples and boundaries
 
-- Holds if either item holds; negated if both negated; undetermined when partly undetermined.
+- Holds if either item holds; negated if both are negated; undetermined if neither holds and at least one is undetermined.
 
 ## Questions for legal review
 
