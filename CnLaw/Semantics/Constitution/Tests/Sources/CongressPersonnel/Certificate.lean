@@ -32,51 +32,11 @@ theorem selectionData_agrees_with_selected_source :
   selection_from_parts (selectionPlanAt? .amended2018) expectedSelected
     selectionPrefixPoints.1 selectionRowsExact
 
--- The six removal points remain one independent certificate. The same
--- generic finite proof applies to the governing actor, action and modality
--- in the removal header and to the complete removal roster.
-private theorem removalChecked :
-    checkPointPlan (removalPlanAt? .amended2018) RemovalPlan.header
-      (fun plan => plan.roster.read) (List.range expectedRemoved.addresses.length)
-      expectedRemoved.header expectedRemoval = true := by decide +kernel
-
-private theorem removalPoints :
-    (removalPlanAt? .amended2018).map RemovalPlan.header = some expectedRemoved.header ∧
-      ∀ i ∈ List.range expectedRemoved.addresses.length,
-        (removalPlanAt? .amended2018).bind (fun plan => plan.roster.read i) =
-          some (expectedRemoval i) :=
-  checkPointPlan_sound (removalPlanAt? .amended2018) RemovalPlan.header
-    (fun plan => plan.roster.read) (List.range expectedRemoved.addresses.length)
-    expectedRemoved.header expectedRemoval removalChecked
-
--- Transport map/bind over an arbitrary plan. Do not unfold the concrete
--- registered source simply to identify the same point projection.
-private theorem removalPointTransport (p : Option RemovalPlan) (i : Nat)
-    (row : List (CnLaw.Semantics.Constitution.Personnel.Power))
-    (checked : p.bind (fun plan => plan.roster.read i) = some row) :
-    ((p.map RemovalPlan.roster).bind (fun plan => plan.read i)) = some row := by
-  cases p <;> exact checked
-
-private theorem removalRowsExact :
-    (removalRosterAt? .amended2018).bind RosterPlan.rows = some expectedRemoved.rows := by
-  have header := removal_roster_header (removalPlanAt? .amended2018) expectedRemoved removalPoints.1
-  have points : ∀ i ∈ List.range expectedRemoved.addresses.length,
-      (removalRosterAt? .amended2018).bind (fun plan => plan.read i) =
-        some (expectedRemoval i) := by
-    intro i member
-    exact removalPointTransport (removalPlanAt? .amended2018) i
-      (expectedRemoval i) (removalPoints.2 i member)
-  have complete := collect_eq_of_roster_points (removalRosterAt? .amended2018)
-    RosterPlan.keys RosterPlan.read (List.range expectedRemoved.addresses.length) expectedRemoval
-    (RosterPlan.keys_of_header (removalRosterAt? .amended2018) expectedRemoved.header.roster header)
-    points
-  rw [removalExpectedRows] at complete
-  exact complete
-
+/-- One direct exact comparison of the existing complete six-item removal
+query. The original source, mode, actor, action, addresses and rows are all
+fields of the independent expected value. -/
 theorem removalData_agrees_with_selected_source :
-    removalAt? .amended2018 = some expectedRemoved :=
-  removal_from_parts (removalPlanAt? .amended2018) expectedRemoved
-    removalPoints.1 removalRowsExact
+    removalAt? .amended2018 = some expectedRemoved := by decide +kernel
 
 theorem currentSelectionRows_agree :
     Personnel.selectionItemRoutesFor .amended2018 = some (expectedSelected.rows.filter (!·.isEmpty)) := by
