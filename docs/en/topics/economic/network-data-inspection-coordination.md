@@ -1,6 +1,6 @@
 # Supervision Coordination and Duplicate-Inspection Boundaries under Article 52 of the Network Data Security Regulation
 
-[Chinese](../../../topics/economic/network-data-inspection-coordination.md) · [Lean model](../../../CnLaw/Semantics/Economic/NetworkData/InspectionCoordination.lean) · [Mapping shard](../../mapping/economic/network-data-inspection-coordination.md)
+[Chinese](../../../topics/economic/network-data-inspection-coordination.md) · [Lean model](../../../../CnLaw/Semantics/Economic/NetworkData/InspectionCoordination.lean) · [Mapping shard](../../mapping/economic/network-data-inspection-coordination.md)
 
 Article 52 of the Network Data Security Regulation (State Council Order No. 790, effective 1 January 2025) requires competent departments conducting network data security supervision inspections to strengthen coordination and communication, set reasonable inspection frequencies and methods, and avoid unnecessary or overlapping duplicate inspections. This topic checks the duty with three-valued `FactStatus`.
 
