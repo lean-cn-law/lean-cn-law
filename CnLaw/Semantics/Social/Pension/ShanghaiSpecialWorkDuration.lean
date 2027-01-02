@@ -62,7 +62,7 @@ theorem edition_and_path :
       v.corpusId == Generated.ShanghaiEnterprisePensionNotice.statute.id &&
       some v.firstDay == basis.effectiveDate &&
       v.ending.map Prod.fst == basis.endDate &&
-      v.ending.map Prod.snd == some .expired) = true := by decide
+      v.ending.map Prod.snd == some .expired) = true := by decide +kernel
 
 /-- Equivalently, the same combined total must cover every represented tier. -/
 theorem longest_standard (a b d : Nat) :
