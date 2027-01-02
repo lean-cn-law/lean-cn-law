@@ -16,7 +16,7 @@ Article 5 of the Red Cross Law provides that people's governments at all levels 
 
 ## Examples and boundaries
 
-- Holds when all three requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all three requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
