@@ -16,7 +16,7 @@ Article 19 of the Law on Assemblies, Processions and Demonstrations provides tha
 
 ## Examples and boundaries
 
-- Holds where lawfully held and either no illegal means or no disruption exists; negated where both exist; undetermined when the rest hold and some condition is undetermined.
+- Where lawfully held: both illegal means and disruption established → negated; either of them explicitly negated → established; neither negated and at least one undetermined → undetermined; lawfully held negated → negated.
 
 ## Questions for legal review
 
