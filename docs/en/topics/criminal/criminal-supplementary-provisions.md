@@ -19,7 +19,7 @@ Article 452 of the Criminal Law provides: 本法自1997年10月1日起施行。�
 
 ## Examples and boundaries
 
-- Conjunctive requirements in each paragraph: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Conjunctive requirements in each paragraph: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
