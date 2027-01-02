@@ -16,7 +16,7 @@ Article 2 of the Criminal Law provides: 中华人民共和国刑法的任务，�
 
 ## Examples and boundaries
 
-- Eight-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Eight-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
