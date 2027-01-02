@@ -20,7 +20,7 @@ Article 29 of the Law on Assemblies, Processions and Demonstrations refers five 
 
 ## Examples and boundaries
 
-- Holds when all conjunctive requirements in a paragraph hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all conjunctive requirements in a paragraph hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
