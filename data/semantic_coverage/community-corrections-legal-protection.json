@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "15",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.LegalProtection",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.LegalProtection.art15_protected_persons_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "15",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.LegalProtection",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.LegalProtection.art15_legal_protection_iff"
+  }
+]
