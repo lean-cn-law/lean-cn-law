@@ -17,7 +17,7 @@ Article 230 of the Criminal Law provides: violating the Import and Export Commod
 
 ## Examples and boundaries
 
-- Four-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Four-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Month bounds: 5 negated, 6 and 36 established, 37 negated.
 
 ## Questions for legal review
