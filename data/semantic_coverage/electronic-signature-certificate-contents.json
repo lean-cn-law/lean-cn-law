@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_019",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.CertificateContents",
+    "theorem": "CnLaw.Semantics.CivilCommercial.ElectronicSignature.CertificateContents.art21_certificate_accuracy_iff"
+  }
+]
