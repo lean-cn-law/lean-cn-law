@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_010",
+    "article": "29",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ReinsuranceProhibitions",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ReinsuranceProhibitions.art29_reinsurer_premium_demand_iff"
+  }
+]
