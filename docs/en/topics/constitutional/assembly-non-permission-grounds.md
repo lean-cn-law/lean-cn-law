@@ -16,7 +16,7 @@ Article 12 of the Law on Assemblies, Processions and Demonstrations lists four g
 
 ## Examples and boundaries
 
-- Holds when application holds and any ground holds; negated when no application or all four grounds are negated; undetermined when partly undetermined.
+- Holds when application holds and any ground holds; negated when no application or all four grounds are negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
