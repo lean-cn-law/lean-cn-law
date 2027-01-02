@@ -18,7 +18,7 @@ Article 11 of the Regulations provides for consular courier nationality, certifi
 
 ## Examples and boundaries
 
-- Single-requirement models: established/negated/undetermined; conjunctive models hold when all requirements hold, negated when any is negated, undetermined when partly undetermined.
+- Single-requirement models: established/negated/undetermined; conjunctive models hold when all requirements hold, negated when any is negated, undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
