@@ -1,0 +1,770 @@
+[
+  {
+    "law_id": "cn_07_025",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art2_atomic_energy_definition_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art2_atomic_energy_definition_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art2_atomic_energy_definition_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art2_atomic_energy_definition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art2_atomic_energy_definition_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_three_departments_authority_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_three_departments_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_three_departments_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_three_departments_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_three_departments_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_other_departments_authority_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_other_departments_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_other_departments_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_other_departments_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_other_departments_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_local_government_duty_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_local_government_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_local_government_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_local_government_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art5_local_government_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_information_disclosure_duty_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_information_disclosure_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_information_disclosure_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_information_disclosure_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_information_disclosure_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_public_participation_duty_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_public_participation_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_public_participation_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_public_participation_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_public_participation_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_secrecy_exemption_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_secrecy_exemption_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_secrecy_exemption_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_secrecy_exemption_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_secrecy_exemption_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_disclosure_and_participation_two_components_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_disclosure_and_participation_two_components_components_distinct"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_disclosure_and_participation_two_components_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art7_disclosure_and_participation_two_components_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art9_treaty_obligations_duty_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art9_treaty_obligations_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art9_treaty_obligations_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art9_treaty_obligations_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art9_treaty_obligations_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art11_commendation_reward_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art11_commendation_reward_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art11_commendation_reward_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art11_commendation_reward_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art11_commendation_reward_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art12_professional_ethics_duty_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art12_professional_ethics_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art12_professional_ethics_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art12_professional_ethics_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art12_professional_ethics_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art15_special_plan_coordination_duty_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art15_special_plan_coordination_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art15_special_plan_coordination_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art15_special_plan_coordination_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art15_special_plan_coordination_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art19_fuel_cycle_definition_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art19_fuel_cycle_definition_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art19_fuel_cycle_definition_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art19_fuel_cycle_definition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art19_fuel_cycle_definition_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art20_fuel_cycle_plan_authority_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art20_fuel_cycle_plan_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art20_fuel_cycle_plan_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art20_fuel_cycle_plan_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art20_fuel_cycle_plan_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art26_capital_market_permission_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art26_capital_market_permission_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art26_capital_market_permission_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art26_capital_market_permission_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art26_capital_market_permission_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_nuclear_power_management_authority_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_nuclear_power_management_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_nuclear_power_management_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_nuclear_power_management_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_nuclear_power_management_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_plan_approval_procedure_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_plan_approval_procedure_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_plan_approval_procedure_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_plan_approval_procedure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_plan_approval_procedure_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_plant_project_approval_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_plant_project_approval_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_plant_project_approval_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_plant_project_approval_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_plant_project_approval_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_nuclear_power_two_components_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_nuclear_power_two_components_components_distinct"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_nuclear_power_two_components_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art28_nuclear_power_two_components_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art30_reactor_compliance_duty_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art30_reactor_compliance_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art30_reactor_compliance_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art30_reactor_compliance_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art30_reactor_compliance_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art31_decommissioning_cost_duty_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art31_decommissioning_cost_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art31_decommissioning_cost_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art31_decommissioning_cost_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art31_decommissioning_cost_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art31_nonprofit_cost_fiscal_duty_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art31_nonprofit_cost_fiscal_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art31_nonprofit_cost_fiscal_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art31_nonprofit_cost_fiscal_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art31_nonprofit_cost_fiscal_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art33_nuclear_tech_supervision_authority_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art33_nuclear_tech_supervision_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art33_nuclear_tech_supervision_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art33_nuclear_tech_supervision_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art33_nuclear_tech_supervision_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art34_guidance_authority_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art34_guidance_authority_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art34_guidance_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art34_guidance_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art34_guidance_authority_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art34_local_measures_duty_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art34_local_measures_duty_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art34_local_measures_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art34_local_measures_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art34_local_measures_duty_provision_article"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art35_source_classification_procedure_states"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art35_source_classification_procedure_established_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art35_source_classification_procedure_negated_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art35_source_classification_procedure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.GeneralPrinciplesAndFuelCycle.art35_source_classification_procedure_provision_article"
+  }
+]
