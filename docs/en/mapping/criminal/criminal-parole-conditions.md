@@ -1,0 +1,19 @@
+## Criminal Law Art. 81: conditions for and prohibitions on parole
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 81: offenders sentenced to fixed-term imprisonment who have executed half or more of the original term, or offenders sentenced to life imprisonment who have actually executed thirteen years or more, who conscientiously observe prison regulations, accept education and reform, and show true repentance and no danger of reoffending, may be granted parole. In special circumstances, with approval by the Supreme People's Court, the execution-term limits may be waived. Parole shall not be granted to recidivists or offenders sentenced to ten years or more or life imprisonment for intentional homicide, rape, robbery, kidnapping, arson, explosion, dissemination of dangerous substances, or organized violent crimes. When deciding parole, the impact on the community of residence shall be considered.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ParoleConditionsCrime` · namespace `CnLaw.Semantics.CriminalParoleConditions`. Distinct from the existing general-part modules; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 81 para. 1 (fixed-term execution threshold) | Half or more of the original term ↔ 2 × executed ≥ original term (months). | `art81_fixed_term_execution_threshold_iff`, `art81_fixed_term_execution_threshold_negated_iff`, `art81_fixed_term_execution_threshold_edges` |
+| Article 81 para. 1 (life execution threshold) | Thirteen years or more actually executed ↔ actual executed months ≥ 156 (13 × 12). | `art81_life_execution_threshold_iff`, `art81_life_execution_threshold_negated_iff`, `art81_life_execution_threshold_edges` |
+| Article 81 para. 2 (parole exclusion) | Recidivist ∨ sentenced to ten years or more or life imprisonment for intentional homicide, rape, robbery, kidnapping, arson, explosion, dissemination of dangerous substances, or organized violent crimes → parole not granted. | `art81_parole_exclusion_iff`, `art81_parole_exclusion_negated_iff`, `art81_parole_exclusion_edges` |
+
+**Outside this module.** “Conscientiously observe prison regulations, accept education and reform, show true repentance and no danger of reoffending”, Supreme People's Court approval in special circumstances, impact on the community of residence; the assessment of “recidivist” and “sentenced to ten years or more or life imprisonment for listed violent crimes”; surrender, meritorious service, combined punishment; sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The two execution thresholds in para. 1 are numeric in months (2 × executed ≥ original term; ≥ 156 months); the para. 2 exclusion is an or requirement. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ParoleConditionsCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ParoleConditionsCrime.lean --check-downstream` (18 candidates: 18 valid, 0 invalid; killed 18/18, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第081条.md`; national coverage entries are in [`data/semantic_coverage/criminal-parole-conditions.json`](../../../../data/semantic_coverage/criminal-parole-conditions.json).

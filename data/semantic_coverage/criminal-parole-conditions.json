@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "81", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ParoleConditionsCrime", "theorem": "CnLaw.Semantics.CriminalParoleConditions.art81_fixed_term_execution_threshold_iff"},
+  {"law_id": "cn_08_001", "article": "81", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ParoleConditionsCrime", "theorem": "CnLaw.Semantics.CriminalParoleConditions.art81_life_execution_threshold_iff"},
+  {"law_id": "cn_08_001", "article": "81", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ParoleConditionsCrime", "theorem": "CnLaw.Semantics.CriminalParoleConditions.art81_parole_exclusion_iff"}
+]
