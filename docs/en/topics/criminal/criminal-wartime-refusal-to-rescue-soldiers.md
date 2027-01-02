@@ -18,7 +18,7 @@ Article 445 of the Criminal Law provides: in wartime, while holding a medical tr
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Exclusivity: when elements are established and aggravating circumstances are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–60 tier, 5 negated, 6 and 60 established, 61 negated; in the 60–120 tier, 59 negated, 60 and 120 established, 121 negated.
 
