@@ -16,7 +16,7 @@ Article 19 of the Regulations provides that self-use firearms and ammunition car
 
 ## Examples and boundaries
 
-- Holds when all three requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all three requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
