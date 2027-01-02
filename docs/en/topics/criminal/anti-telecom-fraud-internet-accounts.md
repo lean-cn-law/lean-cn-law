@@ -17,7 +17,7 @@ Article 22 of the Anti-Telecom and Online Fraud Law provides: 互联网服务提
 
 ## Examples and boundaries
 
-- Four-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Four-way conjunctions: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
