@@ -47,36 +47,46 @@ theorem removalKeysData : List.range expectedRemoved.addresses.length = [0, 1, 2
 theorem removalExpectedRows :
     (List.range expectedRemoved.addresses.length).map expectedRemoval = expectedRemoved.rows := by decide
 
-/-- A bounded group of actual selected points. The same complete source
-header is checked in every independent group; each requested point must
-return its exact present row, including any explicitly empty row. This
-proof input has no role in production selection. -/
+/-- One ordinary first-order projection of the actual selected plan. Keep
+each queried Option in the exact source order, including absent rows;
+the independent expected input requires each to be present. -/
+def pointPlanProjection {Plan Header Key Row : Type}
+    (selected : Option Plan) (header : Plan → Header) (read : Plan → Key → Option Row)
+    (keys : List Key) : Option (Header × List (Option Row)) :=
+  selected.map fun plan => (header plan,keys.map (read plan))
+
+/-- One checked batch equality, rather than a Boolean comparison for
+every point. Missing selected plans or rows still fail. -/
 def checkPointPlan {Plan Header Key Row : Type} [DecidableEq Header] [DecidableEq Row]
     (selected : Option Plan) (header : Plan → Header) (read : Plan → Key → Option Row)
     (keys : List Key) (expectedHeader : Header) (expected : Key → Row) : Bool :=
-  match selected with
-  | none => false
-  | some plan => decide (header plan = expectedHeader) &&
-      keys.all (fun key => decide (read plan key = some (expected key)))
+  decide (pointPlanProjection selected header read keys =
+    some (expectedHeader,keys.map (fun key => some (expected key))))
 
-/-- Interpret a finite certificate for an arbitrary plan and keys. The
-existing complete-roster composition theorem will enforce full coverage;
-this theorem establishes exactly the requested point equalities. -/
+/-- Transport the existing exact packet to its original point queries
+without normalizing any concrete source, registry or read a second time. -/
 theorem checkPointPlan_sound {Plan Header Key Row : Type} [DecidableEq Header] [DecidableEq Row]
     (selected : Option Plan) (header : Plan → Header) (read : Plan → Key → Option Row)
     (keys : List Key) (expectedHeader : Header) (expected : Key → Row)
     (checked : checkPointPlan selected header read keys expectedHeader expected = true) :
     selected.map header = some expectedHeader ∧
       ∀ key ∈ keys, selected.bind (fun p => read p key) = some (expected key) := by
+  have packet : pointPlanProjection selected header read keys =
+      some (expectedHeader,keys.map (fun key => some (expected key))) :=
+    of_decide_eq_true checked
   cases selected with
-  | none => cases checked
+  | none => cases packet
   | some plan =>
-    have parts : (decide (header plan = expectedHeader) &&
-        keys.all (fun key => decide (read plan key = some (expected key)))) = true := checked
-    have both := Bool.and_eq_true_iff.mp parts
-    refine ⟨congrArg some (of_decide_eq_true both.1), ?_⟩
+    have exactHeaderRows : (header plan,keys.map (read plan)) =
+        (expectedHeader,keys.map (fun key => some (expected key))) :=
+      Option.some.inj packet
+    have rows := congrArg Prod.snd exactHeaderRows
+    refine ⟨congrArg some (congrArg Prod.fst exactHeaderRows), ?_⟩
     intro key member
-    exact of_decide_eq_true (List.all_eq_true.mp both.2 key member)
+    obtain ⟨i,hit⟩ := List.mem_iff_getElem?.mp member
+    have atPoint := congrArg (fun values : List (Option Row) => values[i]?) rows
+    simp only [List.getElem?_map,hit,Option.map_some] at atPoint
+    exact Option.some.inj atPoint
 
 /-- Divide the verified independent roster solely for bounded proof evaluation.
 The choice of a midpoint has no bearing on legal position or meaning. -/
