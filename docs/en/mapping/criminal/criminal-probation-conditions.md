@@ -1,0 +1,20 @@
+## Criminal Law Art. 72: conditions for probation
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 72: for offenders sentenced to criminal detention or fixed-term imprisonment of up to three years who simultaneously meet the following conditions, probation may be granted; for offenders among them under eighteen, pregnant women, and persons aged seventy-five or over, probation shall be granted: (1) the circumstances of the crime are relatively minor; (2) the offender shows repentance; (3) there is no risk of reoffending; (4) granting probation will have no major adverse impact on the community where the offender lives. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ProbationConditionsCrime` · namespace `CnLaw.Semantics.CriminalProbationConditions`. Distinct from the existing general-part modules; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 72 para. 1 (conditions) | Sentenced to detention or up to three years ∧ minor circumstances ∧ shows remorse ∧ no reoffense risk ∧ no major community impact → probation conditions satisfied. | `art72_conditions_iff`, `art72_conditions_negated_iff`, `art72_conditions_edges` |
+| Article 72 para. 1 (may/shall tiers) | Conditions satisfied ∧ not among the three categories → probation may be granted; conditions satisfied ∧ under eighteen, pregnant woman or aged seventy-five or over → probation shall be granted; the tiers are exclusive. | `art72_disposition_tiers_iff`, `art72_disposition_tiers_negated_iff`, `art72_disposition_tiers_exclusive`, `art72_disposition_tiers_edges` |
+| Article 72 para. 1 “up to three years” range | Fixed-term months must be between 6 and 36 (inclusive; Article 45 six-month floor; Article 99 inclusive); criminal detention is outside the numeric domain of this model. | `art72_sentence_range_iff`, `art72_sentence_range_negated_iff`, `art72_sentence_range_edges` |
+| Article 72 para. 1 age thresholds | Under eighteen ↔ age < 18; aged seventy-five or over ↔ age ≥ 75; the two are exclusive (“pregnant women” is outside the age thresholds of this model). | `art72_age_thresholds_iff`, `art72_age_thresholds_negated_iff`, `art72_age_thresholds_exclusive`, `art72_age_thresholds_edges` |
+
+**Outside this module.** The assessment of “minor circumstances”, “shows repentance”, “no risk of reoffending”, “no major adverse impact on the community” and “pregnant woman”; Article 74 exclusions (recidivists and principal offenders of criminal groups), Article 73 probation period, para. 2 prohibitions, para. 3 accessory penalties, revocation of probation and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The conditions in Article 72 para. 1 are a five-way conjunction; the dispositions are “probation may be granted” and “probation shall be granted” (mutually exclusive); “up to three years” is numeric 6–36 months; the age thresholds are numeric <18 and ≥75. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ProbationConditionsCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ProbationConditionsCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第072条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-probation-conditions.json`](../../../../data/semantic_coverage/criminal-probation-conditions.json).
