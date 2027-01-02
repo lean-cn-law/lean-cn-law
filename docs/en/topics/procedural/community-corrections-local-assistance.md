@@ -17,7 +17,7 @@ Article 12 of the Community Corrections Law provides: 居民委员会、村民�
 
 ## Examples and boundaries
 
-- Each paragraph is a three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Each paragraph is a three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
