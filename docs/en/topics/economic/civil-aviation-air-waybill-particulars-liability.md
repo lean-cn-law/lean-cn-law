@@ -19,7 +19,7 @@ Article 121 of the Civil Aviation Law makes the consignor responsible for the ac
 ## Examples and boundaries
 
 - Paragraph 1 has a single requirement: established / negated / undetermined.
-- Paragraphs 2 and 3 hold when both requirements hold; they are negated when either is negated; they are undetermined when partly undetermined.
+- Paragraphs 2 and 3 hold when both requirements hold; they are negated when either is negated; they are undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
