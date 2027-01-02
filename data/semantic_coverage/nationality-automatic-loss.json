@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_005",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.PublicOffice.NationalityAutomaticLoss",
+    "theorem": "CnLaw.Semantics.Constitutional.PublicOffice.NationalityAutomaticLoss.art9_nationality_automatic_loss_iff"
+  }
+]
