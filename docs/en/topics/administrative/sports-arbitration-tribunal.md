@@ -16,7 +16,7 @@ Article 94 of the Sports Law provides: 体育仲裁委员会裁决体育纠纷�
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
