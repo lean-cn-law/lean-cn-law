@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "184", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialBriberyReferralCrime", "theorem": "CnLaw.Semantics.CriminalFinancialBriberyReferral.art184_elements_iff"},
+  {"law_id": "cn_08_001", "article": "184", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialBriberyReferralCrime", "theorem": "CnLaw.Semantics.CriminalFinancialBriberyReferral.art184_paragraph_two_elements_iff"}
+]
