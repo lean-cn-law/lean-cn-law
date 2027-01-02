@@ -1,0 +1,806 @@
+[
+  {
+    "law_id": "cn_04_043",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art60_superior_supervision_and_correction_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art60_superior_supervision_and_correction_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art60_superior_supervision_and_correction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art60_superior_supervision_and_correction_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_supervision_system_and_record_review_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_supervision_system_and_record_review_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_supervision_system_and_record_review_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_supervision_system_and_record_review_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_inspection_record_and_public_access_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_inspection_record_and_public_access_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_inspection_record_and_public_access_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_inspection_record_and_public_access_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_archive_system_interconnection_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_archive_system_interconnection_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_archive_system_interconnection_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_archive_system_interconnection_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art61_archive_system_interconnection_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art62_inspection_powers_and_licensee_duty_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art62_inspection_powers_and_licensee_duty_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art62_inspection_powers_and_licensee_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art62_inspection_powers_and_licensee_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art62_periodic_inspection_and_certificate_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art62_periodic_inspection_and_certificate_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art62_periodic_inspection_and_certificate_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art62_periodic_inspection_and_certificate_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art63_supervision_prohibitions_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art63_supervision_prohibitions_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art63_supervision_prohibitions_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art63_supervision_prohibitions_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art64_cross_region_violation_notification_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art64_cross_region_violation_notification_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art64_cross_region_violation_notification_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art64_cross_region_violation_notification_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art64_cross_region_violation_notification_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art65_report_right_and_handling_duty_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art65_report_right_and_handling_duty_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art65_report_right_and_handling_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art65_report_right_and_handling_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art66_resource_obligation_remedy_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art66_resource_obligation_remedy_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art66_resource_obligation_remedy_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art66_resource_obligation_remedy_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art67_universal_service_and_closure_bar_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art67_universal_service_and_closure_bar_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art67_universal_service_and_closure_bar_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art67_universal_service_and_closure_bar_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art67_obligation_enforcement_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art67_obligation_enforcement_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art67_obligation_enforcement_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art67_obligation_enforcement_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art67_obligation_enforcement_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art68_self_inspection_system_duty_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art68_self_inspection_system_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art68_self_inspection_system_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art68_self_inspection_system_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art68_self_inspection_system_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art68_safety_hazard_orders_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art68_safety_hazard_orders_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art68_safety_hazard_orders_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art68_safety_hazard_orders_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_discretionary_revocation_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_discretionary_revocation_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_discretionary_revocation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_discretionary_revocation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_discretionary_revocation_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_fraudulent_acquisition_revocation_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_fraudulent_acquisition_revocation_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_fraudulent_acquisition_revocation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_fraudulent_acquisition_revocation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_fraudulent_acquisition_revocation_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_public_interest_no_revocation_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_public_interest_no_revocation_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_public_interest_no_revocation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_public_interest_no_revocation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_public_interest_no_revocation_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_compensation_and_benefit_protection_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_compensation_and_benefit_protection_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_compensation_and_benefit_protection_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art69_compensation_and_benefit_protection_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art70_cancellation_duty_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art70_cancellation_duty_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art70_cancellation_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art70_cancellation_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art70_cancellation_duty_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art71_unlawful_setting_correction_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art71_unlawful_setting_correction_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art71_unlawful_setting_correction_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art71_unlawful_setting_correction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art71_unlawful_setting_correction_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art72_correction_and_discipline_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art72_correction_and_discipline_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art72_correction_and_discipline_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art72_correction_and_discipline_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art73_staff_bribery_liability_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art73_staff_bribery_liability_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art73_staff_bribery_liability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art73_staff_bribery_liability_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art74_unlawful_implementation_liability_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art74_unlawful_implementation_liability_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art74_unlawful_implementation_liability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art74_unlawful_implementation_liability_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art75_illegal_fee_refund_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art75_illegal_fee_refund_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art75_illegal_fee_refund_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art75_illegal_fee_refund_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art75_fee_misappropriation_recovery_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art75_fee_misappropriation_recovery_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art75_fee_misappropriation_recovery_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art75_fee_misappropriation_recovery_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art76_state_compensation_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art76_state_compensation_established_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art76_state_compensation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art76_state_compensation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art76_state_compensation_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art77_supervision_failure_liability_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art77_supervision_failure_liability_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art77_supervision_failure_liability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art77_supervision_failure_liability_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art78_false_application_bar_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art78_false_application_bar_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art78_false_application_bar_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art78_false_application_bar_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art79_fraudulent_license_sanctions_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art79_fraudulent_license_sanctions_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art79_fraudulent_license_sanctions_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art79_fraudulent_license_sanctions_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art80_licensee_violation_sanctions_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art80_licensee_violation_sanctions_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art80_licensee_violation_sanctions_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art80_licensee_violation_sanctions_provision_article"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art81_unlicensed_activity_sanctions_states"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art81_unlicensed_activity_sanctions_components_distinct"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art81_unlicensed_activity_sanctions_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Licensing.SupervisionAndLiability.art81_unlicensed_activity_sanctions_provision_article"
+  }
+]
