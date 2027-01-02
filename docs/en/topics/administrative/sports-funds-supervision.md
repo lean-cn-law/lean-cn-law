@@ -16,7 +16,7 @@ Article 79 of the Sports Law provides: 国家有关部门应当加强对体育�
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
