@@ -16,7 +16,7 @@ Article 22 of the People's Mediation Law requires mediators to adopt multiple me
 
 ## Examples and boundaries
 
-- Holds when all six hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all six hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
