@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "79", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommutationProcedureCrime", "theorem": "CnLaw.Semantics.CriminalCommutationProcedure.art79_commutation_procedure_iff"},
+  {"law_id": "cn_08_001", "article": "79", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.CommutationProcedureCrime", "theorem": "CnLaw.Semantics.CriminalCommutationProcedure.art79_legal_procedure_requirement_iff"}
+]
