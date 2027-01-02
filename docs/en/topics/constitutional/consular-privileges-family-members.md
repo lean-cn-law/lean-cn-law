@@ -18,7 +18,7 @@ Article 21 of the Regulations provides that spouses and minor children living wi
 
 ## Examples and boundaries
 
-- Holds where family relation and non-excluded status hold; negated where excluded status or no family relation; undetermined when partly undetermined.
+- Holds where family relation and non-excluded status hold; negated where excluded status or no family relation; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
