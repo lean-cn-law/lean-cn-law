@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.ExecutionPlace",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.ExecutionPlace.art17_execution_place_duty_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.ExecutionPlace",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.ExecutionPlace.art17_residence_rules_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.ExecutionPlace",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.ExecutionPlace.art17_residual_determination_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.ExecutionPlace",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.ExecutionPlace.art17_decision_authority_scope_iff"
+  }
+]
