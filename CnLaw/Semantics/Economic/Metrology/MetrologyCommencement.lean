@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -57,5 +58,28 @@ example :
         art34MetrologyCommencement.reading.source.provision.paragraph)].map
         (fun p => (p.1, p.2)) =
       [(34, "1")] := rfl
+
+@[legal_model, legal_non_action] inductive MetrologyCommencementClause where
+  | effectiveOn1986Jul1
+  deriving DecidableEq, Repr
+
+@[legal_model] def art34ClauseModel : LegalModel (List MetrologyCommencementClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_005", "2018-10-26"⟩ (.ordinary 34) "1"
+    "本法自1986年7月1日起施行。").literalModel
+    "第34条规定本法自1986年7月1日起施行。"
+    "仅核对第34条施行日期及原文逐字映射，不扩展施行衔接判断。"
+    [.effectiveOn1986Jul1]
+
+@[legal_model] def art34ClauseMapping : LegalModel.EnumerationMapping art34ClauseModel :=
+  art34ClauseModel.mapSingleExplicit
+    "本法自1986年7月1日起施行"
+    [.effectiveOn1986Jul1]
+
+@[norm_projection] def art34ClauseProjection : LegalModel.EnumerationProjection art34ClauseModel :=
+  art34ClauseMapping.statement .effect "本法"
+    (decode := art34ClauseMapping.decodeExact
+      "自1986年7月1日起施行"
+      "本法自1986年7月1日起施行")
+    (proceduralTiming := some "1986年7月1日")
 
 end CnLaw.Semantics.Economic.Metrology.MetrologyCommencement
