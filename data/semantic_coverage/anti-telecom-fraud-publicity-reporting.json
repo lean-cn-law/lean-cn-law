@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "30",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PublicityReporting",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PublicityReporting.art30_operator_publicity_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "30",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PublicityReporting",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PublicityReporting.art30_media_education_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "30",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PublicityReporting",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PublicityReporting.art30_reporting_iff"
+  }
+]
