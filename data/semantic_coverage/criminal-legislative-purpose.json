@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LegislativePurposeCrime",
+    "theorem": "CnLaw.Semantics.CriminalLegislativePurpose.art1_legislative_purpose_iff"
+  }
+]
