@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "25",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.CorrectionGroup",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.CorrectionGroup.art25_correction_group_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "25",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.CorrectionGroup",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.CorrectionGroup.art25_group_composition_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "25",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.CorrectionGroup",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.CorrectionGroup.art25_female_member_requirement_iff"
+  }
+]
