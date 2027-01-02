@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "444", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AbandoningWoundedSoldiersCrime", "theorem": "CnLaw.Semantics.CriminalAbandoningWoundedSoldiers.art444_elements_iff"},
+  {"law_id": "cn_08_001", "article": "444", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AbandoningWoundedSoldiersCrime", "theorem": "CnLaw.Semantics.CriminalAbandoningWoundedSoldiers.art444_fixed_term_bounds_iff"}
+]
