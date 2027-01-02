@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "14",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.StaffDiscipline",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.StaffDiscipline.art14_staff_discipline_iff"
+  }
+]
