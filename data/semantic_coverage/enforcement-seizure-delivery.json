@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_057",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureDelivery",
+    "theorem": "CnLaw.Semantics.EnforcementSeizureDelivery.absent_literal_deadlock"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureDelivery",
+    "theorem": "CnLaw.Semantics.EnforcementSeizureDelivery.no_absent_literal_completion"
+  }
+]
