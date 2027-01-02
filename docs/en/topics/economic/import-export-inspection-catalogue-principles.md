@@ -16,7 +16,7 @@ Article 4 of the Law provides that inspection follows five principles, and the n
 
 ## Examples and boundaries
 
-- Holds when all six hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all six hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
