@@ -17,7 +17,7 @@ Article 41 of the Community Corrections Law provides: 国家鼓励企业事业�
 
 ## Examples and boundaries
 
-- Two-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Two-way conjunctions: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
