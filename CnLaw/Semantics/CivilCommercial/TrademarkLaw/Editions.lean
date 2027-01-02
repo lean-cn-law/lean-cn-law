@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Edition
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -35,9 +36,9 @@ def v2019Edition : Edition.Version :=
    "5a5cd7c905482bfe8412875d892f4d838be83ae67b0ae691a5af87d5a667d05d", 20191101, none⟩
 
 /-- 《中华人民共和国商标法》（`cn_03_002`）全仓唯一集中版别家族。
-版别键 `2019-11-01` 与既有商标专题模块（转让许可、撤销无效等）保持一致。 -/
+版别键对齐权威通过版别 `2019-04-23`（2019 年 4 月 23 日第四次修正通过，2019 年 11 月 1 日起施行）。 -/
 @[legal_edition_family] def family : Edition.Family Revision :=
-  let r : Edition.Reference := ⟨v2019Edition.instrument, "2019-11-01"⟩
+  let r : Edition.Reference := ⟨v2019Edition.instrument, "2019-04-23"⟩
   ⟨r.instrument,
    [(.v2019, ⟨r, "中华人民共和国商标法"⟩)],
    by decide, by decide, by decide, by decide,
@@ -236,5 +237,155 @@ theorem fact_or_negated (a : FactStatus) : a.or .negated = a := by cases a <;> r
 
 @[legal_auxiliary "三值析取左单位元纯逻辑引理，仅作证明辅助"]
 theorem fact_negated_or (a : FactStatus) : FactStatus.or .negated a = a := by cases a <;> rfl
+
+/-! ## NormVerify 规范映射与结构化对照投影 -/
+
+section NormVerifyProjections
+
+open CnLaw.LawSource CnLaw.LegalModel
+
+/-- 本模块 NormVerify 逐款结构化对照切面枚举。 -/
+@[legal_model, legal_non_action] inductive EditionsNormClause where
+  | nvA1p1_0
+  | nvA2p1_0
+  | nvA2p2_0
+  | nvA72p1_0
+  | art73p1Reg1963MetaText
+  | nvA73p1_0
+  | nvA73p1_1
+  | nvA73p1_2
+  | nvA73p2_0
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvA1p1_0Model : LegalModel (List EditionsNormClause) :=
+  (family.source .v2019 (.ordinary 1) "1" "为了加强商标管理，保护商标专用权，促使生产、经营者保证商品和服务质量，维护商标信誉，以保障消费者和生产、经营者的利益，促进社会主义市场经济的发展，特制定本法。").literalModel
+    "第 1 条第 1 款 NormVerify 逐款结构化对照模型（i_0[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_0[0]。"
+    [.nvA1p1_0]
+
+@[legal_model] def nvA1p1_0Mapping : EnumerationMapping nvA1p1_0Model :=
+  nvA1p1_0Model.mapSingleExplicit "为了加强商标管理，保护商标专用权，促使生产、经营者保证商品和服务质量，维护商标信誉，以保障消费者和生产、经营者的利益，促进社会主义市场经济的发展，特制定本法。" [.nvA1p1_0]
+
+@[norm_projection] def nvA1p1_0Projection : EnumerationProjection nvA1p1_0Model :=
+  EnumerationProjection.statement .purpose "国家"
+    (nvA1p1_0Mapping.decodeExact "制定本法以加强商标管理，保护商标专用权，促使生产、经营者保证商品和服务质量，维护商标信誉，保障消费者和生产、经营者的利益，促进社会主义市场经济的发展" "为了加强商标管理，保护商标专用权，促使生产、经营者保证商品和服务质量，维护商标信誉，以保障消费者和生产、经营者的利益，促进社会主义市场经济的发展，特制定本法。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA2p1_0Model : LegalModel (List EditionsNormClause) :=
+  (family.source .v2019 (.ordinary 2) "1" "国务院工商行政管理部门商标局主管全国商标注册和管理的工作。").literalModel
+    "第 2 条第 1 款 NormVerify 逐款结构化对照模型（i_1[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_1[0]。"
+    [.nvA2p1_0]
+
+@[legal_model] def nvA2p1_0Mapping : EnumerationMapping nvA2p1_0Model :=
+  nvA2p1_0Model.mapSingleExplicit "国务院工商行政管理部门商标局主管全国商标注册和管理的工作。" [.nvA2p1_0]
+
+@[norm_projection] def nvA2p1_0Projection : EnumerationProjection nvA2p1_0Model :=
+  EnumerationProjection.statement .authority "国务院工商行政管理部门商标局"
+    (nvA2p1_0Mapping.decodeExact "主管全国商标注册和管理的工作" "国务院工商行政管理部门商标局主管全国商标注册和管理的工作。")
+    (territorialScope := some "全国")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA2p2_0Model : LegalModel (List EditionsNormClause) :=
+  (family.source .v2019 (.ordinary 2) "2" "国务院工商行政管理部门设立商标评审委员会，负责处理商标争议事宜。").literalModel
+    "第 2 条第 2 款 NormVerify 逐款结构化对照模型（i_2[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_2[0]。"
+    [.nvA2p2_0]
+
+@[legal_model] def nvA2p2_0Mapping : EnumerationMapping nvA2p2_0Model :=
+  nvA2p2_0Model.mapSingleExplicit "国务院工商行政管理部门设立商标评审委员会，负责处理商标争议事宜。" [.nvA2p2_0]
+
+@[norm_projection] def nvA2p2_0Projection : EnumerationProjection nvA2p2_0Model :=
+  EnumerationProjection.statement .authority "国务院工商行政管理部门设立的商标评审委员会"
+    (nvA2p2_0Mapping.decodeExact "负责处理商标争议事宜" "国务院工商行政管理部门设立商标评审委员会，负责处理商标争议事宜。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA72p1_0Model : LegalModel (List EditionsNormClause) :=
+  (family.source .v2019 (.ordinary 72) "1" "申请商标注册和办理其他商标事宜的，应当缴纳费用，具体收费标准另定。").literalModel
+    "第 72 条第 1 款 NormVerify 逐款结构化对照模型（i_132[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_132[0]。"
+    [.nvA72p1_0]
+
+@[legal_model] def nvA72p1_0Mapping : EnumerationMapping nvA72p1_0Model :=
+  nvA72p1_0Model.mapSingleExplicit "申请商标注册和办理其他商标事宜的，应当缴纳费用，具体收费标准另定。" [.nvA72p1_0]
+
+@[norm_projection] def nvA72p1_0Projection : EnumerationProjection nvA72p1_0Model :=
+  EnumerationProjection.statement .duty "申请商标注册和办理其他商标事宜的申请人"
+    (nvA72p1_0Mapping.decodeExact "缴纳费用" "申请商标注册和办理其他商标事宜的，应当缴纳费用，具体收费标准另定。")
+    (prerequisites := ["申请商标注册和办理其他商标事宜"])
+    (quantityConstraint := some "具体收费标准另定")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art73p1Reg1963MetaTextModel : LegalModel (List EditionsNormClause) :=
+  (family.source .v2019 (.ordinary 73) "1" "1963年4月10日国务院公布的").literalModel
+    "上游 i_133[1] 结构化字段遗漏 1963 年条例公布日期与机关限定，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art73p1Reg1963MetaText]
+
+@[legal_model] def art73p1Reg1963MetaTextMapping : EnumerationMapping art73p1Reg1963MetaTextModel :=
+  art73p1Reg1963MetaTextModel.mapSingleExplicit "1963年4月10日国务院公布的" [.art73p1Reg1963MetaText]
+
+@[legal_model] def nvA73p1_0Model : LegalModel (List EditionsNormClause) :=
+  (family.source .v2019 (.ordinary 73) "1" "本法自1983年3月1日起施行。").literalModel
+    "第 73 条第 1 款 NormVerify 逐款结构化对照模型（i_133[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_133[0]。"
+    [.nvA73p1_0]
+
+@[legal_model] def nvA73p1_0Mapping : EnumerationMapping nvA73p1_0Model :=
+  nvA73p1_0Model.mapSingleExplicit "本法自1983年3月1日起施行。" [.nvA73p1_0]
+
+@[norm_projection] def nvA73p1_0Projection : EnumerationProjection nvA73p1_0Model :=
+  EnumerationProjection.statement .effect "本法"
+    (nvA73p1_0Mapping.decodeExact "自1983年3月1日起施行" "本法自1983年3月1日起施行。")
+    (proceduralTiming := some "1983年3月1日")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA73p1_1Model : LegalModel (List EditionsNormClause) :=
+  (family.source .v2019 (.ordinary 73) "1" "1963年4月10日国务院公布的《商标管理条例》同时废止；").literalModel
+    "第 73 条第 1 款 NormVerify 逐款结构化对照模型（i_133[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_133[1]。"
+    [.nvA73p1_1]
+
+@[legal_model] def nvA73p1_1Mapping : EnumerationMapping nvA73p1_1Model :=
+  nvA73p1_1Model.mapSingleExplicit "《商标管理条例》同时废止；" [.nvA73p1_1]
+
+@[norm_projection] def nvA73p1_1Projection : EnumerationProjection nvA73p1_1Model :=
+  EnumerationProjection.statement .effect "《商标管理条例》"
+    (nvA73p1_1Mapping.decodeExact "同时废止" "《商标管理条例》同时废止；")
+    (proceduralTiming := some "1983年3月1日")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA73p1_2Model : LegalModel (List EditionsNormClause) :=
+  (family.source .v2019 (.ordinary 73) "1" "其他有关商标管理的规定，凡与本法抵触的，同时失效。").literalModel
+    "第 73 条第 1 款 NormVerify 逐款结构化对照模型（i_133[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_133[2]。"
+    [.nvA73p1_2]
+
+@[legal_model] def nvA73p1_2Mapping : EnumerationMapping nvA73p1_2Model :=
+  nvA73p1_2Model.mapSingleExplicit "其他有关商标管理的规定，凡与本法抵触的，同时失效。" [.nvA73p1_2]
+
+@[norm_projection] def nvA73p1_2Projection : EnumerationProjection nvA73p1_2Model :=
+  EnumerationProjection.statement .effect "其他有关商标管理的规定"
+    (nvA73p1_2Mapping.decodeExact "凡与本法抵触的，同时失效" "其他有关商标管理的规定，凡与本法抵触的，同时失效。")
+    (prerequisites := ["与本法抵触"])
+    (proceduralTiming := some "1983年3月1日")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA73p2_0Model : LegalModel (List EditionsNormClause) :=
+  (family.source .v2019 (.ordinary 73) "2" "本法施行前已经注册的商标继续有效。").literalModel
+    "第 73 条第 2 款 NormVerify 逐款结构化对照模型（i_134[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_134[0]。"
+    [.nvA73p2_0]
+
+@[legal_model] def nvA73p2_0Mapping : EnumerationMapping nvA73p2_0Model :=
+  nvA73p2_0Model.mapSingleExplicit "本法施行前已经注册的商标继续有效。" [.nvA73p2_0]
+
+@[norm_projection] def nvA73p2_0Projection : EnumerationProjection nvA73p2_0Model :=
+  EnumerationProjection.statement .effect "本法施行前已经注册的商标"
+    (nvA73p2_0Mapping.decodeExact "继续有效" "本法施行前已经注册的商标继续有效。")
+    (prerequisites := ["本法施行前已经注册"])
+    (wrongActors := ["地方人民政府"])
+
+end NormVerifyProjections
 
 end CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions

@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions
@@ -353,5 +354,292 @@ theorem art26_six_calendar_months_exceeds_180_days :
         exhibitionProofComplete := .established }
     art26ExhibitionPriority.expected allWork f = .established := by
   decide
+
+/-! ## NormVerify 规范映射与结构化对照投影 -/
+
+section NormVerifyProjections
+
+open CnLaw.LawSource CnLaw.LegalModel
+
+/-- 本模块 NormVerify 逐款结构化对照切面枚举。 -/
+@[legal_model, legal_non_action] inductive AgencyFilingNormClause where
+  | nvA19p1_0
+  | nvA19p2_0
+  | nvA19p3_0
+  | nvA19p4_0
+  | nvA20p1_0
+  | nvA21p1_0
+  | nvA22p1_0
+  | nvA22p2_0
+  | nvA22p3_0
+  | nvA23p1_0
+  | nvA24p1_0
+  | art25p2ForfeitureText
+  | nvA25p1_0
+  | nvA25p2_0
+  | art26p2ForfeitureText
+  | nvA26p1_0
+  | nvA26p2_0
+  | nvA27p1_0
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvA19p1_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 19) "1" "商标代理机构应当遵循诚实信用原则，遵守法律、行政法规，按照被代理人的委托办理商标注册申请或者其他商标事宜；对在代理过程中知悉的被代理人的商业秘密，负有保密义务。").literalModel
+    "第 19 条第 1 款 NormVerify 逐款结构化对照模型（i_36[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_36[0]。"
+    [.nvA19p1_0]
+
+@[legal_model] def nvA19p1_0Mapping : EnumerationMapping nvA19p1_0Model :=
+  nvA19p1_0Model.mapSingleExplicit "商标代理机构应当遵循诚实信用原则，遵守法律、行政法规，按照被代理人的委托办理商标注册申请或者其他商标事宜；对在代理过程中知悉的被代理人的商业秘密，负有保密义务。" [.nvA19p1_0]
+
+@[norm_projection] def nvA19p1_0Projection : EnumerationProjection nvA19p1_0Model :=
+  EnumerationProjection.statement .duty "商标代理机构"
+    (nvA19p1_0Mapping.decodeExact "遵循诚实信用原则，遵守法律、行政法规，按照被代理人的委托办理商标注册申请或者其他商标事宜；对在代理过程中知悉的被代理人的商业秘密，负有保密义务" "商标代理机构应当遵循诚实信用原则，遵守法律、行政法规，按照被代理人的委托办理商标注册申请或者其他商标事宜；对在代理过程中知悉的被代理人的商业秘密，负有保密义务。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA19p2_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 19) "2" "委托人申请注册的商标可能存在本法规定不得注册情形的，商标代理机构应当明确告知委托人。").literalModel
+    "第 19 条第 2 款 NormVerify 逐款结构化对照模型（i_37[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_37[0]。"
+    [.nvA19p2_0]
+
+@[legal_model] def nvA19p2_0Mapping : EnumerationMapping nvA19p2_0Model :=
+  nvA19p2_0Model.mapSingleExplicit "委托人申请注册的商标可能存在本法规定不得注册情形的，商标代理机构应当明确告知委托人。" [.nvA19p2_0]
+
+@[norm_projection] def nvA19p2_0Projection : EnumerationProjection nvA19p2_0Model :=
+  EnumerationProjection.statement .duty "商标代理机构"
+    (nvA19p2_0Mapping.decodeExact "明确告知委托人" "委托人申请注册的商标可能存在本法规定不得注册情形的，商标代理机构应当明确告知委托人。")
+    (prerequisites := ["委托人申请注册的商标可能存在本法规定不得注册情形"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA19p3_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 19) "3" "商标代理机构知道或者应当知道委托人申请注册的商标属于本法第四条、第十五条和第三十二条规定情形的，不得接受其委托。").literalModel
+    "第 19 条第 3 款 NormVerify 逐款结构化对照模型（i_38[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_38[0]。"
+    [.nvA19p3_0]
+
+@[legal_model] def nvA19p3_0Mapping : EnumerationMapping nvA19p3_0Model :=
+  nvA19p3_0Model.mapSingleExplicit "商标代理机构知道或者应当知道委托人申请注册的商标属于本法第四条、第十五条和第三十二条规定情形的，不得接受其委托。" [.nvA19p3_0]
+
+@[norm_projection] def nvA19p3_0Projection : EnumerationProjection nvA19p3_0Model :=
+  EnumerationProjection.statement .prohibition "商标代理机构"
+    (nvA19p3_0Mapping.decodeExact "接受委托" "商标代理机构知道或者应当知道委托人申请注册的商标属于本法第四条、第十五条和第三十二条规定情形的，不得接受其委托。")
+    (prerequisites := ["知道或者应当知道委托人申请注册的商标属于本法第四条、第十五条和第三十二条规定情形"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA19p4_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 19) "4" "商标代理机构除对其代理服务申请商标注册外，不得申请注册其他商标。").literalModel
+    "第 19 条第 4 款 NormVerify 逐款结构化对照模型（i_39[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_39[0]。"
+    [.nvA19p4_0]
+
+@[legal_model] def nvA19p4_0Mapping : EnumerationMapping nvA19p4_0Model :=
+  nvA19p4_0Model.mapSingleExplicit "商标代理机构除对其代理服务申请商标注册外，不得申请注册其他商标。" [.nvA19p4_0]
+
+@[norm_projection] def nvA19p4_0Projection : EnumerationProjection nvA19p4_0Model :=
+  EnumerationProjection.statement .prohibition "商标代理机构"
+    (nvA19p4_0Mapping.decodeExact "申请注册其他商标" "商标代理机构除对其代理服务申请商标注册外，不得申请注册其他商标。")
+    (exceptions := ["对其代理服务申请商标注册除外"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA20p1_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 20) "1" "商标代理行业组织应当按照章程规定，严格执行吸纳会员的条件，对违反行业自律规范的会员实行惩戒。商标代理行业组织对其吸纳的会员和对会员的惩戒情况，应当及时向社会公布。").literalModel
+    "第 20 条第 1 款 NormVerify 逐款结构化对照模型（i_40[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_40[0]。"
+    [.nvA20p1_0]
+
+@[legal_model] def nvA20p1_0Mapping : EnumerationMapping nvA20p1_0Model :=
+  nvA20p1_0Model.mapSingleExplicit "商标代理行业组织应当按照章程规定，严格执行吸纳会员的条件，对违反行业自律规范的会员实行惩戒。商标代理行业组织对其吸纳的会员和对会员的惩戒情况，应当及时向社会公布。" [.nvA20p1_0]
+
+@[norm_projection] def nvA20p1_0Projection : EnumerationProjection nvA20p1_0Model :=
+  EnumerationProjection.statement .duty "商标代理行业组织"
+    (nvA20p1_0Mapping.decodeExact "按照章程规定，严格执行吸纳会员的条件，对违反行业自律规范的会员实行惩戒；及时向社会公布吸纳的会员和对会员的惩戒情况" "商标代理行业组织应当按照章程规定，严格执行吸纳会员的条件，对违反行业自律规范的会员实行惩戒。商标代理行业组织对其吸纳的会员和对会员的惩戒情况，应当及时向社会公布。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA21p1_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 21) "1" "商标国际注册遵循中华人民共和国缔结或者参加的有关国际条约确立的制度，具体办法由国务院规定。").literalModel
+    "第 21 条第 1 款 NormVerify 逐款结构化对照模型（i_41[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_41[0]。"
+    [.nvA21p1_0]
+
+@[legal_model] def nvA21p1_0Mapping : EnumerationMapping nvA21p1_0Model :=
+  nvA21p1_0Model.mapSingleExplicit "商标国际注册遵循中华人民共和国缔结或者参加的有关国际条约确立的制度，具体办法由国务院规定。" [.nvA21p1_0]
+
+@[norm_projection] def nvA21p1_0Projection : EnumerationProjection nvA21p1_0Model :=
+  EnumerationProjection.statement .procedure "国务院"
+    (nvA21p1_0Mapping.decodeExact "规定商标国际注册的具体办法" "商标国际注册遵循中华人民共和国缔结或者参加的有关国际条约确立的制度，具体办法由国务院规定。")
+    (prerequisites := ["商标国际注册遵循中华人民共和国缔结或者参加的有关国际条约确立的制度"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA22p1_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 22) "1" "商标注册申请人应当按规定的商品分类表填报使用商标的商品类别和商品名称，提出注册申请。").literalModel
+    "第 22 条第 1 款 NormVerify 逐款结构化对照模型（i_42[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_42[0]。"
+    [.nvA22p1_0]
+
+@[legal_model] def nvA22p1_0Mapping : EnumerationMapping nvA22p1_0Model :=
+  nvA22p1_0Model.mapSingleExplicit "商标注册申请人应当按规定的商品分类表填报使用商标的商品类别和商品名称，提出注册申请。" [.nvA22p1_0]
+
+@[norm_projection] def nvA22p1_0Projection : EnumerationProjection nvA22p1_0Model :=
+  EnumerationProjection.statement .duty "商标注册申请人"
+    (nvA22p1_0Mapping.decodeExact "按规定的商品分类表填报使用商标的商品类别和商品名称，提出注册申请" "商标注册申请人应当按规定的商品分类表填报使用商标的商品类别和商品名称，提出注册申请。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA22p2_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 22) "2" "商标注册申请人可以通过一份申请就多个类别的商品申请注册同一商标。").literalModel
+    "第 22 条第 2 款 NormVerify 逐款结构化对照模型（i_43[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_43[0]。"
+    [.nvA22p2_0]
+
+@[legal_model] def nvA22p2_0Mapping : EnumerationMapping nvA22p2_0Model :=
+  nvA22p2_0Model.mapSingleExplicit "商标注册申请人可以通过一份申请就多个类别的商品申请注册同一商标。" [.nvA22p2_0]
+
+@[norm_projection] def nvA22p2_0Projection : EnumerationProjection nvA22p2_0Model :=
+  EnumerationProjection.statement .permission "商标注册申请人"
+    (nvA22p2_0Mapping.decodeExact "通过一份申请就多个类别的商品申请注册同一商标" "商标注册申请人可以通过一份申请就多个类别的商品申请注册同一商标。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA22p3_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 22) "3" "商标注册申请等有关文件，可以以书面方式或者数据电文方式提出。").literalModel
+    "第 22 条第 3 款 NormVerify 逐款结构化对照模型（i_44[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_44[0]。"
+    [.nvA22p3_0]
+
+@[legal_model] def nvA22p3_0Mapping : EnumerationMapping nvA22p3_0Model :=
+  nvA22p3_0Model.mapSingleExplicit "商标注册申请等有关文件，可以以书面方式或者数据电文方式提出。" [.nvA22p3_0]
+
+@[norm_projection] def nvA22p3_0Projection : EnumerationProjection nvA22p3_0Model :=
+  EnumerationProjection.statement .permission "商标注册申请人"
+    (nvA22p3_0Mapping.decodeExact "以书面方式或者数据电文方式提出商标注册申请等有关文件" "商标注册申请等有关文件，可以以书面方式或者数据电文方式提出。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA23p1_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 23) "1" "注册商标需要在核定使用范围之外的商品上取得商标专用权的，应当另行提出注册申请。").literalModel
+    "第 23 条第 1 款 NormVerify 逐款结构化对照模型（i_45[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_45[0]。"
+    [.nvA23p1_0]
+
+@[legal_model] def nvA23p1_0Mapping : EnumerationMapping nvA23p1_0Model :=
+  nvA23p1_0Model.mapSingleExplicit "注册商标需要在核定使用范围之外的商品上取得商标专用权的，应当另行提出注册申请。" [.nvA23p1_0]
+
+@[norm_projection] def nvA23p1_0Projection : EnumerationProjection nvA23p1_0Model :=
+  EnumerationProjection.statement .duty "注册商标权利人"
+    (nvA23p1_0Mapping.decodeExact "另行提出注册申请" "注册商标需要在核定使用范围之外的商品上取得商标专用权的，应当另行提出注册申请。")
+    (prerequisites := ["需要在核定使用范围之外的商品上取得商标专用权"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA24p1_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 24) "1" "注册商标需要改变其标志的，应当重新提出注册申请。").literalModel
+    "第 24 条第 1 款 NormVerify 逐款结构化对照模型（i_46[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_46[0]。"
+    [.nvA24p1_0]
+
+@[legal_model] def nvA24p1_0Mapping : EnumerationMapping nvA24p1_0Model :=
+  nvA24p1_0Model.mapSingleExplicit "注册商标需要改变其标志的，应当重新提出注册申请。" [.nvA24p1_0]
+
+@[norm_projection] def nvA24p1_0Projection : EnumerationProjection nvA24p1_0Model :=
+  EnumerationProjection.statement .duty "注册商标权利人"
+    (nvA24p1_0Mapping.decodeExact "重新提出注册申请" "注册商标需要改变其标志的，应当重新提出注册申请。")
+    (prerequisites := ["需要改变注册商标标志"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art25p2ForfeitureTextModel : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 25) "2" "未提出书面声明或者逾期未提交商标注册申请文件副本的，视为未要求优先权。").literalModel
+    "上游 i_48[0] 结构化字段遗漏视为未要求优先权之后果，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art25p2ForfeitureText]
+
+@[legal_model] def art25p2ForfeitureTextMapping : EnumerationMapping art25p2ForfeitureTextModel :=
+  art25p2ForfeitureTextModel.mapSingleExplicit "未提出书面声明或者逾期未提交商标注册申请文件副本的，视为未要求优先权。" [.art25p2ForfeitureText]
+
+@[legal_model] def nvA25p1_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 25) "1" "商标注册申请人自其商标在外国第一次提出商标注册申请之日起六个月内，又在中国就相同商品以同一商标提出商标注册申请的，依照该外国同中国签订的协议或者共同参加的国际条约，或者按照相互承认优先权的原则，可以享有优先权。").literalModel
+    "第 25 条第 1 款 NormVerify 逐款结构化对照模型（i_47[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_47[0]。"
+    [.nvA25p1_0]
+
+@[legal_model] def nvA25p1_0Mapping : EnumerationMapping nvA25p1_0Model :=
+  nvA25p1_0Model.mapSingleExplicit "商标注册申请人自其商标在外国第一次提出商标注册申请之日起六个月内，又在中国就相同商品以同一商标提出商标注册申请的，依照该外国同中国签订的协议或者共同参加的国际条约，或者按照相互承认优先权的原则，可以享有优先权。" [.nvA25p1_0]
+
+@[norm_projection] def nvA25p1_0Projection : EnumerationProjection nvA25p1_0Model :=
+  EnumerationProjection.statement .right "商标注册申请人"
+    (nvA25p1_0Mapping.decodeExact "享有优先权" "商标注册申请人自其商标在外国第一次提出商标注册申请之日起六个月内，又在中国就相同商品以同一商标提出商标注册申请的，依照该外国同中国签订的协议或者共同参加的国际条约，或者按照相互承认优先权的原则，可以享有优先权。")
+    (prerequisites := ["自其商标在外国第一次提出商标注册申请之日起六个月内", "又在中国就相同商品以同一商标提出商标注册申请", "依照该外国同中国签订的协议或者共同参加的国际条约，或者按照相互承认优先权的原则"])
+    (proceduralTiming := some "自其商标在外国第一次提出商标注册申请之日起六个月内")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA25p2_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 25) "2" "依照前款要求优先权的，应当在提出商标注册申请的时候提出书面声明，并且在三个月内提交第一次提出的商标注册申请文件的副本；未提出书面声明或者逾期未提交商标注册申请文件副本的，视为未要求优先权。").literalModel
+    "第 25 条第 2 款 NormVerify 逐款结构化对照模型（i_48[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_48[0]。"
+    [.nvA25p2_0]
+
+@[legal_model] def nvA25p2_0Mapping : EnumerationMapping nvA25p2_0Model :=
+  nvA25p2_0Model.mapSingleExplicit "依照前款要求优先权的，应当在提出商标注册申请的时候提出书面声明，并且在三个月内提交第一次提出的商标注册申请文件的副本；" [.nvA25p2_0]
+
+@[norm_projection] def nvA25p2_0Projection : EnumerationProjection nvA25p2_0Model :=
+  EnumerationProjection.statement .duty "要求优先权的申请人"
+    (nvA25p2_0Mapping.decodeExact "提出书面声明并提交第一次提出的商标注册申请文件的副本" "依照前款要求优先权的，应当在提出商标注册申请的时候提出书面声明，并且在三个月内提交第一次提出的商标注册申请文件的副本；")
+    (prerequisites := ["依照前款要求优先权"])
+    (proceduralTiming := some "在提出商标注册申请的时候提出书面声明，并且在三个月内提交副本")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art26p2ForfeitureTextModel : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 26) "2" "未提出书面声明或者逾期未提交证明文件的，视为未要求优先权。").literalModel
+    "上游 i_50[0] 结构化字段遗漏视为未要求优先权之后果，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art26p2ForfeitureText]
+
+@[legal_model] def art26p2ForfeitureTextMapping : EnumerationMapping art26p2ForfeitureTextModel :=
+  art26p2ForfeitureTextModel.mapSingleExplicit "未提出书面声明或者逾期未提交证明文件的，视为未要求优先权。" [.art26p2ForfeitureText]
+
+@[legal_model] def nvA26p1_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 26) "1" "商标在中国政府主办的或者承认的国际展览会展出的商品上首次使用的，自该商品展出之日起六个月内，该商标的注册申请人可以享有优先权。").literalModel
+    "第 26 条第 1 款 NormVerify 逐款结构化对照模型（i_49[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_49[0]。"
+    [.nvA26p1_0]
+
+@[legal_model] def nvA26p1_0Mapping : EnumerationMapping nvA26p1_0Model :=
+  nvA26p1_0Model.mapSingleExplicit "商标在中国政府主办的或者承认的国际展览会展出的商品上首次使用的，自该商品展出之日起六个月内，该商标的注册申请人可以享有优先权。" [.nvA26p1_0]
+
+@[norm_projection] def nvA26p1_0Projection : EnumerationProjection nvA26p1_0Model :=
+  EnumerationProjection.statement .right "商标注册申请人"
+    (nvA26p1_0Mapping.decodeExact "享有优先权" "商标在中国政府主办的或者承认的国际展览会展出的商品上首次使用的，自该商品展出之日起六个月内，该商标的注册申请人可以享有优先权。")
+    (prerequisites := ["商标在中国政府主办的或者承认的国际展览会展出的商品上首次使用", "自该商品展出之日起六个月内"])
+    (proceduralTiming := some "自该商品展出之日起六个月内")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA26p2_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 26) "2" "依照前款要求优先权的，应当在提出商标注册申请的时候提出书面声明，并且在三个月内提交展出其商品的展览会名称、在展出商品上使用该商标的证据、展出日期等证明文件；未提出书面声明或者逾期未提交证明文件的，视为未要求优先权。").literalModel
+    "第 26 条第 2 款 NormVerify 逐款结构化对照模型（i_50[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_50[0]。"
+    [.nvA26p2_0]
+
+@[legal_model] def nvA26p2_0Mapping : EnumerationMapping nvA26p2_0Model :=
+  nvA26p2_0Model.mapSingleExplicit "依照前款要求优先权的，应当在提出商标注册申请的时候提出书面声明，并且在三个月内提交展出其商品的展览会名称、在展出商品上使用该商标的证据、展出日期等证明文件；" [.nvA26p2_0]
+
+@[norm_projection] def nvA26p2_0Projection : EnumerationProjection nvA26p2_0Model :=
+  EnumerationProjection.statement .duty "要求优先权的申请人"
+    (nvA26p2_0Mapping.decodeExact "提出书面声明并提交展出其商品的展览会名称、在展出商品上使用该商标的证据、展出日期等证明文件" "依照前款要求优先权的，应当在提出商标注册申请的时候提出书面声明，并且在三个月内提交展出其商品的展览会名称、在展出商品上使用该商标的证据、展出日期等证明文件；")
+    (prerequisites := ["依照前款要求优先权"])
+    (proceduralTiming := some "在提出商标注册申请的时候提出书面声明，并且在三个月内提交证明文件")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA27p1_0Model : LegalModel (List AgencyFilingNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 27) "1" "为申请商标注册所申报的事项和所提供的材料应当真实、准确、完整。").literalModel
+    "第 27 条第 1 款 NormVerify 逐款结构化对照模型（i_51[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_51[0]。"
+    [.nvA27p1_0]
+
+@[legal_model] def nvA27p1_0Mapping : EnumerationMapping nvA27p1_0Model :=
+  nvA27p1_0Model.mapSingleExplicit "为申请商标注册所申报的事项和所提供的材料应当真实、准确、完整。" [.nvA27p1_0]
+
+@[norm_projection] def nvA27p1_0Projection : EnumerationProjection nvA27p1_0Model :=
+  EnumerationProjection.statement .duty "商标注册申请人"
+    (nvA27p1_0Mapping.decodeExact "所申报的事项和所提供的材料应当真实、准确、完整" "为申请商标注册所申报的事项和所提供的材料应当真实、准确、完整。")
+    (prerequisites := ["为申请商标注册"])
+    (wrongActors := ["地方人民政府"])
+
+end NormVerifyProjections
 
 end CnLaw.Semantics.CivilCommercial.TrademarkLaw.AgencyAndFiling

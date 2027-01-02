@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions
 
@@ -861,5 +862,769 @@ theorem art18_foreign_self_filing_barred :
 theorem art18_domestic_self_filing_allowed (a : FactStatus) :
     art18AgencyRequirement.expected .negated .established a = .established := by
   cases a <;> decide
+
+/-! ## NormVerify 规范映射与结构化对照投影 -/
+
+section NormVerifyProjections
+
+open CnLaw.LawSource CnLaw.LegalModel
+
+/-- 本模块 NormVerify 逐款结构化对照切面枚举。 -/
+@[legal_model, legal_non_action] inductive GeneralNormClause where
+  | art3p1RegDefText
+  | nvA3p1_0
+  | nvA3p2_0
+  | nvA3p3_0
+  | nvA3p4_0
+  | art4p1BadFaithText
+  | nvA4p1_0
+  | nvA4p2_0
+  | nvA5p1_0
+  | art6p1NoSaleText
+  | nvA6p1_0
+  | nvA7p1_0
+  | nvA7p2_0
+  | nvA7p2_1
+  | art8SignElementsText
+  | nvA8p1_0Subject
+  | nvA8p1_0Action
+  | nvA9p1_0
+  | nvA9p2_0
+  | art10p1IntroText
+  | art10p1Item1Text
+  | art10p1Item2Text
+  | art10p1Item3Text
+  | art10p1Item4Text
+  | art10p1Item5Text
+  | art10p1Item6Text
+  | art10p1Item7Text
+  | art10p1Item8Text
+  | art10p2ExceptionsText
+  | nvA10p2_0
+  | art11p1Item1Text
+  | art11p1Item2Text
+  | art11p1Item3Text
+  | nvA11p1_0
+  | nvA11p2_0
+  | nvA12p1_0
+  | nvA13p1_0
+  | nvA13p2_0
+  | nvA13p3_0
+  | art14p1Item1Text
+  | art14p1Item2Text
+  | art14p1Item3Text
+  | art14p1Item4Text
+  | art14p1Item5Text
+  | nvA14p1_0
+  | nvA14p2_0
+  | nvA14p3_0
+  | nvA14p4_0
+  | nvA14p5_0
+  | nvA15p1_0
+  | nvA15p2_0
+  | nvA16p1_0
+  | nvA16p2_0
+  | nvA17p1_0
+  | nvA18p1_0
+  | nvA18p2_0
+  deriving DecidableEq, Repr
+
+@[legal_model] def art3p1RegDefTextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 3) "1" "经商标局核准注册的商标为注册商标，包括商品商标、服务商标和集体商标、证明商标；").literalModel
+    "上游 i_3[0].quote 遗漏第 3 条第 1 款前句，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art3p1RegDefText]
+
+@[legal_model] def art3p1RegDefTextMapping : EnumerationMapping art3p1RegDefTextModel :=
+  art3p1RegDefTextModel.mapSingleExplicit "经商标局核准注册的商标为注册商标，包括商品商标、服务商标和集体商标、证明商标；" [.art3p1RegDefText]
+
+@[legal_model] def nvA3p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 3) "1" "商标注册人享有商标专用权，受法律保护。").literalModel
+    "第 3 条第 1 款 NormVerify 逐款结构化对照模型（i_3[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_3[0]。"
+    [.nvA3p1_0]
+
+@[legal_model] def nvA3p1_0Mapping : EnumerationMapping nvA3p1_0Model :=
+  nvA3p1_0Model.mapSingleExplicit "商标注册人享有商标专用权，受法律保护。" [.nvA3p1_0]
+
+@[norm_projection] def nvA3p1_0Projection : EnumerationProjection nvA3p1_0Model :=
+  EnumerationProjection.statement .right "商标注册人"
+    (nvA3p1_0Mapping.decodeExact "享有商标专用权，受法律保护" "商标注册人享有商标专用权，受法律保护。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA3p2_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 3) "2" "本法所称集体商标，是指以团体、协会或者其他组织名义注册，供该组织成员在商事活动中使用，以表明使用者在该组织中的成员资格的标志。").literalModel
+    "第 3 条第 2 款 NormVerify 逐款结构化对照模型（i_4[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_4[0]。"
+    [.nvA3p2_0]
+
+@[legal_model] def nvA3p2_0Mapping : EnumerationMapping nvA3p2_0Model :=
+  nvA3p2_0Model.mapSingleExplicit "本法所称集体商标，是指以团体、协会或者其他组织名义注册，供该组织成员在商事活动中使用，以表明使用者在该组织中的成员资格的标志。" [.nvA3p2_0]
+
+@[norm_projection] def nvA3p2_0Projection : EnumerationProjection nvA3p2_0Model :=
+  EnumerationProjection.statement .composition "本法"
+    (nvA3p2_0Mapping.decodeExact "集体商标是指以团体、协会或者其他组织名义注册，供该组织成员在商事活动中使用，以表明使用者在该组织中的成员资格的标志" "本法所称集体商标，是指以团体、协会或者其他组织名义注册，供该组织成员在商事活动中使用，以表明使用者在该组织中的成员资格的标志。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA3p3_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 3) "3" "本法所称证明商标，是指由对某种商品或者服务具有监督能力的组织所控制，而由该组织以外的单位或者个人使用于其商品或者服务，用以证明该商品或者服务的原产地、原料、制造方法、质量或者其他特定品质的标志。").literalModel
+    "第 3 条第 3 款 NormVerify 逐款结构化对照模型（i_5[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_5[0]。"
+    [.nvA3p3_0]
+
+@[legal_model] def nvA3p3_0Mapping : EnumerationMapping nvA3p3_0Model :=
+  nvA3p3_0Model.mapSingleExplicit "本法所称证明商标，是指由对某种商品或者服务具有监督能力的组织所控制，而由该组织以外的单位或者个人使用于其商品或者服务，用以证明该商品或者服务的原产地、原料、制造方法、质量或者其他特定品质的标志。" [.nvA3p3_0]
+
+@[norm_projection] def nvA3p3_0Projection : EnumerationProjection nvA3p3_0Model :=
+  EnumerationProjection.statement .composition "本法"
+    (nvA3p3_0Mapping.decodeExact "证明商标是指由对某种商品或者服务具有监督能力的组织所控制，而由该组织以外的单位或者个人使用于其商品或者服务，用以证明该商品或者服务的原产地、原料、制造方法、质量或者其他特定品质的标志" "本法所称证明商标，是指由对某种商品或者服务具有监督能力的组织所控制，而由该组织以外的单位或者个人使用于其商品或者服务，用以证明该商品或者服务的原产地、原料、制造方法、质量或者其他特定品质的标志。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA3p4_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 3) "4" "集体商标、证明商标注册和管理的特殊事项，由国务院工商行政管理部门规定。").literalModel
+    "第 3 条第 4 款 NormVerify 逐款结构化对照模型（i_6[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_6[0]。"
+    [.nvA3p4_0]
+
+@[legal_model] def nvA3p4_0Mapping : EnumerationMapping nvA3p4_0Model :=
+  nvA3p4_0Model.mapSingleExplicit "集体商标、证明商标注册和管理的特殊事项，由国务院工商行政管理部门规定。" [.nvA3p4_0]
+
+@[norm_projection] def nvA3p4_0Projection : EnumerationProjection nvA3p4_0Model :=
+  EnumerationProjection.statement .authority "国务院工商行政管理部门"
+    (nvA3p4_0Mapping.decodeExact "规定集体商标、证明商标注册和管理的特殊事项" "集体商标、证明商标注册和管理的特殊事项，由国务院工商行政管理部门规定。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art4p1BadFaithTextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 4) "1" "不以使用为目的的恶意商标注册申请，应当予以驳回。").literalModel
+    "上游 i_7[0].quote 遗漏 2019 年修正新增之恶意申请驳回句，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art4p1BadFaithText]
+
+@[legal_model] def art4p1BadFaithTextMapping : EnumerationMapping art4p1BadFaithTextModel :=
+  art4p1BadFaithTextModel.mapSingleExplicit "不以使用为目的的恶意商标注册申请，应当予以驳回。" [.art4p1BadFaithText]
+
+@[legal_model] def nvA4p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 4) "1" "自然人、法人或者其他组织在生产经营活动中，对其商品或者服务需要取得商标专用权的，应当向商标局申请商标注册。").literalModel
+    "第 4 条第 1 款 NormVerify 逐款结构化对照模型（i_7[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_7[0]。"
+    [.nvA4p1_0]
+
+@[legal_model] def nvA4p1_0Mapping : EnumerationMapping nvA4p1_0Model :=
+  nvA4p1_0Model.mapSingleExplicit "自然人、法人或者其他组织在生产经营活动中，对其商品或者服务需要取得商标专用权的，应当向商标局申请商标注册。" [.nvA4p1_0]
+
+@[norm_projection] def nvA4p1_0Projection : EnumerationProjection nvA4p1_0Model :=
+  EnumerationProjection.statement .duty "自然人、法人或者其他组织"
+    (nvA4p1_0Mapping.decodeExact "应当向商标局申请商标注册" "自然人、法人或者其他组织在生产经营活动中，对其商品或者服务需要取得商标专用权的，应当向商标局申请商标注册。")
+    (prerequisites := ["在生产经营活动中", "对其商品或者服务需要取得商标专用权"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA4p2_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 4) "2" "本法有关商品商标的规定，适用于服务商标。").literalModel
+    "第 4 条第 2 款 NormVerify 逐款结构化对照模型（i_8[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_8[0]。"
+    [.nvA4p2_0]
+
+@[legal_model] def nvA4p2_0Mapping : EnumerationMapping nvA4p2_0Model :=
+  nvA4p2_0Model.mapSingleExplicit "本法有关商品商标的规定，适用于服务商标。" [.nvA4p2_0]
+
+@[norm_projection] def nvA4p2_0Projection : EnumerationProjection nvA4p2_0Model :=
+  EnumerationProjection.statement .other "本法"
+    (nvA4p2_0Mapping.decodeExact "有关商品商标的规定适用于服务商标" "本法有关商品商标的规定，适用于服务商标。")
+    (territorialScope := some "服务商标")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA5p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 5) "1" "两个以上的自然人、法人或者其他组织可以共同向商标局申请注册同一商标，共同享有和行使该商标专用权。").literalModel
+    "第 5 条第 1 款 NormVerify 逐款结构化对照模型（i_9[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_9[0]。"
+    [.nvA5p1_0]
+
+@[legal_model] def nvA5p1_0Mapping : EnumerationMapping nvA5p1_0Model :=
+  nvA5p1_0Model.mapSingleExplicit "两个以上的自然人、法人或者其他组织可以共同向商标局申请注册同一商标，共同享有和行使该商标专用权。" [.nvA5p1_0]
+
+@[norm_projection] def nvA5p1_0Projection : EnumerationProjection nvA5p1_0Model :=
+  EnumerationProjection.statement .permission "两个以上的自然人、法人或者其他组织"
+    (nvA5p1_0Mapping.decodeExact "可以共同向商标局申请注册同一商标，共同享有和行使该商标专用权" "两个以上的自然人、法人或者其他组织可以共同向商标局申请注册同一商标，共同享有和行使该商标专用权。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art6p1NoSaleTextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 6) "1" "未经核准注册的，不得在市场销售。").literalModel
+    "上游 i_10[0].quote 遗漏后句销售禁令，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art6p1NoSaleText]
+
+@[legal_model] def art6p1NoSaleTextMapping : EnumerationMapping art6p1NoSaleTextModel :=
+  art6p1NoSaleTextModel.mapSingleExplicit "未经核准注册的，不得在市场销售。" [.art6p1NoSaleText]
+
+@[legal_model] def nvA6p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 6) "1" "法律、行政法规规定必须使用注册商标的商品，必须申请商标注册，").literalModel
+    "第 6 条第 1 款 NormVerify 逐款结构化对照模型（i_10[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_10[0]。"
+    [.nvA6p1_0]
+
+@[legal_model] def nvA6p1_0Mapping : EnumerationMapping nvA6p1_0Model :=
+  nvA6p1_0Model.mapSingleExplicit "法律、行政法规规定必须使用注册商标的商品，必须申请商标注册，" [.nvA6p1_0]
+
+@[norm_projection] def nvA6p1_0Projection : EnumerationProjection nvA6p1_0Model :=
+  EnumerationProjection.statement .duty "法律、行政法规规定必须使用注册商标的商品的生产经营者"
+    (nvA6p1_0Mapping.decodeExact "必须申请商标注册" "法律、行政法规规定必须使用注册商标的商品，必须申请商标注册，")
+    (prerequisites := ["法律、行政法规规定必须使用注册商标的商品"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA7p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 7) "1" "申请注册和使用商标，应当遵循诚实信用原则。").literalModel
+    "第 7 条第 1 款 NormVerify 逐款结构化对照模型（i_11[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_11[0]。"
+    [.nvA7p1_0]
+
+@[legal_model] def nvA7p1_0Mapping : EnumerationMapping nvA7p1_0Model :=
+  nvA7p1_0Model.mapSingleExplicit "申请注册和使用商标，应当遵循诚实信用原则。" [.nvA7p1_0]
+
+@[norm_projection] def nvA7p1_0Projection : EnumerationProjection nvA7p1_0Model :=
+  EnumerationProjection.statement .duty "申请注册和使用商标的主体"
+    (nvA7p1_0Mapping.decodeExact "应当遵循诚实信用原则" "申请注册和使用商标，应当遵循诚实信用原则。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA7p2_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 7) "2" "商标使用人应当对其使用商标的商品质量负责。").literalModel
+    "第 7 条第 2 款 NormVerify 逐款结构化对照模型（i_12[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_12[0]。"
+    [.nvA7p2_0]
+
+@[legal_model] def nvA7p2_0Mapping : EnumerationMapping nvA7p2_0Model :=
+  nvA7p2_0Model.mapSingleExplicit "商标使用人应当对其使用商标的商品质量负责。" [.nvA7p2_0]
+
+@[norm_projection] def nvA7p2_0Projection : EnumerationProjection nvA7p2_0Model :=
+  EnumerationProjection.statement .duty "商标使用人"
+    (nvA7p2_0Mapping.decodeExact "应当对其使用商标的商品质量负责" "商标使用人应当对其使用商标的商品质量负责。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA7p2_1Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 7) "2" "各级工商行政管理部门应当通过商标管理，制止欺骗消费者的行为。").literalModel
+    "第 7 条第 2 款 NormVerify 逐款结构化对照模型（i_12[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_12[1]。"
+    [.nvA7p2_1]
+
+@[legal_model] def nvA7p2_1Mapping : EnumerationMapping nvA7p2_1Model :=
+  nvA7p2_1Model.mapSingleExplicit "各级工商行政管理部门应当通过商标管理，制止欺骗消费者的行为。" [.nvA7p2_1]
+
+@[norm_projection] def nvA7p2_1Projection : EnumerationProjection nvA7p2_1Model :=
+  EnumerationProjection.statement .duty "各级工商行政管理部门"
+    (nvA7p2_1Mapping.decodeExact "应当通过商标管理，制止欺骗消费者的行为" "各级工商行政管理部门应当通过商标管理，制止欺骗消费者的行为。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art8SignElementsTextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 8) "1" "包括文字、图形、字母、数字、三维标志、颜色组合和声音等，以及上述要素的组合").literalModel
+    "上游 i_13[0] 结构化字段遗漏七类构成要素及组合明列，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art8SignElementsText]
+
+@[legal_model] def art8SignElementsTextMapping : EnumerationMapping art8SignElementsTextModel :=
+  art8SignElementsTextModel.mapSingleExplicit "包括文字、图形、字母、数字、三维标志、颜色组合和声音等，以及上述要素的组合" [.art8SignElementsText]
+
+@[legal_model] def nvA8p1_0SubjectModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 8) "1" "任何能够将自然人、法人或者其他组织的商品与他人的商品区别开的标志，包括文字、图形、字母、数字、三维标志、颜色组合和声音等，以及上述要素的组合，均可以作为商标申请注册。").literalModel
+    "第 8 条第 1 款 NormVerify 收窄投影切面（i_13[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_13[0]，映射词项严格限缩至已抽取范围。"
+    [.nvA8p1_0Subject]
+
+@[legal_model] def nvA8p1_0SubjectMapping : EnumerationMapping nvA8p1_0SubjectModel :=
+  nvA8p1_0SubjectModel.mapSingleExplicit "任何能够将自然人、法人或者其他组织的商品与他人的商品区别开的标志" [.nvA8p1_0Subject]
+
+@[norm_projection] def nvA8p1_0SubjectProjection : EnumerationProjection nvA8p1_0SubjectModel :=
+  EnumerationProjection.subject .permission "均可以作为商标申请注册"
+    (nvA8p1_0SubjectMapping.decodeStripped (dropSuf := "的主体"))
+    (prerequisites := ["标志能够将商品与他人的商品区别开"])
+
+@[legal_model] def nvA8p1_0ActionModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 8) "1" "任何能够将自然人、法人或者其他组织的商品与他人的商品区别开的标志，包括文字、图形、字母、数字、三维标志、颜色组合和声音等，以及上述要素的组合，均可以作为商标申请注册。").literalModel
+    "第 8 条第 1 款 NormVerify 收窄投影切面（i_13[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_13[0]，映射词项严格限缩至已抽取范围。"
+    [.nvA8p1_0Action]
+
+@[legal_model] def nvA8p1_0ActionMapping : EnumerationMapping nvA8p1_0ActionModel :=
+  nvA8p1_0ActionModel.mapSingleExplicit "均可以作为商标申请注册。" [.nvA8p1_0Action]
+
+@[norm_projection] def nvA8p1_0ActionProjection : EnumerationProjection nvA8p1_0ActionModel :=
+  EnumerationProjection.statement .permission "任何能够将自然人、法人或者其他组织的商品与他人的商品区别开的标志的主体"
+    (nvA8p1_0ActionMapping.decodeWrapped (suf := "。"))
+    (prerequisites := ["标志能够将商品与他人的商品区别开"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA9p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 9) "1" "申请注册的商标，应当有显著特征，便于识别，并不得与他人在先取得的合法权利相冲突。").literalModel
+    "第 9 条第 1 款 NormVerify 逐款结构化对照模型（i_14[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_14[0]。"
+    [.nvA9p1_0]
+
+@[legal_model] def nvA9p1_0Mapping : EnumerationMapping nvA9p1_0Model :=
+  nvA9p1_0Model.mapSingleExplicit "申请注册的商标，应当有显著特征，便于识别，并不得与他人在先取得的合法权利相冲突。" [.nvA9p1_0]
+
+@[norm_projection] def nvA9p1_0Projection : EnumerationProjection nvA9p1_0Model :=
+  EnumerationProjection.statement .duty "申请注册的商标"
+    (nvA9p1_0Mapping.decodeExact "应当有显著特征，便于识别，并不得与他人在先取得的合法权利相冲突" "申请注册的商标，应当有显著特征，便于识别，并不得与他人在先取得的合法权利相冲突。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA9p2_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 9) "2" "商标注册人有权标明“注册商标”或者注册标记。").literalModel
+    "第 9 条第 2 款 NormVerify 逐款结构化对照模型（i_15[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_15[0]。"
+    [.nvA9p2_0]
+
+@[legal_model] def nvA9p2_0Mapping : EnumerationMapping nvA9p2_0Model :=
+  nvA9p2_0Model.mapSingleExplicit "商标注册人有权标明“注册商标”或者注册标记。" [.nvA9p2_0]
+
+@[norm_projection] def nvA9p2_0Projection : EnumerationProjection nvA9p2_0Model :=
+  EnumerationProjection.statement .right "商标注册人"
+    (nvA9p2_0Mapping.decodeExact "有权标明“注册商标”或者注册标记" "商标注册人有权标明“注册商标”或者注册标记。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art10p1IntroTextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 10) "1" "下列标志不得作为商标使用：").literalModel
+    "上游 i_16[0] 触及 300 字旧版截断上限并丢弃八项原文，第 10 条第 1 款整体保持未投影逐字映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art10p1IntroText]
+
+@[legal_model] def art10p1IntroTextMapping : EnumerationMapping art10p1IntroTextModel :=
+  art10p1IntroTextModel.mapSingleExplicit "下列标志不得作为商标使用：" [.art10p1IntroText]
+
+@[legal_model] def art10p1Item1TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 10) "1.1" "（一）同中华人民共和国的国家名称、国旗、国徽、国歌、军旗、军徽、军歌、勋章等相同或者近似的，以及同中央国家机关的名称、标志、所在地特定地点的名称或者标志性建筑物的名称、图形相同的；").literalModel
+    "第 10 条第 1 款第（一）项逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art10p1Item1Text]
+
+@[legal_model] def art10p1Item1TextMapping : EnumerationMapping art10p1Item1TextModel :=
+  art10p1Item1TextModel.mapSingleExplicit "（一）同中华人民共和国的国家名称、国旗、国徽、国歌、军旗、军徽、军歌、勋章等相同或者近似的，以及同中央国家机关的名称、标志、所在地特定地点的名称或者标志性建筑物的名称、图形相同的；" [.art10p1Item1Text]
+
+@[legal_model] def art10p1Item2TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 10) "1.2" "（二）同外国的国家名称、国旗、国徽、军旗等相同或者近似的，但经该国政府同意的除外；").literalModel
+    "第 10 条第 1 款第（二）项逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art10p1Item2Text]
+
+@[legal_model] def art10p1Item2TextMapping : EnumerationMapping art10p1Item2TextModel :=
+  art10p1Item2TextModel.mapSingleExplicit "（二）同外国的国家名称、国旗、国徽、军旗等相同或者近似的，但经该国政府同意的除外；" [.art10p1Item2Text]
+
+@[legal_model] def art10p1Item3TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 10) "1.3" "（三）同政府间国际组织的名称、旗帜、徽记等相同或者近似的，但经该组织同意或者不易误导公众的除外；").literalModel
+    "第 10 条第 1 款第（三）项逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art10p1Item3Text]
+
+@[legal_model] def art10p1Item3TextMapping : EnumerationMapping art10p1Item3TextModel :=
+  art10p1Item3TextModel.mapSingleExplicit "（三）同政府间国际组织的名称、旗帜、徽记等相同或者近似的，但经该组织同意或者不易误导公众的除外；" [.art10p1Item3Text]
+
+@[legal_model] def art10p1Item4TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 10) "1.4" "（四）与表明实施控制、予以保证的官方标志、检验印记相同或者近似的，但经授权的除外；").literalModel
+    "第 10 条第 1 款第（四）项逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art10p1Item4Text]
+
+@[legal_model] def art10p1Item4TextMapping : EnumerationMapping art10p1Item4TextModel :=
+  art10p1Item4TextModel.mapSingleExplicit "（四）与表明实施控制、予以保证的官方标志、检验印记相同或者近似的，但经授权的除外；" [.art10p1Item4Text]
+
+@[legal_model] def art10p1Item5TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 10) "1.5" "（五）同“红十字”、“红新月”的名称、标志相同或者近似的；").literalModel
+    "第 10 条第 1 款第（五）项逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art10p1Item5Text]
+
+@[legal_model] def art10p1Item5TextMapping : EnumerationMapping art10p1Item5TextModel :=
+  art10p1Item5TextModel.mapSingleExplicit "（五）同“红十字”、“红新月”的名称、标志相同或者近似的；" [.art10p1Item5Text]
+
+@[legal_model] def art10p1Item6TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 10) "1.6" "（六）带有民族歧视性的；").literalModel
+    "第 10 条第 1 款第（六）项逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art10p1Item6Text]
+
+@[legal_model] def art10p1Item6TextMapping : EnumerationMapping art10p1Item6TextModel :=
+  art10p1Item6TextModel.mapSingleExplicit "（六）带有民族歧视性的；" [.art10p1Item6Text]
+
+@[legal_model] def art10p1Item7TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 10) "1.7" "（七）带有欺骗性，容易使公众对商品的质量等特点或者产地产生误认的；").literalModel
+    "第 10 条第 1 款第（七）项逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art10p1Item7Text]
+
+@[legal_model] def art10p1Item7TextMapping : EnumerationMapping art10p1Item7TextModel :=
+  art10p1Item7TextModel.mapSingleExplicit "（七）带有欺骗性，容易使公众对商品的质量等特点或者产地产生误认的；" [.art10p1Item7Text]
+
+@[legal_model] def art10p1Item8TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 10) "1.8" "（八）有害于社会主义道德风尚或者有其他不良影响的。").literalModel
+    "第 10 条第 1 款第（八）项逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art10p1Item8Text]
+
+@[legal_model] def art10p1Item8TextMapping : EnumerationMapping art10p1Item8TextModel :=
+  art10p1Item8TextModel.mapSingleExplicit "（八）有害于社会主义道德风尚或者有其他不良影响的。" [.art10p1Item8Text]
+
+@[legal_model] def art10p2ExceptionsTextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 10) "2" "但是，地名具有其他含义或者作为集体商标、证明商标组成部分的除外；已经注册的使用地名的商标继续有效。").literalModel
+    "上游 i_17[0].quote 遗漏第 10 条第 2 款后句但书与存量有效条款，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art10p2ExceptionsText]
+
+@[legal_model] def art10p2ExceptionsTextMapping : EnumerationMapping art10p2ExceptionsTextModel :=
+  art10p2ExceptionsTextModel.mapSingleExplicit "但是，地名具有其他含义或者作为集体商标、证明商标组成部分的除外；已经注册的使用地名的商标继续有效。" [.art10p2ExceptionsText]
+
+@[legal_model] def nvA10p2_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 10) "2" "县级以上行政区划的地名或者公众知晓的外国地名，不得作为商标。").literalModel
+    "第 10 条第 2 款 NormVerify 逐款结构化对照模型（i_17[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_17[0]。"
+    [.nvA10p2_0]
+
+@[legal_model] def nvA10p2_0Mapping : EnumerationMapping nvA10p2_0Model :=
+  nvA10p2_0Model.mapSingleExplicit "县级以上行政区划的地名或者公众知晓的外国地名，不得作为商标。" [.nvA10p2_0]
+
+@[norm_projection] def nvA10p2_0Projection : EnumerationProjection nvA10p2_0Model :=
+  EnumerationProjection.statement .prohibition "任何主体"
+    (nvA10p2_0Mapping.decodeExact "不得将县级以上行政区划的地名或者公众知晓的外国地名作为商标" "县级以上行政区划的地名或者公众知晓的外国地名，不得作为商标。")
+    (exceptions := ["地名具有其他含义或者作为集体商标、证明商标组成部分的除外", "已经注册的使用地名的商标继续有效"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art11p1Item1TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 11) "1.1" "（一）仅有本商品的通用名称、图形、型号的；").literalModel
+    "上游 i_18[0].quote 截断第（一）项，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art11p1Item1Text]
+
+@[legal_model] def art11p1Item1TextMapping : EnumerationMapping art11p1Item1TextModel :=
+  art11p1Item1TextModel.mapSingleExplicit "（一）仅有本商品的通用名称、图形、型号的；" [.art11p1Item1Text]
+
+@[legal_model] def art11p1Item2TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 11) "1.2" "（二）仅直接表示商品的质量、主要原料、功能、用途、重量、数量及其他特点的；").literalModel
+    "上游 i_18[0].quote 截断第（二）项，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art11p1Item2Text]
+
+@[legal_model] def art11p1Item2TextMapping : EnumerationMapping art11p1Item2TextModel :=
+  art11p1Item2TextModel.mapSingleExplicit "（二）仅直接表示商品的质量、主要原料、功能、用途、重量、数量及其他特点的；" [.art11p1Item2Text]
+
+@[legal_model] def art11p1Item3TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 11) "1.3" "（三）其他缺乏显著特征的。").literalModel
+    "上游 i_18[0].quote 截断第（三）项，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art11p1Item3Text]
+
+@[legal_model] def art11p1Item3TextMapping : EnumerationMapping art11p1Item3TextModel :=
+  art11p1Item3TextModel.mapSingleExplicit "（三）其他缺乏显著特征的。" [.art11p1Item3Text]
+
+@[legal_model] def nvA11p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 11) "1" "下列标志不得作为商标注册：").literalModel
+    "第 11 条第 1 款 NormVerify 逐款结构化对照模型（i_18[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_18[0]。"
+    [.nvA11p1_0]
+
+@[legal_model] def nvA11p1_0Mapping : EnumerationMapping nvA11p1_0Model :=
+  nvA11p1_0Model.mapSingleExplicit "下列标志不得作为商标注册：" [.nvA11p1_0]
+
+@[norm_projection] def nvA11p1_0Projection : EnumerationProjection nvA11p1_0Model :=
+  EnumerationProjection.statement .prohibition "商标申请人"
+    (nvA11p1_0Mapping.decodeExact "将下列标志作为商标注册：仅有本商品的通用名称、图形、型号的；仅直接表示商品的质量、主要原料、功能、用途、重量、数量及其他特点的；其他缺乏显著特征的" "下列标志不得作为商标注册：")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA11p2_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 11) "2" "前款所列标志经过使用取得显著特征，并便于识别的，可以作为商标注册。").literalModel
+    "第 11 条第 2 款 NormVerify 逐款结构化对照模型（i_19[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_19[0]。"
+    [.nvA11p2_0]
+
+@[legal_model] def nvA11p2_0Mapping : EnumerationMapping nvA11p2_0Model :=
+  nvA11p2_0Model.mapSingleExplicit "前款所列标志经过使用取得显著特征，并便于识别的，可以作为商标注册。" [.nvA11p2_0]
+
+@[norm_projection] def nvA11p2_0Projection : EnumerationProjection nvA11p2_0Model :=
+  EnumerationProjection.statement .permission "商标申请人"
+    (nvA11p2_0Mapping.decodeExact "将前款所列标志经过使用取得显著特征并便于识别的作为商标注册" "前款所列标志经过使用取得显著特征，并便于识别的，可以作为商标注册。")
+    (prerequisites := ["标志经过使用取得显著特征", "标志便于识别"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA12p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 12) "1" "以三维标志申请注册商标的，仅由商品自身的性质产生的形状、为获得技术效果而需有的商品形状或者使商品具有实质性价值的形状，不得注册。").literalModel
+    "第 12 条第 1 款 NormVerify 逐款结构化对照模型（i_20[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_20[0]。"
+    [.nvA12p1_0]
+
+@[legal_model] def nvA12p1_0Mapping : EnumerationMapping nvA12p1_0Model :=
+  nvA12p1_0Model.mapSingleExplicit "以三维标志申请注册商标的，仅由商品自身的性质产生的形状、为获得技术效果而需有的商品形状或者使商品具有实质性价值的形状，不得注册。" [.nvA12p1_0]
+
+@[norm_projection] def nvA12p1_0Projection : EnumerationProjection nvA12p1_0Model :=
+  EnumerationProjection.statement .prohibition "商标申请人"
+    (nvA12p1_0Mapping.decodeExact "以三维标志申请注册商标，仅由商品自身的性质产生的形状、为获得技术效果而需有的商品形状或者使商品具有实质性价值的形状注册" "以三维标志申请注册商标的，仅由商品自身的性质产生的形状、为获得技术效果而需有的商品形状或者使商品具有实质性价值的形状，不得注册。")
+    (prerequisites := ["以三维标志申请注册商标"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA13p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 13) "1" "为相关公众所熟知的商标，持有人认为其权利受到侵害时，可以依照本法规定请求驰名商标保护。").literalModel
+    "第 13 条第 1 款 NormVerify 逐款结构化对照模型（i_21[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_21[0]。"
+    [.nvA13p1_0]
+
+@[legal_model] def nvA13p1_0Mapping : EnumerationMapping nvA13p1_0Model :=
+  nvA13p1_0Model.mapSingleExplicit "为相关公众所熟知的商标，持有人认为其权利受到侵害时，可以依照本法规定请求驰名商标保护。" [.nvA13p1_0]
+
+@[norm_projection] def nvA13p1_0Projection : EnumerationProjection nvA13p1_0Model :=
+  EnumerationProjection.statement .right "驰名商标持有人"
+    (nvA13p1_0Mapping.decodeExact "请求驰名商标保护" "为相关公众所熟知的商标，持有人认为其权利受到侵害时，可以依照本法规定请求驰名商标保护。")
+    (prerequisites := ["为相关公众所熟知的商标", "持有人认为其权利受到侵害"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA13p2_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 13) "2" "就相同或者类似商品申请注册的商标是复制、摹仿或者翻译他人未在中国注册的驰名商标，容易导致混淆的，不予注册并禁止使用。").literalModel
+    "第 13 条第 2 款 NormVerify 逐款结构化对照模型（i_22[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_22[0]。"
+    [.nvA13p2_0]
+
+@[legal_model] def nvA13p2_0Mapping : EnumerationMapping nvA13p2_0Model :=
+  nvA13p2_0Model.mapSingleExplicit "就相同或者类似商品申请注册的商标是复制、摹仿或者翻译他人未在中国注册的驰名商标，容易导致混淆的，不予注册并禁止使用。" [.nvA13p2_0]
+
+@[norm_projection] def nvA13p2_0Projection : EnumerationProjection nvA13p2_0Model :=
+  EnumerationProjection.statement .prohibition "商标申请人"
+    (nvA13p2_0Mapping.decodeExact "申请注册的商标是复制、摹仿或者翻译他人未在中国注册的驰名商标，容易导致混淆的，不予注册并禁止使用" "就相同或者类似商品申请注册的商标是复制、摹仿或者翻译他人未在中国注册的驰名商标，容易导致混淆的，不予注册并禁止使用。")
+    (prerequisites := ["就相同或者类似商品申请注册", "商标是复制、摹仿或者翻译他人未在中国注册的驰名商标", "容易导致混淆"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA13p3_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 13) "3" "就不相同或者不相类似商品申请注册的商标是复制、摹仿或者翻译他人已经在中国注册的驰名商标，误导公众，致使该驰名商标注册人的利益可能受到损害的，不予注册并禁止使用。").literalModel
+    "第 13 条第 3 款 NormVerify 逐款结构化对照模型（i_23[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_23[0]。"
+    [.nvA13p3_0]
+
+@[legal_model] def nvA13p3_0Mapping : EnumerationMapping nvA13p3_0Model :=
+  nvA13p3_0Model.mapSingleExplicit "就不相同或者不相类似商品申请注册的商标是复制、摹仿或者翻译他人已经在中国注册的驰名商标，误导公众，致使该驰名商标注册人的利益可能受到损害的，不予注册并禁止使用。" [.nvA13p3_0]
+
+@[norm_projection] def nvA13p3_0Projection : EnumerationProjection nvA13p3_0Model :=
+  EnumerationProjection.statement .prohibition "商标申请人"
+    (nvA13p3_0Mapping.decodeExact "申请注册的商标是复制、摹仿或者翻译他人已经在中国注册的驰名商标，误导公众，致使该驰名商标注册人的利益可能受到损害的，不予注册并禁止使用" "就不相同或者不相类似商品申请注册的商标是复制、摹仿或者翻译他人已经在中国注册的驰名商标，误导公众，致使该驰名商标注册人的利益可能受到损害的，不予注册并禁止使用。")
+    (prerequisites := ["就不相同或者不相类似商品申请注册", "商标是复制、摹仿或者翻译他人已经在中国注册的驰名商标", "误导公众", "致使该驰名商标注册人的利益可能受到损害"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art14p1Item1TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 14) "1.1" "（一）相关公众对该商标的知晓程度；").literalModel
+    "上游 i_24[0].quote 截断第（一）项，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art14p1Item1Text]
+
+@[legal_model] def art14p1Item1TextMapping : EnumerationMapping art14p1Item1TextModel :=
+  art14p1Item1TextModel.mapSingleExplicit "（一）相关公众对该商标的知晓程度；" [.art14p1Item1Text]
+
+@[legal_model] def art14p1Item2TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 14) "1.2" "（二）该商标使用的持续时间；").literalModel
+    "上游 i_24[0].quote 截断第（二）项，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art14p1Item2Text]
+
+@[legal_model] def art14p1Item2TextMapping : EnumerationMapping art14p1Item2TextModel :=
+  art14p1Item2TextModel.mapSingleExplicit "（二）该商标使用的持续时间；" [.art14p1Item2Text]
+
+@[legal_model] def art14p1Item3TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 14) "1.3" "（三）该商标的任何宣传工作的持续时间、程度和地理范围；").literalModel
+    "上游 i_24[0].quote 截断第（三）项，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art14p1Item3Text]
+
+@[legal_model] def art14p1Item3TextMapping : EnumerationMapping art14p1Item3TextModel :=
+  art14p1Item3TextModel.mapSingleExplicit "（三）该商标的任何宣传工作的持续时间、程度和地理范围；" [.art14p1Item3Text]
+
+@[legal_model] def art14p1Item4TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 14) "1.4" "（四）该商标作为驰名商标受保护的记录；").literalModel
+    "上游 i_24[0].quote 截断第（四）项，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art14p1Item4Text]
+
+@[legal_model] def art14p1Item4TextMapping : EnumerationMapping art14p1Item4TextModel :=
+  art14p1Item4TextModel.mapSingleExplicit "（四）该商标作为驰名商标受保护的记录；" [.art14p1Item4Text]
+
+@[legal_model] def art14p1Item5TextModel : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 14) "1.5" "（五）该商标驰名的其他因素。").literalModel
+    "上游 i_24[0].quote 截断第（五）项，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art14p1Item5Text]
+
+@[legal_model] def art14p1Item5TextMapping : EnumerationMapping art14p1Item5TextModel :=
+  art14p1Item5TextModel.mapSingleExplicit "（五）该商标驰名的其他因素。" [.art14p1Item5Text]
+
+@[legal_model] def nvA14p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 14) "1" "驰名商标应当根据当事人的请求，作为处理涉及商标案件需要认定的事实进行认定。认定驰名商标应当考虑下列因素：").literalModel
+    "第 14 条第 1 款 NormVerify 逐款结构化对照模型（i_24[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_24[0]。"
+    [.nvA14p1_0]
+
+@[legal_model] def nvA14p1_0Mapping : EnumerationMapping nvA14p1_0Model :=
+  nvA14p1_0Model.mapSingleExplicit "驰名商标应当根据当事人的请求，作为处理涉及商标案件需要认定的事实进行认定。认定驰名商标应当考虑下列因素：" [.nvA14p1_0]
+
+@[norm_projection] def nvA14p1_0Projection : EnumerationProjection nvA14p1_0Model :=
+  EnumerationProjection.statement .procedure "商标局、商标评审委员会、人民法院"
+    (nvA14p1_0Mapping.decodeExact "根据当事人请求，作为处理涉及商标案件需要认定的事实进行认定，并考虑相关因素" "驰名商标应当根据当事人的请求，作为处理涉及商标案件需要认定的事实进行认定。认定驰名商标应当考虑下列因素：")
+    (prerequisites := ["当事人请求", "处理涉及商标案件需要认定"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA14p2_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 14) "2" "在商标注册审查、工商行政管理部门查处商标违法案件过程中，当事人依照本法第十三条规定主张权利的，商标局根据审查、处理案件的需要，可以对商标驰名情况作出认定。").literalModel
+    "第 14 条第 2 款 NormVerify 逐款结构化对照模型（i_25[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_25[0]。"
+    [.nvA14p2_0]
+
+@[legal_model] def nvA14p2_0Mapping : EnumerationMapping nvA14p2_0Model :=
+  nvA14p2_0Model.mapSingleExplicit "在商标注册审查、工商行政管理部门查处商标违法案件过程中，当事人依照本法第十三条规定主张权利的，商标局根据审查、处理案件的需要，可以对商标驰名情况作出认定。" [.nvA14p2_0]
+
+@[norm_projection] def nvA14p2_0Projection : EnumerationProjection nvA14p2_0Model :=
+  EnumerationProjection.statement .authority "商标局"
+    (nvA14p2_0Mapping.decodeExact "对商标驰名情况作出认定" "在商标注册审查、工商行政管理部门查处商标违法案件过程中，当事人依照本法第十三条规定主张权利的，商标局根据审查、处理案件的需要，可以对商标驰名情况作出认定。")
+    (prerequisites := ["在商标注册审查、工商行政管理部门查处商标违法案件过程中", "当事人依照本法第十三条规定主张权利", "根据审查、处理案件的需要"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA14p3_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 14) "3" "在商标争议处理过程中，当事人依照本法第十三条规定主张权利的，商标评审委员会根据处理案件的需要，可以对商标驰名情况作出认定。").literalModel
+    "第 14 条第 3 款 NormVerify 逐款结构化对照模型（i_26[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_26[0]。"
+    [.nvA14p3_0]
+
+@[legal_model] def nvA14p3_0Mapping : EnumerationMapping nvA14p3_0Model :=
+  nvA14p3_0Model.mapSingleExplicit "在商标争议处理过程中，当事人依照本法第十三条规定主张权利的，商标评审委员会根据处理案件的需要，可以对商标驰名情况作出认定。" [.nvA14p3_0]
+
+@[norm_projection] def nvA14p3_0Projection : EnumerationProjection nvA14p3_0Model :=
+  EnumerationProjection.statement .authority "商标评审委员会"
+    (nvA14p3_0Mapping.decodeExact "对商标驰名情况作出认定" "在商标争议处理过程中，当事人依照本法第十三条规定主张权利的，商标评审委员会根据处理案件的需要，可以对商标驰名情况作出认定。")
+    (prerequisites := ["在商标争议处理过程中", "当事人依照本法第十三条规定主张权利", "根据处理案件的需要"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA14p4_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 14) "4" "在商标民事、行政案件审理过程中，当事人依照本法第十三条规定主张权利的，最高人民法院指定的人民法院根据审理案件的需要，可以对商标驰名情况作出认定。").literalModel
+    "第 14 条第 4 款 NormVerify 逐款结构化对照模型（i_27[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_27[0]。"
+    [.nvA14p4_0]
+
+@[legal_model] def nvA14p4_0Mapping : EnumerationMapping nvA14p4_0Model :=
+  nvA14p4_0Model.mapSingleExplicit "在商标民事、行政案件审理过程中，当事人依照本法第十三条规定主张权利的，最高人民法院指定的人民法院根据审理案件的需要，可以对商标驰名情况作出认定。" [.nvA14p4_0]
+
+@[norm_projection] def nvA14p4_0Projection : EnumerationProjection nvA14p4_0Model :=
+  EnumerationProjection.statement .authority "最高人民法院指定的人民法院"
+    (nvA14p4_0Mapping.decodeExact "对商标驰名情况作出认定" "在商标民事、行政案件审理过程中，当事人依照本法第十三条规定主张权利的，最高人民法院指定的人民法院根据审理案件的需要，可以对商标驰名情况作出认定。")
+    (prerequisites := ["在商标民事、行政案件审理过程中", "当事人依照本法第十三条规定主张权利", "根据审理案件的需要"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA14p5_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 14) "5" "生产、经营者不得将“驰名商标”字样用于商品、商品包装或者容器上，或者用于广告宣传、展览以及其他商业活动中。").literalModel
+    "第 14 条第 5 款 NormVerify 逐款结构化对照模型（i_28[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_28[0]。"
+    [.nvA14p5_0]
+
+@[legal_model] def nvA14p5_0Mapping : EnumerationMapping nvA14p5_0Model :=
+  nvA14p5_0Model.mapSingleExplicit "生产、经营者不得将“驰名商标”字样用于商品、商品包装或者容器上，或者用于广告宣传、展览以及其他商业活动中。" [.nvA14p5_0]
+
+@[norm_projection] def nvA14p5_0Projection : EnumerationProjection nvA14p5_0Model :=
+  EnumerationProjection.statement .prohibition "生产、经营者"
+    (nvA14p5_0Mapping.decodeExact "将“驰名商标”字样用于商品、商品包装或者容器上，或者用于广告宣传、展览以及其他商业活动中" "生产、经营者不得将“驰名商标”字样用于商品、商品包装或者容器上，或者用于广告宣传、展览以及其他商业活动中。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA15p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 15) "1" "未经授权，代理人或者代表人以自己的名义将被代理人或者被代表人的商标进行注册，被代理人或者被代表人提出异议的，不予注册并禁止使用。").literalModel
+    "第 15 条第 1 款 NormVerify 逐款结构化对照模型（i_29[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_29[0]。"
+    [.nvA15p1_0]
+
+@[legal_model] def nvA15p1_0Mapping : EnumerationMapping nvA15p1_0Model :=
+  nvA15p1_0Model.mapSingleExplicit "未经授权，代理人或者代表人以自己的名义将被代理人或者被代表人的商标进行注册，被代理人或者被代表人提出异议的，不予注册并禁止使用。" [.nvA15p1_0]
+
+@[norm_projection] def nvA15p1_0Projection : EnumerationProjection nvA15p1_0Model :=
+  EnumerationProjection.statement .prohibition "代理人或者代表人"
+    (nvA15p1_0Mapping.decodeExact "未经授权，以自己的名义将被代理人或者被代表人的商标进行注册，被代理人或者被代表人提出异议的，不予注册并禁止使用" "未经授权，代理人或者代表人以自己的名义将被代理人或者被代表人的商标进行注册，被代理人或者被代表人提出异议的，不予注册并禁止使用。")
+    (prerequisites := ["未经授权", "代理人或者代表人以自己的名义将被代理人或者被代表人的商标进行注册", "被代理人或者被代表人提出异议"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA15p2_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 15) "2" "就同一种商品或者类似商品申请注册的商标与他人在先使用的未注册商标相同或者近似，申请人与该他人具有前款规定以外的合同、业务往来关系或者其他关系而明知该他人商标存在，该他人提出异议的，不予注册。").literalModel
+    "第 15 条第 2 款 NormVerify 逐款结构化对照模型（i_30[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_30[0]。"
+    [.nvA15p2_0]
+
+@[legal_model] def nvA15p2_0Mapping : EnumerationMapping nvA15p2_0Model :=
+  nvA15p2_0Model.mapSingleExplicit "就同一种商品或者类似商品申请注册的商标与他人在先使用的未注册商标相同或者近似，申请人与该他人具有前款规定以外的合同、业务往来关系或者其他关系而明知该他人商标存在，该他人提出异议的，不予注册。" [.nvA15p2_0]
+
+@[norm_projection] def nvA15p2_0Projection : EnumerationProjection nvA15p2_0Model :=
+  EnumerationProjection.statement .prohibition "商标申请人"
+    (nvA15p2_0Mapping.decodeExact "申请注册的商标与他人在先使用的未注册商标相同或者近似，申请人与该他人具有合同、业务往来关系或者其他关系而明知该他人商标存在，该他人提出异议的，不予注册" "就同一种商品或者类似商品申请注册的商标与他人在先使用的未注册商标相同或者近似，申请人与该他人具有前款规定以外的合同、业务往来关系或者其他关系而明知该他人商标存在，该他人提出异议的，不予注册。")
+    (prerequisites := ["就同一种商品或者类似商品申请注册", "申请注册的商标与他人在先使用的未注册商标相同或者近似", "申请人与该他人具有前款规定以外的合同、业务往来关系或者其他关系而明知该他人商标存在", "该他人提出异议"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA16p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 16) "1" "商标中有商品的地理标志，而该商品并非来源于该标志所标示的地区，误导公众的，不予注册并禁止使用；但是，已经善意取得注册的继续有效。").literalModel
+    "第 16 条第 1 款 NormVerify 逐款结构化对照模型（i_31[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_31[0]。"
+    [.nvA16p1_0]
+
+@[legal_model] def nvA16p1_0Mapping : EnumerationMapping nvA16p1_0Model :=
+  nvA16p1_0Model.mapSingleExplicit "商标中有商品的地理标志，而该商品并非来源于该标志所标示的地区，误导公众的，不予注册并禁止使用；但是，已经善意取得注册的继续有效。" [.nvA16p1_0]
+
+@[norm_projection] def nvA16p1_0Projection : EnumerationProjection nvA16p1_0Model :=
+  EnumerationProjection.statement .prohibition "商标申请人"
+    (nvA16p1_0Mapping.decodeExact "商标中有商品的地理标志，而该商品并非来源于该标志所标示的地区，误导公众的，不予注册并禁止使用" "商标中有商品的地理标志，而该商品并非来源于该标志所标示的地区，误导公众的，不予注册并禁止使用；但是，已经善意取得注册的继续有效。")
+    (prerequisites := ["商标中有商品的地理标志", "该商品并非来源于该标志所标示的地区", "误导公众"])
+    (exceptions := ["已经善意取得注册的继续有效"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA16p2_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 16) "2" "前款所称地理标志，是指标示某商品来源于某地区，该商品的特定质量、信誉或者其他特征，主要由该地区的自然因素或者人文因素所决定的标志。").literalModel
+    "第 16 条第 2 款 NormVerify 逐款结构化对照模型（i_32[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_32[0]。"
+    [.nvA16p2_0]
+
+@[legal_model] def nvA16p2_0Mapping : EnumerationMapping nvA16p2_0Model :=
+  nvA16p2_0Model.mapSingleExplicit "前款所称地理标志，是指标示某商品来源于某地区，该商品的特定质量、信誉或者其他特征，主要由该地区的自然因素或者人文因素所决定的标志。" [.nvA16p2_0]
+
+@[norm_projection] def nvA16p2_0Projection : EnumerationProjection nvA16p2_0Model :=
+  EnumerationProjection.statement .composition "本法"
+    (nvA16p2_0Mapping.decodeExact "界定地理标志是指标示某商品来源于某地区，该商品的特定质量、信誉或者其他特征，主要由该地区的自然因素或者人文因素所决定的标志" "前款所称地理标志，是指标示某商品来源于某地区，该商品的特定质量、信誉或者其他特征，主要由该地区的自然因素或者人文因素所决定的标志。")
+    (territorialScope := some "地理标志")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA17p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 17) "1" "外国人或者外国企业在中国申请商标注册的，应当按其所属国和中华人民共和国签订的协议或者共同参加的国际条约办理，或者按对等原则办理。").literalModel
+    "第 17 条第 1 款 NormVerify 逐款结构化对照模型（i_33[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_33[0]。"
+    [.nvA17p1_0]
+
+@[legal_model] def nvA17p1_0Mapping : EnumerationMapping nvA17p1_0Model :=
+  nvA17p1_0Model.mapSingleExplicit "外国人或者外国企业在中国申请商标注册的，应当按其所属国和中华人民共和国签订的协议或者共同参加的国际条约办理，或者按对等原则办理。" [.nvA17p1_0]
+
+@[norm_projection] def nvA17p1_0Projection : EnumerationProjection nvA17p1_0Model :=
+  EnumerationProjection.statement .duty "外国人或者外国企业"
+    (nvA17p1_0Mapping.decodeExact "按其所属国和中华人民共和国签订的协议或者共同参加的国际条约办理，或者按对等原则办理" "外国人或者外国企业在中国申请商标注册的，应当按其所属国和中华人民共和国签订的协议或者共同参加的国际条约办理，或者按对等原则办理。")
+    (prerequisites := ["在中国申请商标注册"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA18p1_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 18) "1" "申请商标注册或者办理其他商标事宜，可以自行办理，也可以委托依法设立的商标代理机构办理。").literalModel
+    "第 18 条第 1 款 NormVerify 逐款结构化对照模型（i_34[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_34[0]。"
+    [.nvA18p1_0]
+
+@[legal_model] def nvA18p1_0Mapping : EnumerationMapping nvA18p1_0Model :=
+  nvA18p1_0Model.mapSingleExplicit "申请商标注册或者办理其他商标事宜，可以自行办理，也可以委托依法设立的商标代理机构办理。" [.nvA18p1_0]
+
+@[norm_projection] def nvA18p1_0Projection : EnumerationProjection nvA18p1_0Model :=
+  EnumerationProjection.statement .permission "商标注册申请人"
+    (nvA18p1_0Mapping.decodeExact "自行办理或者委托依法设立的商标代理机构办理" "申请商标注册或者办理其他商标事宜，可以自行办理，也可以委托依法设立的商标代理机构办理。")
+    (prerequisites := ["申请商标注册或者办理其他商标事宜"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA18p2_0Model : LegalModel (List GeneralNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 18) "2" "外国人或者外国企业在中国申请商标注册和办理其他商标事宜的，应当委托依法设立的商标代理机构办理。").literalModel
+    "第 18 条第 2 款 NormVerify 逐款结构化对照模型（i_35[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_35[0]。"
+    [.nvA18p2_0]
+
+@[legal_model] def nvA18p2_0Mapping : EnumerationMapping nvA18p2_0Model :=
+  nvA18p2_0Model.mapSingleExplicit "外国人或者外国企业在中国申请商标注册和办理其他商标事宜的，应当委托依法设立的商标代理机构办理。" [.nvA18p2_0]
+
+@[norm_projection] def nvA18p2_0Projection : EnumerationProjection nvA18p2_0Model :=
+  EnumerationProjection.statement .duty "外国人或者外国企业"
+    (nvA18p2_0Mapping.decodeExact "委托依法设立的商标代理机构办理" "外国人或者外国企业在中国申请商标注册和办理其他商标事宜的，应当委托依法设立的商标代理机构办理。")
+    (prerequisites := ["在中国申请商标注册和办理其他商标事宜"])
+    (wrongActors := ["地方人民政府"])
+
+end NormVerifyProjections
 
 end CnLaw.Semantics.CivilCommercial.TrademarkLaw.GeneralProvisions

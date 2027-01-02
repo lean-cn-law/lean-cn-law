@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions
@@ -379,5 +380,525 @@ theorem art46_finality_iff (e r : FactStatus) :
     art46InvalidationFinality.expected e r = .established ↔
       e = .established ∧ r = .negated := by
   cases e <;> cases r <;> decide
+
+/-! ## NormVerify 规范映射与结构化对照投影 -/
+
+section NormVerifyProjections
+
+open CnLaw.LawSource CnLaw.LegalModel
+
+/-- 本模块 NormVerify 逐款结构化对照切面枚举。 -/
+@[legal_model, legal_non_action] inductive TermInvalNormClause where
+  | nvA39p1_0
+  | art40p1RenewalTermText
+  | nvA40p1_0
+  | nvA40p1_1
+  | nvA40p1_2
+  | nvA40p2_0
+  | nvA41p1_0
+  | nvA44p1_0
+  | nvA44p1_1
+  | nvA44p2_0
+  | nvA44p2_1
+  | nvA44p2_2
+  | nvA44p2_3
+  | nvA44p2_4
+  | nvA44p3_0
+  | nvA44p3_1
+  | nvA44p3_2
+  | nvA44p3_3
+  | nvA44p3_4
+  | art45p3ReviewContextText
+  | nvA45p1_0
+  | nvA45p1_1
+  | nvA45p2_0
+  | nvA45p2_1
+  | nvA45p2_2
+  | nvA45p2_3
+  | nvA45p2_4
+  | nvA45p3_0Subject
+  | nvA45p3_0Action
+  | nvA45p3_1
+  | nvA46p1_0
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvA39p1_0Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 39) "1" "注册商标的有效期为十年，自核准注册之日起计算。").literalModel
+    "第 39 条第 1 款 NormVerify 逐款结构化对照模型（i_68[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_68[0]。"
+    [.nvA39p1_0]
+
+@[legal_model] def nvA39p1_0Mapping : EnumerationMapping nvA39p1_0Model :=
+  nvA39p1_0Model.mapSingleExplicit "注册商标的有效期为十年，自核准注册之日起计算。" [.nvA39p1_0]
+
+@[norm_projection] def nvA39p1_0Projection : EnumerationProjection nvA39p1_0Model :=
+  EnumerationProjection.statement .composition "注册商标"
+    (nvA39p1_0Mapping.decodeExact "有效期为十年，自核准注册之日起计算" "注册商标的有效期为十年，自核准注册之日起计算。")
+    (proceduralTiming := some "自核准注册之日起")
+    (quantityConstraint := some "十年")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art40p1RenewalTermTextModel : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 40) "1" "每次续展注册的有效期为十年，自该商标上一届有效期满次日起计算。").literalModel
+    "上游 i_69 遗漏第 40 条第 1 款第二句续展有效期起算规则，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art40p1RenewalTermText]
+
+@[legal_model] def art40p1RenewalTermTextMapping : EnumerationMapping art40p1RenewalTermTextModel :=
+  art40p1RenewalTermTextModel.mapSingleExplicit "每次续展注册的有效期为十年，自该商标上一届有效期满次日起计算。" [.art40p1RenewalTermText]
+
+@[legal_model] def nvA40p1_0Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 40) "1" "注册商标有效期满，需要继续使用的，商标注册人应当在期满前十二个月内按照规定办理续展手续；").literalModel
+    "第 40 条第 1 款 NormVerify 逐款结构化对照模型（i_69[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_69[0]。"
+    [.nvA40p1_0]
+
+@[legal_model] def nvA40p1_0Mapping : EnumerationMapping nvA40p1_0Model :=
+  nvA40p1_0Model.mapSingleExplicit "注册商标有效期满，需要继续使用的，商标注册人应当在期满前十二个月内按照规定办理续展手续；" [.nvA40p1_0]
+
+@[norm_projection] def nvA40p1_0Projection : EnumerationProjection nvA40p1_0Model :=
+  EnumerationProjection.statement .duty "商标注册人"
+    (nvA40p1_0Mapping.decodeExact "在期满前十二个月内按照规定办理续展手续" "注册商标有效期满，需要继续使用的，商标注册人应当在期满前十二个月内按照规定办理续展手续；")
+    (prerequisites := ["注册商标有效期满需要继续使用"])
+    (proceduralTiming := some "期满前十二个月内")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA40p1_1Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 40) "1" "在此期间未能办理的，可以给予六个月的宽展期。").literalModel
+    "第 40 条第 1 款 NormVerify 逐款结构化对照模型（i_69[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_69[1]。"
+    [.nvA40p1_1]
+
+@[legal_model] def nvA40p1_1Mapping : EnumerationMapping nvA40p1_1Model :=
+  nvA40p1_1Model.mapSingleExplicit "在此期间未能办理的，可以给予六个月的宽展期。" [.nvA40p1_1]
+
+@[norm_projection] def nvA40p1_1Projection : EnumerationProjection nvA40p1_1Model :=
+  EnumerationProjection.statement .permission "商标注册人"
+    (nvA40p1_1Mapping.decodeExact "获得六个月的宽展期" "在此期间未能办理的，可以给予六个月的宽展期。")
+    (prerequisites := ["在期满前十二个月内未能办理续展手续"])
+    (proceduralTiming := some "六个月宽展期")
+    (quantityConstraint := some "六个月")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA40p1_2Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 40) "1" "期满未办理续展手续的，注销其注册商标。").literalModel
+    "第 40 条第 1 款 NormVerify 逐款结构化对照模型（i_69[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_69[2]。"
+    [.nvA40p1_2]
+
+@[legal_model] def nvA40p1_2Mapping : EnumerationMapping nvA40p1_2Model :=
+  nvA40p1_2Model.mapSingleExplicit "期满未办理续展手续的，注销其注册商标。" [.nvA40p1_2]
+
+@[norm_projection] def nvA40p1_2Projection : EnumerationProjection nvA40p1_2Model :=
+  EnumerationProjection.statement .penalty "商标局"
+    (nvA40p1_2Mapping.decodeExact "注销其注册商标" "期满未办理续展手续的，注销其注册商标。")
+    (prerequisites := ["期满未办理续展手续"])
+    (proceduralTiming := some "期满未办理续展手续")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA40p2_0Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 40) "2" "商标局应当对续展注册的商标予以公告。").literalModel
+    "第 40 条第 2 款 NormVerify 逐款结构化对照模型（i_70[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_70[0]。"
+    [.nvA40p2_0]
+
+@[legal_model] def nvA40p2_0Mapping : EnumerationMapping nvA40p2_0Model :=
+  nvA40p2_0Model.mapSingleExplicit "商标局应当对续展注册的商标予以公告。" [.nvA40p2_0]
+
+@[norm_projection] def nvA40p2_0Projection : EnumerationProjection nvA40p2_0Model :=
+  EnumerationProjection.statement .duty "商标局"
+    (nvA40p2_0Mapping.decodeExact "对续展注册的商标予以公告" "商标局应当对续展注册的商标予以公告。")
+    (prerequisites := ["续展注册的商标"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA41p1_0Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 41) "1" "注册商标需要变更注册人的名义、地址或者其他注册事项的，应当提出变更申请。").literalModel
+    "第 41 条第 1 款 NormVerify 逐款结构化对照模型（i_71[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_71[0]。"
+    [.nvA41p1_0]
+
+@[legal_model] def nvA41p1_0Mapping : EnumerationMapping nvA41p1_0Model :=
+  nvA41p1_0Model.mapSingleExplicit "注册商标需要变更注册人的名义、地址或者其他注册事项的，应当提出变更申请。" [.nvA41p1_0]
+
+@[norm_projection] def nvA41p1_0Projection : EnumerationProjection nvA41p1_0Model :=
+  EnumerationProjection.statement .duty "商标注册人"
+    (nvA41p1_0Mapping.decodeExact "提出变更申请" "注册商标需要变更注册人的名义、地址或者其他注册事项的，应当提出变更申请。")
+    (prerequisites := ["注册商标需要变更注册人的名义、地址或者其他注册事项"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA44p1_0Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 44) "1" "已经注册的商标，违反本法第四条、第十条、第十一条、第十二条、第十九条第四款规定的，或者是以欺骗手段或者其他不正当手段取得注册的，由商标局宣告该注册商标无效；").literalModel
+    "第 44 条第 1 款 NormVerify 逐款结构化对照模型（i_79[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_79[0]。"
+    [.nvA44p1_0]
+
+@[legal_model] def nvA44p1_0Mapping : EnumerationMapping nvA44p1_0Model :=
+  nvA44p1_0Model.mapSingleExplicit "已经注册的商标，违反本法第四条、第十条、第十一条、第十二条、第十九条第四款规定的，或者是以欺骗手段或者其他不正当手段取得注册的，由商标局宣告该注册商标无效；" [.nvA44p1_0]
+
+@[norm_projection] def nvA44p1_0Projection : EnumerationProjection nvA44p1_0Model :=
+  EnumerationProjection.statement .authority "商标局"
+    (nvA44p1_0Mapping.decodeExact "宣告该注册商标无效" "已经注册的商标，违反本法第四条、第十条、第十一条、第十二条、第十九条第四款规定的，或者是以欺骗手段或者其他不正当手段取得注册的，由商标局宣告该注册商标无效；")
+    (prerequisites := ["已经注册的商标违反本法第四条、第十条、第十一条、第十二条、第十九条第四款规定，或者是以欺骗手段或者其他不正当手段取得注册"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA44p1_1Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 44) "1" "其他单位或者个人可以请求商标评审委员会宣告该注册商标无效。").literalModel
+    "第 44 条第 1 款 NormVerify 逐款结构化对照模型（i_79[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_79[1]。"
+    [.nvA44p1_1]
+
+@[legal_model] def nvA44p1_1Mapping : EnumerationMapping nvA44p1_1Model :=
+  nvA44p1_1Model.mapSingleExplicit "其他单位或者个人可以请求商标评审委员会宣告该注册商标无效。" [.nvA44p1_1]
+
+@[norm_projection] def nvA44p1_1Projection : EnumerationProjection nvA44p1_1Model :=
+  EnumerationProjection.statement .right "其他单位或者个人"
+    (nvA44p1_1Mapping.decodeExact "请求商标评审委员会宣告该注册商标无效" "其他单位或者个人可以请求商标评审委员会宣告该注册商标无效。")
+    (prerequisites := ["已经注册的商标违反本法第四条、第十条、第十一条、第十二条、第十九条第四款规定，或者是以欺骗手段或者其他不正当手段取得注册"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA44p2_0Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 44) "2" "商标局做出宣告注册商标无效的决定，应当书面通知当事人。").literalModel
+    "第 44 条第 2 款 NormVerify 逐款结构化对照模型（i_80[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_80[0]。"
+    [.nvA44p2_0]
+
+@[legal_model] def nvA44p2_0Mapping : EnumerationMapping nvA44p2_0Model :=
+  nvA44p2_0Model.mapSingleExplicit "商标局做出宣告注册商标无效的决定，应当书面通知当事人。" [.nvA44p2_0]
+
+@[norm_projection] def nvA44p2_0Projection : EnumerationProjection nvA44p2_0Model :=
+  EnumerationProjection.statement .duty "商标局"
+    (nvA44p2_0Mapping.decodeExact "书面通知当事人" "商标局做出宣告注册商标无效的决定，应当书面通知当事人。")
+    (prerequisites := ["做出宣告注册商标无效的决定"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA44p2_1Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 44) "2" "当事人对商标局的决定不服的，可以自收到通知之日起十五日内向商标评审委员会申请复审。").literalModel
+    "第 44 条第 2 款 NormVerify 逐款结构化对照模型（i_80[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_80[1]。"
+    [.nvA44p2_1]
+
+@[legal_model] def nvA44p2_1Mapping : EnumerationMapping nvA44p2_1Model :=
+  nvA44p2_1Model.mapSingleExplicit "当事人对商标局的决定不服的，可以自收到通知之日起十五日内向商标评审委员会申请复审。" [.nvA44p2_1]
+
+@[norm_projection] def nvA44p2_1Projection : EnumerationProjection nvA44p2_1Model :=
+  EnumerationProjection.statement .right "当事人"
+    (nvA44p2_1Mapping.decodeExact "向商标评审委员会申请复审" "当事人对商标局的决定不服的，可以自收到通知之日起十五日内向商标评审委员会申请复审。")
+    (prerequisites := ["对商标局的决定不服"])
+    (proceduralTiming := some "自收到通知之日起十五日内")
+    (quantityConstraint := some "十五日")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA44p2_2Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 44) "2" "商标评审委员会应当自收到申请之日起九个月内做出决定，并书面通知当事人。").literalModel
+    "第 44 条第 2 款 NormVerify 逐款结构化对照模型（i_80[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_80[2]。"
+    [.nvA44p2_2]
+
+@[legal_model] def nvA44p2_2Mapping : EnumerationMapping nvA44p2_2Model :=
+  nvA44p2_2Model.mapSingleExplicit "商标评审委员会应当自收到申请之日起九个月内做出决定，并书面通知当事人。" [.nvA44p2_2]
+
+@[norm_projection] def nvA44p2_2Projection : EnumerationProjection nvA44p2_2Model :=
+  EnumerationProjection.statement .duty "商标评审委员会"
+    (nvA44p2_2Mapping.decodeExact "做出决定，并书面通知当事人" "商标评审委员会应当自收到申请之日起九个月内做出决定，并书面通知当事人。")
+    (prerequisites := ["收到复审申请"])
+    (proceduralTiming := some "自收到申请之日起九个月内")
+    (quantityConstraint := some "九个月")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA44p2_3Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 44) "2" "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。").literalModel
+    "第 44 条第 2 款 NormVerify 逐款结构化对照模型（i_80[3]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_80[3]。"
+    [.nvA44p2_3]
+
+@[legal_model] def nvA44p2_3Mapping : EnumerationMapping nvA44p2_3Model :=
+  nvA44p2_3Model.mapSingleExplicit "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。" [.nvA44p2_3]
+
+@[norm_projection] def nvA44p2_3Projection : EnumerationProjection nvA44p2_3Model :=
+  EnumerationProjection.statement .procedure "国务院工商行政管理部门"
+    (nvA44p2_3Mapping.decodeExact "批准延长三个月" "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。")
+    (prerequisites := ["有特殊情况需要延长"])
+    (quantityConstraint := some "三个月")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA44p2_4Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 44) "2" "当事人对商标评审委员会的决定不服的，可以自收到通知之日起三十日内向人民法院起诉。").literalModel
+    "第 44 条第 2 款 NormVerify 逐款结构化对照模型（i_80[4]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_80[4]。"
+    [.nvA44p2_4]
+
+@[legal_model] def nvA44p2_4Mapping : EnumerationMapping nvA44p2_4Model :=
+  nvA44p2_4Model.mapSingleExplicit "当事人对商标评审委员会的决定不服的，可以自收到通知之日起三十日内向人民法院起诉。" [.nvA44p2_4]
+
+@[norm_projection] def nvA44p2_4Projection : EnumerationProjection nvA44p2_4Model :=
+  EnumerationProjection.statement .right "当事人"
+    (nvA44p2_4Mapping.decodeExact "向人民法院起诉" "当事人对商标评审委员会的决定不服的，可以自收到通知之日起三十日内向人民法院起诉。")
+    (prerequisites := ["对商标评审委员会的决定不服"])
+    (proceduralTiming := some "自收到通知之日起三十日内")
+    (quantityConstraint := some "三十日")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA44p3_0Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 44) "3" "其他单位或者个人请求商标评审委员会宣告注册商标无效的，商标评审委员会收到申请后，应当书面通知有关当事人，并限期提出答辩。").literalModel
+    "第 44 条第 3 款 NormVerify 逐款结构化对照模型（i_81[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_81[0]。"
+    [.nvA44p3_0]
+
+@[legal_model] def nvA44p3_0Mapping : EnumerationMapping nvA44p3_0Model :=
+  nvA44p3_0Model.mapSingleExplicit "其他单位或者个人请求商标评审委员会宣告注册商标无效的，商标评审委员会收到申请后，应当书面通知有关当事人，并限期提出答辩。" [.nvA44p3_0]
+
+@[norm_projection] def nvA44p3_0Projection : EnumerationProjection nvA44p3_0Model :=
+  EnumerationProjection.statement .duty "商标评审委员会"
+    (nvA44p3_0Mapping.decodeExact "书面通知有关当事人，并限期提出答辩" "其他单位或者个人请求商标评审委员会宣告注册商标无效的，商标评审委员会收到申请后，应当书面通知有关当事人，并限期提出答辩。")
+    (prerequisites := ["收到其他单位或者个人请求宣告注册商标无效的申请"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA44p3_1Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 44) "3" "商标评审委员会应当自收到申请之日起九个月内做出维持注册商标或者宣告注册商标无效的裁定，并书面通知当事人。").literalModel
+    "第 44 条第 3 款 NormVerify 逐款结构化对照模型（i_81[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_81[1]。"
+    [.nvA44p3_1]
+
+@[legal_model] def nvA44p3_1Mapping : EnumerationMapping nvA44p3_1Model :=
+  nvA44p3_1Model.mapSingleExplicit "商标评审委员会应当自收到申请之日起九个月内做出维持注册商标或者宣告注册商标无效的裁定，并书面通知当事人。" [.nvA44p3_1]
+
+@[norm_projection] def nvA44p3_1Projection : EnumerationProjection nvA44p3_1Model :=
+  EnumerationProjection.statement .duty "商标评审委员会"
+    (nvA44p3_1Mapping.decodeExact "做出维持注册商标或者宣告注册商标无效的裁定，并书面通知当事人" "商标评审委员会应当自收到申请之日起九个月内做出维持注册商标或者宣告注册商标无效的裁定，并书面通知当事人。")
+    (prerequisites := ["收到申请"])
+    (proceduralTiming := some "自收到申请之日起九个月内")
+    (quantityConstraint := some "九个月")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA44p3_2Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 44) "3" "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。").literalModel
+    "第 44 条第 3 款 NormVerify 逐款结构化对照模型（i_81[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_81[2]。"
+    [.nvA44p3_2]
+
+@[legal_model] def nvA44p3_2Mapping : EnumerationMapping nvA44p3_2Model :=
+  nvA44p3_2Model.mapSingleExplicit "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。" [.nvA44p3_2]
+
+@[norm_projection] def nvA44p3_2Projection : EnumerationProjection nvA44p3_2Model :=
+  EnumerationProjection.statement .procedure "国务院工商行政管理部门"
+    (nvA44p3_2Mapping.decodeExact "批准延长三个月" "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长三个月。")
+    (prerequisites := ["有特殊情况需要延长"])
+    (quantityConstraint := some "三个月")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA44p3_3Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 44) "3" "当事人对商标评审委员会的裁定不服的，可以自收到通知之日起三十日内向人民法院起诉。").literalModel
+    "第 44 条第 3 款 NormVerify 逐款结构化对照模型（i_81[3]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_81[3]。"
+    [.nvA44p3_3]
+
+@[legal_model] def nvA44p3_3Mapping : EnumerationMapping nvA44p3_3Model :=
+  nvA44p3_3Model.mapSingleExplicit "当事人对商标评审委员会的裁定不服的，可以自收到通知之日起三十日内向人民法院起诉。" [.nvA44p3_3]
+
+@[norm_projection] def nvA44p3_3Projection : EnumerationProjection nvA44p3_3Model :=
+  EnumerationProjection.statement .right "当事人"
+    (nvA44p3_3Mapping.decodeExact "向人民法院起诉" "当事人对商标评审委员会的裁定不服的，可以自收到通知之日起三十日内向人民法院起诉。")
+    (prerequisites := ["对商标评审委员会的裁定不服"])
+    (proceduralTiming := some "自收到通知之日起三十日内")
+    (quantityConstraint := some "三十日")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA44p3_4Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 44) "3" "人民法院应当通知商标裁定程序的对方当事人作为第三人参加诉讼。").literalModel
+    "第 44 条第 3 款 NormVerify 逐款结构化对照模型（i_81[4]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_81[4]。"
+    [.nvA44p3_4]
+
+@[legal_model] def nvA44p3_4Mapping : EnumerationMapping nvA44p3_4Model :=
+  nvA44p3_4Model.mapSingleExplicit "人民法院应当通知商标裁定程序的对方当事人作为第三人参加诉讼。" [.nvA44p3_4]
+
+@[norm_projection] def nvA44p3_4Projection : EnumerationProjection nvA44p3_4Model :=
+  EnumerationProjection.statement .duty "人民法院"
+    (nvA44p3_4Mapping.decodeExact "通知商标裁定程序的对方当事人作为第三人参加诉讼" "人民法院应当通知商标裁定程序的对方当事人作为第三人参加诉讼。")
+    (prerequisites := ["当事人对商标评审委员会的裁定不服向人民法院起诉"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art45p3ReviewContextTextModel : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 45) "3" "在依照前款规定对无效宣告请求进行审查的过程中").literalModel
+    "上游 i_84[0] 结构化字段遗漏前款无效宣告审查程序语境限定，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art45p3ReviewContextText]
+
+@[legal_model] def art45p3ReviewContextTextMapping : EnumerationMapping art45p3ReviewContextTextModel :=
+  art45p3ReviewContextTextModel.mapSingleExplicit "在依照前款规定对无效宣告请求进行审查的过程中" [.art45p3ReviewContextText]
+
+@[legal_model] def nvA45p1_0Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 45) "1" "已经注册的商标，违反本法第十三条第二款和第三款、第十五条、第十六条第一款、第三十条、第三十一条、第三十二条规定的，自商标注册之日起五年内，在先权利人或者利害关系人可以请求商标评审委员会宣告该注册商标无效。").literalModel
+    "第 45 条第 1 款 NormVerify 逐款结构化对照模型（i_82[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_82[0]。"
+    [.nvA45p1_0]
+
+@[legal_model] def nvA45p1_0Mapping : EnumerationMapping nvA45p1_0Model :=
+  nvA45p1_0Model.mapSingleExplicit "已经注册的商标，违反本法第十三条第二款和第三款、第十五条、第十六条第一款、第三十条、第三十一条、第三十二条规定的，自商标注册之日起五年内，在先权利人或者利害关系人可以请求商标评审委员会宣告该注册商标无效。" [.nvA45p1_0]
+
+@[norm_projection] def nvA45p1_0Projection : EnumerationProjection nvA45p1_0Model :=
+  EnumerationProjection.statement .right "在先权利人或者利害关系人"
+    (nvA45p1_0Mapping.decodeExact "请求商标评审委员会宣告该注册商标无效" "已经注册的商标，违反本法第十三条第二款和第三款、第十五条、第十六条第一款、第三十条、第三十一条、第三十二条规定的，自商标注册之日起五年内，在先权利人或者利害关系人可以请求商标评审委员会宣告该注册商标无效。")
+    (prerequisites := ["已经注册的商标违反本法第十三条第二款和第三款、第十五条、第十六条第一款、第三十条、第三十一条、第三十二条规定"])
+    (proceduralTiming := some "自商标注册之日起五年内")
+    (quantityConstraint := some "五年")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA45p1_1Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 45) "1" "对恶意注册的，驰名商标所有人不受五年的时间限制。").literalModel
+    "第 45 条第 1 款 NormVerify 逐款结构化对照模型（i_82[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_82[1]。"
+    [.nvA45p1_1]
+
+@[legal_model] def nvA45p1_1Mapping : EnumerationMapping nvA45p1_1Model :=
+  nvA45p1_1Model.mapSingleExplicit "对恶意注册的，驰名商标所有人不受五年的时间限制。" [.nvA45p1_1]
+
+@[norm_projection] def nvA45p1_1Projection : EnumerationProjection nvA45p1_1Model :=
+  EnumerationProjection.statement .exemption "驰名商标所有人"
+    (nvA45p1_1Mapping.decodeExact "不受五年的时间限制" "对恶意注册的，驰名商标所有人不受五年的时间限制。")
+    (prerequisites := ["对恶意注册的"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA45p2_0Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 45) "2" "商标评审委员会收到宣告注册商标无效的申请后，应当书面通知有关当事人，并限期提出答辩。").literalModel
+    "第 45 条第 2 款 NormVerify 逐款结构化对照模型（i_83[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_83[0]。"
+    [.nvA45p2_0]
+
+@[legal_model] def nvA45p2_0Mapping : EnumerationMapping nvA45p2_0Model :=
+  nvA45p2_0Model.mapSingleExplicit "商标评审委员会收到宣告注册商标无效的申请后，应当书面通知有关当事人，并限期提出答辩。" [.nvA45p2_0]
+
+@[norm_projection] def nvA45p2_0Projection : EnumerationProjection nvA45p2_0Model :=
+  EnumerationProjection.statement .duty "商标评审委员会"
+    (nvA45p2_0Mapping.decodeExact "书面通知有关当事人，并限期提出答辩" "商标评审委员会收到宣告注册商标无效的申请后，应当书面通知有关当事人，并限期提出答辩。")
+    (prerequisites := ["收到宣告注册商标无效的申请"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA45p2_1Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 45) "2" "商标评审委员会应当自收到申请之日起十二个月内做出维持注册商标或者宣告注册商标无效的裁定，并书面通知当事人。").literalModel
+    "第 45 条第 2 款 NormVerify 逐款结构化对照模型（i_83[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_83[1]。"
+    [.nvA45p2_1]
+
+@[legal_model] def nvA45p2_1Mapping : EnumerationMapping nvA45p2_1Model :=
+  nvA45p2_1Model.mapSingleExplicit "商标评审委员会应当自收到申请之日起十二个月内做出维持注册商标或者宣告注册商标无效的裁定，并书面通知当事人。" [.nvA45p2_1]
+
+@[norm_projection] def nvA45p2_1Projection : EnumerationProjection nvA45p2_1Model :=
+  EnumerationProjection.statement .duty "商标评审委员会"
+    (nvA45p2_1Mapping.decodeExact "做出维持注册商标或者宣告注册商标无效的裁定，并书面通知当事人" "商标评审委员会应当自收到申请之日起十二个月内做出维持注册商标或者宣告注册商标无效的裁定，并书面通知当事人。")
+    (prerequisites := ["收到申请"])
+    (proceduralTiming := some "自收到申请之日起十二个月内")
+    (quantityConstraint := some "十二个月")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA45p2_2Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 45) "2" "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长六个月。").literalModel
+    "第 45 条第 2 款 NormVerify 逐款结构化对照模型（i_83[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_83[2]。"
+    [.nvA45p2_2]
+
+@[legal_model] def nvA45p2_2Mapping : EnumerationMapping nvA45p2_2Model :=
+  nvA45p2_2Model.mapSingleExplicit "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长六个月。" [.nvA45p2_2]
+
+@[norm_projection] def nvA45p2_2Projection : EnumerationProjection nvA45p2_2Model :=
+  EnumerationProjection.statement .procedure "国务院工商行政管理部门"
+    (nvA45p2_2Mapping.decodeExact "批准延长六个月" "有特殊情况需要延长的，经国务院工商行政管理部门批准，可以延长六个月。")
+    (prerequisites := ["有特殊情况需要延长"])
+    (quantityConstraint := some "六个月")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA45p2_3Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 45) "2" "当事人对商标评审委员会的裁定不服的，可以自收到通知之日起三十日内向人民法院起诉。").literalModel
+    "第 45 条第 2 款 NormVerify 逐款结构化对照模型（i_83[3]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_83[3]。"
+    [.nvA45p2_3]
+
+@[legal_model] def nvA45p2_3Mapping : EnumerationMapping nvA45p2_3Model :=
+  nvA45p2_3Model.mapSingleExplicit "当事人对商标评审委员会的裁定不服的，可以自收到通知之日起三十日内向人民法院起诉。" [.nvA45p2_3]
+
+@[norm_projection] def nvA45p2_3Projection : EnumerationProjection nvA45p2_3Model :=
+  EnumerationProjection.statement .right "当事人"
+    (nvA45p2_3Mapping.decodeExact "向人民法院起诉" "当事人对商标评审委员会的裁定不服的，可以自收到通知之日起三十日内向人民法院起诉。")
+    (prerequisites := ["对商标评审委员会的裁定不服"])
+    (proceduralTiming := some "自收到通知之日起三十日内")
+    (quantityConstraint := some "三十日")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA45p2_4Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 45) "2" "人民法院应当通知商标裁定程序的对方当事人作为第三人参加诉讼。").literalModel
+    "第 45 条第 2 款 NormVerify 逐款结构化对照模型（i_83[4]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_83[4]。"
+    [.nvA45p2_4]
+
+@[legal_model] def nvA45p2_4Mapping : EnumerationMapping nvA45p2_4Model :=
+  nvA45p2_4Model.mapSingleExplicit "人民法院应当通知商标裁定程序的对方当事人作为第三人参加诉讼。" [.nvA45p2_4]
+
+@[norm_projection] def nvA45p2_4Projection : EnumerationProjection nvA45p2_4Model :=
+  EnumerationProjection.statement .duty "人民法院"
+    (nvA45p2_4Mapping.decodeExact "通知商标裁定程序的对方当事人作为第三人参加诉讼" "人民法院应当通知商标裁定程序的对方当事人作为第三人参加诉讼。")
+    (prerequisites := ["当事人对商标评审委员会的裁定不服向人民法院起诉"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA45p3_0SubjectModel : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 45) "3" "商标评审委员会在依照前款规定对无效宣告请求进行审查的过程中，所涉及的在先权利的确定必须以人民法院正在审理或者行政机关正在处理的另一案件的结果为依据的，可以中止审查。").literalModel
+    "第 45 条第 3 款 NormVerify 收窄投影切面（i_84[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_84[0]，映射词项严格限缩至已抽取范围。"
+    [.nvA45p3_0Subject]
+
+@[legal_model] def nvA45p3_0SubjectMapping : EnumerationMapping nvA45p3_0SubjectModel :=
+  nvA45p3_0SubjectModel.mapSingleExplicit "商标评审委员会" [.nvA45p3_0Subject]
+
+@[norm_projection] def nvA45p3_0SubjectProjection : EnumerationProjection nvA45p3_0SubjectModel :=
+  EnumerationProjection.subject .permission "中止审查"
+    (nvA45p3_0SubjectMapping.decode)
+    (prerequisites := ["所涉及的在先权利的确定必须以人民法院正在审理或者行政机关正在处理的另一案件的结果为依据"])
+
+@[legal_model] def nvA45p3_0ActionModel : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 45) "3" "商标评审委员会在依照前款规定对无效宣告请求进行审查的过程中，所涉及的在先权利的确定必须以人民法院正在审理或者行政机关正在处理的另一案件的结果为依据的，可以中止审查。").literalModel
+    "第 45 条第 3 款 NormVerify 收窄投影切面（i_84[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_84[0]，映射词项严格限缩至已抽取范围。"
+    [.nvA45p3_0Action]
+
+@[legal_model] def nvA45p3_0ActionMapping : EnumerationMapping nvA45p3_0ActionModel :=
+  nvA45p3_0ActionModel.mapSingleExplicit "所涉及的在先权利的确定必须以人民法院正在审理或者行政机关正在处理的另一案件的结果为依据的，可以中止审查。" [.nvA45p3_0Action]
+
+@[norm_projection] def nvA45p3_0ActionProjection : EnumerationProjection nvA45p3_0ActionModel :=
+  EnumerationProjection.statement .permission "商标评审委员会"
+    (nvA45p3_0ActionMapping.decodeExact "中止审查" "所涉及的在先权利的确定必须以人民法院正在审理或者行政机关正在处理的另一案件的结果为依据的，可以中止审查。")
+    (prerequisites := ["所涉及的在先权利的确定必须以人民法院正在审理或者行政机关正在处理的另一案件的结果为依据"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA45p3_1Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 45) "3" "中止原因消除后，应当恢复审查程序。").literalModel
+    "第 45 条第 3 款 NormVerify 逐款结构化对照模型（i_84[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_84[1]。"
+    [.nvA45p3_1]
+
+@[legal_model] def nvA45p3_1Mapping : EnumerationMapping nvA45p3_1Model :=
+  nvA45p3_1Model.mapSingleExplicit "中止原因消除后，应当恢复审查程序。" [.nvA45p3_1]
+
+@[norm_projection] def nvA45p3_1Projection : EnumerationProjection nvA45p3_1Model :=
+  EnumerationProjection.statement .duty "商标评审委员会"
+    (nvA45p3_1Mapping.decodeExact "恢复审查程序" "中止原因消除后，应当恢复审查程序。")
+    (prerequisites := ["中止原因消除"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA46p1_0Model : LegalModel (List TermInvalNormClause) :=
+  (Editions.family.source .v2019 (.ordinary 46) "1" "法定期限届满，当事人对商标局宣告注册商标无效的决定不申请复审或者对商标评审委员会的复审决定、维持注册商标或者宣告注册商标无效的裁定不向人民法院起诉的，商标局的决定或者商标评审委员会的复审决定、裁定生效。").literalModel
+    "第 46 条第 1 款 NormVerify 逐款结构化对照模型（i_85[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_85[0]。"
+    [.nvA46p1_0]
+
+@[legal_model] def nvA46p1_0Mapping : EnumerationMapping nvA46p1_0Model :=
+  nvA46p1_0Model.mapSingleExplicit "法定期限届满，当事人对商标局宣告注册商标无效的决定不申请复审或者对商标评审委员会的复审决定、维持注册商标或者宣告注册商标无效的裁定不向人民法院起诉的，商标局的决定或者商标评审委员会的复审决定、裁定生效。" [.nvA46p1_0]
+
+@[norm_projection] def nvA46p1_0Projection : EnumerationProjection nvA46p1_0Model :=
+  EnumerationProjection.statement .effect "商标局的决定或者商标评审委员会的复审决定、裁定"
+    (nvA46p1_0Mapping.decodeExact "生效" "法定期限届满，当事人对商标局宣告注册商标无效的决定不申请复审或者对商标评审委员会的复审决定、维持注册商标或者宣告注册商标无效的裁定不向人民法院起诉的，商标局的决定或者商标评审委员会的复审决定、裁定生效。")
+    (prerequisites := ["法定期限届满", "当事人对商标局宣告注册商标无效的决定不申请复审", "或者对商标评审委员会的复审决定、维持注册商标或者宣告注册商标无效的裁定不向人民法院起诉"])
+    (proceduralTiming := some "法定期限届满")
+    (wrongActors := ["地方人民政府"])
+
+end NormVerifyProjections
 
 end CnLaw.Semantics.CivilCommercial.TrademarkLaw.TermRenewalAndInvalidation

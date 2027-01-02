@@ -1,5 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions
 
 /-!
 # 注册商标转让与使用许可
@@ -19,8 +21,8 @@ open CnLaw CnLaw.Organization
   agreement.and jointApplication
 
 @[legal_model] def formalitiesRule := LegalModel.mk
-  { source := { provision := ⟨.registered "cn_03_002", "2019-11-01", 42, "1"⟩
-                quotation := "转让注册商标的，转让人和受让人应当签订转让协议，并共同向商标局提出申请。受让人应当保证使用该注册商标的商品质量。" }
+  { source := CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 42) "1"
+      "转让注册商标的，转让人和受让人应当签订转让协议，并共同向商标局提出申请。受让人应当保证使用该注册商标的商品质量。"
     methods := [.literal]
     conclusion := "双方签订转让协议和共同向商标局申请必须同时满足。"
     scopeNote := "仅核对首句。受让人的质量保证义务另核，不从手续齐备推定核准。"
@@ -41,8 +43,8 @@ theorem one_party_only (a : FactStatus) : formalities a .negated = .negated := b
   sameOwner.and ((sameGoods.and similarMark).or (similarGoods.and (sameMark.or similarMark)))
 
 @[legal_model] def bundleRule := LegalModel.mk
-  { source := { provision := ⟨.registered "cn_03_002", "2019-11-01", 42, "2"⟩
-                quotation := "转让注册商标的，商标注册人对其在同一种商品上注册的近似的商标，或者在类似商品上注册的相同或者近似的商标，应当一并转让。" }
+  { source := CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 42) "2"
+      "转让注册商标的，商标注册人对其在同一种商品上注册的近似的商标，或者在类似商品上注册的相同或者近似的商标，应当一并转让。"
     methods := [.literal]
     conclusion := "同一注册人的另一商标符合任一明列组合时，应当一并转让。"
     scopeNote := "仅检查本款明列组合。未命中不能推出可以单独转让，实施条例第31条第2款有独立的补正规则。"
@@ -80,8 +82,8 @@ example : transferTogether .established .established .negated .negated .undeterm
   likelyConfusion.or otherAdverseImpact
 
 @[legal_model] def refusalRule := LegalModel.mk
-  { source := { provision := ⟨.registered "cn_03_002", "2019-11-01", 42, "3"⟩
-                quotation := "对容易导致混淆或者有其他不良影响的转让，商标局不予核准，书面通知申请人并说明理由。" }
+  { source := CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 42) "3"
+      "对容易导致混淆或者有其他不良影响的转让，商标局不予核准，书面通知申请人并说明理由。"
     methods := [.literal]
     conclusion := "容易导致混淆或有其他不良影响任一成立，即触发本款拒绝核准及书面通知并说明理由的义务。"
     scopeNote := "未触发本款不能推出应予核准。"
@@ -106,8 +108,8 @@ theorem complete_but_refused (c : FactStatus) :
     | some .eq | some .gt => .established))
 
 @[legal_model] def acquisitionRule := LegalModel.mk
-  { source := { provision := ⟨.registered "cn_03_002", "2019-11-01", 42, "4"⟩
-                quotation := "转让注册商标经核准后，予以公告。受让人自公告之日起享有商标专用权。" }
+  { source := CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 42) "4"
+      "转让注册商标经核准后，予以公告。受让人自公告之日起享有商标专用权。"
     methods := [.literal]
     conclusion := "须有核准及该次核准转让的公告，评价日达到公告日即已到本款起点。"
     scopeNote := "只核对取得起点，不认定此后权利是否继续有效。"
@@ -137,8 +139,8 @@ theorem notice_day :
   licenseeName.and goodsOrigin
 
 @[legal_model] def labellingRule := LegalModel.mk
-  { source := { provision := ⟨.registered "cn_03_002", "2019-11-01", 43, "2"⟩
-                quotation := "经许可使用他人注册商标的，必须在使用该注册商标的商品上标明被许可人的名称和商品产地。" }
+  { source := CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 43) "2"
+      "经许可使用他人注册商标的，必须在使用该注册商标的商品上标明被许可人的名称和商品产地。"
     methods := [.literal]
     conclusion := "已确认经许可在商品上使用的，须同时标明被许可人名称和商品产地。"
     scopeNote := "只检查本款的商品标注，不据此认定许可或备案。"
@@ -154,8 +156,8 @@ theorem labelling_iff (n o : FactStatus) :
     FactStatus := licence.and (recorded.not.and goodFaithThirdParty)
 
 @[legal_model] def recordingRule := LegalModel.mk
-  { source := { provision := ⟨.registered "cn_03_002", "2019-11-01", 43, "3"⟩
-                quotation := "许可他人使用其注册商标的，许可人应当将其商标使用许可报商标局备案，由商标局公告。商标使用许可未经备案不得对抗善意第三人。" }
+  { source := CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 43) "3"
+      "许可他人使用其注册商标的，许可人应当将其商标使用许可报商标局备案，由商标局公告。商标使用许可未经备案不得对抗善意第三人。"
     methods := [.literal]
     conclusion := "已许可而未经备案时，对善意第三人触发本款不得对抗的限制。"
     scopeNote := "许可人备案义务不以存在善意第三人为条件。本模型只核对第二句，不能推出合同无效或反向确认可对抗。"
@@ -177,5 +179,213 @@ theorem independent_checks :
      labellingComplete .established .established = .established) ∧
     (oppositionBar .established .established .established = .negated ∧
      labellingComplete .established .negated = .negated) := by decide
+
+/-! ## NormVerify 规范映射与结构化对照投影 -/
+
+section NormVerifyProjections
+
+open CnLaw.LawSource CnLaw.LegalModel
+
+/-- 本模块 NormVerify 逐款结构化对照切面枚举。 -/
+@[legal_model, legal_non_action] inductive TransactionsNormClause where
+  | nvA42p1_0
+  | nvA42p1_1
+  | nvA42p2_0
+  | nvA42p3_0
+  | nvA42p4_0
+  | nvA42p4_1
+  | art43p3PublishText
+  | art43p3GoodFaithBarText
+  | nvA43p1_0
+  | nvA43p1_1
+  | nvA43p1_2
+  | nvA43p2_0
+  | nvA43p3_0
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvA42p1_0Model : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 42) "1" "转让注册商标的，转让人和受让人应当签订转让协议，并共同向商标局提出申请。").literalModel
+    "第 42 条第 1 款 NormVerify 逐款结构化对照模型（i_72[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_72[0]。"
+    [.nvA42p1_0]
+
+@[legal_model] def nvA42p1_0Mapping : EnumerationMapping nvA42p1_0Model :=
+  nvA42p1_0Model.mapSingleExplicit "转让注册商标的，转让人和受让人应当签订转让协议，并共同向商标局提出申请。" [.nvA42p1_0]
+
+@[norm_projection] def nvA42p1_0Projection : EnumerationProjection nvA42p1_0Model :=
+  EnumerationProjection.statement .duty "转让人和受让人"
+    (nvA42p1_0Mapping.decodeExact "签订转让协议，并共同向商标局提出申请" "转让注册商标的，转让人和受让人应当签订转让协议，并共同向商标局提出申请。")
+    (prerequisites := ["转让注册商标"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA42p1_1Model : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 42) "1" "受让人应当保证使用该注册商标的商品质量。").literalModel
+    "第 42 条第 1 款 NormVerify 逐款结构化对照模型（i_72[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_72[1]。"
+    [.nvA42p1_1]
+
+@[legal_model] def nvA42p1_1Mapping : EnumerationMapping nvA42p1_1Model :=
+  nvA42p1_1Model.mapSingleExplicit "受让人应当保证使用该注册商标的商品质量。" [.nvA42p1_1]
+
+@[norm_projection] def nvA42p1_1Projection : EnumerationProjection nvA42p1_1Model :=
+  EnumerationProjection.statement .duty "受让人"
+    (nvA42p1_1Mapping.decodeExact "保证使用该注册商标的商品质量" "受让人应当保证使用该注册商标的商品质量。")
+    (prerequisites := ["转让注册商标"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA42p2_0Model : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 42) "2" "转让注册商标的，商标注册人对其在同一种商品上注册的近似的商标，或者在类似商品上注册的相同或者近似的商标，应当一并转让。").literalModel
+    "第 42 条第 2 款 NormVerify 逐款结构化对照模型（i_73[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_73[0]。"
+    [.nvA42p2_0]
+
+@[legal_model] def nvA42p2_0Mapping : EnumerationMapping nvA42p2_0Model :=
+  nvA42p2_0Model.mapSingleExplicit "转让注册商标的，商标注册人对其在同一种商品上注册的近似的商标，或者在类似商品上注册的相同或者近似的商标，应当一并转让。" [.nvA42p2_0]
+
+@[norm_projection] def nvA42p2_0Projection : EnumerationProjection nvA42p2_0Model :=
+  EnumerationProjection.statement .duty "商标注册人"
+    (nvA42p2_0Mapping.decodeExact "将其在同一种商品上注册的近似的商标，或者在类似商品上注册的相同或者近似的商标一并转让" "转让注册商标的，商标注册人对其在同一种商品上注册的近似的商标，或者在类似商品上注册的相同或者近似的商标，应当一并转让。")
+    (prerequisites := ["转让注册商标"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA42p3_0Model : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 42) "3" "对容易导致混淆或者有其他不良影响的转让，商标局不予核准，书面通知申请人并说明理由。").literalModel
+    "第 42 条第 3 款 NormVerify 逐款结构化对照模型（i_74[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_74[0]。"
+    [.nvA42p3_0]
+
+@[legal_model] def nvA42p3_0Mapping : EnumerationMapping nvA42p3_0Model :=
+  nvA42p3_0Model.mapSingleExplicit "对容易导致混淆或者有其他不良影响的转让，商标局不予核准，书面通知申请人并说明理由。" [.nvA42p3_0]
+
+@[norm_projection] def nvA42p3_0Projection : EnumerationProjection nvA42p3_0Model :=
+  EnumerationProjection.statement .authority "商标局"
+    (nvA42p3_0Mapping.decodeExact "对容易导致混淆或者有其他不良影响的转让不予核准，书面通知申请人并说明理由" "对容易导致混淆或者有其他不良影响的转让，商标局不予核准，书面通知申请人并说明理由。")
+    (prerequisites := ["转让容易导致混淆或者有其他不良影响"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA42p4_0Model : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 42) "4" "转让注册商标经核准后，予以公告。").literalModel
+    "第 42 条第 4 款 NormVerify 逐款结构化对照模型（i_75[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_75[0]。"
+    [.nvA42p4_0]
+
+@[legal_model] def nvA42p4_0Mapping : EnumerationMapping nvA42p4_0Model :=
+  nvA42p4_0Model.mapSingleExplicit "转让注册商标经核准后，予以公告。" [.nvA42p4_0]
+
+@[norm_projection] def nvA42p4_0Projection : EnumerationProjection nvA42p4_0Model :=
+  EnumerationProjection.statement .procedure "商标局"
+    (nvA42p4_0Mapping.decodeExact "对核准转让的注册商标予以公告" "转让注册商标经核准后，予以公告。")
+    (prerequisites := ["转让注册商标经核准"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA42p4_1Model : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 42) "4" "受让人自公告之日起享有商标专用权。").literalModel
+    "第 42 条第 4 款 NormVerify 逐款结构化对照模型（i_75[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_75[1]。"
+    [.nvA42p4_1]
+
+@[legal_model] def nvA42p4_1Mapping : EnumerationMapping nvA42p4_1Model :=
+  nvA42p4_1Model.mapSingleExplicit "受让人自公告之日起享有商标专用权。" [.nvA42p4_1]
+
+@[norm_projection] def nvA42p4_1Projection : EnumerationProjection nvA42p4_1Model :=
+  EnumerationProjection.statement .right "受让人"
+    (nvA42p4_1Mapping.decodeExact "享有商标专用权" "受让人自公告之日起享有商标专用权。")
+    (prerequisites := ["转让注册商标经核准并公告"])
+    (proceduralTiming := some "自公告之日起")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def art43p3PublishTextModel : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 43) "3" "由商标局公告。").literalModel
+    "上游 i_78[0] 结构化字段遗漏商标局公告程序，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art43p3PublishText]
+
+@[legal_model] def art43p3PublishTextMapping : EnumerationMapping art43p3PublishTextModel :=
+  art43p3PublishTextModel.mapSingleExplicit "由商标局公告。" [.art43p3PublishText]
+
+@[legal_model] def art43p3GoodFaithBarTextModel : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 43) "3" "商标使用许可未经备案不得对抗善意第三人。").literalModel
+    "上游 i_78[0].quote 遗漏第 43 条第 3 款第二句对抗善意第三人规则，保留未投影逐字原文映射。"
+    "保持未投影逐字原文映射，如实反映上游规范抽取边界。"
+    [.art43p3GoodFaithBarText]
+
+@[legal_model] def art43p3GoodFaithBarTextMapping : EnumerationMapping art43p3GoodFaithBarTextModel :=
+  art43p3GoodFaithBarTextModel.mapSingleExplicit "商标使用许可未经备案不得对抗善意第三人。" [.art43p3GoodFaithBarText]
+
+@[legal_model] def nvA43p1_0Model : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 43) "1" "商标注册人可以通过签订商标使用许可合同，许可他人使用其注册商标。").literalModel
+    "第 43 条第 1 款 NormVerify 逐款结构化对照模型（i_76[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_76[0]。"
+    [.nvA43p1_0]
+
+@[legal_model] def nvA43p1_0Mapping : EnumerationMapping nvA43p1_0Model :=
+  nvA43p1_0Model.mapSingleExplicit "商标注册人可以通过签订商标使用许可合同，许可他人使用其注册商标。" [.nvA43p1_0]
+
+@[norm_projection] def nvA43p1_0Projection : EnumerationProjection nvA43p1_0Model :=
+  EnumerationProjection.statement .permission "商标注册人"
+    (nvA43p1_0Mapping.decodeExact "通过签订商标使用许可合同，许可他人使用其注册商标" "商标注册人可以通过签订商标使用许可合同，许可他人使用其注册商标。")
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA43p1_1Model : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 43) "1" "许可人应当监督被许可人使用其注册商标的商品质量。").literalModel
+    "第 43 条第 1 款 NormVerify 逐款结构化对照模型（i_76[1]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_76[1]。"
+    [.nvA43p1_1]
+
+@[legal_model] def nvA43p1_1Mapping : EnumerationMapping nvA43p1_1Model :=
+  nvA43p1_1Model.mapSingleExplicit "许可人应当监督被许可人使用其注册商标的商品质量。" [.nvA43p1_1]
+
+@[norm_projection] def nvA43p1_1Projection : EnumerationProjection nvA43p1_1Model :=
+  EnumerationProjection.statement .duty "许可人"
+    (nvA43p1_1Mapping.decodeExact "监督被许可人使用其注册商标的商品质量" "许可人应当监督被许可人使用其注册商标的商品质量。")
+    (prerequisites := ["许可他人使用其注册商标"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA43p1_2Model : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 43) "1" "被许可人应当保证使用该注册商标的商品质量。").literalModel
+    "第 43 条第 1 款 NormVerify 逐款结构化对照模型（i_76[2]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_76[2]。"
+    [.nvA43p1_2]
+
+@[legal_model] def nvA43p1_2Mapping : EnumerationMapping nvA43p1_2Model :=
+  nvA43p1_2Model.mapSingleExplicit "被许可人应当保证使用该注册商标的商品质量。" [.nvA43p1_2]
+
+@[norm_projection] def nvA43p1_2Projection : EnumerationProjection nvA43p1_2Model :=
+  EnumerationProjection.statement .duty "被许可人"
+    (nvA43p1_2Mapping.decodeExact "保证使用该注册商标的商品质量" "被许可人应当保证使用该注册商标的商品质量。")
+    (prerequisites := ["经许可使用他人注册商标"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA43p2_0Model : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 43) "2" "经许可使用他人注册商标的，必须在使用该注册商标的商品上标明被许可人的名称和商品产地。").literalModel
+    "第 43 条第 2 款 NormVerify 逐款结构化对照模型（i_77[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_77[0]。"
+    [.nvA43p2_0]
+
+@[legal_model] def nvA43p2_0Mapping : EnumerationMapping nvA43p2_0Model :=
+  nvA43p2_0Model.mapSingleExplicit "经许可使用他人注册商标的，必须在使用该注册商标的商品上标明被许可人的名称和商品产地。" [.nvA43p2_0]
+
+@[norm_projection] def nvA43p2_0Projection : EnumerationProjection nvA43p2_0Model :=
+  EnumerationProjection.statement .duty "被许可人"
+    (nvA43p2_0Mapping.decodeExact "在使用该注册商标的商品上标明被许可人的名称和商品产地" "经许可使用他人注册商标的，必须在使用该注册商标的商品上标明被许可人的名称和商品产地。")
+    (prerequisites := ["经许可使用他人注册商标"])
+    (wrongActors := ["地方人民政府"])
+
+@[legal_model] def nvA43p3_0Model : LegalModel (List TransactionsNormClause) :=
+  (CnLaw.Semantics.CivilCommercial.TrademarkLaw.Editions.family.source .v2019 (.ordinary 43) "3" "许可他人使用其注册商标的，许可人应当将其商标使用许可报商标局备案，由商标局公告。").literalModel
+    "第 43 条第 3 款 NormVerify 逐款结构化对照模型（i_78[0]）。"
+    "对应 CnLawNational.N.CivilCommercial.S002.i_78[0]。"
+    [.nvA43p3_0]
+
+@[legal_model] def nvA43p3_0Mapping : EnumerationMapping nvA43p3_0Model :=
+  nvA43p3_0Model.mapSingleExplicit "许可他人使用其注册商标的，许可人应当将其商标使用许可报商标局备案" [.nvA43p3_0]
+
+@[norm_projection] def nvA43p3_0Projection : EnumerationProjection nvA43p3_0Model :=
+  EnumerationProjection.statement .duty "许可人"
+    (nvA43p3_0Mapping.decodeExact "将其商标使用许可报商标局备案" "许可他人使用其注册商标的，许可人应当将其商标使用许可报商标局备案")
+    (prerequisites := ["许可他人使用其注册商标"])
+    (wrongActors := ["地方人民政府"])
+
+end NormVerifyProjections
 
 end CnLaw.Semantics.TrademarkTransactions
