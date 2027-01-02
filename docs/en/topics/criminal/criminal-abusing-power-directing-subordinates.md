@@ -18,7 +18,7 @@ Article 427 of the Criminal Law provides: abusing one's power to direct subordin
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 - Exclusivity: when elements are established and especially serious circumstances are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–60 tier, 5 negated, 6 and 60 established, 61 negated; in the 60–120 tier, 59 negated, 60 and 120 established, 121 negated.
 
