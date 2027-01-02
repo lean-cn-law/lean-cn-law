@@ -18,7 +18,7 @@ Article 446 of the Criminal Law provides: in wartime, in military operations are
 
 ## Examples and boundaries
 
-- Conjunction plus alternative: in wartime in a military operations area and (harms ∨ plunders) → established; any element negated → negated; both acts negated → negated; one act undetermined with the rest established → undetermined.
+- Conjunction plus alternative: where wartime in a military operations area holds, at least one of harming innocent residents or plundering their property established → established; that area condition negated or both acts negated → negated; where the area condition holds, one act undetermined and the other established → established, one act undetermined and the other negated → undetermined.
 - Exclusivity: when elements are established and especially serious circumstances are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–60 tier, 5 negated, 6 and 60 established, 61 negated; in the 60–120 tier, 59 negated, 60 and 120 established, 121 negated; in the 120–180 tier, 119 negated, 120 and 180 established, 181 negated.
 
