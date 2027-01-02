@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "409", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.InfectiousDiseaseSupervisionNegligenceCrime", "theorem": "CnLaw.Semantics.CriminalInfectiousDiseaseSupervisionNegligence.art409_elements_iff"},
+  {"law_id": "cn_08_001", "article": "409", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.InfectiousDiseaseSupervisionNegligenceCrime", "theorem": "CnLaw.Semantics.CriminalInfectiousDiseaseSupervisionNegligence.art409_fixed_term_bounds_iff"}
+]
