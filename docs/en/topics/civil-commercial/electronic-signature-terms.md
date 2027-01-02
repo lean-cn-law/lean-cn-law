@@ -16,7 +16,7 @@ Article 34 of the Law defines five terms: electronic signatory, relying party, e
 
 ## Examples and boundaries
 
-- Holds when all five hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all five hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
