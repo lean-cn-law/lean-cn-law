@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PersonalInfo",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PersonalInfo.art29_processor_obligations_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PersonalInfo",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PersonalInfo.art29_key_protection_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PersonalInfo",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PersonalInfo.art29_source_verification_iff"
+  }
+]
