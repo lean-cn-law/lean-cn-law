@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.ClueTransfer",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.ClueTransfer.art26_evidence_assistance_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.ClueTransfer",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.ClueTransfer.art26_clue_transfer_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.ClueTransfer",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.ClueTransfer.art26_feedback_mechanism_iff"
+  }
+]
