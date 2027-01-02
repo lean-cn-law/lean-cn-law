@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_015",
+    "article": "22",
+    "module": "CnLaw.Semantics.Constitutional.Assembly.TemporaryCordon",
+    "theorem": "CnLaw.Semantics.Constitutional.Assembly.TemporaryCordon.art22_temporary_cordon_iff"
+  }
+]
