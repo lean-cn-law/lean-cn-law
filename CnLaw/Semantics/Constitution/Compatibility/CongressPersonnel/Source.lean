@@ -1,6 +1,8 @@
 import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Kernel.Syntax.Tree.Operations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«063-CongressRemoval»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.Editions
@@ -41,30 +43,30 @@ def RosterPlan.atAddress (plan : RosterPlan) (address : ArticlePosition) :
   let [index] := (plan.addresses.zipIdx.filter (fun row => row.1 == address)).map Prod.snd | none
   plan.read index
 
-private def roles {db : Registry Edition} {key} {s : Selected db key} {α : Type}
+def roleReads {db : Registry Edition} {key} {s : Selected db key} {α : Type}
     (roots : List (Cursor s)) (decode : ObjectId → Option α) : Option (List α) := do
-  let mut result := []
-  for root in roots do
-    for i in [root.node.start:root.id+1] do
-      let word ← Cursor.at? s i
-      unless word.node.children.isEmpty do continue
-      if let some role := word.identity.bind decode then result := role :: result
-  return result.reverse
+  let parts ← roots.mapM (fun root => (root.identityOccurrencesMatching decode).toOption)
+  return parts.flatten
+
+-- One original action's role reads. The actual action spine supplies the
+-- arguments and premises; an independently expected office is never input.
+def selectionExerciseRows {db : Registry Edition} {key} {s : Selected db key}
+    (actor : ObjectId) (action : Personnel.Action) (clause : Exercise s) :
+    Option (List Personnel.Power) := do
+  let nominees ← roleReads (clause.conditions ++ clause.qualifications) Personnel.Nominator.ofObjectId
+  let nominee ← match action, nominees with
+    | .elect, [] => some none
+    | .decideNominee, [n] => some (some n)
+    | _, _ => none
+  let offices ← roleReads clause.arguments Personnel.Office.ofObjectId
+  guard (!offices.isEmpty)
+  return offices.map fun office => (⟨actor,action,office,nominee⟩ : Personnel.Power)
 
 private def selectionForActor {db : Registry Edition} {key} {s : Selected db key}
     (actor : ObjectId) (item : PowerItem s) : Option (List Personnel.Power) := do
   let exercises ← (item.exercisesMatching Personnel.Action.ofObjectId).toOption
-  let mut routes := []
-  for (action,clause) in exercises do
-    let nominees ← roles (clause.conditions ++ clause.qualifications) Personnel.Nominator.ofObjectId
-    let nominee ← match action, nominees with
-      | .elect, [] => some none
-      | .decideNominee, [n] => some (some n)
-      | _, _ => none
-    let offices ← roles clause.arguments Personnel.Office.ofObjectId
-    guard (!offices.isEmpty)
-    for office in offices do routes := (⟨actor,action,office,nominee⟩ : Personnel.Power) :: routes
-  return routes.reverse
+  let rows ← exercises.mapM fun (action,clause) => selectionExerciseRows actor action clause
+  return rows.flatten
 
 private def selectionActor {db : Registry Edition} {key} {s : Selected db key}
     (subject : Option (Cursor s)) : Option ObjectId := do
@@ -92,11 +94,17 @@ def selectionPlanFromSelected {db : Registry Edition}
   guard addresses.Nodup
   return ⟨s.record.site.source,addresses,roster.readWithSubject selectionActor selectionForActor⟩
 
+/-- The complete selected source closure for the original 062 reader. -/
+def selectionSources : List (Article Edition Label Bindings) :=
+  [article1,article2,article62,CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,
+    CnLaw.Semantics.Constitution.RuleOfLaw.article5,
+    CnLaw.Semantics.Constitution.Preamble.Paragraph13.preamble]
+
 /-- Select the authentic source before applying the shared roster reader. -/
 def selectionPlanAt? (e : Edition) : Option RosterPlan := do
   let db ← (CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
     CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?
-    [article1, article2, article62, CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble]).toOption
+    selectionSources).toOption
   let s ← (db.atEdition (article62.key `powers) e).toOption
   selectionPlanFromSelected s
 
@@ -106,7 +114,7 @@ theorem selectionPlanAt_of_selected (e : Edition) (db : Registry Edition)
     (s : Selected db (article62.key `powers))
     (built : CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
       CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?
-      [article1, article2, article62, CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble] = .ok db)
+      selectionSources = .ok db)
     (selected : db.atEdition (article62.key `powers) e = .ok s) :
     selectionPlanAt? e = selectionPlanFromSelected s := by
   unfold selectionPlanAt?

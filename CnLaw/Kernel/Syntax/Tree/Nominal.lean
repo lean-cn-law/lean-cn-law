@@ -174,18 +174,41 @@ private def Cursor.optionalActionIdentity (c : Cursor s) : Except Failure (Optio
     return some id
   | _ => throw .conflict
 
-/-- Read typed lexical action occurrences in the chosen actual source
-region, in occurrence order; this projection assigns no legal effect. -/
+/-- One exact source coordinate is looked up before the consumer reads it.
+The consumer cannot borrow an occurrence from another selected record. -/
+def Selected.occurrencePoint {α : Type} (s : Selected db key)
+    (read : Cursor s → Except Failure (Option α)) (i : Nat) : Except Failure (Option α) := do
+  let some node := Cursor.at? s i | throw .invalidTree
+  read node
+
+/-- One ordered source-coordinate scan. Missing coordinates and consumer
+failures propagate in their original order; only explicit nonmatches are dropped. -/
+def Cursor.occurrenceMatches {α : Type} (root : Cursor s)
+    (read : Cursor s → Except Failure (Option α)) : Except Failure (List α) := do
+  let values ← (List.range' root.node.start (root.id+1-root.node.start)).mapM (s.occurrencePoint read)
+  return values.filterMap _root_.id
+
+/-- Use the original ordinary model reader on the exact lexical action. -/
+def Cursor.actionMatch {α : Type} (node : Cursor s) (project : ObjectId → Option α) :
+    Except Failure (Option (α × Cursor s)) := do
+  unless node.node.children.isEmpty && node.node.row.grammar.category == .lex .VERB do return none
+  return (← node.optionalActionIdentity).bind fun id => (project id).map (fun result => (result,node))
+
+/-- Read typed lexical action occurrences, with exact source order. -/
 def Cursor.actionOccurrencesMatching {α : Type} (root : Cursor s)
-    (project : ObjectId → Option α) : Except Failure (List (α × Cursor s)) := do
-  let mut result := []
-  for i in [root.node.start:root.id+1] do
-    let some node := Cursor.at? s i | throw .invalidTree
-    unless node.node.children.isEmpty && node.node.row.grammar.category == .lex .VERB do continue
-    if let some identity ← node.optionalActionIdentity then
-      if let some selected := project identity then
-        result := (selected,node) :: result
-  return result.reverse
+    (project : ObjectId → Option α) : Except Failure (List (α × Cursor s)) :=
+  root.occurrenceMatches (fun node => node.actionMatch project)
+
+/-- Decode only an actual terminal's original identity. Unlike an action
+reader, an absent identity or nonmatching role was never an error. -/
+def Cursor.identityMatch {α : Type} (node : Cursor s) (decode : ObjectId → Option α) :
+    Except Failure (Option α) :=
+  .ok (if node.node.children.isEmpty then node.identity.bind decode else none)
+
+/-- The same ordered source traversal for ordinary lexical roles. -/
+def Cursor.identityOccurrencesMatching {α : Type} (root : Cursor s)
+    (decode : ObjectId → Option α) : Except Failure (List α) :=
+  root.occurrenceMatches (fun node => node.identityMatch decode)
 
 /-- An application of the ordinary selected action projection to a verified
 numbered member. The existing action reader, not enumeration, decides its
