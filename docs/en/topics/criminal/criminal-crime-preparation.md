@@ -16,7 +16,7 @@ Article 22 of the Criminal Law provides: preparing tools or creating conditions 
 
 ## Examples and boundaries
 
-- Conjunction plus alternative: for the purpose of crime and (prepares tools or creates conditions) → established; any element negated → negated; both acts negated → negated; one act undetermined with the rest established → undetermined.
+- Conjunction plus alternative: where purpose of crime holds, at least one of preparing tools or creating conditions established → established; purpose of crime negated or both acts negated → negated; where purpose of crime holds, one act undetermined and the other established → established, one act undetermined and the other negated → undetermined.
 
 ## Questions for legal review
 
