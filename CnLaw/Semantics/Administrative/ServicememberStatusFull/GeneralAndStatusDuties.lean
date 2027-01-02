@@ -9,7 +9,7 @@ import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 
 - 正式法名：《中华人民共和国军人地位和权益保障法》（`cn_04_075`）
 - 版本与施行日：2021 年 6 月 10 日第十三届全国人民代表大会常务委员会第二十九次会议通过，
-  中华人民共和国主席令第八十六号公布，自 2021 年 8 月 1 日起施行（edition: `"2021-08-01"`）
+  中华人民共和国主席令第八十六号公布，自 2021 年 8 月 1 日起施行（edition: `"2021-06-10"`）
 - 本模块覆盖条款：第 1、3、4、5、6、7、8、9、10、11、12、13、14、15、16、17、18、19、20 条（共 19 条；
   第 2 条已由既有模块 `CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus` 建模，本模块不重复登记）
 
@@ -76,7 +76,7 @@ private theorem fs_ofBool_neg (b : Bool) :
 /-- 第 1 条明列立法目的全集。 -/
 @[legal_model] def art1PurposesScope : LegalModel (List LegislativePurpose) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 1, "1"⟩, "为了保障军人地位和合法权益，激励军人履行职责使命，让军人成为全社会尊崇的职业，促进国防和军队现代化建设，根据宪法，制定本法。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 1, "1"⟩, "为了保障军人地位和合法权益，激励军人履行职责使命，让军人成为全社会尊崇的职业，促进国防和军队现代化建设，根据宪法，制定本法。"⟩
     "第 1 条明列保障军人地位和合法权益、激励履行职责使命、让军人成为全社会尊崇的职业、促进国防和军队现代化建设四项立法目的，并以宪法为立法依据。"
     "仅刻画本法第 1 条立法宗旨与宪法依据，不替代具体权利义务条款。"
     [.protectStatusAndRights, .motivateMissionFulfillment, .makeRespectedProfession,
@@ -126,7 +126,7 @@ theorem art1_purpose_alignment_iff
 /-- 第 3 条核心保护利益全集。 -/
 @[legal_model] def art3InterestsScope : LegalModel (List ProtectedInterest) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 3, "1"⟩, "军人肩负捍卫国家主权、安全、发展利益和保卫人民的和平劳动的神圣职责和崇高使命。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 3, "1"⟩, "军人肩负捍卫国家主权、安全、发展利益和保卫人民的和平劳动的神圣职责和崇高使命。"⟩
     "第 3 条明列军人肩负捍卫国家主权、安全、发展利益和保卫人民的和平劳动四项神圣职责与崇高使命。"
     "仅针对本法现役军人；具体作战与执勤指令依军事法规另行下达。"
     [.stateSovereignty, .stateSecurity, .developmentInterests, .peoplePeacefulLabor]
@@ -177,7 +177,7 @@ theorem art3_sacred_duty_iff (active : FactStatus) (i : ProtectedInterest) :
 /-- 第 4 条第 2 款明列责任主体全集。 -/
 @[legal_model] def art4ActorsScope : LegalModel (List Art4DutyActor) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 4, "2"⟩, "一切国家机关和武装力量、各政党和群团组织、企业事业单位、社会组织和其他组织都有依法保障军人地位和权益的责任，全体公民都应当依法维护军人合法权益。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 4, "2"⟩, "一切国家机关和武装力量、各政党和群团组织、企业事业单位、社会组织和其他组织都有依法保障军人地位和权益的责任，全体公民都应当依法维护军人合法权益。"⟩
     "第 4 条第 2 款将义务主体分为七类组织主体（负依法保障军人地位和权益的责任）与全体公民（负依法维护军人合法权益的义务）。"
     "严格保留组织主体的“保障地位和权益责任”与公民个体的“维护合法权益义务”之法定表述区分。"
     [.stateOrgan, .armedForces, .politicalParty, .massOrganization,
@@ -232,7 +232,7 @@ theorem art3_sacred_duty_iff (active : FactStatus) (i : ProtectedInterest) :
 @[legal_model] def art4DutiesModel :
     LegalModel (Art4DutyActor → FactStatus → FactStatus → Art4DutyResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 4, "1"⟩, "军人是全社会尊崇的职业。国家和社会尊重、优待军人，保障军人享有与其职业特点、担负职责使命和所做贡献相称的地位和权益，经常开展各种形式的拥军优属活动。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 4, "1"⟩, "军人是全社会尊崇的职业。国家和社会尊重、优待军人，保障军人享有与其职业特点、担负职责使命和所做贡献相称的地位和权益，经常开展各种形式的拥军优属活动。"⟩
     "第 4 条确立军人职业尊崇地位，并区分七类组织的依法保障地位和权益责任与全体公民的依法维护合法权益义务。"
     "组织与公民两项专属责任互斥；具体优待内容与行政责任由后文各章另行规定。"
     (methods := [.literal, .systematic])
@@ -270,7 +270,7 @@ theorem art4_duties_iff (a : Art4DutyActor) (v r : FactStatus) :
 @[legal_model] def art5PrinciplesModel :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 5, "1"⟩, "军人地位和权益保障工作，坚持中国共产党的领导，以服务军队战斗力建设为根本目的，遵循权利与义务相统一、物质保障与精神激励相结合、保障水平与国民经济和社会发展相适应的原则。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 5, "1"⟩, "军人地位和权益保障工作，坚持中国共产党的领导，以服务军队战斗力建设为根本目的，遵循权利与义务相统一、物质保障与精神激励相结合、保障水平与国民经济和社会发展相适应的原则。"⟩
     "保障工作须同时满足坚持党的领导、服务军队战斗力建设及三项工作原则共五项要件。"
     "仅刻画总体原则合规性，具体标准与评价由配套政策核定。"
     (externalFacts := ["方案对五项原则要素的实质遵循情况。"])
@@ -314,16 +314,16 @@ attribute [legal_auxiliary "用于验证第 6 条第 2 款“团级以上”门�
 /-- 第 6 条明列七类法定职责主体集合。 -/
 @[legal_model] def art6BodiesScope : LegalModel (List Art6AuthorityBody) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 6, "1"⟩, "中央军事委员会政治工作部门、国务院退役军人工作主管部门以及中央和国家有关机关、中央军事委员会有关部门按照职责分工做好军人地位和权益保障工作。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 6, "1"⟩, "中央军事委员会政治工作部门、国务院退役军人工作主管部门以及中央和国家有关机关、中央军事委员会有关部门按照职责分工做好军人地位和权益保障工作。"⟩
     "第 6 条四款分设中央分工部门、县级以上地方人民政府、军队团级以上单位政治工作部门、三级军地联系协调机构与乡镇街道及基层群众性自治组织。"
     "团级以下军队单位不具有第 6 条第 2 款本单位政治工作部门主管职责。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 6, "2"⟩, "县级以上地方各级人民政府负责本行政区域内有关军人地位和权益保障工作。军队团级以上单位政治工作部门负责本单位的军人地位和权益保障工作。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 6, "2"⟩, "县级以上地方各级人民政府负责本行政区域内有关军人地位和权益保障工作。军队团级以上单位政治工作部门负责本单位的军人地位和权益保障工作。"⟩
         "第 6 条第 2 款确立地方县级以上与军队团级以上主管门槛。",
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 6, "3"⟩, "省军区（卫戍区、警备区）、军分区（警备区）和县、自治县、市、市辖区的人民武装部，负责所在行政区域人民政府与军队单位之间军人地位和权益保障方面的联系协调工作，并根据需要建立工作协调机制。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 6, "3"⟩, "省军区（卫戍区、警备区）、军分区（警备区）和县、自治县、市、市辖区的人民武装部，负责所在行政区域人民政府与军队单位之间军人地位和权益保障方面的联系协调工作，并根据需要建立工作协调机制。"⟩
         "第 6 条第 3 款确立军地联系协调专属主体。",
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 6, "4"⟩, "乡镇人民政府、街道办事处、基层群众性自治组织应当按照职责做好军人地位和权益保障工作。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 6, "4"⟩, "乡镇人民政府、街道办事处、基层群众性自治组织应当按照职责做好军人地位和权益保障工作。"⟩
         "第 6 条第 4 款确立基层组织职责。"])
     [.cmcPoliticalWorkDept, .stateCouncilVeteransDept, .centralRelatedDept,
      .localGovCountyAndAbove, .militaryRegimentAndAbovePolDept,
@@ -415,7 +415,7 @@ theorem art6_competence_iff (b : Art6AuthorityBody) (w : FactStatus) :
 /-- 第 7 条预算主体全集。 -/
 @[legal_model] def art7BudgetLevelScope : LegalModel (List BudgetLevel) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 7, "1"⟩, "军人地位和权益保障所需经费，由中央和地方按照事权和支出责任相适应的原则列入预算。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 7, "1"⟩, "军人地位和权益保障所需经费，由中央和地方按照事权和支出责任相适应的原则列入预算。"⟩
     "军人地位和权益保障所需经费由中央和地方按事权与支出责任相适应原则列入预算。"
     "不硬编码具体中央与地方财政分担比例。"
     [.central, .localGov]
@@ -463,7 +463,7 @@ attribute [legal_auxiliary "用于对照第 6 条第 4 款与第 8 条“县级�
 /-- 第 8 条明列的三类评比考核机关集合。 -/
 @[legal_model] def art8OrgansScope : LegalModel (List Art8EvaluationOrgan) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 8, "1"⟩, "中央和国家有关机关、县级以上地方人民政府及其有关部门、军队各级机关，应当将军人地位和权益保障工作情况作为拥军优属、拥政爱民等工作评比和有关单位负责人以及工作人员考核评价的重要内容。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 8, "1"⟩, "中央和国家有关机关、县级以上地方人民政府及其有关部门、军队各级机关，应当将军人地位和权益保障工作情况作为拥军优属、拥政爱民等工作评比和有关单位负责人以及工作人员考核评价的重要内容。"⟩
     "第 8 条将评比与考核评价义务赋予中央和国家有关机关、县级以上地方人民政府及其有关部门与军队各级机关，未覆盖乡镇级人民政府。"
     "仅刻画第 8 条法定评比考核义务主体边界，不排除上级政府在考核体系中对乡镇作出衔接规定。"
     [.centralAndStateRelatedOrgan, .localGovCountyAndAboveOrDept, .militaryOrganAtAllLevels]
@@ -522,7 +522,7 @@ theorem art8_evaluation_duty_iff (o : Art8EvaluationOrgan) (r : FactStatus) :
 /-- 第 9 条社会力量支持方式全集。 -/
 @[legal_model] def art9SupportModesScope : LegalModel (List SocialSupportMode) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 9, "1"⟩, "国家鼓励和引导群团组织、企业事业单位、社会组织、个人等社会力量依法通过捐赠、志愿服务等方式为军人权益保障提供支持，符合规定条件的，依法享受税收优惠等政策。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 9, "1"⟩, "国家鼓励和引导群团组织、企业事业单位、社会组织、个人等社会力量依法通过捐赠、志愿服务等方式为军人权益保障提供支持，符合规定条件的，依法享受税收优惠等政策。"⟩
     "第 9 条明列捐赠、志愿服务及其他依法支持方式，并对税收优惠等政策增设“符合规定条件”门槛。"
     "“等政策”及税收优惠具体减免比例由税收法律法规另行核定。"
     [.donation, .volunteerService, .otherLawfulSupport]
@@ -591,7 +591,7 @@ attribute [legal_auxiliary "用于验证第 10 条强制组织主体边界的对
 /-- 第 10 条明列组织主体集合。 -/
 @[legal_model] def art10OrganizersScope : LegalModel (List Art10Organizer) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 10, "1"⟩, "每年8月1日为中国人民解放军建军节。各级人民政府和军队单位应当在建军节组织开展庆祝、纪念等活动。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 10, "1"⟩, "每年8月1日为中国人民解放军建军节。各级人民政府和军队单位应当在建军节组织开展庆祝、纪念等活动。"⟩
     "每年 8 月 1 日为建军节，各级人民政府和军队单位应当在建军节组织开展庆祝、纪念等活动。"
     "无效公历日期保持未定；非政府/非军队单位自发开展庆祝不受禁止，但不负本条强制义务。"
     [.peoplesGovAtAnyLevel, .militaryUnit]
@@ -655,7 +655,7 @@ theorem art10_celebration_duty_iff (org : Art10Organizer) (d : Ymd) :
 @[legal_model] def art11CommendationModel :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 11, "1"⟩, "对在军人地位和权益保障工作中做出突出贡献的单位和个人，按照国家有关规定给予表彰、奖励。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 11, "1"⟩, "对在军人地位和权益保障工作中做出突出贡献的单位和个人，按照国家有关规定给予表彰、奖励。"⟩
     "在保障工作中做出突出贡献且符合国家有关规定条件的单位和个人，给予表彰、奖励。"
     "突出贡献认定及表彰奖励审批程序由国家有关规定细化。"
     (externalFacts := ["单位或个人是否在保障工作中做出突出贡献并符合国家表彰奖励规定。"])
@@ -677,7 +677,7 @@ theorem art11_commendation_iff (c p : FactStatus) :
 /-- 第 12 条模型绑定。 -/
 @[legal_model] def art12PoliticalLoyaltyModel : LegalModel (FactStatus → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 12, "1"⟩, "军人是中国共产党领导的国家武装力量基本成员，必须忠于祖国，忠于中国共产党，听党指挥，坚决服从命令，认真履行巩固中国共产党的领导和社会主义制度的重要职责使命。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 12, "1"⟩, "军人是中国共产党领导的国家武装力量基本成员，必须忠于祖国，忠于中国共产党，听党指挥，坚决服从命令，认真履行巩固中国共产党的领导和社会主义制度的重要职责使命。"⟩
     "凡本法现役军人，均必须履行第 12 条规定的政治忠诚、听党指挥、坚决服从命令及巩固党的领导和社会主义制度职责使命。"
     "仅限本法现役军人身份触发；非现役人员不适用本条专属军纪约束。"
     (externalFacts := ["人员是否处于本法界定的现役军人身份。"])
@@ -708,7 +708,7 @@ theorem art12_political_loyalty_iff (active : FactStatus) :
 @[legal_model] def art13PeopleProtectionModel :
     LegalModel (FactStatus → FactStatus → Art13PeopleProtectionResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 13, "1"⟩, "军人是人民子弟兵，应当热爱人民，全心全意为人民服务，保卫人民生命财产安全，当遇到人民群众生命财产受到严重威胁时，挺身而出、积极救助。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 13, "1"⟩, "军人是人民子弟兵，应当热爱人民，全心全意为人民服务，保卫人民生命财产安全，当遇到人民群众生命财产受到严重威胁时，挺身而出、积极救助。"⟩
     "现役军人常态负有热爱人民与保卫人民生命财产安全义务；当遇到人民群众生命财产受到严重威胁时，叠加触发挺身而出、积极救助义务。"
     "“严重威胁”属于外部事实判定，未核定时紧急救助触发状态保持未定。"
     (externalFacts := ["现役军人身份及现场是否存在人民群众生命财产受到严重威胁的情形。"])
@@ -736,7 +736,7 @@ theorem art13_people_protection_iff (a t : FactStatus) :
 @[legal_model] def art14CombatReadinessModel :
     LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 14, "1"⟩, "军人是捍卫国家主权、统一、领土完整的坚强力量，应当具备巩固国防、抵抗侵略、保卫祖国所需的战斗精神和能力素质，按照实战要求始终保持戒备状态，苦练杀敌本领，不怕牺牲，能打胜仗，坚决完成任务。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 14, "1"⟩, "军人是捍卫国家主权、统一、领土完整的坚强力量，应当具备巩固国防、抵抗侵略、保卫祖国所需的战斗精神和能力素质，按照实战要求始终保持戒备状态，苦练杀敌本领，不怕牺牲，能打胜仗，坚决完成任务。"⟩
     "第 14 条规定现役军人负有实战戒备与战斗精神素质法定义务，并可据实战标准核验履职达标状态。"
     "具体军事训练与战备等级标准依军队条令条例核定。"
     (externalFacts := ["现役军人身份及按实战要求保持戒备与能力素质达标情况。"])
@@ -771,7 +771,7 @@ theorem art14_combat_readiness_iff (a r : FactStatus) :
 @[legal_model] def art15ModernizationModel :
     LegalModel (FactStatus → FactStatus → FactStatus → Art15ModernizationAndRescueResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 15, "1"⟩, "军人是中国特色社会主义现代化建设的重要力量，应当积极投身全面建设社会主义现代化国家的事业，依法参加突发事件的应急救援和处置工作。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 15, "1"⟩, "军人是中国特色社会主义现代化建设的重要力量，应当积极投身全面建设社会主义现代化国家的事业，依法参加突发事件的应急救援和处置工作。"⟩
     "现役军人应当投身现代化建设事业，并在发生突发事件且依法调度时参加应急救援和处置工作。"
     "具体调用批准权限依突发事件应对法与军队参加抢险救灾条例核定。"
     (externalFacts := ["现役军人身份、突发事件发生事实与依法调度批准状态。"])
@@ -800,7 +800,7 @@ theorem art15_modernization_and_rescue_iff (a e d : FactStatus) :
 /-- 第 16 条政治权利明列全集。 -/
 @[legal_model] def art16RightsScope : LegalModel (List Art16PoliticalRight) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 16, "1"⟩, "军人享有宪法和法律规定的政治权利，依法参加国家权力机关组成人员选举，依法参加管理国家事务、管理经济和文化事业、管理社会事务。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 16, "1"⟩, "军人享有宪法和法律规定的政治权利，依法参加国家权力机关组成人员选举，依法参加管理国家事务、管理经济和文化事业、管理社会事务。"⟩
     "军人依法享有选举国家权力机关组成人员及参与管理国家、经济文化、社会事务等宪法和法律规定的政治权利。"
     "是否被依法剥夺政治权利须作为外部法律状态核定。"
     [.electStatePowerOrganMembers, .manageStateAffairs,
@@ -849,7 +849,7 @@ theorem art16_political_right_iff (a n : FactStatus) (r : Art16PoliticalRight) :
 /-- 第 17 条第 2 款民主权利全集。 -/
 @[legal_model] def art17DemocraticRightsScope : LegalModel (List MilitaryDemocraticRight) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 17, "2"⟩, "军队建立健全军人代表会议、军人委员会等民主制度，保障军人知情权、参与权、建议权和监督权。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 17, "2"⟩, "军队建立健全军人代表会议、军人委员会等民主制度，保障军人知情权、参与权、建议权和监督权。"⟩
     "军队通过军人代表会议、军人委员会等民主制度保障军人知情权、参与权、建议权和监督权。"
     "仅刻画军队内部政治人格平等与四项民主权利归属，具体议事程序依军队民主制度条例核定。"
     [.rightToKnow, .rightToParticipate, .rightToSuggest, .rightToSupervise]
@@ -882,7 +882,7 @@ theorem art16_political_right_iff (a n : FactStatus) (r : Art16PoliticalRight) :
 @[legal_model] def art17EqualityAndDemocracyModel :
     LegalModel (FactStatus → MilitaryDemocraticRight → Art17EqualityAndDemocracyResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 17, "1"⟩, "军队实行官兵一致，军人之间在政治和人格上一律平等，应当互相尊重、平等对待。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 17, "1"⟩, "军队实行官兵一致，军人之间在政治和人格上一律平等，应当互相尊重、平等对待。"⟩
     "现役军人之间在政治和人格上一律平等，并通过军队民主制度享有知情权、参与权、建议权和监督权。"
     "官兵一致不影响作战指挥与职务隶属关系；民主权利具体行使边界依军事法规确定。"
     (methods := [.literal, .systematic])
@@ -923,7 +923,7 @@ theorem art17_equality_and_democracy_iff (a : FactStatus) (r : MilitaryDemocrati
 @[legal_model] def art18ComplianceModel :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → Art18ComplianceResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 18, "1"⟩, "军人必须模范遵守宪法和法律，认真履行宪法和法律规定的公民义务，严格遵守军事法规、军队纪律，作风优良，带头践行社会主义核心价值观。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 18, "1"⟩, "军人必须模范遵守宪法和法律，认真履行宪法和法律规定的公民义务，严格遵守军事法规、军队纪律，作风优良，带头践行社会主义核心价值观。"⟩
     "现役军人同时负有模范遵守宪法法律及公民义务、严格遵守军事法规和军队纪律及优良作风与核心价值观实践要求。"
     "违纪或违法具体处分依军队纪律条令与相关法律另行核定。"
     (externalFacts := ["现役军人身份及遵守国家法律、军事法规纪律和作风践行情况。"])
@@ -968,14 +968,14 @@ theorem art18_compliance_iff (a l m v : FactStatus) :
 @[legal_model] def art19DutyProtectionModel :
     LegalModel (FactStatus → FactStatus → FactStatus → Art19DutyProtectionResult) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 19, "1"⟩, "国家为军人履行职责提供保障，军人依法履行职责的行为受法律保护。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 19, "1"⟩, "国家为军人履行职责提供保障，军人依法履行职责的行为受法律保护。"⟩
     "第 19 条三款区分依法履职法律保护与社会协助（须现役且依法履职），以及因执行任务致合法权益受损时的国家赔偿或补偿责任（须现役且因执行任务造成合法权益损害）。"
     "赔偿（违法或过错侵权）与补偿（合法执行任务致损）的具体区分及标准依国家赔偿法及配套规定另核。"
     (methods := [.literal, .systematic])
     (supporting := [
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 19, "2"⟩, "军人因执行任务给公民、法人或者其他组织的合法权益造成损害的，按照有关规定由国家予以赔偿或者补偿。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 19, "2"⟩, "军人因执行任务给公民、法人或者其他组织的合法权益造成损害的，按照有关规定由国家予以赔偿或者补偿。"⟩
         "第 19 条第 2 款确立因执行任务致损的国家赔补渠道。",
-      .related ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 19, "3"⟩, "公民、法人和其他组织应当为军人依法履行职责提供必要的支持和协助。"⟩
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 19, "3"⟩, "公民、法人和其他组织应当为军人依法履行职责提供必要的支持和协助。"⟩
         "第 19 条第 3 款确立公民、法人和其他组织的必要支持协助义务。"])
     (externalFacts := ["现役军人身份、行为是否属于依法履行职责、是否因执行任务造成合法权益损害。"])
     art19EvaluateDutyProtection
@@ -1010,7 +1010,7 @@ theorem art19_duty_protection_iff (a l d : FactStatus) :
 @[legal_model] def art20StatutoryBasisModel :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   LegalModel.literal
-    ⟨⟨.registered "cn_04_075", "2021-08-01", .ordinary 20, "1"⟩, "军人因履行职责享有的特定权益、承担的特定义务，由本法和有关法律法规规定。"⟩
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 20, "1"⟩, "军人因履行职责享有的特定权益、承担的特定义务，由本法和有关法律法规规定。"⟩
     "军人因履职享有的特定权益或承担的特定义务须以本法或有关法律法规明文规定为依据，缺乏法定依据不自动成立。"
     "不排除宪法一般权利义务及后文具体优待条款的独立适用。"
     (externalFacts := ["现役军人身份、与履行职责的关联性及本法或有关法律法规的具体授权依据。"])
@@ -1023,5 +1023,421 @@ theorem art20_statutory_basis_iff (a d s : FactStatus) :
     (art20StatutoryBasisForSpecialRightsOrDuties a d s = .negated ↔
       a = .negated ∨ d = .negated ∨ s = .negated) := by
   simp [art20StatutoryBasisForSpecialRightsOrDuties, fs_and_est, fs_and_neg]
+
+/-! ## NormVerify 规范对照与逐字条文覆盖（第 1、3–20 条） -/
+
+/-- 本模块 NormVerify 规范条文条款标记（对应 `cn_04_075` 核对项）。 -/
+@[legal_model, legal_non_action] inductive GeneralAndStatusDutiesNormClause where
+  | art1p1
+  | art3p1
+  | art4p1
+  | art4p2r1
+  | art4p2r2
+  | art5p1
+  | art6p1
+  | art6p2r1
+  | art6p2r2
+  | art6p3
+  | art6p4
+  | art7p1
+  | art8p1
+  | art9p1
+  | art10p1s1
+  | art10p1
+  | art11p1
+  | art12p1
+  | art13p1
+  | art14p1
+  | art15p1
+  | art16p1
+  | art17p1
+  | art17p2
+  | art18p1
+  | art19p1r1
+  | art19p1r2
+  | art19p2
+  | art19p3
+  | art20p1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nv_art1p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 1, "1"⟩, "为了保障军人地位和合法权益，激励军人履行职责使命，让军人成为全社会尊崇的职业，促进国防和军队现代化建设，根据宪法，制定本法。"⟩
+    "第 1 条第 1 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录遗漏“根据宪法”，仅作逐字条文覆盖不予投影认证。"
+    [.art1p1]
+
+@[legal_model] def nv_art1p1_mapping : LegalModel.EnumerationMapping nv_art1p1_model :=
+  nv_art1p1_model.mapSingleExplicit "为了保障军人地位和合法权益，激励军人履行职责使命，让军人成为全社会尊崇的职业，促进国防和军队现代化建设，根据宪法，制定本法" [.art1p1]
+
+@[legal_model] def nv_art3p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 3, "1"⟩, "军人肩负捍卫国家主权、安全、发展利益和保卫人民的和平劳动的神圣职责和崇高使命。"⟩
+    "第 3 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 3 条第 1 款本项规范记录。"
+    [.art3p1]
+
+@[legal_model] def nv_art3p1_mapping : LegalModel.EnumerationMapping nv_art3p1_model :=
+  nv_art3p1_model.mapSingleExplicit "军人肩负捍卫国家主权、安全、发展利益和保卫人民的和平劳动的神圣职责和崇高使命" [.art3p1]
+
+@[norm_projection] def nv_art3p1_projection : LegalModel.EnumerationProjection nv_art3p1_model :=
+  nv_art3p1_mapping.statement .other "军人"
+    (decode := nv_art3p1_mapping.decodeExact "肩负捍卫国家主权、安全、发展利益和保卫人民的和平劳动的神圣职责和崇高使命" "军人肩负捍卫国家主权、安全、发展利益和保卫人民的和平劳动的神圣职责和崇高使命")
+
+@[legal_model] def nv_art4p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 4, "1"⟩, "军人是全社会尊崇的职业。国家和社会尊重、优待军人，保障军人享有与其职业特点、担负职责使命和所做贡献相称的地位和权益，经常开展各种形式的拥军优属活动。"⟩
+    "第 4 条第 1 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录遗漏首句“军人是全社会尊崇的职业。”，仅作逐字条文覆盖不予投影认证。"
+    [.art4p1]
+
+@[legal_model] def nv_art4p1_mapping : LegalModel.EnumerationMapping nv_art4p1_model :=
+  nv_art4p1_model.mapSingleExplicit "军人是全社会尊崇的职业。国家和社会尊重、优待军人，保障军人享有与其职业特点、担负职责使命和所做贡献相称的地位和权益，经常开展各种形式的拥军优属活动" [.art4p1]
+
+@[legal_model] def nv_art4p2r1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 4, "2"⟩, "一切国家机关和武装力量、各政党和群团组织、企业事业单位、社会组织和其他组织都有依法保障军人地位和权益的责任"⟩
+    "第 4 条第 2 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录引文覆盖整款但结构字段遗漏后句“全体公民都应当依法维护军人合法权益”，前句仅作逐字覆盖不予投影认证。"
+    [.art4p2r1]
+
+@[legal_model] def nv_art4p2r1_mapping : LegalModel.EnumerationMapping nv_art4p2r1_model :=
+  nv_art4p2r1_model.mapSingleExplicit "一切国家机关和武装力量、各政党和群团组织、企业事业单位、社会组织和其他组织都有依法保障军人地位和权益的责任" [.art4p2r1]
+
+@[legal_model] def nv_art4p2r2_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 4, "2"⟩, "全体公民都应当依法维护军人合法权益。"⟩
+    "第 4 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 4 条第 2 款本项规范记录。"
+    [.art4p2r2]
+
+@[legal_model] def nv_art4p2r2_mapping : LegalModel.EnumerationMapping nv_art4p2r2_model :=
+  nv_art4p2r2_model.mapSingleExplicit "全体公民都应当依法维护军人合法权益" [.art4p2r2]
+
+@[norm_projection] def nv_art4p2r2_projection : LegalModel.EnumerationProjection nv_art4p2r2_model :=
+  nv_art4p2r2_mapping.statement .duty "全体公民"
+    (decode := nv_art4p2r2_mapping.decodeExact "依法维护军人合法权益" "全体公民都应当依法维护军人合法权益")
+
+@[legal_model] def nv_art5p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 5, "1"⟩, "军人地位和权益保障工作，坚持中国共产党的领导，以服务军队战斗力建设为根本目的，遵循权利与义务相统一、物质保障与精神激励相结合、保障水平与国民经济和社会发展相适应的原则。"⟩
+    "第 5 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 5 条第 1 款本项规范记录。"
+    [.art5p1]
+
+@[legal_model] def nv_art5p1_mapping : LegalModel.EnumerationMapping nv_art5p1_model :=
+  nv_art5p1_model.mapSingleExplicit "军人地位和权益保障工作，坚持中国共产党的领导，以服务军队战斗力建设为根本目的，遵循权利与义务相统一、物质保障与精神激励相结合、保障水平与国民经济和社会发展相适应的原则" [.art5p1]
+
+@[norm_projection] def nv_art5p1_projection : LegalModel.EnumerationProjection nv_art5p1_model :=
+  nv_art5p1_mapping.statement .purpose "军人地位和权益保障工作"
+    (decode := nv_art5p1_mapping.decodeExact "坚持中国共产党的领导，以服务军队战斗力建设为根本目的，遵循权利与义务相统一、物质保障与精神激励相结合、保障水平与国民经济和社会发展相适应的原则" "军人地位和权益保障工作，坚持中国共产党的领导，以服务军队战斗力建设为根本目的，遵循权利与义务相统一、物质保障与精神激励相结合、保障水平与国民经济和社会发展相适应的原则")
+
+@[legal_model] def nv_art6p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 6, "1"⟩, "中央军事委员会政治工作部门、国务院退役军人工作主管部门以及中央和国家有关机关、中央军事委员会有关部门按照职责分工做好军人地位和权益保障工作。"⟩
+    "第 6 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 6 条第 1 款本项规范记录。"
+    [.art6p1]
+
+@[legal_model] def nv_art6p1_mapping : LegalModel.EnumerationMapping nv_art6p1_model :=
+  nv_art6p1_model.mapSingleExplicit "中央军事委员会政治工作部门、国务院退役军人工作主管部门以及中央和国家有关机关、中央军事委员会有关部门按照职责分工做好军人地位和权益保障工作" [.art6p1]
+
+@[norm_projection] def nv_art6p1_projection : LegalModel.EnumerationProjection nv_art6p1_model :=
+  nv_art6p1_mapping.statement .duty "中央军事委员会政治工作部门、国务院退役军人工作主管部门以及中央和国家有关机关、中央军事委员会有关部门"
+    (decode := nv_art6p1_mapping.decodeExact "按照职责分工做好军人地位和权益保障工作" "中央军事委员会政治工作部门、国务院退役军人工作主管部门以及中央和国家有关机关、中央军事委员会有关部门按照职责分工做好军人地位和权益保障工作")
+
+@[legal_model] def nv_art6p2r1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 6, "2"⟩, "县级以上地方各级人民政府负责本行政区域内有关军人地位和权益保障工作。"⟩
+    "第 6 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 6 条第 2 款本项规范记录。"
+    [.art6p2r1]
+
+@[legal_model] def nv_art6p2r1_mapping : LegalModel.EnumerationMapping nv_art6p2r1_model :=
+  nv_art6p2r1_model.mapSingleExplicit "县级以上地方各级人民政府负责本行政区域内有关军人地位和权益保障工作" [.art6p2r1]
+
+@[norm_projection] def nv_art6p2r1_projection : LegalModel.EnumerationProjection nv_art6p2r1_model :=
+  nv_art6p2r1_mapping.statement .duty "县级以上地方各级人民政府"
+    (decode := nv_art6p2r1_mapping.decodeExact "负责本行政区域内有关军人地位和权益保障工作" "县级以上地方各级人民政府负责本行政区域内有关军人地位和权益保障工作")
+
+@[legal_model] def nv_art6p2r2_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 6, "2"⟩, "军队团级以上单位政治工作部门负责本单位的军人地位和权益保障工作。"⟩
+    "第 6 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 6 条第 2 款本项规范记录。"
+    [.art6p2r2]
+
+@[legal_model] def nv_art6p2r2_mapping : LegalModel.EnumerationMapping nv_art6p2r2_model :=
+  nv_art6p2r2_model.mapSingleExplicit "军队团级以上单位政治工作部门负责本单位的军人地位和权益保障工作" [.art6p2r2]
+
+@[norm_projection] def nv_art6p2r2_projection : LegalModel.EnumerationProjection nv_art6p2r2_model :=
+  nv_art6p2r2_mapping.statement .duty "军队团级以上单位政治工作部门"
+    (decode := nv_art6p2r2_mapping.decodeExact "负责本单位的军人地位和权益保障工作" "军队团级以上单位政治工作部门负责本单位的军人地位和权益保障工作")
+
+@[legal_model] def nv_art6p3_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 6, "3"⟩, "省军区（卫戍区、警备区）、军分区（警备区）和县、自治县、市、市辖区的人民武装部，负责所在行政区域人民政府与军队单位之间军人地位和权益保障方面的联系协调工作，并根据需要建立工作协调机制。"⟩
+    "第 6 条第 3 款规范条文与结构化投影对照。"
+    "仅核对第 6 条第 3 款本项规范记录。"
+    [.art6p3]
+
+@[legal_model] def nv_art6p3_mapping : LegalModel.EnumerationMapping nv_art6p3_model :=
+  nv_art6p3_model.mapSingleExplicit "省军区（卫戍区、警备区）、军分区（警备区）和县、自治县、市、市辖区的人民武装部，负责所在行政区域人民政府与军队单位之间军人地位和权益保障方面的联系协调工作，并根据需要建立工作协调机制" [.art6p3]
+
+@[norm_projection] def nv_art6p3_projection : LegalModel.EnumerationProjection nv_art6p3_model :=
+  nv_art6p3_mapping.statement .duty "省军区（卫戍区、警备区）、军分区（警备区）和县、自治县、市、市辖区的人民武装部"
+    (decode := nv_art6p3_mapping.decodeExact "负责所在行政区域人民政府与军队单位之间军人地位和权益保障方面的联系协调工作，并根据需要建立工作协调机制" "省军区（卫戍区、警备区）、军分区（警备区）和县、自治县、市、市辖区的人民武装部，负责所在行政区域人民政府与军队单位之间军人地位和权益保障方面的联系协调工作，并根据需要建立工作协调机制")
+
+@[legal_model] def nv_art6p4_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 6, "4"⟩, "乡镇人民政府、街道办事处、基层群众性自治组织应当按照职责做好军人地位和权益保障工作。"⟩
+    "第 6 条第 4 款规范条文与结构化投影对照。"
+    "仅核对第 6 条第 4 款本项规范记录。"
+    [.art6p4]
+
+@[legal_model] def nv_art6p4_mapping : LegalModel.EnumerationMapping nv_art6p4_model :=
+  nv_art6p4_model.mapSingleExplicit "乡镇人民政府、街道办事处、基层群众性自治组织应当按照职责做好军人地位和权益保障工作" [.art6p4]
+
+@[norm_projection] def nv_art6p4_projection : LegalModel.EnumerationProjection nv_art6p4_model :=
+  nv_art6p4_mapping.statement .duty "乡镇人民政府、街道办事处、基层群众性自治组织"
+    (decode := nv_art6p4_mapping.decodeExact "按照职责做好军人地位和权益保障工作" "乡镇人民政府、街道办事处、基层群众性自治组织应当按照职责做好军人地位和权益保障工作")
+
+@[legal_model] def nv_art7p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 7, "1"⟩, "军人地位和权益保障所需经费，由中央和地方按照事权和支出责任相适应的原则列入预算。"⟩
+    "第 7 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 7 条第 1 款本项规范记录。"
+    [.art7p1]
+
+@[legal_model] def nv_art7p1_mapping : LegalModel.EnumerationMapping nv_art7p1_model :=
+  nv_art7p1_model.mapSingleExplicit "军人地位和权益保障所需经费，由中央和地方按照事权和支出责任相适应的原则列入预算" [.art7p1]
+
+@[norm_projection] def nv_art7p1_projection : LegalModel.EnumerationProjection nv_art7p1_model :=
+  nv_art7p1_mapping.statement .duty "中央和地方"
+    (decode := nv_art7p1_mapping.decodeExact "按照事权和支出责任相适应的原则将军人地位和权益保障所需经费列入预算" "军人地位和权益保障所需经费，由中央和地方按照事权和支出责任相适应的原则列入预算")
+
+@[legal_model] def nv_art8p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 8, "1"⟩, "中央和国家有关机关、县级以上地方人民政府及其有关部门、军队各级机关，应当将军人地位和权益保障工作情况作为拥军优属、拥政爱民等工作评比和有关单位负责人以及工作人员考核评价的重要内容。"⟩
+    "第 8 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 8 条第 1 款本项规范记录。"
+    [.art8p1]
+
+@[legal_model] def nv_art8p1_mapping : LegalModel.EnumerationMapping nv_art8p1_model :=
+  nv_art8p1_model.mapSingleExplicit "中央和国家有关机关、县级以上地方人民政府及其有关部门、军队各级机关，应当将军人地位和权益保障工作情况作为拥军优属、拥政爱民等工作评比和有关单位负责人以及工作人员考核评价的重要内容" [.art8p1]
+
+@[norm_projection] def nv_art8p1_projection : LegalModel.EnumerationProjection nv_art8p1_model :=
+  nv_art8p1_mapping.statement .duty "中央和国家有关机关、县级以上地方人民政府及其有关部门、军队各级机关"
+    (decode := nv_art8p1_mapping.decodeExact "将军人地位和权益保障工作情况作为拥军优属、拥政爱民等工作评比和有关单位负责人以及工作人员考核评价的重要内容" "中央和国家有关机关、县级以上地方人民政府及其有关部门、军队各级机关，应当将军人地位和权益保障工作情况作为拥军优属、拥政爱民等工作评比和有关单位负责人以及工作人员考核评价的重要内容")
+
+@[legal_model] def nv_art9p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 9, "1"⟩, "国家鼓励和引导群团组织、企业事业单位、社会组织、个人等社会力量依法通过捐赠、志愿服务等方式为军人权益保障提供支持，符合规定条件的，依法享受税收优惠等政策。"⟩
+    "第 9 条第 1 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录遗漏“国家鼓励和引导”且将税收优惠前置条件混并至整条支持行为，仅作逐字条文覆盖不予投影认证。"
+    [.art9p1]
+
+@[legal_model] def nv_art9p1_mapping : LegalModel.EnumerationMapping nv_art9p1_model :=
+  nv_art9p1_model.mapSingleExplicit "国家鼓励和引导群团组织、企业事业单位、社会组织、个人等社会力量依法通过捐赠、志愿服务等方式为军人权益保障提供支持，符合规定条件的，依法享受税收优惠等政策" [.art9p1]
+
+@[legal_model] def nv_art10p1s1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 10, "1"⟩, "每年8月1日为中国人民解放军建军节。"⟩
+    "第 10 条第 1 款逐字条文覆盖。"
+    "上游 CnLawNational.N 未覆盖第 10 条首句建军节日期声明，仅作逐字条文覆盖。"
+    [.art10p1s1]
+
+@[legal_model] def nv_art10p1s1_mapping : LegalModel.EnumerationMapping nv_art10p1s1_model :=
+  nv_art10p1s1_model.mapSingleExplicit "每年8月1日为中国人民解放军建军节" [.art10p1s1]
+
+@[legal_model] def nv_art10p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 10, "1"⟩, "各级人民政府和军队单位应当在建军节组织开展庆祝、纪念等活动。"⟩
+    "第 10 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 10 条第 1 款本项规范记录。"
+    [.art10p1]
+
+@[legal_model] def nv_art10p1_mapping : LegalModel.EnumerationMapping nv_art10p1_model :=
+  nv_art10p1_model.mapSingleExplicit "各级人民政府和军队单位应当在建军节组织开展庆祝、纪念等活动" [.art10p1]
+
+@[norm_projection] def nv_art10p1_projection : LegalModel.EnumerationProjection nv_art10p1_model :=
+  nv_art10p1_mapping.statement .duty "各级人民政府和军队单位"
+    (decode := nv_art10p1_mapping.decodeExact "在建军节组织开展庆祝、纪念等活动" "各级人民政府和军队单位应当在建军节组织开展庆祝、纪念等活动")
+    (proceduralTiming := some "每年8月1日建军节")
+
+@[legal_model] def nv_art11p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 11, "1"⟩, "对在军人地位和权益保障工作中做出突出贡献的单位和个人，按照国家有关规定给予表彰、奖励。"⟩
+    "第 11 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 11 条第 1 款本项规范记录。"
+    [.art11p1]
+
+@[legal_model] def nv_art11p1_mapping : LegalModel.EnumerationMapping nv_art11p1_model :=
+  nv_art11p1_model.mapSingleExplicit "对在军人地位和权益保障工作中做出突出贡献的单位和个人，按照国家有关规定给予表彰、奖励" [.art11p1]
+
+@[norm_projection] def nv_art11p1_projection : LegalModel.EnumerationProjection nv_art11p1_model :=
+  nv_art11p1_mapping.statement .other "国家"
+    (prerequisites := ["做出突出贡献"])
+
+@[legal_model] def nv_art12p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 12, "1"⟩, "军人是中国共产党领导的国家武装力量基本成员，必须忠于祖国，忠于中国共产党，听党指挥，坚决服从命令，认真履行巩固中国共产党的领导和社会主义制度的重要职责使命。"⟩
+    "第 12 条第 1 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录遗漏“是中国共产党领导的国家武装力量基本成员”，仅作逐字条文覆盖不予投影认证。"
+    [.art12p1]
+
+@[legal_model] def nv_art12p1_mapping : LegalModel.EnumerationMapping nv_art12p1_model :=
+  nv_art12p1_model.mapSingleExplicit "军人是中国共产党领导的国家武装力量基本成员，必须忠于祖国，忠于中国共产党，听党指挥，坚决服从命令，认真履行巩固中国共产党的领导和社会主义制度的重要职责使命" [.art12p1]
+
+@[legal_model] def nv_art13p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 13, "1"⟩, "军人是人民子弟兵，应当热爱人民，全心全意为人民服务，保卫人民生命财产安全，当遇到人民群众生命财产受到严重威胁时，挺身而出、积极救助。"⟩
+    "第 13 条第 1 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录遗漏“是人民子弟兵”且将严重威胁条件混并至日常热爱人民与为人民服务义务，仅作逐字条文覆盖不予投影认证。"
+    [.art13p1]
+
+@[legal_model] def nv_art13p1_mapping : LegalModel.EnumerationMapping nv_art13p1_model :=
+  nv_art13p1_model.mapSingleExplicit "军人是人民子弟兵，应当热爱人民，全心全意为人民服务，保卫人民生命财产安全，当遇到人民群众生命财产受到严重威胁时，挺身而出、积极救助" [.art13p1]
+
+@[legal_model] def nv_art14p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 14, "1"⟩, "军人是捍卫国家主权、统一、领土完整的坚强力量，应当具备巩固国防、抵抗侵略、保卫祖国所需的战斗精神和能力素质，按照实战要求始终保持戒备状态，苦练杀敌本领，不怕牺牲，能打胜仗，坚决完成任务。"⟩
+    "第 14 条第 1 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录遗漏“是捍卫国家主权、统一、领土完整的坚强力量”，仅作逐字条文覆盖不予投影认证。"
+    [.art14p1]
+
+@[legal_model] def nv_art14p1_mapping : LegalModel.EnumerationMapping nv_art14p1_model :=
+  nv_art14p1_model.mapSingleExplicit "军人是捍卫国家主权、统一、领土完整的坚强力量，应当具备巩固国防、抵抗侵略、保卫祖国所需的战斗精神和能力素质，按照实战要求始终保持戒备状态，苦练杀敌本领，不怕牺牲，能打胜仗，坚决完成任务" [.art14p1]
+
+@[legal_model] def nv_art15p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 15, "1"⟩, "军人是中国特色社会主义现代化建设的重要力量，应当积极投身全面建设社会主义现代化国家的事业，依法参加突发事件的应急救援和处置工作。"⟩
+    "第 15 条第 1 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录遗漏“是中国特色社会主义现代化建设的重要力量”，仅作逐字条文覆盖不予投影认证。"
+    [.art15p1]
+
+@[legal_model] def nv_art15p1_mapping : LegalModel.EnumerationMapping nv_art15p1_model :=
+  nv_art15p1_model.mapSingleExplicit "军人是中国特色社会主义现代化建设的重要力量，应当积极投身全面建设社会主义现代化国家的事业，依法参加突发事件的应急救援和处置工作" [.art15p1]
+
+@[legal_model] def nv_art16p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 16, "1"⟩, "军人享有宪法和法律规定的政治权利，依法参加国家权力机关组成人员选举，依法参加管理国家事务、管理经济和文化事业、管理社会事务。"⟩
+    "第 16 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 16 条第 1 款本项规范记录。"
+    [.art16p1]
+
+@[legal_model] def nv_art16p1_mapping : LegalModel.EnumerationMapping nv_art16p1_model :=
+  nv_art16p1_model.mapSingleExplicit "军人享有宪法和法律规定的政治权利，依法参加国家权力机关组成人员选举，依法参加管理国家事务、管理经济和文化事业、管理社会事务" [.art16p1]
+
+@[norm_projection] def nv_art16p1_projection : LegalModel.EnumerationProjection nv_art16p1_model :=
+  nv_art16p1_mapping.statement .right "军人"
+    (decode := nv_art16p1_mapping.decodeExact "享有宪法和法律规定的政治权利，依法参加国家权力机关组成人员选举，依法参加管理国家事务、管理经济和文化事业、管理社会事务" "军人享有宪法和法律规定的政治权利，依法参加国家权力机关组成人员选举，依法参加管理国家事务、管理经济和文化事业、管理社会事务")
+
+@[legal_model] def nv_art17p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 17, "1"⟩, "军队实行官兵一致，军人之间在政治和人格上一律平等，应当互相尊重、平等对待。"⟩
+    "第 17 条第 1 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录遗漏“军队实行官兵一致，军人之间在政治和人格上一律平等”，仅作逐字条文覆盖不予投影认证。"
+    [.art17p1]
+
+@[legal_model] def nv_art17p1_mapping : LegalModel.EnumerationMapping nv_art17p1_model :=
+  nv_art17p1_model.mapSingleExplicit "军队实行官兵一致，军人之间在政治和人格上一律平等，应当互相尊重、平等对待" [.art17p1]
+
+@[legal_model] def nv_art17p2_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 17, "2"⟩, "军队建立健全军人代表会议、军人委员会等民主制度，保障军人知情权、参与权、建议权和监督权。"⟩
+    "第 17 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 17 条第 2 款本项规范记录。"
+    [.art17p2]
+
+@[legal_model] def nv_art17p2_mapping : LegalModel.EnumerationMapping nv_art17p2_model :=
+  nv_art17p2_model.mapSingleExplicit "军队建立健全军人代表会议、军人委员会等民主制度，保障军人知情权、参与权、建议权和监督权" [.art17p2]
+
+@[norm_projection] def nv_art17p2_projection : LegalModel.EnumerationProjection nv_art17p2_model :=
+  nv_art17p2_mapping.statement .authority "军队"
+    (decode := nv_art17p2_mapping.decodeExact "建立健全军人代表会议、军人委员会等民主制度，保障军人知情权、参与权、建议权和监督权" "军队建立健全军人代表会议、军人委员会等民主制度，保障军人知情权、参与权、建议权和监督权")
+
+@[legal_model] def nv_art18p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 18, "1"⟩, "军人必须模范遵守宪法和法律，认真履行宪法和法律规定的公民义务，严格遵守军事法规、军队纪律，作风优良，带头践行社会主义核心价值观。"⟩
+    "第 18 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 18 条第 1 款本项规范记录。"
+    [.art18p1]
+
+@[legal_model] def nv_art18p1_mapping : LegalModel.EnumerationMapping nv_art18p1_model :=
+  nv_art18p1_model.mapSingleExplicit "军人必须模范遵守宪法和法律，认真履行宪法和法律规定的公民义务，严格遵守军事法规、军队纪律，作风优良，带头践行社会主义核心价值观" [.art18p1]
+
+@[norm_projection] def nv_art18p1_projection : LegalModel.EnumerationProjection nv_art18p1_model :=
+  nv_art18p1_mapping.statement .duty "军人"
+    (decode := nv_art18p1_mapping.decodeExact "模范遵守宪法和法律，认真履行宪法和法律规定的公民义务，严格遵守军事法规、军队纪律，作风优良，带头践行社会主义核心价值观" "军人必须模范遵守宪法和法律，认真履行宪法和法律规定的公民义务，严格遵守军事法规、军队纪律，作风优良，带头践行社会主义核心价值观")
+
+@[legal_model] def nv_art19p1r1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 19, "1"⟩, "国家为军人履行职责提供保障"⟩
+    "第 19 条第 1 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录引文覆盖整款但结构字段遗漏后句“军人依法履行职责的行为受法律保护”，前句仅作逐字覆盖不予投影认证。"
+    [.art19p1r1]
+
+@[legal_model] def nv_art19p1r1_mapping : LegalModel.EnumerationMapping nv_art19p1r1_model :=
+  nv_art19p1r1_model.mapSingleExplicit "国家为军人履行职责提供保障" [.art19p1r1]
+
+@[legal_model] def nv_art19p1r2_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 19, "1"⟩, "军人依法履行职责的行为受法律保护。"⟩
+    "第 19 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 19 条第 1 款本项规范记录。"
+    [.art19p1r2]
+
+@[legal_model] def nv_art19p1r2_mapping : LegalModel.EnumerationMapping nv_art19p1r2_model :=
+  nv_art19p1r2_model.mapSingleExplicit "军人依法履行职责的行为受法律保护" [.art19p1r2]
+
+@[norm_projection] def nv_art19p1r2_projection : LegalModel.EnumerationProjection nv_art19p1r2_model :=
+  nv_art19p1r2_mapping.statement .right "军人"
+    (decode := nv_art19p1r2_mapping.decodeExact "依法履行职责的行为受法律保护" "军人依法履行职责的行为受法律保护")
+    (prerequisites := ["依法履行职责"])
+
+@[legal_model] def nv_art19p2_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 19, "2"⟩, "军人因执行任务给公民、法人或者其他组织的合法权益造成损害的，按照有关规定由国家予以赔偿或者补偿。"⟩
+    "第 19 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 19 条第 2 款本项规范记录。"
+    [.art19p2]
+
+@[legal_model] def nv_art19p2_mapping : LegalModel.EnumerationMapping nv_art19p2_model :=
+  nv_art19p2_model.mapSingleExplicit "军人因执行任务给公民、法人或者其他组织的合法权益造成损害的，按照有关规定由国家予以赔偿或者补偿" [.art19p2]
+
+@[norm_projection] def nv_art19p2_projection : LegalModel.EnumerationProjection nv_art19p2_model :=
+  nv_art19p2_mapping.statement .duty "国家"
+    (decode := nv_art19p2_mapping.decodeExact "按照有关规定予以赔偿或者补偿" "军人因执行任务给公民、法人或者其他组织的合法权益造成损害的，按照有关规定由国家予以赔偿或者补偿")
+    (prerequisites := ["军人因执行任务给公民、法人或者其他组织的合法权益造成损害"])
+
+@[legal_model] def nv_art19p3_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 19, "3"⟩, "公民、法人和其他组织应当为军人依法履行职责提供必要的支持和协助。"⟩
+    "第 19 条第 3 款规范条文与结构化投影对照。"
+    "仅核对第 19 条第 3 款本项规范记录。"
+    [.art19p3]
+
+@[legal_model] def nv_art19p3_mapping : LegalModel.EnumerationMapping nv_art19p3_model :=
+  nv_art19p3_model.mapSingleExplicit "公民、法人和其他组织应当为军人依法履行职责提供必要的支持和协助" [.art19p3]
+
+@[norm_projection] def nv_art19p3_projection : LegalModel.EnumerationProjection nv_art19p3_model :=
+  nv_art19p3_mapping.statement .duty "公民、法人和其他组织"
+    (decode := nv_art19p3_mapping.decodeExact "为军人依法履行职责提供必要的支持和协助" "公民、法人和其他组织应当为军人依法履行职责提供必要的支持和协助")
+
+@[legal_model] def nv_art20p1_model : LegalModel (List GeneralAndStatusDutiesNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 20, "1"⟩, "军人因履行职责享有的特定权益、承担的特定义务，由本法和有关法律法规规定。"⟩
+    "第 20 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 20 条第 1 款本项规范记录。"
+    [.art20p1]
+
+@[legal_model] def nv_art20p1_mapping : LegalModel.EnumerationMapping nv_art20p1_model :=
+  nv_art20p1_model.mapSingleExplicit "军人因履行职责享有的特定权益、承担的特定义务，由本法和有关法律法规规定" [.art20p1]
+
+@[norm_projection] def nv_art20p1_projection : LegalModel.EnumerationProjection nv_art20p1_model :=
+  nv_art20p1_mapping.statement .other "军人"
+    (decode := nv_art20p1_mapping.decodeExact "因履行职责享有的特定权益、承担的特定义务由本法和有关法律法规规定" "军人因履行职责享有的特定权益、承担的特定义务，由本法和有关法律法规规定")
+    (prerequisites := ["军人履行职责"])
 
 end CnLaw.Semantics.Administrative.ServicememberStatusFull.GeneralAndStatusDuties

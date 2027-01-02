@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
@@ -42,7 +43,7 @@ open CnLaw CnLaw.Organization
   (TimePeriod.Ymd.ofDay? ymd).isSome && decide (effectiveDate ≤ ymd)
 
 @[legal_source] def sourceArt71p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 71, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 71, "1"⟩
   quotation := "本法自2021年8月1日起施行。"
 
 @[legal_model] def effectiveDateBinding : LegalModel (Nat × (Nat → Bool)) :=
@@ -111,15 +112,15 @@ example : inForceOn 20240229 = true := by decide
   lawfullyDischarged
 
 @[legal_source] def sourceArt2p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 2, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 2, "1"⟩
   quotation := "本法所称军人，是指在中国人民解放军服现役的军官、军士、义务兵等人员。"
 
 @[legal_source] def sourceArt44p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 44, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 44, "1"⟩
   quotation := "国家对依法退出现役的军人，依照退役军人保障法律法规的有关规定，给予妥善安置和相应优待保障。"
 
 @[legal_source] def sourceArt69p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 69, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 69, "1"⟩
   quotation := "中国人民武装警察部队服现役的警官、警士和义务兵等人员，适用本法。"
 
 @[legal_model] def activePersonnelBinding :
@@ -255,11 +256,11 @@ attribute [legal_auxiliary "非由军人承担抚养义务的兄弟姐妹不在�
   | .independentSibling => false
 
 @[legal_source] def sourceArt68p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 68, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 68, "1"⟩
   quotation := "本法所称军人家属，是指军人的配偶、父母（扶养人）、未成年子女、不能独立生活的成年子女。"
 
 @[legal_source] def sourceArt68p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 68, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 68, "2"⟩
   quotation := "本法所称烈士、因公牺牲军人、病故军人的遗属，是指烈士、因公牺牲军人、病故军人的配偶、父母（扶养人）、子女，以及由其承担抚养义务的兄弟姐妹。"
 
 @[legal_model] def art68RelativeBinding :
@@ -337,7 +338,7 @@ theorem art68_family_vs_bereaved_asymmetry :
   FactStatus.all [statutoryGround, statutoryProcedure]
 
 @[legal_source] def sourceArt32p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 32, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 32, "2"⟩
   quotation := "军人获得的荣誉由其终身享有，非因法定事由、非经法定程序不得撤销。"
 
 @[legal_model] def art32p2Binding : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -377,7 +378,7 @@ theorem art32p2_missing_ground_or_procedure_prohibited (f : FactStatus) :
   | .conscript => .supplyLivingSystem
 
 @[legal_source] def sourceArt34p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 34, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 34, "1"⟩
   quotation := "国家建立相对独立、特色鲜明、具有比较优势的军人工资待遇制度。军官和军士实行工资制度，义务兵实行供给制生活待遇制度。军人享受个人所得税优惠政策。"
 
 @[legal_model] def art34p1Binding : LegalModel (RankCategory → PayRegime) :=
@@ -448,11 +449,11 @@ theorem visitTravelExpenseCovered_status (r : RelativeKind) (c : FactStatus) :
   cases r <;> cases c <;> rfl
 
 @[legal_source] def sourceArt38p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 38, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 38, "1"⟩
   quotation := "军人享有年休假、探亲假等休息休假的权利。对确因工作需要未休假或者未休满假的，给予经济补偿。"
 
 @[legal_source] def sourceArt38p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 38, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 38, "2"⟩
   quotation := "军人配偶、子女与军人两地分居的，可以前往军人所在部队探亲。军人配偶前往部队探亲的，其所在单位应当按照规定安排假期并保障相应的薪酬待遇，不得因其享受探亲假期而辞退、解聘或者解除劳动关系。符合规定条件的军人配偶、未成年子女和不能独立生活的成年子女的探亲路费，由军人所在部队保障。"
 
 @[legal_model] def art38LeaveAndVisitBinding :
@@ -511,7 +512,7 @@ theorem parentFollowChildHukouEligible_status (r : RelativeKind) (c : FactStatus
   cases r <;> rfl
 
 @[legal_source] def sourceArt42p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 42, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 42, "1"⟩
   quotation := "军官和符合规定条件的军士，其配偶、未成年子女和不能独立生活的成年子女可以办理随军落户；符合规定条件的军人父母可以按照规定办理随子女落户。夫妻双方均为军人的，其子女可以选择父母中的一方随军落户。"
 
 @[legal_model] def art42p1Binding :
@@ -580,11 +581,11 @@ theorem art42p1_parent_follow_child_hukou_iff (rel : RelativeKind) (cond : FactS
         pensionAndOtherBenefits := true }
 
 @[legal_source] def sourceArt48p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 48, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 48, "2"⟩
   quotation := "军人死亡后被评定为烈士的，国家向烈士遗属颁发烈士证书，保障烈士遗属享受规定的烈士褒扬金、抚恤金和其他待遇。"
 
 @[legal_source] def sourceArt48p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 48, "3"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 48, "3"⟩
   quotation := "军人因公牺牲、病故的，国家向其遗属颁发证书，保障其遗属享受规定的抚恤金和其他待遇。"
 
 @[legal_model] def art48Binding : LegalModel (DeathPensionCategory → DeathPensionSpec) :=
@@ -607,7 +608,7 @@ theorem art42p1_parent_follow_child_hukou_iff (rel : RelativeKind) (cond : FactS
 /-- 第 48 条死亡抚恤三类情形明列词项映射。 -/
 @[legal_model] def deathPensionCategoryMapping :
     LegalModel.EnumerationMapping deathPensionCategoryScope :=
-  { entries := [("烈士", [.martyr]), ("因公牺牲", [.diedInLineOfDuty]), ("病故", [.diedOfIllness])]
+  { entries := [("被评定为烈士", [.martyr]), ("因公牺牲", [.diedInLineOfDuty]), ("病故", [.diedOfIllness])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
@@ -672,11 +673,11 @@ theorem art50HousingPreferential_status (s : PreferentialSubject) (a r : FactSta
   cases s <;> cases a <;> cases r <;> rfl
 
 @[legal_source] def sourceArt50p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 50, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 50, "2"⟩
   quotation := "军人家属和烈士、因公牺牲军人、病故军人的遗属，符合规定条件申请保障性住房的，或者居住农村且住房困难的，由当地人民政府优先解决。"
 
 @[legal_source] def sourceArt50p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 50, "3"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 50, "3"⟩
   quotation := "烈士、因公牺牲军人、病故军人的遗属符合前款规定情形的，当地人民政府给予优惠。"
 
 @[legal_model] def art50Binding :
@@ -731,7 +732,7 @@ theorem art50_family_vs_bereaved_housing_split (aff rural : FactStatus) :
   | .bereavedIllness | .servicemember | .disabledServicemember => .negated
 
 @[legal_source] def sourceArt52p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 52, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 52, "2"⟩
   quotation := "军人配偶随军前在机关或者事业单位工作的，由安置地人民政府按照有关规定安排到相应的工作单位；在其他单位工作或者无工作单位的，由安置地人民政府提供就业指导和就业培训，优先协助就业。烈士、因公牺牲军人的遗属和符合规定条件的军人配偶，当地人民政府应当优先安排就业。"
 
 @[legal_model] def art52p2Binding :
@@ -828,7 +829,7 @@ attribute [legal_auxiliary "不具备条件的民营企业不在第53条‘有�
       | none => none
 
 @[legal_source] def sourceArt53p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 53, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 53, "1"⟩
   quotation := "国家鼓励有用工需求的用人单位优先安排随军家属就业。国有企业在新招录职工时，应当按照用工需求的适当比例聘用随军家属；有条件的民营企业在新招录职工时，可以按照用工需求的适当比例聘用随军家属。"
 
 @[legal_model] def art53Binding :
@@ -913,11 +914,11 @@ theorem art53_soe_mandatory_vs_private_non_mandatory (q : Option Bool) :
         fareDiscount := false }
 
 @[legal_source] def sourceArt57p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 57, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 57, "1"⟩
   quotation := "军人、军人家属和烈士、因公牺牲军人、病故军人的遗属，享受参观游览公园、博物馆、纪念馆、展览馆、名胜古迹以及文化和旅游等方面的优先、优惠服务。"
 
 @[legal_source] def sourceArt57p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 57, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 57, "2"⟩
   quotation := "军人免费乘坐市内公共汽车、电车、轮渡和轨道交通工具。军人和烈士、因公牺牲军人、病故军人的遗属，以及与其随同出行的家属，乘坐境内运行的火车、轮船、长途公共汽车以及民航班机享受优先购票、优先乘车（船、机）等服务，残疾军人享受票价优惠。"
 
 @[legal_model] def art57p2Binding :
@@ -1015,27 +1016,27 @@ theorem art60Art61RightsRemedy_status (s : PreferentialSubject) (i l d : FactSta
   violatesLawAndCausesHarm
 
 @[legal_source] def sourceArt60p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 60, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 60, "1"⟩
   quotation := "军人、军人家属和烈士、因公牺牲军人、病故军人遗属的合法权益受到侵害的，有权向有关国家机关和军队单位提出申诉、控告。负责受理的国家机关和军队单位，应当依法及时处理，不得推诿、拖延。依法向人民法院提起诉讼的，人民法院应当优先立案、审理和执行，人民检察院可以支持起诉。"
 
 @[legal_source] def sourceArt61p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 61, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 61, "1"⟩
   quotation := "军人、军人家属和烈士、因公牺牲军人、病故军人的遗属维护合法权益遇到困难的，法律援助机构应当依法优先提供法律援助，司法机关应当依法优先提供司法救助。"
 
 @[legal_source] def sourceArt62p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 62, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 62, "1"⟩
   quotation := "侵害军人荣誉、名誉和其他相关合法权益，严重影响军人有效履行职责使命，致使社会公共利益受到损害的，人民检察院可以根据民事诉讼法、行政诉讼法的相关规定提起公益诉讼。"
 
 @[legal_source] def sourceArt66p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 66, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 66, "1"⟩
   quotation := "冒领或者以欺诈、伪造证明材料等手段骗取本法规定的相关荣誉、待遇或者抚恤优待的，由有关部门予以取消，依法给予没收违法所得等行政处罚。"
 
 @[legal_source] def sourceArt67p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 67, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 67, "1"⟩
   quotation := "违反本法规定，侵害军人的合法权益，造成财产损失或者其他损害的，依法承担民事责任。"
 
 @[legal_source] def sourceArt67p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", 67, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-06-10", .ordinary 67, "2"⟩
   quotation := "违反本法规定，构成违反治安管理行为的，依法给予治安管理处罚；构成犯罪的，依法追究刑事责任。"
 
 @[legal_model] def art60To67RemediesAndLiabilityBinding :
@@ -1141,5 +1142,974 @@ example : spouseVisitDismissalProhibited .established .negated = .negated := by 
 -- 家属尚未起诉，侵害待核实，维权困难已认定。
 example : (art60Art61RightsRemedy .militaryFamily .undetermined .negated .established).priorityLegalAidAndJudicialRelief =
     .established := by decide
+
+/-! ## 八、既有条文补充款项的 K3 规则模型（第 32、34、42、48、50、52 条） -/
+
+/-- 第 32 条第 1 款：现役军人（解放军或武警部队现役军官/警官、军士/警士、义务兵）的荣誉和名誉受法律保护。 -/
+@[legal_model] def art32p1HonorReputationProtected
+    (branch : Option ArmedForceBranch)
+    (rank : Option RankCategory)
+    (onActiveDuty : FactStatus) : FactStatus :=
+  coveredActivePersonnel branch rank onActiveDuty
+
+/-- 第 32 条第 3 款：任何组织和个人不得以任何方式诋毁、贬损军人的荣誉，侮辱、诽谤军人的名誉，不得故意毁损、玷污军人的荣誉标识。 -/
+@[legal_model] def art32p3HonorDefamationProhibited
+    (disparagesHonorOrReputation intentionallyDamagesInsignia : FactStatus) : FactStatus :=
+  FactStatus.or disparagesHonorOrReputation intentionallyDamagesInsignia
+
+@[legal_model] def art32p1p3Binding :
+    LegalModel ((Option ArmedForceBranch → Option RankCategory → FactStatus → FactStatus) ×
+      (FactStatus → FactStatus → FactStatus)) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 32, "1"⟩, "军人的荣誉和名誉受法律保护。"⟩
+    "第 32 条第 1 款确立军人荣誉和名誉受法律保护，第 3 款禁止任何组织和个人诋毁贬损军人荣誉、侮辱诽谤军人名誉或故意毁损玷污军人荣誉标识。"
+    "具体行政处理与精神损害赔偿责任由第 65 条衔接规定。"
+    (methods := [.literal, .systematic])
+    (supporting := [
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 32, "3"⟩, "任何组织和个人不得以任何方式诋毁、贬损军人的荣誉，侮辱、诽谤军人的名誉，不得故意毁损、玷污军人的荣誉标识。"⟩
+        "第 32 条第 3 款规定禁止诋毁贬损军人荣誉、侮辱诽谤军人名誉及故意毁损玷污荣誉标识。"])
+    (art32p1HonorReputationProtected, art32p3HonorDefamationProhibited)
+
+/-- 第 32 条第 1、3 款充要定理：荣誉名誉法律保护以现役适用主体资格为充要条件；侮辱诋毁或故意毁损荣誉标识任一成立即触发禁止。 -/
+theorem art32p1p3_honor_protection_and_ban_iff
+    (b : Option ArmedForceBranch) (r : Option RankCategory) (m d i : FactStatus) :
+    (art32p1HonorReputationProtected b r m = .established ↔
+      b.isSome ∧ r.isSome ∧ m = .established) ∧
+    (art32p3HonorDefamationProhibited d i = .established ↔
+      d = .established ∨ i = .established) ∧
+    (art32p3HonorDefamationProhibited d i = .negated ↔
+      d = .negated ∧ i = .negated) := by
+  refine ⟨art2_art69_active_personnel_iff b r m, ?_, ?_⟩
+  · cases d <;> cases i <;> decide
+  · cases d <;> cases i <;> decide
+
+/-- 第 34 条第 2 款：国家对军官、军士与义务兵两类薪酬体制均建立军人工资待遇正常增长机制。 -/
+@[legal_model] def art34p2PayGrowthMechanism
+    (rank : RankCategory) (onActiveDuty : FactStatus) : FactStatus :=
+  match payRegimeForRank rank with
+  | .salarySystem | .supplyLivingSystem => onActiveDuty
+
+/-- 第 34 条第 3 款：军人工资待遇的结构、标准及其调整办法，须由中央军事委员会规定。 -/
+@[legal_model] def art34p3CmcPayRegulationAuthority
+    (isCmc regulatesPayStructureOrStandards : FactStatus) : FactStatus :=
+  FactStatus.and isCmc regulatesPayStructureOrStandards
+
+@[legal_model] def art34p2p3Binding :
+    LegalModel ((RankCategory → FactStatus → FactStatus) × (FactStatus → FactStatus → FactStatus)) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 34, "2"⟩, "国家建立军人工资待遇正常增长机制。"⟩
+    "第 34 条第 2 款确立军人工资待遇正常增长机制，第 3 款明确军人工资待遇结构、标准及调整办法由中央军事委员会规定。"
+    "具体结构与调整周期由中央军事委员会另行发布。"
+    (methods := [.literal, .systematic])
+    (supporting := [
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 34, "3"⟩, "军人工资待遇的结构、标准及其调整办法，由中央军事委员会规定。"⟩
+        "第 34 条第 3 款规定中央军事委员会的军人工资待遇制度制定权。"])
+    (art34p2PayGrowthMechanism, art34p3CmcPayRegulationAuthority)
+
+/-- 第 34 条第 2、3 款充要定理。 -/
+theorem art34p2p3_growth_and_cmc_authority_iff (r : RankCategory) (p c reg : FactStatus) :
+    (art34p2PayGrowthMechanism r p = .established ↔ p = .established) ∧
+    (art34p3CmcPayRegulationAuthority c reg = .established ↔
+      c = .established ∧ reg = .established) ∧
+    (art34p3CmcPayRegulationAuthority c reg = .negated ↔
+      c = .negated ∨ reg = .negated) := by
+  cases r <;> cases p <;> cases c <;> cases reg <;> decide
+
+/-- 第 42 条第 2 款：军人服现役所在地发生变动时，已随军家属可随迁或迁回原籍/父母户籍地。 -/
+@[legal_model] def art42p2StationChangeRelocationEligible
+    (stationChanged alreadyAccompanyingFamily : FactStatus) : FactStatus :=
+  FactStatus.and stationChanged alreadyAccompanyingFamily
+
+/-- 第 42 条第 3 款：地方人民政府有关部门、军队有关单位应当及时高效办理随军落户手续。 -/
+@[legal_model] def art42p3TimelyHukouProcessingDuty
+    (isLocalGovOrMilitaryDept familyHukouApplication : FactStatus) : FactStatus :=
+  FactStatus.and isLocalGovOrMilitaryDept familyHukouApplication
+
+@[legal_model] def art42p2p3Binding :
+    LegalModel ((FactStatus → FactStatus → FactStatus) × (FactStatus → FactStatus → FactStatus)) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 42, "2"⟩, "军人服现役所在地发生变动的，已随军的家属可以随迁落户，或者选择将户口迁至军人、军人配偶原户籍所在地或者军人父母、军人配偶父母户籍所在地。"⟩
+    "第 42 条第 2 款赋予驻地变动情形下已随军家属随迁或迁回原籍/双方父母户籍地选择权，第 3 款课予军地有关部门及时高效办理随军落户手续的法定义务。"
+    "仅刻画触发前提与经办义务，具体迁户材料由配套落户细则规定。"
+    (methods := [.literal, .systematic])
+    (supporting := [
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 42, "3"⟩, "地方人民政府有关部门、军队有关单位应当及时高效地为军人家属随军落户办理相关手续。"⟩
+        "第 42 条第 3 款规定军地有关部门及时高效办理随军落户手续义务。"])
+    (art42p2StationChangeRelocationEligible, art42p3TimelyHukouProcessingDuty)
+
+/-- 第 42 条第 2、3 款充要定理。 -/
+theorem art42p2p3_relocation_and_processing_iff (s f d a : FactStatus) :
+    (art42p2StationChangeRelocationEligible s f = .established ↔ s = .established ∧ f = .established) ∧
+    (art42p2StationChangeRelocationEligible s f = .negated ↔ s = .negated ∨ f = .negated) ∧
+    (art42p3TimelyHukouProcessingDuty d a = .established ↔ d = .established ∧ a = .established) ∧
+    (art42p3TimelyHukouProcessingDuty d a = .negated ↔ d = .negated ∨ a = .negated) := by
+  cases s <;> cases f <;> cases d <;> cases a <;> decide
+
+/-- 第 48 条第 1 款与第 50 条第 1 款：国家对三类死亡情形实行军人死亡抚恤制度，并对军人家属和三类遗属予以住房优待。 -/
+@[legal_model] def art48p1DeathPensionSystem
+    (cat : DeathPensionCategory) (deathVerified : FactStatus) : FactStatus :=
+  FactStatus.and (FactStatus.ofBool (deathPensionFor cat).pensionAndOtherBenefits) deathVerified
+
+@[legal_model] def art50p1HousingPreferencePrinciple
+    (subj : PreferentialSubject) (statusVerified : FactStatus) : FactStatus :=
+  match subj with
+  | .militaryFamily | .bereavedMartyr | .bereavedLineOfDuty | .bereavedIllness => statusVerified
+  | .servicemember | .disabledServicemember => .negated
+
+/-- 第 52 条第 1 款：机关、群团组织、企事业单位、社会组织和其他组织依法履行接收军人配偶就业安置义务。 -/
+@[legal_model] def art52p1SpousePlacementAcceptanceDuty
+    (isCoveredOrganization spousePlacementAssigned : FactStatus) : FactStatus :=
+  FactStatus.and isCoveredOrganization spousePlacementAssigned
+
+@[legal_model] def art48p1Art50p1Art52p1Binding :
+    LegalModel ((DeathPensionCategory → FactStatus → FactStatus) ×
+      (PreferentialSubject → FactStatus → FactStatus) ×
+      (FactStatus → FactStatus → FactStatus)) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 52, "1"⟩, "国家依法保障军人配偶就业安置权益。机关、群团组织、企业事业单位、社会组织和其他组织，应当依法履行接收军人配偶就业安置的义务。"⟩
+    "第 48 条第 1 款确立军人死亡抚恤制度，第 50 条第 1 款确立军人家属及三类遗属住房优待，第 52 条第 1 款确立国家保障军人配偶就业安置权益及各类组织接收义务。"
+    "具体抚恤、住房与配偶安置细则由第 48 条第 2–3 款、第 50 条第 2–3 款、第 52 条第 2 款及配套行政法规实施。"
+    (methods := [.literal, .systematic])
+    (supporting := [
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 48, "1"⟩, "国家实行军人死亡抚恤制度。"⟩
+        "第 48 条第 1 款确立军人死亡抚恤制度。",
+      .related ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 50, "1"⟩, "国家对军人家属和烈士、因公牺牲军人、病故军人的遗属予以住房优待。"⟩
+        "第 50 条第 1 款确立军人家属和三类遗属住房优待原则。"])
+    (art48p1DeathPensionSystem, art50p1HousingPreferencePrinciple, art52p1SpousePlacementAcceptanceDuty)
+
+/-- 第 48 条第 1 款、第 50 条第 1 款、第 52 条第 1 款充要定理。 -/
+theorem art48p1_art50p1_art52p1_iff
+    (cat : DeathPensionCategory) (d : FactStatus)
+    (subj : PreferentialSubject) (h o a : FactStatus) :
+    (art48p1DeathPensionSystem cat d = .established ↔ d = .established) ∧
+    (art50p1HousingPreferencePrinciple subj h = .established ↔
+      (subj = .militaryFamily ∨ subj = .bereavedMartyr ∨
+       subj = .bereavedLineOfDuty ∨ subj = .bereavedIllness) ∧ h = .established) ∧
+    (art52p1SpousePlacementAcceptanceDuty o a = .established ↔ o = .established ∧ a = .established) ∧
+    (art52p1SpousePlacementAcceptanceDuty o a = .negated ↔ o = .negated ∨ a = .negated) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · cases cat <;> cases d <;> decide
+  · cases subj <;> cases h <;> decide
+  · cases o <;> cases a <;> decide
+  · cases o <;> cases a <;> decide
+
+/-! ## 九、NormVerify 规范对照与逐字条文覆盖（第 2、32、34、38、42、44、48、50、52、53、57、60–62、66–69 条） -/
+
+/-- 本模块 NormVerify 规范条文条款标记（对应 `cn_04_075` 核对项）。 -/
+@[legal_model, legal_non_action] inductive ServicememberStatusNormClause where
+  | art2p1
+  | art32p1
+  | art32p2
+  | art32p3
+  | art34p1r1
+  | art34p1r2
+  | art34p1r3
+  | art34p2
+  | art34p3
+  | art38p1r1
+  | art38p1r2
+  | art38p2r1
+  | art38p2r2
+  | art38p2r3
+  | art38p2r4
+  | art42p1r1
+  | art42p1r2
+  | art42p1r3
+  | art42p2
+  | art42p3
+  | art44p1
+  | art48p1
+  | art48p2
+  | art48p3
+  | art50p1
+  | art50p2
+  | art50p3
+  | art52p1r1
+  | art52p1r2
+  | art52p2r1
+  | art52p2r2
+  | art52p2r3
+  | art53p1r1
+  | art53p1r2
+  | art53p1r3
+  | art57p1
+  | art57p2r1
+  | art57p2r2
+  | art57p2r3
+  | art60p1r1
+  | art60p1r2
+  | art60p1r3
+  | art60p1r4
+  | art61p1r1
+  | art61p1r2
+  | art62p1
+  | art66p1
+  | art67p1
+  | art67p2r1
+  | art67p2r2
+  | art68p1
+  | art68p2
+  | art69p1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nv_art2p1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 2, "1"⟩, "本法所称军人，是指在中国人民解放军服现役的军官、军士、义务兵等人员。"⟩
+    "第 2 条第 1 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录遗漏作用域限定词“本法所称”，仅作逐字条文覆盖不予投影认证。"
+    [.art2p1]
+
+@[legal_model] def nv_art2p1_mapping : LegalModel.EnumerationMapping nv_art2p1_model :=
+  nv_art2p1_model.mapSingleExplicit "本法所称军人，是指在中国人民解放军服现役的军官、军士、义务兵等人员" [.art2p1]
+
+@[legal_model] def nv_art32p1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 32, "1"⟩, "军人的荣誉和名誉受法律保护。"⟩
+    "第 32 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 32 条第 1 款本项规范记录。"
+    [.art32p1]
+
+@[legal_model] def nv_art32p1_mapping : LegalModel.EnumerationMapping nv_art32p1_model :=
+  nv_art32p1_model.mapSingleExplicit "军人的荣誉和名誉受法律保护" [.art32p1]
+
+@[norm_projection] def nv_art32p1_projection : LegalModel.EnumerationProjection nv_art32p1_model :=
+  nv_art32p1_mapping.statement .right "军人"
+    (decode := nv_art32p1_mapping.decodeExact "荣誉和名誉受法律保护" "军人的荣誉和名誉受法律保护")
+
+@[legal_model] def nv_art32p2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 32, "2"⟩, "军人获得的荣誉由其终身享有，非因法定事由、非经法定程序不得撤销。"⟩
+    "第 32 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 32 条第 2 款本项规范记录。"
+    [.art32p2]
+
+@[legal_model] def nv_art32p2_mapping : LegalModel.EnumerationMapping nv_art32p2_model :=
+  nv_art32p2_model.mapSingleExplicit "军人获得的荣誉由其终身享有，非因法定事由、非经法定程序不得撤销" [.art32p2]
+
+@[norm_projection] def nv_art32p2_projection : LegalModel.EnumerationProjection nv_art32p2_model :=
+  nv_art32p2_mapping.statement .right "军人"
+    (decode := nv_art32p2_mapping.decodeExact "终身享有获得的荣誉" "军人获得的荣誉由其终身享有，非因法定事由、非经法定程序不得撤销")
+    (exceptions := ["非因法定事由、非经法定程序不得撤销"])
+    (proceduralTiming := some "终身")
+
+@[legal_model] def nv_art32p3_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 32, "3"⟩, "任何组织和个人不得以任何方式诋毁、贬损军人的荣誉，侮辱、诽谤军人的名誉，不得故意毁损、玷污军人的荣誉标识。"⟩
+    "第 32 条第 3 款规范条文与结构化投影对照。"
+    "仅核对第 32 条第 3 款本项规范记录。"
+    [.art32p3]
+
+@[legal_model] def nv_art32p3_mapping : LegalModel.EnumerationMapping nv_art32p3_model :=
+  nv_art32p3_model.mapSingleExplicit "任何组织和个人不得以任何方式诋毁、贬损军人的荣誉，侮辱、诽谤军人的名誉，不得故意毁损、玷污军人的荣誉标识" [.art32p3]
+
+@[norm_projection] def nv_art32p3_projection : LegalModel.EnumerationProjection nv_art32p3_model :=
+  nv_art32p3_mapping.statement .prohibition "任何组织和个人"
+    (decode := nv_art32p3_mapping.decodeExact "不得以任何方式诋毁、贬损军人的荣誉，侮辱、诽谤军人的名誉，不得故意毁损、玷污军人的荣誉标识" "任何组织和个人不得以任何方式诋毁、贬损军人的荣誉，侮辱、诽谤军人的名誉，不得故意毁损、玷污军人的荣誉标识")
+
+@[legal_model] def nv_art34p1r1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 34, "1"⟩, "国家建立相对独立、特色鲜明、具有比较优势的军人工资待遇制度。"⟩
+    "第 34 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 34 条第 1 款本项规范记录。"
+    [.art34p1r1]
+
+@[legal_model] def nv_art34p1r1_mapping : LegalModel.EnumerationMapping nv_art34p1r1_model :=
+  nv_art34p1r1_model.mapSingleExplicit "国家建立相对独立、特色鲜明、具有比较优势的军人工资待遇制度" [.art34p1r1]
+
+@[norm_projection] def nv_art34p1r1_projection : LegalModel.EnumerationProjection nv_art34p1r1_model :=
+  nv_art34p1r1_mapping.statement .purpose "国家"
+    (decode := nv_art34p1r1_mapping.decodeExact "建立相对独立、特色鲜明、具有比较优势的军人工资待遇制度" "国家建立相对独立、特色鲜明、具有比较优势的军人工资待遇制度")
+
+@[legal_model] def nv_art34p1r2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 34, "1"⟩, "军官和军士实行工资制度，义务兵实行供给制生活待遇制度。"⟩
+    "第 34 条第 1 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录引文含义务兵供给制条款但结构字段遗漏“义务兵实行供给制生活待遇制度”，仅作逐字条文覆盖不予投影认证。"
+    [.art34p1r2]
+
+@[legal_model] def nv_art34p1r2_mapping : LegalModel.EnumerationMapping nv_art34p1r2_model :=
+  nv_art34p1r2_model.mapSingleExplicit "军官和军士实行工资制度，义务兵实行供给制生活待遇制度" [.art34p1r2]
+
+@[legal_model] def nv_art34p1r3_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 34, "1"⟩, "军人享受个人所得税优惠政策。"⟩
+    "第 34 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 34 条第 1 款本项规范记录。"
+    [.art34p1r3]
+
+@[legal_model] def nv_art34p1r3_mapping : LegalModel.EnumerationMapping nv_art34p1r3_model :=
+  nv_art34p1r3_model.mapSingleExplicit "军人享受个人所得税优惠政策" [.art34p1r3]
+
+@[norm_projection] def nv_art34p1r3_projection : LegalModel.EnumerationProjection nv_art34p1r3_model :=
+  nv_art34p1r3_mapping.statement .right "军人"
+    (decode := nv_art34p1r3_mapping.decodeExact "享受个人所得税优惠政策" "军人享受个人所得税优惠政策")
+
+@[legal_model] def nv_art34p2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 34, "2"⟩, "国家建立军人工资待遇正常增长机制。"⟩
+    "第 34 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 34 条第 2 款本项规范记录。"
+    [.art34p2]
+
+@[legal_model] def nv_art34p2_mapping : LegalModel.EnumerationMapping nv_art34p2_model :=
+  nv_art34p2_model.mapSingleExplicit "国家建立军人工资待遇正常增长机制" [.art34p2]
+
+@[norm_projection] def nv_art34p2_projection : LegalModel.EnumerationProjection nv_art34p2_model :=
+  nv_art34p2_mapping.statement .purpose "国家"
+    (decode := nv_art34p2_mapping.decodeExact "建立军人工资待遇正常增长机制" "国家建立军人工资待遇正常增长机制")
+
+@[legal_model] def nv_art34p3_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 34, "3"⟩, "军人工资待遇的结构、标准及其调整办法，由中央军事委员会规定。"⟩
+    "第 34 条第 3 款规范条文与结构化投影对照。"
+    "仅核对第 34 条第 3 款本项规范记录。"
+    [.art34p3]
+
+@[legal_model] def nv_art34p3_mapping : LegalModel.EnumerationMapping nv_art34p3_model :=
+  nv_art34p3_model.mapSingleExplicit "军人工资待遇的结构、标准及其调整办法，由中央军事委员会规定" [.art34p3]
+
+@[norm_projection] def nv_art34p3_projection : LegalModel.EnumerationProjection nv_art34p3_model :=
+  nv_art34p3_mapping.statement .authority "中央军事委员会"
+    (decode := nv_art34p3_mapping.decodeExact "规定军人工资待遇的结构、标准及其调整办法" "军人工资待遇的结构、标准及其调整办法，由中央军事委员会规定")
+
+@[legal_model] def nv_art38p1r1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 38, "1"⟩, "军人享有年休假、探亲假等休息休假的权利。"⟩
+    "第 38 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 38 条第 1 款本项规范记录。"
+    [.art38p1r1]
+
+@[legal_model] def nv_art38p1r1_mapping : LegalModel.EnumerationMapping nv_art38p1r1_model :=
+  nv_art38p1r1_model.mapSingleExplicit "军人享有年休假、探亲假等休息休假的权利" [.art38p1r1]
+
+@[norm_projection] def nv_art38p1r1_projection : LegalModel.EnumerationProjection nv_art38p1r1_model :=
+  nv_art38p1r1_mapping.statement .right "军人"
+    (decode := nv_art38p1r1_mapping.decodeExact "享有年休假、探亲假等休息休假的权利" "军人享有年休假、探亲假等休息休假的权利")
+
+@[legal_model] def nv_art38p1r2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 38, "1"⟩, "对确因工作需要未休假或者未休满假的，给予经济补偿。"⟩
+    "第 38 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 38 条第 1 款本项规范记录。"
+    [.art38p1r2]
+
+@[legal_model] def nv_art38p1r2_mapping : LegalModel.EnumerationMapping nv_art38p1r2_model :=
+  nv_art38p1r2_model.mapSingleExplicit "对确因工作需要未休假或者未休满假的，给予经济补偿" [.art38p1r2]
+
+@[norm_projection] def nv_art38p1r2_projection : LegalModel.EnumerationProjection nv_art38p1r2_model :=
+  nv_art38p1r2_mapping.statement .duty "国家"
+    (decode := nv_art38p1r2_mapping.decodeExact "对确因工作需要未休假或者未休满假的军人给予经济补偿" "对确因工作需要未休假或者未休满假的，给予经济补偿")
+    (prerequisites := ["确因工作需要未休假或者未休满假"])
+
+@[legal_model] def nv_art38p2r1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 38, "2"⟩, "军人配偶、子女与军人两地分居的，可以前往军人所在部队探亲。"⟩
+    "第 38 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 38 条第 2 款本项规范记录。"
+    [.art38p2r1]
+
+@[legal_model] def nv_art38p2r1_mapping : LegalModel.EnumerationMapping nv_art38p2r1_model :=
+  nv_art38p2r1_model.mapSingleExplicit "军人配偶、子女与军人两地分居的，可以前往军人所在部队探亲" [.art38p2r1]
+
+@[norm_projection] def nv_art38p2r1_projection : LegalModel.EnumerationProjection nv_art38p2r1_model :=
+  nv_art38p2r1_mapping.statement .permission "军人配偶、子女"
+    (decode := nv_art38p2r1_mapping.decodeExact "可以前往军人所在部队探亲" "军人配偶、子女与军人两地分居的，可以前往军人所在部队探亲")
+    (prerequisites := ["与军人两地分居"])
+
+@[legal_model] def nv_art38p2r2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 38, "2"⟩, "军人配偶前往部队探亲的，其所在单位应当按照规定安排假期并保障相应的薪酬待遇"⟩
+    "第 38 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 38 条第 2 款本项规范记录。"
+    [.art38p2r2]
+
+@[legal_model] def nv_art38p2r2_mapping : LegalModel.EnumerationMapping nv_art38p2r2_model :=
+  nv_art38p2r2_model.mapSingleExplicit "军人配偶前往部队探亲的，其所在单位应当按照规定安排假期并保障相应的薪酬待遇" [.art38p2r2]
+
+@[norm_projection] def nv_art38p2r2_projection : LegalModel.EnumerationProjection nv_art38p2r2_model :=
+  nv_art38p2r2_mapping.statement .duty "军人配偶所在单位"
+    (decode := nv_art38p2r2_mapping.decodeExact "按照规定安排假期并保障相应的薪酬待遇" "军人配偶前往部队探亲的，其所在单位应当按照规定安排假期并保障相应的薪酬待遇")
+    (prerequisites := ["军人配偶前往部队探亲"])
+
+@[legal_model] def nv_art38p2r3_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 38, "2"⟩, "不得因其享受探亲假期而辞退、解聘或者解除劳动关系。"⟩
+    "第 38 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 38 条第 2 款本项规范记录。"
+    [.art38p2r3]
+
+@[legal_model] def nv_art38p2r3_mapping : LegalModel.EnumerationMapping nv_art38p2r3_model :=
+  nv_art38p2r3_model.mapSingleExplicit "不得因其享受探亲假期而辞退、解聘或者解除劳动关系" [.art38p2r3]
+
+@[norm_projection] def nv_art38p2r3_projection : LegalModel.EnumerationProjection nv_art38p2r3_model :=
+  nv_art38p2r3_mapping.statement .prohibition "军人配偶所在单位"
+    (decode := nv_art38p2r3_mapping.decodeExact "不得因军人配偶享受探亲假期而辞退、解聘或者解除劳动关系" "不得因其享受探亲假期而辞退、解聘或者解除劳动关系")
+    (prerequisites := ["军人配偶享受探亲假期"])
+
+@[legal_model] def nv_art38p2r4_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 38, "2"⟩, "符合规定条件的军人配偶、未成年子女和不能独立生活的成年子女的探亲路费，由军人所在部队保障。"⟩
+    "第 38 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 38 条第 2 款本项规范记录。"
+    [.art38p2r4]
+
+@[legal_model] def nv_art38p2r4_mapping : LegalModel.EnumerationMapping nv_art38p2r4_model :=
+  nv_art38p2r4_model.mapSingleExplicit "符合规定条件的军人配偶、未成年子女和不能独立生活的成年子女的探亲路费，由军人所在部队保障" [.art38p2r4]
+
+@[norm_projection] def nv_art38p2r4_projection : LegalModel.EnumerationProjection nv_art38p2r4_model :=
+  nv_art38p2r4_mapping.statement .duty "军人所在部队"
+    (decode := nv_art38p2r4_mapping.decodeExact "保障探亲路费" "符合规定条件的军人配偶、未成年子女和不能独立生活的成年子女的探亲路费，由军人所在部队保障")
+    (prerequisites := ["符合规定条件的军人配偶、未成年子女和不能独立生活的成年子女"])
+
+@[legal_model] def nv_art42p1r1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 42, "1"⟩, "军官和符合规定条件的军士，其配偶、未成年子女和不能独立生活的成年子女可以办理随军落户"⟩
+    "第 42 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 42 条第 1 款本项规范记录。"
+    [.art42p1r1]
+
+@[legal_model] def nv_art42p1r1_mapping : LegalModel.EnumerationMapping nv_art42p1r1_model :=
+  nv_art42p1r1_model.mapSingleExplicit "军官和符合规定条件的军士，其配偶、未成年子女和不能独立生活的成年子女可以办理随军落户" [.art42p1r1]
+
+@[norm_projection] def nv_art42p1r1_projection : LegalModel.EnumerationProjection nv_art42p1r1_model :=
+  nv_art42p1r1_mapping.statement .permission "军官和符合规定条件的军士的配偶、未成年子女和不能独立生活的成年子女"
+    (decode := nv_art42p1r1_mapping.decodeExact "可以办理随军落户" "军官和符合规定条件的军士，其配偶、未成年子女和不能独立生活的成年子女可以办理随军落户")
+    (prerequisites := ["军官和符合规定条件的军士"])
+
+@[legal_model] def nv_art42p1r2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 42, "1"⟩, "符合规定条件的军人父母可以按照规定办理随子女落户。"⟩
+    "第 42 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 42 条第 1 款本项规范记录。"
+    [.art42p1r2]
+
+@[legal_model] def nv_art42p1r2_mapping : LegalModel.EnumerationMapping nv_art42p1r2_model :=
+  nv_art42p1r2_model.mapSingleExplicit "符合规定条件的军人父母可以按照规定办理随子女落户" [.art42p1r2]
+
+@[norm_projection] def nv_art42p1r2_projection : LegalModel.EnumerationProjection nv_art42p1r2_model :=
+  nv_art42p1r2_mapping.statement .permission "符合规定条件的军人父母"
+    (decode := nv_art42p1r2_mapping.decodeExact "可以按照规定办理随子女落户" "符合规定条件的军人父母可以按照规定办理随子女落户")
+    (prerequisites := ["符合规定条件"])
+
+@[legal_model] def nv_art42p1r3_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 42, "1"⟩, "夫妻双方均为军人的，其子女可以选择父母中的一方随军落户。"⟩
+    "第 42 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 42 条第 1 款本项规范记录。"
+    [.art42p1r3]
+
+@[legal_model] def nv_art42p1r3_mapping : LegalModel.EnumerationMapping nv_art42p1r3_model :=
+  nv_art42p1r3_model.mapSingleExplicit "夫妻双方均为军人的，其子女可以选择父母中的一方随军落户" [.art42p1r3]
+
+@[norm_projection] def nv_art42p1r3_projection : LegalModel.EnumerationProjection nv_art42p1r3_model :=
+  nv_art42p1r3_mapping.statement .permission "夫妻双方均为军人的子女"
+    (decode := nv_art42p1r3_mapping.decodeExact "可以选择父母中的一方随军落户" "夫妻双方均为军人的，其子女可以选择父母中的一方随军落户")
+    (prerequisites := ["夫妻双方均为军人"])
+
+@[legal_model] def nv_art42p2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 42, "2"⟩, "军人服现役所在地发生变动的，已随军的家属可以随迁落户，或者选择将户口迁至军人、军人配偶原户籍所在地或者军人父母、军人配偶父母户籍所在地。"⟩
+    "第 42 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 42 条第 2 款本项规范记录。"
+    [.art42p2]
+
+@[legal_model] def nv_art42p2_mapping : LegalModel.EnumerationMapping nv_art42p2_model :=
+  nv_art42p2_model.mapSingleExplicit "军人服现役所在地发生变动的，已随军的家属可以随迁落户，或者选择将户口迁至军人、军人配偶原户籍所在地或者军人父母、军人配偶父母户籍所在地" [.art42p2]
+
+@[norm_projection] def nv_art42p2_projection : LegalModel.EnumerationProjection nv_art42p2_model :=
+  nv_art42p2_mapping.statement .permission "已随军的家属"
+    (decode := nv_art42p2_mapping.decodeExact "可以随迁落户，或者选择将户口迁至军人、军人配偶原户籍所在地或者军人父母、军人配偶父母户籍所在地" "军人服现役所在地发生变动的，已随军的家属可以随迁落户，或者选择将户口迁至军人、军人配偶原户籍所在地或者军人父母、军人配偶父母户籍所在地")
+    (prerequisites := ["军人服现役所在地发生变动"])
+
+@[legal_model] def nv_art42p3_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 42, "3"⟩, "地方人民政府有关部门、军队有关单位应当及时高效地为军人家属随军落户办理相关手续。"⟩
+    "第 42 条第 3 款规范条文与结构化投影对照。"
+    "仅核对第 42 条第 3 款本项规范记录。"
+    [.art42p3]
+
+@[legal_model] def nv_art42p3_mapping : LegalModel.EnumerationMapping nv_art42p3_model :=
+  nv_art42p3_model.mapSingleExplicit "地方人民政府有关部门、军队有关单位应当及时高效地为军人家属随军落户办理相关手续" [.art42p3]
+
+@[norm_projection] def nv_art42p3_projection : LegalModel.EnumerationProjection nv_art42p3_model :=
+  nv_art42p3_mapping.statement .duty "地方人民政府有关部门、军队有关单位"
+    (decode := nv_art42p3_mapping.decodeExact "及时高效地为军人家属随军落户办理相关手续" "地方人民政府有关部门、军队有关单位应当及时高效地为军人家属随军落户办理相关手续")
+
+@[legal_model] def nv_art44p1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 44, "1"⟩, "国家对依法退出现役的军人，依照退役军人保障法律法规的有关规定，给予妥善安置和相应优待保障。"⟩
+    "第 44 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 44 条第 1 款本项规范记录。"
+    [.art44p1]
+
+@[legal_model] def nv_art44p1_mapping : LegalModel.EnumerationMapping nv_art44p1_model :=
+  nv_art44p1_model.mapSingleExplicit "国家对依法退出现役的军人，依照退役军人保障法律法规的有关规定，给予妥善安置和相应优待保障" [.art44p1]
+
+@[norm_projection] def nv_art44p1_projection : LegalModel.EnumerationProjection nv_art44p1_model :=
+  nv_art44p1_mapping.statement .purpose "国家"
+    (decode := nv_art44p1_mapping.decodeExact "对依法退出现役的军人，依照退役军人保障法律法规的有关规定，给予妥善安置和相应优待保障" "国家对依法退出现役的军人，依照退役军人保障法律法规的有关规定，给予妥善安置和相应优待保障")
+    (prerequisites := ["依法退出现役"])
+
+@[legal_model] def nv_art48p1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 48, "1"⟩, "国家实行军人死亡抚恤制度。"⟩
+    "第 48 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 48 条第 1 款本项规范记录。"
+    [.art48p1]
+
+@[legal_model] def nv_art48p1_mapping : LegalModel.EnumerationMapping nv_art48p1_model :=
+  nv_art48p1_model.mapSingleExplicit "国家实行军人死亡抚恤制度" [.art48p1]
+
+@[norm_projection] def nv_art48p1_projection : LegalModel.EnumerationProjection nv_art48p1_model :=
+  nv_art48p1_mapping.statement .purpose "国家"
+    (decode := nv_art48p1_mapping.decodeExact "实行军人死亡抚恤制度" "国家实行军人死亡抚恤制度")
+
+@[legal_model] def nv_art48p2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 48, "2"⟩, "军人死亡后被评定为烈士的，国家向烈士遗属颁发烈士证书，保障烈士遗属享受规定的烈士褒扬金、抚恤金和其他待遇。"⟩
+    "第 48 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 48 条第 2 款本项规范记录。"
+    [.art48p2]
+
+@[legal_model] def nv_art48p2_mapping : LegalModel.EnumerationMapping nv_art48p2_model :=
+  nv_art48p2_model.mapSingleExplicit "军人死亡后被评定为烈士的，国家向烈士遗属颁发烈士证书，保障烈士遗属享受规定的烈士褒扬金、抚恤金和其他待遇" [.art48p2]
+
+@[norm_projection] def nv_art48p2_projection : LegalModel.EnumerationProjection nv_art48p2_model :=
+  nv_art48p2_mapping.statement .duty "国家"
+    (decode := nv_art48p2_mapping.decodeExact "向烈士遗属颁发烈士证书，保障烈士遗属享受规定的烈士褒扬金、抚恤金和其他待遇" "军人死亡后被评定为烈士的，国家向烈士遗属颁发烈士证书，保障烈士遗属享受规定的烈士褒扬金、抚恤金和其他待遇")
+    (prerequisites := ["军人死亡后被评定为烈士"])
+
+@[legal_model] def nv_art48p3_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 48, "3"⟩, "军人因公牺牲、病故的，国家向其遗属颁发证书，保障其遗属享受规定的抚恤金和其他待遇。"⟩
+    "第 48 条第 3 款规范条文与结构化投影对照。"
+    "仅核对第 48 条第 3 款本项规范记录。"
+    [.art48p3]
+
+@[legal_model] def nv_art48p3_mapping : LegalModel.EnumerationMapping nv_art48p3_model :=
+  nv_art48p3_model.mapSingleExplicit "军人因公牺牲、病故的，国家向其遗属颁发证书，保障其遗属享受规定的抚恤金和其他待遇" [.art48p3]
+
+@[norm_projection] def nv_art48p3_projection : LegalModel.EnumerationProjection nv_art48p3_model :=
+  nv_art48p3_mapping.statement .duty "国家"
+    (decode := nv_art48p3_mapping.decodeExact "向其遗属颁发证书，保障其遗属享受规定的抚恤金和其他待遇" "军人因公牺牲、病故的，国家向其遗属颁发证书，保障其遗属享受规定的抚恤金和其他待遇")
+    (prerequisites := ["军人因公牺牲、病故"])
+
+@[legal_model] def nv_art50p1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 50, "1"⟩, "国家对军人家属和烈士、因公牺牲军人、病故军人的遗属予以住房优待。"⟩
+    "第 50 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 50 条第 1 款本项规范记录。"
+    [.art50p1]
+
+@[legal_model] def nv_art50p1_mapping : LegalModel.EnumerationMapping nv_art50p1_model :=
+  nv_art50p1_model.mapSingleExplicit "国家对军人家属和烈士、因公牺牲军人、病故军人的遗属予以住房优待" [.art50p1]
+
+@[norm_projection] def nv_art50p1_projection : LegalModel.EnumerationProjection nv_art50p1_model :=
+  nv_art50p1_mapping.statement .purpose "国家"
+    (decode := nv_art50p1_mapping.decodeExact "对军人家属和烈士、因公牺牲军人、病故军人的遗属予以住房优待" "国家对军人家属和烈士、因公牺牲军人、病故军人的遗属予以住房优待")
+
+@[legal_model] def nv_art50p2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 50, "2"⟩, "军人家属和烈士、因公牺牲军人、病故军人的遗属，符合规定条件申请保障性住房的，或者居住农村且住房困难的，由当地人民政府优先解决。"⟩
+    "第 50 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 50 条第 2 款本项规范记录。"
+    [.art50p2]
+
+@[legal_model] def nv_art50p2_mapping : LegalModel.EnumerationMapping nv_art50p2_model :=
+  nv_art50p2_model.mapSingleExplicit "军人家属和烈士、因公牺牲军人、病故军人的遗属，符合规定条件申请保障性住房的，或者居住农村且住房困难的，由当地人民政府优先解决" [.art50p2]
+
+@[norm_projection] def nv_art50p2_projection : LegalModel.EnumerationProjection nv_art50p2_model :=
+  nv_art50p2_mapping.statement .duty "当地人民政府"
+    (decode := nv_art50p2_mapping.decodeExact "优先解决保障性住房或农村住房困难" "军人家属和烈士、因公牺牲军人、病故军人的遗属，符合规定条件申请保障性住房的，或者居住农村且住房困难的，由当地人民政府优先解决")
+    (prerequisites := ["军人家属和烈士、因公牺牲军人、病故军人的遗属符合规定条件申请保障性住房，或者居住农村且住房困难"])
+
+@[legal_model] def nv_art50p3_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 50, "3"⟩, "烈士、因公牺牲军人、病故军人的遗属符合前款规定情形的，当地人民政府给予优惠。"⟩
+    "第 50 条第 3 款规范条文与结构化投影对照。"
+    "仅核对第 50 条第 3 款本项规范记录。"
+    [.art50p3]
+
+@[legal_model] def nv_art50p3_mapping : LegalModel.EnumerationMapping nv_art50p3_model :=
+  nv_art50p3_model.mapSingleExplicit "烈士、因公牺牲军人、病故军人的遗属符合前款规定情形的，当地人民政府给予优惠" [.art50p3]
+
+@[norm_projection] def nv_art50p3_projection : LegalModel.EnumerationProjection nv_art50p3_model :=
+  nv_art50p3_mapping.statement .duty "当地人民政府"
+    (decode := nv_art50p3_mapping.decodeExact "给予优惠" "烈士、因公牺牲军人、病故军人的遗属符合前款规定情形的，当地人民政府给予优惠")
+    (prerequisites := ["烈士、因公牺牲军人、病故军人的遗属符合前款规定情形"])
+
+@[legal_model] def nv_art52p1r1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 52, "1"⟩, "国家依法保障军人配偶就业安置权益。"⟩
+    "第 52 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 52 条第 1 款本项规范记录。"
+    [.art52p1r1]
+
+@[legal_model] def nv_art52p1r1_mapping : LegalModel.EnumerationMapping nv_art52p1r1_model :=
+  nv_art52p1r1_model.mapSingleExplicit "国家依法保障军人配偶就业安置权益" [.art52p1r1]
+
+@[norm_projection] def nv_art52p1r1_projection : LegalModel.EnumerationProjection nv_art52p1r1_model :=
+  nv_art52p1r1_mapping.statement .purpose "国家"
+    (decode := nv_art52p1r1_mapping.decodeExact "依法保障军人配偶就业安置权益" "国家依法保障军人配偶就业安置权益")
+
+@[legal_model] def nv_art52p1r2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 52, "1"⟩, "机关、群团组织、企业事业单位、社会组织和其他组织，应当依法履行接收军人配偶就业安置的义务。"⟩
+    "第 52 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 52 条第 1 款本项规范记录。"
+    [.art52p1r2]
+
+@[legal_model] def nv_art52p1r2_mapping : LegalModel.EnumerationMapping nv_art52p1r2_model :=
+  nv_art52p1r2_model.mapSingleExplicit "机关、群团组织、企业事业单位、社会组织和其他组织，应当依法履行接收军人配偶就业安置的义务" [.art52p1r2]
+
+@[norm_projection] def nv_art52p1r2_projection : LegalModel.EnumerationProjection nv_art52p1r2_model :=
+  nv_art52p1r2_mapping.statement .duty "机关、群团组织、企业事业单位、社会组织和其他组织"
+    (decode := nv_art52p1r2_mapping.decodeExact "依法履行接收军人配偶就业安置的义务" "机关、群团组织、企业事业单位、社会组织和其他组织，应当依法履行接收军人配偶就业安置的义务")
+
+@[legal_model] def nv_art52p2r1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 52, "2"⟩, "军人配偶随军前在机关或者事业单位工作的，由安置地人民政府按照有关规定安排到相应的工作单位；"⟩
+    "第 52 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 52 条第 2 款本项规范记录。"
+    [.art52p2r1]
+
+@[legal_model] def nv_art52p2r1_mapping : LegalModel.EnumerationMapping nv_art52p2r1_model :=
+  nv_art52p2r1_model.mapSingleExplicit "军人配偶随军前在机关或者事业单位工作的，由安置地人民政府按照有关规定安排到相应的工作单位" [.art52p2r1]
+
+@[norm_projection] def nv_art52p2r1_projection : LegalModel.EnumerationProjection nv_art52p2r1_model :=
+  nv_art52p2r1_mapping.statement .duty "安置地人民政府"
+    (decode := nv_art52p2r1_mapping.decodeExact "按照有关规定安排到相应的工作单位" "军人配偶随军前在机关或者事业单位工作的，由安置地人民政府按照有关规定安排到相应的工作单位")
+    (prerequisites := ["军人配偶随军前在机关或者事业单位工作"])
+
+@[legal_model] def nv_art52p2r2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 52, "2"⟩, "在其他单位工作或者无工作单位的，由安置地人民政府提供就业指导和就业培训，优先协助就业。"⟩
+    "第 52 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 52 条第 2 款本项规范记录。"
+    [.art52p2r2]
+
+@[legal_model] def nv_art52p2r2_mapping : LegalModel.EnumerationMapping nv_art52p2r2_model :=
+  nv_art52p2r2_model.mapSingleExplicit "在其他单位工作或者无工作单位的，由安置地人民政府提供就业指导和就业培训，优先协助就业" [.art52p2r2]
+
+@[norm_projection] def nv_art52p2r2_projection : LegalModel.EnumerationProjection nv_art52p2r2_model :=
+  nv_art52p2r2_mapping.statement .duty "安置地人民政府"
+    (decode := nv_art52p2r2_mapping.decodeExact "提供就业指导和就业培训，优先协助就业" "在其他单位工作或者无工作单位的，由安置地人民政府提供就业指导和就业培训，优先协助就业")
+    (prerequisites := ["军人配偶随军前在其他单位工作或者无工作单位"])
+
+@[legal_model] def nv_art52p2r3_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 52, "2"⟩, "烈士、因公牺牲军人的遗属和符合规定条件的军人配偶，当地人民政府应当优先安排就业。"⟩
+    "第 52 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 52 条第 2 款本项规范记录。"
+    [.art52p2r3]
+
+@[legal_model] def nv_art52p2r3_mapping : LegalModel.EnumerationMapping nv_art52p2r3_model :=
+  nv_art52p2r3_model.mapSingleExplicit "烈士、因公牺牲军人的遗属和符合规定条件的军人配偶，当地人民政府应当优先安排就业" [.art52p2r3]
+
+@[norm_projection] def nv_art52p2r3_projection : LegalModel.EnumerationProjection nv_art52p2r3_model :=
+  nv_art52p2r3_mapping.statement .duty "当地人民政府"
+    (decode := nv_art52p2r3_mapping.decodeExact "优先安排就业" "烈士、因公牺牲军人的遗属和符合规定条件的军人配偶，当地人民政府应当优先安排就业")
+    (prerequisites := ["烈士、因公牺牲军人的遗属和符合规定条件的军人配偶"])
+
+@[legal_model] def nv_art53p1r1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 53, "1"⟩, "国家鼓励有用工需求的用人单位优先安排随军家属就业。"⟩
+    "第 53 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 53 条第 1 款本项规范记录。"
+    [.art53p1r1]
+
+@[legal_model] def nv_art53p1r1_mapping : LegalModel.EnumerationMapping nv_art53p1r1_model :=
+  nv_art53p1r1_model.mapSingleExplicit "国家鼓励有用工需求的用人单位优先安排随军家属就业" [.art53p1r1]
+
+@[norm_projection] def nv_art53p1r1_projection : LegalModel.EnumerationProjection nv_art53p1r1_model :=
+  nv_art53p1r1_mapping.statement .purpose "国家"
+    (decode := nv_art53p1r1_mapping.decodeExact "鼓励有用工需求的用人单位优先安排随军家属就业" "国家鼓励有用工需求的用人单位优先安排随军家属就业")
+
+@[legal_model] def nv_art53p1r2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 53, "1"⟩, "国有企业在新招录职工时，应当按照用工需求的适当比例聘用随军家属；"⟩
+    "第 53 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 53 条第 1 款本项规范记录。"
+    [.art53p1r2]
+
+@[legal_model] def nv_art53p1r2_mapping : LegalModel.EnumerationMapping nv_art53p1r2_model :=
+  nv_art53p1r2_model.mapSingleExplicit "国有企业在新招录职工时，应当按照用工需求的适当比例聘用随军家属" [.art53p1r2]
+
+@[norm_projection] def nv_art53p1r2_projection : LegalModel.EnumerationProjection nv_art53p1r2_model :=
+  nv_art53p1r2_mapping.statement .duty "国有企业"
+    (decode := nv_art53p1r2_mapping.decodeExact "按照用工需求的适当比例聘用随军家属" "国有企业在新招录职工时，应当按照用工需求的适当比例聘用随军家属")
+    (prerequisites := ["在新招录职工时"])
+    (proceduralTiming := some "新招录职工时")
+    (quantityConstraint := some "适当比例")
+
+@[legal_model] def nv_art53p1r3_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 53, "1"⟩, "有条件的民营企业在新招录职工时，可以按照用工需求的适当比例聘用随军家属。"⟩
+    "第 53 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 53 条第 1 款本项规范记录。"
+    [.art53p1r3]
+
+@[legal_model] def nv_art53p1r3_mapping : LegalModel.EnumerationMapping nv_art53p1r3_model :=
+  nv_art53p1r3_model.mapSingleExplicit "有条件的民营企业在新招录职工时，可以按照用工需求的适当比例聘用随军家属" [.art53p1r3]
+
+@[norm_projection] def nv_art53p1r3_projection : LegalModel.EnumerationProjection nv_art53p1r3_model :=
+  nv_art53p1r3_mapping.statement .permission "有条件的民营企业"
+    (decode := nv_art53p1r3_mapping.decodeExact "按照用工需求的适当比例聘用随军家属" "有条件的民营企业在新招录职工时，可以按照用工需求的适当比例聘用随军家属")
+    (prerequisites := ["有条件的民营企业", "在新招录职工时"])
+    (proceduralTiming := some "新招录职工时")
+    (quantityConstraint := some "适当比例")
+
+@[legal_model] def nv_art57p1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 57, "1"⟩, "军人、军人家属和烈士、因公牺牲军人、病故军人的遗属，享受参观游览公园、博物馆、纪念馆、展览馆、名胜古迹以及文化和旅游等方面的优先、优惠服务。"⟩
+    "第 57 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 57 条第 1 款本项规范记录。"
+    [.art57p1]
+
+@[legal_model] def nv_art57p1_mapping : LegalModel.EnumerationMapping nv_art57p1_model :=
+  nv_art57p1_model.mapSingleExplicit "军人、军人家属和烈士、因公牺牲军人、病故军人的遗属，享受参观游览公园、博物馆、纪念馆、展览馆、名胜古迹以及文化和旅游等方面的优先、优惠服务" [.art57p1]
+
+@[norm_projection] def nv_art57p1_projection : LegalModel.EnumerationProjection nv_art57p1_model :=
+  nv_art57p1_mapping.statement .right "军人、军人家属和烈士、因公牺牲军人、病故军人的遗属"
+    (decode := nv_art57p1_mapping.decodeExact "享受参观游览公园、博物馆、纪念馆、展览馆、名胜古迹以及文化和旅游等方面的优先、优惠服务" "军人、军人家属和烈士、因公牺牲军人、病故军人的遗属，享受参观游览公园、博物馆、纪念馆、展览馆、名胜古迹以及文化和旅游等方面的优先、优惠服务")
+
+@[legal_model] def nv_art57p2r1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 57, "2"⟩, "军人免费乘坐市内公共汽车、电车、轮渡和轨道交通工具。"⟩
+    "第 57 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 57 条第 2 款本项规范记录。"
+    [.art57p2r1]
+
+@[legal_model] def nv_art57p2r1_mapping : LegalModel.EnumerationMapping nv_art57p2r1_model :=
+  nv_art57p2r1_model.mapSingleExplicit "军人免费乘坐市内公共汽车、电车、轮渡和轨道交通工具" [.art57p2r1]
+
+@[norm_projection] def nv_art57p2r1_projection : LegalModel.EnumerationProjection nv_art57p2r1_model :=
+  nv_art57p2r1_mapping.statement .right "军人"
+    (decode := nv_art57p2r1_mapping.decodeExact "免费乘坐市内公共汽车、电车、轮渡和轨道交通工具" "军人免费乘坐市内公共汽车、电车、轮渡和轨道交通工具")
+
+@[legal_model] def nv_art57p2r2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 57, "2"⟩, "军人和烈士、因公牺牲军人、病故军人的遗属，以及与其随同出行的家属，乘坐境内运行的火车、轮船、长途公共汽车以及民航班机享受优先购票、优先乘车（船、机）等服务，"⟩
+    "第 57 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 57 条第 2 款本项规范记录。"
+    [.art57p2r2]
+
+@[legal_model] def nv_art57p2r2_mapping : LegalModel.EnumerationMapping nv_art57p2r2_model :=
+  nv_art57p2r2_model.mapSingleExplicit "军人和烈士、因公牺牲军人、病故军人的遗属，以及与其随同出行的家属，乘坐境内运行的火车、轮船、长途公共汽车以及民航班机享受优先购票、优先乘车（船、机）等服务" [.art57p2r2]
+
+@[norm_projection] def nv_art57p2r2_projection : LegalModel.EnumerationProjection nv_art57p2r2_model :=
+  nv_art57p2r2_mapping.statement .right "军人和烈士、因公牺牲军人、病故军人的遗属，以及与其随同出行的家属"
+    (decode := nv_art57p2r2_mapping.decodeExact "乘坐境内运行的火车、轮船、长途公共汽车以及民航班机享受优先购票、优先乘车（船、机）等服务" "军人和烈士、因公牺牲军人、病故军人的遗属，以及与其随同出行的家属，乘坐境内运行的火车、轮船、长途公共汽车以及民航班机享受优先购票、优先乘车（船、机）等服务")
+
+@[legal_model] def nv_art57p2r3_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 57, "2"⟩, "残疾军人享受票价优惠。"⟩
+    "第 57 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 57 条第 2 款本项规范记录。"
+    [.art57p2r3]
+
+@[legal_model] def nv_art57p2r3_mapping : LegalModel.EnumerationMapping nv_art57p2r3_model :=
+  nv_art57p2r3_model.mapSingleExplicit "残疾军人享受票价优惠" [.art57p2r3]
+
+@[norm_projection] def nv_art57p2r3_projection : LegalModel.EnumerationProjection nv_art57p2r3_model :=
+  nv_art57p2r3_mapping.statement .right "残疾军人"
+    (decode := nv_art57p2r3_mapping.decodeExact "享受票价优惠" "残疾军人享受票价优惠")
+
+@[legal_model] def nv_art60p1r1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 60, "1"⟩, "军人、军人家属和烈士、因公牺牲军人、病故军人遗属的合法权益受到侵害的，有权向有关国家机关和军队单位提出申诉、控告。"⟩
+    "第 60 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 60 条第 1 款本项规范记录。"
+    [.art60p1r1]
+
+@[legal_model] def nv_art60p1r1_mapping : LegalModel.EnumerationMapping nv_art60p1r1_model :=
+  nv_art60p1r1_model.mapSingleExplicit "军人、军人家属和烈士、因公牺牲军人、病故军人遗属的合法权益受到侵害的，有权向有关国家机关和军队单位提出申诉、控告" [.art60p1r1]
+
+@[norm_projection] def nv_art60p1r1_projection : LegalModel.EnumerationProjection nv_art60p1r1_model :=
+  nv_art60p1r1_mapping.statement .right "军人、军人家属和烈士、因公牺牲军人、病故军人遗属"
+    (decode := nv_art60p1r1_mapping.decodeExact "有权向有关国家机关和军队单位提出申诉、控告" "军人、军人家属和烈士、因公牺牲军人、病故军人遗属的合法权益受到侵害的，有权向有关国家机关和军队单位提出申诉、控告")
+    (prerequisites := ["合法权益受到侵害"])
+
+@[legal_model] def nv_art60p1r2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 60, "1"⟩, "负责受理的国家机关和军队单位，应当依法及时处理，不得推诿、拖延。"⟩
+    "第 60 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 60 条第 1 款本项规范记录。"
+    [.art60p1r2]
+
+@[legal_model] def nv_art60p1r2_mapping : LegalModel.EnumerationMapping nv_art60p1r2_model :=
+  nv_art60p1r2_model.mapSingleExplicit "负责受理的国家机关和军队单位，应当依法及时处理，不得推诿、拖延" [.art60p1r2]
+
+@[norm_projection] def nv_art60p1r2_projection : LegalModel.EnumerationProjection nv_art60p1r2_model :=
+  nv_art60p1r2_mapping.statement .duty "负责受理的国家机关和军队单位"
+    (decode := nv_art60p1r2_mapping.decodeExact "依法及时处理，不得推诿、拖延" "负责受理的国家机关和军队单位，应当依法及时处理，不得推诿、拖延")
+
+@[legal_model] def nv_art60p1r3_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 60, "1"⟩, "依法向人民法院提起诉讼的，人民法院应当优先立案、审理和执行，"⟩
+    "第 60 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 60 条第 1 款本项规范记录。"
+    [.art60p1r3]
+
+@[legal_model] def nv_art60p1r3_mapping : LegalModel.EnumerationMapping nv_art60p1r3_model :=
+  nv_art60p1r3_model.mapSingleExplicit "依法向人民法院提起诉讼的，人民法院应当优先立案、审理和执行" [.art60p1r3]
+
+@[norm_projection] def nv_art60p1r3_projection : LegalModel.EnumerationProjection nv_art60p1r3_model :=
+  nv_art60p1r3_mapping.statement .duty "人民法院"
+    (decode := nv_art60p1r3_mapping.decodeExact "优先立案、审理和执行" "依法向人民法院提起诉讼的，人民法院应当优先立案、审理和执行")
+    (prerequisites := ["依法向人民法院提起诉讼"])
+
+@[legal_model] def nv_art60p1r4_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 60, "1"⟩, "人民检察院可以支持起诉。"⟩
+    "第 60 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 60 条第 1 款本项规范记录。"
+    [.art60p1r4]
+
+@[legal_model] def nv_art60p1r4_mapping : LegalModel.EnumerationMapping nv_art60p1r4_model :=
+  nv_art60p1r4_model.mapSingleExplicit "人民检察院可以支持起诉" [.art60p1r4]
+
+@[norm_projection] def nv_art60p1r4_projection : LegalModel.EnumerationProjection nv_art60p1r4_model :=
+  nv_art60p1r4_mapping.statement .permission "人民检察院"
+    (decode := nv_art60p1r4_mapping.decodeExact "可以支持起诉" "人民检察院可以支持起诉")
+
+@[legal_model] def nv_art61p1r1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 61, "1"⟩, "军人、军人家属和烈士、因公牺牲军人、病故军人的遗属维护合法权益遇到困难的，法律援助机构应当依法优先提供法律援助"⟩
+    "第 61 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 61 条第 1 款本项规范记录。"
+    [.art61p1r1]
+
+@[legal_model] def nv_art61p1r1_mapping : LegalModel.EnumerationMapping nv_art61p1r1_model :=
+  nv_art61p1r1_model.mapSingleExplicit "军人、军人家属和烈士、因公牺牲军人、病故军人的遗属维护合法权益遇到困难的，法律援助机构应当依法优先提供法律援助" [.art61p1r1]
+
+@[norm_projection] def nv_art61p1r1_projection : LegalModel.EnumerationProjection nv_art61p1r1_model :=
+  nv_art61p1r1_mapping.statement .duty "法律援助机构"
+    (decode := nv_art61p1r1_mapping.decodeExact "依法优先提供法律援助" "军人、军人家属和烈士、因公牺牲军人、病故军人的遗属维护合法权益遇到困难的，法律援助机构应当依法优先提供法律援助")
+    (prerequisites := ["军人、军人家属和烈士、因公牺牲军人、病故军人的遗属维护合法权益遇到困难"])
+
+@[legal_model] def nv_art61p1r2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 61, "1"⟩, "司法机关应当依法优先提供司法救助。"⟩
+    "第 61 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 61 条第 1 款本项规范记录。"
+    [.art61p1r2]
+
+@[legal_model] def nv_art61p1r2_mapping : LegalModel.EnumerationMapping nv_art61p1r2_model :=
+  nv_art61p1r2_model.mapSingleExplicit "司法机关应当依法优先提供司法救助" [.art61p1r2]
+
+@[norm_projection] def nv_art61p1r2_projection : LegalModel.EnumerationProjection nv_art61p1r2_model :=
+  nv_art61p1r2_mapping.statement .duty "司法机关"
+    (decode := nv_art61p1r2_mapping.decodeExact "依法优先提供司法救助" "司法机关应当依法优先提供司法救助")
+    (prerequisites := ["军人、军人家属和烈士、因公牺牲军人、病故军人的遗属维护合法权益遇到困难"])
+
+@[legal_model] def nv_art62p1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 62, "1"⟩, "侵害军人荣誉、名誉和其他相关合法权益，严重影响军人有效履行职责使命，致使社会公共利益受到损害的，人民检察院可以根据民事诉讼法、行政诉讼法的相关规定提起公益诉讼。"⟩
+    "第 62 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 62 条第 1 款本项规范记录。"
+    [.art62p1]
+
+@[legal_model] def nv_art62p1_mapping : LegalModel.EnumerationMapping nv_art62p1_model :=
+  nv_art62p1_model.mapSingleExplicit "侵害军人荣誉、名誉和其他相关合法权益，严重影响军人有效履行职责使命，致使社会公共利益受到损害的，人民检察院可以根据民事诉讼法、行政诉讼法的相关规定提起公益诉讼" [.art62p1]
+
+@[norm_projection] def nv_art62p1_projection : LegalModel.EnumerationProjection nv_art62p1_model :=
+  nv_art62p1_mapping.statement .authority "人民检察院"
+    (decode := nv_art62p1_mapping.decodeExact "根据民事诉讼法、行政诉讼法的相关规定提起公益诉讼" "侵害军人荣誉、名誉和其他相关合法权益，严重影响军人有效履行职责使命，致使社会公共利益受到损害的，人民检察院可以根据民事诉讼法、行政诉讼法的相关规定提起公益诉讼")
+    (prerequisites := ["侵害军人荣誉、名誉和其他相关合法权益，严重影响军人有效履行职责使命，致使社会公共利益受到损害"])
+
+@[legal_model] def nv_art66p1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 66, "1"⟩, "冒领或者以欺诈、伪造证明材料等手段骗取本法规定的相关荣誉、待遇或者抚恤优待的，由有关部门予以取消，依法给予没收违法所得等行政处罚。"⟩
+    "第 66 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 66 条第 1 款本项规范记录。"
+    [.art66p1]
+
+@[legal_model] def nv_art66p1_mapping : LegalModel.EnumerationMapping nv_art66p1_model :=
+  nv_art66p1_model.mapSingleExplicit "冒领或者以欺诈、伪造证明材料等手段骗取本法规定的相关荣誉、待遇或者抚恤优待的，由有关部门予以取消，依法给予没收违法所得等行政处罚" [.art66p1]
+
+@[norm_projection] def nv_art66p1_projection : LegalModel.EnumerationProjection nv_art66p1_model :=
+  nv_art66p1_mapping.statement .penalty "有关部门"
+    (decode := nv_art66p1_mapping.decodeExact "予以取消，依法给予没收违法所得等行政处罚" "冒领或者以欺诈、伪造证明材料等手段骗取本法规定的相关荣誉、待遇或者抚恤优待的，由有关部门予以取消，依法给予没收违法所得等行政处罚")
+    (prerequisites := ["冒领或者以欺诈、伪造证明材料等手段骗取本法规定的相关荣誉、待遇或者抚恤优待"])
+
+@[legal_model] def nv_art67p1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 67, "1"⟩, "违反本法规定，侵害军人的合法权益，造成财产损失或者其他损害的，依法承担民事责任。"⟩
+    "第 67 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 67 条第 1 款本项规范记录。"
+    [.art67p1]
+
+@[legal_model] def nv_art67p1_mapping : LegalModel.EnumerationMapping nv_art67p1_model :=
+  nv_art67p1_model.mapSingleExplicit "违反本法规定，侵害军人的合法权益，造成财产损失或者其他损害的，依法承担民事责任" [.art67p1]
+
+@[norm_projection] def nv_art67p1_projection : LegalModel.EnumerationProjection nv_art67p1_model :=
+  nv_art67p1_mapping.statement .penalty "违反本法规定侵害军人合法权益的行为人"
+    (decode := nv_art67p1_mapping.decodeExact "依法承担民事责任" "违反本法规定，侵害军人的合法权益，造成财产损失或者其他损害的，依法承担民事责任")
+    (prerequisites := ["侵害军人的合法权益，造成财产损失或者其他损害"])
+
+@[legal_model] def nv_art67p2r1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 67, "2"⟩, "违反本法规定，构成违反治安管理行为的，依法给予治安管理处罚"⟩
+    "第 67 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 67 条第 2 款本项规范记录。"
+    [.art67p2r1]
+
+@[legal_model] def nv_art67p2r1_mapping : LegalModel.EnumerationMapping nv_art67p2r1_model :=
+  nv_art67p2r1_model.mapSingleExplicit "违反本法规定，构成违反治安管理行为的，依法给予治安管理处罚" [.art67p2r1]
+
+@[norm_projection] def nv_art67p2r1_projection : LegalModel.EnumerationProjection nv_art67p2r1_model :=
+  nv_art67p2r1_mapping.statement .penalty "违反本法规定构成违反治安管理行为的行为人"
+    (decode := nv_art67p2r1_mapping.decodeExact "依法给予治安管理处罚" "违反本法规定，构成违反治安管理行为的，依法给予治安管理处罚")
+    (prerequisites := ["构成违反治安管理行为"])
+
+@[legal_model] def nv_art67p2r2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 67, "2"⟩, "构成犯罪的，依法追究刑事责任。"⟩
+    "第 67 条第 2 款规范条文与结构化投影对照。"
+    "仅核对第 67 条第 2 款本项规范记录。"
+    [.art67p2r2]
+
+@[legal_model] def nv_art67p2r2_mapping : LegalModel.EnumerationMapping nv_art67p2r2_model :=
+  nv_art67p2r2_model.mapSingleExplicit "构成犯罪的，依法追究刑事责任" [.art67p2r2]
+
+@[norm_projection] def nv_art67p2r2_projection : LegalModel.EnumerationProjection nv_art67p2r2_model :=
+  nv_art67p2r2_mapping.statement .penalty "违反本法规定构成犯罪的行为人"
+    (decode := nv_art67p2r2_mapping.decodeExact "依法追究刑事责任" "构成犯罪的，依法追究刑事责任")
+    (prerequisites := ["构成犯罪"])
+
+@[legal_model] def nv_art68p1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 68, "1"⟩, "本法所称军人家属，是指军人的配偶、父母（扶养人）、未成年子女、不能独立生活的成年子女。"⟩
+    "第 68 条第 1 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录遗漏作用域限定词“本法所称”，仅作逐字条文覆盖不予投影认证。"
+    [.art68p1]
+
+@[legal_model] def nv_art68p1_mapping : LegalModel.EnumerationMapping nv_art68p1_model :=
+  nv_art68p1_model.mapSingleExplicit "本法所称军人家属，是指军人的配偶、父母（扶养人）、未成年子女、不能独立生活的成年子女" [.art68p1]
+
+@[legal_model] def nv_art68p2_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 68, "2"⟩, "本法所称烈士、因公牺牲军人、病故军人的遗属，是指烈士、因公牺牲军人、病故军人的配偶、父母（扶养人）、子女，以及由其承担抚养义务的兄弟姐妹。"⟩
+    "第 68 条第 2 款逐字条文覆盖（保留上游差异不予投影）。"
+    "上游结构化记录遗漏作用域限定词“本法所称”，仅作逐字条文覆盖不予投影认证。"
+    [.art68p2]
+
+@[legal_model] def nv_art68p2_mapping : LegalModel.EnumerationMapping nv_art68p2_model :=
+  nv_art68p2_model.mapSingleExplicit "本法所称烈士、因公牺牲军人、病故军人的遗属，是指烈士、因公牺牲军人、病故军人的配偶、父母（扶养人）、子女，以及由其承担抚养义务的兄弟姐妹" [.art68p2]
+
+@[legal_model] def nv_art69p1_model : LegalModel (List ServicememberStatusNormClause) :=
+  LegalModel.literal
+    ⟨⟨.registered "cn_04_075", "2021-06-10", .ordinary 69, "1"⟩, "中国人民武装警察部队服现役的警官、警士和义务兵等人员，适用本法。"⟩
+    "第 69 条第 1 款规范条文与结构化投影对照。"
+    "仅核对第 69 条第 1 款本项规范记录。"
+    [.art69p1]
+
+@[legal_model] def nv_art69p1_mapping : LegalModel.EnumerationMapping nv_art69p1_model :=
+  nv_art69p1_model.mapSingleExplicit "中国人民武装警察部队服现役的警官、警士和义务兵等人员，适用本法" [.art69p1]
+
+@[norm_projection] def nv_art69p1_projection : LegalModel.EnumerationProjection nv_art69p1_model :=
+  nv_art69p1_mapping.statement .other "中国人民武装警察部队服现役的警官、警士和义务兵等人员"
+    (decode := nv_art69p1_mapping.decodeExact "适用本法" "中国人民武装警察部队服现役的警官、警士和义务兵等人员，适用本法")
 
 end CnLaw.Semantics.ServicememberStatus
