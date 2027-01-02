@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_010",
+    "article": "30",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.StandardTermsInterpretation",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.StandardTermsInterpretation.art30_ordinary_understanding_iff"
+  }
+]
