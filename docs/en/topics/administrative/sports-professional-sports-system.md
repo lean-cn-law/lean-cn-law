@@ -16,7 +16,7 @@ Article 72 of the Sports Law provides: 国家完善职业体育发展体系，�
 
 ## Examples and boundaries
 
-- Seven-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Seven-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
