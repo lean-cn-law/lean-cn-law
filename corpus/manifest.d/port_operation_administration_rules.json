@@ -1,0 +1,20 @@
+{
+  "id": "port_operation_administration_rules",
+  "department": "Economic",
+  "local_file": "corpus/port_operation_administration_rules.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.gov.cn/gongbao/content/2021/content_5588930.htm",
+  "title_zh": "港口经营管理规定",
+  "title_en": "Provisions on the Administration of Port Operations",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2009-11-06",
+  "amended_date": "2020-12-20",
+  "effective_date": "2021-02-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "c0b83f81be349346ed2f99d3b5b14d8c290e1498383e595c72200aaf7b2a5e80",
+  "bytes": 23702,
+  "lines": 267,
+  "document_number": "交通运输部令2020年第21号"
+}
