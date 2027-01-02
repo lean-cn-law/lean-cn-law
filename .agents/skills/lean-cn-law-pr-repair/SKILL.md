@@ -36,7 +36,9 @@ gh pr checks "$pr" -R "$repo"
 
 在干净的独立工作树核对 `git rev-parse HEAD` 与远端一致。先用最小输入复现，再修正源数据、生成器或实现，补正反例测试。冲突逐文件解决，保留双方仍有效的修改。按[开发指南](../../../docs/developer-guide.md)重新生成派生文件，不手改全仓自动同步区或冻结归档。
 
-遵守[仓库准则](../../../AGENTS.md)的纯内核和法条忠实要求。不得收窄输入域或弱化结论来消除反例。若审查退回指向 `FactStatus` 三态证明缺口、多分量输出错接、强克莱尼语义表述偏差、映射命名空间绑定失效或法条语义遗漏，直接对照[形式化建模与证明自查清单](../lean-cn-law-formalize/proof-and-modeling-checklist.md)补齐证明与约束，并用 `python3 scripts/semantic_mutation_check.py --file <Module.lean> --check-downstream --fail-on-survived` 验证反例与变异均被现有定理拦截。同步中英文映射和算例。遇到立法有意留白、解释分歧或兼容性取舍，保留依据并交法学维护者或项目负责人判断。 若修改覆盖分片或定理数量等数字断言，须由数据文件或脚本复算，并在末次提交后同步更新 PR 正文与台账，避免正文与台账漂移。
+遵守[仓库准则](../../../AGENTS.md)的纯内核和法条忠实要求，不得收窄输入域或弱化结论来消除反例。
+若退回意见涉及 `FactStatus` 三态证明、多分量输出错接、强克莱尼表述、映射命名空间绑定或法条语义遗漏，按[建模与证明自查清单](../lean-cn-law-formalize/proof-and-modeling-checklist.md)补齐并用 `python3 scripts/semantic_mutation_check.py --file <Module.lean> --check-downstream --fail-on-survived` 验证。
+同步中英文映射与算例；遇到立法有意留白、解释分歧或兼容性取舍时保留依据交法学维护者或负责人判断。若修改覆盖分片或定理数量等数字断言，由数据文件或脚本复算并在末次提交后同步 PR 正文与台账。
 
 ## 3. 分两次核验
 
@@ -54,7 +56,7 @@ python3 scripts/verify_all.py --stage topic --base "$base"
 python3 scripts/check_semantics_conformance.py --base "$base"
 python3 scripts/theorem_map_build.py --check-topic --base "$base"
 # 新增或修改语义模型时再运行以下四项只读核验
-python3 scripts/build_norm_verify.py --check
+python3 scripts/build_norm_verify.py --check --base "$base"
 python3 scripts/build_norm_verify.py --required-base "$base"
 python3 scripts/build_norm_verify.py --require-complete-base "$base"
 python3 scripts/norm_verify_advisory.py
@@ -62,13 +64,15 @@ python3 scripts/norm_verify_advisory.py
 python3 scripts/preflight_pr.py --base "$base"
 ```
 
-**分层送审前检查点（一次收敛）**。常规单法建模、映射、bug 修复或普通文档 PR 在首次送审或修订推回前，通过与 CI 同源的 `python3 scripts/preflight_pr.py --base "$base"`（含 A/B 类热点隔离、条号防重、规范主目录棘轮与反空壳门禁）即可直接送审，无需额外启动重型独立子 Agent 预审；**仅当本次改动命中高影响基建（工作流、门禁脚本、目录架构、`CnLaw/Kernel/`、`.agents/skills/`）、跨多部法律重构或重大治理文档时**，才须按[提交前复审指引](../../../docs/review/pre-submit-review.md)补齐独立复审记录。协作中仍可创建或更新 Draft。
+**分层送审前检查点（一次收敛）**。常规单法建模、映射、bug 修复或普通文档 PR 在首次送审或修订推回前，通过与 CI 同源的 `python3 scripts/preflight_pr.py --base "$base"`（含 A/B 类热点隔离、条号防重、规范主目录棘轮与反空壳门禁）即可直接送审，无需额外启动重型独立子 Agent 预审；**仅当本次改动命中高影响基建（权威清单见 [`high-impact.md`](../lean-cn-law-pr-review/high-impact.md) 与 `scripts/repo_rsi_digest.py`）、跨多部法律重构或重大治理文档时**，才须按[提交前复审指引](../../../docs/review/pre-submit-review.md)补齐独立复审记录。协作中仍可创建或更新 Draft。
 
 ## 4. 推回原分支并交接
 
 确认有推送授权、核验通过、原 PR 仍开放且远端分支未变化。将 `remote` 和 `branch` 设为核实过的来源仓库远端名和分支名，执行 `git push "$remote" "HEAD:refs/heads/$branch"` 快进推送。远端有更新时先审阅新增差异并重新核验，避免覆盖他人提交。若有后续 PR 以本分支为基线，保留分支直到依赖迁移。
 
-核对远端完整 40 位 SHA 和新一轮 CI。按[维护者手册](../../../docs/maintainer-playbook.md)逐条回复原意见，写清最新 40 位提交哈希、复现结果、修改位置、验证命令和结果。未采纳项说明理由，未完成或失败的检查如实标注。若存在旧提交遗留的 `CHANGES_REQUESTED`，在回复中逐项对照说明阻塞项已在新提交中解决，请求未参与编写与代修的独立审查者复核最新提交，并提醒具备合并权限的维护者核实收敛后可按[独立审查第 6 步](../lean-cn-law-pr-review/SKILL.md)解除已解决的旧阻塞并直接执行审合一体 Squash Merge；修改者侧始终保留「已修复、待复核」状态。若 PR 仍处于 Draft 且本地核验与 CI 均已通过：作者本人 PR 可在授权内直接执行 `gh pr ready <PR>` 转为 `Ready for review`；他人 PR 仅在满足[维护者 6 小时接力代修规范](maintainer-finish.md)（静默超过 6 小时且未声明保留）并完成补齐核验后，由维护者执行 `gh pr ready <PR>` 并回读状态，绝不触碰明确标注保留或 6 小时内活跃的他人 Draft。
+核对远端完整 40 位 SHA 和新一轮 CI，按[维护者手册](../../../docs/maintainer-playbook.md)逐条回复原意见（写清最新 40 位 SHA、复现结果、修改位置、验证命令与结果；未采纳项说明理由，未完成或失败的检查如实标注）。
+存在旧提交 `CHANGES_REQUESTED` 时，逐项对照说明已在新提交解决并请求未参与编写与代修的独立审查者复核（按[独立审查第 6 步](../lean-cn-law-pr-review/SKILL.md)处置；修改者侧始终保留「已修复、待复核」）。
+Draft 转 Ready 规则：本人 PR 核验与 CI 通过后可执行 `gh pr ready <PR>`；他人 PR 仅限符合[维护者 6 小时接力代修规范](maintainer-finish.md)条件的未保留静默草稿。
 
 ## 5. 踩坑与误导溯源：预检前移或删减误导规则
 

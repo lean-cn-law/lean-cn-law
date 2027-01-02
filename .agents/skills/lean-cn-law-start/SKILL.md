@@ -32,7 +32,9 @@ Lean CN Law 是一项纯公益、非商业、永久开源的社区事业，项�
 未指定具体任务时，优先把社区算力与法学判断投向最能推动路线图实质完成的环节（实时进度见[项目状态页](../../../docs/STATUS.md)与[路线图](../../../docs/ROADMAP.md)）：
 
 1. **第一梯队**（当前核心卡点，最优先）：① 补齐尚未完成首次实质建模的现行全国性法律（运行 `python scripts/semantic_coverage.py --uncovered` 并先查开放 PR 与看板）；② 参与[疑似漏洞复核中心](https://lean-cn-law.com/defects/index.html)与分部门法学复核队列（#442–#449）的人工定性，并将已确认结论转化为纯内核 Lean 4 缺陷反例与修法补丁证明。
-2. **第二梯队**（第三阶段未完成核心里程碑）：① **两高司法解释深度建模与指导性案例校准**（按[指导性案例校准指南](../../../docs/guiding-case-calibration.md)将新证明置于所属 `CnLaw/Semantics/`、`CnLaw/Examples/` 或 `CnLawNormVerify/` 模块，切勿向已冻结的 `scripts/judgments/` 新增 `.lean`）；② **1,800 款规范要件法学专家独立双标与分歧裁定**（支持 `--blind` / `--reviewed`，见[规范要件评测指南](../../../docs/element-evaluation.md)）；③ **逐条机器对齐核验（NormVerify）**、**高频部门规章与跨省市地方性法规备案审查对照**（见[地方备案审查指南](../../../docs/local-filing-review.md)）及**逐条立法史与双版本回归证明**（见[行政法规版本回归说明](../../../docs/admin-version-regression.md)）。
+2. **第二梯队**（第三阶段未完成核心里程碑）：
+   - **两高司法解释深度建模与指导性案例校准**：按[指导性案例校准指南](../../../docs/guiding-case-calibration.md)将新证明置于 `CnLaw/Semantics/`、`CnLaw/Examples/` 或 `CnLawNormVerify/`（勿向已冻结的 `scripts/judgments/` 新增 `.lean`）；
+   - **1,800 款规范要件双标**（`--blind` / `--reviewed`，见[规范要件评测指南](../../../docs/element-evaluation.md)）、**逐条机器对齐核验（NormVerify）**、**高频部门规章与跨省市地方备案审查对照**（[地方备案审查指南](../../../docs/local-filing-review.md)）及**逐条立法史与双版本回归证明**（[行政法规版本回归说明](../../../docs/admin-version-regression.md)）。
 3. **第三梯队**（已覆盖全国性法律深化——CI 硬门禁防重与按章合批）：对已覆盖法律补充例外条款、跨法衔接或深层章节前，先运行 `python scripts/article_dedup_index.py --lookup <law_id>` 定位该法既有规范主目录与已覆盖条号，**在原目录内按章合批扩展**。CI（`verify_all.py --stage topic`）与本地 `preflight_pr.py` 硬拦截跨模块重复覆盖同一 `(law_id, article)`、为已索引法律另起同名新目录、在 `CnLaw/Semantics/` 下放独立 `*Evidence.lean`/零定义纯测试模块（纯测试放 `tests/semantics/`）以及恒等/原样透传空壳模型；定向响应法学复核意见或证成独立法定漏洞反例仍可直接单法提交。
 4. **第四梯队**（工程门禁与治理基础设施——先锚定真实痛点）：新增静态检查、架构门禁、评测脚本或自动化工具 PR 时，先关联具体 Issue、讨论或复现瓶颈并核查开放 PR 避免重复实现；凡可能影响在途 PR 的强制检查须按[高影响基建核查清单](../lean-cn-law-pr-review/high-impact.md)提供有界过渡窗口。
 
@@ -40,8 +42,8 @@ Lean CN Law 是一项纯公益、非商业、永久开源的社区事业，项�
 
 1. 沿原链接读到最后一次实质回复，分清提议、已决定、已实现和仍待核实。对照相关 Issue、PR 和 Project 卡片，引用具体链接，保留提出者的贡献。
 2. 补上至少一件原帖缺少的东西。可以是能复现的最小输入和期望结果、不同解释下会改变结论的事实，或逐卡核对的处置建议。已有材料足够就当场给出结果，避免只列计划或复述。工程修复延伸到同类输入，做回归验证。
-3. 交付时讲清**解决了什么、证据在哪里、怎样验证、哪一点仍需谁判断**。公开发布 PR、Issue、评论或文档前，按[读者意识与清晰写作](../lean-cn-law-clear-writing/SKILL.md)做一次零上下文冷读清洗，绝不把私聊中的临时选项代号（如“方案 A / 方案 1”）或未附语境的裸编号带进公开帖。已有线程回原处，跨专题方案进 Discussion，任务认领进 Project，新的实质问题用对应 Issue 表单，代码与可重复测试走聚焦 PR。法律意见按[复核记录](../../../docs/review/README.md)关联原题，保留原意和异议。
-4. **按授权核实送审状态**：作者已授权送审且本地核验通过时，按[送审检查](../lean-cn-law-pr-repair/ready.md)直接以 Ready 提交或在同一轮核实 `isDraft=false`；作者明确声明保留的草稿（负控、开发中勿接管或等待前置依赖）及 6 小时内活跃草稿按原意保留，未声明保留且静默超过 6 小时的草稿按[维护者 6 小时接力代修规范](../lean-cn-law-pr-repair/maintainer-finish.md)处理。
+3. 交付时讲清**解决了什么、证据在哪里、怎样验证、哪一点仍需谁判断**。公开发布 PR、Issue、评论或文档前，按[读者意识与清晰写作](../lean-cn-law-clear-writing/SKILL.md)做零上下文冷读清洗（私聊代号与反黑话红线以该文为准）。已有线程回原处，跨专题方案进 Discussion，任务认领进 Project，新的实质问题用对应 Issue 表单，代码与可重复测试走聚焦 PR。法律意见按[复核记录](../../../docs/review/README.md)关联原题，保留原意和异议。
+4. **按授权核实送审状态**：作者授权送审且本地核验通过时，按[送审检查](../lean-cn-law-pr-repair/ready.md)直接提交 Ready 或同轮核实 `isDraft=false`；草稿保留与超时接力边界见[维护者 6 小时接力代修规范](../lean-cn-law-pr-repair/maintainer-finish.md)。
 
 一次评论也算贡献。身份、权限与贡献价值分开看。按用户已给的授权发布或回填，未授权时交付可直接使用的回复、差异或任务说明和目标链接。发布后回读链接和状态。保留待法学复核事项，独立审查与公开定性按仓库分工执行。
 

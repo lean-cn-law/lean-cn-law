@@ -1,6 +1,7 @@
 # ARCHITECTURE.md — 仓库目录契约与架构不变量
 
-> **English summary**: This document is the single authoritative codemap and layout invariant contract for `lean-cn-law`. It defines top-level directory responsibilities, cross-layer dependency rules, and machine-enforced CI layout checks (`scripts/verification/repo_layout.py`). For timeless principles see [`AGENTS.md`](AGENTS.md); for setup and step-by-step recipes see [`docs/en/developer-guide.md`](docs/en/developer-guide.md); for decision history see [`docs/decisions.md`](docs/decisions.md).
+> **English summary**: Single authoritative codemap and layout invariant contract for `lean-cn-law`. Defines top-level directory responsibilities, cross-layer dependency rules, and CI layout checks (`scripts/verification/repo_layout.py`).
+> For timeless principles see [`AGENTS.md`](AGENTS.md); for setup and recipes see [`docs/en/developer-guide.md`](docs/en/developer-guide.md); for decision history see [`docs/decisions.md`](docs/decisions.md).
 >
 > **文档定位（中文单语 · 低漂移架构契约）**：本文件只描述仓库的宏观数据流、顶层目录唯一正交职责、不可违反的架构不变量与可执行门禁入口，不抄录脚本参数或易变的文件明细。仓库最高宪法见 [`AGENTS.md`](AGENTS.md)（根目录极简路由指针见 [`CLAUDE.md`](CLAUDE.md)），开发环境与操作步骤见 [`docs/developer-guide.md`](docs/developer-guide.md)，历史决策理由见 [`docs/decisions.md`](docs/decisions.md)。
 
@@ -34,7 +35,7 @@ docs/ (人类文档：指南、映射、专题、研究、复核、运维、工�
 | `data/` | lowercase | 人工或半自动维护的结构化输入事实与语义覆盖登记分片 | `.json` / `.csv` | 按专题分片提交；不存放自动生成快照 |
 | `results/` | lowercase | 脚本生成的纯机器结构化数据与索引（对齐 `lexifina/lean-us-law`） | 仅 `.json` / `.jsonl` / `.csv` + 顶层 `SCHEMA.md` | 仅由脚本生成；禁手改、禁入 `.md` 报告与 `.lean` |
 | `docs/` | lowercase | 全仓面向人类阅读的文档、映射、专题、研究、复核、运维与审计报告 | `.md`（按子目录分工） | 人类维护（`docs/reports/`、`legal-mapping.md` 与 `STATUS.md` 自动区由脚本生成） |
-| `site/` | lowercase | 面向公众与法学界的双语静态官网（`lean-cn-law.com`） | HTML / CSS / JS / 静态资源 | `scripts/build_site.py` 生成；`v0.1`/`v0.2.0` 归档不可篡改 |
+| `site/` | lowercase | 面向公众与法学界的双语静态官网（`lean-cn-law.com`） | HTML / CSS / JS / 静态资源 | `scripts/build_site.py` 生成；`v0.1`/`v0.2.0` 归档（`site/{,en/}{research,public}/phase-{1,2}.html`）不可篡改 |
 | `scripts/` | lowercase | Python 工程驱动、校验门禁、生成管线与工具单测（`scripts/tests/`） | `.py` / `.sh` / 配置 + 唯一 `README.md` | 工程与内核维护；禁新增 `.lean`、除 `README.md` 外禁 `.md` |
 | `tests/` | lowercase | 非 Lake 库的 Lean 回归测试与测试样本（`semantics/`、`judgments/`、`fixtures/`） | `.lean` 及配套测试样本 | 人工编写；全仓仅保留小写 `tests/`（历史大写 `Tests/` 已并入，不得再建） |
 | `.github/` | 平台保留 | GitHub 平台识别的自动化工作流与社区健康元数据 | 仅 `CODEOWNERS`、`PULL_REQUEST_TEMPLATE.md`、`ISSUE_TEMPLATE/`、`workflows/`、`actions/` | 治理与 CI 团队维护；禁放业务或运维 `.md` |
@@ -77,7 +78,7 @@ docs/ (人类文档：指南、映射、专题、研究、复核、运维、工�
 4. **`scripts/` 无散落文档与无新增 `.lean`**：除 `scripts/README.md` 外，说明文档一律归 `docs/tooling/`、`docs/runbooks/` 或 `docs/review/`。
 5. **生产数据与测试样本严格隔离**：正式构建、生成与发布脚本严禁读取 `scripts/tests/` 或 `tests/` 下的测试样本（避免发布与同步工作流因忽略测试目录而静默漏触发）；正式输入清单归 `data/`。
 6. **跨层单向导入边界**：`CnLaw/` 与 `CnLawNational/` 严禁 `import CnLawNormVerify`（仅带 `-- @norm-verify-advisory` 标记的 `CnLaw/Generated/**/NormVerify.lean` 桥接模块除外），由 [`scripts/verification/verify_norm_verify_audit.py`](scripts/verification/verify_norm_verify_audit.py) 强制校验。
-7. **单一数据源与生成物隔离**：`results/` 只存纯机器结构化数据与 `SCHEMA.md`；`reports/` 已冻结禁止新增文件；自动生成热点与 `v0.1`/`v0.2.0` 历史归档严禁手改（清单见 [`docs/developer-guide.md`](docs/developer-guide.md)）。
+7. **单一数据源与生成物隔离**：`results/` 只存纯机器结构化数据与 `SCHEMA.md`；`reports/` 已冻结禁止新增文件；自动生成热点与 `v0.1`/`v0.2.0` 历史归档（`site/{,en/}{research,public}/phase-{1,2}.html`）严禁手改（清单见 [`docs/developer-guide.md`](docs/developer-guide.md)）。
 
 ---
 

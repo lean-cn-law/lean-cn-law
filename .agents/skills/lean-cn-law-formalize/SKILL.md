@@ -72,7 +72,11 @@ description: "Lean 4 法条形式化建模、漏洞反例证明、语义架构�
   - **全国专题 PR 差异预览**：`python scripts/semantic_batch.py --base "<base-ref>"`；
   - **改 Lean 后复核影响分析**：修改前后分别运行 `python scripts/review_impact.py snapshot --lean -o before.json` / `after.json` → `python scripts/review_impact.py diff before.json after.json` → `review_queue.py` → `review_diff.py`（[`docs/review/README.md`](../../../docs/review/README.md)）；
   - **语义 Agent 边界评测与离线复验**：[`docs/semantic-agent-runtime.md`](../../../docs/semantic-agent-runtime.md)（`scripts/evaluate_semantic_agents.py`）；
-  - **NormVerify 高吞吐推进工具链**（详见 [`semantics-architecture-ref.md`](semantics-architecture-ref.md#e1-如何通过-normverify-的整条核验)）：① `python scripts/normverify_triage.py` 离线筛选已固定全文且抽取干净的高收益法条与待补投影模块；② `python scripts/normverify_scaffold.py`（`inspect` / `scaffold` / `diagnose`，均须传 `--law-id <cn_XX_YYY> --articles <n...>`，`diagnose` 另传 `--file <Module.lean>`）亚秒级预检款项截断、全文缺口并生成 `Builders.lean` 模板；③ `python scripts/normverify_fast.py --module <CnLaw.Semantics....>` 单次驱动完成架构门禁 + 定向发现 + 整条核验（多 Agent 并行时传 `--worker-overlay <tmp_dir>` 免 `.lake` 锁冲突，支持 24 路并发）；④ 新法接入独立全文运行 `python scripts/onboard_national_source.py --law <cn_XX_YYY> --fetch-pinned`（来源参数必传 `--fetch-pinned`、`--mirror-dir <dir>` 或单法 `--input <path>` 之一；批量接入传 `--department <DeptEn> --fetch-pinned` 或 `--all --fetch-pinned`，存量只读校验传 `--check`），写入 `corpus/national/<law_id>/articles/*.md`（无条号决定为 `<law_id>.md`）与 `corpus/national/<law_id>/source.json`，并对尚未列入基础表的新法写入独立分片 `scripts/norm_verify_registrations/<law_id>.json`（已在 `scripts/norm_verify_registrations.json` 存在无 `complete_text` 历史登记的存量法律则原地更新该基础表）；
+  - **NormVerify 高吞吐推进工具链**（详见 [`semantics-architecture-ref.md`](semantics-architecture-ref.md#e1-如何通过-normverify-的整条核验)）：
+    - `python scripts/normverify_triage.py`：离线筛选已固定全文且抽取干净的高收益法条与待补投影模块；
+    - `python scripts/normverify_scaffold.py`（`inspect` / `scaffold` / `diagnose`，须传 `--law-id <cn_XX_YYY> --articles <n...>`，`diagnose` 另传 `--file <Module.lean>`）：亚秒级预检截断/缺口并生成 `Builders.lean` 模板；
+    - `python scripts/normverify_fast.py --module <CnLaw.Semantics....>`：单次驱动完成架构门禁 + 定向发现 + 整条核验（多 Agent 并发传 `--worker-overlay <tmp_dir>` 免 `.lake` 锁冲突，支持 24 路并发）；
+    - `python scripts/onboard_national_source.py --law <cn_XX_YYY> --fetch-pinned`（必传 `--fetch-pinned`、`--mirror-dir <dir>` 或单法 `--input <path>` 之一；批量传 `--department <DeptEn> --fetch-pinned` 或 `--all --fetch-pinned`；只读校验传 `--check`）：写入 `corpus/national/<law_id>/articles/*.md`（无条号决定为 `<law_id>.md`）与 `source.json`，新法写入分片 `scripts/norm_verify_registrations/<law_id>.json`（基础表已有无 `complete_text` 历史登记的存量法原地更新）。
   - **24 路并行全法域深度建模与 NormVerify 三步协同**：
     1. **按整法零冲突分片选法与全文就位**：运行 `python scripts/semantic_coverage.py --uncovered` 与 `python scripts/normverify_triage.py --high-yield` 按 `law_id` 划分互不重叠工作范围，对未入库全国法律运行 `python scripts/onboard_national_source.py --law <cn_XX_YYY> --fetch-pinned` 固定官方全文；
     2. **深度建模、变异检验与零冲突覆盖登记**：遵循反隐藏冲突铁律完成 Lean 4 正面规则或反例证明后，运行 `python scripts/check_anti_false_negative.py --check-topic --base origin/main` 与 `python scripts/semantic_mutation_check.py --file <Module.lean> --check-downstream --fail-on-survived`，将语义覆盖登记写入单法分片 `data/semantic_coverage/<cn_XX_YYY>.json`，发现新冲突时通过 `python scripts/defect_findings.py --scaffold-shard` 写入 `data/defect_findings/<cn_XX_YYY>.json`（严禁手改 `results/faults.json`、`proof_index_part_*.json` 或 `results/unified_defects_ledger.json`）；
@@ -87,7 +91,7 @@ description: "Lean 4 法条形式化建模、漏洞反例证明、语义架构�
 - **双语分片映射**（必须对称成对提供，且头部须写明精确模块与命名空间声明如 `模块 CnLaw.Semantics.<Dept>.<Topic>.<Module>，命名空间 <ActualNamespace>`，以便定理图谱绑定并由 `python scripts/theorem_map_build.py --check-topic --base "<base-ref>"` 核查）：
   - 中文：`docs/mapping/<dept>/<topic>.md`
   - 英文：`docs/en/mapping/<dept>/<topic>.md`
-  - `<dept>` 对应目录：`constitutional`、`civil-commercial`、`administrative`、`economic`、`social`、`ecology`、`criminal`、`procedural`、`cross-department`。
+  - `<dept>` 对应目录：`constitutional`、`civil-commercial`、`administrative`、`economic`、`social`、`ecology`、`criminal`、`procedural`、`cross-department`（既有发现映射分片位于 `findings/`）。
 - **全国法律专题登记**：按[贡献指南](../../../CONTRIBUTING.md)与 [`docs/decisions.md`](../../../docs/decisions.md) 确立的实质建模准入红线（拒绝仅照搬单句固定罚款的浅层占位模型），将明确法源、条款与实质公开定理登记在 `data/semantic_coverage/<topic>.json`，执行 `python scripts/semantic_coverage.py` 并区分本次新建与补录。
 - **独立专题笔记（按需）**：`docs/topics/<dept>/<topic>.md` 与 `docs/en/topics/<dept>/<topic>.md`（无需手改 `docs/{,en/}README.md` 的 `<!-- topic-notes:start/end -->` 自动索引块）。
 - **新增法规/规章语料登记（零冲突分片）**：将官方原文放 `corpus/<id>.md`，在 `corpus/manifest.d/<id>.json` 新建单法分片（免改 `corpus/manifest.json` 与 `scripts/build_skeleton.py` `MODULE_NAMES`），并运行 `python scripts/build_skeleton.py --only <id>` 仅生成该法独立骨架文件。
@@ -115,17 +119,20 @@ python scripts/theorem_map_build.py --check-topic --base "<base-ref>"
 ```
 
 - 在 `main` 或同步分支上执行无基线核验时，`verify_all.py` 改用 `--no-base`，并额外执行 `python scripts/sync_registry.py --check-semantics-imports` 检查全仓语义模块可达性；`check_semantics_conformance.py` 不接受 `--no-base`，全仓盘点请用 `python scripts/check_semantics_conformance.py --inventory`。
-- **NormVerify 区分「重新生成」与「只读校验」**（详见 [`semantics-architecture-ref.md`](semantics-architecture-ref.md#f-存量迁移及提交验收)）：① **所有新增/修改的语义模型或 NormVerify 登记/生成输入**在变更进入本地 `HEAD` 后，均须运行只读校验 `python scripts/build_norm_verify.py --check --base "<base-ref>"`、`--required-base "<base-ref>"`、`--require-complete-base "<base-ref>"` 与 `--report --coverage-base "<base-ref>"`（以上四项已全部集成进 `scripts/preflight_pr.py --base "<base-ref>"`，凡出现版别键未登记、`mapped=0` 或整条缺口诊断须在送审前本地清零）；② 当修改 `@[norm_projection]`、`scripts/norm_verify_registrations/<law_id>.json` 分片、**已纳入生成基线的词义映射**或其他生成输入时（或当 `--check --base` 报告所属叶模块过期时），先执行 `python scripts/build_norm_verify.py` 更新受影响叶模块并对 `CnLawNormVerify` 及 `--print-affected-generated "<base-ref>"` 输出模块执行 `lake build`，再重跑只读校验。
+- **NormVerify 区分「重新生成」与「只读校验」**（细则与完整命令见 [`semantics-architecture-ref.md`](semantics-architecture-ref.md#f-存量迁移及提交验收)）：
+  - ① 变更进入本地 `HEAD` 后均须跑只读校验：`build_norm_verify.py --check --base "<base-ref>"`、`--required-base "<base-ref>"`、`--require-complete-base "<base-ref>"` 与 `--report --coverage-base "<base-ref>"`（均已集成进 `scripts/preflight_pr.py --base "<base-ref>"`，须清零版别键未登记、`mapped=0` 与整条缺口诊断）；
+  - ② 修改 `@[norm_projection]`、注册分片、基线词义映射或其他生成输入（或 `--check --base` 报过期）时，先运行 `python scripts/build_norm_verify.py` 并 `lake build CnLawNormVerify $(python scripts/build_norm_verify.py --print-affected-generated "<base-ref>")`，再重跑只读校验。
 - 新模块快速单文件预检可先执行 `lake env lean <path/to/Module.lean>` 与独立 `#print axioms` 检查；环境不全时如实记录已过与未跑项。
 
 ### 2. 提交 PR 前内置自检（对齐独立审查焦点）
 在创建 PR（或转为 `Ready for review`）前，按 [`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md) 与将命中的专项清单做简洁自检，不在 PR 正文预填独立审查结论：
 - **核心三底线（Intent / System / Safety）**：写明源需求（Issue/Discussion/卡片）与可证伪验收边界；反查受影响的文档、Skills、测试与解析器消费者保持同步；零版权书原文、零敏感信息、不手改全局热点与冻结归档。
-- **外发前冷读清洗（读者意识硬闸门）**：PR 标题、正文、Commit 与公开文档必须按 [`../lean-cn-law-clear-writing/SKILL.md`](../lean-cn-law-clear-writing/SKILL.md) 完成零上下文冷读清洗——严禁把私聊临时菜单代号（如“方案 A / 方案 1”“选项一”）、会话指示词（如“刚才说的”“按你推荐的”）、未附语境的裸 `#编号` 或内部黑话带进公开文案（草稿文件可直接用 `python scripts/tests/test_human_readability.py --check-draft <草稿路径>` 预检）。
-- **按改动命中的专项自查**：涉法条与 Lean 建模时对照 [`proof-and-modeling-checklist.md`](proof-and-modeling-checklist.md) 自查原文忠实、反隐藏冲突、术语相对性、`FactStatus` 三态完整刻画与多分量逐项锁死、纯内核零 `sorry`/自定义公理、`preflight_pr.py --base`（含 `verify_all.py --base`、`theorem_map_build.py --check-topic`、提交后的 `check_semantics_conformance.py --base` 与定向变异检验）、深度语义覆盖实质门槛（拒绝仅照搬单句固定罚款的浅层占位模型）与双语映射成对同步；涉高影响基建路径时在 PR 正文写明**在途开放 PR 影响评估**与过渡方案（对照 [`../lean-cn-law-pr-review/high-impact.md`](../lean-cn-law-pr-review/high-impact.md)）。
+- **外发前冷读清洗（读者意识硬闸门）**：PR 标题、正文、Commit 与公开文档须按 [`lean-cn-law-clear-writing`](../lean-cn-law-clear-writing/SKILL.md) 完成冷读清洗（草稿可用 `python scripts/tests/test_human_readability.py --check-draft <草稿路径>` 预检）。
+- **按改动命中的专项自查**：涉法条与 Lean 建模时对照 [`proof-and-modeling-checklist.md`](proof-and-modeling-checklist.md) 自查（原文忠实、反隐藏冲突、术语相对性、`FactStatus` 三态与多分量锁死、纯内核、覆盖准入门槛与双语映射同步）；涉高影响基建路径时在 PR 正文写明**在途开放 PR 影响评估**与过渡方案（对照 [`high-impact.md`](../lean-cn-law-pr-review/high-impact.md)）。
 - **踩坑不绕过，顺手自进化**：若在建模或跑预检期间撞到脚本报错、`preflight_pr.py` 漏检/误报、工作流异常或过时 Skill 指引，绝不悄悄绕过——有写权限时另从 `origin/main` 开一条独立聚焦小 PR 根治（绝不混入当前法条 PR），无写权限时在 `kind:infra` Issue 留下目标文件、复现命令与验收标准。
 
-**作者与审稿对等把关及 One-Shot 甜点粒度**：追求单次提交即收敛，作者侧必须用与审查者完全对等的手段先自攻一遍——本地完整跑通 `python scripts/preflight_pr.py --base "<base-ref>"`（含 `verify_all`、映射绑定、`check_semantics_conformance`、`build_norm_verify --report` 诊断清零、批量规模预警与定向变异），并按 [`proof-and-modeling-checklist.md`](proof-and-modeling-checklist.md#七作者与审稿对等的八类对抗自攻矩阵与批量甜点) 命中行自查工程负控、路径所有权、文档动静分离与法条边界；建模与 NormVerify PR 推荐控制在 **1 部法律或 1–2 个相邻章**（约 15–50 条）的甜点规模，避免把四五部无关法律百余条硬塞进同一大包。常规单专题 PR 完成对等预检并清零报错后即可直接送审；触及**高影响基建路径、通用内核 `CnLaw/Kernel/`、多法体系重构或重大治理变更**时，按[提交前复审指引](../../../docs/review/pre-submit-review.md)补齐独立复审记录。
+**作者与审稿对等把关及 One-Shot 甜点粒度**：追求一次收敛，作者侧须用与审查者对等的手段先自攻一遍——本地跑通 `python scripts/preflight_pr.py --base "<base-ref>"`，并对照 [`proof-and-modeling-checklist.md`](proof-and-modeling-checklist.md#七作者与审稿对等的八类对抗自攻矩阵与批量甜点) 命中行自查。
+建模与 NormVerify PR 推荐控制在 **1 部法律或 1–2 个相邻章**（约 15–50 条）。常规单专题 PR 完成对等预检并清零报错即可送审；触及高影响基建（见 [`high-impact.md`](../lean-cn-law-pr-review/high-impact.md)）、多法重构或重大治理变更时，按[提交前复审指引](../../../docs/review/pre-submit-review.md)补齐独立复审记录。
 
 ### 3. 送审与交付
 

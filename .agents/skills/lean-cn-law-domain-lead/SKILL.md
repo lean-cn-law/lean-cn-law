@@ -29,13 +29,18 @@ description: "部门法与单部法律负责人日常统筹（处理本部门 Is
 
 1. **拉取本部门现存线索与进度**：
    - 每周用 `python scripts/semantic_coverage.py --uncovered --department <Dept>`（按部门过滤，如 `Economic`、`CivilCommercial`）核查本部门尚未登记专题的法律，结合开放 PR、已有模块及看板卡片区分“已有模型待补登记”与“尚未建模”；严格遵守 [`docs/decisions.md`](../../../docs/decisions.md) 确立的**实质建模准入红线**，不派发仅照搬单句固定罚款的浅层占位任务凑部数。每轮优先安排能填补真实缺口或修正既有规则的批次，为已就绪批次协调独立审查；有积压时先协助疏通再增加并行任务。
-   - 核查本部门的各类待复核材料：全国 300 部法律条文语义初筛分册（[`reports/national_300_semantic_audit/`](../../../reports/national_300_semantic_audit/README.md) 对应 `01`–`09` 文件）、全国法律与行政法规数值边界排查报告（[`reports/national_300_z3_audit.md`](../../../reports/national_300_z3_audit.md)、[`reports/admin_regs_z3_audit.md`](../../../reports/admin_regs_z3_audit.md)）、引用与名称静态核查及跨版本条号映射报告（[`reports/national_310_static_audit.md`](../../../reports/national_310_static_audit.md)、[`reports/ji_static_audit.md`](../../../reports/ji_static_audit.md)、[`reports/edition_links.md`](../../../reports/edition_links.md)）、法定定义分歧评审包（[`reports/expert_review_packets/`](../../../reports/expert_review_packets/)）、公开案例实务检验进展（[`reports/practice-review/README.md`](../../../reports/practice-review/README.md) 与 [`docs/review/practice.md`](../../../docs/review/practice.md)）、跨来源合并去重总清单（[`results/unified_defects_ledger.json`](../../../results/unified_defects_ledger.json)）以及待关联复核意见（`python scripts/review_ledger.py --pending`）；
+   - 核查本部门待复核材料：
+     - 语义初筛分册（[`reports/national_300_semantic_audit/`](../../../reports/national_300_semantic_audit/README.md) 对应 `01`–`09`）与数值边界排查（[`national_300_z3_audit.md`](../../../reports/national_300_z3_audit.md)、[`admin_regs_z3_audit.md`](../../../reports/admin_regs_z3_audit.md)）；
+     - 静态引用与跨版本条号映射（[`national_310_static_audit.md`](../../../reports/national_310_static_audit.md)、[`ji_static_audit.md`](../../../reports/ji_static_audit.md)、[`edition_links.md`](../../../reports/edition_links.md)）；
+     - 法定定义分歧评审包（[`reports/expert_review_packets/`](../../../reports/expert_review_packets/)）、公开案例实务检验（[`reports/practice-review/README.md`](../../../reports/practice-review/README.md) 与 [`docs/review/practice.md`](../../../docs/review/practice.md)）；
+     - 跨来源合并去重总清单（[`results/unified_defects_ledger.json`](../../../results/unified_defects_ledger.json)）及待关联复核意见（`python scripts/review_ledger.py --pending`）。
    - 查询本部门开放 Issue（`#442`–`#449`、`dept:*` 标签）与 [Project #1](https://github.com/orgs/lean-cn-law/projects/1) 上按 `Department` 筛选的全部卡片（含实务案例检验轨道生成的 `Legal Review` 卡片）。
 2. **按章 / 按专题合批拆解（拒绝碎片化）**：
    - 将零散条文聚合为有清晰法理边界的**整章、整法、司法解释联动或同类缺陷合批卡片**（单张卡片覆盖 1 个连贯专题或 3–6 条关联高优线索），避免诱发单条微 PR；
    - 在 Project #1 为每张卡片补全 `Department`、`Track`、`Skill Track`（`Legal Review` / `Lean Engineering` / `Cross-Disciplinary` / `Domain Lead`）与清晰的验收边界，并主动配置 `Assignees`（命令行参考 [`docs/developer-guide.md`](../../../docs/developer-guide.md)「GitHub Projects CLI」）。
 3. **周期跟进与防卡顿**：
-   - 定期巡检本部门 `In Progress / 进行中` 卡片与关联开放 PR：对超过 6 小时无作者跟进的阻塞 Ready PR 或未明确声明保留的静默 `Draft` PR，直接协调或交由维护者按[维护者 6 小时接力代修规范](../lean-cn-law-pr-repair/maintainer-finish.md)接力补齐、转 Ready 并送独立复审合入（明确标注保留或仍在活跃推进的 `Draft` 绝不强行接管）；对无关联 PR 且超过 7–14 天无进展的看板认领卡，先礼貌询问并在确认无暇继续后释放 `Assignees` 回退为 `Todo / 待认领`。待法学复核的卡片切换为 `Legal Review / 待法学复核`，合入完成且验收与待决事项均已处理后再更新为 `Done / 已完成`（注意 `triage-and-label.yml` 的 `archive-done` 任务每 30 分钟会自动归档 `Done` 卡片，勿在仍有未决复核项时提前置为 `Done`）；
+   - 定期巡检本部门 `In Progress / 进行中` 卡片与关联开放 PR：静默超过 6 小时的阻塞 Ready PR 或未保留 Draft PR 按[维护者 6 小时接力代修规范](../lean-cn-law-pr-repair/maintainer-finish.md)协调接力（明确保留或活跃草稿不接管）；无关联 PR 且超过 7–14 天无进展的看板认领卡，先礼貌询问再视情况释放 `Assignees` 回 `Todo / 待认领`。
+   - 待法学复核卡片置为 `Legal Review / 待法学复核`；验收与待决项全部处理后再置为 `Done / 已完成`（`triage-and-label.yml` 的 `archive-done` 每 30 分钟自动归档 `Done` 卡片，勿提前置 `Done`）。
    - 将需要法学把关的条目贴上 `needs-legal-review`，仅将影响公开定性、跨部门路线方向或需维护者团队共同裁断的重大事项贴上 `needs-decision`（由全体 Maintainer 与负责人共同决策，而非单点丢给某一位 Owner）；
    - **新人欢迎与分阶段正反馈（按需加载）**：当社区成员在本部门完成认领、复核或 PR 时，按需读取 [`../lean-cn-law-start/contributor-feedback-loop.md`](../lean-cn-law-start/contributor-feedback-loop.md) 对应阶段在对话中给予回执与共治引导（绝不写入源码、PR 审查结论或第三节《致资深法学顾问书面评审简报》）。
 4. **月度轮换与无损交接**：
