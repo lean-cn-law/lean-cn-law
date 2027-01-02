@@ -55,12 +55,6 @@
   },
   {
     "law_id": "cn_03_001",
-    "article": "542",
-    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation",
-    "theorem": "CnLaw.Semantics.CreditorRevocation.art542_revoked_act_void_ab_initio"
-  },
-  {
-    "law_id": "cn_03_001",
     "article": "622",
     "module": "CnLaw.Semantics.CivilCommercial.Contracts.SaleInspectionPeriod",
     "theorem": "CnLaw.Semantics.SaleInspectionPeriod.art622_statutory_floor_never_shortened"
