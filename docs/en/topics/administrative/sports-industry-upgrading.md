@@ -16,7 +16,7 @@ Article 71 of the Sports Law provides: 国家支持体育用品制造业创新�
 
 ## Examples and boundaries
 
-- Six-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Six-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
