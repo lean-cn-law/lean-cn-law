@@ -18,7 +18,7 @@ Article 28 of the Law on Assemblies, Processions and Demonstrations provides for
 ## Examples and boundaries
 
 - Detention day 15 holds, day 16 negated; any one circumstance suffices for the circumstance element.
-- Negated when neither application nor permit compliance issue exists; undetermined when the rest hold and some condition is undetermined.
+- Grounds requirement: holds if either no application/permission-denied or deviation-with-ignoring-stop holds; negated if both negated; undetermined if neither holds and some ground undetermined; with the holding, 15-day cap and penalty requirements, any common requirement negated → negated.
 
 ## Questions for legal review
 
