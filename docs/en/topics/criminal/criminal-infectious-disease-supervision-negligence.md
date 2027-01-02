@@ -17,7 +17,7 @@ Article 409 of the Criminal Law provides: personnel of the government health adm
 
 ## Examples and boundaries
 
-- Conjunction plus alternative: staff grossly negligent and (spread ∨ epidemic) and serious circumstances → established; any element negated → negated; both spread and epidemic negated → negated; spread undetermined with the rest established → undetermined.
+- Conjunction plus alternative: staff grossly negligent ∧ (spread ∨ epidemic) ∧ serious circumstances → established; where staff gross negligence and serious circumstances both hold, either spread or epidemic established suffices; spread undetermined and epidemic established → established, spread undetermined and epidemic negated → undetermined; both spread and epidemic negated, or either gross negligence or serious circumstances negated → negated.
 - Month bounds: 5 negated, 6 and 36 established, 37 negated.
 
 ## Questions for legal review
