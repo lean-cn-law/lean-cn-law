@@ -1,0 +1,23 @@
+{
+  "schema": "cnlaw.defect_findings_shard.v1",
+  "findings": [],
+  "proof_links": [
+    {
+      "target_channel": "national_semantic_300",
+      "target_id": "7530a1da3564",
+      "lean_file": "CnLaw/Findings/NationalAudit/ObjectionRegistration.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.NationalAudit.ObjectionRegistration.existing_court_test",
+        "CnLaw.Findings.NationalAudit.ObjectionRegistration.evidence_iff",
+        "CnLaw.Findings.NationalAudit.ObjectionRegistration.no_evidence_iff",
+        "CnLaw.Findings.NationalAudit.ObjectionRegistration.pending_evidence_iff",
+        "CnLaw.Findings.NationalAudit.ObjectionRegistration.filing_without_materials_iff",
+        "CnLaw.Findings.NationalAudit.ObjectionRegistration.guaranteed_result_iff",
+        "CnLaw.Findings.NationalAudit.ObjectionRegistration.day_eleven",
+        "CnLaw.Findings.NationalAudit.ObjectionRegistration.either_direction",
+        "CnLaw.Findings.NationalAudit.ObjectionRegistration.incomplete_or_alternative"
+      ],
+      "counterexample_zh": "甲申请异议登记后未起诉。仲裁机构在登记后第 11 天收到符合条件的申请。假定末日不顺延，甲只凭受理通知书，在通知作出当日收到并提交给登记机构。第 15 天交件与第 16 天交件均满足“已申请仲裁”的初筛修订建议，只有前者符合实施细则第 83 条第 2 款的按期交件要求。若另有合格材料按期提交，结论还会变化。两项测试的差异需结合规范位阶复核。"
+    }
+  ]
+}

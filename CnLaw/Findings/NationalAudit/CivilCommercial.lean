@@ -450,7 +450,8 @@ theorem auction_art63_below_reserve_zero_confiscation (topBid reservePrice : Nat
 
 /-! ## 七、《民法典》与《农村集体经济组织法》《农民专业合作社法》《合伙企业法》《票据法》等 -/
 
-/-- `7530a1da3564`：《民法典》第 220 条异议登记 15 日维持要件仅列“提起诉讼”，存在有效仲裁协议时不能起诉形成保全死结。 -/
+/-- `7530a1da3564`：《民法典》第 220 条第 2 款文字初筛。算例以法院受理能力代入起诉字段。
+申请仲裁与向登记机构提交证明的区别见 ObjectionRegistration。 -/
 def civilCodeArt220MaintainedLiteral (courtSuitFiled : Bool) : Bool := courtSuitFiled
 def courtCanAcceptDispute (hasValidArbitrationClause : Bool) : Bool := !hasValidArbitrationClause
 
