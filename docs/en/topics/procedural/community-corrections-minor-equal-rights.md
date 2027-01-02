@@ -17,7 +17,7 @@ Article 57 of the Community Corrections Law provides: 未成年社区矫正对�
 
 ## Examples and boundaries
 
-- Three-way and two-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way and two-way conjunctions: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
