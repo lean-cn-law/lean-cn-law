@@ -1,0 +1,20 @@
+{
+  "id": "civil_procedure_law_interpretation_2022",
+  "department": "Procedural",
+  "local_file": "corpus/civil_procedure_law_interpretation_2022.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://cicc.court.gov.cn/html/1/218/62/84/12829.html",
+  "title_zh": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释",
+  "title_en": "Interpretation of the Supreme People's Court on the Application of the Civil Procedure Law of the People's Republic of China (2022 Amendment)",
+  "norm_level": "judicialInterpretation",
+  "enacted_date": "2015-01-30",
+  "amended_date": "2022-04-01",
+  "effective_date": "2022-04-10",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "20059bd89b994cfbcae5c69399b76ac713eb7ea67dd99823e9fda8a36d55c46f",
+  "bytes": 176435,
+  "lines": 1175,
+  "document_number": "法释〔2015〕5号"
+}
