@@ -17,7 +17,7 @@ Article 414 of the Criminal Law provides: state organ personnel responsible for 
 
 ## Examples and boundaries
 
-- Four-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Four-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Month bounds: 5 negated, 6 and 60 established, 61 negated.
 
 ## Questions for legal review
