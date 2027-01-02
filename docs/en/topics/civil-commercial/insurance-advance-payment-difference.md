@@ -17,7 +17,7 @@ Article 25 of the Insurance Law provides for advance payment where the amount ca
 
 ## Examples and boundaries
 
-- Sixty days: day 60 holds, day 61 negated; negated where the amount is determinable or no advance payment; undetermined when partly undetermined.
+- Sixty days: day 60 holds, day 61 negated; negated where the amount is determinable or no advance payment; undetermined when the rest hold and some condition is undetermined.
 - Second clause holds when both requirements hold; negated when either is negated.
 
 ## Questions for legal review
