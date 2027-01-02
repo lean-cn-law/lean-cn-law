@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "109",
+    "module": "CnLaw.Semantics.Administrative.Sports.StateOrganStaffLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StateOrganStaffLiability.art109_state_organ_staff_liability_iff"
+  }
+]
