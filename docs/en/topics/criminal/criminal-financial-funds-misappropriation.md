@@ -17,8 +17,8 @@ Article 185 of the Criminal Law provides: staff of commercial banks, stock excha
 
 ## Examples and boundaries
 
-- Para. 1: all three elements established → referral established; any element negated → negated; an undetermined element → undetermined.
-- Para. 2: both elements established → referral established; any element negated → negated; an undetermined element → undetermined.
+- Para. 1: all three elements established → referral established; any element negated → negated; with no element negated, an undetermined element → undetermined.
+- Para. 2: both elements established → referral established; any element negated → negated; with no element negated, an undetermined element → undetermined.
 
 ## Questions for legal review
 
