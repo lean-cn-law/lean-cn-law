@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "54",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorConfidentiality",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorConfidentiality.art54_identity_confidentiality_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "54",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorConfidentiality",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorConfidentiality.art54_archive_exception_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "54",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorConfidentiality",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorConfidentiality.art54_archive_prohibition_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "54",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorConfidentiality",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorConfidentiality.art54_querying_unit_confidentiality_iff"
+  }
+]
