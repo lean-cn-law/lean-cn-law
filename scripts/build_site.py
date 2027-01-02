@@ -2396,7 +2396,7 @@ def render_theorem_map_page(lang: str, stats: dict, root: Path = ROOT) -> str:
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{asset_root}assets/style.css?v=20261213reader">
-  <link rel="stylesheet" href="{asset_root}assets/theorem-map/theorem-map.css?v=20261217">
+  <link rel="stylesheet" href="{asset_root}assets/theorem-map/theorem-map.css?v=20270101">
 </head>
 <body>
   <div class="progress-bar" id="progressBar"></div>
@@ -2481,7 +2481,7 @@ def render_theorem_map_page(lang: str, stats: dict, root: Path = ROOT) -> str:
   <script src="{asset_root}assets/theorem-map/explain-data.js"></script>
   <script src="{asset_root}assets/theorem-map/engine-core.js?v=20261217"></script>
   <script src="{asset_root}assets/theorem-map/engine-app.js?v=20261217"></script>
-  <script src="{asset_root}assets/theorem-map/theorem-map.js"></script>
+  <script src="{asset_root}assets/theorem-map/theorem-map.js?v=20270101"></script>
 </body>
 </html>
 """
