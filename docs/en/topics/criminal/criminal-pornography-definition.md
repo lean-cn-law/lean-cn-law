@@ -18,7 +18,7 @@ Article 367 of the Criminal Law provides: “obscene articles” means lewd book
 
 ## Examples and boundaries
 
-- Para. 1 two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Para. 1 two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 - Para. 2 and para. 3 conjunctions work the same way.
 
 ## Questions for legal review
