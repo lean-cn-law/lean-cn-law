@@ -17,7 +17,7 @@ Article 70 of the Criminal Law provides: after the judgment is pronounced but be
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Term credit: with a new judgment term of 60 months and 12 months executed, 48 months remaining is established; 47 and 49 months are negated; 60 months executed with 0 remaining is established; 61 months executed (exceeding the new judgment term) is negated.
 
 ## Questions for legal review
