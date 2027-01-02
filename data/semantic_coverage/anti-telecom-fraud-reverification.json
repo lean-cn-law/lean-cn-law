@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "11",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.Reverification",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.Reverification.art11_real_name_reverification_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "11",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.Reverification",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.Reverification.art11_restrict_or_suspend_iff"
+  }
+]
