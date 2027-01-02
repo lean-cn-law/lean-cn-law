@@ -20,7 +20,7 @@ Article 430 of the Criminal Law has two paragraphs: paragraph 1 — during the p
 
 ## Examples and boundaries
 
-- Para. 1 conjunction plus alternative: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Para. 1 conjunction plus alternative: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Para. 2 alternative: either circumstance established → established; both negated → negated; one undetermined with the other negated → undetermined.
 - Exclusivity (para. 1): when elements are established and serious circumstances are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–60 tier, 5 negated, 6 and 60 established, 61 negated; in the 60–180 tier, 59 negated, 60 and 180 established, 181 negated; in the 120–180 tier, 119 negated, 120 and 180 established, 181 negated.
