@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "441", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LosingWeaponsEquipmentCrime", "theorem": "CnLaw.Semantics.CriminalLosingWeaponsEquipment.art441_elements_iff"},
+  {"law_id": "cn_08_001", "article": "441", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LosingWeaponsEquipmentCrime", "theorem": "CnLaw.Semantics.CriminalLosingWeaponsEquipment.art441_fixed_term_bounds_iff"}
+]
