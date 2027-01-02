@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "52",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorCorrections",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorCorrections.art52_targeted_measures_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "52",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorCorrections",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorCorrections.art52_correction_group_members_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "52",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorCorrections",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorCorrections.art52_separate_conduct_iff"
+  }
+]
