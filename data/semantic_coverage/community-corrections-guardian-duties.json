@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "53",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.GuardianDuties",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.GuardianDuties.art53_guardian_duties_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "53",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.GuardianDuties",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.GuardianDuties.art53_guardian_neglect_remedy_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "53",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.GuardianDuties",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.GuardianDuties.art53_guardian_refusal_handling_iff"
+  }
+]
