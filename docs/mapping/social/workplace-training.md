@@ -40,7 +40,7 @@
 
 模块末尾 `TrainingPlanCompetenceScopeBridge` 段对照 `trainingPlan`（第 21 条第 1 款第 3 项，主体门控 `chief` 确认时取制定与实施两槽合取）与 `safetyCompetence`（第 27 条第 1 款，原模型结论为「任一身份成立即核两方面是否均相应」，即被核验个人身份属于主要负责人 `c` 或安全生产管理人员 `m` 即进入适用域，再取知识、能力两槽合取）。两个门控不通过时模型都返回 `.undetermined`（不作该主体的个案判断），但两个条款的适用主体域不同：前者仅限主要负责人，后者覆盖主要负责人或安全生产管理人员。
 
-核心防误读结论：在相同后两输入槽对照下，第 21 条模型判成立与判否定都分别蕴含第 27 条模型判成立与判否定；反向不成立——当主要负责人门控未确认（`c ≠ .established`）而安管人员身份确认（`m = .established`）时，第 27 条模型仍可判成立或判否定，而第 21 条模型因不在主体适用域保守返回 `.undetermined`。因此「某人作为安管人员核验符合第 27 条」不能推导出「该人履行了第 21 条主要负责人专属培训计划职责」，反之第 21 条判否定也不代表第 27 条之外的适用域关系。
+核心防误读结论：在相同后两输入槽对照下，第 21 条模型判成立与判否定都分别蕴含第 27 条模型判成立与判否定（`bridge_tp_established_implies_sc_established`、`bridge_tp_negated_implies_sc_negated`）；反向不成立——当主要负责人门控未确认（`c ≠ .established`）而安管人员身份确认（`m = .established`）时，第 27 条模型仍可判成立或判否定，而第 21 条模型因不在主体适用域保守返回 `.undetermined`（精确分歧条件见 `bridge_sc_established_tp_undetermined_iff`、`bridge_sc_negated_tp_undetermined_iff`）。因此「某人作为安管人员核验符合第 27 条」不能推导出「该人履行了第 21 条主要负责人专属培训计划职责」。
 
 10 条纯定理覆盖全部 `3^4 = 81` 组三值输入（公式先经 Python 按强克莱尼语义全域断言，再由 Lean `cases ... <;> decide` 证成；零新增导入、零辅助函数、不改既有模型或投影）：
 
