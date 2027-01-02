@@ -1,0 +1,20 @@
+## 《刑法》第四百二十八条：违抗命令、临阵畏缩、作战消极罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第四百二十八条：指挥人员违抗命令，临阵畏缩，作战消极，造成严重后果的，处五年以下有期徒刑；致使战斗、战役遭受重大损失或者有其他特别严重情节的，处五年以上有期徒刑。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.CommanderDisobedienceCowardiceCrime` · 命名空间 `CnLaw.Semantics.CriminalCommanderDisobedienceCowardice`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第428条（构成要件） | 指挥人员违抗命令 ∧ 临阵畏缩，作战消极 ∧ 造成严重后果 → 构成要件成立。 | `art428_elements_iff`, `art428_elements_negated_iff`, `art428_elements_edges` |
+| 第428条（两档法定刑） | 构成要件成立 ∧ 不属加重情形 → 基本档（五年以下有期徒刑）；构成要件成立 ∧ 致使战斗、战役遭受重大损失或者有其他特别严重情节 → 加重档（五年以上有期徒刑）；两档互斥。 | `art428_penalty_tiers_iff`, `art428_penalty_tiers_negated_iff`, `art428_penalty_tiers_exclusive`, `art428_penalty_tiers_edges` |
+| 第428条基本档有期徒刑幅度 | 五年以下为 6 至 60 个月（第45条六个月下限、第99条“以下”包括本数）；本条基本档未设拘役。 | `art428_basic_fixed_term_bounds_iff`, `art428_basic_fixed_term_bounds_negated_iff`, `art428_basic_fixed_term_bounds_edges` |
+| 第428条加重档有期徒刑幅度 | 五年以上有期徒刑依第45条上限十五年为 60 至 180 个月（第99条“以上”包括本数）。 | `art428_aggravated_fixed_term_bounds_iff`, `art428_aggravated_fixed_term_bounds_negated_iff`, `art428_aggravated_fixed_term_bounds_edges` |
+
+**未纳入本模块。** “指挥人员”“违抗命令”“临阵畏缩”“作战消极”“严重后果”“重大损失”“其他特别严重情节”的认定，自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第428条构成要件为三要件合取；法定刑分基本档与加重档（两档互斥）；基本档仅设“五年以下有期徒刑”（无拘役）；有期徒刑月数依第45条与第99条核定（6–60、60–180）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.CommanderDisobedienceCowardiceCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/CommanderDisobedienceCowardiceCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第428条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-commander-disobedience-cowardice.json`](../../../data/semantic_coverage/criminal-commander-disobedience-cowardice.json)。
