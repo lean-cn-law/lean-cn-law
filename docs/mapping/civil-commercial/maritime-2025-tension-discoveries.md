@@ -1,0 +1,13 @@
+# 法条与 Lean 4 声明映射：2025 年修订《海商法》两项典型规范张力
+
+> 本分片由 `python scripts/sync_registry.py --sync-mapping` 自动汇总至 [`docs/legal-mapping.md`](../../legal-mapping.md)。
+> 模块 `CnLaw.Findings.Maritime2025TensionDiscoveries`，命名空间 `CnLaw.Findings.Maritime2025TensionDiscoveries`。
+
+## 2025 年修订《中华人民共和国海商法》（2026-05-01 施行）两项跨条文规范张力与多解释对照
+
+基于全国 300 部现行法律 2,079 组同主体规范张力全量去重筛查，针对 2025 年 10 月 28 日修订通过、2026 年 5 月 1 日施行的《中华人民共和国海商法》（`cn_03_005`，中华人民共和国主席令第五十八号），在纯 Lean 4.36.0 内核中直接逐字绑定仓内固定官方语料（`corpus/national/cn_03_005/articles/`），对两项既有 770 项复核总清单尚未收录的跨条文张力给出全称量化证明、逻辑冗余证明、单字段翻转回归与严格分域的多解释对照。[Lean 模型](../../../CnLaw/Findings/Maritime2025TensionDiscoveries.lean)
+
+| 涉及条款与官方语料（`cn_03_005`，2026-05-01 施行） | 规范张力、冗余两难、正常对照与多解释边界 | Lean 公开定理（`CnLaw.Findings.Maritime2025TensionDiscoveries.*`） |
+|---|---|---|
+| 第 253 条第 1–2 款、第 254 条（[`corpus/national/cn_03_005/articles/第253条.md`](../../../corpus/national/cn_03_005/articles/第253条.md)、[`第254条.md`](../../../corpus/national/cn_03_005/articles/第254条.md)） | 2025 年修订删去 1992 年第 228 条“虽有本法第二百二十七条规定”显式优位字样后，海上货险与船舶航次保险在责任开始后且合同约定可解除时，第 253 条第 2 款字面许可与第 254 条字面绝对禁止正面碰撞；若把第 254 条弱化为可由合同排除的任意性规范，则其逻辑上被第 253 条第 1 款严格蕴涵而完全冗余；即便按特别法强行优位，因第 254 条仅限被保险人，仍存在保险人可约定解除而被保险人单向受禁的不对称。同步证成责任开始前与定期船险对照、仅翻转 `contractAllowsCancel` 回归、精确充要分歧条件，以及恢复优先但书后的一致性与非冗余补丁。 | `maritime2025_art253_art254_literal_clash`、`maritime2025_art254_subordinate_is_strictly_redundant`、`maritime2025_art254_mandatory_asymmetry_insurer_vs_insured`、`maritime2025_art253_art254_pre_liability_and_timeHull_controls`、`maritime2025_art253_art254_contract_toggle_regression`、`maritime2025_art253_art254_interpretations_disagree_exact`、`maritime2025_restored_1992_precedence_patch_consistent_and_nonredundant` |
+| 第 68 条第 1 款、第 69 条、第 70 条第 1 款、第 96 条第 1 款、第 72 条第 1 款（[`第068条.md`](../../../corpus/national/cn_03_005/articles/第068条.md)、[`第069条.md`](../../../corpus/national/cn_03_005/articles/第069条.md)、[`第070条.md`](../../../corpus/national/cn_03_005/articles/第070条.md)、[`第072条.md`](../../../corpus/national/cn_03_005/articles/第072条.md)、[`第096条.md`](../../../corpus/national/cn_03_005/articles/第096条.md)） | 第 68、69、70 条及 2025 新增第 96 条第 1 款对托运人设立五项无过错法定赔偿事由，而第 72 条第 1 款未设“除本法另有规定外”但书即规定托运人无过错一律免责，在承运人受损且托运人一方无过错时全部五项事由均构成字面矛盾。同步证成有过错一致判赔与无损失一致不赔对照、针对第 96 条第 1 款仅翻转 `shipperOrAgentFault` 的回归、三派解释（特别严格责任 / 统一过错门槛 / 《鹿特丹规则》区分读法）两两分离、第 72 条增设但书的消解补丁，以及跨解释稳健性否定元定理。 | `maritime2025_shipper_strict_vs_art72_literal_contradiction_all_five_grounds`、`maritime2025_shipper_fault_present_all_readings_agree_control`、`maritime2025_shipper_no_loss_or_no_ground_agree_control`、`maritime2025_shipper_fault_toggle_regression`、`maritime2025_three_doctrinal_readings_pairwise_disagree`、`maritime2025_art72_proviso_patch_eliminates_clash`、`maritime2025_shipper_literal_exemption_not_robust` |
