@@ -19,7 +19,7 @@ Article 28 of the Community Corrections Law provides: 社区矫正机构根据�
 
 ## Examples and boundaries
 
-- Each group is a conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Each group is a conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
