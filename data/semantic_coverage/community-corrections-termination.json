@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "45",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Termination",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Termination.art45_termination_iff"
+  }
+]
