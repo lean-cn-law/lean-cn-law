@@ -12,7 +12,7 @@ Article 25 of the Red Cross Law prohibits any organisation or individual from pr
 
 ## Boundary checked by the model
 
-- **Art. 25**: holds when none of the four conducts occurs; negated when any occurs; undetermined when partly undetermined.
+- **Art. 25**: holds when none of the four conducts occurs; negated when any occurs; undetermined when none occurs and some conducts are undetermined.
 
 ## Examples and boundaries
 
