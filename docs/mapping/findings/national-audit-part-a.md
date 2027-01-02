@@ -6,6 +6,8 @@
 
 面向全国 300 部现行法律语义体检报告第 1–4 部门（[`01_constitution.md`](../../../reports/national_300_semantic_audit/01_constitution.md)、[`02_constitutional_related.md`](../../../reports/national_300_semantic_audit/02_constitutional_related.md)、[`03_civil_commercial.md`](../../../reports/national_300_semantic_audit/03_civil_commercial.md)、[`04_administrative.md`](../../../reports/national_300_semantic_audit/04_administrative.md)，共计 **211 项**待复核候选，含 **67 项**高优先级疑似立法技术瑕疵及民商法尚未证成的 Z3 发现 `5ae7d687730c`），本专题新增 **3 个纯 Lean 4.36.0 证明模块**（共 **189 条**公开定理，零 `sorry`、零自定义公理、仅依赖标准逻辑公理）：新证成 **147 项**候选条目（其中覆盖全部未证高优先级条目 52/52，叠加既有 `NationalSweepDiscoveries.lean` / `NationalZ3Discoveries.lean` 交叉索引的 **15 项**，实现 67/67 高优先级 **100%** 机器证成），其余 **49 项**属开放纹理法学解释/政策裁量问题，如实记为 `doctrinal_review_only` 交由法学专家复核。[宪法与宪法相关法 Lean 模型](../../../CnLaw/Findings/NationalAudit/Constitutional.lean) · [民法商法 Lean 模型](../../../CnLaw/Findings/NationalAudit/CivilCommercial.lean) · [行政法 Lean 模型](../../../CnLaw/Findings/NationalAudit/Administrative.lean) · [机读证明索引](../../../results/national_300_semantic_audit/proof_index_part_a.json)
 
+本表所涉命名空间 `CnLaw.Findings.NationalAudit.Constitutional`, `CnLaw.Findings.NationalAudit.CivilCommercial`, `CnLaw.Findings.NationalAudit.Administrative`。
+
 | 部门 | 候选总数 | 新证成候选 | 新证公开定理 | 既有交叉索引 | 纯法学复核 | Lean 证明模块 |
 |---|---:|---:|---:|---:|---:|---|
 | 宪法 | 1 | 1 | —（并入宪法相关法） | 0 | 0 | [`Constitutional.lean`](../../../CnLaw/Findings/NationalAudit/Constitutional.lean) |
@@ -60,7 +62,7 @@
 | 民法商法 | `db18654231f3` | 高优先级 | 《企业破产法》第93条 | 用精确交叉乘法证明企业破产法第93条第3款适用于全体同顺位债权人时，任意清偿比例不等即陷入双向死锁；改为低比例先受偿后恒可推进。 | `bankruptcy_art93_bidirectional_deadlock`、`bankruptcy_art93_witness_20pct_vs_0pct`、`bankruptcy_art93_patched_always_progresses` |
 | 民法商法 | `9f722164421b` | 高优先级 | 《公司法》第256条 | 证明公司法第256条将虚假记载列为独立应罚行为，但5%–10%罚款基数仅绑定隐匿或提前分配金额，单纯虚假记载罚款上下限均归零。 | `company_art256_pure_false_record_zero_fine` |
 | 民法商法 | `427da2cbf41c` | 高优先级 | 《拍卖法》第63条 | 证明拍卖法第63条拍卖人自卖自拍唯一罚则是没收拍卖所得，未达保留价依第50条流拍时没收额归零。 | `auction_art63_below_reserve_zero_confiscation` |
-| 民法商法 | `7530a1da3564` | 高优先级 | 《民法典》第220条 | 证明民法典第220条15日异议登记维持仅认起诉，存在有效仲裁协议排除法院管辖时必然失权；增补申请仲裁分支后保全维持。 | `civilCode_art220_arbitration_clause_deadlock`、`civilCode_art220_patched_preserves_on_arbitration` |
+| 民法商法 | `7530a1da3564` | 高优先级 | 《民法典》第220条 | 初筛以法院能否受理代入起诉字段。加入仲裁申请可改变初筛结果。另见[起诉、申请仲裁与按期交件的比较](objection-registration.md)。 | `civilCode_art220_arbitration_clause_deadlock`、`civilCode_art220_patched_preserves_on_arbitration` |
 | 民法商法 | `c1a1cdebe6a9` | 高优先级 | 《海商法》第226条 | 证明海商法第226条将“仍不能避免对生态环境造成损害”设为统一免责要件，致纯财产油污损害永不能适用战争等免责事由。 | `maritime_art226_pure_property_damage_never_exempt`、`maritime_art226_patched_exempts_unavoidable_property_loss` |
 | 民法商法 | `4ec24114cbd0` | 高优先级 | 《海商法》第226条 | 证明在法定免责事由与正额财产损失下，成功避免生态损害须全额赔偿而未避免生态损害反全额免责，形成严格责任倒挂。 | `maritime_art226_preventing_eco_damage_inverts_liability`、`maritime_art226_patched_exempts_unavoidable_property_loss` |
 | 民法商法 | `40e3970903e9` | 高优先级 | 《证券投资基金法》第119条 | 证明证券投资基金法第119条第2款（50万分界）在[50万, 100万)全区间上下限均严格反超更重的第1款（100万分界），补丁后全称保序。 | `fundLaw_art119_600k_double_inversion_witness`、`fundLaw_art119_inversion_band`、`fundLaw_art119_patched_order_preserving` |
