@@ -16,7 +16,7 @@ Article 7 of the Anti-Telecom and Online Fraud Law provides: 有关部门、单�
 
 ## Examples and boundaries
 
-- Five-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Five-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
