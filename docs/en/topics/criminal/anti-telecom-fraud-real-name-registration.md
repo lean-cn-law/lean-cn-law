@@ -17,7 +17,7 @@ Article 9 of the Anti-Telecom and Online Fraud Law provides: 电信业务经营�
 
 ## Examples and boundaries
 
-- Two-way and three-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Two-way and three-way conjunctions: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
