@@ -16,7 +16,7 @@ Article 66 of the Maritime Traffic Safety Law provides: 海上遇险人员依法
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
