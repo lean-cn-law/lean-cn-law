@@ -9,39 +9,45 @@ const source = fs.readFileSync(process.argv[3] || path.join(__dirname, "../../si
 const entry = "  if(data.practice) pilot(); else index();";
 assert.equal(source.split(entry).length, 2, "locate the sole UI entry point");
 // Keep the real functions intact, expose their closure, and skip only UI/I/O.
-const script = source.replace(entry, "  globalThis.api={basis,validBasis,reusable,completed,remember,tracksProof}; return;");
+const script = source.replace(entry, "  globalThis.api={basis,validBasis,reusable,completed,remember,tracksProof,row:data.groups[0][0]}; return;");
 const clone = x => JSON.parse(JSON.stringify(x));
 const storeKey = "cnlaw.review.proof-done/1";
 function mount(data, saved = {}) {
-  const storage = new Map(Object.entries(saved)), row = data.groups[0][0];
+  const storage = new Map(Object.entries(saved));
   const context = {document:{documentElement:{lang:"en"}, getElementById:id=>
     id==="review-data"?{textContent:JSON.stringify(data)}:{}},
     localStorage:{getItem:k=>storage.get(k) ?? null, setItem:(k,v)=>storage.set(k,String(v))}};
   vm.runInNewContext(script, context, {timeout:1000});
-  return {...context.api, row, storage:()=>Object.fromEntries(storage)};
+  return {...context.api, storage:()=>Object.fromEntries(storage)};
 }
 let passed=0, failed=0;
 function test(name, fn) {
   try {fn();passed++;console.log("PASS "+name);}
   catch(error) {failed++;console.error("FAIL "+name+": "+error.stack);}
 }
-test("known metadata and old five-field receipts remain replayable",()=>{
+test("known metadata requires a packet witness; preserve old five-field receipts without counting them",()=>{
   const a=mount(fixture.before),receipt=clone(a.basis(a.row));
   assert.deepEqual(Object.keys(receipt).sort(),["edition","id","key","proof","state"]);
   assert.equal(receipt.state,"known");assert.equal(a.validBasis(receipt),true);
   a.remember(a.row,true);
   const b=mount(fixture.before,a.storage());
   assert.equal(b.completed().size,1);
-  assert.equal(b.reusable({...b.row,basis:receipt},b.row,b.row.edition),true);
-  assert.deepEqual(JSON.parse(b.storage()[storeKey]),[receipt]);
+  assert.equal(b.reusable({...b.row,basis:receipt},b.row,b.row.edition),false);
+  const old=mount(fixture.before,{[storeKey]:JSON.stringify([receipt])});
+  assert.equal(old.completed().size,0);
+  old.remember(old.row,true);
+  assert.equal(old.completed().size,1);
+  old.remember(old.row,false);
+  assert.deepEqual(JSON.parse(old.storage()[storeKey]),[receipt]);
 });
 test("the shared D matrix agrees with Python on current validity and receipt reuse",()=>{
   const a=mount(fixture.before),receipt=clone(a.basis(a.row));a.remember(a.row,true);
+  const packet=JSON.parse(a.storage()[storeKey])[0].proofPacket;
   for(const [label,data] of Object.entries(fixture).filter(([label])=>label.startsWith("D-"))){
     const b=mount(data,a.storage()),valid=label==="D-valid";
     assert.equal(b.basis(b.row).state,valid?"known":"unknown",label);
     assert.equal(b.completed().size,valid?1:0,label);
-    assert.equal(b.reusable({...b.row,basis:receipt},b.row,b.row.edition),valid,label);
+    assert.equal(b.reusable({...b.row,basis:receipt,proofPacket:packet},b.row,b.row.edition),valid,label);
   }
 });
 test("contradictory known versions cannot restore or write completion",()=>{
@@ -73,7 +79,7 @@ test("A to B to unknown to A retains both receipts and restores only the matchin
   const unknown=mount(fixture.unknown,saved);assert.equal(unknown.completed().size,0);
   unknown.remember(unknown.row,true);unknown.remember(unknown.row,false);assert.deepEqual(unknown.storage(),saved);
   const restored=mount(fixture.before,unknown.storage());assert.equal(restored.completed().size,1);
-  assert.equal(restored.reusable({...restored.row,basis:receipt},restored.row,restored.row.edition),true);
+  assert.equal(restored.reusable({...restored.row,basis:receipt,proofPacket:JSON.parse(saved[storeKey])[0].proofPacket},restored.row,restored.row.edition),true);
   assert.deepEqual(restored.storage(),saved);
 });
 test("default material receipts and unversioned imports stay unchanged; explicit strict mode fails closed",()=>{

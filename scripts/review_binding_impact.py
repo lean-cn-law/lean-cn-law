@@ -32,7 +32,7 @@ import sys
 
 
 from build_review import canonical
-from review_bindings import SOURCE_FIELDS, decode
+from review_bindings import MODEL_KINDS, SOURCE_FIELDS, decode
 from review_impact import roots as question_roots
 
 DECLARATION_ONLY_FIELDS = {
@@ -258,7 +258,55 @@ def _definition_reason(evidence):
             else "model_dependency_changed")
 
 
-def compare(before, after):
+def _quote_candidates(snapshots, sides, changes):
+    """Find literal matches left outside the dependency graph, separately per snapshot.
+
+    Use only a model binding's own quotation. A change upstream in another
+    question's proof, a mention in notes or a shared helper is not a trigger.
+    """
+    candidates = {}
+    for side, snapshot in snapshots.items():
+        by_quote = defaultdict(list)
+        for number, question in sorted(snapshot["questions"].items()):
+            seen = set()
+            for part in [question["primary"], *question["other"]]:
+                quote = part.get("quote")
+                if not quote or not quote.strip():
+                    continue
+                source = (quote, part["id"], part.get("title"), part.get("date"))
+                if source not in seen:
+                    seen.add(source)
+                    by_quote[quote].append((number, part))
+        associations = sides[side][1]
+        for change in changes:
+            binding = change[side]
+            if not binding or binding["kind"] not in MODEL_KINDS:
+                continue
+            matches = by_quote.get(binding["quotation"])
+            if not matches:
+                continue
+            anchors = {name for name, _ in _anchors(binding)}
+            definitions = [d["declaration"] for d in change["definitions"]
+                           if d["declaration"] in anchors and d[side + "_paths"]]
+            fields = [field for field in change["fields"] if field not in ("module", "modelTypes")]
+            if change["change"] == "changed" and not (fields or definitions):
+                continue
+            name = change["binding"]
+            linked = {number for number, _ in associations.get(name, ())}
+            for number, part in matches:
+                if number in linked:
+                    continue
+                item = candidates.setdefault(number, {"question": number, "before": [], "after": []})
+                item[side].append({
+                    "basis": "exact_quote_only", "source_id": part["id"],
+                    "title": part.get("title"), "date": part.get("date"),
+                    "binding": name, "change": change["change"],
+                    "fields": fields, "definitions": definitions,
+                })
+    return [candidates[key] for key in sorted(candidates)]
+
+
+def compare(before, after, *, quote_candidates=False):
     """Return deterministic, auditable review hints without mutating inputs."""
     snapshots = {"before": before[0], "after": after[0]}
     bindings = {"before": _bindings(before[1]), "after": _bindings(after[1])}
@@ -339,7 +387,7 @@ def compare(before, after):
                        "unlinked", "unmatched_questions", "unmatched_bindings", "unresolved",
                        "unresolved_bindings", "reading_status_only", "declaration_only_records",
                    )) for value in coverage.values())
-    return {
+    report = {
         "before": {key: before[0][key] for key in ("head", "edition")},
         "after": {key: after[0][key] for key in ("head", "edition")},
         "assessment": ("review_required" if affected else "incomplete"
@@ -354,17 +402,22 @@ def compare(before, after):
         "coverage": coverage,
         "limits": dict(LIMITS),
     }
+    if quote_candidates:
+        report["quote_candidates"] = _quote_candidates(snapshots, sides, changes)
+    return report
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("before", help="earlier binding snapshot")
     parser.add_argument("after", help="later binding snapshot")
+    parser.add_argument("--quote-candidates", action="store_true",
+                        help="also list exact quotation matches for manual review, separate from dependencies")
     args = parser.parse_args(argv)
     try:
         before = decode(Path(args.before).read_text(encoding="utf-8"))
         after = decode(Path(args.after).read_text(encoding="utf-8"))
-        output = canonical(compare(before, after))
+        output = canonical(compare(before, after, quote_candidates=args.quote_candidates))
     except (OSError, ValueError, RecursionError) as error:
         print(f"review_binding_impact: {error}", file=sys.stderr)
         return 2

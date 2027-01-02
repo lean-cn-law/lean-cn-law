@@ -553,6 +553,68 @@ class DefectFindingsShardingUnitTests(unittest.TestCase):
         self.assertIn("cn_02_008_body_rounding_gap", by_pid)
         self.assertIn("demo_unemployment_art14_cliff", by_pid)
 
+        # A second theorem shares the scanner's article/topic key, but has no
+        # shard. Its proof and description must survive without the first one.
+        path = self.root / art14_item["lean_file"]
+        second = "art14_second_penalty_inversion"
+        _write_utf8_lf(path, path.read_text(encoding="utf-8").replace(
+            "theorem art14_patched_monotone",
+            f"/-- 第14条另一处测试边界。 -/\ntheorem {second} : True := True.intro\n\ntheorem art14_patched_monotone",
+        ))
+        items = bdl.build_ledger(self.root, include_source_proofs=True)["items"]
+        name = f"CnLaw.Semantics.Economic.DemoPriceLaw.{second}"
+        residual, = [item for item in items if name in item["lean_theorems"]]
+        self.assertEqual(residual["lean_theorems"], [name])
+        self.assertEqual(residual["review_bucket"], "candidate_to_review")
+        self.assertIn("另一处测试边界", residual["summary_zh"])
+        self.assertNotIn("小额违法所得", residual["summary_zh"])
+
+        # A confirmed owner of the claimed theorem is not a decision on the
+        # residual theorem, even in the same file, article and topic.
+        existing = dict(id="exact", citation_zh="《示范价格法》第14条",
+                        kind="penalty-inversion", reviewStatus="confirmed",
+                        lean_file=art14_item["lean_file"],
+                        lean_decl="CnLaw.Semantics.Economic.DemoPriceLaw.art14_zero_base_penalty_inversion")
+        _write_utf8_lf(self.root / "results/faults.json", json.dumps([existing]))
+        updated = bdl.build_ledger(self.root, include_source_proofs=True)["items"]
+        owner, = [item for item in updated if item["primary_id"] == "exact"]
+        self.assertIn("cn_05_001_art14_zero_base_cliff", owner["_source_proofs"])
+        self.assertNotIn(name, owner["lean_theorems"])
+        remaining, = [item for item in updated if name in item["lean_theorems"]]
+        self.assertEqual(remaining["review_bucket"], "candidate_to_review")
+
+    def test_shard_owner_is_unique_in_both_directions(self) -> None:
+        rel = "CnLaw/Semantics/Economic/DemoPriceLaw.lean"
+        proof = "CnLaw.Semantics.Economic.DemoPriceLaw.art14_zero_base_penalty_inversion"
+        finding = dict(id="art14_shard", law_id="cn_05_001", articles=[14],
+                       topic_class="arithmetic_or_penalty_inversion", priority="high",
+                       title_zh="示范价格法第十四条罚款上限", summary_zh="同条款的不同问题须分别复核。",
+                       counterexample_zh="违法所得一千元时上限低于无所得档下限。",
+                       quote="没有违法所得的，予以警告，可以并处十万元以上一百万元以下的罚款",
+                       lean_file=rel, lean_theorems=[proof])
+        self._write_shard("cn_05_001_demo.json", {"schema": bdl.DEFECT_SHARD_SCHEMA, "findings": [finding]})
+        topic = dict(id="same_article", citation_zh="《示范价格法》第14条", kind="penalty-inversion")
+        exact = dict(topic, id="exact", lean_file=rel, lean_decl=proof)
+        for records, owner in (
+            ([topic, exact], "exact"),
+            ([exact, dict(exact, id="other")], "art14_shard"),
+            ([topic, dict(topic, id="other")], "art14_shard"),
+            ([topic], "same_article"),
+        ):
+            for order in (records, records[::-1]):
+                with self.subTest(order=[x["id"] for x in order], owner=owner):
+                    _write_utf8_lf(self.root / "results/faults.json", json.dumps(order))
+                    items = bdl.build_ledger(self.root, include_source_proofs=True)["items"]
+                    self.assertEqual([x["primary_id"] for x in items if finding["id"] in x["_source_proofs"]],
+                                     [owner])
+
+        # Two different explicit findings must not compete for a single upstream row.
+        original, = bdl.load_and_validate_defect_shards(self.root)["findings"]
+        second = dict(original, source_id="second")
+        entry = dict(id="one", law=original["law"], lean_theorems=[proof])
+        for order in ([original, second], [second, original]):
+            self.assertEqual(bdl._shard_targets([entry], order), {})
+
     def test_proof_links_upgrade_upstream_candidates_without_editing_monolithic_indices(self) -> None:
         self._write_shard(
             "proof_links_batch.json",
@@ -1894,6 +1956,26 @@ class DefectFindingsShardingUnitTests(unittest.TestCase):
         self.assertIn(p2_id, q_by_id)
         self.assertIn(new_1to1_id, q_by_id)
         self.assertIn(old_1to1_id, q_by_id[new_1to1_id]["aliases"])
+        import review_impact
+        import review_exchange
+        import review_inbox
+
+        snap = review_impact.snapshot(synth_collected, "a" * 40)
+        self.assertEqual(review_impact.decode(review_impact.encode(snap)), snap)
+        current = snap["questions"][new_1to1_id]
+        self.assertEqual(current["legacy_ids"], [old_1to1_id])
+        self.assertNotIn(old_1to1_id, [name for _, name in current["sources"]])
+        packet, = [p for p in review_exchange.packets(synth_collected) if p["id"] == new_1to1_id]
+        self.assertTrue(review_inbox.public_card(packet))
+        prior = dict(current, aliases=[rid for rid in current["aliases"] if rid != old_1to1_id])
+        del prior["legacy_ids"]
+        for before, after in ((prior, current), (current, prior)):
+            self.assertEqual(set(review_impact.material_changes(before, after)), {"aliases", "legacy_ids"})
+        for invalid in ([], [new_1to1_id], [old_1to1_id] * 2, ["other"], [{"id": old_1to1_id}]):
+            self.assertFalse(review_inbox.public_card(dict(packet, evidence=dict(packet["evidence"],
+                                                                                 legacy_ids=invalid))))
+            with self.assertRaisesRegex(ValueError, "invalid sources"):
+                review_impact._validate_question(new_1to1_id, dict(current, legacy_ids=invalid), ed)
 
         stale_split_notes = self.root / "stale_split_notes.json"
         _write_utf8_lf(

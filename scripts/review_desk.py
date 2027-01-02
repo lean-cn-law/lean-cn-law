@@ -8,6 +8,65 @@ import build_review
 import review_exchange
 import review_impact
 import review_queue
+import review_support
+
+
+def _require_open_card(question):
+    if (not build_review.available(question) or "proofVersion" in question
+            or "proofSource" in question):
+        raise ValueError("use an available question before attaching proof metadata")
+
+
+def external_question(question, *, field, value, source=None, calculation=None, replay=None):
+    """Bind one externally computed flag to a local card before snapshotting.
+
+    Source metadata is a watch point, not a Lean edge. The optional trusted
+    replay takes no packet arguments and must reconstruct the whole record
+    from local inputs, including the original material key and the result.
+    Never resolve or execute code named by an incoming record.
+    """
+    _require_open_card(question)
+
+    def complete(record, fields):
+        return (isinstance(record, dict) and record.keys() == fields
+                and all(isinstance(s, str) and s.strip() for s in record.values()))
+
+    if ("evidence" not in question or not isinstance(field, str) or not field.strip()
+            or type(value) is not bool):
+        raise ValueError("expected a ledger question and a named Boolean input")
+    if source is not None and not complete(source, {"law", "article", "edition"}):
+        raise ValueError("incomplete external source")
+    if calculation is not None and (source is None or not complete(
+            calculation, {"producer", "revision", "facts", "as_of"})):
+        raise ValueError("incomplete external calculation")
+    record = dict(key=build_review.question_key(question), field=field, value=value,
+                  source=source, calculation=calculation)
+    encoded = build_review.canonical(record)
+    state = "missing" if source is None else "pending"
+    if replay is not None:
+        if calculation is None or build_review.canonical(replay()) != encoded:
+            raise ValueError("local replay differs from the external input")
+        state = "replayed"
+    status = {"missing": "来源缺失", "pending": "计算待核", "replayed": "本次复算相符"}[state]
+    note = f"外算输入（{status}，仅供核对）：{encoded}"
+    card = dict(question, objection="\n".join(filter(None, (question.get("objection"), note))))
+    card["key"] = build_review.question_key(card)
+    return card, state
+
+
+def support_question(question, before, after, plans, *, registry, exit_record=None,
+                     residual=False):
+    """Prepare a fresh local card from independently checked tables, never from a drop."""
+    _require_open_card(question)
+    report = review_support.recheck(question, before, after, plans, registry=registry,
+                                    exit_record=exit_record, residual=residual)
+    card = dict(question)
+    for field, label, content in (("example", "方案复核", report["results"]),
+                                  ("objection", "复核范围与依据", report["evidence"])):
+        text = f"{label}（仅供核对）：{build_review.canonical(content)}"
+        card[field] = "\n".join(filter(None, (question.get(field), text)))
+    card["key"] = build_review.question_key(card)
+    return card, report
 
 
 def export_budget(packet):
@@ -97,9 +156,31 @@ def checked_batch(data, manifest, packets, bundle):
     return dict(data, groups=groups, pilot=selected, followUp=context)
 
 
+def verify_scope_batch(data):
+    """Match the original queue first. Never substitute a new task key in its manifest."""
+    receipt = data["scopeReceipt"]
+    if receipt["id"] not in data["followUp"]["changes"]:
+        return
+    import norm_verify_results
+    verified = build_review.collect(scope_receiver=norm_verify_results)
+    current = verified["scopeReceipt"]
+    original = next(row for row in data["pilot"] if row["id"] == receipt["id"])
+    if not build_review.scope_available(current):
+        raise ValueError(f'Scope check unavailable ({current["reason"]}); refresh the queue')
+    live = next((row for row in verified["groups"][0] if row["id"] == receipt["id"]), None)
+    # The receipt binds the static kind. Restore only that field to compare
+    # the queue edition, materials and reopening history across the two reads.
+    if (not live or not build_review.available(live) or current.get("independent")
+            or current["basis"] != build_review.scope_basis(original, norm_verify_results)
+            or build_review.question_key(dict(live, kind=original["kind"])) != original["key"]):
+        raise ValueError("Scope evidence changed or independently reviewed; refresh the queue")
+    data["scopeReceipt"] = current
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact", type=Path, help="complete publication; pass event SHAs instead of snapshots")
+    parser.add_argument("--verify-scope", action="store_true", help="Recheck the scope question after matching its queue")
     parser.add_argument("before")
     parser.add_argument("after")
     for name in ("bundle", "destination"):
@@ -113,6 +194,8 @@ def main():
             snapshots = [review_impact.decode(Path(p).read_text(encoding="utf-8"))
                          for p in (args.before, args.after)]
             data = select(current, *snapshots, args.bundle)
+        if args.verify_scope:
+            verify_scope_batch(data)
         args.destination.mkdir()
         for lang in ("zh", "en"):
             folder = args.destination / ("en" if lang == "en" else "")

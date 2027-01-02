@@ -848,6 +848,127 @@ class BindingImpactTests(unittest.TestCase):
         self.assertEqual(result["affected"], [])
         self.assertEqual(result["unmatched_changes"], ["B"])
 
+    def test_quote_candidates_keep_dependency_evidence_and_assessment_separate(self):
+        # One question directly depends on the model. The other cites its
+        # wording but has its own definition, as in issue 2147.
+        quote = binding()["quotation"]
+        before = fixture({"Q": declaration("M"), "Independent": declaration(),
+                          "B": declaration("M"), "M": declaration()}, [binding()], {
+            "direct": question("Q", primary=dict(theorem="Q", support=[], id="direct", quote=quote)),
+            "other": question("Independent", primary=dict(theorem="Independent", support=[],
+                                                            id="other", quote=quote)),
+        })
+        after = deepcopy(before)
+        after[0]["declarations"]["M"]["value"] = "changed"
+        report = impact.compare(before, after, quote_candidates=True)
+        self.assertEqual([row["question"] for row in report["affected"]], ["direct"])
+        candidate, = report.pop("quote_candidates")
+        self.assertEqual(candidate["question"], "other")
+        for side in ("before", "after"):
+            hit, = candidate[side]
+            self.assertEqual(hit["source_id"], "other")
+            self.assertEqual(hit["binding"], "B")
+            self.assertEqual(hit["definitions"], ["M"])
+        self.assertEqual(report, self.report(before, after))
+        self.assertEqual(impact.compare(before, before, quote_candidates=True)["quote_candidates"], [])
+
+    def test_quote_candidates_respect_side_and_source_identity(self):
+        original = "word\ne\u0301"
+        before = fixture({"B": declaration(), "M": declaration()}, [binding(quotation=original)], {
+            "q": question(primary=dict(id="q", theorem="", support=[], quote="word\né"),
+                          other=[dict(id="alias", theorem="", support=[], quote=original)]),
+            "cross": question(primary=dict(id="cross", theorem="", support=[], quote="new")),
+        })
+        after = deepcopy(before)
+        after[1][0]["quotation"] = "new"
+        after[0]["questions"]["cross"]["primary"]["quote"] = original
+        result = impact.compare(before, after, quote_candidates=True)
+        self.assertEqual(result["affected"], [])
+        self.assertEqual(result["unmatched_changes"], ["B"])
+        self.assertEqual(result["assessment"], "incomplete")
+        row, = result["quote_candidates"]
+        self.assertEqual(row["question"], "q")
+        self.assertEqual(row["after"], [])
+        hit, = row["before"]
+        self.assertEqual(hit["source_id"], "alias")
+        self.assertEqual(hit["fields"], ["quotation"])
+        self.assertEqual(hit["definitions"], [])
+
+    def test_quote_candidates_only_on_observed_side_without_dependency_evidence(self):
+        q = question(primary=dict(id="q", theorem="", support=[], quote=binding()["quotation"]))
+        for graph in (None, {}):
+            present = fixture(graph, [binding(kind="scope")], {"q": q})
+            absent = fixture(graph, [], {"q": q})
+            for before, after, change, side, missing in (
+                (absent, present, "added", "after", "before"),
+                (present, absent, "removed", "before", "after"),
+            ):
+                with self.subTest(graph=graph, change=change):
+                    result = impact.compare(before, after, quote_candidates=True)
+                    row, = result.pop("quote_candidates")
+                    self.assertEqual(row[missing], [])
+                    self.assertEqual([hit["change"] for hit in row[side]], [change])
+                    self.assertEqual(result, self.report(before, after))
+
+    def test_quote_candidates_ignore_unrelated_changes_and_non_quotes(self):
+        quote = binding()["quotation"]
+        before = fixture({"Q": declaration("M"), "B": declaration("M"),
+                          "M": declaration("Helper"), "Helper": declaration()}, [binding()], {
+            "direct": question("Q"),
+            "other": question(primary=dict(id="other", theorem="", support=[], quote=quote)),
+        })
+        for name in ("Q", "Helper"):
+            with self.subTest(changed=name):
+                after = deepcopy(before)
+                after[0]["declarations"][name]["type"] = "changed"
+                report = impact.compare(before, after, quote_candidates=True)
+                self.assertEqual([row["question"] for row in report["affected"]], ["direct"])
+                self.assertEqual(report["quote_candidates"], [])
+        after = deepcopy(before)
+        after[1][0].update(module="Other", modelTypes=["OtherType"])
+        self.assertEqual(impact.compare(before, after, quote_candidates=True)["quote_candidates"], [])
+        for text in (None, "", "  ", quote + " ", quote[:-1]):
+            with self.subTest(text=text):
+                before[0]["questions"]["other"]["primary"]["quote"] = text
+                before[1][0]["quotation"] = text if text in ("", "  ") else quote
+                after = deepcopy(before)
+                after[1][0]["readingDetail"]["scopeNote"] = quote
+                self.assertEqual(impact.compare(before, after, quote_candidates=True)["quote_candidates"], [])
+
+    def test_quote_cli_keeps_same_text_in_different_bindings_distinct(self):
+        alias = dict(id="alias", date="old", quote=binding()["quotation"])
+        row = dict(id="q", edition="fixture-v1", quote=alias["quote"], aliases=["alias"],
+                   other=[alias, deepcopy(alias), dict(alias, date="new")],
+                   evidence=dict(files=[], sources=[["test", "q"], ["test", "alias"]], theorems=[]))
+        snapshot = review_impact.snapshot({"edition": "fixture-v1", "groups": [[row]]}, "old")
+        snapshot["declarations"] = {name: declaration(type_="a" * 64, value="b" * 64)
+                                    for name in ("B", "M", "C", "N", "D", "F")}
+        before = (snapshot, [binding(), binding("C", ["N"], article=2),
+                             binding("D", [], quotation="unrelated"),
+                             declaration_only("F", "historical_projection")])
+        after = deepcopy(before)
+        after[1][0]["readingDetail"]["conclusion"] = "revised"
+        after[1][1]["edition"] = "fixture-v2"
+        after[1][2]["readingDetail"]["scopeNote"] = row["quote"]
+        after[1][3]["sources"][0]["quotation"] = row["quote"]
+        with tempfile.TemporaryDirectory() as directory:
+            paths = [Path(directory) / name for name in ("before.json", "after.json")]
+            for path, pair in zip(paths, (before, after)):
+                path.write_text(review_bindings.encode(*pair), encoding="utf-8")
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(impact.main([*map(str, paths), "--quote-candidates"]), 0)
+            result = json.loads(out.getvalue())
+        candidate, = result.pop("quote_candidates")
+        self.assertEqual(result, self.report(before, after))
+        self.assertEqual(result["affected"], [])
+        for side in ("before", "after"):
+            self.assertEqual([(hit["binding"], hit["fields"], hit["source_id"], hit["date"])
+                              for hit in candidate[side]],
+                             [(name, fields, rid, date)
+                              for name, fields in (("B", ["readingDetail"]), ("C", ["edition"]))
+                              for rid, date in (("q", None), ("alias", "old"), ("alias", "new"))])
+
     def test_synthetic_155_234_bindings_27_modules_726_disjoint_questions(self):
         graph = {f"R{i}": declaration() for i in range(726)}
         questions = {f"synthetic-{i:04}": question(f"R{i}") for i in range(726)}
