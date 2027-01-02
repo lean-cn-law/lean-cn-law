@@ -17,7 +17,7 @@ Article 419 of the Criminal Law provides: state organ personnel who are grossly 
 
 ## Examples and boundaries
 
-- Conjunction plus alternative: gross negligence and (damage ∨ loss) and serious consequences → established; any element negated → negated; both damage and loss negated → negated; one consequence undetermined with the rest established → undetermined.
+- Conjunction plus alternative: where gross negligence and serious consequences both hold, at least one of damage or loss established → established; gross negligence or serious consequences negated, or both damage and loss negated → negated; where gross negligence and serious consequences both hold, one consequence undetermined and the other established → established, one consequence undetermined and the other negated → undetermined.
 - Month bounds: 5 negated, 6 and 36 established, 37 negated.
 
 ## Questions for legal review
