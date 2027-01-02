@@ -16,7 +16,7 @@ Article 19 of the Anti-Telecom and Online Fraud Law provides: 银行业金融机
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
