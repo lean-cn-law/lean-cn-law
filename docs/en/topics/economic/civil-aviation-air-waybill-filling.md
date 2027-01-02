@@ -17,8 +17,8 @@ Article 119 of the Civil Aviation Law provides that the consignor shall fill in 
 
 ## Examples and boundaries
 
-- Paragraph 1 holds when both requirements hold; it is negated when either is negated; it is undetermined when partly undetermined.
-- Paragraph 2 holds when both requirements hold; it is negated when either is negated; it is undetermined when partly undetermined.
+- Paragraph 1 holds when both requirements hold; it is negated when either is negated; it is undetermined when the rest hold and some condition is undetermined.
+- Paragraph 2 holds when both requirements hold; it is negated when either is negated; it is undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
