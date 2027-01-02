@@ -19,7 +19,7 @@ Article 100 of the Criminal Law provides: a person who has lawfully suffered cri
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 - Age bounds: 17 established; 18 negated.
 - Month bounds: 59 and 60 established; 61 negated.
 
