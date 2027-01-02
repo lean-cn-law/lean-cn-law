@@ -28,10 +28,10 @@
 
 - **主导/共识**：`@YinkaiYu` 针对高并发社区节奏确立长期协作机制（严格界定超时门槛为**超过 6 小时**，并明确「审后协修收敛」协同口径），结合 `@zaenzhang` 与 `@Acfufu` 的审查边界校准（明确非终态 CI 不计为失败、锚定实际阻塞时间并豁免作者回复/排期、四渠道扫描保留声明并过滤机器人提醒词）全仓联动宪法、双语协作手册、官方 Agent Skills、PR 模板、协作体检与草稿提醒脚本
 - **决定**：
-  1. **超过 6 小时超时接力代修（不让贡献卡死在队列中）**：在日均数十至百余份 PR 的高速推进节奏下，许多通过三句话提示词入口进入的社区贡献者在完成一两次提交后不会持续守候评审通知。凡处于修改请求（`CHANGES_REQUESTED` / `VERDICT: CHANGES_REQUIRED`）、**已确认失败的必需 CI**（排除仍在排队或运行中的非终态检查）或合并冲突状态的 Ready PR，若自阻塞实际发生起**超过 6 小时**无作者新提交且无评论回复（且未声明排期），经维护者实时核实阻塞仍存在后，任意维护者及其授权 Agent 均可直接接力修复——即使原始实现较粗糙、存在证明约束缺口或语义偏差，也直接按最新标准彻底改好，避免冷冰冰关闭消耗贡献热情。
-  2. **静默草稿同样适用超过 6 小时窗口，四渠道保留声明严格豁免**：对**超过 6 小时**无作者提交或评论、且在**标题、正文、标签与非机器人评论**中均未明确声明保留（如负控测试、开发中勿接管、明确前置依赖）的 `Draft` PR，经维护者核实后可直接接力补齐至当前标准，核验通过后转为 `Ready for review` 送入独立审查；凡明确标注保留或 6 小时内仍有活跃推进的 `Draft` PR 仍须严格尊重，严禁擅自转 Ready、接管或合入。自动巡检队列与草稿提醒仅作为维护者核查候选，不替代动手前的实时核实。
-  3. **完整保留原作者署名与外部 Fork 安全底线**：接力代修前须先通读外部 Fork 完整 diff 排查安全与注入风险，在隔离无凭证环境中验证；原分支开启 `Allow edits by maintainers` 时，在原提交之上追加普通提交推回原分支（严禁 `force-push` 覆写原作者历史）并礼貌留言说明修改；关闭维护者编辑权限或原 Fork 已删时，新建续接 PR 并在提交说明中保留 `Co-authored-by:` 原作者署名与原 PR 链接，合入后在原 PR 致谢再关闭。
-  4. **审后协修收敛与改完必审的角色分离**：维护者在审查中发现明确且可直接修复的阻塞项时，若获授权或已满足超过 6 小时超时接力条件，亦可在 PR 分支上直接协修以加速收敛；凡参与协修或接力代修写入实质代码、模型、证明或文档的维护者与 Agent，即转为本次变更的共同修改者，不得自行对该 PR 出具 `VERDICT: CONVERGED` 或跳过复审直接合入，须交由未参与本次修改的独立审查者（优先通知原审查者或另派维护者）复核最新 40 位提交收敛后立即执行审合一体合入（高影响基建明示豁免仍以 `high-impact.md` 为准）；挂有 `needs-legal-review`、`needs-owner-decision` 或 `do-not-merge` 时，维护者可先补齐工程与证明底座并整理争点对照表，实质法学定性、重大方向与解除暂停仍留给对应维护者拍板。
+  1. **超过 6 小时接力代修**：Ready PR 处于修改请求、**已确认失败的必需 CI**（排除排队/运行中非终态检查）或合并冲突，且自阻塞发生起**超过 6 小时**无作者提交/回复（亦无排期），核实实时阻塞后任意维护者及其授权 Agent 可直接接力按最新标准修复（避免冷冰冰关闭消耗贡献热情）。
+  2. **静默草稿豁免边界**：**超过 6 小时**无作者动静且在**标题、正文、标签与非机器人评论**均未声明保留（负控、勿接管、前置依赖）的 `Draft` PR 可接力补齐并转 Ready 送审；明确保留或 6 小时内活跃的草稿严格尊重。巡检与提醒仅作候选，不替代实时核实。
+  3. **署名与 Fork 安全**：外部 Fork 先通读完整 diff 并在隔离无凭证环境验证；开启维护者编辑时直接追加普通提交（禁 `force-push`）并留言说明，否则新建续接 PR 保留 `Co-authored-by:` 与原 PR 链接，合入后致谢再关闭。
+  4. **审后协修与改完必审**：参与协修或接力代修写入实质内容的维护者与 Agent 即转为共同修改者，须交由未参与修改的独立审查者复核最新 40 位提交收敛后合入（高影响基建明示豁免以 `high-impact.md` 为准）；挂有 `needs-legal-review`、`needs-decision`（兼容旧名 `needs-owner-decision`）或 `do-not-merge` 时可先补齐工程与证明底座，实质定性、方向与解除暂停仍留给对应维护者拍板。
 - **理由 / 适用范围**：匹配本仓库极快迭代速度，将偶发贡献者与首单新人的有效探索转化为高质量主干成果，同时守住纯内核严标、独立审查与原作者平等署名底线。适用于 `AGENTS.md`、`GOVERNANCE.md`、`docs/{,en/}maintainer-playbook.md`、`CONTRIBUTING*.md`、`.github/PULL_REQUEST_TEMPLATE.md`、`.agents/skills/`、`scripts/repo_rsi_digest.py` 与 `scripts/nudge_stale_drafts.py`。
 - **出处**：[维护者 6 小时接力代修机制 PR #3065](https://github.com/lean-cn-law/lean-cn-law/pull/3065)
 
@@ -40,7 +40,7 @@
 - **主导/共识**：仓库架构治理提案 [Discussion #3149](https://github.com/lean-cn-law/lean-cn-law/discussions/3149)（衔接 `@crazywoola` 全仓目录审计与测试分片修复）
 - **决定**：
   1. **确立顶层命名铁律与正交产物分工**：根目录仅 `lakefile.toml` 声明的 3 个 Lake Lean 库（`CnLaw/`、`CnLawNational/`、`CnLawNormVerify/`）使用 PascalCase，其余全部非库顶层目录（含统一后的小写 `tests/`）一律全小写；全仓严禁大小写折叠冲突。终局撤除顶层 `reports/`，数据、产物与文档正交收敛为 `corpus/`（不可变原文）、`data/`（手工结构化输入）、`results/`（纯机器 JSON/JSONL/CSV 与 `SCHEMA.md`）、`docs/`（一切人类可读 Markdown，按 `runbooks/`、`tooling/`、`review/`、`reports/`、`mapping/`、`topics/`、`research/`、`en/` 分子目录）与 `site/`（双语静态门户）。
-  2. **新增根目录 `ARCHITECTURE.md`（中文单语，< 180 行）与零重复分工**：作为目录契约、跨层导入边界与架构不变量的唯一权威地图，纳入 `.github/CODEOWNERS`（`@lean-cn-law/governance`）、`scripts/verification/ci_scope.py` 文档白名单与高影响基建审查范围；同步精简 `docs/{,en/}developer-guide.md` 中已漂移的目录树指向它，并将 `.github/national-z3-replay.md` 迁至 `docs/runbooks/national-z3-replay.md`、4 份 `scripts/*.md` 迁至 `docs/{review,tooling}/`。
+  2. **新增根目录 `ARCHITECTURE.md`（中文单语，< 180 行）与零重复分工**：作为目录契约、跨层导入边界与架构不变量的唯一权威地图，纳入 `.github/CODEOWNERS`（`@lean-cn-law/governance`）、`scripts/verification/ci_scope.py` 文档白名单与高影响基建审查范围；精简 `docs/{,en/}developer-guide.md` 目录树指向它，并将原 `.github/` 下的全国 Z3 重放手册迁至 `docs/runbooks/national-z3-replay.md`、4 份 `scripts/*.md` 迁至 `docs/{review,tooling}/`。
   3. **上线 CI 布局适应度门禁与只减不增单向棘轮**：新增 `scripts/verification/repo_layout.py`、`scripts/verification/repo_layout_ratchet.json` 与 `scripts/tests/test_repo_layout.py`（同时接入全量回归与 `docs_only` 快速通道），零例外拦截大小写冲突、未声明顶层条目、`.github/` 非平台文件、`scripts/` 散落 Markdown 及 `ARCHITECTURE.md` 漏列顶层目录；以路径级单向棘轮冻结 `reports/` 禁新增、`results/` 越界后缀、`data/` 生成快照、`docs/` 历史 `.lean`、`docs/{,en/}` 根目录扁平 Markdown，以及正式生产脚本读取测试样本目录（`scripts/tests/` 或 `tests/`），并相对目标分支 `HEAD^1` 的棘轮做子集比较（L11），同一 PR 新增白名单条目即失败，后续拆为独立小 PR 逐批清零。
 - **理由 / 适用范围**：在多 Agent 高并发 PR 节奏下仅靠静态说明文档无法阻止目录漂移与跨平台冲突，必须将目录契约编译为确定性 CI 适应度检查，同时以单向棘轮保护 50+ 个在途 PR 与自动同步工作流不被一次性重构打断。适用于全仓目录结构、`ARCHITECTURE.md`、`scripts/verification/repo_layout.py`、`.github/workflows/ci.yml`、`.github/CODEOWNERS` 与 `.agents/skills/`。
 - **出处**：[Discussion #3149](https://github.com/lean-cn-law/lean-cn-law/discussions/3149)
@@ -82,7 +82,7 @@
   1. **确立四类零冲突分片目录并隔离全局生成热点**：将全国法律逐条原文—规则机器核验（NormVerify）登记、逐条官方语料全文、深度语义建模覆盖登记与新增疑似缺陷线索统一收归按单部法律或专题隔离的四类分片目录——`scripts/norm_verify_registrations/*.json`、`corpus/national/<law_id>/source.json`、`data/semantic_coverage/*.json` 与 `data/defect_findings/*.json`；专题 PR 无需也不得手改 `CnLaw/Generated/NormVerify.lean`、`results/unified_defects_ledger.json` 等全局汇总文件（统一由合入后同步流水线自动重算），并由内核与核验工具姊妹 PR 在 `verify.py` 中对 `CnLawNormVerify` 及各法律独立生成的 `NormVerify.lean` 公开定理执行全量标准公理白名单审计。
   2. **全国 300 部法律 23,258 条现行条文四层覆盖矩阵**（由疑似缺陷分片与法学复核联动 [PR #2731](https://github.com/lean-cn-law/lean-cn-law/pull/2731) 交付）：以 `scripts/article_coverage_matrix.py` 统一盘点每一条现行有效条文在“官方全文入库校验、深度语义建模与规则密度分层、逐条原文—规则机器核验、疑似缺陷证明与人工复核”四个正交维度的真实进展，严格锚定主干已合入证据，拒绝薄壳占位冲量。
   3. **跨全部发现来源的分片法学复核定性联动**（由疑似缺陷分片与法学复核联动 [PR #2731](https://github.com/lean-cn-law/lean-cn-law/pull/2731) 交付）：打通 `docs/review/links/*.jsonl`（配合零代码网页导出与 `scripts/review_ledger.py --ingest-notes`）向 `scripts/build_review.py` 与 `scripts/build_defect_ledger.py` 的统一处置通道；凡经独立人工法学复核并采纳定性的条目，在具备纯内核形式化证明时跨全部发现来源（含 `data/defect_findings/*.json` 分片）自动晋升为已人工复核确认状态（按立法技术瑕疵、待补解释空白与立法有意留白三类定性分别记账，绝不将有意留白或解释空白混同为立法技术瑕疵），确认为模型前提偏差或误报的条目自动结案退场并单独计入已排除误报统计。
-  4. **新接入全文法律对在途开放 PR 的有界过渡保护**：以 `scripts/verification/complete_text_transition.json` 为单一事实源，对首批新接入完整条文对照的 13 部非宪法法律，为快照时队列中已开出的 22 个在途社区 PR（15 个待审 Ready PR 与 7 个草稿 PR，其中公司减资回购建模 PR #2573 与核验接入 PR #2616 已率先合入主干；严格按 `semantics_paths` 冻结语义文件范围并排除负控 PR #1856、#2074、#2348 及基础设施自改 PR）设立截至 `2026-12-28` 的有界过渡保护窗口，同步登记入 `scripts/repo_rsi_digest.py` 的 7 天到期预警清单，到期自动恢复全量严格门禁并按期清退，确保社区在途贡献变基零误伤。
+  4. **新接入全文法律对在途开放 PR 的有界过渡保护（历史）**：曾以 `scripts/verification/complete_text_transition.json`（已于 2026-12-28 到期清退，见 [PR #4181](https://github.com/lean-cn-law/lean-cn-law/pull/4181)）为单一事实源，对首批 13 部非宪法法律的 22 个在途社区 PR（15 Ready + 7 Draft，排除负控 #1856/#2074/#2348 与基建自改 PR；#2573 与 #2616 先行合入）设立截至 `2026-12-28` 的保护窗口并登记到期预警，到期已恢复全量严格门禁。
 - **理由 / 适用范围**：彻底消除多贡献者与多智能体高并发协作下的单文件合并冲突与法学复核入账卡点，在零妥协守护公理审计与条文忠实性的同时保护在途社区贡献。适用于 `CnLawNormVerify/`、`scripts/`、`corpus/national/`、`data/defect_findings/`、`docs/review/links/` 及 CI 核验流水线。
 - **出处**：[Issue #2034](https://github.com/lean-cn-law/lean-cn-law/issues/2034)、[Issue #2634](https://github.com/lean-cn-law/lean-cn-law/issues/2634)、[Discussion #2048](https://github.com/lean-cn-law/lean-cn-law/discussions/2048)、[Discussion #2345](https://github.com/lean-cn-law/lean-cn-law/discussions/2345)、[PR #2731](https://github.com/lean-cn-law/lean-cn-law/pull/2731)
 
@@ -90,7 +90,7 @@
 
 - **主导/共识**：`@YinkaiYu` 明确长期治理原则（回退 [PR #2358](https://github.com/lean-cn-law/lean-cn-law/pull/2358) 对贡献者墙采集范围的收窄并向 `@maix00` 同步说明）
 - **决定**：
-  1. **采用跨学科最宽松平等署名标准**：本社区属于法学与形式化验证深度交叉的公益开源共同体，许多仅参与法学复核、条文勘误与法理辨析的学者、律师和实务工作者并不写代码或提 PR，而是仅通过 **Issue、GitHub Discussions 或公开评论**贡献极高价值的专业判断（如此前由 Discussion 提出的“法律术语相对性”洞察）。因此，本社区不沿用常规软件工程仓库“仅认代码与 PR”的署名门槛，坚持以**最宽松的平等署名标准**尊重每一次真实人类公开参与：提交、共同作者、PR（含未合入）、PR 评审与逐行/会话评论、提交评论、**Issue 发起与评论、GitHub Discussions 发帖/评论/嵌套回复**以及公开 Project #1 卡片创建者与草稿作者，一律同等纳入贡献者墙（按用户名字母序展示，仅过滤机器人与明确排除的自动化账号）。
+  1. **采用跨学科最宽松平等署名标准**：法学复核、条文勘误与法理辨析的学者、律师和实务工作者常不写代码或提 PR，仅通过 **Issue、GitHub Discussions 或公开评论**贡献专业判断（如由 Discussion 提出的“法律术语相对性”洞察）。因此不沿用“仅认代码与 PR”门槛，而将提交、共同作者、PR（含未合入）、PR 评审与评论、提交评论、**Issue 发起与评论、Discussions 发帖/评论/回复**及公开 Project #1 卡片创建者/草稿作者同等纳入贡献者墙（按用户名字母序展示，仅过滤机器人与明确排除账号）。
   2. **恢复全渠道采集与历史署名保护**：恢复 `scripts/sync_contributors.py` 对 Issue、评论与 Discussions 的完整采集逻辑及看板临时不可用时的历史署名保留机制，同步恢复 `.github/workflows/contributors.yml`、双语 `CONTRIBUTING*.md`、`docs/{,en/}maintainer-playbook.md`、站点渲染文档及单元测试，并重新同步完整贡献者名单；今后不得单方面按纯软件工程口径收窄自动署名范围。
 - **理由 / 适用范围**：确保非代码型法学与跨学科贡献者获得与代码开发者完全平等的公开致谢，避免因套用常规开源工程习惯误删关键法学参与者。适用于 `scripts/sync_contributors.py`、`.github/workflows/contributors.yml`、`CONTRIBUTING*.md`、`docs/{,en/}maintainer-playbook.md`、`site/assets/contributors.json` 及双语 `README*.md`。
 - **出处**：回退并取代 [PR #2358](https://github.com/lean-cn-law/lean-cn-law/pull/2358)，详见恢复与原则固化 [PR #2377](https://github.com/lean-cn-law/lean-cn-law/pull/2377)
@@ -100,7 +100,7 @@
 - **主导/共识**：仓库深度可读性专项体检与治理共识（余荫铠 `@YinkaiYu` 发起专项要求，经四批 PR 分层落实并由独立审查者逐批收敛）
 - **根因复盘**：多 Agent 高频接力协作期间，由于缺乏面向首次外部读者的把关机制，出现四类系统性可读性退化：① **多 Agent 内部方言泄漏**（将“双桶/桶一/桶二”“语义扫雷”“七通道”“Part A/B”“顺位病理”“夹具/落盘/存根”等内部协作简称直接写入官网、法学复核表单与 Skills）；② **机器数据直出人类界面**（在线《疑似漏洞复核中心》95 张行政法规卡片直接展示 `Z3 边界见证：{...}` 原始 JSON，面向法学界表单暴露英文驼峰代码枚举与 `.lean` 路径）；③ **作者/历史会话中心写作**（预设读者知道 `#1999`/`#2001`/`M3.x`/`T01–T06`/`Option A` 等历史代号，或反复把底层专题规范堆砌到开发者指南正文导致新贡献者与 Agent 上下文被稀释）；④ **缺少 CI 级防退化门禁**（此前仅对首页四行进度条有黑话测试，未覆盖台账 JSON、仪表盘、表单、Skills 长度与 CommonMark 粗体渲染）。
 - **决定（四层永久根治防线）**：
-  1. **展示层全面去黑话与自然语言翻译（底层接口零破坏）**：保持底层 JSON 键名（`confirmed` / `candidate_to_review`）、`needs-owner-decision` 标签与历史解析兼容不变；统一在 `scripts/build_defect_ledger.py` 中将全部 10 类 Z3 求解见证确定性翻译为精确中文反例情景（区分同位阶法律与下位行政法规用语），在 `scripts/build_site.py`、`scripts/sync_registry.py`、`site/`、`docs/`、`.github/ISSUE_TEMPLATE/` 与 `.agents/skills/` 全面清理内部黑话与过时技能计数，并将 `docs/{,en/}developer-guide.md` 底层内核/NormVerify 细则无损抽离至 `docs/{,en/}corpus-and-kernel-internals.md`。非专业口语如“实锤”不列入禁用黑话，仅在正式法学界面优先采用书面表述。
+  1. **展示层全面去黑话与自然语言翻译（底层接口零破坏）**：保持底层 JSON 键名（`confirmed` / `candidate_to_review`）、旧标签兼容名（`needs-owner-decision`，现行标准名 `needs-decision`）与历史解析不变；在 `scripts/build_defect_ledger.py` 中将全部 10 类 Z3 见证确定性翻译为中文反例情景，在站点、文档、表单与 `.agents/skills/` 清理黑话并抽离 `docs/{,en/}corpus-and-kernel-internals.md`。非专业口语如“实锤”不列入禁用黑话，正式法学界面优先用书面表述。
   2. **写作规范与独立审查双保险**：在 `.agents/skills/lean-cn-law-clear-writing/SKILL.md` 固化“读者意识与反 AI 自造黑话红线”，并在 `.agents/skills/lean-cn-law-pr-review/tracks/{governance,publishing,semantics}.md` 将反黑话、零裸 JSON、零裸代码枚举与表单-脚本同步契约列为必查项。
   3. **确定性 CI 防退化测试（同时覆盖全量与纯文档快速 CI）**：新增 [`scripts/tests/test_human_readability.py`](../scripts/tests/test_human_readability.py) 并接入 `.github/workflows/ci.yml`（同时在 `verify-regressions` 全量回归与 `docs_only` 快速通道运行，由 `test_ci_scope.py` 锁定不可误删），持续拦截：① 台账 JSON 中的原始 JSON 字符串与内部黑话；② 官网页面、入口文档与路线图/状态页中的内部黑话与过时硬编码技能数；③ 法学复核表单与法学复核技能第四节中的英文代码枚举；④ `.agents/skills/README.md` 漏登新技能目录；⑤ 入口 `SKILL.md` 超过 160 行渐进式披露预算；⑥ 核心文档与 Skills 中的 CommonMark `**...**` 标点粘连渲染错误。
   4. **表单—分流脚本契约测试**：在 `scripts/tests/test_triage_and_rsi.py` 中直接读取 `.github/ISSUE_TEMPLATE/*.yml` 验证 `repo_rsi_digest.classify_issue()`，防止后续优化表单可读性时静默破坏自动标签分流。
@@ -122,7 +122,7 @@
 - **主导/共识**：社区共治共识（[PR #2290](https://github.com/lean-cn-law/lean-cn-law/pull/2290)）
 - **决定**：
   1. **扁平平等共治**：正式明确每一位社区 Maintainer 以及部门法、单部法律、技术、社区等各类负责人，与 GitHub Owner 具有同等的项目治理、方向引领与决策权。任何 Maintainer、负责人及其协作 Agent 均可直接运行 `.agents/skills/lean-cn-law-governance-rsi/SKILL.md` 做全仓递归自我改进（RSI）、在专长与同行共识范围内自主拍板重要决策，并将自己与同行维护者的关键决策持续提炼沉淀进本文件（同时清理冗余条目），不再把治理与决策单点集中到某一位 Owner。
-  2. **主动跨 PR 审合与社区调度**：将 Maintainer 权限核心定位为“主动审查与合并其他社区贡献者的 Ready PR（而非只审只推自己的 PR）、提出洞见、系统调度社区开发者贡献热情并加快推进路线图”，同步写入 `GOVERNANCE.md`、`docs/{,en/}maintainer-playbook.md`（第零节）与全部官方 Skills；既有的 `needs-owner-decision` 标签为兼容自动化脚本保留名称，实际指代**全体维护者与负责人共享的重大决策队列**。
+  2. **主动跨 PR 审合与社区调度**：将 Maintainer 核心职责定位为“主动审查与合并其他贡献者的 Ready PR、提出洞见、调度社区热情并推进路线图”，同步写入 `GOVERNANCE.md`、`docs/{,en/}maintainer-playbook.md`（第零节）与全部官方 Skills；旧标签 `needs-owner-decision`（现行标准名 `needs-decision`，脚本保持兼容）指代**全体维护者与负责人共享的重大决策队列**。
   3. **内部治理文档中文单语定位**：明确仅面向真实外部人类读者的 `README`、官网门户与公开报告保持中英双语；主要面向 AI Agent 与内部维护协作的决策记录（`docs/decisions.md`）统一用精炼中文单语书写，避免重复翻译造成上下文冗余。
 - **理由 / 适用范围**：消除单点 Owner 瓶颈、全面释放全体 Maintainer 与负责人的治理杠杆，并让 `docs/decisions.md` 保持精炼高信噪比，平等反映整个维护者团队的关键决策。适用于全仓治理、`.agents/skills/` 与双语协作手册。
 
@@ -159,7 +159,7 @@
 - **主导/共识**：维护者治理复盘（`@YinkaiYu` 确认并记录于 `docs/maintainer-playbook.md`）
 - **决定**：凡修改全仓级 CI 与工作流（`.github/workflows/`）、核心校验门禁脚本（`scripts/verify*`、`scripts/check_*`、`scripts/sync_registry.py`）、仓库目录架构、核心内核（`CnLaw/Kernel/`）或官方 Agent Skills（`.agents/skills/`）的 PR，合入前必须满足两项对称约束：
   1. 至少获得 1 名非作者独立审查者的复核确认（`VERDICT: CONVERGED`），禁止任何维护者或 Owner 零审查直接自合；
-  2. 在 PR 说明中明确列出对在途开放 PR 的影响评估，引入破坏性校验或结构迁移时须提供过渡窗口或迁移指引（如 `#2001`）。
+  2. 在 PR 说明中明确列出对在途开放 PR 的影响评估，引入破坏性校验或结构迁移时须提供过渡窗口或迁移指引（如法源绑定过渡期 #2001）。
   - **紧急维护豁免**：`@YinkaiYu` 在紧急维护或直接统筹维护场景下豁免“等待非作者复核”强制约束，但在变更影响在途 PR 时仍须写明影响说明。
 - **理由 / 适用范围**：防止未经复核的全局门禁或结构变动一次性阻塞大批在途社区 PR。适用于全仓所有高影响基建 PR 审查与合入。
 - **出处**：[PR #1999](https://github.com/lean-cn-law/lean-cn-law/pull/1999)、[PR #2001](https://github.com/lean-cn-law/lean-cn-law/pull/2001)、[`docs/maintainer-playbook.md`](maintainer-playbook.md)

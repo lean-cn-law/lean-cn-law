@@ -125,7 +125,7 @@ Extract nonempty paragraphs from the official body container and group them by a
 
 ## 3. Adding Statutes & Stage III Batch Pipeline Development
 
-This repository supports two parallel engineering tracks: the **5-step single-statute / deep-rule recipe** and the **Stage III four-layer automated batch pipeline & depth tracks (M3.1–M3.6)**.
+This repository supports two parallel engineering tracks: the **5-step single-statute / deep-rule recipe** and the **Stage III four-layer automated batch pipeline & depth tracks (M3.1–M3.8)**.
 
 ### Track A: Single-Statute or Deep-Rule Formalization (5-Step Recipe)
 
@@ -134,7 +134,7 @@ This repository supports two parallel engineering tracks: the **5-step single-st
 3. **Author Formal Semantics & Universal Theorems (if applicable)**: Add `CnLaw/Semantics/<Dept>/<Topic>/<Module>.lean` with executable models, invariants, proved defect witnesses, and verified legislative patch theorems:
    - **Exact arithmetic**: Use integer fen (`Nat`) for currency and explicit positive-denominator rationals for shares/ratios;
    - **Defensive guards & universal proofs**: For `Option`-returning rules, enforce fail-closed defensive guards (e.g., class separation, positive-claim checks) and prove universal theorems for both `none` branches and boundary values;
-   - **The No-Hiding Rule & Legal Term Relativity**: Never hide a discovered statutory gap, cliff, penalty inversion, deadlock, or multi-interpretation divergence behind artificial unstated preconditions—model it faithfully (using `CnLaw/Kernel/Interpretation.lean` for competing readings), prove the witness/divergence theorem, and register it into the defect queue. Scope Chinese legal terms (e.g., 善意, 占有, 亲属, 重大损失) to their specific statute/article namespace rather than merging distinct statutory definitions into one global type (see Section 6 below).
+   - **No-Hiding Rule & Legal Term Relativity**: Per [`AGENTS.md`](../../AGENTS.md) Articles 1–2, model conflicts and competing readings faithfully (`CnLaw/Kernel/Interpretation.lean`) and scope legal terms per statute/article (see Section 6 below).
 4. **Sharded Mappings & Structured Findings (Zero-Conflict Isolation)**: Write bilingual provision-to-theorem mappings under `docs/mapping/<dept>/` and `docs/en/mapping/<dept>/` (or the corresponding departmental shard), place standalone domain notes under `docs/topics/<dept>/` (and `docs/en/topics/<dept>/`), and optionally wire sample output into `Main.lean`. Do **not** hand-edit `CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `docs/{,en/}legal-mapping.md`, or the auto-synced `<!-- topic-notes:start/end -->` block in `docs/{,en/}README.md` in topic PRs. Register formally proved defects in `data/defect_findings/<shard>.json` and validate with `python scripts/defect_findings.py --check`.
 5. **Sync Bilingual Documentation & Verify**:
    - Place new findings and amendment proposals below `<!-- phase:v0.3 -->` in `docs/findings-for-public.md`, `docs/amendment-proposals.md`, and their English counterparts. The `v0.2.0` tag pins both published research archives.
@@ -142,7 +142,7 @@ This repository supports two parallel engineering tracks: the **5-step single-st
    - If you edit site-rendered documentation pages (`ROADMAP.md`, `CONTRIBUTING*.md`, `developer-guide.md`, `maintainer-playbook.md`, `audit-log.md`), run `python scripts/build_site.py --exclude-phase3` to refresh their HTML pages;
    - Follow Section 2 to install the Z3 dependency, then run `python scripts/verify_all.py --base "<base-ref>"` from the repository root with the comparison base for your changes.
 
-### Track B: Stage III Batch Pipeline Constraints (M3.1–M3.6)
+### Track B: Stage III Batch Pipeline Constraints (M3.1–M3.8)
 
 - **Topic PRs (zero global hotspot conflicts)** — Add your module under `CnLaw/Semantics/<Dept>/...`, its sharded bilingual mapping under `docs/mapping/<dept>/<topic>.md` and `docs/en/mapping/<dept>/<topic>.md`, optional corpus shard `corpus/manifest.d/<id>.json` (with `python scripts/build_skeleton.py --only <id>`), and standalone topic notes under `docs/{,en/}topics/<dept>/<topic>.md`. Topic PRs do **not** need to hand-edit `CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `corpus/manifest.json`, global skeleton aggregates, `docs/{,en/}legal-mapping.md`, the auto-synced `docs/{,en/}README.md` topic-notes block, `site/{,en/}research/phase-3.html`, or the six dashboard snapshot blocks in the READMEs, STATUS pages, and portal homepages. Follow Section 2 to install the Z3 dependency, then run `python scripts/verify_all.py --base "<base-ref>"` from the repository root with the topic PR's comparison base. Post-merge automation refreshes all generated global files centrally.
 
