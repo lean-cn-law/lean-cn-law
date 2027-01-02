@@ -1,0 +1,20 @@
+{
+  "id": "maritime_law",
+  "department": "CivilCommercial",
+  "local_file": "corpus/maritime_law.md",
+  "lawrefbook_path": "",
+  "china_law_path": "法律/海商法",
+  "source_url": "http://www.npc.gov.cn/c2/c30834/202510/t20251028_449061.html",
+  "title_zh": "中华人民共和国海商法",
+  "title_en": "Maritime Law of the People's Republic of China",
+  "norm_level": "nationalLaw",
+  "enacted_date": "1992-11-07",
+  "amended_date": "2025-10-28",
+  "effective_date": "2026-05-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "c9ae6aacfabe6733d56a9a6fdcf05f87cf1bae2444d4dd692a7d2de47c6922e5",
+  "bytes": 111705,
+  "lines": 1461,
+  "document_number": "（1992年11月7日第七届全国人民代表大会常务委员会第二十八次会议通过 2025年10月28日第十四届全国人民代表大会常务委员会第十八次会议修订）"
+}
