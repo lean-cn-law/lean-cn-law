@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "59",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.ViolationSanctions",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.ViolationSanctions.art59_public_security_penalty_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "59",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.ViolationSanctions",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.ViolationSanctions.art59_revocation_or_reincarceration_iff"
+  }
+]
