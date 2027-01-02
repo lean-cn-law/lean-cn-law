@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "185", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialFundsMisappropriationCrime", "theorem": "CnLaw.Semantics.CriminalFinancialFundsMisappropriation.art185_elements_iff"},
+  {"law_id": "cn_08_001", "article": "185", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialFundsMisappropriationCrime", "theorem": "CnLaw.Semantics.CriminalFinancialFundsMisappropriation.art185_paragraph_two_elements_iff"}
+]
