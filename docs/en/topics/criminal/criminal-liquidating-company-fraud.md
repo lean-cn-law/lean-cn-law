@@ -18,7 +18,7 @@ Article 162 of the Criminal Law provides: when a company or enterprise is being 
 
 ## Examples and boundaries
 
-- Four-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Four-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Fixed-term: 5 months negated, 6 and 60 months established, 61 negated.
 - Fine: 1,999,999 fen negated, 2,000,000 fen established, 20,000,000 fen established, 20,000,001 fen negated.
 
