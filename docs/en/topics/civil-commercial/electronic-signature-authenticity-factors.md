@@ -16,7 +16,7 @@ Article 8 of the Law lists four factors for reviewing authenticity of data messa
 
 ## Examples and boundaries
 
-- Holds when all four hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all four hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
