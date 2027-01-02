@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "33",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.CommutationProcedure",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.CommutationProcedure.art33_commutation_proposal_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "33",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.CommutationProcedure",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.CommutationProcedure.art33_rule_deadline_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "33",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.CommutationProcedure",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.CommutationProcedure.art33_ruling_service_iff"
+  }
+]
