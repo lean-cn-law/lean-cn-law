@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_09_009",
+    "article": "4",
+    "module": "CnLaw.Semantics.Procedural.PeopleMediation.NoFees",
+    "theorem": "CnLaw.Semantics.Procedural.PeopleMediation.NoFees.art4_no_fees_iff"
+  }
+]
