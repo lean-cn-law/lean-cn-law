@@ -16,7 +16,7 @@ Article 24 of the Law provides for proper preservation of certification informat
 
 ## Examples and boundaries
 
-- Year 5 holds, year 4 negated, year 6 holds; negated where improperly preserved or insufficient period; undetermined when partly undetermined.
+- Year 5 holds, year 4 negated, year 6 holds; negated where improperly preserved or insufficient period; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
