@@ -1,5 +1,7 @@
-import Init
+import CnLaw.Kernel.LegalModel.Builders
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Semantics.CivilCommercial.GeneralProvisions.InvalidConsequences
 
 /-!
 # 《民法典》债权人撤销权成立要件、一年/五年期间与行使范围核验（第 538–542 条及《合同编通则解释》第 42、45 条）
@@ -7,12 +9,12 @@ import CnLaw.Kernel.LegalModel.Attributes
 本模块基于仓库已收录的 `corpus/civil_code_contracts.md`（第 538–542 条）及
 `corpus/civil_code_contract_general_interp.md`（第 42、45 条），对无偿处分型撤销权（第 538 条）、
 有偿处分型撤销权与相对人主观要件（第 539 条）、70% 低价 / 130% 高价精确交叉乘法边界及亲属/关联关系不受比例限制（解释第 42 条）、
-可分/不可分标的行使范围上限（第 540 条、解释第 45 条）、一年与五年双除斥期间截断（第 541 条）及撤销自始无效后果（第 542 条）
+可分/不可分标的行使范围上限（第 540 条、解释第 45 条）、一年与五年双除斥期间截断（第 541 条）及被撤销后自始没有法律约束力的后果（第 542 条）
 进行 Lean 4 正面核验。
 
 与既有模块的关系：
-- 与 `CnLaw/Semantics/CreditorSubrogation.lean`（第 535–537 条债权人代位权）共同构成《民法典》合同编第五章“合同的保全”一组，条文完全不重叠；
-- 与 `CnLaw/Semantics/CivilTimeLimits.lean`（第 148、152、188、192、195(1)、199 条）在双期限取较小值（`min (known + 1yr) (act + 5yr)`）
+- 与 `CnLaw/Semantics/CivilCommercial/Contracts/CreditorSubrogation.lean`（第 535–537 条债权人代位权）共同构成《民法典》合同编第五章“合同的保全”一组，条文完全不重叠；
+- 与 `CnLaw/Semantics/CivilCommercial/GeneralProvisions/CivilTimeLimits.lean`（第 148、152、188、192、195(1)、199 条）在双期限取较小值（`min (known + 1yr) (act + 5yr)`）
   与起止闭区间（`start ≤ exercise ≤ deadline`）上口径一致；既有模块使用外部公历序号跨度（含第 200–204 条节假日调整），
   本模块建模第 541 条并采用 365 日 / 1825 日平年整日算术近似以便 Lean 内核直接自包含判定具体数字锚。
 
@@ -29,7 +31,9 @@ import CnLaw.Kernel.LegalModel.Attributes
 - **接口与边界规格定理**：
   `art538_gratuitous_no_counterparty_knowledge_needed`、`art539_onerous_requires_counterparty_knowledge`、
   `interp42_related_party_not_bound_by_70_130_threshold`、`art540_divisible_revocable_le_claim`、
-  `interp45_indivisible_revokes_full_act`、`art541_unexercised_none_is_unexercised`、`art542_revoked_act_void_ab_initio`。
+  `interp45_indivisible_revokes_full_act`、`art541_missing_known_day_within_five_years_undetermined`、
+  `art541_unexercised_none_is_unexercised`、`art542_revoked_act_void_ab_initio`、
+  `art542_effect_scope`、`art542_unrevoked_collusion`、`art542_collusion_controls`、`revocation_source_locations`。
 -/
 
 namespace CnLaw.Semantics.CreditorRevocation
@@ -37,7 +41,7 @@ namespace CnLaw.Semantics.CreditorRevocation
 open CnLaw CnLaw.LawSource CnLaw.LegalModel
 
 /-- 《民法典》第 538 条：无偿处分型行为类别。 -/
-@[legal_model] inductive GratuitousAct where
+@[legal_model, legal_action] inductive GratuitousAct where
   | waiveClaim
   | waiveSecurity
   | gratuitousTransfer
@@ -45,7 +49,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   deriving Repr, DecidableEq
 
 /-- 《民法典》第 539 条：有偿处分型或为他人提供担保行为类别。 -/
-@[legal_model] inductive OnerousAct where
+@[legal_model, legal_action] inductive OnerousAct where
   | lowPriceTransfer (price marketPrice : Nat)
   | highPriceAcquisition (price marketPrice : Nat)
   | guaranteeForOther
@@ -64,7 +68,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   decide (0 < marketPrice ∧ marketPrice * 130 < price * 100)
 
 /-- 《民法典》第 538–539 条及《合同编通则解释》第 42 条撤销权成立要件输入。 -/
-@[legal_model] inductive RevocationBasis where
+@[legal_model, legal_non_action] inductive RevocationBasis where
   | gratuitous (act : GratuitousAct) (impairsClaim : Bool)
   | onerous (act : OnerousAct) (impairsClaim : Bool)
       (counterpartyKnewOrOught : Bool) (relatedParty : Bool)
@@ -98,12 +102,15 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   deriving Repr, DecidableEq
 
 /-- 第 541 条除斥期间评估结果。 -/
-@[legal_model] inductive RevocationPeriodStatus where
+@[legal_model, legal_non_action] inductive RevocationPeriodStatus where
   | undetermined
   | unexercised
   | extinguished
   | timely
   deriving Repr, DecidableEq
+
+attribute [legal_auxiliary "日期未明或先后矛盾，无法判断期间的技术状态"]
+  RevocationPeriodStatus.undetermined
 
 /-- 《民法典》第 541 条：
 “撤销权自债权人知道或者应当知道撤销事由之日起一年内行使。自债务人的行为发生之日起五年内没有行使撤销权的，该撤销权消灭。”
@@ -136,47 +143,112 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   if subjectDivisible then min claimAmount actValue else actValue
 
 /-- 《民法典》第 542 条：
-“债务人影响债权人的债权实现的行为被撤销的，自始没有法律约束力。” -/
-@[legal_model] def isBindingAfterRevocation (revoked : Bool) : Bool :=
-  !revoked
+“债务人影响债权人的债权实现的行为被撤销的，自始没有法律约束力。”
+已撤销时返回 `some false`。未撤销时本条不判断行为的约束力。 -/
+@[legal_model] def isBindingAfterRevocation (revoked : Bool) : Option Bool :=
+  if revoked then some false else none
 
 @[legal_source] def art538Source : SourceText where
-  provision := ⟨.registered "cn_03_001", "2021-01-01", ⟨538, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 538, "1"⟩
   quotation := "债务人以放弃其债权、放弃债权担保、无偿转让财产等方式无偿处分财产权益，或者恶意延长其到期债权的履行期限，影响债权人的债权实现的，债权人可以请求人民法院撤销债务人的行为。"
 
 @[legal_source] def art539Source : SourceText where
-  provision := ⟨.registered "cn_03_001", "2021-01-01", ⟨539, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 539, "1"⟩
   quotation := "债务人以明显不合理的低价转让财产、以明显不合理的高价受让他人财产或者为他人的债务提供担保，影响债权人的债权实现，债务人的相对人知道或者应当知道该情形的，债权人可以请求人民法院撤销债务人的行为。"
 
-@[legal_source] def interp42Source : SourceText where
-  provision := ⟨.pending "spc_contract_general_interp_2023" "最高人民法院关于适用《中华人民共和国民法典》合同编通则若干问题的解释", "2023-12-05", ⟨42, 0⟩, "2-3"⟩
-  quotation := "转让价格未达到交易时交易地的市场交易价或者指导价百分之七十的，一般可以认定为“明显不合理的低价”；受让价格高于交易时交易地的市场交易价或者指导价百分之三十的，一般可以认定为“明显不合理的高价”。债务人与相对人存在亲属关系、关联关系的，不受前款规定的百分之七十、百分之三十的限制。"
+@[legal_source] def interp42p2Source : SourceText where
+  provision := ⟨.registered "civil_code_contract_general_interp", "2023-05-23", .ordinary 42, "2"⟩
+  quotation := "转让价格未达到交易时交易地的市场交易价或者指导价百分之七十的，一般可以认定为“明显不合理的低价”；受让价格高于交易时交易地的市场交易价或者指导价百分之三十的，一般可以认定为“明显不合理的高价”。"
+
+@[legal_source] def interp42p3Source : SourceText where
+  provision := ⟨.registered "civil_code_contract_general_interp", "2023-05-23", .ordinary 42, "3"⟩
+  quotation := "债务人与相对人存在亲属关系、关联关系的，不受前款规定的百分之七十、百分之三十的限制。"
 
 @[legal_source] def art540Source : SourceText where
-  provision := ⟨.registered "cn_03_001", "2021-01-01", ⟨540, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 540, "1"⟩
   quotation := "撤销权的行使范围以债权人的债权为限。债权人行使撤销权的必要费用，由债务人负担。"
 
 @[legal_source] def interp45Source : SourceText where
-  provision := ⟨.pending "spc_contract_general_interp_2023" "最高人民法院关于适用《中华人民共和国民法典》合同编通则若干问题的解释", "2023-12-05", ⟨45, 0⟩, "1"⟩
+  provision := ⟨.registered "civil_code_contract_general_interp", "2023-05-23", .ordinary 45, "1"⟩
   quotation := "在债权人撤销权诉讼中，被撤销行为的标的可分，当事人主张在受影响的债权范围内撤销债务人的行为的，人民法院应予支持；被撤销行为的标的不可分，债权人主张将债务人的行为全部撤销的，人民法院应予支持。"
 
 @[legal_source] def art541Source : SourceText where
-  provision := ⟨.registered "cn_03_001", "2021-01-01", ⟨541, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 541, "1"⟩
   quotation := "撤销权自债权人知道或者应当知道撤销事由之日起一年内行使。自债务人的行为发生之日起五年内没有行使撤销权的，该撤销权消灭。"
 
 @[legal_source] def art542Source : SourceText where
-  provision := ⟨.registered "cn_03_001", "2021-01-01", ⟨542, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 542, "1"⟩
   quotation := "债务人影响债权人的债权实现的行为被撤销的，自始没有法律约束力。"
 
+/-! 第 538、539 条分别列举的行为与成立要件。
+有价格或判断参数的值是具体适用例，价格单位相同，其他数额仍由原要件函数判断。 -/
+
+open CnLaw.Semantics.Shared.ActionVocabulary
+
+@[legal_model] def gratuitousActs : LegalModel (List GratuitousAct) :=
+  ⟨.literal art538Source "第 538 条举出四种影响债权实现的行为。"
+    "无偿处分还可能有其他方式。此表只列明文例子和恶意延期。",
+    [.waiveClaim, .waiveSecurity, .gratuitousTransfer, .maliciousExtensionOfDueClaim]⟩
+
+@[legal_model] def gratuitousActMapping : EnumerationMapping gratuitousActs :=
+  .ofAtoms [("放弃其债权", .waiveClaim), ("放弃债权担保", .waiveSecurity),
+    ("无偿转让财产", .gratuitousTransfer), ("恶意延长其到期债权的履行期限", .maliciousExtensionOfDueClaim)]
+
+@[legal_model] def gratuitousActionConcepts : LegalModel (GratuitousAct → List Action) :=
+  ⟨.literal art538Source "延期归入延长，放弃和无偿转让归入一般行为。"
+    "具体标的、无偿性和恶意均由本条的行为类型保留。",
+   fun
+    | .maliciousExtensionOfDueClaim => [.extend]
+    | .waiveClaim | .waiveSecurity | .gratuitousTransfer => [.conduct]⟩
+
+@[legal_model] def onerousActs : LegalModel (List OnerousAct) :=
+  ⟨.literal art539Source "低价转让、高价受让和为他人提供担保是三种行为。"
+    "市场价取 100，转让价 69、受让价 131 各举一例。是否影响债权实现及相对人知情另查。"
+    [.authoritative interp42p2Source "第一例低于市场价的 70%，第二例高于市场价的 130%。"],
+    [.lowPriceTransfer 69 100, .highPriceAcquisition 131 100, .guaranteeForOther]⟩
+
+@[legal_model] def onerousActMapping : EnumerationMapping onerousActs :=
+  .ofAtoms [("以明显不合理的低价转让财产", .lowPriceTransfer 69 100),
+    ("以明显不合理的高价受让他人财产", .highPriceAcquisition 131 100),
+    ("为他人的债务提供担保", .guaranteeForOther)]
+
+@[legal_model] def onerousActionConcepts : LegalModel (OnerousAct → List Action) :=
+  ⟨.literal art539Source "担保归入担保，转让和受让归入一般行为。"
+    "行为的方向、价格与担保对象由本条的行为类型保留。"
+    [.related art538Source "与第 538 条的放弃债权担保区分，给他人提供担保须适用第 539 条知情要件。"],
+   fun
+    | .guaranteeForOther => [.guarantee]
+    | .lowPriceTransfer .. | .highPriceAcquisition .. => [.conduct]⟩
+
+@[legal_model] def revocationGrounds : LegalModel (List RevocationBasis) :=
+  ⟨{ source := art538Source, methods := [.literal, .systematic]
+     conclusion := "分别以放弃债权和为他人担保举例，两例均已影响债权实现，担保例相对人知情。"
+     scopeNote := "担保例不涉及价格，关联关系和特别价格认定均取否。成立要件不等于法院已撤销。"
+     supporting := [.related art539Source "担保及相对人知道或应当知道的要件。"] },
+    [.gratuitous .waiveClaim true, .onerous .guaranteeForOther true true false false]⟩
+
+@[legal_model] def revocationGroundMapping : EnumerationMapping revocationGrounds :=
+  .ofAtoms [("放弃其债权", .gratuitous .waiveClaim true),
+    ("为他人的债务提供担保", .onerous .guaranteeForOther true true false false)]
+
+@[legal_model] def periodStates : LegalModel (List RevocationPeriodStatus) :=
+  ⟨.literal art541Source "按是否行使、是否在期内区分未行使、及时行使、权利消灭。"
+    "未行使只记录欠缺行使行为。日期不明或次序异常时的待核状态另列。",
+    [.unexercised, .timely, .extinguished]⟩
+
+@[legal_model] def periodStateMapping : EnumerationMapping periodStates :=
+  .ofAtoms [("没有行使撤销权", .unexercised), ("一年内行使", .timely),
+    ("该撤销权消灭", .extinguished)]
+
 @[legal_model] def lowPriceThresholdModel : LegalModel (Nat → Nat → Bool) :=
-  ⟨{ source := interp42Source, methods := [.literal]
+  ⟨{ source := interp42p2Source, methods := [.literal]
      conclusion := "转让价格未达到市场交易价或指导价 70%（精确整数交叉乘法，市场价为 0 时 fail-closed 为 false）认定为明显不合理的低价。"
      scopeNote := "限解释第 42 条第 2 款前段 70% 价格阈值计算。"
      externalFacts := ["交易价格与交易时交易地市场交易价或指导价。"] },
     isUnreasonablyLowPrice⟩
 
 @[legal_model] def highPriceThresholdModel : LegalModel (Nat → Nat → Bool) :=
-  ⟨{ source := interp42Source, methods := [.literal]
+  ⟨{ source := interp42p2Source, methods := [.literal]
      conclusion := "受让价格高于市场交易价或指导价 30%（精确整数交叉乘法，市场价为 0 时 fail-closed 为 false）认定为明显不合理的高价。"
      scopeNote := "限解释第 42 条第 2 款后段 130% 价格阈值计算。"
      externalFacts := ["受让价格与交易时交易地市场交易价或指导价。"] },
@@ -187,7 +259,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
      conclusion := "无偿处分型以影响债权实现为要件；有偿处分型须另具相对人知道或应当知道及明显不合理价格（70%/130%交叉乘法或亲属/关联关系个案认定）或担保要件。"
      scopeNote := "仅限第 538–539 条及解释第 42 条实体成立要件，不含互易、以物抵债等第 43 条扩展情形。"
      supporting := [⟨art539Source, .relatedProvision, "有偿处分型与担保型撤销权要件。"⟩,
-       ⟨interp42Source, .authoritativeInterpretation, "70%/130% 明显不合理价格标准及亲属关联例外。"⟩]
+       ⟨interp42p3Source, .authoritativeInterpretation, "亲属关系或关联关系不受比例限制。"⟩,
+       ⟨interp42p2Source, .authoritativeInterpretation, "明显不合理价格的一般判断标准。"⟩]
      externalFacts := ["是否影响债权实现、市场交易价或指导价、相对人主观状态、是否存在亲属或关联关系。"] },
     hasSubstantiveRevocationRight⟩
 
@@ -207,10 +280,10 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
      externalFacts := ["债权额、被撤销行为标的额、标的是否可分。"] },
     revocableAmount⟩
 
-@[legal_model] def bindingAfterRevocationModel : LegalModel (Bool → Bool) :=
+@[legal_model] def bindingAfterRevocationModel : LegalModel (Bool → Option Bool) :=
   ⟨{ source := art542Source, methods := [.literal]
      conclusion := "债务人行为被撤销的自始没有法律约束力。"
-     scopeNote := "限第 542 条撤销后的溯及效力，不含返还财产或折价补偿执行规则。"
+     scopeNote := "未撤销时不作效力判断。其他无效事由、返还财产或折价补偿另查。"
      externalFacts := ["撤销权诉讼是否已生效撤销该行为。"] },
     isBindingAfterRevocation⟩
 
@@ -298,9 +371,52 @@ theorem art541_unexercised_none_is_unexercised (a k : Option Nat) :
     evaluateRevocationPeriod ⟨a, k, none⟩ = .unexercised := by
   rfl
 
-/-- 规格定理：第 542 条行为被撤销后自始没有法律约束力。 -/
+/-- 第 542 条只给出被撤销后的法律效果。 -/
 theorem art542_revoked_act_void_ab_initio :
-    isBindingAfterRevocation true = false ∧ isBindingAfterRevocation false = true := by
-  decide
+    bindingAfterRevocationModel.expected true = some false := by
+  decide +kernel
+
+/-- 穷尽入口的返回值。对未撤销的行为保留其他效力判断。 -/
+theorem art542_effect_scope (revoked binding : Bool) :
+    (bindingAfterRevocationModel.expected revoked = some binding ↔
+      revoked = true ∧ binding = false) ∧
+    (bindingAfterRevocationModel.expected revoked = none ↔ revoked = false) := by
+  cases revoked <;> cases binding <;> decide +kernel
+
+open CnLaw.Organization CnLaw.Semantics.CivilCommercial.InvalidConsequences in
+/-- 即使未被撤销，恶意串通损害他人合法权益仍可经第 154、155 条推出自始无约束力。 -/
+theorem art542_unrevoked_collusion (f : MaliciousCollusionFacts)
+    (hc : f.maliciousCollusion = .established) (hh : f.harmsOthersLawfulRights = .established) :
+    bindingAfterRevocationModel.expected false = none ∧
+    art155NoBindingForce.expected
+      ⟨(art154MaliciousCollusion.expected f).or .negated⟩ = .established := by
+  refine ⟨by decide +kernel, ?_⟩
+  rw [art155_no_binding_force_exact, (art154_malicious_collusion_iff f).mpr ⟨hc, hh⟩]
+  rfl
+
+open CnLaw.Semantics.CivilCommercial.InvalidConsequences in
+/-- 同为未撤销，保持串通已查明，只改变是否损害他人合法权益。 -/
+theorem art542_collusion_controls :
+    bindingAfterRevocationModel.expected false = none ∧
+    art154MaliciousCollusion.expected ⟨.established, .established⟩ = .established ∧
+    art154MaliciousCollusion.expected ⟨.established, .undetermined⟩ = .undetermined ∧
+    art154MaliciousCollusion.expected ⟨.established, .negated⟩ = .negated := by
+  decide +kernel
+
+/-- 定位实际规则及其解释依据。第 42 条的价格标准和亲属、关联例外分属不同款。 -/
+theorem revocation_source_locations :
+    ([substantiveRevocationModel.reading.source] ++ substantiveRevocationModel.supporting ++
+      [revocableAmountModel.reading.source] ++ revocableAmountModel.supporting ++
+      [revocationPeriodModel.reading.source, bindingAfterRevocationModel.reading.source]).map
+        (·.provision) =
+    [⟨.registered "cn_03_001", "2020-05-28", .ordinary 538, "1"⟩,
+     ⟨.registered "cn_03_001", "2020-05-28", .ordinary 539, "1"⟩,
+     ⟨.registered "civil_code_contract_general_interp", "2023-05-23", .ordinary 42, "3"⟩,
+     ⟨.registered "civil_code_contract_general_interp", "2023-05-23", .ordinary 42, "2"⟩,
+     ⟨.registered "cn_03_001", "2020-05-28", .ordinary 540, "1"⟩,
+     ⟨.registered "civil_code_contract_general_interp", "2023-05-23", .ordinary 45, "1"⟩,
+     ⟨.registered "cn_03_001", "2020-05-28", .ordinary 541, "1"⟩,
+     ⟨.registered "cn_03_001", "2020-05-28", .ordinary 542, "1"⟩] := by
+  decide +kernel
 
 end CnLaw.Semantics.CreditorRevocation
