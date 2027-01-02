@@ -17,7 +17,7 @@ Article 37 of the Community Corrections Law provides: 社区矫正机构可以�
 
 ## Examples and boundaries
 
-- Four-way and two-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Four-way and two-way conjunctions: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
