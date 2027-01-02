@@ -16,7 +16,7 @@ Article 61 of the Criminal Law provides: when deciding the penalty for an offend
 
 ## Examples and boundaries
 
-- Four-way conjunction: any factor negated → negated; an undetermined factor → undetermined; all established → established.
+- Four-way conjunction: any factor negated → negated; with no factor negated, an undetermined factor → undetermined; all established → established.
 
 ## Questions for legal review
 
