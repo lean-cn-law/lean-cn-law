@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Interpretation
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
@@ -46,7 +47,7 @@ private theorem not_eq_established_iff (a : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def judicialDocumentKinds : LegalModel (List JudicialDocumentKind) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 20 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 20) "1"
        "办案机关需要外国协助送达传票、通知书、起诉书、判决书和其他司法文书的，应当制作刑事司法协助请求书并附相关材料，经所属主管机关审核同意后，由对外联系机关及时向外国提出请求。"
      methods := [.literal]
      conclusion := "协助送达文书范围包括传票、通知书、起诉书、判决书和其他司法文书五类，向外国请求须经办案机关制作、所属主管机关审核同意、对外联系机关提出。"
@@ -99,7 +100,7 @@ theorem art20_outbound_service_iff (f : Art20OutboundServiceFacts)
   deriving DecidableEq, Repr
 
 @[legal_model] def serviceRequestFields : LegalModel (List ServiceRequestField) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 21 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 21) "1"
        "向外国请求送达文书的,请求书应当载明受送达人的姓名或者名称、送达的地址以及需要告知受送达人的相关权利和义务。"
      methods := [.literal]
      conclusion := "向外国请求送达文书的请求书须完整载明受送达人姓名或名称、送达地址及需告知的权利义务三项。"
@@ -134,7 +135,7 @@ theorem art21_service_content_iff (hasField : ServiceRequestField → FactStatus
 /-- 第 23 条：外国向中华人民共和国请求送达文书的三项法定载明事项。 -/
 @[legal_model] def art23InboundServiceContent :
     LegalModel ((ServiceRequestField → FactStatus) → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 23 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 23) "1"
        "外国向中华人民共和国请求送达文书的,请求书应当载明受送达人的姓名或者名称、送达的地址以及需要告知受送达人的相关权利和义务。"
      methods := [.literal]
      conclusion := "外国向我国请求送达文书同样须完整载明受送达人姓名或名称、送达地址及需告知的权利义务三项。"
@@ -175,7 +176,7 @@ theorem art23_inbound_service_content_iff (hasField : ServiceRequestField → Fa
   deriving DecidableEq, Repr
 
 @[legal_model] def art22DefaultSummonsCutoff : LegalModel (Ymd → Option Ymd) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 22 "2"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 22) "2"
        "请求协助送达出庭传票的,应当按照有关条约规定的期限提出。没有条约或者条约没有规定的，应当至迟在开庭前三个月提出。"
      methods := [.literal]
      conclusion := "无条约或条约未规定期限时，出庭传票最迟提交日为开庭日前推三个公历月的对应日（无对应日时截断至目标月最后一日）。"
@@ -184,12 +185,12 @@ theorem art23_inbound_service_content_iff (hasField : ServiceRequestField → Fa
    fun hearingDate => hearingDate.subMonthsClamped? 3⟩
 
 @[legal_model] def art22EvaluateInboundService : LegalModel (Art22InboundServiceFacts → Art22Outcome) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 22 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 22) "1"
        "外国可以请求中华人民共和国协助送达传票、通知书、起诉书、判决书和其他司法文书。中华人民共和国协助送达司法文书,不代表对外国司法文书法律效力的承认。"
      supporting := [
        ⟨art22DefaultSummonsCutoff.reading.source, .relatedProvision,
          "第2款规定出庭传票条约期限优先、无规定时至迟开庭前三个月提出。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 22 "3"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 22) "3"
          "对于要求中华人民共和国公民接受讯问或者作为被告人出庭的传票,中华人民共和国不负有协助送达的义务。",
          .relatedProvision, "第3款规定涉及中国公民接受讯问或作为被告人出庭传票时不负协助送达义务。"⟩]
      methods := [.literal]
@@ -277,7 +278,7 @@ theorem art22_evaluate_inbound_service_complete_iff (f : Art22InboundServiceFact
   signedReceiptOrProofAttached : FactStatus
 
 @[legal_model] def art24ServiceReportCompliant : LegalModel (Art24ServiceReportFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 24 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 24) "1"
        "负责执行协助送达文书的人民法院或者其他办案机关,应当及时将执行结果通过所属主管机关告知对外联系机关，由对外联系机关告知请求国。除无法送达的情形外，应当附有受送达人签收的送达回执或者其他证明文件。"
      methods := [.literal]
      conclusion := "送达结果须经所属主管机关转对外联系机关再告知请求国；除确认无法送达外，必须附有受送达人签收的送达回执或其他证明文件。"
@@ -319,18 +320,18 @@ theorem art24_receipt_exception_iff (f : Art24ServiceReportFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def investigationMatters : LegalModel (List InvestigationMatter) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 25 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1"
        "办案机关需要外国就下列事项协助调查取证的,应当制作刑事司法协助请求书并附相关材料,经所属主管机关审核同意后，由对外联系机关及时向外国提出请求："
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 25 "1.1" "（一）查找、辨认有关人员;", .relatedProvision, "第1项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 25 "1.2" "（二）查询、核实涉案财物、金融账户信息;", .relatedProvision, "第2项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 25 "1.3" "（三）获取并提供有关人员的证言或者陈述;", .relatedProvision, "第3项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 25 "1.4" "（四）获取并提供有关文件、记录、电子数据和物品;", .relatedProvision, "第4项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 25 "1.5" "（五）获取并提供鉴定意见;", .relatedProvision, "第5项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 25 "1.6" "（六）勘验或者检查场所、物品、人身、尸体;", .relatedProvision, "第6项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 25 "1.7" "（七）搜查人身、物品、住所和其他有关场所;", .relatedProvision, "第7项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 25 "1.8" "（八）其他事项。", .relatedProvision, "第8项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 25 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.1" "（一）查找、辨认有关人员;", .relatedProvision, "第1项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.2" "（二）查询、核实涉案财物、金融账户信息;", .relatedProvision, "第2项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.3" "（三）获取并提供有关人员的证言或者陈述;", .relatedProvision, "第3项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.4" "（四）获取并提供有关文件、记录、电子数据和物品;", .relatedProvision, "第4项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.5" "（五）获取并提供鉴定意见;", .relatedProvision, "第5项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.6" "（六）勘验或者检查场所、物品、人身、尸体;", .relatedProvision, "第6项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.7" "（七）搜查人身、物品、住所和其他有关场所;", .relatedProvision, "第7项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.8" "（八）其他事项。", .relatedProvision, "第8项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "2"
          "请求外国协助调查取证时,办案机关可以同时请求在执行请求时派员到场。", .relatedProvision,
          "第2款同时请求派员到场的权限。"⟩]
      methods := [.literal]
@@ -383,18 +384,18 @@ theorem art25_investigation_iff (m : InvestigationMatter) (p a s : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def investigationContentItems : LegalModel (List InvestigationContentItem) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 26 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1"
        "向外国请求调查取证的,请求书及所附材料应当根据需要载明下列事项:"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 26 "1.1" "（一）被调查人的姓名、性别、住址、身份信息、联系方式和有助于确认被调查人的其他资料;", .relatedProvision, "第1项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 26 "1.2" "（二）需要向被调查人提问的问题;", .relatedProvision, "第2项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 26 "1.3" "（三）需要查找、辨认人员的姓名、性别、住址、身份信息、联系方式、外表和行为特征以及有助于查找、辨认的其他资料;", .relatedProvision, "第3项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 26 "1.4" "（四）需要查询、核实的涉案财物的权属、地点、特性、外形和数量等具体信息，需要查询、核实的金融账户相关信息;", .relatedProvision, "第4项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 26 "1.5" "（五）需要获取的有关文件、记录、电子数据和物品的持有人、地点、特性、外形和数量等具体信息;", .relatedProvision, "第5项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 26 "1.6" "（六）需要鉴定的对象的具体信息;", .relatedProvision, "第6项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 26 "1.7" "（七）需要勘验或者检查的场所、物品等的具体信息;", .relatedProvision, "第7项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 26 "1.8" "（八）需要搜查的对象的具体信息;", .relatedProvision, "第8项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 26 "1.9" "（九）有助于执行请求的其他材料。", .relatedProvision, "第9项。"⟩]
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.1" "（一）被调查人的姓名、性别、住址、身份信息、联系方式和有助于确认被调查人的其他资料;", .relatedProvision, "第1项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.2" "（二）需要向被调查人提问的问题;", .relatedProvision, "第2项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.3" "（三）需要查找、辨认人员的姓名、性别、住址、身份信息、联系方式、外表和行为特征以及有助于查找、辨认的其他资料;", .relatedProvision, "第3项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.4" "（四）需要查询、核实的涉案财物的权属、地点、特性、外形和数量等具体信息，需要查询、核实的金融账户相关信息;", .relatedProvision, "第4项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.5" "（五）需要获取的有关文件、记录、电子数据和物品的持有人、地点、特性、外形和数量等具体信息;", .relatedProvision, "第5项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.6" "（六）需要鉴定的对象的具体信息;", .relatedProvision, "第6项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.7" "（七）需要勘验或者检查的场所、物品等的具体信息;", .relatedProvision, "第7项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.8" "（八）需要搜查的对象的具体信息;", .relatedProvision, "第8项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.9" "（九）有助于执行请求的其他材料。", .relatedProvision, "第9项。"⟩]
      methods := [.literal]
      conclusion := "调查取证请求书及所附材料须按“根据需要”原则载明适用事项：凡属本案实际需要之项均须载明。"
      scopeNote := "仅对本案确定需要的事项要求载明，不需要的事项不强加义务。" },
@@ -447,7 +448,7 @@ theorem art26_needed_content_iff (needed included : InvestigationContentItem →
 /-- 第 27 条：被请求国要求归还证据材料或物品的，办案机关应当尽快通过对外联系机关归还。 -/
 @[legal_model] def art27ReturnDutyCompliant :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 27 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 27) "1"
        "被请求国要求归还其提供的证据材料或者物品的,办案机关应当尽快通过对外联系机关归还。"
      methods := [.literal]
      conclusion := "被请求国要求归还时，办案机关负有尽快经对外联系机关归还的义务；未要求归还时不触发本条归还义务。"
@@ -468,10 +469,10 @@ theorem art27_return_duty_iff (req ret : FactStatus) :
 @[legal_model] def art28InboundInvestigationValid :
     LegalModel (Option InvestigationMatter → (InvestigationContentItem → FactStatus) →
       (InvestigationContentItem → FactStatus) → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 28 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 28) "1"
        "外国可以请求中华人民共和国就本法第二十五条第一款规定的事项协助调查取证。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 28 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 28) "2"
          "外国向中华人民共和国请求调查取证的,请求书及所附材料应当根据需要载明本法第二十六条规定的事项。",
          .relatedProvision, "第2款转致第26条根据需要载明事项。"⟩]
      methods := [.literal]
@@ -499,7 +500,7 @@ theorem art28_inbound_investigation_iff (m : InvestigationMatter)
 
 @[legal_model] def art29ForeignPresenceCompliant :
     LegalModel (Art29ForeignPresenceFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 29 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 29) "1"
        "外国向中华人民共和国请求调查取证时,可以同时请求在执行请求时派员到场。经同意到场的人员应当遵守中华人民共和国法律,服从主管机关和办案机关的安排。"
      methods := [.literal]
      conclusion := "外方人员须经同意方可到场，且到场后须同时遵守中国法律并服从主管机关和办案机关安排。"
@@ -517,7 +518,7 @@ theorem art29_foreign_presence_iff (f : Art29ForeignPresenceFacts) :
 /-- 第 30 条：办案机关要求请求国保证归还证据材料或物品的，请求国作出保证后可以提供。 -/
 @[legal_model] def art30ProvisionWithReturnAssurance :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 30 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 30) "1"
        "办案机关要求请求国保证归还其提供的证据材料或者物品,请求国作出保证的,可以提供。"
      methods := [.literal]
      conclusion := "办案机关要求归还保证的，须请求国作出归还保证后方可依本条提供；未要求保证时不受该前置条件约束。"
@@ -543,7 +544,7 @@ theorem art30_return_assurance_iff (req assured : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def witnessTestimonyModes : LegalModel (List WitnessTestimonyMode) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 31 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 31) "1"
        "办案机关需要外国协助安排证人、鉴定人来中华人民共和国作证或者通过视频、音频作证,或者协助调查的，应当制作刑事司法协助请求书并附相关材料,经所属主管机关审核同意后，由对外联系机关及时向外国提出请求。"
      methods := [.literal]
      conclusion := "安排证人、鉴定人协助涵盖入境/出境当面作证、视频音频作证与协助调查三种方式，向外请求须经制作、审核同意与对外联系机关提出。"
@@ -585,15 +586,15 @@ theorem art31_outbound_witness_iff (m : WitnessTestimonyMode) (p a s : FactStatu
   deriving DecidableEq, Repr
 
 @[legal_model] def witnessContentItems : LegalModel (List WitnessContentItem) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 32 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1"
        "向外国请求安排证人、鉴定人作证或者协助调查的,请求书及所附材料应当根据需要载明下列事项："
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 32 "1.1" "（一）证人、鉴定人的姓名、性别、住址、身份信息、联系方式和有助于确认证人、鉴定人的其他资料;", .relatedProvision, "第1项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 32 "1.2" "（二）作证或者协助调查的目的、必要性、时间和地点等;", .relatedProvision, "第2项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 32 "1.3" "（三）证人、鉴定人的权利和义务;", .relatedProvision, "第3项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 32 "1.4" "（四）对证人、鉴定人的保护措施;", .relatedProvision, "第4项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 32 "1.5" "（五）对证人、鉴定人的补助;", .relatedProvision, "第5项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 32 "1.6" "（六）有助于执行请求的其他材料。", .relatedProvision, "第6项。"⟩]
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1.1" "（一）证人、鉴定人的姓名、性别、住址、身份信息、联系方式和有助于确认证人、鉴定人的其他资料;", .relatedProvision, "第1项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1.2" "（二）作证或者协助调查的目的、必要性、时间和地点等;", .relatedProvision, "第2项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1.3" "（三）证人、鉴定人的权利和义务;", .relatedProvision, "第3项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1.4" "（四）对证人、鉴定人的保护措施;", .relatedProvision, "第4项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1.5" "（五）对证人、鉴定人的补助;", .relatedProvision, "第5项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1.6" "（六）有助于执行请求的其他材料。", .relatedProvision, "第6项。"⟩]
      methods := [.literal]
      conclusion := "按“根据需要”原则核验证人、鉴定人请求书六项载明内容。"
      scopeNote := "第36条第2款转致同一六项清单适用于外国向我国请求。" },
@@ -639,7 +640,7 @@ theorem art32_witness_content_iff (needed included : WitnessContentItem → Fact
 
 /-- 第 34 条：对来中华人民共和国作证或者协助调查的证人、鉴定人，办案机关应当依法给予补助。 -/
 @[legal_model] def art34AllowanceRequired : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 34 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 34) "1"
        "对来中华人民共和国作证或者协助调查的证人、鉴定人，办案机关应当依法给予补助。"
      methods := [.literal]
      conclusion := "凡来华作证或协助调查的证人、鉴定人，办案机关依法负有给予补助的强制义务。"
@@ -665,10 +666,10 @@ theorem art34_allowance_iff (came granted : FactStatus) :
 
 @[legal_model] def art35InboundDetaineeTransfer :
     LegalModel (Art35InboundDetaineeFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 35 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 35) "1"
        "来中华人民共和国作证或者协助调查的人员系在押人员的,由对外联系机关会同主管机关与被请求国就移交在押人员的相关事项事先达成协议。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 35 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 35) "2"
          "主管机关和办案机关应当遵守协议内容,依法对被移交的人员予以羁押,并在作证或者协助调查结束后及时将其送回被请求国。",
          .relatedProvision, "第2款遵守协议、依法羁押与及时送回义务。"⟩]
      methods := [.literal]
@@ -712,13 +713,13 @@ theorem art35_inbound_detainee_complete_iff (f : Art35InboundDetaineeFacts) :
 
 @[legal_model] def art36InboundWitnessRequestValid :
     LegalModel (Art36InboundWitnessRequestFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 36 "3"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 36) "3"
        "请求国应当就本法第三十三条第一款规定的内容作出书面保证。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 36 "1"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 36) "1"
          "外国可以请求中华人民共和国协助安排证人、鉴定人赴外国作证或者通过视频、音频作证，或者协助调查。",
          .relatedProvision, "第1款外国请求安排证人、鉴定人范围。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 36 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 36) "2"
          "外国向中华人民共和国请求安排证人、鉴定人作证或者协助调查的,请求书及所附材料应当根据需要载明本法第三十二条规定的事项。",
          .relatedProvision, "第2款转致第32条载明事项。"⟩]
      methods := [.literal]
@@ -766,10 +767,10 @@ theorem art36_inbound_witness_request_complete_iff (f : Art36InboundWitnessReque
 
 @[legal_model] def art37WitnessExecution :
     LegalModel (Art37WitnessExecutionFacts → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 37 "2"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 37) "2"
        "安排证人、鉴定人通过视频、音频作证的,主管机关或者办案机关应当派员到场,发现有损害中华人民共和国的主权、安全和社会公共利益以及违反中华人民共和国法律的基本原则的情形的,应当及时制止。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 37 "1"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 37) "1"
          "证人、鉴定人书面同意作证或者协助调查的,办案机关应当及时将证人、鉴定人的意愿、要求和条件通过所属主管机关通知对外联系机关,由对外联系机关通知请求国。",
          .relatedProvision, "第1款证人书面同意后的逐级通报义务。"⟩]
      methods := [.literal]
@@ -868,10 +869,10 @@ theorem art37_witness_execution_complete_iff (f : Art37WitnessExecutionFacts) :
   candidates : List (Interpretation.Candidate (Option Nat))
 
 @[legal_model] def art38OutboundDetaineeModel : LegalModel (Art38OutboundDetaineeFacts → Art38Outcome) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 38 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 38) "1"
        "外国请求移交在押人员出国作证或者协助调查，并保证在作证或者协助调查结束后及时将在押人员送回的,对外联系机关应当征求主管机关和在押人员的意见。主管机关和在押人员均同意出国作证或者协助调查的,由对外联系机关会同主管机关与请求国就移交在押人员的相关事项事先达成协议。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 38 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 38) "2"
          "在押人员在外国被羁押的期限，应当折抵其在中华人民共和国被判处的刑期。",
          .relatedProvision, "第2款在外国羁押期限折抵我国判处刑期。"⟩]
      methods := [.literal, .systematic]
@@ -1156,5 +1157,1034 @@ theorem art38_transfer_authorized_negated_iff (f : Art38OutboundDetaineeFacts) :
       f.detaineeConsents = .negated ∨
       f.priorAgreementReached = .negated := by
   simp [art38OutboundDetaineeModel, FactStatus.all, FactStatus.and_eq_negated_iff]
+
+
+/-! ## 第 33 条：来华作证或协助调查证人、鉴定人离境前安全保障及十五日期限失效 -/
+
+/-- 第 33 条第 1 款安全保障输入。 -/
+@[legal_model] structure Art33SafeConductFacts where
+  witnessOrExpertEnteredForAssistance : FactStatus
+  beforeDeparture : FactStatus
+  postEntryUnlawfulOrCriminalCompulsoryMeasure : FactStatus
+  deriving DecidableEq, Repr
+
+/-- 第 33 条第 1 款双分量输出：
+- `immuneFromPreEntryProsecution`：入境前实施的犯罪不受追诉；
+- `personalFreedomProtected`：除因入境后实施违法犯罪被采取强制措施外，人身自由不受限制。 -/
+@[legal_model] structure Art33SafeConductOutcome where
+  immuneFromPreEntryProsecution : FactStatus
+  personalFreedomProtected : FactStatus
+  deriving DecidableEq, Repr
+
+@[legal_model] def art33SafeConductEvaluate (f : Art33SafeConductFacts) : Art33SafeConductOutcome :=
+  let active := f.witnessOrExpertEnteredForAssistance.and f.beforeDeparture
+  { immuneFromPreEntryProsecution := active
+    personalFreedomProtected := active.and f.postEntryUnlawfulOrCriminalCompulsoryMeasure.not }
+
+@[legal_model] def art33Para1Model : LegalModel (Art33SafeConductFacts → Art33SafeConductOutcome) :=
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 33) "1"
+       "来中华人民共和国作证或者协助调查的证人、鉴定人在离境前，其入境前实施的犯罪不受追诉；除因入境后实施违法犯罪而被采取强制措施的以外，其人身自由不受限制。"
+     methods := [.literal]
+     conclusion := "来华作证或协助调查的证人、鉴定人在离境前对入境前犯罪不受追诉，且除因入境后实施违法犯罪被采取强制措施外人身自由不受限制。"
+     scopeNote := "失效界线另依第33条第2款（条约期限或通知无须继续停留后十五日及不可抗力/特殊原因例外）判定。" },
+   art33SafeConductEvaluate⟩
+
+theorem art33_para1_safe_conduct_iff (f : Art33SafeConductFacts) :
+    ((art33SafeConductEvaluate f).immuneFromPreEntryProsecution = .established ↔
+      f.witnessOrExpertEnteredForAssistance = .established ∧ f.beforeDeparture = .established) ∧
+    ((art33SafeConductEvaluate f).personalFreedomProtected = .established ↔
+      f.witnessOrExpertEnteredForAssistance = .established ∧ f.beforeDeparture = .established ∧
+      f.postEntryUnlawfulOrCriminalCompulsoryMeasure = .negated) ∧
+    ((art33SafeConductEvaluate f).personalFreedomProtected = .negated ↔
+      f.witnessOrExpertEnteredForAssistance = .negated ∨ f.beforeDeparture = .negated ∨
+      f.postEntryUnlawfulOrCriminalCompulsoryMeasure = .established) := by
+  cases f with
+  | mk e b p => cases e <;> cases b <;> cases p <;> decide
+
+/-- 第 33 条第 2 款安全保障失效输入。 -/
+@[legal_model] structure Art33ExpiryFacts where
+  failedToLeaveWithinTreatyPeriod : FactStatus
+  daysSinceNotifiedNoNeedToStay : Option Nat
+  stillNotDeparted : FactStatus
+  forceMajeureOrSpecialReason : FactStatus
+  deriving DecidableEq, Repr
+
+@[legal_model] def art33SafeConductExpired (f : Art33ExpiryFacts) : FactStatus :=
+  let fifteenDayExceeded : FactStatus := match f.daysSinceNotifiedNoNeedToStay with
+    | none => .undetermined
+    | some d => if 15 < d then .established else .negated
+  let overdue := (f.failedToLeaveWithinTreatyPeriod.or (fifteenDayExceeded.and f.stillNotDeparted))
+  overdue.and f.forceMajeureOrSpecialReason.not
+
+@[legal_model] def art33Para2Model : LegalModel (Art33ExpiryFacts → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 33) "2"
+       "证人、鉴定人在条约规定的期限内或者被通知无需继续停留后十五日内没有离境的，前款规定不再适用,但是由于不可抗力或者其他特殊原因未能离境的除外。"
+     methods := [.literal]
+     conclusion := "超过条约期限或被通知无需继续停留后十五日仍未离境的，安全保障不再适用；因不可抗力或其他特殊原因未能离境的除外。"
+     scopeNote := "仅按外部核定经过日数判断十五日界线（第15日内未超期，第16日起超期），不替代既有 StatutoryPeriods.Proceedings 的期限测试。" },
+   art33SafeConductExpired⟩
+
+theorem art33_para2_expiry_iff (f : Art33ExpiryFacts) (d : Nat)
+    (hd : f.daysSinceNotifiedNoNeedToStay = some d) :
+    (art33SafeConductExpired f = .established ↔
+      (f.failedToLeaveWithinTreatyPeriod = .established ∨
+        (15 < d ∧ f.stillNotDeparted = .established)) ∧
+      f.forceMajeureOrSpecialReason = .negated) ∧
+    (art33SafeConductExpired f = .negated ↔
+      f.forceMajeureOrSpecialReason = .established ∨
+      (f.failedToLeaveWithinTreatyPeriod = .negated ∧
+        (d ≤ 15 ∨ f.stillNotDeparted = .negated))) := by
+  cases f with
+  | mk tp ds sn fm =>
+    dsimp at hd; subst hd
+    by_cases h15 : 15 < d
+    · have hle : ¬ d ≤ 15 := by omega
+      cases tp <;> cases sn <;> cases fm <;> simp [art33SafeConductExpired, h15, hle, FactStatus.or, FactStatus.and, FactStatus.not]
+    · have hle : d ≤ 15 := by omega
+      cases tp <;> cases sn <;> cases fm <;> simp [art33SafeConductExpired, h15, hle, FactStatus.or, FactStatus.and, FactStatus.not]
+
+/-! ## 逐条原文—规则机器核验投影与印刷分项逐字映射 -/
+
+/-- 本模块覆盖条文的逐款逐项规范条目枚举。 -/
+@[legal_model, legal_non_action] inductive ServiceEvidenceWitnessNormClause where
+  | nvArt20p1n0
+  | nvArt21p1n0
+  | nvArt22p1n0
+  | nvArt22p2n0
+  | nvArt22p2n1
+  | nvArt22p3n0
+  | nvArt23p1n0
+  | nvArt24p1n0
+  | nvArt24p1n1
+  | nvArt25p1n0
+  | nvArt25p2n0
+  | nvArt26p1n0
+  | nvArt27p1n0
+  | nvArt28p1n0
+  | nvArt28p2n0
+  | nvArt29p1n0
+  | nvArt29p1n1
+  | nvArt30p1n0
+  | nvArt31p1n0
+  | nvArt32p1n0
+  | nvArt33p1n0
+  | nvArt33p2n0
+  | nvArt34p1n0
+  | nvArt35p1n0
+  | nvArt35p2n0
+  | nvArt36p1n0
+  | nvArt36p2n0
+  | nvArt36p3n0
+  | nvArt37p1n0
+  | nvArt37p2n0
+  | nvArt38p1n0
+  | nvArt38p2n0
+  | nvArt22p1Sent2Omitted
+  | nvArt25Item1_1
+  | nvArt25Item1_2
+  | nvArt25Item1_3
+  | nvArt25Item1_4
+  | nvArt25Item1_5
+  | nvArt25Item1_6
+  | nvArt25Item1_7
+  | nvArt25Item1_8
+  | nvArt26Item1_1
+  | nvArt26Item1_2
+  | nvArt26Item1_3
+  | nvArt26Item1_4
+  | nvArt26Item1_5
+  | nvArt26Item1_6
+  | nvArt26Item1_7
+  | nvArt26Item1_8
+  | nvArt26Item1_9
+  | nvArt32Item1_1
+  | nvArt32Item1_2
+  | nvArt32Item1_3
+  | nvArt32Item1_4
+  | nvArt32Item1_5
+  | nvArt32Item1_6
+  deriving DecidableEq, Repr
+
+/-- 第20条（路径 `1`，规范 `i_37[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt20p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 20) "1"
+    "办案机关需要外国协助送达传票、通知书、起诉书、判决书和其他司法文书的，应当制作刑事司法协助请求书并附相关材料，经所属主管机关审核同意后，由对外联系机关及时向外国提出请求。").literalModel
+    "第20条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_37[0] 逐字对照。"
+    [.nvArt20p1n0]
+
+@[legal_model] def nvArt20p1n0Mapping : LegalModel.EnumerationMapping nvArt20p1n0Model :=
+  nvArt20p1n0Model.mapSingleExplicit
+    "办案机关需要外国协助送达传票、通知书、起诉书、判决书和其他司法文书的，应当制作刑事司法协助请求书并附相关材料，经所属主管机关审核同意后，由对外联系机关及时向外国提出请求"
+    [.nvArt20p1n0]
+
+@[norm_projection] def nvArt20p1n0Projection :
+    LegalModel.EnumerationProjection nvArt20p1n0Model :=
+  nvArt20p1n0Mapping.statement .procedure "办案机关"
+    (decode := nvArt20p1n0Mapping.decodeWrapped "办案机关需要外国协助送达传票、通知书、起诉书、判决书和其他司法文书的，应当")
+    (prerequisites := ["需要外国协助送达传票、通知书、起诉书、判决书和其他司法文书"])
+    (proceduralTiming := some "及时")
+    (wrongActors := ["被判刑人"])
+
+/-- 第21条（路径 `1`，规范 `i_38[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt21p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 21) "1"
+    "向外国请求送达文书的,请求书应当载明受送达人的姓名或者名称、送达的地址以及需要告知受送达人的相关权利和义务。").literalModel
+    "第21条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_38[0] 逐字对照。"
+    [.nvArt21p1n0]
+
+@[legal_model] def nvArt21p1n0Mapping : LegalModel.EnumerationMapping nvArt21p1n0Model :=
+  nvArt21p1n0Model.mapSingleExplicit
+    "向外国请求送达文书的,请求书应当载明受送达人的姓名或者名称、送达的地址以及需要告知受送达人的相关权利和义务"
+    [.nvArt21p1n0]
+
+@[norm_projection] def nvArt21p1n0Projection :
+    LegalModel.EnumerationProjection nvArt21p1n0Model :=
+  nvArt21p1n0Mapping.statement .duty "请求机关"
+    (decode := nvArt21p1n0Mapping.decodeExact "在请求书中载明受送达人的姓名或者名称、送达的地址以及需要告知受送达人的相关权利和义务" "向外国请求送达文书的,请求书应当载明受送达人的姓名或者名称、送达的地址以及需要告知受送达人的相关权利和义务")
+    (prerequisites := ["向外国请求送达文书"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第22条（路径 `1`，规范 `i_39[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt22p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 22) "1"
+    "外国可以请求中华人民共和国协助送达传票、通知书、起诉书、判决书和其他司法文书。").literalModel
+    "第22条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_39[0] 逐字对照。"
+    [.nvArt22p1n0]
+
+@[legal_model] def nvArt22p1n0Mapping : LegalModel.EnumerationMapping nvArt22p1n0Model :=
+  nvArt22p1n0Model.mapSingleExplicit
+    "外国可以请求中华人民共和国协助送达传票、通知书、起诉书、判决书和其他司法文书"
+    [.nvArt22p1n0]
+
+@[norm_projection] def nvArt22p1n0Projection :
+    LegalModel.EnumerationProjection nvArt22p1n0Model :=
+  nvArt22p1n0Mapping.statement .permission "外国"
+    (decode := nvArt22p1n0Mapping.decodeWrapped "外国可以")
+    (wrongActors := ["被判刑人"])
+
+/-- 第22条（路径 `2`，规范 `i_40[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt22p2n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 22) "2"
+    "请求协助送达出庭传票的,应当按照有关条约规定的期限提出。").literalModel
+    "第22条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_40[0] 逐字对照。"
+    [.nvArt22p2n0]
+
+@[legal_model] def nvArt22p2n0Mapping : LegalModel.EnumerationMapping nvArt22p2n0Model :=
+  nvArt22p2n0Model.mapSingleExplicit
+    "请求协助送达出庭传票的,应当按照有关条约规定的期限提出"
+    [.nvArt22p2n0]
+
+@[norm_projection] def nvArt22p2n0Projection :
+    LegalModel.EnumerationProjection nvArt22p2n0Model :=
+  nvArt22p2n0Mapping.statement .duty "请求国"
+    (decode := nvArt22p2n0Mapping.decodeExact "按照有关条约规定的期限提出请求" "请求协助送达出庭传票的,应当按照有关条约规定的期限提出")
+    (prerequisites := ["请求协助送达出庭传票"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第22条（路径 `2`，规范 `i_40[1]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt22p2n1Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 22) "2"
+    "没有条约或者条约没有规定的，应当至迟在开庭前三个月提出。").literalModel
+    "第22条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_40[1] 逐字对照。"
+    [.nvArt22p2n1]
+
+@[legal_model] def nvArt22p2n1Mapping : LegalModel.EnumerationMapping nvArt22p2n1Model :=
+  nvArt22p2n1Model.mapSingleExplicit
+    "没有条约或者条约没有规定的，应当至迟在开庭前三个月提出"
+    [.nvArt22p2n1]
+
+@[norm_projection] def nvArt22p2n1Projection :
+    LegalModel.EnumerationProjection nvArt22p2n1Model :=
+  nvArt22p2n1Mapping.statement .duty "请求国"
+    (decode := nvArt22p2n1Mapping.decodeExact "至迟在开庭前三个月提出请求" "没有条约或者条约没有规定的，应当至迟在开庭前三个月提出")
+    (prerequisites := ["没有条约或者条约没有规定，请求协助送达出庭传票"])
+    (proceduralTiming := some "至迟在开庭前三个月")
+    (quantityConstraint := some "三个月")
+    (wrongActors := ["被判刑人"])
+
+/-- 第22条（路径 `3`，规范 `i_41[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt22p3n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 22) "3"
+    "对于要求中华人民共和国公民接受讯问或者作为被告人出庭的传票,中华人民共和国不负有协助送达的义务。").literalModel
+    "第22条（路径 3）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_41[0] 逐字对照。"
+    [.nvArt22p3n0]
+
+@[legal_model] def nvArt22p3n0Mapping : LegalModel.EnumerationMapping nvArt22p3n0Model :=
+  nvArt22p3n0Model.mapSingleExplicit
+    "对于要求中华人民共和国公民接受讯问或者作为被告人出庭的传票,中华人民共和国不负有协助送达的义务"
+    [.nvArt22p3n0]
+
+@[norm_projection] def nvArt22p3n0Projection :
+    LegalModel.EnumerationProjection nvArt22p3n0Model :=
+  nvArt22p3n0Mapping.statement .exemption "中华人民共和国"
+    (decode := nvArt22p3n0Mapping.decodeWrapped "对于要求中华人民共和国公民接受讯问或者作为被告人出庭的传票,中华人民共和国")
+    (prerequisites := ["传票要求中华人民共和国公民接受讯问或者作为被告人出庭"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第23条（路径 `1`，规范 `i_42[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt23p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 23) "1"
+    "外国向中华人民共和国请求送达文书的,请求书应当载明受送达人的姓名或者名称、送达的地址以及需要告知受送达人的相关权利和义务。").literalModel
+    "第23条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_42[0] 逐字对照。"
+    [.nvArt23p1n0]
+
+@[legal_model] def nvArt23p1n0Mapping : LegalModel.EnumerationMapping nvArt23p1n0Model :=
+  nvArt23p1n0Model.mapSingleExplicit
+    "外国向中华人民共和国请求送达文书的,请求书应当载明受送达人的姓名或者名称、送达的地址以及需要告知受送达人的相关权利和义务"
+    [.nvArt23p1n0]
+
+@[norm_projection] def nvArt23p1n0Projection :
+    LegalModel.EnumerationProjection nvArt23p1n0Model :=
+  nvArt23p1n0Mapping.statement .duty "请求国"
+    (decode := nvArt23p1n0Mapping.decodeExact "在请求书中载明受送达人的姓名或者名称、送达的地址以及需要告知受送达人的相关权利和义务" "外国向中华人民共和国请求送达文书的,请求书应当载明受送达人的姓名或者名称、送达的地址以及需要告知受送达人的相关权利和义务")
+    (prerequisites := ["向中华人民共和国请求送达文书"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第24条（路径 `1`，规范 `i_43[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt24p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 24) "1"
+    "负责执行协助送达文书的人民法院或者其他办案机关,应当及时将执行结果通过所属主管机关告知对外联系机关，由对外联系机关告知请求国。").literalModel
+    "第24条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_43[0] 逐字对照。"
+    [.nvArt24p1n0]
+
+@[legal_model] def nvArt24p1n0Mapping : LegalModel.EnumerationMapping nvArt24p1n0Model :=
+  nvArt24p1n0Model.mapSingleExplicit
+    "负责执行协助送达文书的人民法院或者其他办案机关,应当及时将执行结果通过所属主管机关告知对外联系机关，由对外联系机关告知请求国"
+    [.nvArt24p1n0]
+
+@[norm_projection] def nvArt24p1n0Projection :
+    LegalModel.EnumerationProjection nvArt24p1n0Model :=
+  nvArt24p1n0Mapping.statement .duty "负责执行协助送达文书的人民法院或者其他办案机关"
+    (decode := nvArt24p1n0Mapping.decodeWrapped "负责执行协助送达文书的人民法院或者其他办案机关,应当")
+    (proceduralTiming := some "及时")
+    (wrongActors := ["被判刑人"])
+
+/-- 第24条（路径 `1`，规范 `i_43[1]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt24p1n1Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 24) "1"
+    "除无法送达的情形外，应当附有受送达人签收的送达回执或者其他证明文件。").literalModel
+    "第24条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_43[1] 逐字对照。"
+    [.nvArt24p1n1]
+
+@[legal_model] def nvArt24p1n1Mapping : LegalModel.EnumerationMapping nvArt24p1n1Model :=
+  nvArt24p1n1Model.mapSingleExplicit
+    "除无法送达的情形外，应当附有受送达人签收的送达回执或者其他证明文件"
+    [.nvArt24p1n1]
+
+@[norm_projection] def nvArt24p1n1Projection :
+    LegalModel.EnumerationProjection nvArt24p1n1Model :=
+  nvArt24p1n1Mapping.statement .duty "负责执行协助送达文书的人民法院或者其他办案机关"
+    (decode := nvArt24p1n1Mapping.decodeWrapped "除无法送达的情形外，应当")
+    (exceptions := ["无法送达的情形"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第25条（路径 `1`，规范 `i_44[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt25p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1"
+    "办案机关需要外国就下列事项协助调查取证的,应当制作刑事司法协助请求书并附相关材料,经所属主管机关审核同意后，由对外联系机关及时向外国提出请求：").literalModel
+    "第25条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_44[0] 逐字对照。"
+    [.nvArt25p1n0]
+
+@[legal_model] def nvArt25p1n0Mapping : LegalModel.EnumerationMapping nvArt25p1n0Model :=
+  nvArt25p1n0Model.mapSingleExplicit
+    "办案机关需要外国就下列事项协助调查取证的,应当制作刑事司法协助请求书并附相关材料,经所属主管机关审核同意后，由对外联系机关及时向外国提出请求"
+    [.nvArt25p1n0]
+
+@[norm_projection] def nvArt25p1n0Projection :
+    LegalModel.EnumerationProjection nvArt25p1n0Model :=
+  nvArt25p1n0Mapping.statement .duty "办案机关"
+    (decode := nvArt25p1n0Mapping.decodeExact "制作刑事司法协助请求书并附相关材料，经所属主管机关审核同意后，由对外联系机关及时向外国提出请求" "办案机关需要外国就下列事项协助调查取证的,应当制作刑事司法协助请求书并附相关材料,经所属主管机关审核同意后，由对外联系机关及时向外国提出请求")
+    (prerequisites := ["需要外国就法定事项协助调查取证"])
+    (territorialScope := some "查找、辨认有关人员；查询、核实涉案财物、金融账户信息；获取并提供证言或陈述；获取并提供文件、记录、电子数据和物品；获取并提供鉴定意见；勘验或检查场所、物品、人身、尸体；搜查人身、物品、住所和其他有关场所；其他事项")
+    (wrongActors := ["被判刑人"])
+
+/-- 第25条（路径 `2`，规范 `i_45[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt25p2n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "2"
+    "请求外国协助调查取证时,办案机关可以同时请求在执行请求时派员到场。").literalModel
+    "第25条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_45[0] 逐字对照。"
+    [.nvArt25p2n0]
+
+@[legal_model] def nvArt25p2n0Mapping : LegalModel.EnumerationMapping nvArt25p2n0Model :=
+  nvArt25p2n0Model.mapSingleExplicit
+    "请求外国协助调查取证时,办案机关可以同时请求在执行请求时派员到场"
+    [.nvArt25p2n0]
+
+@[norm_projection] def nvArt25p2n0Projection :
+    LegalModel.EnumerationProjection nvArt25p2n0Model :=
+  nvArt25p2n0Mapping.statement .permission "办案机关"
+    (decode := nvArt25p2n0Mapping.decodeWrapped "请求外国协助调查取证时,办案机关")
+    (prerequisites := ["请求外国协助调查取证时"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第26条（路径 `1`，规范 `i_46[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt26p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1"
+    "向外国请求调查取证的,请求书及所附材料应当根据需要载明下列事项:").literalModel
+    "第26条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_46[0] 逐字对照。"
+    [.nvArt26p1n0]
+
+@[legal_model] def nvArt26p1n0Mapping : LegalModel.EnumerationMapping nvArt26p1n0Model :=
+  nvArt26p1n0Model.mapSingleExplicit
+    "向外国请求调查取证的,请求书及所附材料应当根据需要载明下列事项"
+    [.nvArt26p1n0]
+
+@[norm_projection] def nvArt26p1n0Projection :
+    LegalModel.EnumerationProjection nvArt26p1n0Model :=
+  nvArt26p1n0Mapping.statement .duty "请求机关"
+    (decode := nvArt26p1n0Mapping.decodeExact "请求书及所附材料应当根据需要载明法定事项" "向外国请求调查取证的,请求书及所附材料应当根据需要载明下列事项")
+    (prerequisites := ["向外国请求调查取证"])
+    (territorialScope := some "被调查人信息；提问问题；查找辨认人员信息；涉案财物和金融账户信息；文件记录电子数据和物品信息；鉴定对象信息；勘验检查场所物品信息；搜查对象信息；其他材料")
+    (wrongActors := ["被判刑人"])
+
+/-- 第27条（路径 `1`，规范 `i_47[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt27p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 27) "1"
+    "被请求国要求归还其提供的证据材料或者物品的,办案机关应当尽快通过对外联系机关归还。").literalModel
+    "第27条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_47[0] 逐字对照。"
+    [.nvArt27p1n0]
+
+@[legal_model] def nvArt27p1n0Mapping : LegalModel.EnumerationMapping nvArt27p1n0Model :=
+  nvArt27p1n0Model.mapSingleExplicit
+    "被请求国要求归还其提供的证据材料或者物品的,办案机关应当尽快通过对外联系机关归还"
+    [.nvArt27p1n0]
+
+@[norm_projection] def nvArt27p1n0Projection :
+    LegalModel.EnumerationProjection nvArt27p1n0Model :=
+  nvArt27p1n0Mapping.statement .duty "办案机关"
+    (decode := nvArt27p1n0Mapping.decodeWrapped "被请求国要求归还其提供的证据材料或者物品的,办案机关应当")
+    (prerequisites := ["被请求国要求归还其提供的证据材料或者物品"])
+    (proceduralTiming := some "尽快")
+    (wrongActors := ["被判刑人"])
+
+/-- 第28条（路径 `1`，规范 `i_48[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt28p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 28) "1"
+    "外国可以请求中华人民共和国就本法第二十五条第一款规定的事项协助调查取证。").literalModel
+    "第28条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_48[0] 逐字对照。"
+    [.nvArt28p1n0]
+
+@[legal_model] def nvArt28p1n0Mapping : LegalModel.EnumerationMapping nvArt28p1n0Model :=
+  nvArt28p1n0Model.mapSingleExplicit
+    "外国可以请求中华人民共和国就本法第二十五条第一款规定的事项协助调查取证"
+    [.nvArt28p1n0]
+
+@[norm_projection] def nvArt28p1n0Projection :
+    LegalModel.EnumerationProjection nvArt28p1n0Model :=
+  nvArt28p1n0Mapping.statement .permission "外国"
+    (decode := nvArt28p1n0Mapping.decodeWrapped "外国可以")
+    (territorialScope := some "本法第二十五条第一款规定的事项")
+    (wrongActors := ["被判刑人"])
+
+/-- 第28条（路径 `2`，规范 `i_49[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt28p2n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 28) "2"
+    "外国向中华人民共和国请求调查取证的,请求书及所附材料应当根据需要载明本法第二十六条规定的事项。").literalModel
+    "第28条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_49[0] 逐字对照。"
+    [.nvArt28p2n0]
+
+@[legal_model] def nvArt28p2n0Mapping : LegalModel.EnumerationMapping nvArt28p2n0Model :=
+  nvArt28p2n0Model.mapSingleExplicit
+    "外国向中华人民共和国请求调查取证的,请求书及所附材料应当根据需要载明本法第二十六条规定的事项"
+    [.nvArt28p2n0]
+
+@[norm_projection] def nvArt28p2n0Projection :
+    LegalModel.EnumerationProjection nvArt28p2n0Model :=
+  nvArt28p2n0Mapping.statement .duty "外国"
+    (decode := nvArt28p2n0Mapping.decodeWrapped "外国向中华人民共和国请求调查取证的,")
+    (prerequisites := ["向中华人民共和国请求调查取证"])
+    (territorialScope := some "本法第二十六条规定的事项")
+    (wrongActors := ["被判刑人"])
+
+/-- 第29条（路径 `1`，规范 `i_50[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt29p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 29) "1"
+    "外国向中华人民共和国请求调查取证时,可以同时请求在执行请求时派员到场。").literalModel
+    "第29条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_50[0] 逐字对照。"
+    [.nvArt29p1n0]
+
+@[legal_model] def nvArt29p1n0Mapping : LegalModel.EnumerationMapping nvArt29p1n0Model :=
+  nvArt29p1n0Model.mapSingleExplicit
+    "外国向中华人民共和国请求调查取证时,可以同时请求在执行请求时派员到场"
+    [.nvArt29p1n0]
+
+@[norm_projection] def nvArt29p1n0Projection :
+    LegalModel.EnumerationProjection nvArt29p1n0Model :=
+  nvArt29p1n0Mapping.statement .permission "外国"
+    (decode := nvArt29p1n0Mapping.decodeWrapped "外国向中华人民共和国请求调查取证时,")
+    (prerequisites := ["向中华人民共和国请求调查取证时"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第29条（路径 `1`，规范 `i_50[1]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt29p1n1Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 29) "1"
+    "经同意到场的人员应当遵守中华人民共和国法律,服从主管机关和办案机关的安排。").literalModel
+    "第29条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_50[1] 逐字对照。"
+    [.nvArt29p1n1]
+
+@[legal_model] def nvArt29p1n1Mapping : LegalModel.EnumerationMapping nvArt29p1n1Model :=
+  nvArt29p1n1Model.mapSingleExplicit
+    "经同意到场的人员应当遵守中华人民共和国法律,服从主管机关和办案机关的安排"
+    [.nvArt29p1n1]
+
+@[norm_projection] def nvArt29p1n1Projection :
+    LegalModel.EnumerationProjection nvArt29p1n1Model :=
+  nvArt29p1n1Mapping.statement .duty "经同意到场的人员"
+    (decode := nvArt29p1n1Mapping.decodeWrapped "经同意到场的人员")
+    (prerequisites := ["经同意到场"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第30条（路径 `1`，规范 `i_51[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt30p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 30) "1"
+    "办案机关要求请求国保证归还其提供的证据材料或者物品,请求国作出保证的,可以提供。").literalModel
+    "第30条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_51[0] 逐字对照。"
+    [.nvArt30p1n0]
+
+@[legal_model] def nvArt30p1n0Mapping : LegalModel.EnumerationMapping nvArt30p1n0Model :=
+  nvArt30p1n0Model.mapSingleExplicit
+    "办案机关要求请求国保证归还其提供的证据材料或者物品,请求国作出保证的,可以提供"
+    [.nvArt30p1n0]
+
+@[norm_projection] def nvArt30p1n0Projection :
+    LegalModel.EnumerationProjection nvArt30p1n0Model :=
+  nvArt30p1n0Mapping.statement .permission "办案机关"
+    (decode := nvArt30p1n0Mapping.decodeExact "可以提供证据材料或者物品" "办案机关要求请求国保证归还其提供的证据材料或者物品,请求国作出保证的,可以提供")
+    (prerequisites := ["办案机关要求请求国保证归还其提供的证据材料或者物品", "请求国作出保证"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第31条（路径 `1`，规范 `i_52[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt31p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 31) "1"
+    "办案机关需要外国协助安排证人、鉴定人来中华人民共和国作证或者通过视频、音频作证,或者协助调查的，应当制作刑事司法协助请求书并附相关材料,经所属主管机关审核同意后，由对外联系机关及时向外国提出请求。").literalModel
+    "第31条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_52[0] 逐字对照。"
+    [.nvArt31p1n0]
+
+@[legal_model] def nvArt31p1n0Mapping : LegalModel.EnumerationMapping nvArt31p1n0Model :=
+  nvArt31p1n0Model.mapSingleExplicit
+    "办案机关需要外国协助安排证人、鉴定人来中华人民共和国作证或者通过视频、音频作证,或者协助调查的，应当制作刑事司法协助请求书并附相关材料,经所属主管机关审核同意后，由对外联系机关及时向外国提出请求"
+    [.nvArt31p1n0]
+
+@[norm_projection] def nvArt31p1n0Projection :
+    LegalModel.EnumerationProjection nvArt31p1n0Model :=
+  nvArt31p1n0Mapping.statement .duty "办案机关"
+    (decode := nvArt31p1n0Mapping.decodeWrapped "办案机关需要外国协助安排证人、鉴定人来中华人民共和国作证或者通过视频、音频作证,或者协助调查的，应当")
+    (prerequisites := ["需要外国协助安排证人、鉴定人作证或协助调查"])
+    (territorialScope := some "作证方式包括赴中华人民共和国作证、通过视频音频作证或协助调查")
+    (wrongActors := ["被判刑人"])
+
+/-- 第32条（路径 `1`，规范 `i_53[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt32p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1"
+    "向外国请求安排证人、鉴定人作证或者协助调查的,请求书及所附材料应当根据需要载明下列事项：").literalModel
+    "第32条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_53[0] 逐字对照。"
+    [.nvArt32p1n0]
+
+@[legal_model] def nvArt32p1n0Mapping : LegalModel.EnumerationMapping nvArt32p1n0Model :=
+  nvArt32p1n0Model.mapSingleExplicit
+    "向外国请求安排证人、鉴定人作证或者协助调查的,请求书及所附材料应当根据需要载明下列事项"
+    [.nvArt32p1n0]
+
+@[norm_projection] def nvArt32p1n0Projection :
+    LegalModel.EnumerationProjection nvArt32p1n0Model :=
+  nvArt32p1n0Mapping.statement .duty "请求机关"
+    (decode := nvArt32p1n0Mapping.decodeExact "请求书及所附材料应当根据需要载明法定事项" "向外国请求安排证人、鉴定人作证或者协助调查的,请求书及所附材料应当根据需要载明下列事项")
+    (prerequisites := ["向外国请求安排证人、鉴定人作证或者协助调查"])
+    (territorialScope := some "证人鉴定人信息；作证目的必要性时间地点；权利义务；保护措施；补助；其他材料")
+    (wrongActors := ["被判刑人"])
+
+/-- 第33条（路径 `1`，规范 `i_54[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt33p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 33) "1"
+    "来中华人民共和国作证或者协助调查的证人、鉴定人在离境前，其入境前实施的犯罪不受追诉；除因入境后实施违法犯罪而被采取强制措施的以外，其人身自由不受限制。").literalModel
+    "第33条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_54[0] 逐字对照。"
+    [.nvArt33p1n0]
+
+@[legal_model] def nvArt33p1n0Mapping : LegalModel.EnumerationMapping nvArt33p1n0Model :=
+  nvArt33p1n0Model.mapSingleExplicit
+    "来中华人民共和国作证或者协助调查的证人、鉴定人在离境前，其入境前实施的犯罪不受追诉；除因入境后实施违法犯罪而被采取强制措施的以外，其人身自由不受限制"
+    [.nvArt33p1n0]
+
+@[norm_projection] def nvArt33p1n0Projection :
+    LegalModel.EnumerationProjection nvArt33p1n0Model :=
+  nvArt33p1n0Mapping.statement .exemption "来中华人民共和国作证或者协助调查的证人、鉴定人"
+    (decode := nvArt33p1n0Mapping.decodeExact "入境前实施的犯罪不受追诉；人身自由不受限制" "来中华人民共和国作证或者协助调查的证人、鉴定人在离境前，其入境前实施的犯罪不受追诉；除因入境后实施违法犯罪而被采取强制措施的以外，其人身自由不受限制")
+    (prerequisites := ["在离境前"])
+    (exceptions := ["因入境后实施违法犯罪而被采取强制措施的除外"])
+    (proceduralTiming := some "离境前")
+    (wrongActors := ["被判刑人"])
+
+/-- 第33条（路径 `2`，规范 `i_55[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt33p2n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 33) "2"
+    "证人、鉴定人在条约规定的期限内或者被通知无需继续停留后十五日内没有离境的，前款规定不再适用,但是由于不可抗力或者其他特殊原因未能离境的除外。").literalModel
+    "第33条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_55[0] 逐字对照。"
+    [.nvArt33p2n0]
+
+@[legal_model] def nvArt33p2n0Mapping : LegalModel.EnumerationMapping nvArt33p2n0Model :=
+  nvArt33p2n0Model.mapSingleExplicit
+    "证人、鉴定人在条约规定的期限内或者被通知无需继续停留后十五日内没有离境的，前款规定不再适用,但是由于不可抗力或者其他特殊原因未能离境的除外"
+    [.nvArt33p2n0]
+
+@[norm_projection] def nvArt33p2n0Projection :
+    LegalModel.EnumerationProjection nvArt33p2n0Model :=
+  nvArt33p2n0Mapping.statement .effect "证人、鉴定人"
+    (decode := nvArt33p2n0Mapping.decodeExact "前款规定不再适用" "证人、鉴定人在条约规定的期限内或者被通知无需继续停留后十五日内没有离境的，前款规定不再适用,但是由于不可抗力或者其他特殊原因未能离境的除外")
+    (prerequisites := ["在条约规定的期限内或者被通知无需继续停留后十五日内没有离境"])
+    (exceptions := ["由于不可抗力或者其他特殊原因未能离境的除外"])
+    (proceduralTiming := some "条约规定的期限届满后或通知后十五日")
+    (quantityConstraint := some "十五日")
+    (wrongActors := ["被判刑人"])
+
+/-- 第34条（路径 `1`，规范 `i_56[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt34p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 34) "1"
+    "对来中华人民共和国作证或者协助调查的证人、鉴定人，办案机关应当依法给予补助。").literalModel
+    "第34条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_56[0] 逐字对照。"
+    [.nvArt34p1n0]
+
+@[legal_model] def nvArt34p1n0Mapping : LegalModel.EnumerationMapping nvArt34p1n0Model :=
+  nvArt34p1n0Model.mapSingleExplicit
+    "对来中华人民共和国作证或者协助调查的证人、鉴定人，办案机关应当依法给予补助"
+    [.nvArt34p1n0]
+
+@[norm_projection] def nvArt34p1n0Projection :
+    LegalModel.EnumerationProjection nvArt34p1n0Model :=
+  nvArt34p1n0Mapping.statement .duty "办案机关"
+    (decode := nvArt34p1n0Mapping.decodeWrapped "对来中华人民共和国作证或者协助调查的证人、鉴定人，办案机关应当")
+    (prerequisites := ["对来中华人民共和国作证或者协助调查的证人、鉴定人"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第35条（路径 `1`，规范 `i_57[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt35p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 35) "1"
+    "来中华人民共和国作证或者协助调查的人员系在押人员的,由对外联系机关会同主管机关与被请求国就移交在押人员的相关事项事先达成协议。").literalModel
+    "第35条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_57[0] 逐字对照。"
+    [.nvArt35p1n0]
+
+@[legal_model] def nvArt35p1n0Mapping : LegalModel.EnumerationMapping nvArt35p1n0Model :=
+  nvArt35p1n0Model.mapSingleExplicit
+    "来中华人民共和国作证或者协助调查的人员系在押人员的,由对外联系机关会同主管机关与被请求国就移交在押人员的相关事项事先达成协议"
+    [.nvArt35p1n0]
+
+@[norm_projection] def nvArt35p1n0Projection :
+    LegalModel.EnumerationProjection nvArt35p1n0Model :=
+  nvArt35p1n0Mapping.statement .procedure "对外联系机关会同主管机关"
+    (decode := nvArt35p1n0Mapping.decodeWrapped "来中华人民共和国作证或者协助调查的人员系在押人员的,由对外联系机关会同主管机关")
+    (prerequisites := ["来中华人民共和国作证或者协助调查的人员系在押人员"])
+    (proceduralTiming := some "事先")
+    (wrongActors := ["被判刑人"])
+
+/-- 第35条（路径 `2`，规范 `i_58[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt35p2n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 35) "2"
+    "主管机关和办案机关应当遵守协议内容,依法对被移交的人员予以羁押,并在作证或者协助调查结束后及时将其送回被请求国。").literalModel
+    "第35条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_58[0] 逐字对照。"
+    [.nvArt35p2n0]
+
+@[legal_model] def nvArt35p2n0Mapping : LegalModel.EnumerationMapping nvArt35p2n0Model :=
+  nvArt35p2n0Model.mapSingleExplicit
+    "主管机关和办案机关应当遵守协议内容,依法对被移交的人员予以羁押,并在作证或者协助调查结束后及时将其送回被请求国"
+    [.nvArt35p2n0]
+
+@[norm_projection] def nvArt35p2n0Projection :
+    LegalModel.EnumerationProjection nvArt35p2n0Model :=
+  nvArt35p2n0Mapping.statement .duty "主管机关和办案机关"
+    (decode := nvArt35p2n0Mapping.decodeWrapped "主管机关和办案机关应当")
+    (proceduralTiming := some "作证或者协助调查结束后及时")
+    (wrongActors := ["被判刑人"])
+
+/-- 第36条（路径 `1`，规范 `i_59[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt36p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 36) "1"
+    "外国可以请求中华人民共和国协助安排证人、鉴定人赴外国作证或者通过视频、音频作证，或者协助调查。").literalModel
+    "第36条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_59[0] 逐字对照。"
+    [.nvArt36p1n0]
+
+@[legal_model] def nvArt36p1n0Mapping : LegalModel.EnumerationMapping nvArt36p1n0Model :=
+  nvArt36p1n0Model.mapSingleExplicit
+    "外国可以请求中华人民共和国协助安排证人、鉴定人赴外国作证或者通过视频、音频作证，或者协助调查"
+    [.nvArt36p1n0]
+
+@[norm_projection] def nvArt36p1n0Projection :
+    LegalModel.EnumerationProjection nvArt36p1n0Model :=
+  nvArt36p1n0Mapping.statement .permission "外国"
+    (decode := nvArt36p1n0Mapping.decodeWrapped "外国可以")
+    (wrongActors := ["被判刑人"])
+
+/-- 第36条（路径 `2`，规范 `i_60[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt36p2n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 36) "2"
+    "外国向中华人民共和国请求安排证人、鉴定人作证或者协助调查的,请求书及所附材料应当根据需要载明本法第三十二条规定的事项。").literalModel
+    "第36条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_60[0] 逐字对照。"
+    [.nvArt36p2n0]
+
+@[legal_model] def nvArt36p2n0Mapping : LegalModel.EnumerationMapping nvArt36p2n0Model :=
+  nvArt36p2n0Model.mapSingleExplicit
+    "外国向中华人民共和国请求安排证人、鉴定人作证或者协助调查的,请求书及所附材料应当根据需要载明本法第三十二条规定的事项"
+    [.nvArt36p2n0]
+
+@[norm_projection] def nvArt36p2n0Projection :
+    LegalModel.EnumerationProjection nvArt36p2n0Model :=
+  nvArt36p2n0Mapping.statement .duty "外国"
+    (decode := nvArt36p2n0Mapping.decodeWrapped "外国向中华人民共和国请求安排证人、鉴定人作证或者协助调查的,")
+    (prerequisites := ["向中华人民共和国请求安排证人、鉴定人作证或者协助调查"])
+    (territorialScope := some "本法第三十二条规定的事项")
+    (wrongActors := ["被判刑人"])
+
+/-- 第36条（路径 `3`，规范 `i_61[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt36p3n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 36) "3"
+    "请求国应当就本法第三十三条第一款规定的内容作出书面保证。").literalModel
+    "第36条（路径 3）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_61[0] 逐字对照。"
+    [.nvArt36p3n0]
+
+@[legal_model] def nvArt36p3n0Mapping : LegalModel.EnumerationMapping nvArt36p3n0Model :=
+  nvArt36p3n0Model.mapSingleExplicit
+    "请求国应当就本法第三十三条第一款规定的内容作出书面保证"
+    [.nvArt36p3n0]
+
+@[norm_projection] def nvArt36p3n0Projection :
+    LegalModel.EnumerationProjection nvArt36p3n0Model :=
+  nvArt36p3n0Mapping.statement .duty "请求国"
+    (decode := nvArt36p3n0Mapping.decodeWrapped "请求国应当")
+    (territorialScope := some "本法第三十三条第一款规定的内容")
+    (wrongActors := ["被判刑人"])
+
+/-- 第37条（路径 `1`，规范 `i_62[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt37p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 37) "1"
+    "证人、鉴定人书面同意作证或者协助调查的,办案机关应当及时将证人、鉴定人的意愿、要求和条件通过所属主管机关通知对外联系机关,由对外联系机关通知请求国。").literalModel
+    "第37条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_62[0] 逐字对照。"
+    [.nvArt37p1n0]
+
+@[legal_model] def nvArt37p1n0Mapping : LegalModel.EnumerationMapping nvArt37p1n0Model :=
+  nvArt37p1n0Model.mapSingleExplicit
+    "证人、鉴定人书面同意作证或者协助调查的,办案机关应当及时将证人、鉴定人的意愿、要求和条件通过所属主管机关通知对外联系机关,由对外联系机关通知请求国"
+    [.nvArt37p1n0]
+
+@[norm_projection] def nvArt37p1n0Projection :
+    LegalModel.EnumerationProjection nvArt37p1n0Model :=
+  nvArt37p1n0Mapping.statement .duty "办案机关"
+    (decode := nvArt37p1n0Mapping.decodeExact "及时将证人、鉴定人的意愿、要求和条件通过所属主管机关通知对外联系机关，由对外联系机关通知请求国" "证人、鉴定人书面同意作证或者协助调查的,办案机关应当及时将证人、鉴定人的意愿、要求和条件通过所属主管机关通知对外联系机关,由对外联系机关通知请求国")
+    (prerequisites := ["证人、鉴定人书面同意作证或者协助调查"])
+    (proceduralTiming := some "及时")
+    (wrongActors := ["被判刑人"])
+
+/-- 第37条（路径 `2`，规范 `i_63[0]`）逐字映射（未附投影：上游快照 S010.i_63[0] 将第37条第2款“发现有损害中华人民共和国的主权、安全和社会公共利益以及违反中华人民共和国法律的基本原则的情形”压缩抹去为“发现特定情形时及时制止”，仅保留逐字文本映射而不附 `@[norm_projection]`。） -/
+@[legal_model] def nvArt37p2n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 37) "2"
+    "安排证人、鉴定人通过视频、音频作证的,主管机关或者办案机关应当派员到场,发现有损害中华人民共和国的主权、安全和社会公共利益以及违反中华人民共和国法律的基本原则的情形的,应当及时制止。").literalModel
+    "第37条（路径 2）规范条目原文映射。"
+    "上游快照 S010.i_63[0] 将第37条第2款“发现有损害中华人民共和国的主权、安全和社会公共利益以及违反中华人民共和国法律的基本原则的情形”压缩抹去为“发现特定情形时及时制止”，仅保留逐字文本映射而不附 `@[norm_projection]`。"
+    [.nvArt37p2n0]
+
+@[legal_model] def nvArt37p2n0Mapping : LegalModel.EnumerationMapping nvArt37p2n0Model :=
+  nvArt37p2n0Model.mapSingleExplicit
+    "安排证人、鉴定人通过视频、音频作证的,主管机关或者办案机关应当派员到场,发现有损害中华人民共和国的主权、安全和社会公共利益以及违反中华人民共和国法律的基本原则的情形的,应当及时制止"
+    [.nvArt37p2n0]
+
+/-- 第38条（路径 `1`，规范 `i_64[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt38p1n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 38) "1"
+    "外国请求移交在押人员出国作证或者协助调查，并保证在作证或者协助调查结束后及时将在押人员送回的,对外联系机关应当征求主管机关和在押人员的意见。主管机关和在押人员均同意出国作证或者协助调查的,由对外联系机关会同主管机关与请求国就移交在押人员的相关事项事先达成协议。").literalModel
+    "第38条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_64[0] 逐字对照。"
+    [.nvArt38p1n0]
+
+@[legal_model] def nvArt38p1n0Mapping : LegalModel.EnumerationMapping nvArt38p1n0Model :=
+  nvArt38p1n0Model.mapSingleExplicit
+    "外国请求移交在押人员出国作证或者协助调查，并保证在作证或者协助调查结束后及时将在押人员送回的,对外联系机关应当征求主管机关和在押人员的意见。主管机关和在押人员均同意出国作证或者协助调查的,由对外联系机关会同主管机关与请求国就移交在押人员的相关事项事先达成协议"
+    [.nvArt38p1n0]
+
+@[norm_projection] def nvArt38p1n0Projection :
+    LegalModel.EnumerationProjection nvArt38p1n0Model :=
+  nvArt38p1n0Mapping.statement .duty "对外联系机关"
+    (decode := nvArt38p1n0Mapping.decodeExact "征求主管机关和在押人员的意见；均同意时会同主管机关与请求国就移交在押人员的相关事项事先达成协议" "外国请求移交在押人员出国作证或者协助调查，并保证在作证或者协助调查结束后及时将在押人员送回的,对外联系机关应当征求主管机关和在押人员的意见。主管机关和在押人员均同意出国作证或者协助调查的,由对外联系机关会同主管机关与请求国就移交在押人员的相关事项事先达成协议")
+    (prerequisites := ["外国请求移交在押人员出国作证或者协助调查，并保证在作证或者协助调查结束后及时将在押人员送回"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第38条（路径 `2`，规范 `i_65[0]`）逐字映射（未附投影：上游快照 S010.i_65[0] 将第38条第2款“在押人员在外国被羁押的期限，应当折抵其在中华人民共和国被判处的刑期”标为 `.duty` 且主体 `who` 设为“在押人员”（受益人与义务主体倒置），仅保留逐字文本映射而不附 `@[norm_projection]`。） -/
+@[legal_model] def nvArt38p2n0Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 38) "2"
+    "在押人员在外国被羁押的期限，应当折抵其在中华人民共和国被判处的刑期。").literalModel
+    "第38条（路径 2）规范条目原文映射。"
+    "上游快照 S010.i_65[0] 将第38条第2款“在押人员在外国被羁押的期限，应当折抵其在中华人民共和国被判处的刑期”标为 `.duty` 且主体 `who` 设为“在押人员”（受益人与义务主体倒置），仅保留逐字文本映射而不附 `@[norm_projection]`。"
+    [.nvArt38p2n0]
+
+@[legal_model] def nvArt38p2n0Mapping : LegalModel.EnumerationMapping nvArt38p2n0Model :=
+  nvArt38p2n0Model.mapSingleExplicit
+    "在押人员在外国被羁押的期限，应当折抵其在中华人民共和国被判处的刑期"
+    [.nvArt38p2n0]
+
+/-- 第22条第1款第2句逐字映射：上游快照 `S010.i_39` 未抽取本句，仅保留逐字文本映射以维持诚实 `partial` 上限。 -/
+@[legal_model] def nvArt22p1Sent2OmittedModel : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 22) "1"
+    "中华人民共和国协助送达司法文书,不代表对外国司法文书法律效力的承认。").literalModel
+    "中华人民共和国协助送达司法文书不代表对外国司法文书法律效力的承认。"
+    "上游快照未抽取本句，保留逐字映射而不附投影。"
+    [.nvArt22p1Sent2Omitted]
+
+@[legal_model] def nvArt22p1Sent2OmittedMapping : LegalModel.EnumerationMapping nvArt22p1Sent2OmittedModel :=
+  nvArt22p1Sent2OmittedModel.mapSingleExplicit "中华人民共和国协助送达司法文书,不代表对外国司法文书法律效力的承认" [.nvArt22p1Sent2Omitted]
+
+@[legal_model] def nvArt25Item1_1Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.1"
+    "（一）查找、辨认有关人员;").literalModel
+    "第25条印刷分项（路径 1.1）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt25Item1_1]
+
+@[legal_model] def nvArt25Item1_1Mapping : LegalModel.EnumerationMapping nvArt25Item1_1Model :=
+  nvArt25Item1_1Model.mapSingleExplicit "查找、辨认有关人员" [.nvArt25Item1_1]
+
+@[legal_model] def nvArt25Item1_2Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.2"
+    "（二）查询、核实涉案财物、金融账户信息;").literalModel
+    "第25条印刷分项（路径 1.2）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt25Item1_2]
+
+@[legal_model] def nvArt25Item1_2Mapping : LegalModel.EnumerationMapping nvArt25Item1_2Model :=
+  nvArt25Item1_2Model.mapSingleExplicit "查询、核实涉案财物、金融账户信息" [.nvArt25Item1_2]
+
+@[legal_model] def nvArt25Item1_3Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.3"
+    "（三）获取并提供有关人员的证言或者陈述;").literalModel
+    "第25条印刷分项（路径 1.3）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt25Item1_3]
+
+@[legal_model] def nvArt25Item1_3Mapping : LegalModel.EnumerationMapping nvArt25Item1_3Model :=
+  nvArt25Item1_3Model.mapSingleExplicit "获取并提供有关人员的证言或者陈述" [.nvArt25Item1_3]
+
+@[legal_model] def nvArt25Item1_4Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.4"
+    "（四）获取并提供有关文件、记录、电子数据和物品;").literalModel
+    "第25条印刷分项（路径 1.4）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt25Item1_4]
+
+@[legal_model] def nvArt25Item1_4Mapping : LegalModel.EnumerationMapping nvArt25Item1_4Model :=
+  nvArt25Item1_4Model.mapSingleExplicit "获取并提供有关文件、记录、电子数据和物品" [.nvArt25Item1_4]
+
+@[legal_model] def nvArt25Item1_5Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.5"
+    "（五）获取并提供鉴定意见;").literalModel
+    "第25条印刷分项（路径 1.5）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt25Item1_5]
+
+@[legal_model] def nvArt25Item1_5Mapping : LegalModel.EnumerationMapping nvArt25Item1_5Model :=
+  nvArt25Item1_5Model.mapSingleExplicit "获取并提供鉴定意见" [.nvArt25Item1_5]
+
+@[legal_model] def nvArt25Item1_6Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.6"
+    "（六）勘验或者检查场所、物品、人身、尸体;").literalModel
+    "第25条印刷分项（路径 1.6）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt25Item1_6]
+
+@[legal_model] def nvArt25Item1_6Mapping : LegalModel.EnumerationMapping nvArt25Item1_6Model :=
+  nvArt25Item1_6Model.mapSingleExplicit "勘验或者检查场所、物品、人身、尸体" [.nvArt25Item1_6]
+
+@[legal_model] def nvArt25Item1_7Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.7"
+    "（七）搜查人身、物品、住所和其他有关场所;").literalModel
+    "第25条印刷分项（路径 1.7）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt25Item1_7]
+
+@[legal_model] def nvArt25Item1_7Mapping : LegalModel.EnumerationMapping nvArt25Item1_7Model :=
+  nvArt25Item1_7Model.mapSingleExplicit "搜查人身、物品、住所和其他有关场所" [.nvArt25Item1_7]
+
+@[legal_model] def nvArt25Item1_8Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 25) "1.8"
+    "（八）其他事项。").literalModel
+    "第25条印刷分项（路径 1.8）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt25Item1_8]
+
+@[legal_model] def nvArt25Item1_8Mapping : LegalModel.EnumerationMapping nvArt25Item1_8Model :=
+  nvArt25Item1_8Model.mapSingleExplicit "其他事项" [.nvArt25Item1_8]
+
+@[legal_model] def nvArt26Item1_1Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.1"
+    "（一）被调查人的姓名、性别、住址、身份信息、联系方式和有助于确认被调查人的其他资料;").literalModel
+    "第26条印刷分项（路径 1.1）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt26Item1_1]
+
+@[legal_model] def nvArt26Item1_1Mapping : LegalModel.EnumerationMapping nvArt26Item1_1Model :=
+  nvArt26Item1_1Model.mapSingleExplicit "被调查人的姓名、性别、住址、身份信息、联系方式和有助于确认被调查人的其他资料" [.nvArt26Item1_1]
+
+@[legal_model] def nvArt26Item1_2Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.2"
+    "（二）需要向被调查人提问的问题;").literalModel
+    "第26条印刷分项（路径 1.2）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt26Item1_2]
+
+@[legal_model] def nvArt26Item1_2Mapping : LegalModel.EnumerationMapping nvArt26Item1_2Model :=
+  nvArt26Item1_2Model.mapSingleExplicit "需要向被调查人提问的问题" [.nvArt26Item1_2]
+
+@[legal_model] def nvArt26Item1_3Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.3"
+    "（三）需要查找、辨认人员的姓名、性别、住址、身份信息、联系方式、外表和行为特征以及有助于查找、辨认的其他资料;").literalModel
+    "第26条印刷分项（路径 1.3）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt26Item1_3]
+
+@[legal_model] def nvArt26Item1_3Mapping : LegalModel.EnumerationMapping nvArt26Item1_3Model :=
+  nvArt26Item1_3Model.mapSingleExplicit "需要查找、辨认人员的姓名、性别、住址、身份信息、联系方式、外表和行为特征以及有助于查找、辨认的其他资料" [.nvArt26Item1_3]
+
+@[legal_model] def nvArt26Item1_4Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.4"
+    "（四）需要查询、核实的涉案财物的权属、地点、特性、外形和数量等具体信息，需要查询、核实的金融账户相关信息;").literalModel
+    "第26条印刷分项（路径 1.4）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt26Item1_4]
+
+@[legal_model] def nvArt26Item1_4Mapping : LegalModel.EnumerationMapping nvArt26Item1_4Model :=
+  nvArt26Item1_4Model.mapSingleExplicit "需要查询、核实的涉案财物的权属、地点、特性、外形和数量等具体信息，需要查询、核实的金融账户相关信息" [.nvArt26Item1_4]
+
+@[legal_model] def nvArt26Item1_5Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.5"
+    "（五）需要获取的有关文件、记录、电子数据和物品的持有人、地点、特性、外形和数量等具体信息;").literalModel
+    "第26条印刷分项（路径 1.5）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt26Item1_5]
+
+@[legal_model] def nvArt26Item1_5Mapping : LegalModel.EnumerationMapping nvArt26Item1_5Model :=
+  nvArt26Item1_5Model.mapSingleExplicit "需要获取的有关文件、记录、电子数据和物品的持有人、地点、特性、外形和数量等具体信息" [.nvArt26Item1_5]
+
+@[legal_model] def nvArt26Item1_6Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.6"
+    "（六）需要鉴定的对象的具体信息;").literalModel
+    "第26条印刷分项（路径 1.6）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt26Item1_6]
+
+@[legal_model] def nvArt26Item1_6Mapping : LegalModel.EnumerationMapping nvArt26Item1_6Model :=
+  nvArt26Item1_6Model.mapSingleExplicit "需要鉴定的对象的具体信息" [.nvArt26Item1_6]
+
+@[legal_model] def nvArt26Item1_7Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.7"
+    "（七）需要勘验或者检查的场所、物品等的具体信息;").literalModel
+    "第26条印刷分项（路径 1.7）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt26Item1_7]
+
+@[legal_model] def nvArt26Item1_7Mapping : LegalModel.EnumerationMapping nvArt26Item1_7Model :=
+  nvArt26Item1_7Model.mapSingleExplicit "需要勘验或者检查的场所、物品等的具体信息" [.nvArt26Item1_7]
+
+@[legal_model] def nvArt26Item1_8Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.8"
+    "（八）需要搜查的对象的具体信息;").literalModel
+    "第26条印刷分项（路径 1.8）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt26Item1_8]
+
+@[legal_model] def nvArt26Item1_8Mapping : LegalModel.EnumerationMapping nvArt26Item1_8Model :=
+  nvArt26Item1_8Model.mapSingleExplicit "需要搜查的对象的具体信息" [.nvArt26Item1_8]
+
+@[legal_model] def nvArt26Item1_9Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 26) "1.9"
+    "（九）有助于执行请求的其他材料。").literalModel
+    "第26条印刷分项（路径 1.9）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt26Item1_9]
+
+@[legal_model] def nvArt26Item1_9Mapping : LegalModel.EnumerationMapping nvArt26Item1_9Model :=
+  nvArt26Item1_9Model.mapSingleExplicit "有助于执行请求的其他材料" [.nvArt26Item1_9]
+
+@[legal_model] def nvArt32Item1_1Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1.1"
+    "（一）证人、鉴定人的姓名、性别、住址、身份信息、联系方式和有助于确认证人、鉴定人的其他资料;").literalModel
+    "第32条印刷分项（路径 1.1）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt32Item1_1]
+
+@[legal_model] def nvArt32Item1_1Mapping : LegalModel.EnumerationMapping nvArt32Item1_1Model :=
+  nvArt32Item1_1Model.mapSingleExplicit "证人、鉴定人的姓名、性别、住址、身份信息、联系方式和有助于确认证人、鉴定人的其他资料" [.nvArt32Item1_1]
+
+@[legal_model] def nvArt32Item1_2Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1.2"
+    "（二）作证或者协助调查的目的、必要性、时间和地点等;").literalModel
+    "第32条印刷分项（路径 1.2）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt32Item1_2]
+
+@[legal_model] def nvArt32Item1_2Mapping : LegalModel.EnumerationMapping nvArt32Item1_2Model :=
+  nvArt32Item1_2Model.mapSingleExplicit "作证或者协助调查的目的、必要性、时间和地点等" [.nvArt32Item1_2]
+
+@[legal_model] def nvArt32Item1_3Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1.3"
+    "（三）证人、鉴定人的权利和义务;").literalModel
+    "第32条印刷分项（路径 1.3）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt32Item1_3]
+
+@[legal_model] def nvArt32Item1_3Mapping : LegalModel.EnumerationMapping nvArt32Item1_3Model :=
+  nvArt32Item1_3Model.mapSingleExplicit "证人、鉴定人的权利和义务" [.nvArt32Item1_3]
+
+@[legal_model] def nvArt32Item1_4Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1.4"
+    "（四）对证人、鉴定人的保护措施;").literalModel
+    "第32条印刷分项（路径 1.4）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt32Item1_4]
+
+@[legal_model] def nvArt32Item1_4Mapping : LegalModel.EnumerationMapping nvArt32Item1_4Model :=
+  nvArt32Item1_4Model.mapSingleExplicit "对证人、鉴定人的保护措施" [.nvArt32Item1_4]
+
+@[legal_model] def nvArt32Item1_5Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1.5"
+    "（五）对证人、鉴定人的补助;").literalModel
+    "第32条印刷分项（路径 1.5）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt32Item1_5]
+
+@[legal_model] def nvArt32Item1_5Mapping : LegalModel.EnumerationMapping nvArt32Item1_5Model :=
+  nvArt32Item1_5Model.mapSingleExplicit "对证人、鉴定人的补助" [.nvArt32Item1_5]
+
+@[legal_model] def nvArt32Item1_6Model : LegalModel (List ServiceEvidenceWitnessNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 32) "1.6"
+    "（六）有助于执行请求的其他材料。").literalModel
+    "第32条印刷分项（路径 1.6）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt32Item1_6]
+
+@[legal_model] def nvArt32Item1_6Mapping : LegalModel.EnumerationMapping nvArt32Item1_6Model :=
+  nvArt32Item1_6Model.mapSingleExplicit "有助于执行请求的其他材料" [.nvArt32Item1_6]
 
 end CnLaw.Semantics.Procedural.ExtraditionAndIntlCriminalAssistance.IntlAssistanceServiceEvidenceAndWitnesses

@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 
@@ -51,10 +52,10 @@ private theorem not_eq_established_iff (a : FactStatus) :
 
 @[legal_model] def art39OutboundSeizure :
     LegalModel (Art39OutboundSeizureFacts → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 39 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 39) "1"
        "办案机关需要外国协助查封、扣押、冻结涉案财物的,应当制作刑事司法协助请求书并附相关材料,经所属主管机关审核同意后，由对外联系机关及时向外国提出请求。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 39 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 39) "2"
          "外国对于协助执行中华人民共和国查封、扣押、冻结涉案财物的请求有特殊要求的,在不违反中华人民共和国法律的基本原则的情况下,可以同意。需要由司法机关作出决定的,由人民法院作出。",
          .relatedProvision, "第2款外方特殊要求同意前提与人民法院专属司法决定权。"⟩]
      methods := [.literal]
@@ -110,14 +111,14 @@ theorem art39_outbound_seizure_complete_iff (f : Art39OutboundSeizureFacts) :
   deriving DecidableEq, Repr
 
 @[legal_model] def seizureContentItems : LegalModel (List SeizureContentItem) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 40 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 40) "1"
        "向外国请求查封、扣押、冻结涉案财物的,请求书及所附材料应当根据需要载明下列事项:"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 40 "1.1" "（一）需要查封、扣押、冻结的涉案财物的权属证明、名称、特性、外形和数量等;", .relatedProvision, "第1项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 40 "1.2" "（二）需要查封、扣押、冻结的涉案财物的地点。资金或者其他金融资产存放在金融机构中的,应当载明金融机构的名称、地址和账户信息;", .relatedProvision, "第2项及金融资产特别载明。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 40 "1.3" "（三）相关法律文书的副本；", .relatedProvision, "第3项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 40 "1.4" "（四）有关查封、扣押、冻结以及利害关系人权利保障的法律规定;", .relatedProvision, "第4项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 40 "1.5" "（五）有助于执行请求的其他材料。", .relatedProvision, "第5项。"⟩]
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 40) "1.1" "（一）需要查封、扣押、冻结的涉案财物的权属证明、名称、特性、外形和数量等;", .relatedProvision, "第1项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 40) "1.2" "（二）需要查封、扣押、冻结的涉案财物的地点。资金或者其他金融资产存放在金融机构中的,应当载明金融机构的名称、地址和账户信息;", .relatedProvision, "第2项及金融资产特别载明。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 40) "1.3" "（三）相关法律文书的副本；", .relatedProvision, "第3项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 40) "1.4" "（四）有关查封、扣押、冻结以及利害关系人权利保障的法律规定;", .relatedProvision, "第4项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 40) "1.5" "（五）有助于执行请求的其他材料。", .relatedProvision, "第5项。"⟩]
      methods := [.literal]
      conclusion := "按“根据需要”原则核验五项查封扣押冻结请求内容，资金或其他金融资产存于金融机构的须载明金融机构名称、地址与账户信息。"
      scopeNote := "第42条第2款转致同一五项清单适用于外国向我国请求。" },
@@ -192,10 +193,10 @@ theorem art40_seizure_content_complete_iff (needed included : SeizureContentItem
 /-- 第 41 条：外国查控期限届满续请义务与办案机关决定解除时的及时通知义务。 -/
 @[legal_model] def art41OutboundSeizureFollowUp :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 41 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 41) "1"
        "外国确定的查封、扣押、冻结的期限届满，办案机关需要外国继续查封、扣押、冻结相关涉案财物的,应当再次向外国提出请求。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 41 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 41) "2"
          "办案机关决定解除查封、扣押、冻结的，应当及时通知被请求国。",
          .relatedProvision, "第2款解除时及时通知被请求国义务。"⟩]
      methods := [.literal]
@@ -219,10 +220,10 @@ theorem art41_followup_conflict_and_triggers (e n r : FactStatus) :
 @[legal_model] def art42InboundSeizureRequestValid :
     LegalModel (FactStatus → (SeizureContentItem → FactStatus) →
       (SeizureContentItem → FactStatus) → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 42 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 42) "1"
        "外国可以请求中华人民共和国协助查封、扣押、冻结在中华人民共和国境内的涉案财物。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 42 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 42) "2"
          "外国向中华人民共和国请求查封、扣押、冻结涉案财物的,请求书及所附材料应当根据需要载明本法第四十条规定的事项。",
          .relatedProvision, "第2款转致第40条载明事项。"⟩]
      methods := [.literal]
@@ -253,15 +254,15 @@ theorem art42_inbound_seizure_request_complete_iff (inPrc : FactStatus)
   deriving DecidableEq, Repr
 
 @[legal_model] def inboundSeizureConditions : LegalModel (List InboundSeizureCondition) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 43 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "1"
        "主管机关经审查认为符合下列条件的,可以同意查封、扣押、冻结涉案财物，并安排有关办案机关执行:"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 43 "1.1" "（一）查封、扣押、冻结符合中华人民共和国法律规定的条件；", .relatedProvision, "第1项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 43 "1.2" "（二）查封、扣押、冻结涉案财物与请求国正在进行的刑事案件的调查、侦查、起诉和审判活动相关；", .relatedProvision, "第2项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 43 "1.3" "（三）涉案财物可以被查封、扣押、冻结;", .relatedProvision, "第3项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 43 "1.4" "（四）执行请求不影响利害关系人的合法权益；", .relatedProvision, "第4项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 43 "1.5" "（五）执行请求不影响中华人民共和国有关机关正在进行的调查、侦查、起诉、审判和执行活动。", .relatedProvision, "第5项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 43 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "1.1" "（一）查封、扣押、冻结符合中华人民共和国法律规定的条件；", .relatedProvision, "第1项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "1.2" "（二）查封、扣押、冻结涉案财物与请求国正在进行的刑事案件的调查、侦查、起诉和审判活动相关；", .relatedProvision, "第2项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "1.3" "（三）涉案财物可以被查封、扣押、冻结;", .relatedProvision, "第3项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "1.4" "（四）执行请求不影响利害关系人的合法权益；", .relatedProvision, "第4项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "1.5" "（五）执行请求不影响中华人民共和国有关机关正在进行的调查、侦查、起诉、审判和执行活动。", .relatedProvision, "第5项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "2"
          "办案机关应当及时通过主管机关通知对外联系机关，由对外联系机关将查封、扣押、冻结的结果告知请求国。必要时,办案机关可以对被查封、扣押、冻结的涉案财物依法采取措施进行处理。",
          .relatedProvision, "第2款结果通知及必要时依法处理权限。"⟩]
      methods := [.literal]
@@ -306,7 +307,7 @@ theorem art43_five_conditions_iff (check : InboundSeizureCondition → FactStatu
   deriving DecidableEq, Repr
 
 @[legal_model] def seizureObjectionTracks : LegalModel (List SeizureObjectionTrack) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 45 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 45) "1"
        "利害关系人对查封、扣押、冻结有异议,办案机关经审查认为查封、扣押、冻结不符合本法第四十三条第一款规定的条件的，应当报请主管机关决定解除查封、扣押、冻结并通知对外联系机关，由对外联系机关告知请求国；对案件处理提出异议的，办案机关可以通过所属主管机关转送对外联系机关,由对外联系机关向请求国提出。"
      methods := [.literal]
      conclusion := "第45条严格区分程序性查控条件异议（境内报请解除）与案件实体处理异议（转送请求国处理）两条救济路径。"
@@ -338,7 +339,7 @@ theorem art45_two_track_objection_iff (found : FactStatus) :
 /-- 第 46 条：因请求国原因导致查封、扣押、冻结不当并致利害关系人受损的，可经对外联系机关向请求国索赔。 -/
 @[legal_model] def art46CompensationClaimPermitted :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 46 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 46) "1"
        "由于请求国的原因导致查封、扣押、冻结不当,对利害关系人的合法权益造成损害的,办案机关可以通过对外联系机关要求请求国承担赔偿责任。"
      methods := [.literal]
      conclusion := "须同时满足因请求国原因、查控不当与对利害关系人合法权益造成损害三要件，方可经对外联系机关要求请求国赔偿。"
@@ -366,13 +367,13 @@ theorem art46_compensation_iff (c i h : FactStatus) :
 /-- 第 47 条：向外请求没收，返还请求可一并或单独提出；外方对返还有特殊要求时不违基本原则可同意，需司法决定由人民法院作出。 -/
 @[legal_model] def art47OutboundConfiscation :
     LegalModel (Art47OutboundConfiscationFacts → FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 47 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 47) "1"
        "办案机关需要外国协助没收违法所得及其他涉案财物的,应当制作刑事司法协助请求书并附相关材料，经所属主管机关审核同意后，由对外联系机关及时向外国提出请求。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 47 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 47) "2"
          "请求外国将违法所得及其他涉案财物返还中华人民共和国或者返还被害人的,可以在向外国提出没收请求时一并提出，也可以单独提出。",
          .relatedProvision, "第2款返还请求可一并或单独提出。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 47 "3"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 47) "3"
          "外国对于返还被查封、扣押、冻结的违法所得及其他涉案财物有特殊要求的,在不违反中华人民共和国法律的基本原则的情况下,可以同意。需要由司法机关作出决定的,由人民法院作出决定。",
          .relatedProvision, "第3款返还特殊要求与人民法院决定权。"⟩]
      methods := [.literal]
@@ -429,15 +430,15 @@ theorem art47_outbound_confiscation_complete_iff (f : Art47OutboundConfiscationF
   deriving DecidableEq, Repr
 
 @[legal_model] def confiscationContentItems : LegalModel (List ConfiscationContentItem) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 48 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1"
        "向外国请求没收、返还违法所得及其他涉案财物的，请求书及所附材料应当根据需要载明下列事项："
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 48 "1.1" "（一）需要没收、返还的违法所得及其他涉案财物的名称、特性、外形和数量等；", .relatedProvision, "第1项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 48 "1.2" "（二）需要没收、返还的违法所得及其他涉案财物的地点。资金或者其他金融资产存放在金融机构中的，应当载明金融机构的名称、地址和账户信息;", .relatedProvision, "第2项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 48 "1.3" "（三）没收、返还的理由和相关权属证明；", .relatedProvision, "第3项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 48 "1.4" "（四）相关法律文书的副本；", .relatedProvision, "第4项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 48 "1.5" "（五）有关没收、返还以及利害关系人权利保障的法律规定；", .relatedProvision, "第5项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 48 "1.6" "（六）有助于执行请求的其他材料。", .relatedProvision, "第6项。"⟩]
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1.1" "（一）需要没收、返还的违法所得及其他涉案财物的名称、特性、外形和数量等；", .relatedProvision, "第1项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1.2" "（二）需要没收、返还的违法所得及其他涉案财物的地点。资金或者其他金融资产存放在金融机构中的，应当载明金融机构的名称、地址和账户信息;", .relatedProvision, "第2项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1.3" "（三）没收、返还的理由和相关权属证明；", .relatedProvision, "第3项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1.4" "（四）相关法律文书的副本；", .relatedProvision, "第4项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1.5" "（五）有关没收、返还以及利害关系人权利保障的法律规定；", .relatedProvision, "第5项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1.6" "（六）有助于执行请求的其他材料。", .relatedProvision, "第6项。"⟩]
      methods := [.literal]
      conclusion := "按“根据需要”原则核验没收、返还请求书六项载明事项，资金存于金融机构时须载明金融机构名称、地址与账户信息。"
      scopeNote := "第50条第2款转致同一六项清单适用于外国向我国请求。" },
@@ -512,10 +513,10 @@ theorem art48_confiscation_content_complete_iff (needed included : ConfiscationC
 /-- 第 49 条：外国协助没收返还后的移交协商与外国提出分享请求时的数额/比例协商（均须对外联系机关会同主管机关与外国协商）。 -/
 @[legal_model] def art49TransferAndSharingNegotiation :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 49 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 49) "1"
        "外国协助没收、返还违法所得及其他涉案财物的,由对外联系机关会同主管机关就有关财物的移交问题与外国进行协商。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 49 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 49) "2"
          "对于请求外国协助没收、返还违法所得及其他涉案财物,外国提出分享请求的，分享的数额或者比例，由对外联系机关会同主管机关与外国协商确定。",
          .relatedProvision, "第2款外国提出分享请求时的数额或比例协商确定规则。"⟩]
      methods := [.literal]
@@ -535,10 +536,10 @@ theorem art49_sharing_iff (jt req js : FactStatus) :
 @[legal_model] def art50InboundConfiscationRequest :
     LegalModel ((ConfiscationContentItem → FactStatus) → (ConfiscationContentItem → FactStatus) →
       FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 50 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 50) "1"
        "外国可以请求中华人民共和国协助没收、返还违法所得及其他涉案财物。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 50 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 50) "2"
          "外国向中华人民共和国请求协助没收、返还违法所得及其他涉案财物的,请求书及所附材料应当根据需要载明本法第四十八条规定的事项。",
          .relatedProvision, "第2款转致第48条载明事项。"⟩]
      methods := [.literal]
@@ -563,15 +564,15 @@ theorem art50_delegates_to_art48 (needed included : ConfiscationContentItem → 
   deriving DecidableEq, Repr
 
 @[legal_model] def inboundConfiscationConditions : LegalModel (List InboundConfiscationCondition) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 51 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1"
        "主管机关经审查认为符合下列条件的,可以同意协助没收违法所得及其他涉案财物，并安排有关办案机关执行:"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 51 "1.1" "（一）没收违法所得及其他涉案财物符合中华人民共和国法律规定的条件；", .relatedProvision, "第1项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 51 "1.2" "（二）外国充分保障了利害关系人的相关权利;", .relatedProvision, "第2项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 51 "1.3" "（三）在中华人民共和国有可供执行的财物;", .relatedProvision, "第3项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 51 "1.4" "（四）请求书及所附材料详细描述了请求针对的财物的权属、名称、特性、外形和数量等信息;", .relatedProvision, "第4项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 51 "1.5" "（五）没收在请求国不能执行或者不能完全执行;", .relatedProvision, "第5项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 51 "1.6" "（六）主管机关认为应当满足的其他条件。", .relatedProvision, "第6项。"⟩]
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1.1" "（一）没收违法所得及其他涉案财物符合中华人民共和国法律规定的条件；", .relatedProvision, "第1项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1.2" "（二）外国充分保障了利害关系人的相关权利;", .relatedProvision, "第2项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1.3" "（三）在中华人民共和国有可供执行的财物;", .relatedProvision, "第3项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1.4" "（四）请求书及所附材料详细描述了请求针对的财物的权属、名称、特性、外形和数量等信息;", .relatedProvision, "第4项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1.5" "（五）没收在请求国不能执行或者不能完全执行;", .relatedProvision, "第5项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1.6" "（六）主管机关认为应当满足的其他条件。", .relatedProvision, "第6项。"⟩]
      methods := [.literal]
      conclusion := "六项条件全部具备时主管机关可以同意协助没收并安排办案机关执行。"
      scopeNote := "第6项保留主管机关裁量附加条件，任一项不满足即不得依本条批准。" },
@@ -616,19 +617,19 @@ theorem art51_six_conditions_iff (check : InboundConfiscationCondition → FactS
   deriving DecidableEq, Repr
 
 @[legal_model] def confiscationRefusalGrounds : LegalModel (List ConfiscationRefusalGround) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 52 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 52) "1"
        "外国请求协助没收违法所得及其他涉案财物，有下列情形之一的，可以拒绝提供协助，并说明理由："
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 52 "1.1"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 52) "1.1"
          "（一）中华人民共和国或者第三国司法机关已经对请求针对的财物作出生效裁判，并且已经执行完毕或者正在执行；",
          .relatedProvision, "第1项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 52 "1.2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 52) "1.2"
          "（二）请求针对的财物不存在，已经毁损、灭失、变卖或者已经转移导致无法执行，但请求没收变卖物或者转移后的财物的除外；",
          .relatedProvision, "第2项及变卖物/转移后财物除外但书。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 52 "1.3"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 52) "1.3"
          "（三）请求针对的人员在中华人民共和国境内有尚未清偿的债务或者尚未了结的诉讼；",
          .relatedProvision, "第3项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 52 "1.4"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 52) "1.4"
          "（四）其他可以拒绝的情形。",
          .relatedProvision, "第4项。"⟩]
      methods := [.literal]
@@ -688,10 +689,10 @@ theorem art52_proceeds_exception_and_refusal_iff (f : Art52RefusalFacts) :
 
 /-- 第 55、62 条法定国籍范围（明确区隔外国籍与中国籍）。 -/
 @[legal_model] def transferNationalities : LegalModel (List SentencedPersonNationality) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 55 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 55) "1"
        "外国可以向中华人民共和国请求移管外国籍被判刑人，中华人民共和国可以向外国请求移管外国籍被判刑人。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 62 "1"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 62) "1"
          "中华人民共和国可以向外国请求移管中国籍被判刑人，外国可以请求中华人民共和国移管中国籍被判刑人。移管的具体条件和办理程序，参照本章第一节的有关规定执行。",
          .relatedProvision, "第62条规定移管中国籍被判刑人。"⟩]
      methods := [.literal]
@@ -745,15 +746,15 @@ theorem art62_prc_national_return_transfer_iff (n : Option SentencedPersonNation
   deriving DecidableEq, Repr
 
 @[legal_model] def transferContentItems : LegalModel (List TransferContentItem) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 57 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1"
        "请求向外国移管被判刑人的，请求书及所附材料应当根据需要载明下列事项："
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 57 "1.1" "（一）请求机关的名称；", .relatedProvision, "第1项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 57 "1.2" "（二）被请求移管的被判刑人的姓名、性别、国籍、身份信息和其他资料；", .relatedProvision, "第2项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 57 "1.3" "（三）被判刑人的服刑场所；", .relatedProvision, "第3项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 57 "1.4" "（四）请求移管的依据和理由；", .relatedProvision, "第4项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 57 "1.5" "（五）被判刑人或者其代理人同意移管的书面声明；", .relatedProvision, "第5项。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 57 "1.6" "（六）其他事项。", .relatedProvision, "第6项。"⟩]
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1.1" "（一）请求机关的名称；", .relatedProvision, "第1项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1.2" "（二）被请求移管的被判刑人的姓名、性别、国籍、身份信息和其他资料；", .relatedProvision, "第2项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1.3" "（三）被判刑人的服刑场所；", .relatedProvision, "第3项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1.4" "（四）请求移管的依据和理由；", .relatedProvision, "第4项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1.5" "（五）被判刑人或者其代理人同意移管的书面声明；", .relatedProvision, "第5项。"⟩,
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1.6" "（六）其他事项。", .relatedProvision, "第6项。"⟩]
      methods := [.literal]
      conclusion := "移管被判刑人请求书及所附材料按“根据需要”核验六项载明内容。"
      scopeNote := "第62条向中国移管参照适用本条清单。" },
@@ -800,7 +801,7 @@ theorem art57_transfer_content_iff (needed included : TransferContentItem → Fa
 /-- 第 58 条：主管机关应当核实被判刑人移管意愿，外国请求派员核实的可以作出安排。 -/
 @[legal_model] def art58ConsentVerification :
     LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 58 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 58) "1"
        "主管机关应当对被判刑人的移管意愿进行核实。外国请求派员对被判刑人的移管意愿进行核实的，主管机关可以作出安排。"
      methods := [.literal]
      conclusion := "主管机关核实被判刑人意愿属强制义务；外方请求派员核实时主管机关可裁量安排。"
@@ -823,7 +824,7 @@ theorem art58_verification_iff (v r : FactStatus) :
 
 @[legal_model] def art59DecisionAndDualWrittenNotice :
     LegalModel (Art59DecisionFacts → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 59 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 59) "1"
        "外国向中华人民共和国提出移管被判刑人的请求的，或者主管机关认为需要向外国提出移管被判刑人的请求的，主管机关应当会同相关主管部门，作出是否同意外国请求或者向外国提出请求的决定。作出同意外国移管请求的决定后，对外联系机关应当书面通知请求国和被判刑人。"
      methods := [.literal]
      conclusion := "移管决定须由主管机关会同相关主管部门作出；作出同意外国请求决定后，对外联系机关须同时书面通知请求国和被判刑人本人。"
@@ -859,7 +860,7 @@ theorem art59_decision_and_notice_complete_iff (f : Art59DecisionFacts) :
 /-- 第 60 条：主管机关指定刑罚执行机关执行移管，并与外国协商确定移交时间、地点、方式等执行事项。 -/
 @[legal_model] def art60TransferExecutionCompliant :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 60 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 60) "1"
        "移管被判刑人由主管机关指定刑罚执行机关执行。移交被判刑人的时间、地点、方式等执行事项，由主管机关与外国协商确定。"
      methods := [.literal]
      conclusion := "执行移管须满足指定刑罚执行机关以及主管机关与外国协商确定移交时间、地点、方式等执行事项两要件。"
@@ -879,13 +880,13 @@ theorem art60_execution_iff (d l : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def appealCourtJurisdictions : LegalModel (List AppealCourtJurisdiction) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 61 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 61) "1"
        "被判刑人移管后对原生效判决提出申诉的，应当向中华人民共和国有管辖权的人民法院提出。"
      supporting := [
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 61 "2"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 61) "2"
          "人民法院变更或者撤销原生效判决的，应当及时通知外国。", .relatedProvision,
          "第61条第2款变更撤销后及时通知外国义务。"⟩,
-       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ 66 "1"
+       ⟨.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 66) "1"
          "被判刑人移管回国后对外国法院判决的申诉，应当向外国有管辖权的法院提出。",
          .relatedProvision, "第66条移管回国后对外国判决申诉由外国有管辖权法院专属管辖。"⟩]
      methods := [.literal]
@@ -910,7 +911,7 @@ theorem art60_execution_iff (d l : FactStatus) :
 
 /-- 第 66 条移回后申诉：专属外国有管辖权法院。 -/
 @[legal_model] def art66InboundAppealForum : LegalModel (AppealCourtJurisdiction → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 66 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 66) "1"
        "被判刑人移管回国后对外国法院判决的申诉，应当向外国有管辖权的法院提出。"
      methods := [.literal]
      conclusion := "移管回国后对外国法院原判的申诉仅得向外国有管辖权法院提出，我国法院不受理对外国原判的申诉。"
@@ -934,7 +935,7 @@ theorem art66_foreign_judgment_appeal_exclusive_iff (j : AppealCourtJurisdiction
 /-- 第 65 条：依刑罚转换裁定收监执行，以及减刑、假释、暂予监外执行均适用中华人民共和国法律。 -/
 @[legal_model] def art65PostConversionExecution :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 65 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 65) "1"
        "刑罚执行机关根据刑罚转换裁定将移管回国的被判刑人收监执行刑罚。刑罚执行以及减刑、假释、暂予监外执行等，依照中华人民共和国法律办理。"
      methods := [.literal]
      conclusion := "须以法院已作出刑罚转换裁定为收监执行前提，后续刑罚执行及减刑、假释、暂予监外执行一律适用中华人民共和国法律。"
@@ -951,7 +952,7 @@ theorem art65_execution_iff (r p : FactStatus) :
 
 /-- 第 67 条：中华人民共和国与有关国际组织开展刑事司法协助，参照本法规定。 -/
 @[legal_model] def art67IntlOrgReferenceApplies : LegalModel (FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 67 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 67) "1"
        "中华人民共和国与有关国际组织开展刑事司法协助,参照本法规定。"
      methods := [.literal]
      conclusion := "中国与有关国际组织开展刑事司法协助时，参照适用本法规定。"
@@ -969,7 +970,7 @@ theorem art67_intl_org_iff (o : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def authenticationRules : LegalModel (List AuthenticationRule) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 68 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 68) "1"
        "向中华人民共和国提出的刑事司法协助请求或者应中华人民共和国请求提供的文件和证据材料,按照条约的规定办理公证和认证事宜。没有条约或者条约没有规定的,按照互惠原则办理。"
      methods := [.literal]
      conclusion := "文件和证据材料的公证认证优先按条约办理，无条约或条约无规定时按互惠原则办理。"
@@ -1008,7 +1009,7 @@ theorem art68_authentication_iff (t : FactStatus) :
   isOtherTreatyWithRelevantClause : FactStatus
 
 @[legal_model] def art69QualifiesAsAssistanceTreaty : LegalModel (Art69TreatyDefFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 69 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 69) "1"
        "本法所称刑事司法协助条约，是指中华人民共和国与外国缔结或者共同参加的刑事司法协助条约、移管被判刑人条约或者载有刑事司法协助、移管被判刑人条款的其他条约。"
      methods := [.literal]
      conclusion := "须为中外国缔结或共同参加，且属于刑事司法协助条约、移管被判刑人条约或载有相应条款的其他条约之一。"
@@ -1031,7 +1032,7 @@ theorem art69_treaty_def_iff (f : Art69TreatyDefFacts) :
 /-- 第 70 条：本法自公布之日起施行（2018 年 10 月 26 日通过并公布施行）。
 仅作生效公历日期边界校验，不构成统一登记的 `TemporalValidity.Directive`。 -/
 @[legal_model] def art70EffectiveOnDate : LegalModel (Ymd → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ 70 "1"
+  ⟨{ source := .inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 70) "1"
        "本法自公布之日起施行。"
      methods := [.literal]
      conclusion := "《中华人民共和国国际刑事司法协助法》自2018年10月26日起施行；有效公历日期不早于2018年10月26日即落入施行日起范围。"
@@ -1302,5 +1303,1146 @@ theorem art69_treaty_def_negated_iff (f : Art69TreatyDefFacts) :
        f.isOtherTreatyWithRelevantClause = .negated) := by
   simp [art69QualifiesAsAssistanceTreaty, FactStatus.and_eq_negated_iff,
     FactStatus.or_eq_negated_iff]
+
+
+/-! ## 逐条原文—规则机器核验投影与印刷分项逐字映射 -/
+
+/-- 本模块覆盖条文的逐款逐项规范条目枚举。 -/
+@[legal_model, legal_non_action] inductive PropertyTransferSuppNormClause where
+  | nvArt39p1n0
+  | nvArt39p2n0
+  | nvArt40p1n0
+  | nvArt41p1n0
+  | nvArt41p2n0
+  | nvArt42p1n0
+  | nvArt42p2n0
+  | nvArt43p1n0
+  | nvArt43p2n0
+  | nvArt45p1n0
+  | nvArt46p1n0
+  | nvArt47p1n0
+  | nvArt47p2n0
+  | nvArt47p3n0
+  | nvArt48p1n0
+  | nvArt49p1n0
+  | nvArt49p2n0
+  | nvArt50p1n0
+  | nvArt50p2n0
+  | nvArt51p1n0
+  | nvArt52p1n0
+  | nvArt55p1n0
+  | nvArt55p1n1
+  | nvArt57p1n0
+  | nvArt60p1n0
+  | nvArt60p1n1
+  | nvArt61p1n0
+  | nvArt61p2n0
+  | nvArt62p1n0
+  | nvArt62p1n1
+  | nvArt65p1n0
+  | nvArt65p1n1
+  | nvArt66p1n0
+  | nvArt67p1n0
+  | nvArt68p1n0
+  | nvArt68p1n1
+  | nvArt69p1n0
+  | nvArt70p1n0
+  | nvArt40Item1_1
+  | nvArt40Item1_2
+  | nvArt40Item1_3
+  | nvArt40Item1_4
+  | nvArt40Item1_5
+  | nvArt43Item1_1
+  | nvArt43Item1_2
+  | nvArt43Item1_3
+  | nvArt43Item1_4
+  | nvArt43Item1_5
+  | nvArt48Item1_1
+  | nvArt48Item1_2
+  | nvArt48Item1_3
+  | nvArt48Item1_4
+  | nvArt48Item1_5
+  | nvArt48Item1_6
+  | nvArt51Item1_1
+  | nvArt51Item1_2
+  | nvArt51Item1_3
+  | nvArt51Item1_4
+  | nvArt51Item1_5
+  | nvArt51Item1_6
+  | nvArt52Item1_1
+  | nvArt52Item1_2
+  | nvArt52Item1_3
+  | nvArt52Item1_4
+  | nvArt57Item1_1
+  | nvArt57Item1_2
+  | nvArt57Item1_3
+  | nvArt57Item1_4
+  | nvArt57Item1_5
+  | nvArt57Item1_6
+  deriving DecidableEq, Repr
+
+/-- 第39条（路径 `1`，规范 `i_66[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt39p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 39) "1"
+    "办案机关需要外国协助查封、扣押、冻结涉案财物的,应当制作刑事司法协助请求书并附相关材料,经所属主管机关审核同意后，由对外联系机关及时向外国提出请求。").literalModel
+    "第39条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_66[0] 逐字对照。"
+    [.nvArt39p1n0]
+
+@[legal_model] def nvArt39p1n0Mapping : LegalModel.EnumerationMapping nvArt39p1n0Model :=
+  nvArt39p1n0Model.mapSingleExplicit
+    "办案机关需要外国协助查封、扣押、冻结涉案财物的,应当制作刑事司法协助请求书并附相关材料,经所属主管机关审核同意后，由对外联系机关及时向外国提出请求"
+    [.nvArt39p1n0]
+
+@[norm_projection] def nvArt39p1n0Projection :
+    LegalModel.EnumerationProjection nvArt39p1n0Model :=
+  nvArt39p1n0Mapping.statement .duty "办案机关"
+    (decode := nvArt39p1n0Mapping.decodeExact "制作刑事司法协助请求书并附相关材料，经所属主管机关审核同意后，由对外联系机关及时向外国提出请求" "办案机关需要外国协助查封、扣押、冻结涉案财物的,应当制作刑事司法协助请求书并附相关材料,经所属主管机关审核同意后，由对外联系机关及时向外国提出请求")
+    (prerequisites := ["需要外国协助查封、扣押、冻结涉案财物"])
+    (proceduralTiming := some "及时")
+    (wrongActors := ["被判刑人"])
+
+/-- 第39条（路径 `2`，规范 `i_67[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt39p2n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 39) "2"
+    "外国对于协助执行中华人民共和国查封、扣押、冻结涉案财物的请求有特殊要求的,在不违反中华人民共和国法律的基本原则的情况下,可以同意。需要由司法机关作出决定的,由人民法院作出。").literalModel
+    "第39条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_67[0] 逐字对照。"
+    [.nvArt39p2n0]
+
+@[legal_model] def nvArt39p2n0Mapping : LegalModel.EnumerationMapping nvArt39p2n0Model :=
+  nvArt39p2n0Model.mapSingleExplicit
+    "外国对于协助执行中华人民共和国查封、扣押、冻结涉案财物的请求有特殊要求的,在不违反中华人民共和国法律的基本原则的情况下,可以同意。需要由司法机关作出决定的,由人民法院作出"
+    [.nvArt39p2n0]
+
+@[norm_projection] def nvArt39p2n0Projection :
+    LegalModel.EnumerationProjection nvArt39p2n0Model :=
+  nvArt39p2n0Mapping.statement .permission "中华人民共和国主管机关"
+    (decode := nvArt39p2n0Mapping.decodeExact "可以同意外国对于协助执行查封、扣押、冻结涉案财物的请求的特殊要求；需要由司法机关作出决定的，由人民法院作出" "外国对于协助执行中华人民共和国查封、扣押、冻结涉案财物的请求有特殊要求的,在不违反中华人民共和国法律的基本原则的情况下,可以同意。需要由司法机关作出决定的,由人民法院作出")
+    (prerequisites := ["外国对于协助执行中华人民共和国查封、扣押、冻结涉案财物的请求有特殊要求", "不违反中华人民共和国法律的基本原则"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第40条（路径 `1`，规范 `i_68[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt40p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 40) "1"
+    "向外国请求查封、扣押、冻结涉案财物的,请求书及所附材料应当根据需要载明下列事项:").literalModel
+    "第40条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_68[0] 逐字对照。"
+    [.nvArt40p1n0]
+
+@[legal_model] def nvArt40p1n0Mapping : LegalModel.EnumerationMapping nvArt40p1n0Model :=
+  nvArt40p1n0Model.mapSingleExplicit
+    "向外国请求查封、扣押、冻结涉案财物的,请求书及所附材料应当根据需要载明下列事项"
+    [.nvArt40p1n0]
+
+@[norm_projection] def nvArt40p1n0Projection :
+    LegalModel.EnumerationProjection nvArt40p1n0Model :=
+  nvArt40p1n0Mapping.statement .duty "请求机关"
+    (decode := nvArt40p1n0Mapping.decodeExact "请求书及所附材料应当根据需要载明法定事项" "向外国请求查封、扣押、冻结涉案财物的,请求书及所附材料应当根据需要载明下列事项")
+    (prerequisites := ["向外国请求查封、扣押、冻结涉案财物"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第41条（路径 `1`，规范 `i_69[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt41p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 41) "1"
+    "外国确定的查封、扣押、冻结的期限届满，办案机关需要外国继续查封、扣押、冻结相关涉案财物的,应当再次向外国提出请求。").literalModel
+    "第41条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_69[0] 逐字对照。"
+    [.nvArt41p1n0]
+
+@[legal_model] def nvArt41p1n0Mapping : LegalModel.EnumerationMapping nvArt41p1n0Model :=
+  nvArt41p1n0Model.mapSingleExplicit
+    "外国确定的查封、扣押、冻结的期限届满，办案机关需要外国继续查封、扣押、冻结相关涉案财物的,应当再次向外国提出请求"
+    [.nvArt41p1n0]
+
+@[norm_projection] def nvArt41p1n0Projection :
+    LegalModel.EnumerationProjection nvArt41p1n0Model :=
+  nvArt41p1n0Mapping.statement .duty "办案机关"
+    (decode := nvArt41p1n0Mapping.decodeWrapped "外国确定的查封、扣押、冻结的期限届满，办案机关需要外国继续查封、扣押、冻结相关涉案财物的,应当")
+    (prerequisites := ["外国确定的查封、扣押、冻结的期限届满", "需要外国继续查封、扣押、冻结相关涉案财物"])
+    (proceduralTiming := some "期限届满后")
+    (wrongActors := ["被判刑人"])
+
+/-- 第41条（路径 `2`，规范 `i_70[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt41p2n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 41) "2"
+    "办案机关决定解除查封、扣押、冻结的，应当及时通知被请求国。").literalModel
+    "第41条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_70[0] 逐字对照。"
+    [.nvArt41p2n0]
+
+@[legal_model] def nvArt41p2n0Mapping : LegalModel.EnumerationMapping nvArt41p2n0Model :=
+  nvArt41p2n0Model.mapSingleExplicit
+    "办案机关决定解除查封、扣押、冻结的，应当及时通知被请求国"
+    [.nvArt41p2n0]
+
+@[norm_projection] def nvArt41p2n0Projection :
+    LegalModel.EnumerationProjection nvArt41p2n0Model :=
+  nvArt41p2n0Mapping.statement .duty "办案机关"
+    (decode := nvArt41p2n0Mapping.decodeWrapped "办案机关决定解除查封、扣押、冻结的，应当")
+    (prerequisites := ["决定解除查封、扣押、冻结"])
+    (proceduralTiming := some "及时")
+    (wrongActors := ["被判刑人"])
+
+/-- 第42条（路径 `1`，规范 `i_71[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt42p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 42) "1"
+    "外国可以请求中华人民共和国协助查封、扣押、冻结在中华人民共和国境内的涉案财物。").literalModel
+    "第42条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_71[0] 逐字对照。"
+    [.nvArt42p1n0]
+
+@[legal_model] def nvArt42p1n0Mapping : LegalModel.EnumerationMapping nvArt42p1n0Model :=
+  nvArt42p1n0Model.mapSingleExplicit
+    "外国可以请求中华人民共和国协助查封、扣押、冻结在中华人民共和国境内的涉案财物"
+    [.nvArt42p1n0]
+
+@[norm_projection] def nvArt42p1n0Projection :
+    LegalModel.EnumerationProjection nvArt42p1n0Model :=
+  nvArt42p1n0Mapping.statement .permission "外国"
+    (decode := nvArt42p1n0Mapping.decodeWrapped "外国可以")
+    (wrongActors := ["被判刑人"])
+
+/-- 第42条（路径 `2`，规范 `i_72[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt42p2n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 42) "2"
+    "外国向中华人民共和国请求查封、扣押、冻结涉案财物的,请求书及所附材料应当根据需要载明本法第四十条规定的事项。").literalModel
+    "第42条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_72[0] 逐字对照。"
+    [.nvArt42p2n0]
+
+@[legal_model] def nvArt42p2n0Mapping : LegalModel.EnumerationMapping nvArt42p2n0Model :=
+  nvArt42p2n0Model.mapSingleExplicit
+    "外国向中华人民共和国请求查封、扣押、冻结涉案财物的,请求书及所附材料应当根据需要载明本法第四十条规定的事项"
+    [.nvArt42p2n0]
+
+@[norm_projection] def nvArt42p2n0Projection :
+    LegalModel.EnumerationProjection nvArt42p2n0Model :=
+  nvArt42p2n0Mapping.statement .duty "外国"
+    (decode := nvArt42p2n0Mapping.decodeWrapped "外国向中华人民共和国请求查封、扣押、冻结涉案财物的,")
+    (prerequisites := ["向中华人民共和国请求查封、扣押、冻结涉案财物"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第43条（路径 `1`，规范 `i_73[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt43p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "1"
+    "主管机关经审查认为符合下列条件的,可以同意查封、扣押、冻结涉案财物，并安排有关办案机关执行:").literalModel
+    "第43条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_73[0] 逐字对照。"
+    [.nvArt43p1n0]
+
+@[legal_model] def nvArt43p1n0Mapping : LegalModel.EnumerationMapping nvArt43p1n0Model :=
+  nvArt43p1n0Model.mapSingleExplicit
+    "主管机关经审查认为符合下列条件的,可以同意查封、扣押、冻结涉案财物，并安排有关办案机关执行"
+    [.nvArt43p1n0]
+
+@[norm_projection] def nvArt43p1n0Projection :
+    LegalModel.EnumerationProjection nvArt43p1n0Model :=
+  nvArt43p1n0Mapping.statement .permission "主管机关"
+    (decode := nvArt43p1n0Mapping.decodeWrapped "主管机关经审查认为符合下列条件的,")
+    (prerequisites := ["经审查认为符合下列条件：查封、扣押、冻结符合中华人民共和国法律规定的条件；与请求国正在进行的刑事案件的调查、侦查、起诉和审判活动相关；涉案财物可以被查封、扣押、冻结；执行请求不影响利害关系人的合法权益；执行请求不影响中华人民共和国有关机关正在进行的调查、侦查、起诉、审判和执行活动"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第43条（路径 `2`，规范 `i_74[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt43p2n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "2"
+    "办案机关应当及时通过主管机关通知对外联系机关，由对外联系机关将查封、扣押、冻结的结果告知请求国。必要时,办案机关可以对被查封、扣押、冻结的涉案财物依法采取措施进行处理。").literalModel
+    "第43条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_74[0] 逐字对照。"
+    [.nvArt43p2n0]
+
+@[legal_model] def nvArt43p2n0Mapping : LegalModel.EnumerationMapping nvArt43p2n0Model :=
+  nvArt43p2n0Model.mapSingleExplicit
+    "办案机关应当及时通过主管机关通知对外联系机关，由对外联系机关将查封、扣押、冻结的结果告知请求国。必要时,办案机关可以对被查封、扣押、冻结的涉案财物依法采取措施进行处理"
+    [.nvArt43p2n0]
+
+@[norm_projection] def nvArt43p2n0Projection :
+    LegalModel.EnumerationProjection nvArt43p2n0Model :=
+  nvArt43p2n0Mapping.statement .duty "办案机关"
+    (decode := nvArt43p2n0Mapping.decodeExact "及时通过主管机关通知对外联系机关，由对外联系机关将查封、扣押、冻结的结果告知请求国；必要时可以对被查封、扣押、冻结的涉案财物依法采取措施进行处理" "办案机关应当及时通过主管机关通知对外联系机关，由对外联系机关将查封、扣押、冻结的结果告知请求国。必要时,办案机关可以对被查封、扣押、冻结的涉案财物依法采取措施进行处理")
+    (proceduralTiming := some "及时")
+    (wrongActors := ["被判刑人"])
+
+/-- 第45条（路径 `1`，规范 `i_77[0]`）逐字映射（未附投影：上游快照 S010.i_77[0] 将第45条后段授权性“对案件处理提出异议的，办案机关可以……”并入 `.duty` 且强加前段查控条件前提（模态与前提双重错配），仅保留逐字文本映射而不附 `@[norm_projection]`。） -/
+@[legal_model] def nvArt45p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 45) "1"
+    "利害关系人对查封、扣押、冻结有异议,办案机关经审查认为查封、扣押、冻结不符合本法第四十三条第一款规定的条件的，应当报请主管机关决定解除查封、扣押、冻结并通知对外联系机关，由对外联系机关告知请求国；对案件处理提出异议的，办案机关可以通过所属主管机关转送对外联系机关,由对外联系机关向请求国提出。").literalModel
+    "第45条（路径 1）规范条目原文映射。"
+    "上游快照 S010.i_77[0] 将第45条后段授权性“对案件处理提出异议的，办案机关可以……”并入 `.duty` 且强加前段查控条件前提（模态与前提双重错配），仅保留逐字文本映射而不附 `@[norm_projection]`。"
+    [.nvArt45p1n0]
+
+@[legal_model] def nvArt45p1n0Mapping : LegalModel.EnumerationMapping nvArt45p1n0Model :=
+  nvArt45p1n0Model.mapSingleExplicit
+    "利害关系人对查封、扣押、冻结有异议,办案机关经审查认为查封、扣押、冻结不符合本法第四十三条第一款规定的条件的，应当报请主管机关决定解除查封、扣押、冻结并通知对外联系机关，由对外联系机关告知请求国；对案件处理提出异议的，办案机关可以通过所属主管机关转送对外联系机关,由对外联系机关向请求国提出"
+    [.nvArt45p1n0]
+
+/-- 第46条（路径 `1`，规范 `i_78[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt46p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 46) "1"
+    "由于请求国的原因导致查封、扣押、冻结不当,对利害关系人的合法权益造成损害的,办案机关可以通过对外联系机关要求请求国承担赔偿责任。").literalModel
+    "第46条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_78[0] 逐字对照。"
+    [.nvArt46p1n0]
+
+@[legal_model] def nvArt46p1n0Mapping : LegalModel.EnumerationMapping nvArt46p1n0Model :=
+  nvArt46p1n0Model.mapSingleExplicit
+    "由于请求国的原因导致查封、扣押、冻结不当,对利害关系人的合法权益造成损害的,办案机关可以通过对外联系机关要求请求国承担赔偿责任"
+    [.nvArt46p1n0]
+
+@[norm_projection] def nvArt46p1n0Projection :
+    LegalModel.EnumerationProjection nvArt46p1n0Model :=
+  nvArt46p1n0Mapping.statement .permission "办案机关"
+    (decode := nvArt46p1n0Mapping.decodeWrapped "由于请求国的原因导致查封、扣押、冻结不当,对利害关系人的合法权益造成损害的,办案机关")
+    (prerequisites := ["由于请求国的原因导致查封、扣押、冻结不当", "对利害关系人的合法权益造成损害"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第47条（路径 `1`，规范 `i_79[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt47p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 47) "1"
+    "办案机关需要外国协助没收违法所得及其他涉案财物的,应当制作刑事司法协助请求书并附相关材料，经所属主管机关审核同意后，由对外联系机关及时向外国提出请求。").literalModel
+    "第47条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_79[0] 逐字对照。"
+    [.nvArt47p1n0]
+
+@[legal_model] def nvArt47p1n0Mapping : LegalModel.EnumerationMapping nvArt47p1n0Model :=
+  nvArt47p1n0Model.mapSingleExplicit
+    "办案机关需要外国协助没收违法所得及其他涉案财物的,应当制作刑事司法协助请求书并附相关材料，经所属主管机关审核同意后，由对外联系机关及时向外国提出请求"
+    [.nvArt47p1n0]
+
+@[norm_projection] def nvArt47p1n0Projection :
+    LegalModel.EnumerationProjection nvArt47p1n0Model :=
+  nvArt47p1n0Mapping.statement .duty "办案机关"
+    (decode := nvArt47p1n0Mapping.decodeWrapped "办案机关需要外国协助没收违法所得及其他涉案财物的,应当")
+    (prerequisites := ["需要外国协助没收违法所得及其他涉案财物"])
+    (proceduralTiming := some "及时")
+    (wrongActors := ["被判刑人"])
+
+/-- 第47条（路径 `2`，规范 `i_80[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt47p2n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 47) "2"
+    "请求外国将违法所得及其他涉案财物返还中华人民共和国或者返还被害人的,可以在向外国提出没收请求时一并提出，也可以单独提出。").literalModel
+    "第47条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_80[0] 逐字对照。"
+    [.nvArt47p2n0]
+
+@[legal_model] def nvArt47p2n0Mapping : LegalModel.EnumerationMapping nvArt47p2n0Model :=
+  nvArt47p2n0Model.mapSingleExplicit
+    "请求外国将违法所得及其他涉案财物返还中华人民共和国或者返还被害人的,可以在向外国提出没收请求时一并提出，也可以单独提出"
+    [.nvArt47p2n0]
+
+@[norm_projection] def nvArt47p2n0Projection :
+    LegalModel.EnumerationProjection nvArt47p2n0Model :=
+  nvArt47p2n0Mapping.statement .permission "请求机关"
+    (decode := nvArt47p2n0Mapping.decodeWrapped "请求外国将违法所得及其他涉案财物返还中华人民共和国或者返还被害人的,")
+    (prerequisites := ["请求外国将违法所得及其他涉案财物返还中华人民共和国或者返还被害人"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第47条（路径 `3`，规范 `i_81[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt47p3n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 47) "3"
+    "外国对于返还被查封、扣押、冻结的违法所得及其他涉案财物有特殊要求的,在不违反中华人民共和国法律的基本原则的情况下,可以同意。需要由司法机关作出决定的,由人民法院作出决定。").literalModel
+    "第47条（路径 3）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_81[0] 逐字对照。"
+    [.nvArt47p3n0]
+
+@[legal_model] def nvArt47p3n0Mapping : LegalModel.EnumerationMapping nvArt47p3n0Model :=
+  nvArt47p3n0Model.mapSingleExplicit
+    "外国对于返还被查封、扣押、冻结的违法所得及其他涉案财物有特殊要求的,在不违反中华人民共和国法律的基本原则的情况下,可以同意。需要由司法机关作出决定的,由人民法院作出决定"
+    [.nvArt47p3n0]
+
+@[norm_projection] def nvArt47p3n0Projection :
+    LegalModel.EnumerationProjection nvArt47p3n0Model :=
+  nvArt47p3n0Mapping.statement .permission "中华人民共和国主管机关"
+    (decode := nvArt47p3n0Mapping.decodeExact "可以同意外国对于返还被查封、扣押、冻结的违法所得及其他涉案财物的特殊要求；需要由司法机关作出决定的，由人民法院作出决定" "外国对于返还被查封、扣押、冻结的违法所得及其他涉案财物有特殊要求的,在不违反中华人民共和国法律的基本原则的情况下,可以同意。需要由司法机关作出决定的,由人民法院作出决定")
+    (prerequisites := ["外国对于返还被查封、扣押、冻结的违法所得及其他涉案财物有特殊要求", "不违反中华人民共和国法律的基本原则"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第48条（路径 `1`，规范 `i_82[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt48p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1"
+    "向外国请求没收、返还违法所得及其他涉案财物的，请求书及所附材料应当根据需要载明下列事项：").literalModel
+    "第48条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_82[0] 逐字对照。"
+    [.nvArt48p1n0]
+
+@[legal_model] def nvArt48p1n0Mapping : LegalModel.EnumerationMapping nvArt48p1n0Model :=
+  nvArt48p1n0Model.mapSingleExplicit
+    "向外国请求没收、返还违法所得及其他涉案财物的，请求书及所附材料应当根据需要载明下列事项"
+    [.nvArt48p1n0]
+
+@[norm_projection] def nvArt48p1n0Projection :
+    LegalModel.EnumerationProjection nvArt48p1n0Model :=
+  nvArt48p1n0Mapping.statement .duty "请求机关"
+    (decode := nvArt48p1n0Mapping.decodeExact "请求书及所附材料应当根据需要载明法定事项" "向外国请求没收、返还违法所得及其他涉案财物的，请求书及所附材料应当根据需要载明下列事项")
+    (prerequisites := ["向外国请求没收、返还违法所得及其他涉案财物"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第49条（路径 `1`，规范 `i_83[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt49p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 49) "1"
+    "外国协助没收、返还违法所得及其他涉案财物的,由对外联系机关会同主管机关就有关财物的移交问题与外国进行协商。").literalModel
+    "第49条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_83[0] 逐字对照。"
+    [.nvArt49p1n0]
+
+@[legal_model] def nvArt49p1n0Mapping : LegalModel.EnumerationMapping nvArt49p1n0Model :=
+  nvArt49p1n0Model.mapSingleExplicit
+    "外国协助没收、返还违法所得及其他涉案财物的,由对外联系机关会同主管机关就有关财物的移交问题与外国进行协商"
+    [.nvArt49p1n0]
+
+@[norm_projection] def nvArt49p1n0Projection :
+    LegalModel.EnumerationProjection nvArt49p1n0Model :=
+  nvArt49p1n0Mapping.statement .procedure "对外联系机关会同主管机关"
+    (decode := nvArt49p1n0Mapping.decodeWrapped "外国协助没收、返还违法所得及其他涉案财物的,由对外联系机关会同主管机关")
+    (prerequisites := ["外国协助没收、返还违法所得及其他涉案财物"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第49条（路径 `2`，规范 `i_84[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt49p2n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 49) "2"
+    "对于请求外国协助没收、返还违法所得及其他涉案财物,外国提出分享请求的，分享的数额或者比例，由对外联系机关会同主管机关与外国协商确定。").literalModel
+    "第49条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_84[0] 逐字对照。"
+    [.nvArt49p2n0]
+
+@[legal_model] def nvArt49p2n0Mapping : LegalModel.EnumerationMapping nvArt49p2n0Model :=
+  nvArt49p2n0Model.mapSingleExplicit
+    "对于请求外国协助没收、返还违法所得及其他涉案财物,外国提出分享请求的，分享的数额或者比例，由对外联系机关会同主管机关与外国协商确定"
+    [.nvArt49p2n0]
+
+@[norm_projection] def nvArt49p2n0Projection :
+    LegalModel.EnumerationProjection nvArt49p2n0Model :=
+  nvArt49p2n0Mapping.statement .procedure "对外联系机关会同主管机关"
+    (decode := nvArt49p2n0Mapping.decodeExact "与外国协商确定分享的数额或者比例" "对于请求外国协助没收、返还违法所得及其他涉案财物,外国提出分享请求的，分享的数额或者比例，由对外联系机关会同主管机关与外国协商确定")
+    (prerequisites := ["请求外国协助没收、返还违法所得及其他涉案财物", "外国提出分享请求"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第50条（路径 `1`，规范 `i_85[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt50p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 50) "1"
+    "外国可以请求中华人民共和国协助没收、返还违法所得及其他涉案财物。").literalModel
+    "第50条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_85[0] 逐字对照。"
+    [.nvArt50p1n0]
+
+@[legal_model] def nvArt50p1n0Mapping : LegalModel.EnumerationMapping nvArt50p1n0Model :=
+  nvArt50p1n0Model.mapSingleExplicit
+    "外国可以请求中华人民共和国协助没收、返还违法所得及其他涉案财物"
+    [.nvArt50p1n0]
+
+@[norm_projection] def nvArt50p1n0Projection :
+    LegalModel.EnumerationProjection nvArt50p1n0Model :=
+  nvArt50p1n0Mapping.statement .permission "外国"
+    (decode := nvArt50p1n0Mapping.decodeWrapped "外国可以")
+    (wrongActors := ["被判刑人"])
+
+/-- 第50条（路径 `2`，规范 `i_86[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt50p2n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 50) "2"
+    "外国向中华人民共和国请求协助没收、返还违法所得及其他涉案财物的,请求书及所附材料应当根据需要载明本法第四十八条规定的事项。").literalModel
+    "第50条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_86[0] 逐字对照。"
+    [.nvArt50p2n0]
+
+@[legal_model] def nvArt50p2n0Mapping : LegalModel.EnumerationMapping nvArt50p2n0Model :=
+  nvArt50p2n0Model.mapSingleExplicit
+    "外国向中华人民共和国请求协助没收、返还违法所得及其他涉案财物的,请求书及所附材料应当根据需要载明本法第四十八条规定的事项"
+    [.nvArt50p2n0]
+
+@[norm_projection] def nvArt50p2n0Projection :
+    LegalModel.EnumerationProjection nvArt50p2n0Model :=
+  nvArt50p2n0Mapping.statement .duty "外国"
+    (decode := nvArt50p2n0Mapping.decodeWrapped "外国向中华人民共和国请求协助没收、返还违法所得及其他涉案财物的,")
+    (prerequisites := ["向中华人民共和国请求协助没收、返还违法所得及其他涉案财物"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第51条（路径 `1`，规范 `i_87[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt51p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1"
+    "主管机关经审查认为符合下列条件的,可以同意协助没收违法所得及其他涉案财物，并安排有关办案机关执行:").literalModel
+    "第51条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_87[0] 逐字对照。"
+    [.nvArt51p1n0]
+
+@[legal_model] def nvArt51p1n0Mapping : LegalModel.EnumerationMapping nvArt51p1n0Model :=
+  nvArt51p1n0Model.mapSingleExplicit
+    "主管机关经审查认为符合下列条件的,可以同意协助没收违法所得及其他涉案财物，并安排有关办案机关执行"
+    [.nvArt51p1n0]
+
+@[norm_projection] def nvArt51p1n0Projection :
+    LegalModel.EnumerationProjection nvArt51p1n0Model :=
+  nvArt51p1n0Mapping.statement .authority "主管机关"
+    (decode := nvArt51p1n0Mapping.decodeWrapped "主管机关经审查认为符合下列条件的,可以")
+    (prerequisites := ["没收违法所得及其他涉案财物符合中华人民共和国法律规定的条件", "外国充分保障了利害关系人的相关权利", "在中华人民共和国有可供执行的财物", "请求书及所附材料详细描述了请求针对的财物的权属、名称、特性、外形和数量等信息", "没收在请求国不能执行或者不能完全执行", "主管机关认为应当满足的其他条件"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第52条（路径 `1`，规范 `i_88[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt52p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 52) "1"
+    "外国请求协助没收违法所得及其他涉案财物，有下列情形之一的，可以拒绝提供协助，并说明理由：").literalModel
+    "第52条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_88[0] 逐字对照。"
+    [.nvArt52p1n0]
+
+@[legal_model] def nvArt52p1n0Mapping : LegalModel.EnumerationMapping nvArt52p1n0Model :=
+  nvArt52p1n0Model.mapSingleExplicit
+    "外国请求协助没收违法所得及其他涉案财物，有下列情形之一的，可以拒绝提供协助，并说明理由"
+    [.nvArt52p1n0]
+
+@[norm_projection] def nvArt52p1n0Projection :
+    LegalModel.EnumerationProjection nvArt52p1n0Model :=
+  nvArt52p1n0Mapping.statement .permission "主管机关"
+    (decode := nvArt52p1n0Mapping.decodeWrapped "外国请求协助没收违法所得及其他涉案财物，有下列情形之一的，可以")
+    (prerequisites := ["中华人民共和国或者第三国司法机关已经对请求针对的财物作出生效裁判，并且已经执行完毕或者正在执行", "请求针对的财物不存在，已经毁损、灭失、变卖或者已经转移导致无法执行，但请求没收变卖物或者转移后的财物的除外", "请求针对的人员在中华人民共和国境内有尚未清偿的债务或者尚未了结的诉讼", "其他可以拒绝的情形"])
+    (exceptions := ["请求没收变卖物或者转移后的财物的除外"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第55条（路径 `1`，规范 `i_91[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt55p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 55) "1"
+    "外国可以向中华人民共和国请求移管外国籍被判刑人，").literalModel
+    "第55条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_91[0] 逐字对照。"
+    [.nvArt55p1n0]
+
+@[legal_model] def nvArt55p1n0Mapping : LegalModel.EnumerationMapping nvArt55p1n0Model :=
+  nvArt55p1n0Model.mapSingleExplicit
+    "外国可以向中华人民共和国请求移管外国籍被判刑人"
+    [.nvArt55p1n0]
+
+@[norm_projection] def nvArt55p1n0Projection :
+    LegalModel.EnumerationProjection nvArt55p1n0Model :=
+  nvArt55p1n0Mapping.statement .permission "外国"
+    (decode := nvArt55p1n0Mapping.decodeWrapped "外国可以")
+    (wrongActors := ["被判刑人"])
+
+/-- 第55条（路径 `1`，规范 `i_91[1]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt55p1n1Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 55) "1"
+    "中华人民共和国可以向外国请求移管外国籍被判刑人。").literalModel
+    "第55条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_91[1] 逐字对照。"
+    [.nvArt55p1n1]
+
+@[legal_model] def nvArt55p1n1Mapping : LegalModel.EnumerationMapping nvArt55p1n1Model :=
+  nvArt55p1n1Model.mapSingleExplicit
+    "中华人民共和国可以向外国请求移管外国籍被判刑人"
+    [.nvArt55p1n1]
+
+@[norm_projection] def nvArt55p1n1Projection :
+    LegalModel.EnumerationProjection nvArt55p1n1Model :=
+  nvArt55p1n1Mapping.statement .permission "中华人民共和国"
+    (decode := nvArt55p1n1Mapping.decodeWrapped "中华人民共和国可以")
+    (wrongActors := ["被判刑人"])
+
+/-- 第57条（路径 `1`，规范 `i_94[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt57p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1"
+    "请求向外国移管被判刑人的，请求书及所附材料应当根据需要载明下列事项：").literalModel
+    "第57条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_94[0] 逐字对照。"
+    [.nvArt57p1n0]
+
+@[legal_model] def nvArt57p1n0Mapping : LegalModel.EnumerationMapping nvArt57p1n0Model :=
+  nvArt57p1n0Model.mapSingleExplicit
+    "请求向外国移管被判刑人的，请求书及所附材料应当根据需要载明下列事项"
+    [.nvArt57p1n0]
+
+@[norm_projection] def nvArt57p1n0Projection :
+    LegalModel.EnumerationProjection nvArt57p1n0Model :=
+  nvArt57p1n0Mapping.statement .duty "请求向外国移管被判刑人的机关"
+    (decode := nvArt57p1n0Mapping.decodeWrapped "请求向外国移管被判刑人的，")
+    (prerequisites := ["请求向外国移管被判刑人"])
+    (wrongActors := ["证人、鉴定人"])
+
+-- 第58、59条的4条规范投影已由同目录独立模块 TransferNotice 完整覆盖，本模块不再重复声明。
+
+/-- 第60条（路径 `1`，规范 `i_97[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt60p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 60) "1"
+    "移管被判刑人由主管机关指定刑罚执行机关执行。").literalModel
+    "第60条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_97[0] 逐字对照。"
+    [.nvArt60p1n0]
+
+@[legal_model] def nvArt60p1n0Mapping : LegalModel.EnumerationMapping nvArt60p1n0Model :=
+  nvArt60p1n0Model.mapSingleExplicit
+    "移管被判刑人由主管机关指定刑罚执行机关执行"
+    [.nvArt60p1n0]
+
+@[norm_projection] def nvArt60p1n0Projection :
+    LegalModel.EnumerationProjection nvArt60p1n0Model :=
+  nvArt60p1n0Mapping.statement .duty "主管机关"
+    (decode := nvArt60p1n0Mapping.decodeExact "指定刑罚执行机关执行移管被判刑人" "移管被判刑人由主管机关指定刑罚执行机关执行")
+    (prerequisites := ["移管被判刑人"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第60条（路径 `1`，规范 `i_97[1]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt60p1n1Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 60) "1"
+    "移交被判刑人的时间、地点、方式等执行事项，由主管机关与外国协商确定。").literalModel
+    "第60条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_97[1] 逐字对照。"
+    [.nvArt60p1n1]
+
+@[legal_model] def nvArt60p1n1Mapping : LegalModel.EnumerationMapping nvArt60p1n1Model :=
+  nvArt60p1n1Model.mapSingleExplicit
+    "移交被判刑人的时间、地点、方式等执行事项，由主管机关与外国协商确定"
+    [.nvArt60p1n1]
+
+@[norm_projection] def nvArt60p1n1Projection :
+    LegalModel.EnumerationProjection nvArt60p1n1Model :=
+  nvArt60p1n1Mapping.statement .procedure "主管机关与外国"
+    (decode := nvArt60p1n1Mapping.decodeExact "协商确定移交被判刑人的时间、地点、方式等执行事项" "移交被判刑人的时间、地点、方式等执行事项，由主管机关与外国协商确定")
+    (wrongActors := ["被判刑人"])
+
+/-- 第61条（路径 `1`，规范 `i_98[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt61p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 61) "1"
+    "被判刑人移管后对原生效判决提出申诉的，应当向中华人民共和国有管辖权的人民法院提出。").literalModel
+    "第61条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_98[0] 逐字对照。"
+    [.nvArt61p1n0]
+
+@[legal_model] def nvArt61p1n0Mapping : LegalModel.EnumerationMapping nvArt61p1n0Model :=
+  nvArt61p1n0Model.mapSingleExplicit
+    "被判刑人移管后对原生效判决提出申诉的，应当向中华人民共和国有管辖权的人民法院提出"
+    [.nvArt61p1n0]
+
+@[norm_projection] def nvArt61p1n0Projection :
+    LegalModel.EnumerationProjection nvArt61p1n0Model :=
+  nvArt61p1n0Mapping.statement .procedure "被判刑人"
+    (decode := nvArt61p1n0Mapping.decodeExact "向中华人民共和国有管辖权的人民法院提出申诉" "被判刑人移管后对原生效判决提出申诉的，应当向中华人民共和国有管辖权的人民法院提出")
+    (prerequisites := ["被判刑人移管后对原生效判决提出申诉"])
+    (wrongActors := ["外国"])
+
+/-- 第61条（路径 `2`，规范 `i_99[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt61p2n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 61) "2"
+    "人民法院变更或者撤销原生效判决的，应当及时通知外国。").literalModel
+    "第61条（路径 2）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_99[0] 逐字对照。"
+    [.nvArt61p2n0]
+
+@[legal_model] def nvArt61p2n0Mapping : LegalModel.EnumerationMapping nvArt61p2n0Model :=
+  nvArt61p2n0Model.mapSingleExplicit
+    "人民法院变更或者撤销原生效判决的，应当及时通知外国"
+    [.nvArt61p2n0]
+
+@[norm_projection] def nvArt61p2n0Projection :
+    LegalModel.EnumerationProjection nvArt61p2n0Model :=
+  nvArt61p2n0Mapping.statement .duty "人民法院"
+    (decode := nvArt61p2n0Mapping.decodeWrapped "人民法院变更或者撤销原生效判决的，应当")
+    (prerequisites := ["人民法院变更或者撤销原生效判决"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第62条（路径 `1`，规范 `i_100[0]`）逐字映射（未附投影：上游快照 S010.i_100[0] 在第62条第1句中遗漏后半句“外国可以请求中华人民共和国移管中国籍被判刑人”，仅保留逐字文本映射而不附 `@[norm_projection]`。） -/
+@[legal_model] def nvArt62p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 62) "1"
+    "中华人民共和国可以向外国请求移管中国籍被判刑人，外国可以请求中华人民共和国移管中国籍被判刑人。").literalModel
+    "第62条（路径 1）规范条目原文映射。"
+    "上游快照 S010.i_100[0] 在第62条第1句中遗漏后半句“外国可以请求中华人民共和国移管中国籍被判刑人”，仅保留逐字文本映射而不附 `@[norm_projection]`。"
+    [.nvArt62p1n0]
+
+@[legal_model] def nvArt62p1n0Mapping : LegalModel.EnumerationMapping nvArt62p1n0Model :=
+  nvArt62p1n0Model.mapSingleExplicit
+    "中华人民共和国可以向外国请求移管中国籍被判刑人，外国可以请求中华人民共和国移管中国籍被判刑人"
+    [.nvArt62p1n0]
+
+/-- 第62条（路径 `1`，规范 `i_100[1]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt62p1n1Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 62) "1"
+    "移管的具体条件和办理程序，参照本章第一节的有关规定执行。").literalModel
+    "第62条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_100[1] 逐字对照。"
+    [.nvArt62p1n1]
+
+@[legal_model] def nvArt62p1n1Mapping : LegalModel.EnumerationMapping nvArt62p1n1Model :=
+  nvArt62p1n1Model.mapSingleExplicit
+    "移管的具体条件和办理程序，参照本章第一节的有关规定执行"
+    [.nvArt62p1n1]
+
+@[norm_projection] def nvArt62p1n1Projection :
+    LegalModel.EnumerationProjection nvArt62p1n1Model :=
+  nvArt62p1n1Mapping.statement .procedure "中华人民共和国和外国"
+    (decode := nvArt62p1n1Mapping.decodeExact "移管的具体条件和办理程序参照本章第一节的有关规定执行" "移管的具体条件和办理程序，参照本章第一节的有关规定执行")
+    (wrongActors := ["被判刑人"])
+
+/-- 第65条（路径 `1`，规范 `i_106[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt65p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 65) "1"
+    "刑罚执行机关根据刑罚转换裁定将移管回国的被判刑人收监执行刑罚。").literalModel
+    "第65条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_106[0] 逐字对照。"
+    [.nvArt65p1n0]
+
+@[legal_model] def nvArt65p1n0Mapping : LegalModel.EnumerationMapping nvArt65p1n0Model :=
+  nvArt65p1n0Model.mapSingleExplicit
+    "刑罚执行机关根据刑罚转换裁定将移管回国的被判刑人收监执行刑罚"
+    [.nvArt65p1n0]
+
+@[norm_projection] def nvArt65p1n0Projection :
+    LegalModel.EnumerationProjection nvArt65p1n0Model :=
+  nvArt65p1n0Mapping.statement .duty "刑罚执行机关"
+    (decode := nvArt65p1n0Mapping.decodeWrapped "刑罚执行机关")
+    (wrongActors := ["被判刑人"])
+
+/-- 第65条（路径 `1`，规范 `i_106[1]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt65p1n1Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 65) "1"
+    "刑罚执行以及减刑、假释、暂予监外执行等，依照中华人民共和国法律办理。").literalModel
+    "第65条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_106[1] 逐字对照。"
+    [.nvArt65p1n1]
+
+@[legal_model] def nvArt65p1n1Mapping : LegalModel.EnumerationMapping nvArt65p1n1Model :=
+  nvArt65p1n1Model.mapSingleExplicit
+    "刑罚执行以及减刑、假释、暂予监外执行等，依照中华人民共和国法律办理"
+    [.nvArt65p1n1]
+
+@[norm_projection] def nvArt65p1n1Projection :
+    LegalModel.EnumerationProjection nvArt65p1n1Model :=
+  nvArt65p1n1Mapping.statement .procedure "刑罚执行机关"
+    (decode := nvArt65p1n1Mapping.decode)
+    (wrongActors := ["被判刑人"])
+
+/-- 第66条（路径 `1`，规范 `i_107[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt66p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 66) "1"
+    "被判刑人移管回国后对外国法院判决的申诉，应当向外国有管辖权的法院提出。").literalModel
+    "第66条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_107[0] 逐字对照。"
+    [.nvArt66p1n0]
+
+@[legal_model] def nvArt66p1n0Mapping : LegalModel.EnumerationMapping nvArt66p1n0Model :=
+  nvArt66p1n0Model.mapSingleExplicit
+    "被判刑人移管回国后对外国法院判决的申诉，应当向外国有管辖权的法院提出"
+    [.nvArt66p1n0]
+
+@[norm_projection] def nvArt66p1n0Projection :
+    LegalModel.EnumerationProjection nvArt66p1n0Model :=
+  nvArt66p1n0Mapping.statement .procedure "被判刑人"
+    (decode := nvArt66p1n0Mapping.decodeExact "向外国有管辖权的法院提出申诉" "被判刑人移管回国后对外国法院判决的申诉，应当向外国有管辖权的法院提出")
+    (prerequisites := ["被判刑人移管回国后对外国法院判决提出申诉"])
+    (wrongActors := ["外国"])
+
+/-- 第67条（路径 `1`，规范 `i_108[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt67p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 67) "1"
+    "中华人民共和国与有关国际组织开展刑事司法协助,参照本法规定。").literalModel
+    "第67条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_108[0] 逐字对照。"
+    [.nvArt67p1n0]
+
+@[legal_model] def nvArt67p1n0Mapping : LegalModel.EnumerationMapping nvArt67p1n0Model :=
+  nvArt67p1n0Model.mapSingleExplicit
+    "中华人民共和国与有关国际组织开展刑事司法协助,参照本法规定"
+    [.nvArt67p1n0]
+
+@[norm_projection] def nvArt67p1n0Projection :
+    LegalModel.EnumerationProjection nvArt67p1n0Model :=
+  nvArt67p1n0Mapping.statement .procedure "中华人民共和国与有关国际组织"
+    (decode := nvArt67p1n0Mapping.decodeExact "开展刑事司法协助参照本法规定" "中华人民共和国与有关国际组织开展刑事司法协助,参照本法规定")
+    (wrongActors := ["被判刑人"])
+
+/-- 第68条（路径 `1`，规范 `i_109[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt68p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 68) "1"
+    "向中华人民共和国提出的刑事司法协助请求或者应中华人民共和国请求提供的文件和证据材料,按照条约的规定办理公证和认证事宜。").literalModel
+    "第68条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_109[0] 逐字对照。"
+    [.nvArt68p1n0]
+
+@[legal_model] def nvArt68p1n0Mapping : LegalModel.EnumerationMapping nvArt68p1n0Model :=
+  nvArt68p1n0Model.mapSingleExplicit
+    "向中华人民共和国提出的刑事司法协助请求或者应中华人民共和国请求提供的文件和证据材料,按照条约的规定办理公证和认证事宜"
+    [.nvArt68p1n0]
+
+@[norm_projection] def nvArt68p1n0Projection :
+    LegalModel.EnumerationProjection nvArt68p1n0Model :=
+  nvArt68p1n0Mapping.statement .procedure "请求方或被请求方"
+    (decode := nvArt68p1n0Mapping.decodeWrapped "向中华人民共和国提出的刑事司法协助请求或者应中华人民共和国请求提供的文件和证据材料,")
+    (prerequisites := ["向中华人民共和国提出的刑事司法协助请求或者应中华人民共和国请求提供的文件和证据材料"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第68条（路径 `1`，规范 `i_109[1]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt68p1n1Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 68) "1"
+    "没有条约或者条约没有规定的,按照互惠原则办理。").literalModel
+    "第68条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_109[1] 逐字对照。"
+    [.nvArt68p1n1]
+
+@[legal_model] def nvArt68p1n1Mapping : LegalModel.EnumerationMapping nvArt68p1n1Model :=
+  nvArt68p1n1Model.mapSingleExplicit
+    "没有条约或者条约没有规定的,按照互惠原则办理"
+    [.nvArt68p1n1]
+
+@[norm_projection] def nvArt68p1n1Projection :
+    LegalModel.EnumerationProjection nvArt68p1n1Model :=
+  nvArt68p1n1Mapping.statement .procedure "请求方或被请求方"
+    (decode := nvArt68p1n1Mapping.decodeExact "按照互惠原则办理公证和认证事宜" "没有条约或者条约没有规定的,按照互惠原则办理")
+    (prerequisites := ["没有条约或者条约没有规定"])
+    (wrongActors := ["被判刑人"])
+
+/-- 第69条（路径 `1`，规范 `i_110[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt69p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 69) "1"
+    "本法所称刑事司法协助条约，是指中华人民共和国与外国缔结或者共同参加的刑事司法协助条约、移管被判刑人条约或者载有刑事司法协助、移管被判刑人条款的其他条约。").literalModel
+    "第69条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_110[0] 逐字对照。"
+    [.nvArt69p1n0]
+
+@[legal_model] def nvArt69p1n0Mapping : LegalModel.EnumerationMapping nvArt69p1n0Model :=
+  nvArt69p1n0Model.mapSingleExplicit
+    "本法所称刑事司法协助条约，是指中华人民共和国与外国缔结或者共同参加的刑事司法协助条约、移管被判刑人条约或者载有刑事司法协助、移管被判刑人条款的其他条约"
+    [.nvArt69p1n0]
+
+@[norm_projection] def nvArt69p1n0Projection :
+    LegalModel.EnumerationProjection nvArt69p1n0Model :=
+  nvArt69p1n0Mapping.statement .composition "中华人民共和国"
+    (decode := nvArt69p1n0Mapping.decodeExact "刑事司法协助条约是指与外国缔结或者共同参加的刑事司法协助条约、移管被判刑人条约或者载有刑事司法协助、移管被判刑人条款的其他条约" "本法所称刑事司法协助条约，是指中华人民共和国与外国缔结或者共同参加的刑事司法协助条约、移管被判刑人条约或者载有刑事司法协助、移管被判刑人条款的其他条约")
+    (territorialScope := some "本法")
+    (wrongActors := ["被判刑人"])
+
+/-- 第70条（路径 `1`，规范 `i_111[0]`）逐字映射与机器核验投影。 -/
+@[legal_model] def nvArt70p1n0Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 70) "1"
+    "本法自公布之日起施行。").literalModel
+    "第70条（路径 1）规范条目原文映射。"
+    "与上游快照 CnLawNational.N.Procedural.S010.i_111[0] 逐字对照。"
+    [.nvArt70p1n0]
+
+@[legal_model] def nvArt70p1n0Mapping : LegalModel.EnumerationMapping nvArt70p1n0Model :=
+  nvArt70p1n0Model.mapSingleExplicit
+    "本法自公布之日起施行"
+    [.nvArt70p1n0]
+
+@[norm_projection] def nvArt70p1n0Projection :
+    LegalModel.EnumerationProjection nvArt70p1n0Model :=
+  nvArt70p1n0Mapping.statement .effect "本法"
+    (decode := nvArt70p1n0Mapping.decodeWrapped "本法")
+    (proceduralTiming := some "自公布之日起")
+    (wrongActors := ["被判刑人"])
+
+@[legal_model] def nvArt40Item1_1Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 40) "1.1"
+    "（一）需要查封、扣押、冻结的涉案财物的权属证明、名称、特性、外形和数量等;").literalModel
+    "第40条印刷分项（路径 1.1）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt40Item1_1]
+
+@[legal_model] def nvArt40Item1_1Mapping : LegalModel.EnumerationMapping nvArt40Item1_1Model :=
+  nvArt40Item1_1Model.mapSingleExplicit "需要查封、扣押、冻结的涉案财物的权属证明、名称、特性、外形和数量等" [.nvArt40Item1_1]
+
+@[legal_model] def nvArt40Item1_2Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 40) "1.2"
+    "（二）需要查封、扣押、冻结的涉案财物的地点。资金或者其他金融资产存放在金融机构中的,应当载明金融机构的名称、地址和账户信息;").literalModel
+    "第40条印刷分项（路径 1.2）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt40Item1_2]
+
+@[legal_model] def nvArt40Item1_2Mapping : LegalModel.EnumerationMapping nvArt40Item1_2Model :=
+  nvArt40Item1_2Model.mapSingleExplicit "需要查封、扣押、冻结的涉案财物的地点。资金或者其他金融资产存放在金融机构中的,应当载明金融机构的名称、地址和账户信息" [.nvArt40Item1_2]
+
+@[legal_model] def nvArt40Item1_3Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 40) "1.3"
+    "（三）相关法律文书的副本；").literalModel
+    "第40条印刷分项（路径 1.3）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt40Item1_3]
+
+@[legal_model] def nvArt40Item1_3Mapping : LegalModel.EnumerationMapping nvArt40Item1_3Model :=
+  nvArt40Item1_3Model.mapSingleExplicit "相关法律文书的副本" [.nvArt40Item1_3]
+
+@[legal_model] def nvArt40Item1_4Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 40) "1.4"
+    "（四）有关查封、扣押、冻结以及利害关系人权利保障的法律规定;").literalModel
+    "第40条印刷分项（路径 1.4）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt40Item1_4]
+
+@[legal_model] def nvArt40Item1_4Mapping : LegalModel.EnumerationMapping nvArt40Item1_4Model :=
+  nvArt40Item1_4Model.mapSingleExplicit "有关查封、扣押、冻结以及利害关系人权利保障的法律规定" [.nvArt40Item1_4]
+
+@[legal_model] def nvArt40Item1_5Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 40) "1.5"
+    "（五）有助于执行请求的其他材料。").literalModel
+    "第40条印刷分项（路径 1.5）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt40Item1_5]
+
+@[legal_model] def nvArt40Item1_5Mapping : LegalModel.EnumerationMapping nvArt40Item1_5Model :=
+  nvArt40Item1_5Model.mapSingleExplicit "有助于执行请求的其他材料" [.nvArt40Item1_5]
+
+@[legal_model] def nvArt43Item1_1Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "1.1"
+    "（一）查封、扣押、冻结符合中华人民共和国法律规定的条件；").literalModel
+    "第43条印刷分项（路径 1.1）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt43Item1_1]
+
+@[legal_model] def nvArt43Item1_1Mapping : LegalModel.EnumerationMapping nvArt43Item1_1Model :=
+  nvArt43Item1_1Model.mapSingleExplicit "查封、扣押、冻结符合中华人民共和国法律规定的条件" [.nvArt43Item1_1]
+
+@[legal_model] def nvArt43Item1_2Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "1.2"
+    "（二）查封、扣押、冻结涉案财物与请求国正在进行的刑事案件的调查、侦查、起诉和审判活动相关；").literalModel
+    "第43条印刷分项（路径 1.2）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt43Item1_2]
+
+@[legal_model] def nvArt43Item1_2Mapping : LegalModel.EnumerationMapping nvArt43Item1_2Model :=
+  nvArt43Item1_2Model.mapSingleExplicit "查封、扣押、冻结涉案财物与请求国正在进行的刑事案件的调查、侦查、起诉和审判活动相关" [.nvArt43Item1_2]
+
+@[legal_model] def nvArt43Item1_3Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "1.3"
+    "（三）涉案财物可以被查封、扣押、冻结;").literalModel
+    "第43条印刷分项（路径 1.3）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt43Item1_3]
+
+@[legal_model] def nvArt43Item1_3Mapping : LegalModel.EnumerationMapping nvArt43Item1_3Model :=
+  nvArt43Item1_3Model.mapSingleExplicit "涉案财物可以被查封、扣押、冻结" [.nvArt43Item1_3]
+
+@[legal_model] def nvArt43Item1_4Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "1.4"
+    "（四）执行请求不影响利害关系人的合法权益；").literalModel
+    "第43条印刷分项（路径 1.4）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt43Item1_4]
+
+@[legal_model] def nvArt43Item1_4Mapping : LegalModel.EnumerationMapping nvArt43Item1_4Model :=
+  nvArt43Item1_4Model.mapSingleExplicit "执行请求不影响利害关系人的合法权益" [.nvArt43Item1_4]
+
+@[legal_model] def nvArt43Item1_5Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 43) "1.5"
+    "（五）执行请求不影响中华人民共和国有关机关正在进行的调查、侦查、起诉、审判和执行活动。").literalModel
+    "第43条印刷分项（路径 1.5）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt43Item1_5]
+
+@[legal_model] def nvArt43Item1_5Mapping : LegalModel.EnumerationMapping nvArt43Item1_5Model :=
+  nvArt43Item1_5Model.mapSingleExplicit "执行请求不影响中华人民共和国有关机关正在进行的调查、侦查、起诉、审判和执行活动" [.nvArt43Item1_5]
+
+@[legal_model] def nvArt48Item1_1Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1.1"
+    "（一）需要没收、返还的违法所得及其他涉案财物的名称、特性、外形和数量等；").literalModel
+    "第48条印刷分项（路径 1.1）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt48Item1_1]
+
+@[legal_model] def nvArt48Item1_1Mapping : LegalModel.EnumerationMapping nvArt48Item1_1Model :=
+  nvArt48Item1_1Model.mapSingleExplicit "需要没收、返还的违法所得及其他涉案财物的名称、特性、外形和数量等" [.nvArt48Item1_1]
+
+@[legal_model] def nvArt48Item1_2Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1.2"
+    "（二）需要没收、返还的违法所得及其他涉案财物的地点。资金或者其他金融资产存放在金融机构中的，应当载明金融机构的名称、地址和账户信息;").literalModel
+    "第48条印刷分项（路径 1.2）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt48Item1_2]
+
+@[legal_model] def nvArt48Item1_2Mapping : LegalModel.EnumerationMapping nvArt48Item1_2Model :=
+  nvArt48Item1_2Model.mapSingleExplicit "需要没收、返还的违法所得及其他涉案财物的地点。资金或者其他金融资产存放在金融机构中的，应当载明金融机构的名称、地址和账户信息" [.nvArt48Item1_2]
+
+@[legal_model] def nvArt48Item1_3Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1.3"
+    "（三）没收、返还的理由和相关权属证明；").literalModel
+    "第48条印刷分项（路径 1.3）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt48Item1_3]
+
+@[legal_model] def nvArt48Item1_3Mapping : LegalModel.EnumerationMapping nvArt48Item1_3Model :=
+  nvArt48Item1_3Model.mapSingleExplicit "没收、返还的理由和相关权属证明" [.nvArt48Item1_3]
+
+@[legal_model] def nvArt48Item1_4Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1.4"
+    "（四）相关法律文书的副本；").literalModel
+    "第48条印刷分项（路径 1.4）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt48Item1_4]
+
+@[legal_model] def nvArt48Item1_4Mapping : LegalModel.EnumerationMapping nvArt48Item1_4Model :=
+  nvArt48Item1_4Model.mapSingleExplicit "相关法律文书的副本" [.nvArt48Item1_4]
+
+@[legal_model] def nvArt48Item1_5Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1.5"
+    "（五）有关没收、返还以及利害关系人权利保障的法律规定；").literalModel
+    "第48条印刷分项（路径 1.5）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt48Item1_5]
+
+@[legal_model] def nvArt48Item1_5Mapping : LegalModel.EnumerationMapping nvArt48Item1_5Model :=
+  nvArt48Item1_5Model.mapSingleExplicit "有关没收、返还以及利害关系人权利保障的法律规定" [.nvArt48Item1_5]
+
+@[legal_model] def nvArt48Item1_6Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 48) "1.6"
+    "（六）有助于执行请求的其他材料。").literalModel
+    "第48条印刷分项（路径 1.6）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt48Item1_6]
+
+@[legal_model] def nvArt48Item1_6Mapping : LegalModel.EnumerationMapping nvArt48Item1_6Model :=
+  nvArt48Item1_6Model.mapSingleExplicit "有助于执行请求的其他材料" [.nvArt48Item1_6]
+
+@[legal_model] def nvArt51Item1_1Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1.1"
+    "（一）没收违法所得及其他涉案财物符合中华人民共和国法律规定的条件；").literalModel
+    "第51条印刷分项（路径 1.1）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt51Item1_1]
+
+@[legal_model] def nvArt51Item1_1Mapping : LegalModel.EnumerationMapping nvArt51Item1_1Model :=
+  nvArt51Item1_1Model.mapSingleExplicit "没收违法所得及其他涉案财物符合中华人民共和国法律规定的条件" [.nvArt51Item1_1]
+
+@[legal_model] def nvArt51Item1_2Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1.2"
+    "（二）外国充分保障了利害关系人的相关权利;").literalModel
+    "第51条印刷分项（路径 1.2）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt51Item1_2]
+
+@[legal_model] def nvArt51Item1_2Mapping : LegalModel.EnumerationMapping nvArt51Item1_2Model :=
+  nvArt51Item1_2Model.mapSingleExplicit "外国充分保障了利害关系人的相关权利" [.nvArt51Item1_2]
+
+@[legal_model] def nvArt51Item1_3Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1.3"
+    "（三）在中华人民共和国有可供执行的财物;").literalModel
+    "第51条印刷分项（路径 1.3）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt51Item1_3]
+
+@[legal_model] def nvArt51Item1_3Mapping : LegalModel.EnumerationMapping nvArt51Item1_3Model :=
+  nvArt51Item1_3Model.mapSingleExplicit "在中华人民共和国有可供执行的财物" [.nvArt51Item1_3]
+
+@[legal_model] def nvArt51Item1_4Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1.4"
+    "（四）请求书及所附材料详细描述了请求针对的财物的权属、名称、特性、外形和数量等信息;").literalModel
+    "第51条印刷分项（路径 1.4）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt51Item1_4]
+
+@[legal_model] def nvArt51Item1_4Mapping : LegalModel.EnumerationMapping nvArt51Item1_4Model :=
+  nvArt51Item1_4Model.mapSingleExplicit "请求书及所附材料详细描述了请求针对的财物的权属、名称、特性、外形和数量等信息" [.nvArt51Item1_4]
+
+@[legal_model] def nvArt51Item1_5Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1.5"
+    "（五）没收在请求国不能执行或者不能完全执行;").literalModel
+    "第51条印刷分项（路径 1.5）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt51Item1_5]
+
+@[legal_model] def nvArt51Item1_5Mapping : LegalModel.EnumerationMapping nvArt51Item1_5Model :=
+  nvArt51Item1_5Model.mapSingleExplicit "没收在请求国不能执行或者不能完全执行" [.nvArt51Item1_5]
+
+@[legal_model] def nvArt51Item1_6Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 51) "1.6"
+    "（六）主管机关认为应当满足的其他条件。").literalModel
+    "第51条印刷分项（路径 1.6）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt51Item1_6]
+
+@[legal_model] def nvArt51Item1_6Mapping : LegalModel.EnumerationMapping nvArt51Item1_6Model :=
+  nvArt51Item1_6Model.mapSingleExplicit "主管机关认为应当满足的其他条件" [.nvArt51Item1_6]
+
+@[legal_model] def nvArt52Item1_1Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 52) "1.1"
+    "（一）中华人民共和国或者第三国司法机关已经对请求针对的财物作出生效裁判，并且已经执行完毕或者正在执行；").literalModel
+    "第52条印刷分项（路径 1.1）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt52Item1_1]
+
+@[legal_model] def nvArt52Item1_1Mapping : LegalModel.EnumerationMapping nvArt52Item1_1Model :=
+  nvArt52Item1_1Model.mapSingleExplicit "中华人民共和国或者第三国司法机关已经对请求针对的财物作出生效裁判，并且已经执行完毕或者正在执行" [.nvArt52Item1_1]
+
+@[legal_model] def nvArt52Item1_2Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 52) "1.2"
+    "（二）请求针对的财物不存在，已经毁损、灭失、变卖或者已经转移导致无法执行，但请求没收变卖物或者转移后的财物的除外；").literalModel
+    "第52条印刷分项（路径 1.2）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt52Item1_2]
+
+@[legal_model] def nvArt52Item1_2Mapping : LegalModel.EnumerationMapping nvArt52Item1_2Model :=
+  nvArt52Item1_2Model.mapSingleExplicit "请求针对的财物不存在，已经毁损、灭失、变卖或者已经转移导致无法执行，但请求没收变卖物或者转移后的财物的除外" [.nvArt52Item1_2]
+
+@[legal_model] def nvArt52Item1_3Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 52) "1.3"
+    "（三）请求针对的人员在中华人民共和国境内有尚未清偿的债务或者尚未了结的诉讼；").literalModel
+    "第52条印刷分项（路径 1.3）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt52Item1_3]
+
+@[legal_model] def nvArt52Item1_3Mapping : LegalModel.EnumerationMapping nvArt52Item1_3Model :=
+  nvArt52Item1_3Model.mapSingleExplicit "请求针对的人员在中华人民共和国境内有尚未清偿的债务或者尚未了结的诉讼" [.nvArt52Item1_3]
+
+@[legal_model] def nvArt52Item1_4Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 52) "1.4"
+    "（四）其他可以拒绝的情形。").literalModel
+    "第52条印刷分项（路径 1.4）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt52Item1_4]
+
+@[legal_model] def nvArt52Item1_4Mapping : LegalModel.EnumerationMapping nvArt52Item1_4Model :=
+  nvArt52Item1_4Model.mapSingleExplicit "其他可以拒绝的情形" [.nvArt52Item1_4]
+
+@[legal_model] def nvArt57Item1_1Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1.1"
+    "（一）请求机关的名称；").literalModel
+    "第57条印刷分项（路径 1.1）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt57Item1_1]
+
+@[legal_model] def nvArt57Item1_1Mapping : LegalModel.EnumerationMapping nvArt57Item1_1Model :=
+  nvArt57Item1_1Model.mapSingleExplicit "请求机关的名称" [.nvArt57Item1_1]
+
+@[legal_model] def nvArt57Item1_2Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1.2"
+    "（二）被请求移管的被判刑人的姓名、性别、国籍、身份信息和其他资料；").literalModel
+    "第57条印刷分项（路径 1.2）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt57Item1_2]
+
+@[legal_model] def nvArt57Item1_2Mapping : LegalModel.EnumerationMapping nvArt57Item1_2Model :=
+  nvArt57Item1_2Model.mapSingleExplicit "被请求移管的被判刑人的姓名、性别、国籍、身份信息和其他资料" [.nvArt57Item1_2]
+
+@[legal_model] def nvArt57Item1_3Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1.3"
+    "（三）被判刑人的服刑场所；").literalModel
+    "第57条印刷分项（路径 1.3）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt57Item1_3]
+
+@[legal_model] def nvArt57Item1_3Mapping : LegalModel.EnumerationMapping nvArt57Item1_3Model :=
+  nvArt57Item1_3Model.mapSingleExplicit "被判刑人的服刑场所" [.nvArt57Item1_3]
+
+@[legal_model] def nvArt57Item1_4Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1.4"
+    "（四）请求移管的依据和理由；").literalModel
+    "第57条印刷分项（路径 1.4）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt57Item1_4]
+
+@[legal_model] def nvArt57Item1_4Mapping : LegalModel.EnumerationMapping nvArt57Item1_4Model :=
+  nvArt57Item1_4Model.mapSingleExplicit "请求移管的依据和理由" [.nvArt57Item1_4]
+
+@[legal_model] def nvArt57Item1_5Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1.5"
+    "（五）被判刑人或者其代理人同意移管的书面声明；").literalModel
+    "第57条印刷分项（路径 1.5）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt57Item1_5]
+
+@[legal_model] def nvArt57Item1_5Mapping : LegalModel.EnumerationMapping nvArt57Item1_5Model :=
+  nvArt57Item1_5Model.mapSingleExplicit "被判刑人或者其代理人同意移管的书面声明" [.nvArt57Item1_5]
+
+@[legal_model] def nvArt57Item1_6Model : LegalModel (List PropertyTransferSuppNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_010", "2018-10-26"⟩ (.ordinary 57) "1.6"
+    "（六）其他事项。").literalModel
+    "第57条印刷分项（路径 1.6）逐字映射。"
+    "上游规范快照未录入该印刷分项原文，保留逐字文本映射。"
+    [.nvArt57Item1_6]
+
+@[legal_model] def nvArt57Item1_6Mapping : LegalModel.EnumerationMapping nvArt57Item1_6Model :=
+  nvArt57Item1_6Model.mapSingleExplicit "其他事项" [.nvArt57Item1_6]
 
 end CnLaw.Semantics.Procedural.ExtraditionAndIntlCriminalAssistance.IntlAssistancePropertyTransferAndSupplementary
