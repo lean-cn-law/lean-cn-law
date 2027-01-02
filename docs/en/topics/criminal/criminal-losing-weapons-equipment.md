@@ -17,7 +17,7 @@ Article 441 of the Criminal Law provides: losing weapons and equipment without t
 
 ## Examples and boundaries
 
-- Conjunction plus alternative: loses and (failure to report ∨ other serious circumstance) → established; no loss → negated; loss established but both aggravating circumstances negated → negated; failure to report undetermined with the rest established → undetermined.
+- Conjunction plus alternative: where loss is established, at least one of failure to report timely or other serious circumstances established → established; loss negated or both aggravating circumstances negated → negated; where loss is established, failure to report undetermined and other serious circumstances established → established, failure to report undetermined and other serious circumstances negated → undetermined.
 - Month bounds: 5 negated, 6 and 36 established, 37 negated.
 
 ## Questions for legal review
