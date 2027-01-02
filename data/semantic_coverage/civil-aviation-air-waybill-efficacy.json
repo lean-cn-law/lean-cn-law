@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_024",
+    "article": "118",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.AirWaybillEfficacy",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.AirWaybillEfficacy.art118_air_waybill_issuance_iff"
+  }
+]
