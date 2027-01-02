@@ -18,7 +18,7 @@ Article 102 of the Criminal Law provides: colluding with a foreign state to enda
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 - Month bounds: 119 negated, 120 and 180 established, 181 negated.
 
 ## Questions for legal review
