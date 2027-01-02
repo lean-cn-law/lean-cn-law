@@ -2846,11 +2846,13 @@ import CnLaw.Semantics.Social.CollectiveAgreements.FormationAndEffect
 import CnLaw.Semantics.Social.DisabilityEducation.AdmissionAndRelief
 import CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport
 import CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief
+import CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining
 import CnLaw.Semantics.Social.DisabilityRehabSecurity.SupportAndAccess
 import CnLaw.Semantics.Social.DisabilitySafeguards.Participation
 import CnLaw.Semantics.Social.DispatchOversight.PostsAndInspection
 import CnLaw.Semantics.Social.DomesticViolence.Handling
 import CnLaw.Semantics.Social.DomesticViolence.Liability
+import CnLaw.Semantics.Social.DomesticViolence.Prevention
 import CnLaw.Semantics.Social.ElderCare.EducationAndParticipation
 import CnLaw.Semantics.Social.ElderCare.GuardianshipAndServices
 import CnLaw.Semantics.Social.ElderFamily.SupportAndRelief
@@ -2877,6 +2879,7 @@ import CnLaw.Semantics.Social.EmploymentPromotion.EqualRecruitment
 import CnLaw.Semantics.Social.EmploymentPromotion.FairAccess
 import CnLaw.Semantics.Social.EmploymentPromotion.NormVerifySupplement
 import CnLaw.Semantics.Social.EmploymentPromotion.Services
+import CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance
 import CnLaw.Semantics.Social.FamilyEducation.Duties
 import CnLaw.Semantics.Social.FamilyEducation.GuidanceServices
 import CnLaw.Semantics.Social.FamilyEducation.Interventions
@@ -3026,6 +3029,7 @@ import CnLaw.Semantics.Social.MilitaryInsurance.Medical
 import CnLaw.Semantics.Social.MilitaryInsurance.Recovery
 import CnLaw.Semantics.Social.MilitaryInsurance.Transfer
 import CnLaw.Semantics.Social.MineSafety.Enforcement
+import CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights
 import CnLaw.Semantics.Social.MineSafety.Production
 import CnLaw.Semantics.Social.MinorsProtection.Safeguards
 import CnLaw.Semantics.Social.MinorsProtectionLaw.DefectAnalysis
@@ -3043,6 +3047,7 @@ import CnLaw.Semantics.Social.OccupationalDisease.Diagnosis
 import CnLaw.Semantics.Social.OccupationalDisease.DiagnosisEvidence
 import CnLaw.Semantics.Social.OccupationalDisease.PreventionDiagnosis
 import CnLaw.Semantics.Social.OccupationalDisease.ProcedurePeriods
+import CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers
 import CnLaw.Semantics.Social.OverseasNGO.Facilitation
 import CnLaw.Semantics.Social.OverseasNGO.ProjectFunds
 import CnLaw.Semantics.Social.Pension.AccountAbroad
@@ -3113,6 +3118,7 @@ import CnLaw.Semantics.Social.SafetyInspection.FieldDuties
 import CnLaw.Semantics.Social.Science.BenefitRecovery
 import CnLaw.Semantics.Social.Science.Support
 import CnLaw.Semantics.Social.SciencePopularization.Duties
+import CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations
 import CnLaw.Semantics.Social.SciencePopularization.Liability
 import CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach
 import CnLaw.Semantics.Social.SocialAssistance.MinimumLiving
@@ -3141,6 +3147,7 @@ import CnLaw.Semantics.Social.SocialInsurance.Registration
 import CnLaw.Semantics.Social.SocialInsurance.ReturnInsurance
 import CnLaw.Semantics.Social.SpecialEmployment.DispatchAndPartTime
 import CnLaw.Semantics.Social.SpecialEquipment.AccidentResponse
+import CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover
 import CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability
 import CnLaw.Semantics.Social.SpecialEquipment.ImportAndSale
 import CnLaw.Semantics.Social.SpecialEquipment.InspectionDuties
@@ -3163,6 +3170,7 @@ import CnLaw.Semantics.Social.UnemploymentInsurance.RepeatClaim
 import CnLaw.Semantics.Social.UnemploymentInsurance.TransitionLedger
 import CnLaw.Semantics.Social.UnionParticipation.CollectiveRights
 import CnLaw.Semantics.Social.VeteransProtection.Education
+import CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport
 import CnLaw.Semantics.Social.VeteransProtection.RetirementPay
 import CnLaw.Semantics.Social.VeteransProtection.Support
 import CnLaw.Semantics.Social.WagePayment.AccountClosure

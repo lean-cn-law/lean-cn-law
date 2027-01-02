@@ -50033,6 +50033,22 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.unit_only
 #print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.unmet_iff
 #print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.unmet_negated
+-- CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.free_training_does_not_settle_workplace_duty
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.program_gap_excluded
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.program_gap_iff
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.public_fee_and_missing_service
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.public_gap_excluded
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.public_gap_iff
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.recruitment_support_checked_separately
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.support_gap_excluded
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.support_gap_iff
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.training_aims_excluded
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.training_aims_iff
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.training_scope_and_aims
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.training_sources
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.workplace_gap_excluded
+#print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.workplace_gap_iff
 -- CnLaw.Semantics.Social.DisabilityRehabSecurity.SupportAndAccess
 #print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.SupportAndAccess.abuse_iff
 #print axioms CnLaw.Semantics.Social.DisabilityRehabSecurity.SupportAndAccess.abuse_scope
@@ -50130,6 +50146,31 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Social.DomesticViolence.Liability.pending_fine
 #print axioms CnLaw.Semantics.Social.DomesticViolence.Liability.violence_paths
 #print axioms CnLaw.Semantics.Social.DomesticViolence.Liability.violence_without_breach
+-- CnLaw.Semantics.Social.DomesticViolence.Prevention
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.assistance_gap_excluded
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.assistance_gap_iff
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.ban_excluded
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.ban_iff
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.both_lists_remain_open
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.care_does_not_decide_violence
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.care_gap_excluded
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.care_gap_iff
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.criticism_alone_and_discovery
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.employer_gap_excluded
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.employer_gap_iff
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.employer_source
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.guardian_sources
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.local_sources
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.mediation_gap_excluded
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.mediation_gap_iff
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.mediation_source
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.organized_but_assistance_open
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.organizing_gap_excluded
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.organizing_gap_iff
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.refusal_and_missing_consent
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.service_source
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.support_scope_excluded
+#print axioms CnLaw.Semantics.Social.DomesticViolence.Prevention.support_scope_iff
 -- CnLaw.Semantics.Social.ElderCare.EducationAndParticipation
 #print axioms CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.activity_does_not_settle_investment
 #print axioms CnLaw.Semantics.Social.ElderCare.EducationAndParticipation.adaptation_matters
@@ -50483,6 +50524,22 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.EmploymentPromotion.Services.setup_iff
 #print axioms CnLaw.Semantics.EmploymentPromotion.Services.trained_iff
 #print axioms CnLaw.Semantics.EmploymentPromotion.Services.training_and_diversion
+-- CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.committee_scope_iff
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.committees_included
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.community_sources
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.guidance_excluded
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.guidance_iff
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.no_site_inference
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.other_site
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.outreach_excluded
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.outreach_iff
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.separate_events
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.site_record_iff
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.support_gap_iff
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.support_scope_excluded
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.support_scope_iff
+#print axioms CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.union_and_unlisted
 -- CnLaw.Semantics.Social.FamilyEducation.Duties
 #print axioms CnLaw.Semantics.Social.FamilyEducation.Duties.agency_unverified
 #print axioms CnLaw.Semantics.Social.FamilyEducation.Duties.both_spouses_iff
@@ -52689,6 +52746,27 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.MineSafety.Enforcement.uncertainDecision
 #print axioms CnLaw.Semantics.MineSafety.Enforcement.workOutcomes
 #print axioms CnLaw.Semantics.MineSafety.Enforcement.workReferral_iff
+-- CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.compliance_gap_excluded
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.compliance_gap_iff
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.criticism_despite_rule_breach
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.either_assembly
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.manager_responsible_excluded
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.manager_responsible_iff
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.oversight_shown_excluded
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.oversight_shown_iff
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.protected_response_excluded
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.protected_response_iff
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.report_gap_excluded
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.report_gap_iff
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.reporting_source
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.responsibility_sources
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.right_independent_of_compliance
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.system_and_scope
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.system_cannot_replace_report
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.system_gap_excluded
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.system_gap_iff
+#print axioms CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.worker_sources
 -- CnLaw.Semantics.Social.MineSafety.Production
 #print axioms CnLaw.Semantics.MineSafety.Production.acceptance_status
 #print axioms CnLaw.Semantics.MineSafety.Production.all_stages
@@ -53151,6 +53229,27 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.OccupationalDiseaseProcedure.windows_disjoint_at_service
 #print axioms CnLaw.Semantics.OccupationalDiseaseProcedure.worker_window_closed_iff
 #print axioms CnLaw.Semantics.OccupationalDiseaseProcedure.worker_window_open_iff
+-- CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.acceptance_breach_excluded
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.acceptance_breach_iff
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.adoption_sources
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.assignment_sources
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.consequence_liability_excluded
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.consequence_liability_iff
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.dealing_breach_excluded
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.dealing_breach_iff
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.dealing_source
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.import_without_use
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.knowledge_and_concealment
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.knowledge_gap_excluded
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.knowledge_gap_iff
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.separate_acts
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.shared_protection_boundary
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.specific_hazard_excluded
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.specific_hazard_iff
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.transfer_and_open_acceptance
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.transfer_breach_excluded
+#print axioms CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.transfer_breach_iff
 -- CnLaw.Semantics.Social.OverseasNGO.Facilitation
 #print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.advice_gap_excluded
 #print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.advice_gap_iff
@@ -54160,6 +54259,25 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.SciencePopularization.university_iff
 #print axioms CnLaw.Semantics.SciencePopularization.venue_status
 #print axioms CnLaw.Semantics.SciencePopularization.vocational_only
+-- CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.access_excluded
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.access_iff
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.access_without_permission_finding
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.activity_gap_excluded
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.activity_gap_iff
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.association_source
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.attendance_and_scope
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.conversion_excluded
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.conversion_iff
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.enterprise_sources
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.internal_training
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.permission_excluded
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.permission_iff
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.priority_gap_excluded
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.priority_gap_iff
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.professional_gap_excluded
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.professional_gap_iff
+#print axioms CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.second_paragraph_scope
 -- CnLaw.Semantics.Social.SciencePopularization.Liability
 #print axioms CnLaw.Semantics.SciencePopularization.Liability.civil_status
 #print axioms CnLaw.Semantics.SciencePopularization.Liability.common_witness
@@ -54574,6 +54692,28 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Social.SpecialEquipment.AccidentResponse.equipment_rescue_pending
 #print axioms CnLaw.Semantics.Social.SpecialEquipment.AccidentResponse.equipment_rescue_receipt
 #print axioms CnLaw.Semantics.Social.SpecialEquipment.AccidentResponse.equipment_responsibility_unverified
+-- CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.filing_gap_excluded
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.filing_gap_iff
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.handover_sources
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.inspection_gap_excluded
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.inspection_gap_iff
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.inspection_sources
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.needs_inspection_excluded
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.needs_inspection_iff
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.notice_recipient_and_form
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.notice_source
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.procedure_and_result
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.prohibited_step_excluded
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.prohibited_step_iff
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.proper_transfer_excluded
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.proper_transfer_iff
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.repair_and_manufacture
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.transfer_dates_and_filing
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.valid_notice_excluded
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.valid_notice_iff
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.window_excluded
+#print axioms CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.window_iff
 -- CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability
 #print axioms CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability.equipment_construction_route
 #print axioms CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability.equipment_correction_record
@@ -54975,6 +55115,27 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.VeteransProtection.Education.subsidy_iff
 #print axioms CnLaw.Semantics.VeteransProtection.Education.subsidy_missing
 #print axioms CnLaw.Semantics.VeteransProtection.Education.training_status
+-- CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.department_gap_excluded
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.department_gap_iff
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.discount_is_not_free
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.employment_measure_sources
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.encouraged_offer_excluded
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.encouraged_offer_iff
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.free_gap_excluded
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.free_gap_iff
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.government_gap_excluded
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.government_gap_iff
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.insurance_route_excluded
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.insurance_route_iff
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.levels_not_interchangeable
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.other_form_without_fair
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.policy_mix_excluded
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.policy_mix_iff
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.policy_priority_excluded
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.policy_priority_iff
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.registration_alone_insufficient
+#print axioms CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.supplemental_rating_still_needs_intent
 -- CnLaw.Semantics.Social.VeteransProtection.RetirementPay
 #print axioms CnLaw.Semantics.VeteransProtection.conscript_lump_sum
 #print axioms CnLaw.Semantics.VeteransProtection.lump_sum_status

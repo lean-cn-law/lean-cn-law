@@ -53877,6 +53877,27 @@ Also checked [Regulations on Education for Persons with Disabilities](https://ww
 
 ---
 
+## Disability employment services and job-specific technical training
+
+See the [Law on the Protection of Persons with Disabilities](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_e9c44b3164b84489b5c315e27753dc24.html), [Presidential Order No. 16](https://www.12371.cn/2018/10/26/ARTI1540564763120540.shtml) and Articles 14 and 22 of the [employment regulations](https://mzj.gz.gov.cn/gk/mzXingZhengFaGuiKu/content/post_10818850.html). A federation agency below means an employment service agency for persons with disabilities run by a disabled persons’ federation.
+
+Module and theorem prefix `CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 37(1) | A public employment service agency set up by a relevant government department falls short if it omits a covered employment service for a person with a disability or charges for it. | `public_gap_iff`, `public_gap_excluded` |
+| Art. 37(1) | An unknown fee differs from a confirmed charge. A promise of free service cannot substitute for provision. | `public_fee_and_missing_service` |
+| Art. 37(2) | A federation agency must organize free career guidance, job placement and vocational training. Check each activity separately. | `program_gap_iff`, `program_gap_excluded` |
+| Art. 37(2) | Services and assistance must address both employment for persons with disabilities and recruitment of such workers by employers. | `support_gap_iff`, `support_gap_excluded` |
+| Art. 37(2) | Even with all three activities free, check assistance to recruiting employers. Unknown fee status for placement cannot establish a charge. | `recruitment_support_checked_separately` |
+| Art. 39 | The employer of a worker with a disability must provide job-specific technical training to that worker. Check provision separately. | `workplace_gap_iff`, `workplace_gap_excluded` |
+| Art. 39 | Check whether the training targets improvement in both work skills and technical proficiency. | `training_aims_iff`, `training_aims_excluded` |
+| Art. 39 | First check whether the person is a worker with a disability employed by the entity. A training record leaves both aims to be checked. | `training_scope_and_aims` |
+| Art. 39 | Even when all three free activities under Article 37(2) are in place, the job-specific training in Article 39 may be missing, uncertain or provided. | `free_training_does_not_settle_workplace_duty` |
+| Art. 37(1) | Check the law, edition, article and paragraph for both paragraphs of Article 37 and the provision in Article 39. | `training_sources` |
+
+---
+
 ## Rehabilitation, social support and accessibility for persons with disabilities
 
 [Law of the People’s Republic of China on the Protection of Persons with Disabilities](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_e9c44b3164b84489b5c315e27753dc24.html) (`cn_06_004`). The [amendment](https://swj.beijing.gov.cn/swdt/tzgg/201912/t20191218_1276859.html) took effect on promulgation on 2018-10-26. The quoted passages match the pinned mirror `lexifina/china-law@8cfb75cf/法律/残疾人保障法`. Checked on 2026-12-18 against the [catalogue](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html) and subsequent decisions. No amendment or repeal was found after 2026-08-28. The [decision of 2026-11-06](https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=5FF7C5BF513041BEE0630B4F0AC65B5F) does not affect this law.
@@ -54052,6 +54073,29 @@ The [Anti-Domestic Violence Law of the People’s Republic of China](https://xxg
 Replay the examples at the end of the module. Supply `orderBasis.expected` with an established breach, a negated crime, established support based on gravity, the fine in fen, detention in days and the category queried. Check each option separately. At 100000 fen and 16 days only the fine passes. At 100001 fen and 15 days only detention passes. Both ceilings are inclusive. Zero tests the ceiling alone and does not authorize a zero sanction. Assess gravity per proposal. Declining both measures leaves admonition mandatory.
 
 For `violenceBasis.expected`, supply domestic violence, public security violation, criminal character of the violence and the category queried. Each article assesses criminality for its own conduct. [Article 12 of the Supreme People’s Court provisions](https://www.court.gov.cn/fabu/xiangqing/366021.html) addresses criminal breaches and other offences. Offence classification, effects of service, cumulative sanctions and remedies remain outside the model. The Article 34 exception field identifies the noncriminal branch. The extracted summary omits gravity as a separate consideration. The quotation and model retain it.
+
+---
+
+## Who does what in preventing domestic violence?
+
+See Articles 8–12 of the [Anti-Domestic Violence Law](https://www.pwccw.gd.gov.cn/gjzc/content/post_15416.html) and its [promulgation text](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=91377). A gap can be excluded because a duty does not apply or because the work was done. Article 9 concerns scope only. For the external conditions for lawful mediation, see Articles 3 and 17 of the [People’s Mediation Law](https://fgw.sh.gov.cn/cmsres/c3/c3d26c28a1a4456aa630407a399d228f/44f5b53b0e4533eeb4642b834d9c750c.pdf).
+
+Module and theorem prefix `CnLaw.Semantics.Social.DomesticViolence.Prevention`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 8 | Check whether a township government or subdistrict office failed to organize prevention work in the area and period under review. | `organizing_gap_iff`, `organizing_gap_excluded` |
+| Art. 8 | A residents’ committee, villagers’ committee or social work agency must assist with relevant work. Even after the organizer acts, assistance can be missing or uncertain. | `assistance_gap_iff`, `assistance_gap_excluded`, `organized_but_assistance_open` |
+| Art. 8 | Locate both duties in Article 8. | `local_sources` |
+| Art. 9 | Both lists are open. A government’s support duty can cover other qualifying social organizations and other qualifying services. Scope alone gives no entitlement to funding. | `support_scope_iff`, `support_scope_excluded`, `both_lists_remain_open` |
+| Art. 9 | Check the version and provision for government support. | `service_source` |
+| Art. 10 | For a people’s mediation body, an express refusal rules out this failure to mediate. Absence of refusal leaves voluntariness and the other conditions to be checked. | `mediation_gap_iff`, `mediation_gap_excluded`, `refusal_and_missing_consent` |
+| Art. 10 | Check the version and provision for lawful mediation. | `mediation_source` |
+| Art. 11 | The employer must have discovered domestic violence involving its own personnel. Criticism and education alone cannot rule out a gap in mediation or efforts to resolve the conflict. | `employer_gap_iff`, `employer_gap_excluded`, `criticism_alone_and_discovery` |
+| Art. 11 | Check the version and provision for the employer’s response. | `employer_source` |
+| Art. 12 | Check each positive duty of a minor’s guardian, covering appropriate methods of family education and lawful discharge of guardianship and educational duties. | `care_gap_iff`, `care_gap_excluded` |
+| Art. 12 | Check separately whether the guardian committed domestic violence. An inappropriate educational method alone does not prove a breach of the ban. | `ban_iff`, `ban_excluded`, `care_does_not_decide_violence` |
+| Art. 12 | Locate both the guardian’s positive duties and the ban in Article 12. | `guardian_sources` |
 
 ---
 
@@ -54398,6 +54442,27 @@ The [Employment Promotion Law of the PRC](https://www.beijing.gov.cn/zhengce/zhe
 Missing or conflicting evidence is recorded as unresolved. Article 30 does not settle mixed motives here or turn a work restriction into blanket permission to reject applicants. [Article 39 of the infectious disease law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2026/art_397cd55d710842979494a429d02fa2be.html) names the State Council’s disease prevention and control department. Authority for each applicable ban needs separate verification.
 
 See [equal recruitment](mapping/social/equal-recruitment.md) for discriminatory restrictions under Article 31. [Article 6 of the employment subsidy fund measures](https://sbs.mof.gov.cn/zxzyzf/jybzzj/202601/t20260119_3982161.htm) separately lists rural workers transferring to other employment and people facing employment difficulties. Article 26 makes the measures effective upon release. The model neither calculates benefits under those measures nor decides from Article 51 alone whether a specific job requires a certificate before starting work.
+
+---
+
+## Community schools for parents and social support for family education
+
+Articles 9 and 38 of the [Family Education Promotion Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_5e7f62e58b53493da4a434e840eef947.html) were adopted on 23 October 2021 and [took effect on 1 January 2022](https://www.court.gov.cn/xinshidai/xiangqing/328051.html). See the [villagers’ committee case](topics/social/family-education-community-guidance.md).
+
+Module and theorem prefix `CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 38 | A residents’ committee or a villagers’ committee is expressly covered. Other organizations may provide services under other provisions. | `committee_scope_iff` |
+| Art. 9 | The duty covers trade unions, the Communist Youth League, federations of persons with disabilities, science and technology associations, working committees for the care of the next generation, residents’ and villagers’ committees, and other qualifying bodies. | `support_scope_iff`, `support_scope_excluded` |
+| Art. 9 | Residents’ and villagers’ committees both owe the duty of social support. Trade union status alone does not identify an actor under the community provision. Eligibility of an unnamed body can remain unresolved. | `committees_included`, `union_and_unlisted` |
+| Art. 9 | A covered organization must link family education to its own work, actively engage in it and provide social support. A confirmed omission on any front during the period establishes a gap. | `support_gap_iff` |
+| Art. 38 | Either committee may use urban or rural community public service facilities to set up a community school for parents or another qualifying family education guidance site. | `site_record_iff`, `other_site` |
+| Art. 38 | The absence of a site alone does not settle performance of the general duty. Examine the organization’s work over the whole period. | `no_site_inference` |
+| Art. 38 | For outreach, check cooperation with a family education guidance institution, the content on family education and the audience of residents or villagers. | `outreach_iff`, `outreach_excluded` |
+| Art. 38 | Check the relationship to the same minor and whether guidance was provided. A parent or another guardian can be the recipient. | `guidance_iff`, `guidance_excluded` |
+| Art. 38 | Confirmed cooperation in outreach does not establish delivery of guidance to the particular guardian. | `separate_events` |
+| Art. 9 | Pin the edition, article numbers and cross-reference for the actors named in both provisions. | `community_sources` |
 
 ---
 
@@ -56034,6 +56099,27 @@ The `CrossStatuteBridge` section at the end of this module compares `synchronous
 
 ---
 
+## Mine safety responsibilities, regular reports and workers’ rights
+
+See Articles 20–22 of the [Mine Safety Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_a0a7d16765044801bd54f837b5303aa5.html) and the [amending decision](https://www.lanshan.gov.cn/lanshan/yjgl/200910/090128f415884cd2be447c3df83b4e83.shtml). For reporting and worker participation see Articles 31–33 of the [implementing regulations](https://www.chinamine-safety.gov.cn/zfxxgk/fdzdgknr/zcfg/xzfg/200410/t20041028_352526.shtml). Each finding concerns the enterprise and matter under review.
+
+Module and theorem prefix `CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 20(1) | A mining enterprise has a gap if it has no system of responsibility for work safety or the system is deficient. | `system_gap_iff`, `system_gap_excluded` |
+| Art. 20(2) | The mine manager is responsible for work safety at that enterprise. Scope alone does not prove a breach. | `manager_responsible_iff`, `manager_responsible_excluded` |
+| Art. 20 | A sound system leaves the manager’s responsibility intact. Distinguish matters at another enterprise and check both paragraphs. | `system_and_scope`, `responsibility_sources` |
+| Art. 21 | For a report due from the manager, check the audience, safety content and timing. Either the workers’ congress or a general meeting of employees can receive it. | `report_gap_iff`, `report_gap_excluded`, `either_assembly` |
+| Art. 21 | Check separately for evidence of the report and oversight by the workers’ congress on the same matter. An enterprise system cannot replace the manager’s report. | `oversight_shown_iff`, `oversight_shown_excluded`, `system_cannot_replace_report` |
+| Art. 21 | Check the edition and provision for regular reporting. | `reporting_source` |
+| Art. 22(1) | Check employee compliance separately for applicable mine safety laws, regulations and enterprise rules. | `compliance_gap_iff`, `compliance_gap_excluded` |
+| Art. 22(2) | Check whether a proposed criticism, report or accusation by an employee concerns conduct endangering safety and falls within the listed rights. | `protected_response_iff`, `protected_response_excluded` |
+| Art. 22(2) | Other facts fixed, the worker’s own compliance record does not change this right. A worker in breach of enterprise rules can still criticize unsafe conduct. | `right_independent_of_compliance`, `criticism_despite_rule_breach` |
+| Art. 22 | Check the paragraph references for compliance and the worker’s right. | `worker_sources` |
+
+---
+
 ## Minimum living allowances from preliminary notice to termination
 
 Module `CnLaw.Semantics.Social.SocialAssistance.MinimumLiving`, namespace `CnLaw.Semantics.Social.SocialAssistance.MinimumLiving`.
@@ -56424,6 +56510,27 @@ In this module `acuteWorkerCareDuty` (measure implementation criterion, returnin
 - Function bodies and established/negated biconditionals, plus the cost model's undetermined characterization, are fixed by `bridge_care_reduce`, `bridge_cost_reduce`, `bridge_care_established_and_negated_iff`, `bridge_cost_established_and_negated_iff` and `bridge_cost_undetermined_iff`.
 - Simultaneous establishment and simultaneous negation are characterized by `bridge_care_established_and_cost_borne_iff` and `bridge_both_negated_iff`.
 - **Key misreading guard**: establishment of the measure criterion neither implies nor precludes cost bearing by the employer. `bridge_care_established_cost_negated_coexist_iff` shows that measures established can coexist with costs explicitly not borne by the employer, while `bridge_cost_established_care_negated_coexist_iff` and `bridge_cost_established_care_undetermined_iff` show the converse coexistence with unfulfilled or unverified measures. Downstream callers must not substitute one model's establishment for fulfillment of the other statutory duty.
+
+---
+
+## Banned equipment, transfers of hazardous work and concealment
+
+See Articles 30–32 of the [Law on the Prevention and Control of Occupational Diseases](https://wjw.beijing.gov.cn/zwgk_20040/zcwj2022/flfg/202304/t20230407_2992844.html) and [Presidential Order No. 24](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201912/t20191211_1055760.html). Assess the two sides of a transfer separately. Exclusion concerns only the finding tested. Penalties and work injury remedies need separate analysis.
+
+Module and theorem prefix `CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 30 | The equipment or material must be subject to an express national ban on use and capable of creating an occupational disease hazard. Any one of production, commercial dealing, import or use suffices. An import need not be followed by use. | `dealing_breach_iff`, `dealing_breach_excluded`, `import_without_use` |
+| Art. 30 | Check the law, edition, article and paragraph of the prohibition. | `dealing_source` |
+| Art. 31 | For the transferor, check the hazard generated by the work, lack of protective conditions on the recipient’s side and the act of transfer. | `transfer_breach_iff`, `transfer_breach_excluded` |
+| Art. 31 | The recipient breaches the prohibition by accepting hazardous work while lacking the required occupational protection. | `acceptance_breach_iff`, `acceptance_breach_excluded` |
+| Art. 31 | With the remaining facts fixed, changing either party’s act leaves the finding for the other unchanged. Adequate protection on the recipient’s side rules out both breaches. | `separate_acts`, `shared_protection_boundary`, `transfer_and_open_acceptance` |
+| Art. 31 | Locate both directions of the prohibition in the same provision. | `assignment_sources` |
+| Art. 32 | Check the scope of employer duties, whether the object is a technology, process, equipment or material, its adoption and the particular hazard. | `specific_hazard_iff`, `specific_hazard_excluded` |
+| Art. 32 | A knowledge gap requires a duty to know the specific hazard and an actual lack of knowledge. | `knowledge_gap_iff`, `knowledge_gap_excluded` |
+| Art. 32 | Check concealment on adoption, the consequence and causation separately. Knowledge of the hazard does not preclude concealment. | `consequence_liability_iff`, `consequence_liability_excluded`, `knowledge_and_concealment` |
+| Art. 32 | Trace the knowledge duty and responsibility for consequences to Article 32. | `adoption_sources` |
 
 ---
 
@@ -56820,6 +56927,26 @@ Module and theorem prefix `CnLaw.Semantics.Social.JuvenileEducation.BullyingPrev
 
 ---
 
+## Science popularization by enterprises and professional associations
+
+See Articles 23 and 24 of the [Law on Popularization of Science and Technology](https://most.gov.cn/xxgk/xinxifenlei/fdzdgknr/fgzc/flfg/202412/t20241226_192778.html) and [Presidential Order No. 43](https://wap.miit.gov.cn/xwfb/szyw/art/2024/art_720e5629484043c3b96ffde00da75ccb.html). Each test addresses a gap in a duty, an encouraged practice or the scope of a permission. See Articles 7 and 19 for general responsibilities.
+
+Module and theorem prefix `CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 23(1) | Check for a gap in the importance a technology enterprise gives science popularization in fulfilling its social responsibility. | `priority_gap_iff`, `priority_gap_excluded` |
+| Art. 23(1) | Check for gaps in activities over the period, their public audience and their links to technological innovation and staff skills training. Internal training alone can leave a gap. | `activity_gap_iff`, `activity_gap_excluded`, `internal_training` |
+| Art. 23(2) | An enterprise is encouraged to turn its own science and technology resources into resources for science popularization. Check their origin and actual conversion. | `conversion_iff`, `conversion_excluded` |
+| Art. 23(2) | Public access to either research or production facilities fits the encouragement. Check the facility in question. | `access_iff`, `access_excluded` |
+| Art. 23(2) | An enterprise meeting the conditions may establish venues and facilities for science popularization open to the public. Check the proposal and conditions. | `permission_iff`, `permission_excluded` |
+| Art. 23(2) | With other facts fixed, technology status leaves all three findings under this paragraph unchanged. A production line may be open while conditions for a proposed venue remain uncertain. | `second_paragraph_scope`, `access_without_permission_finding` |
+| Art. 23 | Check both paragraph references for the duty, encouragement and permission. | `enterprise_sources` |
+| Art. 24 | Check for gaps in professional outreach by natural or social science associations and other covered bodies to promote wider dissemination of science and technology. | `professional_gap_iff`, `professional_gap_excluded` |
+| Art. 24 | Attendance alone does not establish organization. Leave an uncertain extension of the list open when it affects the result. Check the provision. | `attendance_and_scope`, `association_source` |
+
+---
+
 ## Science and Technology Popularization Law, Arts. 49, 50, 55 and 57 — popularization preferences and benefit recovery
 
 [PRC Science and Technology Popularization Law](https://flk.npc.gov.cn/), as revised and effective on 25 December 2024 (`cn_06_017`; checked 15 December 2026).
@@ -57135,6 +57262,27 @@ Assess the same matter throughout. Count days externally under applicable rules.
 
 ---
 
+## Notice, handover after acceptance and supervisory inspection of special equipment
+
+See Articles 23–25 of the [Special Equipment Safety Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_ad5e293574484b48b45047ee0ede6099.html) and [Presidential Order No. 4](https://zjw.sh.gov.cn/cmsres/35/3522cd08e108431780041a9543d90a13/66f2f11fae651fe8d433494e6d5f2413.pdf). Check one item and process at a time. Distinguish proper notice and handover, filing and inspection gaps, and the bar on dispatch or delivery for use.
+
+Module and theorem prefix `CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 23 | For one contractor’s notice of installation, alteration or repair, check written form, timing before work starts, planned work and recipient. | `valid_notice_iff`, `valid_notice_excluded` |
+| Art. 23 | Either a municipality directly under the central government or a city with districts can have the competent department. Oral or late notice fails. Uncertain competence stays open. Check the provision and edition. | `notice_recipient_and_form`, `notice_source` |
+| Art. 24 | The limit of thirty days after acceptance includes the last day. An unknown count remains open. | `window_iff`, `window_excluded` |
+| Art. 24 | For one handover by the contractor after completion and acceptance, check timely transfer of technical materials and documents to the user. | `proper_transfer_iff`, `proper_transfer_excluded` |
+| Art. 24 | After receipt, check whether the user has put both materials and documents in the safety technical file for that equipment. | `filing_gap_iff`, `filing_gap_excluded` |
+| Art. 24 | Test both sides of the deadline, sequence, missing documents and gaps in filing after receipt. Check both references. | `transfer_dates_and_filing`, `handover_sources` |
+| Art. 25 | Check the two routes to mandatory supervisory inspection for a production unit. They cover specified manufacturing and the installation, alteration or major repair of listed equipment. | `needs_inspection_iff`, `needs_inspection_excluded`, `repair_and_manufacture` |
+| Art. 25 | For a covered process, check supervisory inspection, the special equipment inspection body and compliance with safety technical specifications. | `inspection_gap_iff`, `inspection_gap_excluded` |
+| Art. 25 | For a covered process, either missing or failed supervisory inspection bars factory dispatch or delivery for use. | `prohibited_step_iff`, `prohibited_step_excluded` |
+| Art. 25 | A procedural gap alone does not prove a failed inspection. Test dispatch without inspection, unknown results and delivery for use. Check both references. | `procedure_and_result`, `inspection_sources` |
+
+---
+
 ## Staffing, equipment checks and risk reporting during use of special equipment
 
 Module `CnLaw.Semantics.Social.SpecialEquipment.OperationalChecks`, namespace `CnLaw.Semantics.Social.SpecialEquipment.OperationalChecks`.
@@ -57356,6 +57504,30 @@ A student enrolled at a regular university before enlistment leaves service on 1
 Use verified veteran status for individual benefits. Resolve conflicting evidence as unknown. A negative result excludes only the queried basis. The timing field in Article 35 concerns entry or resumption. Both scenarios use two calendar years under `TimePeriod.Ymd` with month-end clamping. The model leaves counting convention, extensions, retirement age, amounts, appropriate credential and remedies to external determination.
 
 From the repository root run `python3 -B scripts/normverify_scaffold.py inspect --law-id cn_06_026 --articles 34 35 36` for five paragraphs and six records, then `python3 -B scripts/normverify_fast.py --module CnLaw.Semantics.Social.VeteransProtection.Education`.
+
+---
+
+## Employment and business support for veterans
+
+Under the [Veterans Protection Law](https://dva.hlj.gov.cn/dva/c111632/202412/c00_31794448.shtml), Articles 38 to 41 address policy, public duties and individual conditions. See Article 85 of the [regulations on veteran resettlement](https://www.mee.gov.cn/zcwj/gwywj/202408/t20240802_1083259.shtml) for the limits of the benefits inquiry.
+
+Module and theorem prefix `CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 38 | Check government promotion, market guidance and social support, together with encouragement and assistance, across the policy for veterans’ employment and entrepreneurship. | `policy_mix_iff`, `policy_mix_excluded` |
+| Art. 39(1) | A people’s government at any level falls short if it fails to strengthen either guidance or services for veterans’ employment and entrepreneurship. | `government_gap_iff`, `government_gap_excluded` |
+| Art. 39(2) | Local veterans affairs departments at or above county level must strengthen outreach, organization and coordination, and work with relevant departments on job referrals and career guidance through dedicated job fairs or other suitable means. | `department_gap_iff`, `department_gap_excluded` |
+| Art. 39(2) | Another suitable format can replace a dedicated fair. Cooperation with relevant departments and career guidance still matter. | `other_form_without_fair` |
+| Art. 39(2) | The county threshold in paragraph 2 does not limit the government duty in paragraph 1. | `levels_not_interchangeable` |
+| Art. 40 | Disabled veterans with a qualifying rating history, ability to work and willingness to seek employment have priority under state employment preferences for persons with disabilities. | `policy_priority_iff`, `policy_priority_excluded` |
+| Art. 40 | A supplementary rating after discharge leaves ability and willingness to work to be checked separately. | `supplemental_rating_still_needs_intent` |
+| Art. 41(1) | A public human resources service agency falls short if it omits a covered service such as job placement or start-up guidance for veterans, or charges for it. | `free_gap_iff`, `free_gap_excluded` |
+| Art. 41(2) | The state encourages commercial human resources service agencies and social organizations to provide free or discounted services to veterans seeking jobs or starting businesses. | `encouraged_offer_iff`, `encouraged_offer_excluded` |
+| Art. 41(2) | A discounted fee can fall within the encouragement in paragraph 2 but fails the free-service test in paragraph 1. | `discount_is_not_free` |
+| Art. 41(3) | Veterans unable to find work promptly must first register as job seekers with the human resources and social security department and meet the applicable requirements for unemployment insurance benefits under this paragraph. | `insurance_route_iff`, `insurance_route_excluded` |
+| Art. 41(3) | Job-seeker registration alone cannot establish eligibility. Unknown and unmet requirements have different effects. | `registration_alone_insufficient` |
+| Art. 38 | Check the statute, edition, article and paragraph of all seven passages from Articles 38 to 41. | `employment_measure_sources` |
 
 ---
 

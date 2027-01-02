@@ -51829,6 +51829,27 @@ python3 -B scripts/normverify_fast.py --module CnLaw.Semantics.Social.CharityLaw
 
 ---
 
+## 残疾人就业服务与所在单位的岗位技术培训
+
+依[残疾人保障法](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_e9c44b3164b84489b5c315e27753dc24.html)和[主席令第十六号](https://www.12371.cn/2018/10/26/ARTI1540564763120540.shtml)核对第37、39条。第37条第2款的机构简称残联就业服务机构。另参[残疾人就业条例](https://mzj.gz.gov.cn/gk/mzXingZhengFaGuiKu/content/post_10818850.html)第14、22条。
+
+模块和定理前缀为 `CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第37条第1款 | 政府有关部门设立的公共就业服务机构未为残疾人提供应提供的就业服务，或提供时收费，均有缺口。 | `public_gap_iff`、`public_gap_excluded` |
+| 第37条第1款 | 是否收费待核和已经收费分开。只承诺免费、没有提供服务，仍有缺口。 | `public_fee_and_missing_service` |
+| 第37条第2款 | 残联就业服务机构应组织开展免费的职业指导、职业介绍和职业培训，逐项核查。 | `program_gap_iff`、`program_gap_excluded` |
+| 第37条第2款 | 对残疾人就业和用人单位招用残疾人两方面都要提供服务和帮助。 | `support_gap_iff`、`support_gap_excluded` |
+| 第37条第2款 | 三项都免费仍须核实招用方面的帮助，职业介绍是否免费待核也不能推定收费。 | `recruitment_support_checked_separately` |
+| 第39条 | 残疾职工所在单位应对该职工进行岗位技术培训，单独核实有无培训。 | `workplace_gap_iff`、`workplace_gap_excluded` |
+| 第39条 | 培训应指向提高劳动技能和技术水平，分别核对这两项目标。 | `training_aims_iff`、`training_aims_excluded` |
+| 第39条 | 先核实是否本单位残疾职工。有岗位培训记录，仍须核实两项目标。 | `training_scope_and_aims` |
+| 第39条 | 即使第37条第2款三项免费工作均已落实，第39条的岗位培训仍可能缺失、待核或已提供。 | `free_training_does_not_settle_workplace_duty` |
+| 第37条第1款 | 核对第37条两款和第39条的法律、版别、条号与款次。 | `training_sources` |
+
+---
+
 ## 残疾人康复服务、社会保障与无障碍环境
 
 [《中华人民共和国残疾人保障法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_e9c44b3164b84489b5c315e27753dc24.html)（`cn_06_004`）的[修改决定](https://swj.beijing.gov.cn/swdt/tzgg/201912/t20191218_1276859.html)自公布之日 2018-10-26 起施行。所引官方文字与固定镜像 `lexifina/china-law@8cfb75cf/法律/残疾人保障法` 一致。2026-12-18 核查[现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)并检索后续决定，未发现 2026-08-28 后修改或废止本法的决定。[2026-11-06 修改十五部法律的决定](https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=5FF7C5BF513041BEE0630B4F0AC65B5F)不涉及本法。
@@ -52004,6 +52025,29 @@ python3 -B scripts/normverify_fast.py --module CnLaw.Semantics.Social.CharityLaw
 复现时打开模块末尾算例。假定被申请人违反保护令已确认、该违反不构成犯罪、情节支持所查方案。向 `orderBasis.expected` 依次传入成立、否定、成立、罚款金额（分）、拘留日数和所查类别。分别查罚款和拘留，100000分与16日得到成立、否定，100001分与15日得到否定、成立。两个上限均含本数。零仅用于测试上限，不据此认可零额处罚。情节须逐方案评价，未选择处罚也不免除训诫。
 
 `violenceBasis.expected` 依次核对家暴事实、治安违法构成、该家暴是否构成犯罪和所查类别。两条的犯罪判断针对各自行为。[最高法规定第12条](https://www.court.gov.cn/fabu/xiangqing/366021.html)涉及违反保护令的入罪和其他犯罪，本模型不认定具体罪名、送达效力、合并处罚或救济。第34条抽取记录的例外字段标记非罪分流，摘要未单列情节轻重，全文及模型保留该条件。
+
+---
+
+## 家庭暴力预防中的分工与履职边界
+
+按[反家庭暴力法](https://www.pwccw.gd.gov.cn/gjzc/content/post_15416.html)第8至12条及[公布文本](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=91377)核对。缺口排除可能源于不适用，也可能源于所查工作已做。第9条只判断范围。第10条“依法”的外部条件参照[人民调解法](https://fgw.sh.gov.cn/cmsres/c3/c3d26c28a1a4456aa630407a399d228f/44f5b53b0e4533eeb4642b834d9c750c.pdf)第3、17条。
+
+模块和定理前缀为 `CnLaw.Semantics.Social.DomesticViolence.Prevention`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第8条 | 乡镇人民政府、街道办事处的组织工作有无缺口，按辖区和期间分别核查。 | `organizing_gap_iff`、`organizing_gap_excluded` |
+| 第8条 | 对相关工作，居民委员会、村民委员会、社会工作服务机构分别负配合协助职责。组织工作已做，协助仍可能缺失或待核。 | `assistance_gap_iff`、`assistance_gap_excluded`、`organized_but_assistance_open` |
+| 第8条 | 组织与协助均定位到第8条。 | `local_sources` |
+| 第9条 | 各级政府支持的对象和服务均有开放列举。核实其他社会组织和其他相应服务，不能据此直接请求拨款。 | `support_scope_iff`、`support_scope_excluded`、`both_lists_remain_open` |
+| 第9条 | 核对支持职责的法源版本和位置。 | `service_source` |
+| 第10条 | 对人民调解组织，明确拒绝排除本项未调解缺口。无人明确拒绝仍需核实自愿等其他条件。 | `mediation_gap_iff`、`mediation_gap_excluded`、`refusal_and_missing_consent` |
+| 第10条 | 核对依法调解的法源版本和位置。 | `mediation_source` |
+| 第11条 | 用人单位须已发现本单位人员有家庭暴力情况。只查明已作批评教育，不能排除调解、化解工作有缺口。 | `employer_gap_iff`、`employer_gap_excluded`、`criticism_alone_and_discovery` |
+| 第11条 | 核对发现后单位职责的法源版本和位置。 | `employer_source` |
+| 第12条 | 未成年人的监护人须以文明方式开展家庭教育，依法履行监护和教育职责。逐项判断有无缺口。 | `care_gap_iff`、`care_gap_excluded` |
+| 第12条 | 另核监护人是否实施家庭暴力。教育方式不文明不能直接证明违反禁令。 | `ban_iff`、`ban_excluded`、`care_does_not_decide_violence` |
+| 第12条 | 监护人的积极职责与禁令均定位到第12条。 | `guardian_sources` |
 
 ---
 
@@ -52352,6 +52396,27 @@ python3 -B scripts/normverify_fast.py --module CnLaw.Semantics.Social.CharityLaw
 证据缺失或冲突的事实填未定。第30条不裁判混合拒录理由，也不从禁业推定可以一概拒录。[《中华人民共和国传染病防治法》第39条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2026/art_397cd55d710842979494a429d02fa2be.html)使用国务院疾病预防控制部门这一称谓，具体禁令的职权依据须另核。
 
 第31条进城就业歧视限制见[平等招用专题](mapping/social/equal-recruitment.md)。[《就业补助资金管理办法》第6条](https://sbs.mof.gov.cn/zxzyzf/jybzzj/202601/t20260119_3982161.htm)另列农村转移就业劳动者、就业困难人员等对象，第26条规定自发布之日起施行。模型不计算该办法下的待遇，也不从第51条直接判断某岗位能否无证上岗。
+
+---
+
+## 社区家长学校与家庭教育社会支持
+
+[家庭教育促进法](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_5e7f62e58b53493da4a434e840eef947.html)第 9、38 条于 2021 年 10 月 23 日通过，[2022 年 1 月 1 日施行](https://www.court.gov.cn/xinshidai/xiangqing/328051.html)。见[村委会案例](topics/social/family-education-community-guidance.md)。
+
+模块和定理前缀为 `CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第38条 | 居民委员会或村民委员会均是本条明示的主体。没有列在这里的组织仍可能依其他规定提供服务。 | `committee_scope_iff` |
+| 第9条 | 工会、共青团、残联、科协、关工委、居委会、村委会及另经认定的其他适格组织负有社会支持义务。 | `support_scope_iff`、`support_scope_excluded` |
+| 第9条 | 居委会、村委会都负有社会支持义务。工会也在本条范围内，但仅凭工会身份不能进入社区条款的主体范围。未列名组织的适格性待核时保留待核。 | `committees_included`、`union_and_unlisted` |
+| 第9条 | 义务主体须结合自身工作，积极开展家庭教育工作并提供社会支持。核查期间内任一方面确未落实，即有相应缺口。 | `support_gap_iff` |
+| 第38条 | 两类委员会可以依托城乡社区公共服务设施设站。除社区家长学校外，其他适格的家庭教育指导服务站点也可计入。 | `site_record_iff`、`other_site` |
+| 第38条 | 未设站不能单独决定社会支持义务的履行情况。须另核期间内的整体工作。 | `no_site_inference` |
+| 第38条 | 宣传记录要看是否配合家庭教育指导机构组织，内容是否为家庭教育知识，受众是否为居民或村民。 | `outreach_iff`、`outreach_excluded` |
+| 第38条 | 指导服务须查明与同一未成年人的关系和实际服务事实。父母或其他监护人均可成为服务对象。 | `guidance_iff`、`guidance_excluded` |
+| 第38条 | 已经配合开展知识宣传，仍不能推定已向所查监护人提供指导。 | `separate_events` |
+| 第9条 | 核对社会支持义务和社区指导条款的版本、条号与共同主体的参照出处。 | `community_sources` |
 
 ---
 
@@ -53987,6 +54052,27 @@ lake env lean CnLaw/Semantics/Social/MilitaryInsurance/Recovery.lean
 
 ---
 
+## 矿山安全生产责任、矿长报告与职工监督权
+
+依[矿山安全法](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_a0a7d16765044801bd54f837b5303aa5.html)第20至22条及[修改部分法律的决定](https://www.lanshan.gov.cn/lanshan/yjgl/200910/090128f415884cd2be447c3df83b4e83.shtml)。报告内容与职工权利另参[矿山安全法实施条例](https://www.chinamine-safety.gov.cn/zfxxgk/fdzdgknr/zcfg/xzfg/200410/t20041028_352526.shtml)第31至33条。每项结论限同一企业和所查事项。
+
+模块和定理前缀为 `CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第20条第1款 | 矿山企业的安全生产责任制未建立或不健全，任一项已证实均构成制度缺口。 | `system_gap_iff`、`system_gap_excluded` |
+| 第20条第2款 | 矿长负责本企业的安全生产工作。确定负责范围不能证明失职。 | `manager_responsible_iff`、`manager_responsible_excluded` |
+| 第20条 | 企业制度健全仍有矿长责任。区分他企业事项，核对两款的法源。 | `system_and_scope`、`responsibility_sources` |
+| 第21条 | 报告已到期时，核对矿长向职工代表大会或职工大会所作报告的对象、内容与周期。任一会议均可。 | `report_gap_iff`、`report_gap_excluded`、`either_assembly` |
+| 第21条 | 另查报告和同一事项上职工代表大会发挥监督作用的证据。企业制度不能代替矿长报告。 | `oversight_shown_iff`、`oversight_shown_excluded`、`system_cannot_replace_report` |
+| 第21条 | 核对定期报告的法律版本和条款。 | `reporting_source` |
+| 第22条第1款 | 按适用的矿山安全法律、法规和企业规章制度分别核对职工的遵守情况。 | `compliance_gap_iff`、`compliance_gap_excluded` |
+| 第22条第2款 | 核查职工拟对危害安全的行为提出批评、检举或控告的权利范围。 | `protected_response_iff`、`protected_response_excluded` |
+| 第22条第2款 | 其余事实固定，改变职工个人守规记录不改变本款权利范围。违反企业规章仍可批评危害安全的行为。 | `right_independent_of_compliance`、`criticism_despite_rule_breach` |
+| 第22条 | 分别定位守规义务和职工监督权。 | `worker_sources` |
+
+---
+
 ## 最低生活保障的初审公示、批准公布与停发理由
 
 模块 `CnLaw.Semantics.Social.SocialAssistance.MinimumLiving`，命名空间 `CnLaw.Semantics.Social.SocialAssistance.MinimumLiving`。
@@ -54387,6 +54473,27 @@ python scripts/check_semantics_conformance.py --base origin/main
 
 ---
 
+## 职业病危害中的设备禁令、作业转移和隐瞒责任
+
+依据[职业病防治法](https://wjw.beijing.gov.cn/zwgk_20040/zcwj2022/flfg/202304/t20230407_2992844.html)第30至32条及[主席令24号](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201912/t20191211_1055760.html)。同一作业的转出者和接收者分开判断。“排除”只排除所查结论。具体处罚及工伤救济另查。
+
+模块和定理前缀为 `CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第30条 | 设备或者材料须同时符合国家明令禁止使用和可能产生职业病危害两项条件。生产、经营、进口或使用有其一即可，进口后未使用仍可触发。 | `dealing_breach_iff`、`dealing_breach_excluded`、`import_without_use` |
+| 第30条 | 核对禁令的法律、版次、条号和款次。 | `dealing_source` |
+| 第31条 | 转出一方的禁令看作业是否产生职业病危害、接收者是否欠缺职业病防护条件和转移行为是否成立。 | `transfer_breach_iff`、`transfer_breach_excluded` |
+| 第31条 | 接受一方的禁令要求其欠缺职业病防护条件，且接受了产生职业病危害的作业。 | `acceptance_breach_iff`、`acceptance_breach_excluded` |
+| 第31条 | 固定其余事实后，改变一方的行为记录不改变对另一方的判断。接收者具备防护条件则两项违反都排除。 | `separate_acts`、`shared_protection_boundary`、`transfer_and_open_acceptance` |
+| 第31条 | 将两个方向的禁令定位到同一条款。 | `assignment_sources` |
+| 第32条 | 核对用人单位义务的适用范围、技术或工艺或设备或材料、实际采用及所查危害。 | `specific_hazard_iff`、`specific_hazard_excluded` |
+| 第32条 | 对具体危害负有知悉义务而未实际知悉，才认定这项缺口。 | `knowledge_gap_iff`、`knowledge_gap_excluded` |
+| 第32条 | 对隐瞒危害而采用所造成的后果，分别核对隐瞒、后果与因果关系。知悉危害并不排除隐瞒。 | `consequence_liability_iff`、`consequence_liability_excluded`、`knowledge_and_concealment` |
+| 第32条 | 知悉要求和后果责任分别追溯到第32条。 | `adoption_sources` |
+
+---
+
 ## 归侨侨眷权益保护法与公益事业捐赠法全法补全映射
 
 本专题补全两部社会法尚未形式化建模的全部剩余条文（共 38 条），与仓库既有模块共同实现两部法律的全条文实质语义覆盖：
@@ -54780,6 +54887,26 @@ lake env lean CnLaw/Semantics/Social/RedCrossSociety/Formation.lean
 
 ---
 
+## 科技企业科普、企业资源开放与专业团体活动
+
+依据[科学技术普及法](https://most.gov.cn/xxgk/xinxifenlei/fdzdgknr/fgzc/flfg/202412/t20241226_192778.html)第23、24条和[主席令第四十三号](https://wap.miit.gov.cn/xwfb/szyw/art/2024/art_720e5629484043c3b96ffde00da75ccb.html)。每项只判断对应的义务缺口、鼓励方向或许可范围。一般科普责任另见第7、19条。
+
+模块和定理前缀为 `CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第23条第1款 | 科技企业是否把科普作为履行社会责任的重要内容，单独检查这一项有无缺口。 | `priority_gap_iff`、`priority_gap_excluded` |
+| 第23条第1款 | 按所查期间判断活动有无开展、是否面向公众、是否结合科技创新和职工技能培训。只做内部培训仍可能有缺口。 | `activity_gap_iff`、`activity_gap_excluded`、`internal_training` |
+| 第23条第2款 | 企业把自身科技资源转化为科普资源属于受鼓励的做法，核对资源归属和实际转化。 | `conversion_iff`、`conversion_excluded` |
+| 第23条第2款 | 向公众开放科研或生产设施符合鼓励方向。两类设施分别可以适用。 | `access_iff`、`access_excluded` |
+| 第23条第2款 | 有条件的企业可以设立向公众开放的科普场馆和设施。核对所提方案的范围及其条件。 | `permission_iff`、`permission_excluded` |
+| 第23条第2款 | 其他事实固定时，科技属性不改变本款三项判断。开放生产线与设馆条件待核可以并存。 | `second_paragraph_scope`、`access_without_permission_finding` |
+| 第23条 | 区分科技企业义务与企业受鼓励和获许可的做法，核对两款出处。 | `enterprise_sources` |
+| 第24条 | 核查自然科学或社会科学类社会团体等组织开展专业领域科普、促进科学技术普及推广的工作有无缺项。 | `professional_gap_iff`、`professional_gap_excluded` |
+| 第24条 | 仅出席不等于组织开展，所查主体是否落入开放列举的范围不明时保留待核。核对条款。 | `attendance_and_scope`、`association_source` |
+
+---
+
 ## 科学技术普及法第49、50、55、57条：科普优惠与利益追回
 
 [《中华人民共和国科学技术普及法》](https://flk.npc.gov.cn/)（2024年12月25日修订施行，`cn_06_017`；核对日期 2026-12-15）。
@@ -55095,6 +55222,27 @@ python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_06_017 --articles
 
 ---
 
+## 特种设备施工告知、验收后移交与监督检验
+
+依[特种设备安全法](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_ad5e293574484b48b45047ee0ede6099.html)第23至25条和[主席令第四号](https://zjw.sh.gov.cn/cmsres/35/3522cd08e108431780041a9543d90a13/66f2f11fae651fe8d433494e6d5f2413.pdf)。一次只查同一设备、同一过程。分别判断告知、移交是否合格，归档和监督检验有无缺口，出厂或交付使用是否受禁。
+
+模块和定理前缀为 `CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第23条 | 施工单位就安装、改造或修理作出的同一告知，检查施工前、书面、拟施工内容和接收机关。 | `valid_notice_iff`、`valid_notice_excluded` |
+| 第23条 | 直辖市或设区的市均有对应主管部门。口头告知、开工后补告不满足要求，职权不明保留待核。核对条号和版本。 | `notice_recipient_and_form`、`notice_source` |
+| 第24条 | 从验收后计算，三十日的上界包含最后一日。计入日数未知时待核。 | `window_iff`、`window_excluded` |
+| 第24条 | 竣工后的施工单位在验收后按期将相关技术资料和文件交给使用单位，逐项核验同一次移交。 | `proper_transfer_iff`、`proper_transfer_excluded` |
+| 第24条 | 使用单位已接收后，分别核查资料和文件有无存入该设备的安全技术档案。 | `filing_gap_iff`、`filing_gap_excluded` |
+| 第24条 | 检验期限两侧、移交先后、缺少文件与接收后归档缺项，核对两句各自的出处。 | `transfer_dates_and_filing`、`handover_sources` |
+| 第25条 | 生产单位制造适用范围内的设备或对所列设备安装、改造、重大修理，分别核查监督检验范围。 | `needs_inspection_iff`、`needs_inspection_excluded`、`repair_and_manufacture` |
+| 第25条 | 对属于应检范围的过程，核查是否监督检验、是否由特种设备检验机构实施和是否符合安全技术规范。 | `inspection_gap_iff`、`inspection_gap_excluded` |
+| 第25条 | 未经监督检验或监督检验不合格，各自足以使所查出厂或交付使用行为落入禁令。 | `prohibited_step_iff`、`prohibited_step_excluded` |
+| 第25条 | 程序缺口不直接证明检验不合格。另测未检出厂、结果未知和交付使用，核两处定位。 | `procedure_and_result`、`inspection_sources` |
+
+---
+
 ## 特种设备使用现场如何配置人员、检查设备和报告风险
 
 模块 `CnLaw.Semantics.Social.SpecialEquipment.OperationalChecks`，命名空间 `CnLaw.Semantics.Social.SpecialEquipment.OperationalChecks`。
@@ -55316,6 +55464,30 @@ python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_06_017 --articles
 日期采用 `TimePeriod.Ymd` 两个日历年，缺对应日按月末处理。起算是情景参数。本组未裁定顺延、具体退休年龄、政策金额、证书对应关系或救济途径。矛盾证据按待核输入。否定仅排除所问依据。第35条抽取记录中的时间字段对应入学或复学。
 
 复现时在仓库根目录运行 `python3 -B scripts/normverify_scaffold.py inspect --law-id cn_06_026 --articles 34 35 36` 核对五款六条记录，再运行 `python3 -B scripts/normverify_fast.py --module CnLaw.Semantics.Social.VeteransProtection.Education`。
+
+---
+
+## 退役军人就业创业中的支持措施、服务义务与待遇条件
+
+依据[退役军人保障法](https://dva.hlj.gov.cn/dva/c111632/202412/c00_31794448.shtml)分别核对第38至41条的政策、职责和个人条件。待遇适用边界参见[退役军人安置条例](https://www.mee.gov.cn/zcwj/gwywj/202408/t20240802_1083259.shtml)第85条。
+
+模块和定理前缀为 `CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第38条 | 就退役军人就业创业整体核对政府推动、市场引导、社会支持和鼓励、扶持。 | `policy_mix_iff`、`policy_mix_excluded` |
+| 第39条第1款 | 各级人民政府对退役军人就业创业的指导或服务有一项未加强，构成本款所核缺口。 | `government_gap_iff`、`government_gap_excluded` |
+| 第39条第2款 | 县级以上地方退役军人工作主管部门须加强宣传、组织、协调，会同有关部门以专场招聘会等形式开展就业推荐和职业指导。 | `department_gap_iff`、`department_gap_excluded` |
+| 第39条第2款 | 其他适当形式可替代专场招聘会，会同有关部门与职业指导仍须核对。 | `other_form_without_fair` |
+| 第39条第2款 | 第2款有县级门槛，第1款的政府职责适用于各级。 | `levels_not_interchangeable` |
+| 第40条 | 残疾退役军人具备法定评残路径之一，且有劳动能力和就业意愿，优先享受国家规定的残疾人就业优惠政策。 | `policy_priority_iff`、`policy_priority_excluded` |
+| 第40条 | 退役后补评残疾等级仍须核实劳动能力和就业意愿。 | `supplemental_rating_still_needs_intent` |
+| 第41条第1款 | 公共人力资源服务机构未提供应提供的职业介绍、创业指导等服务，或向退役军人收费，均有缺口。 | `free_gap_iff`、`free_gap_excluded` |
+| 第41条第2款 | 国家鼓励经营性人力资源服务机构和社会组织提供免费或者优惠服务。 | `encouraged_offer_iff`、`encouraged_offer_excluded` |
+| 第41条第2款 | 优惠收费可落入第2款鼓励范围，但不能满足第1款的免费要求。 | `discount_is_not_free` |
+| 第41条第3款 | 退役军人未能及时就业，在人力资源和社会保障部门办理求职登记后，还须符合相关规定才能依本款享受失业保险待遇。 | `insurance_route_iff`、`insurance_route_excluded` |
+| 第41条第3款 | 仅凭求职登记不能认定待遇条件已满足，其他条件待核与不满足分开。 | `registration_alone_insufficient` |
+| 第38条 | 核对第38至41条七处引文的法律、版别、条号与款次。 | `employment_measure_sources` |
 
 ---
 
