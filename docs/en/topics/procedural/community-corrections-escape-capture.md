@@ -17,7 +17,7 @@ Article 50 of the Community Corrections Law provides: 被裁定撤销缓刑、�
 
 ## Examples and boundaries
 
-- Two-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Two-way conjunctions: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
