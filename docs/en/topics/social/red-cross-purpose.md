@@ -16,7 +16,7 @@ Article 1 of the Red Cross Law provides that the Law is enacted to protect human
 
 ## Examples and boundaries
 
-- Holds when all five purposes hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all five purposes hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
