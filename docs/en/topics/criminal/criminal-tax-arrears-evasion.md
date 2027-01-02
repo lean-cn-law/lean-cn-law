@@ -19,7 +19,7 @@ Article 203 of the Criminal Law provides: a taxpayer who, having failed to pay t
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Amount bounds: 9,999 yuan negated (below 10,000); 10,000 and 99,999 yuan basic tier established; 100,000 yuan basic tier negated and aggravated tier established.
 - Month bounds: in the 6–36 tier, 5 negated, 6 and 36 established, 37 negated; in the 36–84 tier, 35 negated, 36 and 84 established, 85 negated.
 - Fine multiple: with tax arrears of 100,000 yuan (10,000,000 fen), 9,999,999 fen negated, 10,000,000 fen (1×) established, 50,000,000 fen (5×) established, 50,000,001 fen negated.
