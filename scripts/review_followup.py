@@ -61,6 +61,24 @@ PROTOCOL_FILES = (
     "scripts/verification/embedded_article_tests.py",
     "scripts/npc_catalog.py", "scripts/statute_catalog.py",
     "scripts/onboard_national_source.py", "scripts/norm_verify_registrations.py",
+    # The synchronizer and exact Norm snapshot renderer now share these
+    # existing helpers. Pin their local imports, including lazy branches,
+    # before either historical endpoint can execute.
+    "scripts/check_term_import_cycles.py", "scripts/corpus_publish.py",
+    "scripts/corpus_sources.py", "scripts/draft_replay.py", "scripts/fetch_corpus.py",
+    "scripts/income_tax_tables.py", "scripts/legacy_import_baseline.py",
+    "scripts/pinned_mirror.py", "scripts/retirement_appendices.py",
+    "scripts/semantic_mutation_check.py", "scripts/tax_schedules.py",
+    "scripts/term_binding_index.py", "scripts/terminology_json_stream.py",
+    "scripts/test_article_order.py", "scripts/verification/article_boundary.py",
+    "scripts/verification/check_architecture_imports.py",
+    "scripts/verification/check_semantics_conformance.py",
+    "scripts/verification/ci_build_resources.py",
+    "scripts/verification/constitution_history_audit.py",
+    "scripts/verification/lean_consumers.py", "scripts/verification/norm_verify_generation.py",
+    "scripts/verification/norm_verify_scope.py", "scripts/verification/normverify_deferrals.py",
+    "scripts/verification/run_registered_audits.py",
+    "scripts/verification/verify_norm_verify_audit.py",
     *COLLECTOR_FILES,
 )
 RUNNER_FILES = (
