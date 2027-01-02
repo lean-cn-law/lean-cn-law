@@ -1,0 +1,972 @@
+import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Query.Conditions
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
+
+open CnLaw.Syntax CnLaw.LegalModel
+
+private def compile (tree : ClauseTree ReviewTypeBinding) : Tree :=
+  (tree.layout.tree? (tree.components.map (·.text))).getD (Tree.word "invalid")
+
+private def verb := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .VERB .projection
+private def adjunct (text : String) (distribution : AdjunctDistribution := .unresolved) :
+    ClauseTree ReviewTypeBinding :=
+  PhraseStructure.Tree.adjoin
+    { linguistic := some (.lex .ADP), note := some { description := "", adjunctDistribution := distribution } }
+    [ClauseTree.writtenToken .ADP text]
+private def predicate (text : String) := verb [ClauseTree.writtenToken .VERB text]
+private def comma := (ClauseTree.writtenToken .PUNCT "，").withDependency .punct
+private def first := predicate "甲"
+private def second := (predicate "乙").withDependency .conj
+private def third := (predicate "丙").withDependency .conj
+private def coordinated := verb [first, comma, second, comma, third]
+private def sentence := verb [adjunct "分项" .distributive, comma, adjunct "共同" .collective,
+  comma, coordinated]
+
+#guard (compile sentence).sharedAdjunctAttachments ==
+  [⟨[0], [4, 0], .distributive⟩, ⟨[0], [4, 2], .distributive⟩,
+   ⟨[0], [4, 4], .distributive⟩, ⟨[2], [4], .collective⟩]
+#guard (compile (verb [adjunct "未定", coordinated])).sharedAdjunctAttachments ==
+  [⟨[0], [1], .unresolved⟩]
+#guard (compile (verb [verb [adjunct "局部" .distributive, first], comma, second, comma, third]))
+  |>.sharedAdjunctAttachments |>.isEmpty
+#guard (compile (verb [adjunct "分项" .distributive, verb [first, comma, predicate "乙"]]))
+  |>.sharedAdjunctAttachments |>.isEmpty
+#guard (compile (verb [adjunct "分项" .distributive, ClauseTree.writtenToken .PUNCT "。", coordinated]))
+  |>.sharedAdjunctAttachments |>.isEmpty
+#guard (compile (verb [adjunct "分项" .distributive,
+  verb [first, ClauseTree.writtenToken .CCONJ "和", second]])).sharedAdjunctAttachments ==
+  [⟨[0], [1, 0], .distributive⟩, ⟨[0], [1, 2], .distributive⟩]
+#guard (compile sentence).tokens == ["分项", "，", "共同", "，", "甲", "，", "乙", "，", "丙"]
+
+-- A shared modifier may govern the same actual coordination through
+-- intervening unambiguous projections with additional local modifiers.
+private def deeplyShared := verb [adjunct "outer" .distributive,
+  verb [adjunct "inner" .distributive, verb [coordinated]]]
+#guard (compile deeplyShared).sharedAdjunctAttachments ==
+  [⟨[0], [1, 1, 0, 0], .distributive⟩, ⟨[0], [1, 1, 0, 2], .distributive⟩,
+   ⟨[0], [1, 1, 0, 4], .distributive⟩, ⟨[1, 0], [1, 1, 0, 0], .distributive⟩,
+   ⟨[1, 0], [1, 1, 0, 2], .distributive⟩, ⟨[1, 0], [1, 1, 0, 4], .distributive⟩]
+-- A unique predicate projection may retain its marked shared object.
+private def sharedObject := (ClauseTree.writtenToken .NOUN "对象").withDependency .obj
+private def predicateWithObject := verb [coordinated, sharedObject]
+#guard (compile (verb [adjunct "范围" .distributive, comma, predicateWithObject])).sharedAdjunctAttachments ==
+  [⟨[0],[2,0,0],.distributive⟩, ⟨[0],[2,0,2],.distributive⟩, ⟨[0],[2,0,4],.distributive⟩]
+#guard (compile (verb [adjunct "范围" .distributive, comma,
+  verb [coordinated, ClauseTree.writtenToken .NOUN "对象"]])).sharedAdjunctAttachments.isEmpty
+#guard (compile (verb [adjunct "范围" .distributive, comma,
+  verb [coordinated, first, sharedObject]])).sharedAdjunctAttachments.isEmpty
+#guard (compile (verb [adjunct "范围" .collective, comma, predicateWithObject])).sharedAdjunctAttachments ==
+  [⟨[0],[2,0],.collective⟩]
+#guard (compile (verb [adjunct "范围", comma, predicateWithObject])).sharedAdjunctAttachments ==
+  [⟨[0],[2,0],.unresolved⟩]
+-- A root-bound consumer must get precisely the root edges, never
+-- descendants' same-shaped sibling sources.
+#guard [sentence, deeplyShared, verb [sentence, deeplyShared]].all fun original =>
+  let tree := compile original
+  tree.localSharedAdjunctAttachments ==
+    tree.sharedAdjunctAttachments.filter (fun edge => edge.source.length == 1)
+#guard (compile deeplyShared).localSharedAdjunctAttachments ==
+  [⟨[0], [1, 1, 0, 0], .distributive⟩, ⟨[0], [1, 1, 0, 2], .distributive⟩,
+   ⟨[0], [1, 1, 0, 4], .distributive⟩]
+#guard (compile (verb [adjunct "collective" .collective, verb [verb [coordinated]]])).sharedAdjunctAttachments ==
+  [⟨[0], [1, 0, 0], .collective⟩]
+#guard (compile (verb [adjunct "outer" .distributive, verb [first, coordinated]])).sharedAdjunctAttachments.isEmpty
+#guard (compile (verb [adjunct "outer" .distributive, verb [coordinated.withDependency .xcomp]])).sharedAdjunctAttachments.isEmpty
+#guard (compile (verb [adjunct "outer" .distributive,
+  verb [ClauseTree.nativeClause (Component := ReviewTypeBinding) .projection [coordinated]]])).sharedAdjunctAttachments.isEmpty
+
+private def twoOccurrences :=
+  ClauseTree.nativePhrase .NOUN .projection [sentence, comma, sentence]
+#guard (compile twoOccurrences).sharedAdjunctAttachments.map (fun e => (e.source, e.target)) ==
+  [([0, 0], [0, 4, 0]), ([0, 0], [0, 4, 2]), ([0, 0], [0, 4, 4]), ([0, 2], [0, 4]),
+   ([2, 0], [2, 4, 0]), ([2, 0], [2, 4, 2]), ([2, 0], [2, 4, 4]), ([2, 2], [2, 4])]
+
+-- A repeated subtree has equal content at distinct Linglib addresses.
+#guard (compile twoOccurrences).positionedSubtrees.all fun (path, node) =>
+  ((compile twoOccurrences).atPath? path.toList).any fun found => found.tokens == Tree.tokens node
+#guard ((compile twoOccurrences).atPath? [2, 4, 5]).isNone
+
+private def clause := ClauseTree.nativeClause (Component := ReviewTypeBinding) .projection
+private def punct (mark : String) := ClauseTree.writtenToken .PUNCT mark
+private def boundaryNotes (node : ClauseTree ReviewTypeBinding) :=
+  node.components.map fun word => !word.scopeFacets.isEmpty
+
+-- Same spelling in three positions. Only the final direct leaf belongs to
+-- the sentence boundary. Attachment across punctuation needs a dependency.
+#guard [".", "。", "،", "।", "።", "…"].all fun mark =>
+  let token := punct mark
+  let modifier := adjunct "scope" .distributive
+  boundaryNotes (clause [token, first, token]) == [false, false, true] &&
+  boundaryNotes (clause [verb [first, token]]) == [false, false] &&
+  boundaryNotes (clause [first, token.withDependency .punct]) == [false, false] &&
+  boundaryNotes (clause [first, ClauseTree.writtenToken .NOUN mark]) == [false, false] &&
+  (compile (verb [modifier, token, coordinated])).sharedAdjunctAttachments.isEmpty &&
+  (compile (verb [modifier, token.withDependency .punct, coordinated])).sharedAdjunctAttachments ==
+    [⟨[0], [2, 0], .distributive⟩, ⟨[0], [2, 2], .distributive⟩, ⟨[0], [2, 4], .distributive⟩]
+#guard boundaryNotes (clause [first]) == [false]
+
+open CnLaw CnLaw.Organization
+
+private def subject := ((ClauseTree.writtenToken .NOUN "A").withDependency .nsubj).withConditionInput `eligible
+private def predicateNode :=
+  (verb [ClauseTree.writtenToken .VERB "acts"]).withConditionSubject (.operand `eligible)
+    |>.withModelNames [`rule]
+private def wholeClause := ClauseTree.nativeClause .projection
+  [(ClauseTree.nativeClause .projection [subject, predicateNode]).withDependency .ccomp]
+private def splitClause := ClauseTree.nativeClause .projection
+  [subject, (ClauseTree.nativeClause .projection [predicateNode]).withDependency .ccomp]
+private def reading : ConceptReading :=
+  { source := ⟨⟨.registered "fixture", "v1", 1, "1"⟩, "Aacts"⟩
+    methods := [.literal], conclusion := "Fixture rule", scopeNote := "Embedded clause" }
+@[instance_reducible] private def evidence : ConditionEvidence FactStatus := .single `eligible id
+private def model := LegalModel.mk reading (wholeClause.deriveRule reading `rule evidence NKind.duty)
+private abbrev FixtureRule := RulePair.Rule (FactStatus × FactStatus) NKind FactStatus
+private def field : ClauseField FixtureRule FixtureRule := ⟨`rule, id⟩
+
+-- Identical wording and evidence with two attachments. A predicate cannot
+-- borrow a subject from the containing clause.
+#guard
+  let query := fun (tree : ClauseTree ReviewTypeBinding) =>
+    tree.queryRule model field .established FactStatus.established
+      (evidence := evidence) (agreement := none)
+  splitClause.components.map (·.text) == wholeClause.components.map (·.text) &&
+  (query wholeClause).toOption.any (fun answer =>
+    answer.status == .established && answer.candidate.expected == .duty &&
+    answer.subject == some (⟨[0,0]⟩, .operand `eligible) &&
+    (answer.conditions? model wholeClause).isSome &&
+    (answer.conditions? model splitClause).isNone) &&
+  (match query splitClause with | .error .invalidScope => true | _ => false)
+
+-- Duplicate the field identity on a different occurrence without changing
+-- the text. The citation and the condition query reject the same ambiguity.
+#guard
+  let ambiguous := ClauseTree.nativeClause .projection
+    [(ClauseTree.nativeClause .projection
+      [subject.withModelNames [`rule], predicateNode]).withDependency .ccomp]
+  let cited := wholeClause.bindField none field model [model]
+  let duplicate := ambiguous.bindField none field model [model]
+  let badEdition := { reading.source with provision.edition := "v0" }
+  let query := ambiguous.queryRule model field .established FactStatus.established
+    (evidence := evidence) (agreement := none)
+  cited.firstToken == some 1 && cited.tokenCount == 1 &&
+  (cited.resolve? reading.source).isSome && (cited.resolve? badEdition).isNone &&
+  (duplicate.resolve? reading.source).isNone &&
+  (match query with | .error .missingRoot => true | _ => false)
+
+
+private def argumentFixture (embeddedRole : UD.DepRel) : ClauseTree ReviewTypeBinding :=
+  let noun := fun text role => (ClauseTree.writtenToken .NOUN text).withDependency role
+  let nested := (ClauseTree.nativeClause .projection [noun "乙" .nsubj, noun "丙" .obj]).withDependency embeddedRole
+  ClauseTree.nativeClause .projection [noun "甲" .nsubj, nested]
+
+#guard (argumentFixture .acl).argumentsAt? ⟨[]⟩ == some [(.nsubj, ⟨[0]⟩)]
+#guard (argumentFixture .ccomp).argumentsAt? ⟨[]⟩ == some [(.nsubj, ⟨[0]⟩), (.ccomp, ⟨[1]⟩)]
+#guard (argumentFixture .acl).argumentsAt? ⟨[1]⟩ == some [(.nsubj, ⟨[1,0]⟩), (.obj, ⟨[1,1]⟩)]
+#guard ((argumentFixture .acl).argumentsAt? ⟨[0]⟩).isNone
+#guard ((ClauseTree.nativePhrase .NOUN .adjunction
+    [(argumentFixture .acl).withDependency .acl, ClauseTree.writtenToken .NOUN "甲",
+      ClauseTree.writtenToken .NOUN "乙"]).relativeHeadAt? ⟨[0]⟩).isNone
+
+-- The same operand can be selected on different constituents. Changing the
+-- grammatical attachment alone does not select it as a legal condition.
+private def clauseWithReading (role : UD.DepRel) (restricts : Bool) :=
+  let word := ClauseTree.writtenToken .VERB "qualifies"
+  let body := if restricts then word.withConditionInput `qualifies else word
+  let embedded := (clause [body]).withDependency role
+  let act := ClauseTree.writtenToken .VERB "acts"
+  match role with
+  | .acl => clause [ClauseTree.nativePhrase .NOUN .projection
+      [ClauseTree.writtenToken .NOUN "holder", embedded], act]
+  | .csubj => clause [embedded, act]
+  | _ => clause [act, embedded]
+
+#guard ([.csubj, .ccomp, .acl, .advcl] : List UD.DepRel).all fun role =>
+  let explanatory := clauseWithReading role false
+  let limiting := clauseWithReading role true
+  let evidence := fun (key : Lean.Name) =>
+    if key == `qualifies then some (id : FactStatus → FactStatus) else none
+  explanatory.components.map (·.text) == limiting.components.map (·.text) &&
+  (match explanatory.compileCondition evidence with | .error .missingRoot => true | _ => false) &&
+  (limiting.compileCondition evidence).toOption.any fun plan =>
+    [FactStatus.established, .negated, .undetermined].all fun status => plan.evaluate status == status
+
+-- A selected clausal subject can supply a source-bound requirement. The
+-- same clause as an object, or a clausal subject without that binding, cannot.
+private def subjectClause (role : UD.DepRel) (selected : Bool) :=
+  let token := ClauseTree.writtenToken .VERB "A"
+  let content := if selected then token.withConditionInput `eligible else token
+  clause [(clause [content]).withDependency role, predicateNode]
+
+private def selectedSubject := subjectClause .csubj true
+private def clausalSubjectModel :=
+  LegalModel.mk reading (selectedSubject.deriveRule reading `rule evidence NKind.duty)
+
+#guard
+  let read := fun (tree : ClauseTree ReviewTypeBinding) status =>
+    tree.queryRule clausalSubjectModel field .established status
+      (evidence := evidence) (agreement := none)
+  [FactStatus.established, .negated, .undetermined].all (fun status =>
+    (read selectedSubject status).toOption.any fun answer =>
+      answer.subject == some (⟨[0]⟩, .operand `eligible) &&
+      answer.status == status &&
+      (answer.conditions? clausalSubjectModel selectedSubject).isSome) &&
+  [subjectClause .ccomp true, subjectClause .csubj false].all (fun alternate =>
+    alternate.components.map (·.text) == selectedSubject.components.map (·.text) &&
+    (match read alternate .established with | .error .invalidScope => true | _ => false))
+
+-- separator display is derived from the realized tree, not stated as a model.
+private def coordinationFixture (secondConj thirdConj : Bool) (nestedFirst := false) : ClauseTree ReviewTypeBinding :=
+  let member := fun key text =>
+    ClauseTree.terminology (ClauseTree.writtenToken .VERB text) ⟨key⟩ true []
+  let first := member `first "甲"
+  let second := (member `second "乙").withDependency (if secondConj then .conj else .obj)
+  let third := (member `third "丙").withDependency (if thirdConj then .conj else .obj)
+  let marker := ClauseTree.writtenToken .PUNCT "、"
+  let members := if nestedFirst then
+      [first, (ClauseTree.nativePhrase .VERB .projection [marker, second]).withDependency .conj]
+    else [first, marker, second]
+  let group : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.node {
+    linguistic := some (.lex .VERB)
+    note := some {
+      description := "测试"
+      syntaxCandidates := [{
+        key := some `alternate
+        modifiers := [[`first], [`second], [`third]]
+        fromTargets := [`baseline, `baseline, `baseline]
+        target := `destination
+        reason := "测试。"}] } }
+    (members ++ [ClauseTree.writtenToken .CCONJ "和", third])
+  ClauseTree.nativePhrase .VERB .projection [group, member `baseline "原", member `destination "新"]
+
+private def candidateEvidence (tree : ClauseTree ReviewTypeBinding) : List String :=
+  match tree.layout.tree? (tree.components.map (·.text)) with
+  | none => []
+  | some rendered => rendered.subtrees.flatMap fun part =>
+    part.value.cat.review.toList.flatMap fun note =>
+      note.scope.filterMap fun (label, text) =>
+        if label == "句法候选（非默认）" then some text else none
+
+#guard (coordinationFixture true true).syntaxReferenceProblems.isEmpty
+#guard candidateEvidence (coordinationFixture true true) ==
+  ["「甲」「乙」「丙」并列修饰「新」。第1、2项之间有「、」，第2、3项之间有「和」，测试。"]
+-- Same printed text and explicitly proposed alternative. Moving the third
+-- constituent out of the native coordination must remove only its evidence.
+#guard (coordinationFixture true false).syntaxReferenceProblems.isEmpty
+#guard candidateEvidence (coordinationFixture true false) ==
+  ["「甲」「乙」「丙」并列修饰「新」。第1、2项之间有「、」，测试。"]
+-- The second gap alone must not be mislabeled as a separator of items 1–2.
+#guard (coordinationFixture false true).syntaxReferenceProblems.isEmpty
+#guard candidateEvidence (coordinationFixture false true) ==
+  ["「甲」「乙」「丙」并列修饰「新」。第2、3项之间有「和」，测试。"]
+-- The same punctuation inside the second constituent is not a direct gap.
+#guard candidateEvidence (coordinationFixture true true true) ==
+  ["「甲」「乙」「丙」并列修饰「新」。第2、3项之间有「和」，测试。"]
+
+private def syntaxReferenceFixture (targets : List Lean.Name)
+    (target : Lean.Name := `destination) (modifiers : List (List Lean.Name) := []) :
+    ClauseTree ReviewTypeBinding :=
+  PhraseStructure.Tree.node {} <|
+    [PhraseStructure.Tree.node {
+      note := some {
+        description := "测试"
+        syntaxRef := some `modifier
+        syntaxCandidates := [{
+          key := some `alternative, modifiers, fromTargets := [`baseline], target
+          reason := "仅用于测试引用。" }] } } [ClauseTree.writtenToken .ADJ "限定"],
+     PhraseStructure.Tree.node { note := some { description := "", syntaxRef := some `sameBaseline } }
+      [ClauseTree.terminology (ClauseTree.writtenToken .NOUN "原项") ⟨`baseline⟩ true []]] ++
+    (targets.map fun key =>
+      ClauseTree.terminology (ClauseTree.writtenToken .NOUN "目标") ⟨key⟩ true [])
+
+#guard (syntaxReferenceFixture [`destination]).syntaxReferenceProblems.isEmpty
+#guard (syntaxReferenceFixture [`elsewhere]).syntaxReferenceProblems ==
+  ["missing syntax candidate reference `destination`"]
+#guard (syntaxReferenceFixture [`alpha.destination, `beta.destination]).syntaxReferenceProblems ==
+  ["ambiguous syntax candidate reference `destination` (2 matching nodes)"]
+#guard (syntaxReferenceFixture [`destination] `sameBaseline).syntaxReferenceProblems ==
+  ["syntax candidate changes no attachment"]
+#guard (syntaxReferenceFixture [`destination] `modifier).syntaxReferenceProblems ==
+  ["syntax candidate attaches a source span to an overlapping target"]
+#guard (syntaxReferenceFixture [`destination] (modifiers := [[]])).syntaxReferenceProblems ==
+  ["syntax candidate has an empty source span"]
+#guard (syntaxReferenceFixture [`destination]
+    (modifiers := [[`modifier, `modifier]])).syntaxReferenceProblems ==
+  ["syntax candidate modifier pieces must be disjoint and contiguous within each group"]
+
+private def checkedChoice := syntaxReferenceFixture [`destination]
+
+-- Source path order and token spans agree with the original native tree
+-- preorder and direct subtree yield, including unary wrappers.
+#guard
+  let occurrences := sourceOccurrences checkedChoice
+  let tokens := (PhraseStructure.Tree.yield checkedChoice).map SourceComponent.text
+  let oldKeys := checkedChoice.subtrees.flatMap fun part =>
+    part.value.cat.note.toList.flatMap (fun note => note.syntaxCandidates.map (·.key))
+  (occurrences.map Prod.fst == checkedChoice.positionedSubtrees.map Prod.fst) &&
+    (checkedChoice.checkedSyntaxCandidates.toOption.map (List.map (·.key)) == some oldKeys) &&
+    occurrences.all (fun (path, span, _) =>
+      match checkedChoice.subtreeAt path with
+      | some (part : ClauseTree ReviewTypeBinding) =>
+        (PhraseStructure.Tree.yield part).map SourceComponent.text ==
+          (tokens.drop span.1).take (span.2 - span.1)
+      | none => false)
+
+-- The same spelling and even the same printed span never merge two
+-- distinct syntax nodes. Multiple references on one node count once.
+#guard
+  let leaf := ClauseTree.terminology (ClauseTree.writtenToken .NOUN "目标") ⟨`destination⟩ true []
+  let wrapper : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.node
+    { note := some { description := "", syntaxRef := some `destination } } [leaf]
+  let duplicated := checkedChoice.replaceAt ⟨[2]⟩ wrapper
+  let occurrences := sourceOccurrences duplicated
+  let targetSpans := (occurrences.filter (fun (path, _, _) =>
+    path == ⟨[2]⟩ || path == ⟨[2,0]⟩)).map (fun (_, span, _) => span)
+  targetSpans.length == 2 && targetSpans.eraseDups.length == 1 &&
+    (resolveSourceEndpoint? occurrences `destination).isNone &&
+    duplicated.syntaxReferenceProblems ==
+      ["ambiguous syntax candidate reference `destination` (2 matching nodes)"] &&
+    duplicated.syntaxOrigins?.isNone
+
+#guard
+  let leaf := ClauseTree.terminology (ClauseTree.writtenToken .NOUN "目标") ⟨`destination⟩ true []
+  let both := ClauseTree.annotate (fun c =>
+    { c with note := some { description := "", syntaxRef := some `destination } }) leaf
+  let single := checkedChoice.replaceAt ⟨[2]⟩ both
+  (resolveSourceEndpoint? (sourceOccurrences single) `destination).isSome &&
+    single.syntaxReferenceProblems.isEmpty && single.syntaxOrigins?.isSome
+private def twenty (key : Lean.Name) :
+    SyntaxModelAlternative 10 (fun (n : Nat) (_ : Unit) => n) :=
+  ⟨key, 20, .different () (by decide)⟩
+#guard (checkedChoice.selectSyntaxModel none 10 [twenty `alternative]).toOption == some 10
+#guard (checkedChoice.selectSyntaxModel (some `alternative) 10 [twenty `alternative]).toOption == some 20
+#guard match checkedChoice.selectSyntaxModel (some `alternative) 10
+    (observe := fun (n : Nat) (_ : Unit) => n) [] with
+  | .error .noRuleForCandidate => true
+  | _ => false
+#guard match checkedChoice.selectSyntaxModel (some `missing) 10 [twenty `missing] with
+  | .error .unknownCandidate => true
+  | _ => false
+#guard match (syntaxReferenceFixture [`destination] `sameBaseline).selectSyntaxModel
+    (some `alternative) 10 [twenty `alternative] with
+  | .error .invalidCandidateTree => true
+  | _ => false
+
+
+-- The source query captures actual endpoint spans: two equal printed
+-- targets are not interchangeable. A moved reference still has valid
+-- syntax and the same text, but cannot reuse the original typed reading.
+#guard
+  let source := syntaxReferenceFixture [`destination, `other]
+  let moved := syntaxReferenceFixture [`other, `destination]
+  let query := SourceQuery.forNode source { _root_.reading with
+    source.quotation := String.join (source.components.map (·.text)) } `alternative (twenty `alternative)
+  (query.evaluate (⟨none⟩ : SyntaxChoiceCase)).toOption == some 10 &&
+  (query.evaluate (⟨some `alternative⟩ : SyntaxChoiceCase)).toOption == some 20 &&
+  moved.syntaxReferenceProblems.isEmpty &&
+  match ({ query with originCertificate := none, tree := moved }).evaluate (⟨some `alternative⟩ : SyntaxChoiceCase) with
+  | .error .invalidCandidateTree => true
+  | _ => false
+
+-- The selected fast path and raw realized tree use the exact same typed
+-- choice. Unknown candidates, missing legal interpretations and bad source
+-- identity must remain distinguishable.
+#guard
+  let source := checkedChoice
+  let query := SourceQuery.forNode source { _root_.reading with
+    source.quotation := String.join (source.components.map (·.text)) } `alternative (twenty `alternative)
+  let raw := { query with originCertificate := none }
+  (raw.selectSyntaxModel (some `alternative)).toOption == some 20 &&
+  (query.selectSyntaxModel none).toOption == some 10 &&
+  (query.selectSyntaxModel (some `alternative)).toOption == some 20 &&
+  (match query.selectSyntaxModel (some `missing) with
+  | .error .unknownCandidate => true
+  | _ => false) &&
+  (match ({ query with value := twenty `missing }).selectSyntaxModel (some `alternative) with
+  | .error .noRuleForCandidate => true
+  | _ => false) &&
+  (match ({ query with selectedProvision := none }).selectSyntaxModel none with
+  | .error .invalidCandidateTree => true
+  | _ => false) &&
+  (match ({ query with reading := { query.reading with source.quotation := "wrong text" } }).evaluate
+      (⟨some `alternative⟩ : SyntaxChoiceCase) with
+  | .error .invalidCandidateTree => true
+  | _ => false)
+
+section ActionConclusions
+open CnLaw.Organization (FactStatus)
+
+private def actions (combine : FactStatus → FactStatus → FactStatus)
+    (allows performs : Bool → FactStatus) :=
+  RelationClaims.actionConclusions [false, true] CnLaw.NKind.power CnLaw.NKind.duty
+    () combine FactStatus.and allows performs
+
+#guard (actions FactStatus.and (fun _ => .established) (fun _ => .established)).1.2 == .established
+#guard (actions FactStatus.and (fun _ => .established) (fun _ => .undetermined)).2.2.2 == .undetermined
+#guard (actions FactStatus.or FactStatus.ofBool (fun action => FactStatus.ofBool (!action))).2.2.2 == .negated
+
+end ActionConclusions
+
+
+-- A condition belongs to its nearest clause, not a neighbouring subject.
+-- These typed bindings are on the source nodes, not on a hand-written
+-- mapping. Move only the subject roles to falsify the actor resolution.
+open CnLaw.Objects in
+private def conditionActorWord (name : String) (id : ObjectRef) (role : UD.DepRel := .nsubj) :
+    ClauseTree ReviewTypeBinding :=
+  ((ClauseTree.writtenToken .NOUN name).withDependency role).withObjectReferent (some id)
+
+open CnLaw.Objects in
+private def conditionActionWord (key : Lean.Name) (id : ObjectId) : ClauseTree ReviewTypeBinding :=
+  ((ClauseTree.writtenToken .VERB "act").withObjectBinding (some (key, id))).withConditionInput key
+
+open CnLaw.Objects in
+private def actorConditionFixture (firstRole : UD.DepRel := .nsubj)
+    (sharedAction : Bool := false) (group : ConditionGrouping := .any) :
+    ClauseTree ReviewTypeBinding :=
+  (ClauseTree.nativeClause .projection [
+    ClauseTree.nativeClause .projection [
+      conditionActorWord "A" (.object ⟨"fixture.A"⟩) firstRole,
+      conditionActionWord `first ⟨"fixture.first"⟩],
+    (ClauseTree.nativeClause .projection [
+      conditionActorWord "B" (.object ⟨"fixture.B"⟩),
+      conditionActionWord `second (if sharedAction then ⟨"fixture.first"⟩ else ⟨"fixture.second"⟩)]).withDependency .conj
+  ]).withConditionGrouping group
+
+open CnLaw.Objects in
+#guard actorConditionFixture.conditionActors.toOption ==
+  some [(`first, (⟨"fixture.first"⟩, .object ⟨"fixture.A"⟩)),
+    (`second, (⟨"fixture.second"⟩, .object ⟨"fixture.B"⟩))]
+#guard (actorConditionFixture .obj).conditionActors.toOption.isNone
+
+-- A single action identity may occur in two source clauses with distinct
+-- participants. A proof by B must not be copied to A or discarded as a duplicate.
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let evidence : ObjectId → ObjectRef → FactStatus := fun action who =>
+    if action == ⟨"fixture.first"⟩ && who == .object ⟨"fixture.B"⟩ then .established else .undetermined
+  (((actorConditionFixture .nsubj true .any).compileBoundConditions (Facts := ObjectId → ObjectRef → FactStatus)).toOption.any fun p =>
+    p.inputs == [`first, `second] && p.evaluate evidence == .established) &&
+  (((actorConditionFixture .nsubj true .all).compileBoundConditions (Facts := ObjectId → ObjectRef → FactStatus)).toOption.any fun p =>
+    p.evaluate evidence == .undetermined) &&
+  ((actorConditionFixture .obj true).compileBoundConditions (Facts := ObjectId → ObjectRef → FactStatus)).toOption.isNone
+
+-- Rule generation and a real source query must consume the very same
+-- participant-aware evidence, not a manually supplied positional rule.
+open CnLaw.Objects in
+private def actorRuleTree (role : UD.DepRel := .nsubj) :=
+  (actorConditionFixture role true).withModelNames [`actorRule]
+
+private def actorReading : ConceptReading :=
+  { source := ⟨⟨.registered "fixture", "v1", 1, "2"⟩, "AactBact"⟩
+    methods := [.literal], conclusion := "Fixture actor rule", scopeNote := "" }
+
+open CnLaw.Objects CnLaw.Organization in
+private abbrev ActorFacts := Objects.ObjectId → Objects.ObjectRef → FactStatus
+
+private def actorRuleModel :=
+  LegalModel.mk actorReading
+    (actorRuleTree.deriveRule actorReading `actorRule
+      (inferInstance : ConditionEvidence ActorFacts) NKind.duty)
+
+private abbrev ActorRule := RulePair.Rule (FactStatus × ActorFacts) NKind FactStatus
+private def actorRuleField : ClauseField ActorRule ActorRule := ⟨`actorRule, id⟩
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let read : ActorFacts := fun _ actor =>
+    if actor == .object ⟨"fixture.B"⟩ then .established else .undetermined
+  let actual := actorRuleTree.queryRule actorRuleModel actorRuleField .established read
+    (agreement := none)
+  let invalid := (actorRuleTree .obj).queryRule actorRuleModel actorRuleField .established read
+    (agreement := none)
+  actorRuleModel.expected.activeStatus (.established, read) == .established &&
+  actual.toOption.any (fun answer => answer.status == .established &&
+    answer.pending == [] && answer.observations == [(`first, .undetermined), (`second, .established)]) &&
+  invalid.toOption.isNone
+
+-- The rule belongs to the focal constituent, not to an author-created
+-- outer result. Resolve the supporting condition through its actual link.
+private def linkedFixture (kind : Clause.Linking := .conditional)
+    (reverse : Bool := false) : ClauseTree ReviewTypeBinding :=
+  let support := clause [(ClauseTree.writtenToken .VERB "before").withConditionInput `ready]
+  let focal := (verb [ClauseTree.writtenToken .VERB "act"]).withModelNames [`linkedRule]
+  (clause [support, focal]).withClauseLink kind
+    (some (if reverse then 1 else 0)) (some (if reverse then 0 else 1))
+
+private def linkedReading : ConceptReading :=
+  { source := ⟨⟨.registered "fixture", "v1", 1, "3"⟩, "beforeact"⟩
+    methods := [.literal], conclusion := "Fixture linked condition", scopeNote := "" }
+
+@[instance_reducible] private def linkedEvidence : ConditionEvidence FactStatus := .single `ready id
+private def linkedModel := LegalModel.mk linkedReading
+  (linkedFixture.deriveRule linkedReading `linkedRule linkedEvidence NKind.duty)
+private def linkedField : ClauseField FixtureRule FixtureRule := ⟨`linkedRule, id⟩
+
+#guard
+  let result := fun (tree : ClauseTree ReviewTypeBinding) (status : FactStatus) =>
+    tree.queryRule linkedModel linkedField .established status (evidence := linkedEvidence) (agreement := none)
+  [FactStatus.established, .negated, .undetermined].all (fun status =>
+    (result linkedFixture status).toOption.any fun answer =>
+      answer.status == status && answer.path == ⟨[]⟩ && (answer.conditions? linkedModel linkedFixture).isSome) &&
+  (result (linkedFixture .purpose) .established).toOption.isNone &&
+  (result (linkedFixture .conditional true) .established).toOption.isNone
+
+-- The general generated rule has one query model. A participant-specific
+-- caller adapts concrete evidence through the same ConditionEvidence
+-- instance, including source-role validation before case evaluation.
+private def boundActorRuleModel :=
+  LegalModel.mk actorReading
+    (actorRuleTree.deriveRule actorReading `actorRule
+      (inferInstance : ConditionEvidence (BoundCondition → FactStatus)) NKind.duty)
+
+private abbrev BoundActorRule := RulePair.Rule
+  (FactStatus × (BoundCondition → FactStatus)) NKind FactStatus
+private def boundActorField : ClauseField BoundActorRule BoundActorRule := ⟨`actorRule, id⟩
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let read : ActorFacts := fun _ actor =>
+    if actor == .object ⟨"fixture.B"⟩ then .established else .undetermined
+  (actorRuleTree.queryRule boundActorRuleModel boundActorField .established read
+    (agreement := none)).toOption.any (fun result => result.status == .established &&
+    result.observations == [(`first, .undetermined), (`second, .established)]) &&
+  ((actorRuleTree .obj).queryRule boundActorRuleModel boundActorField .established read
+    (agreement := none)).toOption.isNone
+
+-- Case role bindings come from actual case data, not from an article-side
+-- argument table. A caller cannot overwrite a core role or repeat a qualifier.
+open CnLaw.Objects in
+#guard
+  let actual : RelationClaims.ActionCase :=
+    ⟨⟨"event"⟩, ⟨"actor"⟩, ⟨"act"⟩, ⟨"matter"⟩, [(⟨"role.method"⟩, ⟨"method"⟩)]⟩
+  actual.roles?.any (fun roles => roles.lookup ⟨"role.actor"⟩ == some ⟨"actor"⟩ &&
+    roles.lookup ⟨"role.method"⟩ == some ⟨"method"⟩) &&
+  ({actual with additionalRoles := [(⟨"role.actor"⟩, ⟨"other"⟩)]}).roles?.isNone &&
+  ({actual with additionalRoles := [(⟨"role.method"⟩, ⟨"a"⟩), (⟨"role.method"⟩, ⟨"b"⟩)]}).roles?.isNone
+
+-- A paired observation reads its own structurally related local object.
+-- Context does not become a second condition; ambiguous or incorrectly
+-- attached objects must not be selected by spelling or source order.
+open CnLaw.Objects in
+private def pairedFixture (relation : UD.DepRel := .compound)
+    (conjunct : Bool := false) (ambiguous : Bool := false) : ClauseTree ReviewTypeBinding :=
+  let qualifier := (ClauseTree.writtenToken .NOUN "context")
+    |>.withObjectBinding (some (`context, ⟨"fixture.context"⟩))
+  let qualifier := if conjunct then qualifier else qualifier.withDependency relation
+  let other := (ClauseTree.writtenToken .NOUN "other")
+    |>.withObjectBinding (some (`other, ⟨"fixture.other"⟩))
+    |>.withDependency .compound
+  let target := ((ClauseTree.writtenToken .NOUN "target").withObjectBinding (some (`target, ⟨"fixture.target"⟩))).withConditionInput `target
+  let target := if conjunct then target.withDependency .conj else target
+  clause [ClauseTree.nativePhrase .NOUN .projection
+    (if ambiguous then [qualifier, other, target] else [qualifier, target])]
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let read : ObjectId → ObjectId → FactStatus := fun related target =>
+    .ofBool (related == ⟨"fixture.context"⟩ && target == ⟨"fixture.target"⟩)
+  (pairedFixture.compileBoundConditions (Facts := ObjectId → ObjectId → FactStatus)).toOption.any
+    (fun plan => plan.inputs == [`target] && plan.evaluate read == .established) &&
+  ((pairedFixture .compound true).compileBoundConditions (Facts := ObjectId → ObjectId → FactStatus)).toOption.any
+    (fun plan => plan.evaluate read == .established) &&
+  ((pairedFixture .obj).compileBoundConditions (Facts := ObjectId → ObjectId → FactStatus)).toOption.isNone &&
+  ((pairedFixture .compound false true).compileBoundConditions (Facts := ObjectId → ObjectId → FactStatus)).toOption.isNone
+
+-- One nominal qualification reader handles direct adjectives, compounds
+-- and a local verbal modifier. A determiner is not an extra qualification,
+-- and a typed unmarked sibling cannot disappear from the factual contract.
+open CnLaw.Objects in
+private def qualifiedNominalFixture (fault : Nat := 0) : ClauseTree ReviewTypeBinding :=
+  let bound := fun pos text name => (ClauseTree.writtenToken pos text)
+    |>.withObjectBinding (some (name, (⟨name.toString⟩ : ObjectId)))
+  let head := ((ClauseTree.writtenToken .NOUN "head").withObjectBinding (some (`target, ⟨"head"⟩))).withConditionInput `target
+  let kind := bound .ADJ "quality" `quality
+  let kind := if fault == 1 then kind else kind.withDependency .amod
+  let descriptor := (bound .NOUN "matter" `matter).withDependency (if fault == 2 then .obj else .compound)
+  let determiner := (bound .DET "other" `other).withDependency .det
+  let manner := (bound .ADV "manner" `manner).withDependency .advmod
+  let action := bound .VERB "action" `action
+  let modifier := (ClauseTree.nativePhrase .VERB .adjunction [manner, action]).withDependency .acl
+  let modifier := if fault == 3 then (modifier.withObjectBinding (some (`ambiguous, ⟨"action"⟩))).withConditionInput `ambiguous else modifier
+  clause [ClauseTree.nativePhrase .NOUN .projection [determiner, kind, descriptor, modifier, head]]
+
+open CnLaw.Objects in
+#guard ((qualifiedNominalFixture 0).qualifiedNominalAt `target) ==
+  some (⟨"head"⟩, [⟨"quality"⟩, ⟨"matter"⟩, ⟨"action"⟩, ⟨"manner"⟩])
+
+#guard [1, 2, 3].all fun fault =>
+  ((qualifiedNominalFixture fault).qualifiedNominalAt `target).isNone
+
+-- A paired case provider also queries an existing object-addressed rule
+-- through the common typed evidence adapter; its input mapping comes
+-- from the same source, not a second read of the case facts.
+private def pairedRuleTree (dep : UD.DepRel := .compound) :=
+  (pairedFixture dep).withModelNames [`pairedRule]
+
+private def pairedReading : ConceptReading :=
+  { source := ⟨⟨.registered "fixture", "v1", 1, "4"⟩, "contexttarget"⟩
+    methods := [.literal], conclusion := "Fixture contextual condition", scopeNote := "" }
+
+open CnLaw.Objects CnLaw.Organization in
+private def pairedRuleModel := LegalModel.mk pairedReading
+  (pairedRuleTree.deriveRule pairedReading `pairedRule
+    (inferInstance : ConditionEvidence (ObjectId → FactStatus)) NKind.duty)
+
+open CnLaw.Objects CnLaw.Organization in
+private abbrev PairedRule := RulePair.Rule (FactStatus × (ObjectId → FactStatus)) NKind FactStatus
+
+private def pairedField : ClauseField PairedRule PairedRule := ⟨`pairedRule, id⟩
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let read : ObjectId → ObjectId → FactStatus := fun context target =>
+    .ofBool (context == ⟨"fixture.context"⟩ && target == ⟨"fixture.target"⟩)
+  (pairedRuleTree.queryRule pairedRuleModel pairedField .established read
+    (agreement := none)).toOption.any (fun answer => answer.status == .established &&
+    answer.observations == [(`target, .established)]) &&
+  ((pairedRuleTree .obj).queryRule pairedRuleModel pairedField .established read
+    (agreement := none)).toOption.isNone
+
+-- The fixed source adapter and the full interpretation-specific query
+-- consume the same rule and contextual operands in all three cases.
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let direct := pairedRuleTree.derivePairedQuery pairedRuleModel pairedField .established
+  [FactStatus.established, .negated, .undetermined].all fun status =>
+    let read : ObjectId → ObjectId → FactStatus := fun context target =>
+      if context == ⟨"fixture.context"⟩ && target == ⟨"fixture.target"⟩ then status else .negated
+    direct read == status &&
+    (pairedRuleTree.queryRule pairedRuleModel pairedField .established read
+      (agreement := none)).toOption.any (fun answer => answer.status == status)
+
+-- A different coordinated phrase has two recipients and four nominal
+-- members (including a nested pair). The same spelling of a verb does
+-- not establish evidence about the wrong recipient or the wrong member.
+open CnLaw.Objects in
+private def scopedGoalFixture (role : UD.DepRel := .obl) : ClauseTree ReviewTypeBinding :=
+  let token := fun (pos : UD.UPOS) (text : String) (key : Lean.Name) =>
+    (ClauseTree.writtenToken pos text).withObjectBinding (some (key, ⟨key.toString⟩))
+  let nominal := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .NOUN .projection
+  let recipient := fun (key : Lean.Name) =>
+    (ClauseTree.nativePhrase .ADP .adjunction
+      [ClauseTree.writtenToken .ADP "to", (token .NOUN "recipient" key).withDependency .obl]).withDependency role
+  let goal := fun (key : Lean.Name) => verb [recipient key, token .VERB "serve" `serve]
+  let modifier : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.adjoin
+    { linguistic := some (.lex .VERB)
+      note := some {
+        description := ""
+        syntaxCandidates := [{
+          key := some `narrow
+          fromTargets := [`members]
+          target := `firstMember
+          reason := "narrow attachment" }] } }
+    [verb [goal `recipientA, comma, (goal `recipientB).withDependency .conj]]
+  let firstMember : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.node
+    { linguistic := some (.lex .NOUN), note := some { description := "", syntaxRef := some `firstMember } }
+    [token .NOUN "member" `a]
+  let pair := (nominal [token .NOUN "member" `b, comma,
+    (token .NOUN "member" `c).withDependency .conj]).withDependency .conj
+  let group : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.node
+    { linguistic := some (.lex .NOUN), note := some { description := "", syntaxRef := some `members } }
+    [firstMember, comma, pair, comma, (token .NOUN "member" `d).withDependency .conj]
+  clause [(token .NOUN "actor" `actor).withDependency .nsubj,
+    verb [token .VERB "develop" `develop, nominal [modifier, group]]]
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let tree := scopedGoalFixture
+  let alternative : SyntaxModelAlternative true (fun (all : Bool) (_ : Unit) => all) :=
+    ⟨`narrow, false, .different () (by decide)⟩
+  let query := SourceQuery.forNode tree { _root_.reading with
+    source.quotation := String.join (tree.components.map (·.text)) } `narrow alternative
+  let evidence : ObjectId → ObjectId → ObjectId → FactStatus := fun member action recipient =>
+    if action != ⟨"serve"⟩ then .negated
+    else if recipient == ⟨"recipientA"⟩ then .established
+    else if recipient == ⟨"recipientB"⟩ && member != ⟨"c"⟩ then .established
+    else .undetermined
+  (query.evaluate (⟨none, ⟨"actor"⟩, evidence⟩ : ScopedModifierGoalsCase)).toOption ==
+    some [(⟨"a"⟩, some .established), (⟨"b"⟩, some .established),
+      (⟨"c"⟩, some .undetermined), (⟨"d"⟩, some .established)] &&
+  (query.evaluate (⟨some `narrow, ⟨"actor"⟩, evidence⟩ : ScopedModifierGoalsCase)).toOption ==
+    some [(⟨"a"⟩, some .established), (⟨"b"⟩, none), (⟨"c"⟩, none), (⟨"d"⟩, none)] &&
+  (({query with originCertificate := none, tree := scopedGoalFixture .obj}).evaluate
+    (⟨none, ⟨"actor"⟩, evidence⟩ : ScopedModifierGoalsCase)).toOption.isNone
+
+-- A purpose link identifies the implemented action and independently
+-- assessable relational goal. The test varies actual participant roles,
+-- evidence for the two conditions and the link (not the printed words).
+open CnLaw.Objects in
+private def relationPurposeFixture (reverse : Bool := false)
+    (comparisonRole : UD.DepRel := .obl) : ClauseTree ReviewTypeBinding :=
+  let tok := fun (pos : UD.UPOS) (word : String) (key : Lean.Name) =>
+    (ClauseTree.writtenToken pos word).withObjectBinding (some (key, ⟨key.toString⟩))
+  let noun := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .NOUN .projection
+  let modifier := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .NOUN .adjunction
+  let actionObject := (noun [(tok .NOUN "kind" `kind).withDependency .compound,
+    tok .VERB "train" `training]).withDependency .obj
+  let principal := verb [tok .VERB "institute" `institute, actionObject]
+  let left := (noun [modifier [tok .NOUN "students" `students,
+    ClauseTree.writtenToken .PART "'s"], tok .NOUN "skill" `skill]).withDependency .nsubj
+  let domains := modifier [tok .NOUN "science" `science, ClauseTree.writtenToken .CCONJ "&",
+    (tok .NOUN "art" `art).withDependency .conj]
+  let right := noun [domains, (tok .NOUN "learning" `learning).withDependency .compound,
+    tok .NOUN "plan" `plan]
+  let comparison := (ClauseTree.nativePhrase .ADP .adjunction
+    [ClauseTree.writtenToken .ADP "with", right.withDependency .obl]).withDependency comparisonRole
+  let embedded := (clause [left, verb [comparison, tok .VERB "align" `align]]).withDependency .ccomp
+  let goal := (verb [tok .VERB "enable" `enable, embedded]).withDependency .conj
+  let pair := (verb [principal, comma, goal]).withClauseLink .purpose
+    (some (if reverse then 0 else 2)) (some (if reverse then 2 else 0))
+  clause [(tok .NOUN "school" `school).withDependency .nsubj, pair]
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let tree := relationPurposeFixture
+  let model := LegalModel.mk { _root_.reading with
+    source.quotation := String.join (tree.components.map (·.text)) } CnLaw.NKind.purpose
+  let query := SourceQuery.forModel tree `purpose model
+  let direct := RelationPurposeEvidence.direct
+    (fun key => if key == ⟨"skill"⟩ || key == ⟨"plan"⟩ then .established else .negated)
+    (fun act target => .ofBool (act == ⟨"institute"⟩ && target == ⟨"training"⟩))
+    (fun relation left right => if relation == ⟨"align"⟩ && left == ⟨"skill"⟩ &&
+      right == ⟨"plan"⟩ then .undetermined else .negated)
+  let qualified := fun status => RelationPurposeEvidence.qualified
+    (fun owner target => .ofBool (owner == ⟨"students"⟩ && target == ⟨"skill"⟩))
+    (fun p a d => if p == ⟨"plan"⟩ && a == ⟨"learning"⟩ then
+      if d == ⟨"science"⟩ then .established else if d == ⟨"art"⟩ then status else .negated
+      else .negated)
+    (fun a o k => .ofBool (a == ⟨"institute"⟩ && o == ⟨"training"⟩ && k == ⟨"kind"⟩))
+    (fun r l v => .ofBool (r == ⟨"align"⟩ && l == ⟨"skill"⟩ && v == ⟨"plan"⟩))
+  (query.evaluate (⟨⟨"school"⟩, direct⟩ : RelationPurposeCase)).toOption ==
+    some (.established, .undetermined) &&
+  (query.evaluate (⟨⟨"wrong"⟩, direct⟩ : RelationPurposeCase)).toOption ==
+    some (.negated, .negated) &&
+  [FactStatus.established, .undetermined, .negated].all (fun status =>
+    (query.evaluate (⟨⟨"school"⟩, qualified status⟩ : RelationPurposeCase)).toOption ==
+      some (.established, status)) &&
+  (({query with originCertificate := none, tree := relationPurposeFixture true}).evaluate
+    (⟨⟨"school"⟩, direct⟩ : RelationPurposeCase)).toOption.isNone &&
+  (({query with originCertificate := none, tree := relationPurposeFixture false .obj}).evaluate
+    (⟨⟨"school"⟩, direct⟩ : RelationPurposeCase)).toOption.isNone
+
+-- Independently bound action/target pairs and a shared legal range.
+-- A collective rather than distributive attachment, or incorrectly typed
+-- direct object, is an invalid realization, not a missing case fact.
+open CnLaw.Objects in
+private def activityRangeFixture (distribution : AdjunctDistribution := .distributive)
+    (role : UD.DepRel := .obj) : ClauseTree ReviewTypeBinding :=
+  let tok := fun (pos : UD.UPOS) (word : String) (key : Lean.Name) =>
+    (ClauseTree.writtenToken pos word).withObjectBinding (some (key, ⟨key.toString⟩))
+  let noun := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .NOUN .projection
+  let modVerb := ClauseTree.nativePhrase (Component := ReviewTypeBinding) .VERB .adjunction
+  let member := (noun [modVerb [tok .VERB "join" `joins,
+    (tok .NOUN "guild" `guild).withDependency .obj], (tok .NOUN "worker" `worker).withConditionInput `worker])
+    |>.withDependency .nsubj
+  let domain := (noun [modVerb [(tok .NOUN "statute" `statute).withDependency .nsubj,
+    tok .VERB "define" `define], (tok .NOUN "range" `range).withConditionInput `range])
+  let scope : ClauseTree ReviewTypeBinding := PhraseStructure.Tree.adjoin
+    { linguistic := some (.lex .ADP),
+      note := some { description := "", adjunctDistribution := distribution } }
+    [ClauseTree.writtenToken .ADP "inside", domain]
+  let operate := verb [(tok .VERB "repair" `repair).withConditionInput `repair,
+    (noun [tok .NOUN "vehicle" `vehicle, comma,
+      (tok .NOUN "machine" `machine).withDependency .conj]).withDependency role]
+  let inspect := (verb [(tok .VERB "inspect" `inspect).withConditionInput `inspect,
+    (tok .NOUN "building" `building).withDependency .obj]).withDependency .conj
+  let activities := (verb [operate, comma, inspect]).withConditionGrouping .any
+  (clause [member, (verb [scope, activities]).withConditionGrouping .all])
+    |>.withConditionGrouping .all |>.withModelNames [`rangeRule]
+
+open CnLaw.Objects CnLaw.Organization in
+private def activityRangeRule :=
+  let source := activityRangeFixture
+  let reading := { _root_.reading with source.quotation := String.join (source.components.map (·.text)) }
+  SourceQuery.forNode source reading `rangeRule
+    (source.deriveRule reading `rangeRule (inferInstance : ConditionEvidence (ObjectId → FactStatus)) CnLaw.NKind.right)
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let query := activityRangeRule
+  let actual : ActivityRangeEvidence :=
+    ⟨(fun who rel group => .ofBool (who == ⟨"worker"⟩ && rel == ⟨"joins"⟩ && group == ⟨"guild"⟩)),
+      some (fun rule act => .ofBool (rule == ⟨"statute"⟩ && act == ⟨"define"⟩)),
+      (fun scope action target => if scope == ⟨"range"⟩ && action == ⟨"repair"⟩ &&
+        target == ⟨"machine"⟩ then .established else .undetermined), ⟨"repair"⟩, ⟨"machine"⟩⟩
+  let status := fun (facts : ActivityRangeEvidence) =>
+    (query.evaluate (⟨.established, facts⟩ : RuleCase ActivityRangeEvidence)).toOption.map (·.status)
+  status actual == some .established &&
+  status {actual with target := ⟨"vehicle"⟩} == some .undetermined &&
+  status {actual with target := ⟨"building"⟩} == some .negated &&
+  status {actual with sourced := some (fun _ _ => .undetermined)} == some .undetermined &&
+  (({query with originCertificate := none, tree := activityRangeFixture .collective}).evaluate
+    (⟨.established, actual⟩ : RuleCase ActivityRangeEvidence)).toOption.isNone &&
+  (({query with originCertificate := none, tree := activityRangeFixture .distributive .obl}).evaluate
+    (⟨.established, actual⟩ : RuleCase ActivityRangeEvidence)).toOption.isNone
+
+-- Applicability and performance are independent evidence observations.
+-- The selected local predicate and its direct object supply the
+-- exact operands of the performance request; ambiguity fails closed.
+open CnLaw.Objects in
+private def nominalPerformanceFixture (fault : Nat := 0) : ClauseTree ReviewTypeBinding :=
+  let tok := fun (pos : UD.UPOS) (word : String) => (ClauseTree.writtenToken pos word)
+    |>.withObjectBinding (some (Lean.Name.mkSimple word, ⟨word⟩))
+  let subject := (ClauseTree.nativePhrase .NOUN .projection [
+    (tok .ADJ "eligible").withDependency .amod,
+    (tok .NOUN "member").withConditionInput `member]).withDependency .nsubj
+  let object := (ClauseTree.nativePhrase .NOUN .projection [
+    (tok .NOUN "jurisdiction").withDependency (if fault == 3 then .obj else .nmod),
+    tok .NOUN "statute"]).withDependency (if fault == 1 then .obl else .obj)
+  let predicate := verb [tok .VERB "observe", object]
+  let competing := verb [tok .VERB "competing"]
+  let competing := if fault == 2 then competing else competing.withDependency .advmod
+  (clause [subject, predicate, competing]).withModelNames [`performanceRule]
+
+open CnLaw.Objects CnLaw.Organization in
+private def nominalPerformanceQuery :=
+  let source := nominalPerformanceFixture 0
+  let reading := { _root_.reading with source.quotation := String.join (source.components.map (·.text)) }
+  SourceQuery.forNode source reading `performanceRule
+    (source.deriveRule reading `performanceRule
+      (inferInstance : ConditionEvidence (ObjectId → FactStatus)) CnLaw.NKind.duty)
+
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let actual : QualifiedNominalPerformanceCase := {
+    scope := .established
+    eligibility := {
+      participant := ⟨"person"⟩
+      unqualified := fun _ _ => .undetermined
+      qualified := fun who head facet =>
+        .ofBool (who == ⟨"person"⟩ && head == ⟨"member"⟩ && facet == ⟨"eligible"⟩) }
+    performed := fun who action object qualifiers =>
+      .ofBool (who == ⟨"person"⟩ && action == ⟨"observe"⟩ &&
+        object == ⟨"statute"⟩ && qualifiers == [⟨"jurisdiction"⟩]) }
+  (nominalPerformanceQuery.evaluate actual).toOption == some (.duty, .established, .established) &&
+  (nominalPerformanceQuery.evaluate {actual with performed := fun _ _ _ _ => .undetermined}).toOption ==
+    some (.duty, .established, .undetermined) &&
+  (nominalPerformanceQuery.evaluate {actual with eligibility := {
+    actual.eligibility with qualified := fun _ _ _ => .negated }}).toOption ==
+      some (.duty, .negated, .negated) &&
+  [1, 2, 3].all fun fault => (({nominalPerformanceQuery with originCertificate := none, tree := nominalPerformanceFixture fault}).evaluate actual).toOption.isNone
+
+-- The local source and the actual referred source are distinct, even
+-- when the payloads are definitionally equal. Alias chains preserve
+-- their citing origins and one common semantic evaluation.
+open CnLaw.Objects CnLaw.Organization in
+#guard
+  let aliasTree := (clause [ClauseTree.writtenToken .PRON "this"]).withModelNames [`alias]
+  let aliasReading := { _root_.reading with source.quotation := "this" }
+  let aliasQuery := (SourceQuery.forNode aliasTree aliasReading `alias
+    nominalPerformanceQuery.value).withReference nominalPerformanceQuery
+  let secondTree := (clause [ClauseTree.writtenToken .PRON "that"]).withModelNames [`secondAlias]
+  let secondReading := { _root_.reading with source.quotation := "that" }
+  let second := (SourceQuery.forNode secondTree secondReading `secondAlias
+    aliasQuery.value).withReference aliasQuery
+  let actual : QualifiedNominalPerformanceCase := {
+    scope := .established
+    eligibility := {
+      participant := ⟨"person"⟩
+      unqualified := fun _ _ => .undetermined
+      qualified := fun _ _ _ => .established }
+    performed := fun _ _ _ _ => .established }
+  (second.evaluate SourceNodeCase.selected).toOption.any (fun node => node.quotation == "that") &&
+  (second.evaluate actual).toOption == some (.duty, .established, .established) &&
+  second.reference.any (fun ref => ref.path.map Prod.fst == [`alias, `performanceRule]) &&
+  second.resolved.name == `performanceRule &&
+  -- Equal values without an actual reference do not acquire a semantic source.
+  ((SourceQuery.forNode secondTree secondReading `secondAlias aliasQuery.value).evaluate actual).toOption.isNone
+
+-- A local predicate is not restricted to a pair. Its distinct immediate
+-- grammatical roles, including an internally coordinated object, remain
+-- named and can be queried independently.
+open CnLaw.Objects in
+private def multiRoleFrameFixture (duplicate : Bool := false) : ClauseTree ReviewTypeBinding :=
+  let tok := fun (pos : UD.UPOS) (name : String) =>
+    (ClauseTree.writtenToken pos name).withObjectBinding (some (Lean.Name.mkSimple name, ⟨name⟩))
+  let targets := (ClauseTree.nativePhrase .NOUN .projection [
+    tok .NOUN "first", comma, (tok .NOUN "second").withDependency .conj]).withDependency .obj
+  verb ([tok .VERB "transfer", (tok .NOUN "actor").withDependency .nsubj,
+    targets, (tok .NOUN "recipient").withDependency .iobj,
+    (ClauseTree.nativePhrase .ADP .projection [
+      ClauseTree.writtenToken .ADP "at", (tok .NOUN "place").withDependency .obl]).withDependency .obl] ++
+    (if duplicate then [(tok .NOUN "other").withDependency .obj] else []))
+
+open CnLaw.Objects in
+#guard (multiRoleFrameFixture false).localPredicateFrame?.any fun frame =>
+  frame.predicate == some ⟨"transfer"⟩ &&
+  frame.headSource == ⟨[0]⟩ &&
+  frame.arguments.length == 4 &&
+  (frame.memberBindingsAt? .obj).any
+    (fun members => members.map (·.source) == [⟨[2, 0]⟩, ⟨[2, 2]⟩]) &&
+  (frame.memberBindingsAt? .obl).any
+    (fun members => members.map (·.source) == [⟨[4, 1]⟩]) &&
+  frame.membersAt? .nsubj == some [⟨"actor"⟩] &&
+  frame.membersAt? .obj == some [⟨"first"⟩, ⟨"second"⟩] &&
+  frame.membersAt? .iobj == some [⟨"recipient"⟩] &&
+  frame.membersAt? .obl == some [⟨"place"⟩]
+
+#guard (multiRoleFrameFixture true).localPredicateFrame?.isNone
+
+-- The actual prepositional referent must have its local role. A same-text
+-- wrong attachment cannot supply the relation merely by containing a noun.
+#guard
+  let tree := multiRoleFrameFixture false
+  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
+    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
+    if label.cat.objectBindings.any (·.1 == `place) then node.withDependency .obj else node
+  changed.components.map (·.text) == tree.components.map (·.text) &&
+    changed.localPredicateFrame?.isNone
+
+-- A subject clause, a content clause and an open complement each
+-- preserve their entire original occurrence, not an inner object ID.
+open CnLaw.Objects in
+#guard
+  let tok := fun (pos : UD.UPOS) (name : String) =>
+    (ClauseTree.writtenToken pos name).withObjectBinding (some (Lean.Name.mkSimple name, ⟨name⟩))
+  let tree := verb [tok .VERB "govern",
+    (clause [tok .NOUN "one"]).withDependency .csubj,
+    (clause [tok .NOUN "two"]).withDependency .ccomp,
+    (verb [tok .VERB "act"]).withDependency .xcomp]
+  tree.localPredicateFrame?.any fun frame =>
+    frame.clauseAt? .csubj == some ⟨[1]⟩ &&
+    frame.clauseAt? .ccomp == some ⟨[2]⟩ &&
+    frame.clauseAt? .xcomp == some ⟨[3]⟩ &&
+    (frame.membersAt? .csubj).isNone &&
+    (frame.membersAt? .ccomp).isNone &&
+    (frame.membersAt? .xcomp).isNone
+
+-- An identified relation can own more than two independent named roles.
+-- The bound object, named role and exact occurrence are not positional data.
+open CnLaw.Objects in
+private def semanticRelationFixture (fault : Nat := 0) : ClauseTree ReviewTypeBinding :=
+  let tok := fun (pos : UD.UPOS) (name : String) (slot : SourceRelationSlot) =>
+    let tree := ClauseTree.writtenToken pos name
+    (if fault == 1 && name == "receiver" then tree
+      else tree.withObjectBinding (some (Lean.Name.mkSimple name, ⟨name⟩))).withRelationSlot slot
+  let receiver := if fault == 2 then SourceRelationSlot.participant ⟨"role.actor"⟩
+    else .participant ⟨"role.recipient"⟩
+  let property := if fault == 3 then SourceRelationSlot.identity else .attribute ⟨"property.degree"⟩
+  clause [tok .NOUN "actor" (.participant ⟨"role.actor"⟩),
+    verb [tok .VERB "act" (.participant ⟨"role.action"⟩),
+      tok .NOUN "receiver" receiver,
+      tok .NOUN "relation" .identity,
+      tok .ADJ "degree" property]]
+
+open CnLaw.Objects in
+#guard (semanticRelationFixture 0).relationFrameAt? ⟨[]⟩ |>.any fun frame =>
+  frame.relation.identity == ⟨"relation"⟩ &&
+  frame.relation.source == ⟨[1, 2]⟩ &&
+  frame.relation.binding.semanticSlot == some .identity &&
+  frame.participants.length == 3 &&
+  frame.participants.any (fun binding =>
+    binding.slot == .participant ⟨"role.recipient"⟩ &&
+    binding.identity == ⟨"receiver"⟩ && binding.source == ⟨[1, 1]⟩) &&
+  frame.attributes.length == 1
+
+#guard ([1, 2, 3] : List Nat).all fun fault =>
+  ((semanticRelationFixture fault).relationFrameAt? ⟨[]⟩).isNone
+
+-- A subconstituent without the actual identity cannot borrow another.
+#guard ((semanticRelationFixture 0).relationFrameAt? ⟨[0]⟩).isNone

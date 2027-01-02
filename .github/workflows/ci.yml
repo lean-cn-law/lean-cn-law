@@ -14,6 +14,70 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
   workflow_dispatch:
+    inputs:
+      static_header_mode:
+        description: "Reviewed same-job header comparison or required Core cold resident prepass"
+        required: false
+        default: ab
+        type: choice
+        options: [ab, group, resident-ab, resident-core]
+      static_header_ab_sha:
+        description: "Reviewed exact commit SHA for official static header qualification (optional)"
+        required: false
+        default: ""
+        type: string
+
+      national_matrix_ab_sha:
+        description: "Reviewed exact SHA for National matrix qualification (optional)"
+        required: false
+        default: ""
+        type: string
+
+      core_matrix_ab_sha:
+        description: "Reviewed exact SHA for required Core regression split (optional protected activation)"
+        required: false
+        default: ""
+        type: string
+
+      partition_ab_sha:
+        description: "Reviewed exact commit SHA for real full-law same-run partition build (optional)"
+        required: false
+        default: ""
+        type: string
+
+      history_audit_sha:
+        description: "Reviewed exact SHA for independent native history qualification (optional)"
+        required: false
+        default: ""
+        type: string
+      review_packet_source:
+        description: "Reviewed static packet source SHA256 (optional current-edition review publication)"
+        required: false
+        default: ""
+        type: string
+
+      review_native_commit:
+        description: "Exact independently reviewed source commit for selected native registry review"
+        required: false
+        default: ""
+        type: string
+      review_native_editions:
+        description: "Explicit JSON mapping of native law IDs to registered edition keys (optional)"
+        required: false
+        default: ""
+        type: string
+
+      review_norm_candidates:
+        description: "Optional independent Norm source candidates for explicitly selected review data"
+        required: false
+        default: false
+        type: boolean
+
+      history_resident:
+        description: "Optional reviewed native resident frontend for the original cold history build"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -23,14 +87,764 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Inactive events enter the same cancellation group without allocating
-  # runners. Use distinct job names because GitHub treats skipped checks
-  # as successful for branch protection.
-  # Both required checks start immediately for active PRs. Each classifies the same merge
-  # using its first parent's policy before executing any checked-out scripts.
+  history_qualification:
+    name: Native constitution history qualification
+    if: github.event_name == 'workflow_dispatch' && inputs.history_audit_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      APPROVED_HISTORY_SHA: ${{ inputs.history_audit_sha }}
+      CNLAW_HISTORY_RESIDENT: ${{ inputs.history_resident }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify reviewed source and pinned toolchain
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_HISTORY_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Build actual history dependency scope and run unchanged corpus audit
+        run: python3 scripts/verification/history_qualification.py
+
+  national_trial_seed:
+    name: National trial seed
+    if: github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.national_matrix_ab_sha }}
+    outputs:
+      matrix: ${{ steps.build.outputs.matrix }}
+      plan_id: ${{ steps.plan.outputs.artifact-id }}
+      plan_digest: ${{ steps.plan.outputs.artifact-digest }}
+      seed_id: ${{ steps.seed.outputs.artifact-id }}
+      seed_digest: ${{ steps.seed.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Build actual shared National test dependencies
+        id: build
+        run: |
+          mkdir "$RUNNER_TEMP/national-plan" "$RUNNER_TEMP/national-seed"
+          python3 scripts/verification/national_trial.py seed "$RUNNER_TEMP/national-plan/packet.zip" "$RUNNER_TEMP/national-seed/packet.zip"
+      - name: Upload immutable National plan
+        id: plan
+        uses: actions/upload-artifact@v6
+        with:
+          name: national-trial-plan-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/national-plan/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+      - name: Upload immutable National seed
+        id: seed
+        uses: actions/upload-artifact@v6
+        with:
+          name: national-trial-seed-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/national-seed/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+
+  national_trial_primary:
+    name: National trial primary proofs
+    if: github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.national_matrix_ab_sha }}
+    needs: [national_trial_seed]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-plan.zip"
+      - name: Download exact same-run seed archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.seed_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.seed_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-seed-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-seed.zip"
+      - name: Actual National and independent National proofs
+        run: python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-seed.zip" --primary-stage national
+
+  national_trial_normverify:
+    name: National trial NormVerify proofs
+    if: always() && !cancelled() && github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != '' && needs.national_trial_seed.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.national_matrix_ab_sha }}
+    # Independent proof overlay already has a validated National seed. Waiting
+    # for both whole-law partitions serializes unrelated proof paths and can
+    # trigger a second complete ordinary build on a different hosted ABI.
+    needs: [national_trial_seed]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-plan.zip"
+      - name: Download exact same-run seed archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.seed_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.seed_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-seed-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-seed.zip"
+      - name: Actual NormVerify overlay proofs
+        run: python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-seed.zip" --primary-stage norm-verify
+
+  national_trial_workers:
+    name: National qualification (${{ matrix.slot }})
+    if: github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.national_matrix_ab_sha }}
+    needs: [national_trial_seed]
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        slot: ${{ fromJSON(needs.national_trial_seed.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        if: ${{ !contains(matrix.slot, '-corpus-') }}
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-plan.zip"
+      - name: Download exact same-run seed archive
+        if: ${{ !contains(matrix.slot, '-corpus-') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.seed_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.seed_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-seed-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-seed.zip"
+      - name: Actual isolated National regression partition
+        env:
+          SLOT: ${{ matrix.slot }}
+        run: |
+          mkdir "$RUNNER_TEMP/national-receipt"
+          python3 scripts/verification/national_trial.py worker "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-seed.zip" --slot "$SLOT" --receipt "$RUNNER_TEMP/national-receipt/packet.zip"
+      - name: Upload immutable National worker receipt
+        id: receipt
+        uses: actions/upload-artifact@v6
+        with:
+          name: national-trial-${{ matrix.slot }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/national-receipt/packet.zip
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 1
+          compression-level: 0
+      - name: Record exact National worker artifact identity
+        env:
+          SLOT: ${{ matrix.slot }}
+          ARTIFACT_ID: ${{ steps.receipt.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.receipt.outputs.artifact-digest }}
+        run: printf 'NATIONAL_PACKET %s %s %s\n' "$SLOT" "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
+
+  national_trial_aggregate:
+    name: National trial exhaustive qualification
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.national_matrix_ab_sha }}
+    needs: [national_trial_seed, national_trial_primary, national_trial_normverify, national_trial_workers]
+    steps:
+      - name: Require all actual trial jobs
+        env:
+          SEED_RESULT: ${{ needs.national_trial_seed.result }}
+          PRIMARY_RESULT: ${{ needs.national_trial_primary.result }}
+          NORMVERIFY_RESULT: ${{ needs.national_trial_normverify.result }}
+          WORKER_RESULT: ${{ needs.national_trial_workers.result }}
+        run: |
+          test "$SEED_RESULT" = success
+          test "$PRIMARY_RESULT" = success
+          test "$NORMVERIFY_RESULT" = success
+          test "$WORKER_RESULT" = success
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-plan.zip"
+      - name: Verify official exact disjoint test receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/national-aggregate"
+          python3 scripts/verification/national_trial.py aggregate "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-aggregate"
+
+  core_trial_seed:
+    name: Core trial seed
+    if: github.event_name == 'workflow_dispatch' && inputs.core_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.core_matrix_ab_sha }}
+    outputs:
+      matrix: ${{ steps.build.outputs.matrix }}
+      plan_id: ${{ steps.plan.outputs.artifact-id }}
+      plan_digest: ${{ steps.plan.outputs.artifact-digest }}
+      seed_id: ${{ steps.seed.outputs.artifact-id }}
+      seed_digest: ${{ steps.seed.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Build actual shared Core test dependencies
+        id: build
+        run: |
+          mkdir "$RUNNER_TEMP/core-plan" "$RUNNER_TEMP/core-seed"
+          python3 scripts/verification/national_trial.py seed "$RUNNER_TEMP/core-plan/packet.zip" "$RUNNER_TEMP/core-seed/packet.zip" --lane core
+      - name: Upload immutable Core plan
+        id: plan
+        uses: actions/upload-artifact@v6
+        with:
+          name: core-trial-plan-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/core-plan/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+      - name: Upload immutable Core seed
+        id: seed
+        uses: actions/upload-artifact@v6
+        with:
+          name: core-trial-seed-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/core-seed/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+
+  core_trial_workers:
+    name: Core qualification (${{ matrix.slot }})
+    if: github.event_name == 'workflow_dispatch' && inputs.core_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.core_matrix_ab_sha }}
+    needs: [core_trial_seed]
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        slot: ${{ fromJSON(needs.core_trial_seed.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        if: ${{ !contains(matrix.slot, '-corpus-') }}
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.core_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.core_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "core-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/core-plan.zip"
+      - name: Download exact same-run seed archive
+        if: ${{ !contains(matrix.slot, '-corpus-') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.core_trial_seed.outputs.seed_id }}
+          ARTIFACT_DIGEST: ${{ needs.core_trial_seed.outputs.seed_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "core-trial-seed-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/core-seed.zip"
+      - name: Actual isolated Core regression partition
+        env:
+          SLOT: ${{ matrix.slot }}
+        run: |
+          mkdir "$RUNNER_TEMP/core-receipt"
+          python3 scripts/verification/national_trial.py worker "$RUNNER_TEMP/core-plan.zip" "$RUNNER_TEMP/core-seed.zip" --slot "$SLOT" --receipt "$RUNNER_TEMP/core-receipt/packet.zip" --lane core
+      - name: Upload immutable Core worker receipt
+        id: receipt
+        uses: actions/upload-artifact@v6
+        with:
+          name: core-trial-${{ matrix.slot }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/core-receipt/packet.zip
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 1
+          compression-level: 0
+      - name: Record exact Core worker artifact identity
+        env:
+          SLOT: ${{ matrix.slot }}
+          ARTIFACT_ID: ${{ steps.receipt.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.receipt.outputs.artifact-digest }}
+        run: printf 'CORE_PACKET %s %s %s\n' "$SLOT" "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
+
+  core_trial_aggregate:
+    name: Core trial exhaustive qualification
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.core_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.core_matrix_ab_sha }}
+    needs: [core_trial_seed, core_trial_workers]
+    outputs:
+      identity: ${{ steps.receipts.outputs.identity }}
+    steps:
+      - name: Require all actual trial jobs
+        env:
+          SEED_RESULT: ${{ needs.core_trial_seed.result }}
+          WORKER_RESULT: ${{ needs.core_trial_workers.result }}
+        run: |
+          test "$SEED_RESULT" = success
+          test "$WORKER_RESULT" = success
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.core_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.core_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "core-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/core-plan.zip"
+      - name: Verify official exact disjoint test receipts
+        id: receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/core-aggregate"
+          python3 scripts/verification/national_trial.py aggregate "$RUNNER_TEMP/core-plan.zip" "$RUNNER_TEMP/core-aggregate" --lane core
+          printf 'identity=%s:%s:%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  partition_producer:
+    name: Real law partition build (producer)
+    if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}
+    outputs:
+      artifact_id: ${{ steps.artifact.outputs.artifact-id }}
+      artifact_digest: ${{ steps.artifact.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify reviewed source and pinned toolchain
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD -- lean-toolchain scripts/verification/partition_trial.py scripts/verification/partition_download.sh
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Actual ordinary Lake partition build
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/partition-output"
+          python3 scripts/verification/partition_trial.py common  "$RUNNER_TEMP/partition-output/packet.zip"
+      - name: Upload immutable verified private partition packet
+        id: artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: partition-producer-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/partition-output/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+      - name: Record immutable partition artifact identity
+        env:
+          ARTIFACT_ID: ${{ steps.artifact.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.artifact.outputs.artifact-digest }}
+        run: printf 'PARTITION_PACKET producer %s %s\n' "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
+
+  partition_left:
+    name: Real law partition build (left)
+    if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}
+    needs: [partition_producer]
+    outputs:
+      artifact_id: ${{ steps.artifact.outputs.artifact-id }}
+      artifact_digest: ${{ steps.artifact.outputs.artifact-digest }}
+      replacement_id: ${{ steps.replacement.outputs.artifact-id }}
+      replacement_digest: ${{ steps.replacement.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify reviewed source and pinned toolchain
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD -- lean-toolchain scripts/verification/partition_trial.py scripts/verification/partition_download.sh
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Verify and download exact same-run archive(s)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCER_ID: ${{ needs.partition_producer.outputs.artifact_id }}
+          PRODUCER_DIGEST: ${{ needs.partition_producer.outputs.artifact_digest }}
+        run: |
+          set -euo pipefail
+          bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
+      - name: Actual ordinary Lake partition build
+        id: build
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/partition-output/replacement"
+          python3 scripts/verification/partition_trial.py left "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-output/packet.zip" --replacement-common "$RUNNER_TEMP/partition-output/replacement/packet.zip"
+          if [[ -f "$RUNNER_TEMP/partition-output/replacement/packet.zip" ]]; then
+            echo "replacement=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload immutable verified private partition packet
+        id: artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: partition-left-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/partition-output/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+      - name: Upload actual rebuilt common parent when required
+        if: steps.build.outputs.replacement == 'true'
+        id: replacement
+        uses: actions/upload-artifact@v6
+        with:
+          name: partition-left-common-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/partition-output/replacement/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+      - name: Record immutable partition artifact identity
+        env:
+          ARTIFACT_ID: ${{ steps.artifact.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.artifact.outputs.artifact-digest }}
+        run: printf 'PARTITION_PACKET left %s %s\n' "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
+
+  partition_right:
+    name: Real law partition build (right)
+    if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}
+    needs: [partition_producer]
+    outputs:
+      artifact_id: ${{ steps.artifact.outputs.artifact-id }}
+      artifact_digest: ${{ steps.artifact.outputs.artifact-digest }}
+      replacement_id: ${{ steps.replacement.outputs.artifact-id }}
+      replacement_digest: ${{ steps.replacement.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify reviewed source and pinned toolchain
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD -- lean-toolchain scripts/verification/partition_trial.py scripts/verification/partition_download.sh
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Verify and download exact same-run archive(s)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCER_ID: ${{ needs.partition_producer.outputs.artifact_id }}
+          PRODUCER_DIGEST: ${{ needs.partition_producer.outputs.artifact_digest }}
+        run: |
+          set -euo pipefail
+          bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
+      - name: Actual ordinary Lake partition build
+        id: build
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/partition-output/replacement"
+          python3 scripts/verification/partition_trial.py right "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-output/packet.zip" --replacement-common "$RUNNER_TEMP/partition-output/replacement/packet.zip"
+          if [[ -f "$RUNNER_TEMP/partition-output/replacement/packet.zip" ]]; then
+            echo "replacement=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload immutable verified private partition packet
+        id: artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: partition-right-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/partition-output/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+      - name: Upload actual rebuilt common parent when required
+        if: steps.build.outputs.replacement == 'true'
+        id: replacement
+        uses: actions/upload-artifact@v6
+        with:
+          name: partition-right-common-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/partition-output/replacement/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+      - name: Record immutable partition artifact identity
+        env:
+          ARTIFACT_ID: ${{ steps.artifact.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.artifact.outputs.artifact-digest }}
+        run: printf 'PARTITION_PACKET right %s %s\n' "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
+
   verify:
     name: ${{ github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed') && 'inactive-verify' || 'verify' }}
-    if: ${{ !(github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed')) }}
+    # Run ordinary checks even when optional partition jobs were skipped or failed.
+    needs: [partition_producer, partition_left, partition_right, core_trial_aggregate]
+    if: ${{ always() && !cancelled() && !(github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed')) }}
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -64,6 +878,16 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      # Resolve only official PR metadata or the actual protected official
+      # main ref for a manual branch. No audit code fetches or guesses a base.
+      - name: Verify protected baseline for deprecated import transitions
+        if: steps.changes.outputs.docs_only != 'true' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
+        env:
+          CNLAW_EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CNLAW_EVENT_BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+          CNLAW_EVENT_BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/legacy_import_baseline.py --prepare-ci
 
       - name: Check isolated registries, AxiomAudit, mappings, snapshots and defect ledger
         if: steps.changes.outputs.docs_only == 'true'
@@ -176,6 +1000,74 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
 
+      - name: Download exact same-run partition artifacts (optional build acceleration)
+        id: partition-fetch
+        if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != '' && needs.partition_producer.result == 'success' && needs.partition_left.result == 'success' && needs.partition_right.result == 'success'
+        continue-on-error: true
+        env:
+          APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}
+          GH_TOKEN: ${{ github.token }}
+          PRODUCER_ID: ${{ needs.partition_producer.outputs.artifact_id }}
+          PRODUCER_DIGEST: ${{ needs.partition_producer.outputs.artifact_digest }}
+          LEFT_ID: ${{ needs.partition_left.outputs.artifact_id }}
+          LEFT_DIGEST: ${{ needs.partition_left.outputs.artifact_digest }}
+          RIGHT_ID: ${{ needs.partition_right.outputs.artifact_id }}
+          RIGHT_DIGEST: ${{ needs.partition_right.outputs.artifact_digest }}
+          LEFT_COMMON_ID: ${{ needs.partition_left.outputs.replacement_id }}
+          LEFT_COMMON_DIGEST: ${{ needs.partition_left.outputs.replacement_digest }}
+          RIGHT_COMMON_ID: ${{ needs.partition_right.outputs.replacement_id }}
+          RIGHT_COMMON_DIGEST: ${{ needs.partition_right.outputs.replacement_digest }}
+        run: |
+          set -euo pipefail
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
+          bash scripts/verification/partition_download.sh "$LEFT_ID" "$LEFT_DIGEST" "partition-left-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left.zip"
+          bash scripts/verification/partition_download.sh "$RIGHT_ID" "$RIGHT_DIGEST" "partition-right-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right.zip"
+          if [[ -n "$LEFT_COMMON_ID" || -n "$LEFT_COMMON_DIGEST" ]]; then
+            bash scripts/verification/partition_download.sh "$LEFT_COMMON_ID" "$LEFT_COMMON_DIGEST" "partition-left-common-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left-common.zip"
+          fi
+          if [[ -n "$RIGHT_COMMON_ID" || -n "$RIGHT_COMMON_DIGEST" ]]; then
+            bash scripts/verification/partition_download.sh "$RIGHT_COMMON_ID" "$RIGHT_COMMON_DIGEST" "partition-right-common-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right-common.zip"
+          fi
+
+      - name: Stock Lake verify and seed complete partition artifacts
+        id: partition-seed
+        if: steps.partition-fetch.outcome == 'success'
+        continue-on-error: true
+        env:
+          APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}
+        run: |
+          set -euo pipefail
+          # If the common ABI is incompatible and no artifact was installed,
+          # leave this optional seed unsuccessful. The original Core cache
+          # restore and all required ordinary proofs follow unchanged.
+          parents=()
+          if [[ -f "$RUNNER_TEMP/partition-left-common.zip" ]]; then
+            parents+=(--left-common "$RUNNER_TEMP/partition-left-common.zip")
+          fi
+          if [[ -f "$RUNNER_TEMP/partition-right-common.zip" ]]; then
+            parents+=(--right-common "$RUNNER_TEMP/partition-right-common.zip")
+          fi
+          python3 scripts/verification/partition_trial.py assemble "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-left.zip" "$RUNNER_TEMP/partition-right.zip" --optional-core-seed "${parents[@]}"
+          echo "seeded=true" >> "$GITHUB_OUTPUT"
+
+      # Exact pinned third-party artifacts, separate from source checkouts.
+      - name: Restore core package artifact snapshot
+        if: steps.changes.outputs.docs_only != 'true' && steps.partition-seed.outputs.seeded != 'true'
+        id: package-cache
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        env:
+          PATH: ${{ steps.decoder.outputs.path }}
+        with:
+          path: .lake/package-artifact-cache
+          key: lake-package-core-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/package_artifact_cache.py') }}
+
+      - name: Verify and seed pinned dependency artifacts
+        if: steps.changes.outputs.docs_only != 'true' && steps.package-cache.outputs.cache-hit == 'true' && steps.partition-seed.outputs.seeded != 'true'
+        continue-on-error: true
+        run: python3 scripts/verification/package_artifact_cache.py restore
+
       # Department builds use the pinned toolchain and private scratch
       # directories. They never read or write the Lake cache being restored.
       - name: Start isolated department builds while restoring Lake
@@ -197,7 +1089,7 @@ jobs:
       # Search the main-only writer's namespace in a separate request so an
       # old PR or sync-branch cache cannot hide a newer main build.
       - name: Cache Lake build artifacts
-        if: steps.changes.outputs.docs_only != 'true'
+        if: steps.changes.outputs.docs_only != 'true' && steps.partition-seed.outputs.seeded != 'true'
         id: core-cache
         uses: actions/cache/restore@v5
         env:
@@ -226,12 +1118,48 @@ jobs:
 
       # Full verification runs the topic and site checks against the
       # committed tree, after regeneration has proved it is in sync.
+      - name: Official static header A/B on reviewed disposable dispatch
+        id: static_header_ab
+        continue-on-error: true
+        if: github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != '' && inputs.static_header_mode != 'resident-core'
+        env:
+          APPROVED_STATIC_HEADER_SHA: ${{ inputs.static_header_ab_sha }}
+          STATIC_HEADER_MODE: ${{ inputs.static_header_mode }}
+        run: |
+          test "$GITHUB_REPOSITORY" = "lean-cn-law/lean-cn-law"
+          test "$APPROVED_STATIC_HEADER_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD -- "*.lean" lean-toolchain lake-manifest.json lakefile.toml
+          tools="$(mktemp -d "$RUNNER_TEMP/static-header-tools.XXXXXXXX")"
+          cp scripts/verification/static_header/{compiler,job,controls,native_controls,resident_broker,source_seal,shared_qualification}.py scripts/verification/static_header/resident_relay.c "$tools/"
+          python3 -B "$tools/controls.py"
+          seal="$(python3 -B "$tools/job.py")"
+          case "$STATIC_HEADER_MODE" in ab|group|resident-ab) ;; *) exit 1 ;; esac
+          CNLAW_DISPOSABLE_TRUSTED_JOB=1 python3 -B "$tools/job.py" "--$STATIC_HEADER_MODE" "$seal"
+          # Ordinary required verification below still runs in this checkout
+          # using Lake's own standard output and dependency traces.
+
       - name: Core proofs, PR gates and regression shards 0 and 2
+        id: core_proofs
         if: steps.changes.outputs.docs_only != 'true'
         env:
           TRANSITION: ${{ steps.normverify-transition.outputs.advisory }}
           NEEDS_BROWSER_TESTS: ${{ steps.changes.outputs.needs_browser_tests }}
+          REVIEW_NATIVE_COMMIT: ${{ inputs.review_native_commit }}
+          REVIEW_NATIVE_EDITIONS: ${{ inputs.review_native_editions }}
+          CNLAW_CORE_RESIDENT_REQUEST: ${{ github.event_name == 'workflow_dispatch' && inputs.static_header_mode == 'resident-core' }}
+          APPROVED_CORE_RESIDENT_SHA: ${{ inputs.static_header_mode == 'resident-core' && inputs.static_header_ab_sha || '' }}
+          APPROVED_CORE_MATRIX_SHA: ${{ inputs.core_matrix_ab_sha }}
+          CORE_MATRIX_RESULT: ${{ needs.core_trial_aggregate.result }}
+          CORE_MATRIX_IDENTITY: ${{ needs.core_trial_aggregate.outputs.identity }}
+          CORE_RESIDENT_CONFLICT: ${{ inputs.partition_ab_sha != '' || inputs.core_matrix_ab_sha != '' || inputs.national_matrix_ab_sha != '' || inputs.history_audit_sha != '' }}
         run: |
+          if [ "$CNLAW_CORE_RESIDENT_REQUEST" = true ]; then
+            test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+            test "$APPROVED_CORE_RESIDENT_SHA" = "$GITHUB_SHA"
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$CORE_RESIDENT_CONFLICT" = false
+          fi
           python3 scripts/verification/run_ci_workers.py core <<'CHECKS'
           finish_pr() {
             local status=$?
@@ -240,8 +1168,6 @@ jobs:
             report="$RUNNER_TEMP/law-binding-report.txt"
             python3 scripts/build_norm_verify.py --report --coverage-base "$base" | tee "$report"
             report_status=${PIPESTATUS[0]}
-            python3 scripts/build_norm_verify.py --check --base "$base"
-            generation_status=$?
             # The gates and proofs use the same checkout. Join the required
             # proofs before running the final standalone Lake command.
             if [[ -n "$proofs_pid" ]]; then
@@ -252,16 +1178,16 @@ jobs:
             if (( print_status != 0 )); then
               build_status=$print_status
             elif [[ -z "$affected_generated" || "$affected_generated" = "CnLaw.Generated.NormVerify" ]]; then
-              lake build CnLaw.Generated.NormVerify CnLawNormVerify
+              python3 scripts/build_norm_verify.py --check --base "$base"
               build_status=$?
             else
               read -r -a generated_targets <<< "$(printf '%s' "$affected_generated" | tr '\r\n' '  ')"
-              lake build CnLawNormVerify "${generated_targets[@]}"
+              python3 scripts/build_norm_verify.py --check --base "$base" --build CnLawNormVerify "${generated_targets[@]}"
               build_status=$?
             fi
             {
               echo '### 法源绑定及 Norm–Semantics 核验（非合并门禁）'
-              echo "Discovery: $report_status; generated freshness: $generation_status; independent Lean build: $build_status"
+              echo "Discovery: $report_status; temporary generation and independent Lean build: $build_status"
               echo 'Candidates and discrepancies require independent human review; assembly matches are not legal verdicts.'
               # Keep the full report in the step log above. Repeating every
               # record here overflows the GitHub step summary on large PRs.
@@ -283,20 +1209,28 @@ jobs:
                   print "See the verify step log for individual records and registration candidates."
                 }
               ' "$report"
-              if (( report_status || generation_status || build_status )); then
+              if (( report_status || build_status )); then
                 echo '⚠️ 核验失败：必须由独立审阅者检查本步骤日志并明确处理，不得视为已一致。'
               fi
             } >> "$GITHUB_STEP_SUMMARY"
-            if (( report_status || generation_status || build_status )); then
+            if (( report_status || build_status )); then
               echo "::warning::Norm–Semantics verification failed; independent review required."
             fi
             exit "$status"
           }
           if [[ "$GITHUB_EVENT_NAME" != push ]]; then
-            base=$(git rev-parse HEAD^1)
+            base=${CNLAW_CI_TRUSTED_BASE_SHA:-$(git rev-parse HEAD^1)}
           fi
           proofs_pid=""
           run_proofs() {
+            if [ -n "${REVIEW_NATIVE_COMMIT:-}" ] || [ -n "${REVIEW_NATIVE_EDITIONS:-}" ]; then
+              test "$GITHUB_EVENT_NAME" = workflow_dispatch
+              test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+              test "$REVIEW_NATIVE_COMMIT" = "$GITHUB_SHA"
+              test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+              PYTHONPATH=scripts python3 -c 'import os; from native_review_bundle import parse_selection; parse_selection(os.environ["REVIEW_NATIVE_EDITIONS"])'
+              export CNLAW_REVIEW_INVENTORY="$RUNNER_TEMP/law-review-inventory.json"
+            fi
             python3 scripts/verify_all.py --stage core-proofs
           }
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
@@ -308,8 +1242,21 @@ jobs:
           else
             run_proofs
           fi
-          if [[ "$GITHUB_EVENT_NAME" != push ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            python3 scripts/verification/check_architecture_imports.py
+          else
+            python3 scripts/verification/check_architecture_imports.py --base "$base"
             python3 scripts/check_semantics_conformance.py --base "$base"
+            if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+              if ! git cat-file -e "$base:scripts/verification/check_article_style.py" 2>/dev/null; then
+                if [[ "$(git rev-parse --is-shallow-repository)" == true ]]; then
+                  git fetch --no-tags --unshallow origin "$GITHUB_REF"
+                fi
+                python3 scripts/verification/check_article_style.py --base "$base" --rollout-branch HEAD^2
+              else
+                python3 scripts/verification/check_article_style.py --base "$base"
+              fi
+            fi
           fi
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             case "$TRANSITION" in
@@ -344,6 +1291,171 @@ jobs:
           bash scripts/verification/ci_checks.sh wait departments "$DEPARTMENTS" || result=1
           exit "$result"
 
+      - name: Verify registered syntax-node interpretation proofs
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          lake env lean --stdin <<'LEAN'
+          import CnLaw
+          open CnLaw.Syntax
+          #eval do
+            let expected : List (Lean.Name × Array Lean.Name) := node_competition_inventory
+            if expected.isEmpty then
+              throw (IO.userError "No syntax nodes with declared interpretations were collected")
+            let reports : List NodeCompetition.Report := node_competition_reports
+            let errors := NodeCompetition.inventoryProblems expected reports
+            unless errors.isEmpty do
+              throw (IO.userError (String.intercalate "\n" errors.toList))
+            IO.println s!"Verified interpretation proofs at {expected.length} declared syntax nodes"
+          LEAN
+
+      - name: Check semantic completeness for audited rule inputs
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          python3 scripts/verification/run_registered_audits.py --tag semantic-completeness
+          lake env lean --stdin <<'LEAN'
+          import CnLaw
+          open CnLaw.Syntax
+          #eval do
+            let projections : List ArticleProjection := article_review_projections
+            let checks : List (List String) := article_projected_model_checks
+            unless !checks.isEmpty && checks.length == projections.length do
+              throw (IO.userError "The compiled inherited-model checks do not cover every registered article")
+            let problems := checks.flatten
+            unless problems.isEmpty do
+              throw (IO.userError (String.intercalate "\n" problems))
+            IO.println s!"Verified inherited model positions for {checks.length} registered article declarations"
+          LEAN
+          python3 scripts/verification/article_layer_advisory.py --require-coverage
+
+      - name: Generate and verify the terminology catalogue
+        id: terminology
+        if: steps.changes.outputs.docs_only != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          current="$RUNNER_TEMP/terminology-index.json"
+          git diff --quiet HEAD -- CnLaw CnLaw.lean lakefile.toml lake-manifest.json
+          env -u GH_TOKEN python3 scripts/query_terminology.py --index "$current" --refresh --from-compiled
+          bindings="$RUNNER_TEMP/terminology-catalogue.sqlite"
+          env -u GH_TOKEN python3 scripts/term_binding_index.py --index "$current" \
+            --output "$bindings" --commit "$(git rev-parse HEAD)"
+          echo "Verify term references and import dependencies against the current full catalogue"
+          env -u GH_TOKEN python3 scripts/check_term_import_cycles.py --index "$bindings" --commit "$(git rev-parse HEAD)"
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            exit 0
+          fi
+          base_sha="$(git rev-parse HEAD^1)"
+          base_dir="$RUNNER_TEMP/terminology-base"
+          mkdir -p "$base_dir"
+          baseline="$base_dir/terminology-index.json"
+          if git cat-file -e "$base_sha:scripts/query_terminology.py"; then
+            run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+              --branch main --event push --commit "$base_sha" --status success \
+              --json databaseId --jq '.[0].databaseId // empty')"
+            if [ -z "$run_id" ]; then
+              echo "::error::No successful terminology baseline for $base_sha. Wait for main verification and rerun."
+              exit 1
+            fi
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name terminology-index --dir "$base_dir"
+          else
+            # Only a commit before this catalogue existed can use an empty baseline.
+            if git grep -q -F -e 'register_term_models ' -e 'export_term ' "$base_sha" -- CnLaw; then
+              echo "::error::Terminology declarations exist at the base but the exporter is missing."
+              exit 1
+            fi
+            printf '{"commit":"%s","dirty":false,"modules":["CnLaw"],"entries":[]}\n' "$base_sha" > "$baseline"
+          fi
+          echo "report=true" >> "$GITHUB_OUTPUT"
+          env -u GH_TOKEN python3 scripts/query_terminology.py --index "$current" --expected-base "$base_sha" \
+            --check-new-against "$baseline" | tee "$RUNNER_TEMP/terminology-review.json"
+
+      - name: Verify read-only term preview and command-line build
+        if: steps.changes.outputs.docs_only != 'true'
+        env:
+          CNLAW_REAL_PREVIEW_INDEX: ${{ runner.temp }}/terminology-catalogue.sqlite
+          CNLAW_TEST_REAL_LAKE: "1"
+        run: |
+          CNLAW_REAL_PREVIEW_REVISION="$(git rev-parse HEAD)"
+          export CNLAW_REAL_PREVIEW_REVISION
+          python3 -m unittest discover -s scripts/tests/editor -p test_term_preview_build.py
+          lake env python3 -m unittest discover -s scripts/tests/editor -p test_lean_term_preview_real_article.py
+
+      - name: Upload terminology catalogue
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: terminology-index
+          path: ${{ runner.temp }}/terminology-index.json
+          if-no-files-found: error
+
+      # The packet source signature and the selected native source commit
+      # are separate approvals. One exact-head artifact carries both kinds.
+      - name: Export selected registered law-review data
+        if: github.event_name == 'workflow_dispatch' && (inputs.review_packet_source != '' || inputs.review_native_commit != '' || inputs.review_native_editions != '')
+        env:
+          APPROVED_REVIEW_SOURCE: ${{ inputs.review_packet_source }}
+          REVIEW_NATIVE_COMMIT: ${{ inputs.review_native_commit }}
+          REVIEW_NATIVE_EDITIONS: ${{ inputs.review_native_editions }}
+          REVIEW_NORM_CANDIDATES: ${{ inputs.review_norm_candidates }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          review_args=()
+          if [ -n "$APPROVED_REVIEW_SOURCE" ]; then
+            [[ "$APPROVED_REVIEW_SOURCE" =~ ^[a-f0-9]{64}$ ]]
+            review_args+=(--approved-source "$APPROVED_REVIEW_SOURCE")
+          fi
+          if [ -n "$REVIEW_NATIVE_COMMIT" ] || [ -n "$REVIEW_NATIVE_EDITIONS" ]; then
+            test "$REVIEW_NATIVE_COMMIT" = "$GITHUB_SHA"
+            test -n "$REVIEW_NATIVE_EDITIONS"
+            test -f "$RUNNER_TEMP/law-review-inventory.json"
+            review_args+=(--native-commit "$REVIEW_NATIVE_COMMIT" --native-editions "$REVIEW_NATIVE_EDITIONS"
+              --native-inventory "$RUNNER_TEMP/law-review-inventory.json")
+          fi
+          if [ "$REVIEW_NORM_CANDIDATES" = true ]; then
+            review_args+=(--norm-candidates)
+          fi
+          python3 scripts/review_site_bundle.py "$RUNNER_TEMP/law-review-current" \
+            --terminology "$RUNNER_TEMP/terminology-index.json" "${review_args[@]}"
+
+      - name: Upload checked review data
+        if: github.event_name == 'workflow_dispatch' && (inputs.review_packet_source != '' || inputs.review_native_commit != '' || inputs.review_native_editions != '')
+        uses: actions/upload-artifact@v6
+        with:
+          name: law-review-current
+          path: ${{ runner.temp }}/law-review-current/
+          if-no-files-found: error
+
+      - name: Upload the indexed terminology catalogue
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: terminology-catalogue-db
+          path: ${{ runner.temp }}/terminology-catalogue.sqlite
+          if-no-files-found: error
+
+      - name: Upload terminology comparison
+        if: always() && steps.terminology.outputs.report == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: terminology-review
+          path: ${{ runner.temp }}/terminology-review.json
+          if-no-files-found: error
+
+      - name: Run registered Norm relation advisories
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request'
+        continue-on-error: true
+        run: python3 scripts/verification/run_registered_audits.py --tag norm-relations
+
+      - name: Check reader labels on formalized article syntax layers
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          lake build CnLaw.Kernel.Syntax.Article
+          python3 scripts/verification/article_layer_advisory.py
+
       - name: Sample changed semantics with direct downstream proofs
         if: github.event_name == 'pull_request' && steps.changes.outputs.docs_only != 'true'
         continue-on-error: true
@@ -358,7 +1470,20 @@ jobs:
         if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.core-cache.outputs.cache-hit != 'true'
         # A cold build remains valid if optional prewarming fails.
         continue-on-error: true
-        run: lake build CnLawNormVerify.Conformance CnLawNormVerify.Discovery CnLawNormVerify.Adapter CnLaw.Semantics.Constitution.Editions CnLaw.Generated.NormVerify CnLawNormVerify
+        run: python3 scripts/verification/run_registered_audits.py --tag warm-core
+
+      - name: Prepare exact core package artifact snapshot on main
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.package-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: python3 scripts/verification/package_artifact_cache.py save
+
+      - name: Save exact core package artifact snapshot on main
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.package-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: .lake/package-artifact-cache
+          key: ${{ steps.package-cache.outputs.cache-primary-key }}
 
       - name: Save Lake build artifacts on main
         if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.core-cache.outputs.cache-hit != 'true'
@@ -367,6 +1492,28 @@ jobs:
         with:
           path: .lake/build
           key: ${{ steps.core-cache.outputs.cache-primary-key }}
+
+      # A failed experimental comparison never changes an ordinary proof
+      # result or becomes a green required run. Check after original gates.
+      - name: Require reviewed Core resident qualification
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_mode == 'resident-core'
+        env:
+          CORE_OUTCOME: ${{ steps.core_proofs.outcome }}
+        run: test "$CORE_OUTCOME" = success
+
+      - name: Require reviewed static header A/B result
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != '' && inputs.static_header_mode != 'resident-core'
+        env:
+          TRIAL_OUTCOME: ${{ steps.static_header_ab.outcome }}
+        run: test "$TRIAL_OUTCOME" = success
+
+
+
+      - name: Require reviewed real partition seed result
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''
+        env:
+          SEED_OUTCOME: ${{ steps.partition-seed.outcome }}
+        run: test "$SEED_OUTCOME" = success
 
   verify-national:
     name: ${{ github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed') && 'inactive-verify-national' || 'verify-national' }}
@@ -408,6 +1555,16 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      # Resolve only official PR metadata or the actual protected official
+      # main ref for a manual branch. No audit code fetches or guesses a base.
+      - name: Verify protected baseline for deprecated import transitions
+        if: steps.changes.outputs.docs_only != 'true' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
+        env:
+          CNLAW_EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CNLAW_EVENT_BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+          CNLAW_EVENT_BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/legacy_import_baseline.py --prepare-ci
 
       - name: Install Z3 witness dependencies
         run: python3 -m pip install -r scripts/search-requirements.txt
@@ -465,6 +1622,23 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
 
+      # Exact pinned third-party artifacts, separate from source checkouts.
+      - name: Restore national package artifact snapshot
+        if: steps.changes.outputs.docs_only != 'true'
+        id: package-cache
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        env:
+          PATH: ${{ steps.decoder.outputs.path }}
+        with:
+          path: .lake/package-artifact-cache
+          key: lake-package-national-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/package_artifact_cache.py') }}
+
+      - name: Verify and seed pinned dependency artifacts
+        if: steps.changes.outputs.docs_only != 'true' && steps.package-cache.outputs.cache-hit == 'true'
+        continue-on-error: true
+        run: python3 scripts/verification/package_artifact_cache.py restore
+
       # Track the core imports of the independent audit without saving
       # another national archive for unrelated changes to the core library.
       - name: Compute National Lake cache input key
@@ -509,7 +1683,7 @@ jobs:
 
       - name: Verify independent-layer national tools build & axiom audit
         if: steps.changes.outputs.docs_only != 'true'
-        run: python3 scripts/verify_coverage.py --audit-independent --layer national --no-base
+        run: python3 scripts/verify_coverage.py --audit-independent --layer national --no-base --reuse-local-package-build
 
       - name: Require national offline regressions before saving or passing
         if: steps.changes.outputs.docs_only != 'true' && !cancelled()
@@ -521,11 +1695,20 @@ jobs:
         if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.national-cache.outputs.cache-hit != 'true'
         # A cold build remains valid if optional prewarming fails.
         continue-on-error: true
-        run: >-
-          lake build CnLawNormVerify.Conformance CnLawNormVerify.Discovery CnLawNormVerify.Adapter
-          CnLaw.Semantics.Constitution.Editions CnLaw.Kernel.DatedReference
-          CnLaw.Generated.Constitutional.LegislationLaw2015 CnLaw.Generated.Social.LaborContractLaw2007
-          CnLaw.Semantics.Administrative.CivilAirDefense.Liability
+        run: python3 scripts/verification/run_registered_audits.py --tag warm-national
+
+      - name: Prepare exact national package artifact snapshot on main
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.package-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: python3 scripts/verification/package_artifact_cache.py save --target CnLawNational --target CnLawNormVerify --target CnLawNormVerify.ArticleLayersStatic --target CnLawNormVerify.Conformance --target CnLawNormVerify.Discovery --target CnLawNormVerify.Inventory
+
+      - name: Save exact national package artifact snapshot on main
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.package-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: .lake/package-artifact-cache
+          key: ${{ steps.package-cache.outputs.cache-primary-key }}
 
       - name: Save National Lake build artifacts on main
         if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.national-cache.outputs.cache-hit != 'true'

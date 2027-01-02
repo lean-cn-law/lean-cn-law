@@ -590,7 +590,7 @@ class ShardedRegistrationsAndCompleteTextTests(unittest.TestCase):
                 "    uniqueKeys := by decide, uniqueValues := by decide }\n"
             )
             self.assertTrue(nvr.has_non_literal_registration(ref_expr + "⟨s, k⟩", {"s"}))
-            source_header = "import CnLaw.Kernel.LegalModel.Attributes\nopen CnLaw CnLaw.LawSource\n"
+            source_header = "import CnLaw.Kernel.Metadata.Declarations\nopen CnLaw CnLaw.LawSource\n"
             source_prefix = source_header + "@[legal_source] def demo : SourceText where\n  provision := ⟨"
             source_suffix = ', "2021-01-22", 13, "2"⟩\n  quotation := "TEST"\n'
             # Same inferred source layout as AdministrativePenalty/DecisionRules.
@@ -598,7 +598,7 @@ class ShardedRegistrationsAndCompleteTextTests(unittest.TestCase):
             inferred = '⟨⟨(by constructor!; exact "cn_04_" ++ "026"), "v", 13, "2"⟩, "TEST"⟩'
             literal = '⟨⟨.registered "cn_04_026", "v", 13, "2"⟩, "TEST"⟩'
             model = (
-                "import CnLaw.Kernel.LegalModel.Attributes\nimport CnLaw.Kernel.Organization\n"
+                "import CnLaw.Kernel.Metadata.Declarations\nimport CnLaw.Kernel.Entity.Organization\n"
                 "open CnLaw CnLaw.Organization\n"
                 "@[legal_model] def demo : LegalModel Nat :=\n  ⟨{ source := "
             )

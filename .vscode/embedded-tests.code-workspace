@@ -1,0 +1,14 @@
+{
+  "folders": [{ "path": ".." }],
+  "settings": {
+    "lean4.envPathExtensions": ["scripts/embedded-preview-bin"],
+    "[lean4]": {
+      "editor.folding": true,
+      "editor.foldingStrategy": "indentation",
+      "editor.showFoldingControls": "always"
+    }
+  },
+  "extensions": {
+    "recommendations": ["leanprover.lean4"]
+  }
+}

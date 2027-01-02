@@ -14,12 +14,49 @@ Follows PRC 《立法技术规范（试行）》 conventions:
 from __future__ import annotations
 
 import pathlib
+import json
 import re
 from dataclasses import dataclass, field
 from itertools import chain
 from typing import Dict, Iterator, List, Mapping, Optional, Tuple, Union
 
 from civil_sources import civil_section_headings, civil_self_scopes
+
+
+def plain_sentences(text):
+    """Preserve complete quotations; delimit only outside balanced quotes."""
+    opening = {"“": "”", "‘": "’", "「": "」", "『": "』"}
+    closing = set(opening.values())
+    stack = []
+    result = []
+    first = 0
+    for i, char in enumerate(text):
+        if char in opening:
+            stack.append(opening[char])
+        elif char in closing:
+            if not stack or stack.pop() != char:
+                return []
+        elif not stack:
+            if char in "！？":
+                return []
+            if char == "。":
+                if i == first:
+                    return []
+                result.append(text[first:i + 1])
+                first = i + 1
+    return result if not stack and first == len(text) else []
+
+
+def quotation_expr(text: str) -> str:
+    """Bound kernel UTF-8 conversion work without changing the source text.
+
+    Lean reduces a string literal by repeatedly pushing bytes. Short literal
+    chunks avoid quadratic intermediate terms in closed source proofs.
+    """
+    chunks = [text[i:i + 12] for i in range(0, len(text), 12)]
+    return " ++ ".join(json.dumps(s, ensure_ascii=False) for s in chunks) or '""'
+
+
 
 
 CN_DIGITS = {
@@ -93,8 +130,8 @@ class ArticleId:
     def __post_init__(self) -> None:
         if self.base <= 0 or self.suffix < 0:
             raise ValueError("条号的基本号须为正数，后缀须为非负数")
-        if self.dot and (self.suffix or not re.fullmatch(r"[0-9]+", self.dot)):
-            raise ValueError("点号条文不能带增设后缀，点后须为数字")
+        if self.dot and (self.suffix or not re.fullmatch(r"[0-9]+[A-Za-z]*", self.dot)):
+            raise ValueError("点号条文不能带增设后缀，点后须由数字起始，可带字母子号")
 
     def __str__(self) -> str:
         if self.dot:
@@ -150,7 +187,7 @@ def article_label(number: ArticleNumber) -> str:
 
 
 NUMERAL = r"[零〇一二三四五六七八九十百千万两0-9]+"
-DOTTED = r"[1-9][0-9]*\.[0-9]+"
+DOTTED = r"[1-9][0-9]*\.[0-9]+[A-Za-z]*"
 ARTICLE_LABEL = rf"第(?:{DOTTED}条(?!之{NUMERAL})|{NUMERAL}条(?:之{NUMERAL})?)"
 ARTICLE_LABEL_RE = re.compile(rf"第(?:({NUMERAL})条(?:之({NUMERAL}))?|({DOTTED})条)")
 ARTICLE_RE = re.compile(rf"^(?P<label>{ARTICLE_LABEL})(?:\s+(?P<body>.*))?$")
@@ -254,9 +291,8 @@ class ExtractedRef:
     occurrence_count: int = 1
 
 
-def child_paths(article: Article) -> list[list[int]]:
-    """Read item and subitem numbers as printed within the paragraph."""
-    paths = []
+def addressed_items(article: Article):
+    """Yield the item coordinates and text established by the corpus reader."""
     for para in article.paragraphs:
         for item in para.items:
             lines = item.splitlines()
@@ -265,13 +301,16 @@ def child_paths(article: Article) -> list[list[int]]:
             if ordinal is None or ordinal < 1:
                 raise ValueError(f"Invalid item label in {article.law_id}: {lines[0]}")
             prefix = [para.para_no, ordinal]
-            paths.append(prefix)
-            for line in lines[1:]:
-                sub = SUBITEM_RE.match(line)
-                if sub:
-                    number = int(re.search(r"\d+", sub.group(0)).group())
-                    paths.append([*prefix, number])
-    return paths
+            yield prefix, item
+            subitems = [(i, int(re.search(r"\d+", sub.group(0)).group()))
+                        for i, line in enumerate(lines[1:], 1) if (sub := SUBITEM_RE.match(line))]
+            for (start, number), (end, _) in zip(subitems, [*subitems[1:], (len(lines), 0)]):
+                yield [*prefix, number], "\n".join(lines[start:end])
+
+
+def child_paths(article: Article) -> list[list[int]]:
+    """Read item and subitem addresses from the official source structure."""
+    return [path for path, _ in addressed_items(article)]
 
 
 def detect_open_texture(text: str) -> List[str]:
@@ -599,14 +638,18 @@ def is_china_law_article_filename(name: str) -> bool:
     return stem.endswith("条") or bool(ARTICLE_LABEL_RE.fullmatch(stem))
 
 
-def china_law_article_paths(dir_path: pathlib.Path) -> List[pathlib.Path]:
-    """List the article files consumed from a lexifina/china-law directory."""
-    return sorted(
-        (p for p in dir_path.glob("第*条*.md")
-         if p.is_file() and is_china_law_article_filename(p.name)),
-        key=lambda p: (0, *article_sort_key(parse_article_label(p.stem)))
-        if ARTICLE_LABEL_RE.fullmatch(p.stem) else (1, 0, 0, p.name),
-    )
+def china_law_article_paths(dir_path: pathlib.Path, *, verified: bool = False) -> List[pathlib.Path]:
+    """List actual article locators once; verified mode rejects symlink drift."""
+    candidates = [p for p in dir_path.glob("第*条*.md") if is_china_law_article_filename(p.name)]
+    if verified:
+        for candidate in candidates:
+            if candidate.is_symlink():
+                raise ValueError(f"Symlinked article file not allowed with verified_bytes: {candidate}")
+    return sorted((p for p in candidates if p.is_file()), key=_china_law_article_sort_key)
+
+
+def _china_law_article_sort_key(p: pathlib.Path) -> tuple:
+    return (0, *article_sort_key(parse_article_label(p.stem))) if ARTICLE_LABEL_RE.fullmatch(p.stem) else (1, 0, 0, p.name)
 
 
 def parse_china_law_dir(
@@ -645,12 +688,15 @@ def _parse_ordered_articles(
             raise ValueError(
                 f"Verified article directory {dir_path} is not relative to rel_root {rel_root}"
             )
-        for candidate in dir_path.glob("第*条*.md"):
-            if candidate.is_symlink() and is_china_law_article_filename(candidate.name):
-                raise ValueError(
-                    f"Symlinked article file not allowed with verified_bytes: {_rel_for(candidate)}"
-                )
-        article_paths = china_law_article_paths(dir_path)
+        # Preserve the validated source locator and check live directory
+        # membership, never re-read verified article content.
+        for source in verified_bytes:
+            if not isinstance(source, str):
+                raise ValueError(f"Unexpected verified article locator: {source}")
+            p = dir_path / pathlib.Path(source).name
+            if _rel_for(p) != source or not is_china_law_article_filename(p.name):
+                raise ValueError(f"Unexpected verified article locator: {source}")
+        article_paths = china_law_article_paths(dir_path, verified=True)
         enumerated_keys = {_rel_for(p) for p in article_paths}
         verified_keys = set(verified_bytes.keys())
         unverified = sorted(enumerated_keys - verified_keys)

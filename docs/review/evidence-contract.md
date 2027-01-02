@@ -26,7 +26,7 @@
 
 ### 现有接口与拟议关联
 
-复用[审阅接口](../../CnLaw/Kernel/InterpretationReview.lean)、[适配器](../../CnLawNormVerify/Adapter.lean)与[T01校验器](../../scripts/review_points.py)，不另造 schema。
+复用[审阅接口](../../CnLaw/Kernel/Interpretation/Review.lean)、[适配器](../../CnLawNormVerify/Adapter.lean)与[T01校验器](../../scripts/review_points.py)，不另造 schema。
 
 | 责任方 | 现有字段及责任 |
 | --- | --- |

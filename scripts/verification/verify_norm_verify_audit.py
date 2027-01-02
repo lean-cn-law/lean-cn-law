@@ -32,6 +32,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -48,6 +49,8 @@ from verify import (  # noqa: E402
 from sync_registry import scan_public_theorems_in_source  # noqa: E402
 from verification.norm_verify_scope import (  # noqa: E402
     NORM_VERIFY_SCOPE,
+    AUDITED_LAYER_ROOTS,
+    is_layer_module,
     Classification,
     classify,
     coverage_group,
@@ -62,6 +65,27 @@ from verification.norm_verify_scope import (  # noqa: E402
 
 FORBIDDEN_PROOF_TOKENS = re.compile(r"\b(sorry|sorryAx|admit|native_decide)\b")
 NAMES_REPORTED = 20
+
+
+def timed_command(phase, count, batch, operation, /, *args, **kwargs):
+    """Observe an existing verifier call without altering output or failure."""
+    fields = {"phase": phase, "batch": batch, "count": count}
+    started = time.monotonic()
+    print("NormVerify timing", json.dumps({**fields, "event": "start"}, sort_keys=True), flush=True)
+    try:
+        result = operation(*args, **kwargs)
+    except BaseException as error:
+        print("NormVerify timing", json.dumps({
+            **fields, "event": "end", "outcome": "exception",
+            "error_type": type(error).__name__,
+            "elapsed": round(time.monotonic() - started, 3),
+        }, sort_keys=True), flush=True)
+        raise
+    print("NormVerify timing", json.dumps({
+        **fields, "event": "end", "outcome": "returned",
+        "elapsed": round(time.monotonic() - started, 3),
+    }, sort_keys=True), flush=True)
+    return result
 
 
 def compare_audit_coverage(public: list[str], audited: list[str]) -> list[str]:
@@ -148,7 +172,7 @@ def dirty_lean_sources(root: pathlib.Path) -> list[str]:
     # check to library roots so ignored build and reference directories stay local.
     ignored = subprocess.run(
         ["git", "ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--",
-         "CnLaw", "CnLawNational", "CnLawNormVerify"],
+         "CnLaw", "CnLawNational", *AUDITED_LAYER_ROOTS],
         cwd=root, check=True, capture_output=True, encoding="utf-8",
     ).stdout
     hits.extend(f"ignored {path}" for path in ignored.split("\0") if path.endswith(".lean"))
@@ -164,19 +188,29 @@ def require_clean_lean_tree(root: pathlib.Path) -> None:
         )
 
 
+def forbidden_layer_import(dep: str, layer: set[str], advisory: bool) -> bool:
+    """Generated advisory bridges may import verification, never compiler tools."""
+    if dep == "CnLawTools" or dep.startswith("CnLawTools."):
+        return True
+    return not advisory and (dep in layer or is_layer_module(dep))
+
+
 def require_dependency_direction(result: Classification, root: pathlib.Path = ROOT) -> None:
     """Use Git only to narrow the search. Lean parses pinned headers, never their bodies."""
     proc = subprocess.run(
-        ["git", "grep", "-l", "-z", "-F", "-e", "NormVerify", result.revision, "--", "*.lean"],
+        ["git", "grep", "-l", "-z", "-F", "-e", "NormVerify", "-e", "CnLawTools",
+         result.revision, "--", "*.lean"],
         cwd=root, capture_output=True, encoding="utf-8",
     )
     if proc.returncode not in (0, 1):
         raise RuntimeError(f"git grep for NormVerify failed: {proc.stderr.strip()}")
     hits = set(proc.stdout.split("\0"))
-    paths = [
-        obj.rel for obj in result.objects
-        if obj.scope in {"core", "national"} and f"{result.revision}:{obj.rel}" in hits
+    sources_to_check = [
+        obj for obj in result.objects
+        if (obj.scope in {"core", "national"} or obj.advisory)
+        and f"{result.revision}:{obj.rel}" in hits
     ]
+    paths = [obj.rel for obj in sources_to_check]
     offenders = []
     if paths:
         sources = [pinned_source(root, result.revision, path) for path in paths]
@@ -194,20 +228,21 @@ def require_dependency_direction(result: Classification, root: pathlib.Path = RO
         if not isinstance(imports, list) or len(imports) != len(paths):
             raise RuntimeError("Lean did not return one import list per pinned source.")
         layer = set(result.modules(NORM_VERIFY_SCOPE))
-        for path, deps in zip(paths, imports, strict=True):
+        for obj, deps in zip(sources_to_check, imports, strict=True):
+            path = obj.rel
             if deps is None:
                 offenders.append(f"{path} (invalid import header)")
                 continue
             if not isinstance(deps, list) or not all(isinstance(dep, str) for dep in deps):
                 raise RuntimeError(f"Invalid import list for {path}")
-            if any(dep in layer or dep == "CnLawNormVerify" or dep.startswith("CnLawNormVerify.") for dep in deps):
+            if any(forbidden_layer_import(dep, layer, obj.advisory) for dep in deps):
                 offenders.append(path)
     if offenders:
         raise RuntimeError(
-            "Invalid Lean header or reversed audit dependency direction in core or national modules:\n  "
+            "Invalid Lean header or reversed audit dependency direction in core, national or advisory modules:\n  "
             + "\n  ".join(sorted(offenders))
         )
-    print(f"Dependency direction holds: no core or national module imports CnLawNormVerify.")
+    print(f"Dependency direction holds: no core or national module imports CnLawNormVerify or CnLawTools; advisory bridges cannot import tools.")
 
 
 ROOT_MAIN_DEF = re.compile(r"\b(?:def|abbrev|opaque)\s+main\b")
@@ -242,7 +277,7 @@ def collect_layer_theorems(
     seen: set[str] = set()
     audited: list[str] | None = None
     manifest_path = manifest if manifest.is_absolute() else manifest.resolve()
-    for batch in import_batches(modules, sources):
+    for ordinal, batch in enumerate(import_batches(modules, sources), 1):
         payload = {
             "root": lean_file_path(ROOT),
             "modules": batch,
@@ -250,7 +285,8 @@ def collect_layer_theorems(
             "replays": [],
         }
         with inventory_request_file(payload) as req_literal:
-            result = run_native_inventory_query(
+            result = timed_command(
+                "layer-native-inventory-command", len(batch), ordinal, run_native_inventory_query,
                 f"run_cmd CnLawAudit.collectInventoryFile {req_literal}",
                 batch,
             )
@@ -302,9 +338,10 @@ def scanner_covered_theorems(result: Classification) -> set[str]:
     # the core inventory's source-command whitelist for #guard or export.
     modules = sorted(expected)
     actual = {mod: set() for mod in modules}
-    for batch in import_batches(modules, expected_sources):
+    for ordinal, batch in enumerate(import_batches(modules, expected_sources), 1):
         with inventory_request_file(batch) as batch_literal:
-            compiled = run_native_inventory_query(
+            compiled = timed_command(
+                "scanner-native-inventory-command", len(batch), ordinal, run_native_inventory_query,
                 "run_cmd do\n"
                 f"  let mods ← liftIO <| CnLawAudit.readModuleNamesFile {batch_literal}\n"
                 "  let env ← getEnv\n"
@@ -362,9 +399,8 @@ def main(argv: list[str] | None = None) -> int:
     modules = result.modules(NORM_VERIFY_SCOPE)
     # Targets come from the path inventory rather than from any root import, so a module
     # no entry point reaches still has to compile.
-    batch_size = 120
-    for start in range(0, len(modules), batch_size):
-        run_cmd(lean_cmd("lake build " + " ".join(modules[start : start + batch_size])))
+    from verification.norm_verify_generation import build_temporary, load_registrations
+    build_temporary(load_registrations(), modules)
 
     layer_objects = sorted(
         (obj for obj in result.in_scope(NORM_VERIFY_SCOPE) if coverage_group(obj) == "kernel-inventory"),
@@ -392,7 +428,8 @@ def main(argv: list[str] | None = None) -> int:
         f"Verified inventory: {len(layer_public)} kernel-inventoriable and {len(scanner_covered)} "
         f"scanner-covered public theorems across {len(modules)} modules."
     )
-    audit_out = run_cmd(
+    audit_out = timed_command(
+        "final-axiom-command", len(audited_records), 1, run_cmd,
         lean_cmd(f"lake env lean {manifest.relative_to(ROOT).as_posix()}"), display_output=False
     )
     if "sorryAx" in audit_out or "error:" in audit_out:

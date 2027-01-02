@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import collections
 import contextlib
 from copy import deepcopy
 import hashlib
@@ -34,6 +35,48 @@ CIVIL_CODE_CORPUS_IDS = [
 
 
 class NormVerifyShardingTest(unittest.TestCase):
+    def test_live_checks_leave_archive_unchanged_even_on_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "lakefile.toml").write_text('name = "Example"\n', encoding="utf-8")
+            rel = Path("CnLaw/Generated/Sample/NormVerify.lean")
+            original = root / rel
+            original.parent.mkdir(parents=True)
+            original.write_bytes(b"#guard true\n")
+            target = "CnLaw.Generated.Sample.NormVerify"
+            # The synthetic rendered leaf is owned by a registered group;
+            # the temporary builder also consumes its witness metadata.
+            registrations = {"sources": [], "groups": [
+                {"module": target, "imports": [], "sources": [], "checks": [], "witnesses": []}
+            ]}
+            seen = []
+
+            def build(cmd, *, cwd, check):
+                self.assertEqual(cwd, root)
+                self.assertTrue(check)
+                self.assertEqual(cmd[:2], ["lake", "-f"])
+                config = root / cmd[2]
+                self.assertIn(target, config.read_text())
+                seen.append(config.parent)
+                self.assertEqual((config.parent / rel).read_text(), "#guard false\n")
+                self.assertEqual(original.read_bytes(), b"#guard true\n")
+                raise subprocess.CalledProcessError(1, cmd)
+
+            with patch.object(nv, "ROOT", root), patch.object(
+                    nv, "render", return_value={original: "#guard false\n"}), patch(
+                    "verification.verify_norm_verify_audit.ROOT", root), patch.object(
+                    nv.subprocess, "run", side_effect=build):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    nv.build_temporary(registrations, [target])
+                self.assertEqual(len(seen), 1)
+                self.assertFalse(seen[0].exists())
+                self.assertEqual(original.read_bytes(), b"#guard true\n")
+                with self.assertRaisesRegex(ValueError, "Unknown NormVerify"):
+                    nv.build_temporary(registrations, ["CnLaw.Generated.Unregistered.NormVerify"])
+                with patch.object(nv, "render", return_value={original: "theorem missing : True := trivial\n"}):
+                    with self.assertRaisesRegex(ValueError, "audited public interface"):
+                        nv.build_temporary(registrations, [target])
+
     def _base_registrations(self) -> dict:
         return json.loads(nv.REGISTRATIONS.read_text(encoding="utf-8"))
 
@@ -553,7 +596,70 @@ class NormVerifyShardingTest(unittest.TestCase):
                 with contextlib.redirect_stdout(out_batched):
                     batched = nv.discover_bindings(regs, batch_size=1)
         self.assertEqual(batched, mono)
-        self.assertEqual(out_batched.getvalue(), out_mono.getvalue())
+
+        def semantic_output(output: str, *, scans: int, builds: int) -> str:
+            # Timing telemetry is intentionally batch-dependent. Nothing
+            # except the exact structured timing rows may be excluded from
+            # the original byte-for-byte semantic stdout comparison.
+            prefix = "NormVerify timing "
+            counts = collections.Counter()
+            active = []
+            semantic = []
+            phases = {"discovery-scan-batch", "discovery-model-lake-build", "discovery-captured-driver"}
+            for line in output.splitlines(keepends=True):
+                if not line.startswith(prefix):
+                    semantic.append(line)
+                    continue
+                row = json.loads(line.removeprefix(prefix))
+                self.assertIn(row["phase"], phases)
+                self.assertIs(type(row["batch"]), int)
+                self.assertGreaterEqual(row["batch"], 1)
+                self.assertIs(type(row["count"]), int)
+                self.assertGreaterEqual(row["count"], 1)
+                key = (row["phase"], row["batch"], row["count"])
+                if row["event"] == "start":
+                    self.assertEqual(set(row), {"phase", "batch", "count", "event"})
+                    active.append(key)
+                    counts[row["phase"]] += 1
+                else:
+                    self.assertEqual(row["event"], "end")
+                    self.assertEqual(set(row), {"phase", "batch", "count", "event", "elapsed", "outcome"})
+                    self.assertEqual(row["outcome"], "returned")
+                    self.assertIs(type(row["elapsed"]), float)
+                    self.assertGreaterEqual(row["elapsed"], 0.0)
+                    self.assertTrue(active)
+                    self.assertEqual(active.pop(), key)
+            self.assertEqual(active, [])
+            self.assertEqual(counts, {"discovery-scan-batch": scans,
+                                      "discovery-model-lake-build": builds,
+                                      "discovery-captured-driver": scans})
+            return "".join(semantic)
+
+        self.assertEqual(semantic_output(out_batched.getvalue(), scans=3, builds=1),
+                         semantic_output(out_mono.getvalue(), scans=1, builds=1))
+
+        # An arbitrary line with the timing prefix is not permission to hide
+        # output: malformed JSON, unknown phases/events, illegal counts,
+        # extra keys or unmatched end events all fail this test.
+        prefix = "NormVerify timing "
+        event = {"phase": "discovery-scan-batch", "batch": 1, "count": 1, "event": "start"}
+        malformed = [
+            "{not-json}",
+            json.dumps(dict(event, phase="unknown-phase")),
+            json.dumps(dict(event, event="unknown-event")),
+            json.dumps(dict(event, count=True)),
+            json.dumps(dict(event, unexpected="non-telemetry data")),
+            json.dumps(dict(event, event="end", elapsed=0.0, outcome="returned")),
+            json.dumps(dict(event, event="end", elapsed=-1.0, outcome="returned")),
+        ]
+        for payload in malformed:
+            with self.subTest(malformed_telemetry=payload), self.assertRaises((ValueError, AssertionError)):
+                semantic_output(out_mono.getvalue() + prefix + payload + "\n", scans=1, builds=1)
+        # A non-telemetry line containing similar text anywhere else must
+        # still be included verbatim in the semantic comparison.
+        extra = "REVIEW [NormVerify timing] actual semantic message\n"
+        self.assertTrue(semantic_output(out_mono.getvalue() + extra,
+                                        scans=1, builds=1).endswith(extra))
 
     def test_article_cache_preserves_extraction_review_targets(self) -> None:
         from parsers import parse_single_markdown
@@ -1168,6 +1274,18 @@ class NormVerifyShardingTest(unittest.TestCase):
                 self.assertEqual([a.article_no for a in parsed], [1, 2])
                 self.assertEqual(parsed[0].full_text, "国家保护公民合法权益。")
 
+            # A batch reuses only the independently validated statute index.
+            # Fresh readers load a fresh index; neither reader caches corpus bytes.
+            import norm_verify_registrations as nvr
+            with patch.object(nvr, "_load_national_statutes", wraps=nvr._load_national_statutes) as load_index:
+                with patch("semantic_coverage._live_articles", return_value={"1", "2"}):
+                    read_source = nvr.complete_source_reader(root)
+                    self.assertEqual(read_source(source_file_mode), baseline_reg)
+                    self.assertEqual(read_source(source_file_mode), baseline_reg)
+                    self.assertEqual(load_index.call_count, 1)
+                    self.assertEqual(nvr.complete_source_reader(root)(source_file_mode), baseline_reg)
+                    self.assertEqual(load_index.call_count, 2)
+
             # 1) Unpinned article file added BEFORE verification -> rejected by digest check
             injected = nat_dir / "第三条.md"
             injected.write_bytes(art3)
@@ -1176,6 +1294,8 @@ class NormVerifyShardingTest(unittest.TestCase):
                     nv._complete_source_articles_inline(source_file_mode, root)
                 with self.assertRaisesRegex(ValueError, "Unexpected corpus file"):
                     nv._complete_source_articles(source_file_mode, root=root)
+                with self.assertRaisesRegex(ValueError, "Unexpected corpus file"):
+                    read_source(source_file_mode)
                 with self.assertRaisesRegex(ValueError, "Unexpected corpus file"):
                     nv._complete_source_articles_inline(source_corpus_mode, root)
             injected.unlink()

@@ -1,8 +1,9 @@
-import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
+import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
 # 形式化范围：宪法第67条第9至13项（2018年），2004年对应第9、10、11、12项。人事路线与外部提名、提请及待批准事实。

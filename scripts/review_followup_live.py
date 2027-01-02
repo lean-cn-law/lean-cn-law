@@ -21,7 +21,8 @@ MODE = "verified_public_compiled_endpoints"
 PROTOCOL_FILES = (
     "scripts/review_bindings.py", "scripts/build_norm_verify.py",
     "scripts/generation/__init__.py", "scripts/generation/build_norm_verify.py",
-    "scripts/verification/check_semantics_conformance.py",
+    # The generator, conformance and its protected baseline resolver are
+    # now common base-protocol inputs; do not check them twice.
     "CnLawNormVerify/Discovery.lean", "CnLawNormVerify/ReviewReadings.lean",
 )
 RUNNER_FILES = ("scripts/review_followup_live.py", "scripts/review_binding_followup.py",

@@ -63,8 +63,8 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
         )
         self.assertIn('wait "$proofs_pid" || status=$?', advisory)
         self.assertIn("if (( print_status != 0 )); then", advisory)
-        self.assertIn('lake build CnLawNormVerify "${generated_targets[@]}"', advisory)
-        self.assertIn("lake build CnLaw.Generated.NormVerify CnLawNormVerify", advisory)
+        self.assertIn('--build CnLawNormVerify "${generated_targets[@]}"', advisory)
+        self.assertNotIn("lake build CnLaw.Generated.", advisory)
 
         # Verify the bash target-splitting logic against empty, multi-line, aggregate, and error cases.
         bash = shutil.which("bash")
@@ -81,23 +81,23 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             'proofs_dir="$PWD"\n'
             'proofs_pid=""\n'
             'base="0123456789abcdef0123456789abcdef01234567"\n'
-            'python3() { printf "%s" "$FAKE_GENERATED"; return "$FAKE_RC"; }\n'
+            'python3() { if [[ "$2" == --check ]]; then echo "LIVE:$*"; else printf "%s" "$FAKE_GENERATED"; return "$FAKE_RC"; fi; }\n'
             'lake() { printf "LAKE:%s\\n" "$*"; return 0; }\n'
             + snippet
             + '\nprintf "STATUS:%s\\n" "$build_status"\n'
         )
         for fake_out, fake_rc, expected_lake, expected_status in (
-            ("", "0", "LAKE:build CnLaw.Generated.NormVerify CnLawNormVerify", "STATUS:0"),
+            ("", "0", "LIVE:scripts/build_norm_verify.py --check --base 0123456789abcdef0123456789abcdef01234567", "STATUS:0"),
             (
                 "CnLaw.Generated.Administrative.S026.NormVerify\nCnLaw.Generated.Social.S027.NormVerify\n",
                 "0",
-                "LAKE:build CnLawNormVerify CnLaw.Generated.Administrative.S026.NormVerify CnLaw.Generated.Social.S027.NormVerify",
+                "LIVE:scripts/build_norm_verify.py --check --base 0123456789abcdef0123456789abcdef01234567 --build CnLawNormVerify CnLaw.Generated.Administrative.S026.NormVerify CnLaw.Generated.Social.S027.NormVerify",
                 "STATUS:0",
             ),
             (
                 "CnLaw.Generated.NormVerify",
                 "0",
-                "LAKE:build CnLaw.Generated.NormVerify CnLawNormVerify",
+                "LIVE:scripts/build_norm_verify.py --check --base 0123456789abcdef0123456789abcdef01234567",
                 "STATUS:0",
             ),
             ("", "3", None, "STATUS:3"),
@@ -112,9 +112,43 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             lines = proc.stdout.strip().splitlines()
             self.assertIn(expected_status, lines)
             if expected_lake is None:
-                self.assertFalse(any(line.startswith("LAKE:") for line in lines))
+                self.assertFalse(any(line.startswith(("LAKE:", "LIVE:")) for line in lines))
             else:
                 self.assertIn(expected_lake, lines)
+
+    def test_optional_core_seed_failure_keeps_existing_cache_and_required_gate(self) -> None:
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        seed=ci.split("      - name: Stock Lake verify and seed complete partition artifacts\n",1)[1].split("\n      # Exact pinned",1)[0]
+        self.assertIn("continue-on-error: true",seed)
+        self.assertIn("if: steps.partition-fetch.outcome == 'success'",seed)
+        script=textwrap.dedent(seed.split("        run: |\n",1)[1])
+        self.assertIn("--optional-core-seed",script)
+        self.assertIn('echo "seeded=true" >> "$GITHUB_OUTPUT"',script)
+        # The actual step shell must not emit seeded=true for a rejected
+        # optional seed. The original cache restore and ordinary gates follow.
+        bash=_find_native_bash()
+        if bash:
+            with tempfile.TemporaryDirectory() as td:
+                output=Path(td)/"github-output"
+                for rc in (0,1):
+                    output.write_text("",encoding="utf8")
+                    proc=subprocess.run([bash,"-c",f"python3() {{ return {rc}; }}\n"+script],
+                        env={**os.environ,"GITHUB_OUTPUT":_posix_path(output),"RUNNER_TEMP":_posix_path(Path(td))},
+                        capture_output=True,text=True,check=False)
+                    self.assertEqual(proc.returncode,rc,proc.stderr)
+                    self.assertEqual(output.read_text(encoding="utf8"),"seeded=true\n" if rc==0 else "")
+        for title in ("Restore core package artifact snapshot","Verify and seed pinned dependency artifacts",
+                      "Cache Lake build artifacts"):
+            step=ci.split(f"      - name: {title}\n",1)[1].split("\n      - name:",1)[0]
+            self.assertIn("steps.partition-seed.outputs.seeded != 'true'",step)
+        for title in ("Core proofs, PR gates and regression shards 0 and 2",
+                      "Verify independent-layer coverage, Pairing build & axiom audit (core layer)"):
+            step=ci.split(f"      - name: {title}\n",1)[1].split("\n      - name:",1)[0]
+            self.assertIn("steps.changes.outputs.docs_only != 'true'",step)
+            self.assertNotIn("partition-seed.outputs",step)
+        final=ci.split("      - name: Require reviewed real partition seed result\n",1)[1].split("\n  verify-national:",1)[0]
+        self.assertIn('SEED_OUTCOME: ${{ steps.partition-seed.outcome }}',final)
+        self.assertIn('test "$SEED_OUTCOME" = success',final)
 
     def test_sync_status_workflow_lake_cache_and_zero_lean_push_safety(self) -> None:
         wf = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
@@ -142,12 +176,8 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             "python3 scripts/build_norm_verify.py --report --conclusions-output reports/norm_verify_article_conclusions.json"
         )
         idx_full_check = refresh_step.find("python3 scripts/build_norm_verify.py --check")
-        self.assertGreater(idx_full_gen, 0)
-        self.assertGreater(
-            idx_conclusions,
-            idx_full_gen,
-            "Full NormVerify generation must precede conclusions refresh so inputFingerprint stays idempotent",
-        )
+        self.assertEqual(idx_full_gen, -1, "No persistent generation before the temporary check")
+        self.assertGreater(idx_conclusions, 0)
         self.assertGreater(idx_full_check, idx_conclusions)
 
         regen_step = wf[idx_regen : wf.find("- name: Enforce strict auto-sync file allowlist and stage changes")]
@@ -292,7 +322,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             "--print-affected-generated",
             "--sync-aggregate",
             "lawFingerprints",
-            "CnLaw/Kernel/LegalModel/Builders.lean",
+            "CnLaw/Kernel/Interpretation/Builders.lean",
             "penalty",
             "effect",
             "normverify_triage.py",
@@ -319,7 +349,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             "--fetch-pinned",
             "semantic_mutation_check.py",
             "data/semantic_coverage/",
-            "CnLaw/Kernel/LegalModel/Builders.lean",
+            "CnLaw/Kernel/Interpretation/Builders.lean",
             "normverify_triage.py",
             "normverify_scaffold.py diagnose --law-id <cn_XX_YYY> --articles <n...> --file",
             "normverify_fast.py",
@@ -332,8 +362,10 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             "--print-affected-generated",
         ):
             self.assertIn(skill_token, combined_skill, f"Missing {skill_token!r} in lean-cn-law-formalize skill")
-        for script_name in sorted(set(re.findall(r"\b([a-z0-9_]+\.py)\b", combined_skill))):
-            candidates = (
+        for script_name in sorted(set(re.findall(r"\b(?:[a-zA-Z0-9_.-]+/)*[a-z0-9_]+\.py\b", combined_skill))):
+            # Explicit repository-relative paths are checked at their actual
+            # location, including corpus utilities; bare names use the script roots.
+            candidates = (ROOT / script_name,) if "/" in script_name else (
                 ROOT / "scripts" / script_name,
                 ROOT / "scripts" / "verification" / script_name,
                 ROOT / "scripts" / "tests" / script_name,
@@ -587,6 +619,8 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
 
                 # 11. Explicit empty / whitespace-only paths fail non-zero and never fall through.
                 for bad_argv in (
+                    ["--carry-forward-conclusions", str(cand), "--build", "CnLawNormVerify"],
+                    ["--conclusions-fresh", str(cand), "--build", "CnLawNormVerify"],
                     ["--carry-forward-conclusions", ""],
                     ["--carry-forward-conclusions", "   "],
                     ["--carry-forward-conclusions", "", "--sync-aggregate"],
@@ -615,13 +649,14 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
                 # 12. Default generation path without --carry-forward-conclusions remains unchanged.
                 with (
                     patch.object(build_norm_verify, "load_registrations", return_value=[]) as mock_load,
-                    patch.object(build_norm_verify, "render", return_value={}) as mock_render,
+                    patch.object(build_norm_verify, "build_temporary") as mock_build,
                     patch.object(build_norm_verify, "check_or_write_outputs") as mock_write,
                 ):
                     build_norm_verify.main([])
                 mock_load.assert_called_once_with(None)
-                mock_render.assert_called_once_with([])
-                mock_write.assert_called_once_with({}, check=False, prune=False, base=None)
+                mock_build.assert_called_once_with([], ["CnLaw.Generated.NormVerify", "CnLawNormVerify"])
+                mock_write.assert_not_called()
+                self.assertEqual(target.read_bytes(), base_text.encode("utf-8"))
 
             # 13. Subprocess CLI check for explicit empty path standalone and with --sync-aggregate.
             for cli_args in (
@@ -806,14 +841,17 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             git_run(work, "checkout", "-qb", "main")
 
             # Seed real build_norm_verify.py entrypoint + implementation into history.
-            (work / "scripts/generation").mkdir(parents=True, exist_ok=True)
-            shutil.copy2(ROOT / "scripts/build_norm_verify.py", work / "scripts/build_norm_verify.py")
-            shutil.copy2(
-                ROOT / "scripts/generation/build_norm_verify.py",
-                work / "scripts/generation/build_norm_verify.py",
+            driver_files = (
+                "scripts/build_norm_verify.py",
+                "scripts/generation/build_norm_verify.py",
+                "scripts/verification/norm_verify_generation.py",
+                "scripts/lean_module_path.py",
             )
+            for name in driver_files:
+                (work / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / name, work / name)
             (work / "reports").mkdir(parents=True, exist_ok=True)
-            git_run(work, "add", "--", "scripts/build_norm_verify.py", "scripts/generation/build_norm_verify.py")
+            git_run(work, "add", "--", *driver_files)
             git_run(work, "commit", "-qm", "seed-generator")
 
             # 25 prior commits on main so depth=20 is genuinely shallow.
@@ -1333,10 +1371,16 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             subprocess.run(["git", "clone", "-q", origin.as_uri(), str(work)], check=True)
             git_run(work, "checkout", "-qb", "main")
             (work / "scripts/generation").mkdir(parents=True, exist_ok=True)
-            shutil.copy2(ROOT / "scripts/build_norm_verify.py", work / "scripts/build_norm_verify.py")
-            shutil.copy2(ROOT / "scripts/generation/build_norm_verify.py", work / "scripts/generation/build_norm_verify.py")
+            # Seed the real current entrypoint and its imported implementation,
+            # rather than a compatibility forwarder without its target module.
+            files = ("scripts/build_norm_verify.py", "scripts/generation/build_norm_verify.py",
+                     "scripts/verification/__init__.py", "scripts/verification/norm_verify_generation.py",
+                     "scripts/lean_module_path.py")
+            for name in files:
+                (work / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / name, work / name)
             (work / "reports").mkdir(parents=True, exist_ok=True)
-            git_run(work, "add", "--", "scripts/build_norm_verify.py", "scripts/generation/build_norm_verify.py")
+            git_run(work, "add", "--", *files)
             git_run(work, "commit", "-qm", "seed")
             rev_old = git_run(work, "rev-parse", "HEAD")
 

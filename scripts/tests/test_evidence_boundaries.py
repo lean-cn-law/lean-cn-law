@@ -14,7 +14,8 @@ class EvidenceBoundaryTests(unittest.TestCase):
         paths: dict[str, Path] = {}
         for topic in TOPICS:
             with self.subTest(topic=topic):
-                path = Path("tests/semantics") / f"{topic}Evidence.lean"
+                path = (Path("CnLaw/Semantics/Constitution/Tests/Semantics/ResidentsEvidence.lean")
+                        if topic == "Residents" else Path("tests/semantics") / f"{topic}Evidence.lean")
                 paths[topic] = path
                 lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
                 imports = [line.removeprefix("import ") for line in lines

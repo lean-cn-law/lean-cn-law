@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers
 import CnLaw.Semantics.Shared.PublicAffairs
 import CnLaw.Semantics.Shared.ActionManners

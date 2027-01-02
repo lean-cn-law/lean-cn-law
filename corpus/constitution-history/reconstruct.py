@@ -1,4 +1,4 @@
-"""Replay the five intermediate working texts. Source snapshots are pinned in sources.json."""
+"""Replay the five intermediate working texts."""
 import hashlib
 import json
 import re
@@ -6,13 +6,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DATES = {1979: 19790701, 1980: 19800910, 1988: 19880412, 1993: 19930329, 1999: 19990315}
-SOURCES = {r["file"]: r for r in json.loads((ROOT / "sources.json").read_text())}
+SOURCES = {Path(r["local_file"]).name: r for r in
+           json.loads((ROOT.parent / "manifest.json").read_text(encoding="utf-8"))["archived_texts"]
+           if Path(r["local_file"]).parent.as_posix() == "corpus/constitution-history"}
 
 
 def source(kind, year):
     key = f"{kind}-{year}.txt"
     data = (ROOT / key).read_bytes()
-    assert hashlib.sha256(data).hexdigest() == SOURCES[key]["body_sha256"], key
+    assert hashlib.sha256(data).hexdigest() == SOURCES[key]["sha256"], key
     return data.decode()
 
 
@@ -92,14 +94,109 @@ def editions():
     return texts
 
 
+_NUMBER_CHARACTERS = "〇零一二三四五六七八九十百"
+
+
+def article_number(n):
+    """The numbered headings in the archived texts, not a renumbering map."""
+    if not 1 <= n <= 999:
+        raise ValueError("article number must be between 1 and 999")
+    digits = "零一二三四五六七八九"
+    if n >= 100:
+        head, rest = divmod(n, 100)
+        return digits[head] + "百" + (
+            ("零" if rest < 10 else "一" if rest < 20 else "") + article_number(rest)
+            if rest else ""
+        )
+    if n >= 10:
+        head, rest = divmod(n, 10)
+        return (digits[head] if head > 1 else "") + "十" + (digits[rest] if rest else "")
+    return digits[n]
+
+
+def numbered_articles(text):
+    """Enumerate the contiguous numbered body in this pinned edition."""
+    headings = re.findall(rf"^第([{_NUMBER_CHARACTERS}]+)条", text, re.M)
+    if not headings:
+        raise ValueError("pinned Constitution archive has no numbered articles")
+    for number, heading in enumerate(headings, 1):
+        if heading != article_number(number):
+            raise ValueError(f"pinned Constitution archive: unexpected heading at article {number}")
+    return range(1, len(headings) + 1)
+
+
+def article_paragraphs(text, n):
+    number = article_number(n)
+    start = re.search(rf"^第{number}条[^\S\r\n]*", text, re.M)
+    if not start:
+        return None
+    body = text[start.end():]
+    end = re.search(rf"^第[{_NUMBER_CHARACTERS}]+[条章节]", body, re.M)
+    if end:
+        body = body[:end.start()]
+    return [line.strip() for line in body.splitlines() if line.strip()]
+
+
+def article_location(text, n):
+    """Find the chapter and section of this address in this edition's body."""
+    number = article_number(n)
+    chapter = section = None
+    for heading in re.finditer(
+        rf"^第([{_NUMBER_CHARACTERS}]+)([章节条])([^\r\n]*)", text, re.M
+    ):
+        label = heading[0].strip()
+        if heading[2] == "章":
+            chapter, section = label, None
+        elif heading[2] == "节":
+            section = label
+        elif heading[1] == number:
+            return {"chapter": chapter, "section": section}
+    return None
+
+
+def article_evidence(n, selected_years=(1982, 1988, 1993, 1999, 2004, 2018)):
+    """Read fixed files or replay the pinned inputs. Do not infer continuity."""
+    reconstructed = editions()
+    chains = {
+        1979: ("edition-1978", "amendment-1979"),
+        1980: ("edition-1978", "amendment-1979", "amendment-1980"),
+        1988: ("edition-1982", "amendment-1988"),
+        1993: ("edition-1982", "amendment-1988", "amendment-1993"),
+        1999: ("edition-1982", "amendment-1988", "amendment-1993", "amendment-1999"),
+    }
+    rows = []
+    for year in selected_years:
+        text = reconstructed[year] if year in reconstructed else source("edition", year)
+        evidence = chains.get(year, (f"edition-{year}",))
+        rows.append({
+            "edition": SOURCES[f"{evidence[-1]}.txt"]["edition"],
+            "kind": "reconstructed" if year in reconstructed else "fixed",
+            "location": article_location(text, n),
+            "paragraphs": article_paragraphs(text, n),
+            "sources": [
+                {key: row[key] for key in ("edition", "source_url", "sha256")}
+                for entry in evidence for row in [SOURCES[f"{entry}.txt"]]
+            ],
+        })
+    return {"article": n, "addressOnly": True, "editions": rows}
+
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--year", type=int, choices=DATES)
+    parser.add_argument("--year", type=int, choices=sorted(EDITION_DATES))
+    parser.add_argument("--article", type=int, help="read a numbered article across editions as JSON")
     args = parser.parse_args()
+    if args.article is not None:
+        try:
+            result = article_evidence(args.article, (args.year,)) if args.year else article_evidence(args.article)
+        except ValueError as error:
+            parser.error(str(error))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        raise SystemExit(0)
     texts = editions()
     if args.year:
-        print(texts[args.year], end="")
+        print(texts[args.year] if args.year in texts else source("edition", args.year), end="")
     else:
         for year, text in texts.items():
             print(DATES[year], hashlib.sha256(text.encode()).hexdigest())

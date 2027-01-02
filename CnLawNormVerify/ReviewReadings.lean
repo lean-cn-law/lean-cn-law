@@ -1,5 +1,5 @@
 import Lean
-import CnLaw.Kernel.LegalModel
+import CnLaw.Kernel.Interpretation.Model
 
 /-!
 Optional IO extraction for review_bindings.py. Not imported by the library root.

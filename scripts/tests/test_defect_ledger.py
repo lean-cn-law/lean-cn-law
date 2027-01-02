@@ -468,7 +468,18 @@ end Two
         self.assertEqual(s["raw_channel_counts"]["national_z3_300"], 36)
         self.assertEqual(s["z3_300_proved_raw"], 36)
         self.assertEqual(s["raw_channel_counts"]["national_static_300"], 137)
-        self.assertEqual(s["raw_channel_counts"]["core_deep_audit"], 23)
+        # This channel is a live mechanical audit, unlike the fixed historical
+        # Part A/B and Z3 snapshots. Check exact source IDs and cardinality,
+        # not a frozen count that silently excludes new reviewed candidates.
+        raw_faults = json.loads((ROOT / "results" / "faults.json").read_text(encoding="utf-8"))
+        core_rows = raw_faults if isinstance(raw_faults, list) else raw_faults["faults"]
+        core_ids = [str(row["id"]).strip() for row in core_rows]
+        ledger_core_ids = [sid["id"] for entry in self.items for sid in entry["source_ids"]
+                           if sid["channel"] == "core_deep_audit"]
+        self.assertTrue(core_ids)
+        self.assertEqual(len(core_ids), len(set(core_ids)))
+        self.assertEqual(s["raw_channel_counts"]["core_deep_audit"], len(core_ids))
+        self.assertCountEqual(ledger_core_ids, core_ids)
         self.assertEqual(s["raw_channel_counts"]["admin_regs_z3"], 95)
         self.assertEqual(s["admin_regs_z3_proved_raw"], 95)
         self.assertEqual(s["raw_channel_counts"]["ji_static_audit"], 80)

@@ -5,6 +5,7 @@ import json
 import os
 import re
 import stat
+import subprocess
 from pathlib import Path, PurePosixPath
 
 from parsers import is_china_law_article_filename
@@ -139,3 +140,89 @@ def read_verified_corpus(root: Path, entry: dict) -> dict[str, bytes]:
             verified[source] = data
     _require_digest(relative_path, expected, article_directory_digest(pins))
     return verified
+
+
+def registered_archived_texts(manifest: dict) -> list[dict]:
+    """Validate the archive registrations formerly checked by the Lean pin generator."""
+    entries = manifest.get("archived_texts", [])
+    seen = set()
+    for entry in entries:
+        locator = _relative_path(entry["local_file"], "local_file")
+        if locator.parts[0] != "corpus" or len(locator.parts) < 2 or locator in seen:
+            raise ValueError(f"Invalid or duplicate archived text: {locator}")
+        digest = entry.get("sha256")
+        if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+            raise ValueError(f"{locator}: expected a lowercase SHA-256 digest")
+        seen.add(locator)
+    return entries
+
+
+def verify_corpus_inventory(root: Path, manifest: dict) -> None:
+    tracked = set(subprocess.check_output(
+        ["git", "ls-files", "-z", "--", "corpus"], cwd=root, encoding="utf-8"
+    ).split("\0")) - {"", "corpus/manifest.json"}
+    from corpus_manifest import iter_manifest_shards
+
+    registered = set(manifest.get("support_files", []))
+    registered.add("corpus/manifest.d/README.md")
+    if (root / "corpus/national").exists():
+        from onboard_national_source import national_manifests
+        from norm_verify_registrations import _extract_dedicated_manifest_rows
+
+        for _, path in national_manifests(root):
+            registered.add(path.relative_to(root).as_posix())
+            rows = _extract_dedicated_manifest_rows(json.loads(path.read_text(encoding="utf-8")), path)
+            for row in rows:
+                base = path.parent / row["file"]
+                if row.get("format") == "per_article_dir":
+                    registered.update((base / name).relative_to(root).as_posix() for name in row["files_sha256"])
+                else:
+                    registered.add(base.relative_to(root).as_posix())
+    registered.update(path.relative_to(root).as_posix() for path, _, _ in iter_manifest_shards(root))
+    for section in ("corpora", "historical_editions", "archived_texts"):
+        for row in manifest.get(section, []):
+            if row.get("format") == "per_article_dir":
+                registered.update(f"{row['local_file']}/{path}" for path in row["files_sha256"])
+            else:
+                registered.add(row["local_file"])
+    if unregistered := sorted(tracked - registered):
+        raise ValueError("Files under corpus/ missing from manifest.json: " + ", ".join(unregistered))
+
+
+def load_law_identity_links(root: Path) -> list[dict]:
+    """Read the consolidated catalogue, with a legacy path only for old archives."""
+    manifest = root / "corpus/manifest.json"
+    if manifest.is_file():
+        catalog = json.loads(manifest.read_text(encoding="utf-8")).get("statute_catalog")
+        if catalog is not None:
+            return catalog.get("law_identity_links", [])
+    legacy = root / "corpus/catalog/sources.json"
+    return json.loads(legacy.read_text(encoding="utf-8")).get("law_identity_links", []) if legacy.is_file() else []
+
+
+def read_registered_complete_archive(root: Path, source: dict) -> tuple[dict, bytes]:
+    """Return the unique, checksum-verified consolidated text of this law edition."""
+    locator = _relative_path(source.get("complete_text"), "complete_text")
+    if len(locator.parts) < 2 or locator.parts[0] != "corpus":
+        raise ValueError(f"Complete text must be under corpus/: {locator}")
+    key = locator.as_posix()
+    manifest = json.loads((root / "corpus/manifest.json").read_text(encoding="utf-8"))
+    rows = [row for row in manifest.get("archived_texts", []) if row.get("local_file") == key]
+    if len(rows) != 1:
+        raise ValueError(f"Missing or ambiguous archived complete text: {key}")
+    row = rows[0]
+    if (row.get("law_id"), row.get("edition"), row.get("kind")) != (
+        source["law"], source["edition"], "consolidated_edition"
+    ):
+        raise ValueError(f"Complete source does not attest the registered law edition: {key}")
+    return row, read_verified_corpus(root, row)[key]
+
+
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[1]
+    from corpus_manifest import load_corpus_manifest
+
+    manifest = load_corpus_manifest(root)
+    verify_corpus_inventory(root, manifest)
+    for entry in registered_archived_texts(manifest):
+        read_verified_corpus(root, entry)

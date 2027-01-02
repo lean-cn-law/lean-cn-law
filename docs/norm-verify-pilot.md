@@ -117,7 +117,7 @@ Art. 89(7–12): `lake build CnLaw.Generated.NormVerify` checks the six 2018 sou
 
 ## 生成式核验入口
 
-`scripts/norm_verify_registrations.json` 显式登记模型回归函数及其真实数据参数。调用装配由 `scripts/build_norm_verify.py` 按法律归属生成到各部门 NormVerify 模块，`CnLaw/Generated/NormVerify.lean` 只汇集导入；原先仍需针对实际 Norm 常量完成的人工核验定理和试验集中在 `scripts/norm_verify_witnesses.lean`，保留独立的已审核含义和证明。普通模型无需为生成入口写新的手工模块。更新命令为 `python3 scripts/build_norm_verify.py`，`python3 scripts/build_norm_verify.py --check` 检验可重复性，`lake build CnLaw.Generated.NormVerify` 执行全部核验。advisory 脚本检查生成结果，默认生产入口及必需 CI 维持原边界。
+`scripts/norm_verify_registrations.json` 显式登记模型回归函数及其真实数据参数。调用装配由 `scripts/build_norm_verify.py` 按法律归属生成到各部门 NormVerify 模块，`CnLaw/Generated/NormVerify.lean` 只汇集导入；宪法七组涉及版次选择的见证在 `CnLaw/Semantics/Constitution/Tests/Norm/NormWitnesses.lean`，其余仍在 `scripts/norm_verify_witnesses.lean`。前者可独立编译，三个法源缩写须与登记的模型来源一致。普通模型无需为生成入口写新的手工模块。更新命令为 `python3 scripts/build_norm_verify.py`，`python3 scripts/build_norm_verify.py --check` 检验可重复性，`lake build CnLaw.Generated.NormVerify` 执行全部核验。advisory 脚本检查生成结果，默认生产入口及必需 CI 维持原边界。
 
 生成核验叶模块的归属：
 
@@ -177,9 +177,9 @@ def standingCommitteeScope : CnLaw.LegalModel.ScopeBinding Level where
 
 本批第二阶段：九项新增发现式审查调用与原两项合计11组、113项独立执行全部通过。第67(9)项提名/决定人选9项、第59条开放用语6项（另有模型反向等价证明，常量真/假均实际变异失败）、第90(2)条与2023年立法法91(1)重合规章权限15项、第60条通常选举截止日期10项。跨法绑定声明主法源及配套法源，按两份确切版本快照选择已有下游生成叶，不制造循环；两法各自主体范围不等同。删配套法源会令既有审查调用消失并被基线检出。期限定点以真实2018输入及合成日历日期区分月、日、触发、工作日缺证；不推广至未核定的工作日规则。`@[legal_source]` 从编译环境发现12个明确来源声明；新增只有法源而无绑定的变异报告待核验，纯辅助函数不冒充未通过的法律模型，未标记的25个候选模块仍为未分类而非覆盖率分母。表中其他未迁移、历史Norm缺口及全库登记清理仍待处理，不能据此宣称七类全面覆盖。
 
-法源类型归位：`CnLaw/Kernel/LawSource.lean`（`CnLaw.LawSource`）提供 `LawIdentity`、`Provision`、`SourceText`，唯一直接依赖 `CnLaw.Kernel.Basic`；模型和迁移适配类型归入纯 `CnLaw/Kernel/LegalModel.lean`，不加载 Norm。作者只导入该纯组件，需标记时导入 `CnLaw.Kernel.LegalModel.Attributes`（只提供声明属性）。具体抽取类型、快照、来源查找、比较与诊断仍在 `CnLawNormVerify`；普通 Semantics 无需依赖它。此次所有现有类型调用与审查证明均同步迁移，不保留旧类型兼容入口。
+法源类型归位：`CnLaw/Kernel/Source/LawSource.lean`（`CnLaw.LawSource`）提供 `LawIdentity`、`Provision`、`SourceText`，唯一直接依赖 `CnLaw.Kernel.Basic`；模型和迁移适配类型归入纯 `CnLaw/Kernel/Interpretation/Model.lean`，不加载 Norm。作者只导入该纯组件，需标记时导入 `CnLaw.Kernel.LegalModel.Attributes`（只提供声明属性）。具体抽取类型、快照、来源查找、比较与诊断仍在 `CnLawNormVerify`；普通 Semantics 无需依赖它。此次所有现有类型调用与审查证明均同步迁移，不保留旧类型兼容入口。
 
-属性模块 `CnLaw/Kernel/LegalModel/Attributes.lean` 仅注册 Lean 元数据属性，直接依赖纯 Kernel 法源和 Lean 前端；它不是正式法律模型或核验算法。正式定理清单对该唯一元属性模块认识 `initialize`，同时检查它不产生任何定理或公理（包括私有或生成声明）；仍审计全部普通模型。其他模块的命令白名单与公理审计不变。
+属性模块 `CnLaw/Kernel/Metadata/Declarations.lean` 仅注册 Lean 元数据属性，直接依赖纯 Kernel 法源和 Lean 前端；它不是正式法律模型或核验算法。正式定理清单对该唯一元属性模块认识 `initialize`，同时检查它不产生任何定理或公理（包括私有或生成声明）；仍审计全部普通模型。其他模块的命令白名单与公理审计不变。
 
 登记状态与属性：所有作者标记统一改为 `@[law_binding]`（无旧属性别名）。`LawIdentity` 明确区分 `.registered id` 和 `.pending customKey officialTitle`；后者仍携带版别、条款及原文，即使临时键恰等于正式 ID，也只能报告待登记。全国骨架索引的正式法名精确匹配提示候选和 Norm 模块文件是否存在，明确不确认候选的版别/条款或法律含义；确认后由作者显式改为 `.registered`。已登记但无 Norm 模块、版本未复核、缺审核回归分别报告，不能相互替代。`python3 scripts/build_norm_verify.py --report` 重用仓库普通模型清单进行全库属性发现，不生成或更改文件。PR CI 以 `continue-on-error` 输出建议性报告，不引入合并门槛；实际对照仍须独立运行 `lake build CnLaw.Generated.NormVerify`。
 
@@ -268,7 +268,7 @@ def standingCommitteeScope : CnLaw.LegalModel.ScopeBinding Level where
 
 最后25项既有绑定分布在 Personnel、ListedPowers、CommitteeWork、DeputyMandate、DeputyProtection、LegislativePowers、MotionsAndQuestions、SupervisionCommissions 八个专题。将其关联到具体款项、解释范围与原有计算值；不改变实际计算函数。原来的148项降为147项是第7批将第89条第15项的重复范围/批准行为绑定归并为同一联合模型，并非漏掉一项法律判断。当前147/147项绑定有结构完整解释，132/132项标记法律判断及75/75种标记表示类型有解释关联。115项直接 LegalModel；32项既有已解释绑定仍使用迁移包装，未声称旧包装已全部撤除。自动发现的25组283项独立回归已通过；99项待审核、23项待来源/版本，均非一致结论。具体解释的权威、适用及竞争读法仍由证据解决。
 
-七类对照的可定位入口（均在 `scripts/norm_verify_witnesses.lean`，由 `lake build CnLaw.Generated.NormVerify CnLawNormVerify` 执行）：
+七类对照的可定位入口（分见 `scripts/norm_verify_witnesses.lean` 与 `CnLaw/Semantics/Constitution/Tests/Norm/NormWitnesses.lean`，由 `lake build CnLaw.Generated.NormVerify CnLawNormVerify` 执行）：
 
 | 类别 | 真实 Norm 输入 | 合成改动或独立负控 | 历史/缺证限制 |
 |---|---|---|---|

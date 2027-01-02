@@ -31,33 +31,33 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import corpus_checksums  # noqa: E402
+from legacy_import_baseline import ENV as LEGACY_BASELINE_ENV, decode_context, lean_argument
 from generation import build_norm_verify  # noqa: E402
 from parsers import (  # noqa: E402
     ARTICLE_LABEL_RE,
     DOTTED,
-    ITEM_RE,
     Article,
     ArticleId,
     article_parts,
+    addressed_items,
     child_paths,
     lean_article_id,
     parse_article_identity,
     parse_china_law_dir,
-    parse_cn_numeral,
     parse_single_markdown,
 )
+from lean_module_path import module_name_for_path, source_path_for_module, valid_module_name  # noqa: E402
 import semantic_coverage  # noqa: E402
 import statute_catalog  # noqa: E402
 from verification import check_semantics_conformance  # noqa: E402
 
 LAW_ID_RE = re.compile(r"\bcn_\d{2}_\d{3}\b")
-IMPORT_RE = re.compile(r"^import\s+([A-Za-z_][A-Za-z0-9_.]*)", re.MULTILINE)
 QUOTED_STR_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 PART_MOD_RE = re.compile(r"^CnLawNational\.[SN]\.[A-Za-z0-9_.]+\.Part\d{3}$")
 LEGAL_ORG_OWNER_RE = re.compile(r"\blegal_organization(?:_distinction)?\b")
 LEGAL_EDITION_OWNER_RE = re.compile(r"\blegal_edition_family\b")
 INT_LITERAL_RE = re.compile(r"\b([1-9][0-9]*)\b")
-DOTTED_LITERAL_RE = re.compile(r"\b([1-9][0-9]*\.[0-9]+)\b")
+DOTTED_LITERAL_RE = re.compile(r"\b([1-9][0-9]*\.[0-9]+[A-Za-z]*)\b")
 VALIDITY_SYMBOL_RE = re.compile(
     r"\b(?:ValidityEvents|EditionHistory)\.([A-Za-z_][A-Za-z0-9_']*)\b"
 )
@@ -94,14 +94,12 @@ def normalize_module_name(value: str, root: Path = ROOT) -> str:
             rel = resolved.relative_to(root_resolved)
         else:
             rel = Path(cleaned.replace("\\", "/"))
-        if rel.suffix == ".lean":
-            rel = rel.with_suffix("")
-        cleaned = ".".join(rel.parts)
+        cleaned = module_name_for_path(rel if rel.suffix else rel.with_suffix(".lean"))
     if not cleaned.startswith("CnLaw.Semantics."):
         raise ValueError(f"Target module must belong to CnLaw.Semantics.*: {cleaned}")
-    if not all(part.isidentifier() for part in cleaned.split(".")):
+    if not valid_module_name(cleaned):
         raise ValueError(f"Invalid Lean module identifier: {cleaned}")
-    lean_file = root.joinpath(*cleaned.split(".")).with_suffix(".lean")
+    lean_file = root / source_path_for_module(cleaned)
     if not lean_file.is_file():
         raise ValueError(f"Target Lean file does not exist: {lean_file}")
     return cleaned
@@ -167,10 +165,7 @@ def _load_manifest_data(root: Path = ROOT) -> dict:
 
 
 def _load_identity_links(root: Path = ROOT) -> list[dict]:
-    catalog_sources = root / "corpus/catalog/sources.json"
-    if not catalog_sources.is_file():
-        return []
-    return json.loads(catalog_sources.read_text(encoding="utf-8")).get("law_identity_links", [])
+    return corpus_checksums.load_law_identity_links(root)
 
 
 def _attach_verified_law_aliases(
@@ -271,7 +266,7 @@ def _merge_registration_shards(
         if meta is not None and not is_historical:
             s_mod = meta["module"]
             n_mod = s_mod.replace("CnLawNational.S.", "CnLawNational.N.", 1)
-            if not root.joinpath(*n_mod.split(".")).with_suffix(".lean").is_file():
+            if not (root / source_path_for_module(n_mod)).is_file():
                 raise ValueError(f"Missing national Norm module {n_mod} for shard {shard_path}")
             serial_mod = s_mod.rsplit(".", 1)[-1]
             default_owner = existing_law_owners.get(
@@ -367,7 +362,7 @@ def _autodiscover_manifest_sources(
             continue
         s_mod = meta["module"]
         n_mod = s_mod.replace("CnLawNational.S.", "CnLawNational.N.", 1)
-        if not root.joinpath(*n_mod.split(".")).with_suffix(".lean").is_file():
+        if not (root / source_path_for_module(n_mod)).is_file():
             continue
 
         shard_source = root / "corpus/national" / law_id / "source.json"
@@ -491,7 +486,7 @@ def load_fast_registrations(
         for key in ("items", "statute", "fingerprint"):
             decl = build_norm_verify.lean_name(source[key])
             mod = decl.rsplit(".", 1)[0]
-            if not mod.startswith("CnLawNational.") or not root.joinpath(*mod.split(".")).with_suffix(".lean").is_file():
+            if not mod.startswith("CnLawNational.") or not (root / source_path_for_module(mod)).is_file():
                 raise ValueError(f"Missing national source module: {mod}")
         if not re.fullmatch(r"[0-9a-f]{64}", source["sha256"]) or not source["law"] or not source["edition"] or not source["effective"]:
             raise ValueError(f"Incomplete source identity: {name}")
@@ -646,6 +641,13 @@ def verified_complete_articles(
         except ValueError:
             return []
 
+    if isinstance(text, str):
+        _, raw = corpus_checksums.read_registered_complete_archive(root, source)
+        parsed = parse_single_markdown(source["law"], root / text, text, source_bytes=raw)
+        if meta is not None:
+            _verify_live_completeness(parsed, source, meta, root)
+        return parsed
+
     if not isinstance(text, dict) or not isinstance(text.get("manifest"), str):
         raise ValueError(f"Invalid complete_text registration on {source.get('law')}")
     try:
@@ -793,6 +795,13 @@ def verified_complete_articles(
     return parsed
 
 
+def _articles_for_bases(articles: list[Article], candidate_bases: set[int | str] | None) -> list[Article]:
+    """Unknown coverage is unpruned; an explicit empty set selects no articles."""
+    if candidate_bases is None:
+        return articles
+    return [article for article in articles if _article_base_tag(article.article_no) in candidate_bases]
+
+
 def complete_source_rows_for_articles(
     source: dict,
     articles: list[Article],
@@ -801,9 +810,7 @@ def complete_source_rows_for_articles(
     """Render Lean `CompleteSourceEvidence` tuples, optionally scoped to candidate article numbers."""
     q = lambda x: json.dumps(x, ensure_ascii=False)
     result: list[str] = []
-    for article in articles:
-        if candidate_bases is not None and _article_base_tag(article.article_no) not in candidate_bases:
-            continue
+    for article in _articles_for_bases(articles, candidate_bases):
         article_id = "ArticleId.body" if article.article_no == 0 else lean_article_id(article.article_no)
         paragraphs = "[" + ", ".join(q(str(p.para_no)) for p in article.paragraphs) + "]"
         children = json.dumps(child_paths(article))
@@ -818,11 +825,8 @@ def complete_source_rows_for_articles(
         add("0", article.full_text)
         for para in article.paragraphs:
             add(str(para.para_no), "\n".join([para.text, *para.items]))
-            for item in para.items:
-                label = ITEM_RE.match(item)
-                if label:
-                    n = parse_cn_numeral(label.group(1) or label.group(2))
-                    add(f"{para.para_no}.{n}", item)
+        for path, item in addressed_items(article):
+            add(".".join(map(str, path)), item)
     return result
 
 
@@ -858,7 +862,7 @@ def _scan_semantics_lean_files(semantics_dir: Path, root: Path) -> dict[str, tup
                 elif entry.is_file(follow_symlinks=False) and entry.name.endswith(".lean"):
                     p = Path(entry.path)
                     st = entry.stat(follow_symlinks=False)
-                    mod = ".".join(p.relative_to(root).with_suffix("").parts)
+                    mod = module_name_for_path(p.relative_to(root))
                     found[mod] = (p, st.st_mtime_ns, st.st_size)
     return found
 
@@ -1056,7 +1060,7 @@ def _validate_leaf_marker_record(
 
     if marker_kind == "text_mapping":
         owners = obj.get("owners")
-        if not isinstance(owners, list) or not owners or not all(isinstance(o, str) and o.strip() for o in owners):
+        if not isinstance(owners, list) or not owners or not all(isinstance(o, str) and valid_module_name(o) for o in owners):
             return marker_kind, None, _diag(
                 "missing_or_invalid_owners",
                 "text-mapping requires a non-empty `owners` list of module names",
@@ -1091,7 +1095,7 @@ def _validate_leaf_marker_record(
             lid_hint,
         )
     owner = obj.get("owner")
-    if not isinstance(owner, str) or not owner.strip():
+    if not isinstance(owner, str) or not valid_module_name(owner):
         return marker_kind, None, _diag(
             "missing_or_invalid_owner",
             "typed-projection requires a non-empty string `owner`",
@@ -1194,7 +1198,7 @@ def _load_coverage_article_index(
                 and art is not None
                 and str(art).strip()
                 and isinstance(mod, str)
-                and mod.strip()
+                and valid_module_name(mod)
             ):
                 pair = (lid, str(art))
                 mod_to_pairs.setdefault(mod, set()).add(pair)
@@ -1228,7 +1232,7 @@ def _co_owners_from_conclusions(
     co_owners: set[str] = set()
 
     def _add_if_exists(other: str) -> None:
-        if other and other != target_mod and root.joinpath(*other.split(".")).with_suffix(".lean").is_file():
+        if isinstance(other, str) and valid_module_name(other) and other != target_mod and (root / source_path_for_module(other)).is_file():
             co_owners.add(other)
 
     # 1. conclusions.json (historical baseline)
@@ -1330,6 +1334,8 @@ def discover_module_scope(
     article_filters: set[tuple[int | str, int]] | None = None,
 ) -> dict[str, Any]:
     """Compute minimal transitive closure, relevant laws, direct edition/org owners, and article candidates."""
+    from semantic_mutation_check import direct_imports
+
     evidence_diagnostics: list[dict[str, Any]] = []
     if include_co_owners:
         co_owners = _co_owners_from_conclusions(target_mod, root, diagnostics=evidence_diagnostics)
@@ -1350,7 +1356,7 @@ def discover_module_scope(
         if mod in {"CnLaw.Generated.ValidityEvents", "CnLaw.Generated.EditionHistory"}:
             closure.add(mod)
             continue
-        path = root.joinpath(*mod.split(".")).with_suffix(".lean")
+        path = root / source_path_for_module(mod)
         if not path.is_file():
             continue
         closure.add(mod)
@@ -1358,8 +1364,8 @@ def discover_module_scope(
         closure_texts[mod] = text
         for sym in VALIDITY_SYMBOL_RE.findall(text):
             generated_symbols.add(sym)
-        for imp in IMPORT_RE.findall(text):
-            if imp.startswith("CnLaw.") and imp not in closure:
+        for imp in direct_imports(text):
+            if imp.startswith("CnLaw.") and valid_module_name(imp) and imp not in closure:
                 queue.append(imp)
 
     alias_to_laws: dict[str, set[str]] = {}
@@ -1427,7 +1433,7 @@ def discover_module_scope(
     )
     for lid in relevant_laws:
         for other in cov_law_to_mods.get(lid, set()):
-            if other != target_mod and root.joinpath(*other.split(".")).with_suffix(".lean").is_file():
+            if other != target_mod and (root / source_path_for_module(other)).is_file():
                 law_sibling_modules.add(other)
     for mod, info in owner_idx.items():
         if mod == target_mod:
@@ -1501,7 +1507,7 @@ def _overlay_dependencies(target: str, dependencies: list[str], root: Path) -> l
     from semantic_mutation_check import direct_imports
 
     def imports(module: str) -> set[str]:
-        path = root.joinpath(*module.split(".")).with_suffix(".lean")
+        path = root / source_path_for_module(module)
         if not path.is_file():
             return set()
         source = path.read_text(encoding="utf-8")
@@ -1509,7 +1515,7 @@ def _overlay_dependencies(target: str, dependencies: list[str], root: Path) -> l
             return set()
         return {name for name in direct_imports(source)
                 if name.startswith(("CnLaw.", "CnLawNational.", "CnLawNormVerify."))
-                and all(part.isidentifier() for part in name.split("."))}
+                and valid_module_name(name)}
 
     targets = (set(dependencies) | imports(target)) - {target}
     # An Editions owner can pull in its own reverse dependents. Building a
@@ -1565,7 +1571,7 @@ def prepare_worker_overlay_spine(
     standalone file inside `overlay_dir` (never mutating `.lake` through a link).
     """
     overlay_abs = Path(overlay_dir).resolve()
-    parts = target_mod.split(".")
+    parts = source_path_for_module(target_mod).with_suffix("").parts
     pkg_root = parts[0]
     base_roots = [
         Path(entry).resolve()
@@ -1606,7 +1612,7 @@ def compile_worker_overlay_module(
 ) -> subprocess.CompletedProcess[str]:
     """Compile `target_mod` directly into `<overlay_dir>/<ModPath>.olean` without touching `.lake`."""
     olean_out = prepare_worker_overlay_spine(target_mod, overlay_dir, env.get("LEAN_PATH", ""))
-    rel_src = Path(*target_mod.split(".")).with_suffix(".lean").as_posix()
+    rel_src = source_path_for_module(target_mod).as_posix()
     return subprocess.run(
         [lean_bin, "--root=.", "-o", str(olean_out), rel_src],
         cwd=root,
@@ -1630,6 +1636,7 @@ def render_combined_fast_driver(
     complete_source_defs: str = "",
     article_filters: set[tuple[int | str, int]] | None = None,
     source_root: str = ".",
+    legacy_import_baseline_lean: str = "",
 ) -> str:
     """Render ONE combined Lean driver executing Conformance + Scoped Discovery + Projections/Coverage."""
     q = lambda s: json.dumps(s, ensure_ascii=False)
@@ -1639,7 +1646,7 @@ def render_combined_fast_driver(
         "CnLawNormVerify.Discovery",
         "CnLawNormVerify.Adapter",
     ]))
-    lines = [f"import {build_norm_verify.lean_name(m)}" for m in unique_imports]
+    lines = [f"import {build_norm_verify.module_import(m)}" for m in unique_imports]
     lines.extend(["", "open Lean CnLaw CnLaw.LawSource CnLaw.LegalModel", ""])
 
     if complete_source_defs:
@@ -1649,9 +1656,11 @@ def render_combined_fast_driver(
     for idx, src in enumerate(selected_sources):
         aliases = src.get("law_aliases", [])
         alias_field = f", lawAliases := {q(aliases)}" if aliases else ""
+        item_sources = src.get("_item_sources", "")
+        item_field = f", itemSources := [\n    {item_sources}]" if item_sources else ""
         lines.extend([
             f"private def fastSnap_{idx} : CnLawNormVerify.Snapshot :=",
-            f"  {{ law := {q(src['law'])}, edition := {q(src['edition'])}, items := {src['items']}{alias_field} }}",
+            f"  {{ law := {q(src['law'])}, edition := {q(src['edition'])}, items := {src['items']}{alias_field}{item_field} }}",
             f"private def fastSnapOk_{idx} : Bool × Bool :=",
             f"  (CnLawNormVerify.snapshotMatchesSource fastSnap_{idx} {src['statute']} {q(src['effective'])},",
             f"   {src['fingerprint']} == {q(src['sha256'])})",
@@ -1695,13 +1704,17 @@ def render_combined_fast_driver(
         f"      (completeSources := {complete_sources_lean})",
         "      (newGateAdvisory := false)",
         f"      (registeredCatalog := {registered_catalog_lean})",
-        "      (antiBypassAdvisory := false)",
+        "      (antiBypassAdvisory := false)" + legacy_import_baseline_lean,
         "  catch e =>",
         '    IO.println ("CONFORMANCE_THROW " ++ (← e.toMessageData.toString))',
         "",
+        "#eval show Lean.MetaM Unit from do",
         '  IO.println "=== FAST_STAGE:DISCOVERY ==="',
         f"  let evalModules : List String := {eval_mods_lean}",
-        "  discoverNormVerifyFor evalModules",
+        "  let retained ← IO.mkRef (#[] : Array (String × Lean.Name × SourceText))",
+        "  discoverNormVerifyFor evalModules fun modName reader src =>",
+        "    retained.modify (·.push (modName, reader, src))",
+        "  let selected ← retained.get",
         "",
         '  IO.println "=== FAST_STAGE:COVERAGE ==="',
         "  for entry in fastSnapList do",
@@ -1751,7 +1764,8 @@ def render_combined_fast_driver(
         "            orgActors := orgActors.push (modName, target, decl)",
         "",
         "  let mut touchedKeys : List (String × String × ArticleId) := []",
-        "  for (modName, decl, p) in directModels do",
+        "  let addresses := directModels ++ selected.map fun (m, reader, src) => (m, reader, src.provision)",
+        "  for (modName, decl, p) in addresses do",
         "    if modName == targetModule && matchesFilter p.article then",
         "      match p.law with",
         "      | .pending key _ =>",
@@ -1786,6 +1800,9 @@ def render_combined_fast_driver(
         "    let mut claims : List CnLawNormVerify.RecordEvidence := []",
         "    let mut verifiedModels : List (String × Bool) := []",
         "    let mut verifiedIntros : List (String × Bool) := []",
+        "    for (_, _, src) in selected do",
+        "      if src.provision.article == article then",
+        "        claims := claims ++ CnLawNormVerify.quotationEvidence src snapMeta.snapshot",
         "    for (modName, modelDecl, p) in directModels do",
         "      let matchesArticle : Bool := match p.law with",
         "        | .registered lid => snapMeta.snapshot.acceptsLaw lid && p.edition == edition && p.article == article",
@@ -1970,7 +1987,15 @@ def _parse_combined_driver_output(
 
     bindings = [r for r in discovery_records if r.get("kind") in {"scope", "value"}]
     conformance_errors.extend(_check_duplicate_discovered_bindings(bindings))
+    # This inventory describes the inspected judgment-dependency path. It does
+    # not change direct ownership, mapping, independent verification or status.
+    judgment_provenance = [
+        {**{k: b[k] for k in ("module", "declaration", "law", "edition", "article", "suffix", "paragraph")},
+         **b["judgmentProvenance"]}
+        for b in bindings if "judgmentProvenance" in b
+    ]
 
+    bindings.extend(r for r in discovery_records if r.get("kind") == "realized_positions")
     mappings = build_norm_verify.text_mapping_inventory(bindings, include_terms=True)
     articles_out: list[dict] = []
     for row in raw_article_rows:
@@ -2011,7 +2036,8 @@ def _parse_combined_driver_output(
         owners = sorted({
             b["module"]
             for b in bindings
-            if b.get("directModel") and [b["law"], b["edition"], b["article"], b["suffix"]] == key
+            if (build_norm_verify.position_source(b) or b.get("retainedReader"))
+            and [b["law"], b["edition"], b["article"], b["suffix"]] == key
         })
         articles_out.append({
             "law": key[0],
@@ -2086,7 +2112,30 @@ def _parse_combined_driver_output(
         "completeArticleErrors": complete_errors,
         "articles": articles_out,
         "discoveredBindings": len(bindings),
+        "judgmentProvenance": judgment_provenance,
     }
+
+
+def _combined_driver_failure(stdout: str, stderr: str, returncode: int) -> str:
+    """Keep actual Lean diagnostics from every stage, even after later success."""
+    stage = "before stage initialization"
+    diagnostics: list[str] = []
+    collecting = False
+    for line in stdout.splitlines():
+        if line.startswith("=== FAST_STAGE:"):
+            stage = line
+            collecting = False
+        elif line.lstrip().startswith(("{", "REVIEW ", "ERROR ")):
+            collecting = False
+        elif "error:" in line.lower() or "error(" in line.lower():
+            diagnostics.extend((stage, line))
+            collecting = True
+        elif collecting:
+            diagnostics.append(line)
+    if stderr.strip():
+        diagnostics.append(stderr.strip())
+    diagnostic = "\n".join(diagnostics).strip()
+    return f"Combined Lean driver exited with code {returncode} at {stage}" + (f"\n{diagnostic}" if diagnostic else "")
 
 
 def run_fast_verification(
@@ -2134,6 +2183,8 @@ def run_fast_verification(
             if src.get("_autodiscovered"):
                 continue
             raise
+        item_articles = _articles_for_bases(parsed_arts, scope["candidate_article_bases"])
+        src = {**src, "_item_sources": build_norm_verify.render_item_sources(src, item_articles)}
         verified_selected_sources.append(src)
         identity = (src["law"], src["edition"])
         sources_by_identity[identity] = src
@@ -2233,6 +2284,7 @@ def run_fast_verification(
         complete_source_defs=complete_defs,
         registered_catalog_lean=registered_catalog_lean,
         article_filters=article_filters,
+        legacy_import_baseline_lean=lean_argument(decode_context(os.environ.get(LEGACY_BASELINE_ENV))),
     )
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -2281,9 +2333,10 @@ def run_fast_verification(
         national_by_id=national_by_id,
         article_filters=article_filters,
     )
-    if driver_proc.returncode != 0 and not report["conformanceErrors"] and not report["projectionFailures"]:
-        err_text = (driver_proc.stderr or driver_proc.stdout).strip()
-        report["conformanceErrors"].append(err_text or f"Lean exited with code {driver_proc.returncode}")
+    if driver_proc.returncode != 0:
+        err_text = _combined_driver_failure(driver_proc.stdout, driver_proc.stderr, driver_proc.returncode)
+        if err_text not in report["conformanceErrors"]:
+            report["conformanceErrors"].append(err_text)
         report["status"] = "failed"
     scope_evid_diags = scope.get("evidenceDiagnostics", [])
     report["evidenceDiagnostics"] = scope_evid_diags
@@ -2316,6 +2369,13 @@ def format_human_report(report: dict[str, Any]) -> str:
         lines.append(f"\nCoverage/Leaf Evidence Diagnostics ({len(report['evidenceDiagnostics'])}):")
         for diag in report["evidenceDiagnostics"]:
             lines.append(f"  DIAG: {diag['message']}")
+
+    unresolved = [row for row in report.get("judgmentProvenance", []) if row["status"] == "unresolved"]
+    if unresolved:
+        lines.append(f"\nUnresolved judgment dependency inventory ({len(unresolved)} binding(s); not a legal verdict):")
+        for row in unresolved:
+            details = "; ".join(f"{issue['declaration']}: {issue['reason']}" for issue in row["unresolved"])
+            lines.append(f"  REVIEW: {row['declaration']} ({row['law']} {row['edition']}, article {row['article']}, {row['paragraph']}): {details}")
 
     if report["conformanceErrors"]:
         lines.append(f"\nConformance Errors ({len(report['conformanceErrors'])}):")
@@ -2531,7 +2591,7 @@ def _collect_family_editions_for_law(law_id: str, owner_idx: dict[str, dict[str,
     for mod, info in owner_idx.items():
         if not info.get("is_ed") or law_id not in info.get("laws", []):
             continue
-        p = root.joinpath(*mod.split(".")).with_suffix(".lean")
+        p = root / source_path_for_module(mod)
         if not p.is_file():
             continue
         body = p.read_text(encoding="utf-8")
@@ -2684,7 +2744,7 @@ def run_law_preflight(
         for mod in owner_idx:
             if mod in candidate_mods:
                 continue
-            p = root.joinpath(*mod.split(".")).with_suffix(".lean")
+            p = root / source_path_for_module(mod)
             if not p.is_file():
                 continue
             txt = p.read_text(encoding="utf-8")
@@ -2699,7 +2759,7 @@ def run_law_preflight(
         info = owner_idx.get(mod)
         if info is None:
             continue
-        p = root.joinpath(*mod.split(".")).with_suffix(".lean")
+        p = root / source_path_for_module(mod)
         mod_eds = set(info.get("editions_by_law", {}).get(law_id, []))
         mod_arts = {ak for lid, ak in info.get("bound_articles", []) if lid == law_id}
         for lid, ak in mod_to_cov_pairs.get(mod, set()):

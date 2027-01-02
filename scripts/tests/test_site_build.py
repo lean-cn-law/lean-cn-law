@@ -20,6 +20,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import build_law_review
 import build_review
 import practice_portal
 import build_site
@@ -39,6 +40,7 @@ class BuildTests(unittest.TestCase):
                 patch.multiple(build_site, ROOT=root, SITE_DIR=root / "site", ARCHIVE_DIGESTS={},
                                ZH_DOC_SPECS=[], EN_DOC_SPECS=[], REDIRECT_SPECS=[(target, "new.html", "新")]),
                 patch.object(build_review, "render_outputs") as review,
+                patch.object(build_law_review, "render_outputs", return_value=[]) as law_review,
                 patch.object(build_site, "_load_dashboard_data") as dashboard,
                 patch.object(build_site, "_build_theorem_map") as theorem_map,
                 redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()),
@@ -55,6 +57,7 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(build_site.main(["--exclude-phase3"]), 0)
                 self.assertEqual(target.read_bytes(), build_site.render_redirect("new.html", "新").encode())
                 review.assert_not_called()
+                law_review.assert_not_called()
                 dashboard.assert_not_called()
                 theorem_map.assert_not_called()
 
@@ -79,10 +82,12 @@ class BuildTests(unittest.TestCase):
                                             (site / "assets/theorem-map/explain-data.js", "const e = 1;\n")], {})),
                 patch.object(build_site, "render_theorem_map_page", return_value="theorem"),
                 patch.object(build_review, "render_outputs") as review,
+                patch.object(build_law_review, "render_outputs", return_value=[]) as law_review,
                 redirect_stdout(io.StringIO()),
             ):
                 self.assertEqual(build_site.main(["--tracked-only"]), 0)
                 review.assert_not_called()
+                law_review.assert_not_called()
                 self.assertEqual((site / "en/docs/dashboard.html").read_text(), "dashboard")
                 self.assertEqual((site / "assets/defects_ledger.json").read_text(), '{"items":[]}')
                 self.assertEqual((site / "theorem-map/index.html").read_text(), "theorem")
@@ -90,6 +95,9 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual((site / "assets/theorem-map/progress-data.js").read_text(), "const p = 1;\n")
                 self.assertEqual(build_site.main(["--check"]), 0)
                 review.assert_called_once_with(root)
+                # This synthetic site has no registered archive. Exercise
+                # the real provider boundary, not unrelated corpus rendering.
+                law_review.assert_called_once_with(root, bundle=None)
 
     def test_theorem_map_failure_blocks_publish(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -98,6 +106,7 @@ class BuildTests(unittest.TestCase):
                 patch.multiple(build_site, ROOT=root, SITE_DIR=root / "site", ARCHIVE_DIGESTS={},
                                ZH_DOC_SPECS=[], EN_DOC_SPECS=[], REDIRECT_SPECS=[]),
                 patch.object(build_site, "_build_theorem_map", side_effect=ValueError("manifest tampered")),
+                patch.object(build_law_review, "render_outputs") as law_review,
                 redirect_stderr(io.StringIO()) as err,
             ):
                 self.assertEqual(build_site.main(["--tracked-only"]), 1)

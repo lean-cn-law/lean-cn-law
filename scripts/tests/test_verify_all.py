@@ -71,19 +71,26 @@ class VerifyAllTests(unittest.TestCase):
                         if found:
                             self.assertEqual(verify_all.main(args.split()), 0)
             generated = [
+                ("scripts/corpus_checksums.py",),
                 ("scripts/build_skeleton.py", "--exclude-global"),
                 ("scripts/build_site.py", "--exclude-phase3"),
             ]
             observed = self.commands()
+            checks = local[len(push_topic):-4]
             if light:
-                self.assertCountEqual(observed[:7], push_topic)
-                self.assertEqual(observed[7:9], generated)
-                self.assertCountEqual(observed[9:], local[7:13])
+                i = len(push_topic)
+                j = i + len(generated)
+                self.assertCountEqual(observed[:i], push_topic)
+                self.assertEqual(observed[i:j], generated)
+                self.assertCountEqual(observed[j:], checks)
             else:
-                self.assertEqual(observed[:2], generated)
-                self.assertCountEqual(observed[2:9], push_topic)
-                self.assertCountEqual(observed[9:15], local[7:13])
-                self.assertEqual(observed[15:], local[13:-3] + [
+                i = len(generated)
+                j = i + len(push_topic)
+                k = j + len(checks)
+                self.assertEqual(observed[:i], generated)
+                self.assertCountEqual(observed[i:j], push_topic)
+                self.assertCountEqual(observed[j:k], checks)
+                self.assertEqual(observed[k:], local[len(push_topic)+len(checks):-3] + [
                     ("scripts/verify.py", "--external-regressions"),
                     ("scripts/verify_national.py",),
                     ("scripts/verify_norm_verify_audit.py",),
@@ -117,6 +124,26 @@ class VerifyAllTests(unittest.TestCase):
             verify_all.main([])
         self.assertEqual(missing.exception.code, 2)
         self.run.assert_not_called()
+
+    def test_agent_pr_preflight_discovers_base_without_shard_selection(self) -> None:
+        base = "a" * 40
+        self.git.side_effect = [base + "\n", "b" * 40 + "\n"]
+        self.run.side_effect = [
+            subprocess.CompletedProcess([], 1, stdout=""),
+            subprocess.CompletedProcess([], 0, stdout=base + "\n"),
+        ] + [subprocess.CompletedProcess([], 0)] * (
+            sum(len(verify_all.STAGES[stage]) for stage in verify_all.LOCAL_STAGES) + 1
+        )
+        self.assertEqual(verify_all.main(["--pr"]), 0)
+        commands = [invocation.args[0] for invocation in self.run.call_args_list]
+        self.assertEqual(commands[:2], [
+            ["git", "merge-base", "upstream/main", "HEAD"],
+            ["git", "merge-base", "origin/main", "HEAD"],
+        ])
+        self.assertEqual(commands[-1], [
+            sys.executable, "scripts/check_semantics_conformance.py", "--base", base,
+        ])
+        self.assertFalse(any("shard" in token for command in commands for token in command))
 
     def test_pr_stages_use_the_actual_merge_first_parent(self) -> None:
         self.git.side_effect = ["b" * 40 + "\n", "a" * 40 + "\n"] * 2
@@ -174,7 +201,10 @@ class VerifyAllTests(unittest.TestCase):
 
     def test_dispatched_wall_check_uses_single_parent(self) -> None:
         self.git.return_value = "c" * 40 + "\n"
-        with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch"):
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch",
+                        GITHUB_REF="refs/heads/bot/sync-status",
+                        GITHUB_REPOSITORY="lean-cn-law/lean-cn-law",
+                        GITHUB_ACTOR="github-actions[bot]"):
             self.assertEqual(verify_all.main(["--stage", "topic", "--ci"]), 0)
         self.git.assert_called_once_with(
             ["git", "rev-parse", "--verify", "--end-of-options", "HEAD^1^{commit}"],
@@ -189,6 +219,23 @@ class VerifyAllTests(unittest.TestCase):
             ("scripts/generated_hotspots.py", "--check-topic", "--base", "c" * 40, "--ci"),
             ("scripts/article_dedup_index.py", "--check-topic", "--base", "c" * 40),
         ])
+
+    def test_manual_dispatch_uses_validated_protected_base_for_both_stages(self) -> None:
+        official = "d" * 40
+        self.git.return_value = official + "\n"
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch",
+                        GITHUB_REF="refs/heads/draft", GITHUB_SHA="e" * 40):
+            with patch.object(verify_all, "context_for_run", return_value={"base": official}):
+                for stage in ("topic", "checks"):
+                    self.assertEqual(verify_all.main(["--stage", stage, "--ci"]), 0)
+            with patch.object(verify_all, "context_for_run", return_value=None):
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                    verify_all.main(["--stage", "topic", "--ci"])
+        self.assertEqual(self.run.call_count, 13)
+        for command in self.commands():
+            if "--base" in command:
+                self.assertEqual(command[command.index("--base") + 1], official)
+        self.assertNotIn("HEAD^1^{commit}", str(self.git.call_args_list))
 
     def test_no_base_skips_parent_lookup_but_keeps_layout_check(self) -> None:
         self.assertEqual(verify_all.main(["--stage", "topic", "--no-base"]), 0)

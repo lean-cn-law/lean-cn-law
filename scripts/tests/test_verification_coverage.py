@@ -198,6 +198,76 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         )
         return plan, expected_theorems, evidence
 
+    def test_registered_standalone_and_packaged_tests_are_fixed_tree_bound(self) -> None:
+        fixture = "tests/fixtures/authoring/syntax/Registered.lean"
+        package = "scripts/tests/authoring"
+        registry = verify_coverage.AUDIT_REGISTRY
+        files = {
+            fixture: "example : True := True.intro\n",
+            registry: json.dumps({"standalone": [{"file": fixture, "tag": "registered", "replay": False}]}),
+            verify_coverage.AUDIT_RUNNER: "# registered runner\n",
+            f"{package}/__init__.py": "",
+            f"{package}/test_nested.py": (
+                "import unittest\nclass Nested(unittest.TestCase):\n"
+                "    def test_ok(self): self.assertTrue(True)\n"
+            ),
+        }
+        for rel, body in files.items():
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body, encoding="utf-8")
+        _git(self.root, "add", *files)
+        _git(self.root, "commit", "-qm", "register standalone and nested test")
+        snapshot = verify_coverage.git_tree_snapshot("HEAD", self.root)
+        plan = verify_coverage.classify_tree(snapshot, self.root)
+        verify_coverage.assert_all_classified(plan)
+        self.assertIn(verify_coverage.AUDIT_RUNNER, plan.exemptions[fixture]["alternative_check"])
+        self.assertIn(f"{package}/test_nested.py", plan.default_unit_tests)
+
+        # A live edit cannot register or unregister a fixture in the pinned tree.
+        (self.root / registry).write_text('{"standalone": []}', encoding="utf-8")
+        self.assertEqual(plan.exemptions, verify_coverage.classify_tree(snapshot, self.root).exemptions)
+        orphan = "tests/fixtures/authoring/syntax/Orphan.lean"
+        bad_test = "scripts/tests/unpackaged/test_orphan.py"
+        for rel, body in ((orphan, "example : True := True.intro\n"),
+                          (bad_test, files[f"{package}/test_nested.py"])):
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body, encoding="utf-8")
+        _git(self.root, "add", orphan, bad_test)
+        _git(self.root, "commit", "-qm", "unregistered file and missing package")
+        bad_plan = verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+        self.assertIn(orphan, bad_plan.unclassified_lean)
+        self.assertIn(bad_test, bad_plan.unclassified_tests)
+        with self.assertRaises(RuntimeError):
+            verify_coverage.assert_all_classified(bad_plan)
+
+    def _check_stable_export_fixed_tree(self, producer: str) -> None:
+        artifact = verify_coverage.STABLE_DATA_EXPORTS[producer]
+        runner = "scripts/verification/verify.py"
+        for rel in (producer, artifact, runner):
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("fixture", encoding="utf-8")
+            _git(self.root, "add", rel)
+        _git(self.root, "commit", "-qm", "registered stable export")
+        plan = verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+        self.assertIn(producer, plan.exemptions)
+        self.assertIn("run_stable_data_checks", plan.exemptions[producer]["alternative_check"])
+        _git(self.root, "rm", artifact)
+        _git(self.root, "commit", "-qm", "missing generated artifact")
+        with self.assertRaisesRegex(RuntimeError, "Missing fixed-tree stable data verifier or artifact"):
+            verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+
+    def test_stable_export_requires_exact_fixed_tree_artifact_and_runner(self) -> None:
+        self._check_stable_export_fixed_tree('scripts/generation/StableDataExport.lean')
+
+    def test_stable_export_requires_exact_fixed_tree_artifact_and_runner_presidency(self) -> None:
+        self._check_stable_export_fixed_tree('scripts/generation/PresidentialStableDataExport.lean')
+
+    def test_stable_export_requires_exact_fixed_tree_artifact_and_runner_administrative_divisions(self) -> None:
+        self._check_stable_export_fixed_tree('scripts/generation/AdministrativeDivisionDataExport.lean')
+
     def test_classifies_all_buckets_and_rejects_unclassified_files(self) -> None:
         plan, expected_theorems, evidence = self._baseline_plan_and_evidence()
         self.assertEqual(
@@ -270,6 +340,8 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
 
         snap = verify_coverage.git_tree_snapshot("HEAD", self.root)
         original = (self.root / "CnLaw.lean").read_bytes()
+        # The fixed snapshot must not inherit an executor's checkout newline conversion.
+        _git(self.root, "config", "core.autocrlf", "true")
         (self.root / "CnLaw.lean").write_text("-- dirty\n", encoding="utf-8")
         output = StringIO()
         with redirect_stdout(output), verify_coverage.isolated_commit_workspace(snap, self.root) as work:
@@ -282,6 +354,91 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         self.assertNotIn("negative-control", log)
         self.assertNotIn("self-check", log)
 
+    def test_exact_locked_package_is_not_a_loose_ignored_source(self):
+        package = self.root / ".lake/packages/Pinned"
+        package.mkdir(parents=True)
+        _git(package, "init", "-q")
+        _git(package, "config", "user.email", "test@example.invalid")
+        _git(package, "config", "user.name", "test")
+        (package / ".gitignore").write_text(".lake/\nHidden.lean\nHidden.py\nHidden.c\nHidden.h\nHidden.so\nconfig/\nlakefile.toml\nlean-toolchain\nlake-manifest.json\n", encoding="utf8")
+        source = package / "Dependency.lean"
+        source.write_text("def original := true\n", encoding="utf8")
+        _git(package, "add", ".")
+        _git(package, "commit", "-qm", "pinned dependency")
+        revision = _git(package, "rev-parse", "HEAD").strip()
+        lock = self.root / "lake-manifest.json"
+        lock.write_text(json.dumps({"packagesDir": ".lake/packages", "packages": [
+            {"name": "Pinned", "type": "git", "rev": revision}]}), encoding="utf8")
+        _git(self.root, "add", "-f", "lake-manifest.json")
+        _git(self.root, "commit", "-qm", "lock dependency")
+        head = _git(self.root, "rev-parse", "HEAD").strip()
+        snapshot = verify_coverage.git_tree_snapshot(head, self.root)
+        # Real Git nested-repo pathspec output; ordinary binary artifacts are
+        # not sources. A clean package can reuse ordinary same-tree Lake output.
+        output = _git(self.root, "ls-files", "--others", "--ignored", "--exclude-standard", "--", "*.lean", "*.py")
+        self.assertIn(".lake/packages/Pinned/", output)
+        artifact = package / ".lake/build/lib/lean/Dependency.olean"
+        artifact.parent.mkdir(parents=True); artifact.write_bytes(b"opaque ordinary artifact")
+        self.assertEqual(verify_coverage._worktree_dirtiness(head, self.root, reuse_package_build=True), [])
+        self.assertTrue(verify_coverage._worktree_dirtiness(head, self.root))
+        with verify_coverage.isolated_commit_workspace(snapshot, self.root, reuse_package_build=True) as work:
+            self.assertEqual(work, self.root)
+        def refused():
+            self.assertTrue(any(".lake/packages/Pinned/" in why for why in verify_coverage._worktree_dirtiness(head, self.root, reuse_package_build=True)))
+        for name in ("Hidden.lean", "Hidden.py", "Loose.lean", "Loose.py", "Hidden.c", "Hidden.h", "Hidden.so", "lakefile.toml", "lean-toolchain", "lake-manifest.json"):
+            hidden = package / name; hidden.write_text("# not locked", encoding="utf8")
+            refused(); hidden.unlink()
+        hidden = package / ".lake/build/Hidden.lean"; hidden.write_text("def hidden := false", encoding="utf8")
+        refused(); hidden.unlink()
+        for name in ("Loose.c", "Loose.h", "libLoose.so", "config.toml"):
+            hidden = package / ".lake/build" / name; hidden.write_bytes(b"not a Lake product")
+            refused(); hidden.unlink()
+        symlink = package / ".lake/build" / "lib/lean/Dependency.olean"
+        artifact.unlink();symlink.symlink_to(source);refused();symlink.unlink();artifact.write_bytes(b"opaque ordinary artifact")
+        source.write_text("def original := false\n", encoding="utf8"); refused()
+        _git(package, "restore", "Dependency.lean")
+        _git(package, "update-index", "--assume-unchanged", "Dependency.lean"); refused()
+        _git(package, "update-index", "--no-assume-unchanged", "Dependency.lean")
+        _git(package, "commit", "--allow-empty", "-qm", "wrong dependency commit"); refused()
+        _git(package, "checkout", "--detach", revision)
+        self.assertEqual(verify_coverage._worktree_dirtiness(head, self.root, reuse_package_build=True), [])
+        unknown = package.parent / "Unknown"
+        unknown.mkdir(); _git(unknown, "init", "-q")
+        self.assertTrue(any(".lake/packages/Unknown/" in why for why in verify_coverage._worktree_dirtiness(head, self.root, reuse_package_build=True)))
+        shutil.rmtree(unknown)
+        # A symlink masquerading as a package cannot be admitted even if it
+        # points at the exact verified repository.
+        outside = package.parent / "Moved"; package.rename(outside)
+        package.symlink_to(outside, target_is_directory=True)
+        self.assertNotIn(".lake/packages/Pinned/", verify_coverage._verified_locked_package_directories(
+            self.root, head, [".lake/packages/Pinned/"]))
+        package.unlink();outside.rename(package)
+        lock.write_text("{}", encoding="utf8"); refused()
+        _git(self.root, "restore", "lake-manifest.json")
+        self.assertEqual(verify_coverage._worktree_dirtiness(head, self.root, reuse_package_build=True), [])
+
+    def test_same_job_package_opt_in_requires_reviewed_official_manual_context(self):
+        from unittest.mock import patch
+        import legacy_import_baseline as baseline
+        snap = verify_coverage.git_tree_snapshot("HEAD", self.root)
+        env = {"GITHUB_ACTIONS":"true", "GITHUB_EVENT_NAME":"workflow_dispatch", "GITHUB_SHA":snap.commit_sha}
+        ctx={"candidate":snap.commit_sha}
+        with patch.dict(os.environ,env,clear=True), patch.object(baseline,"official_ci_root",return_value=True), \
+             patch.object(baseline,"context_for_run",return_value=ctx), patch.object(baseline,"verify_context",return_value=ctx):
+            self.assertTrue(verify_coverage._reviewed_same_run_package_build(snap,self.root))
+            for key,value in (("GITHUB_ACTIONS","false"),("GITHUB_EVENT_NAME","pull_request"),("GITHUB_SHA","wrong")):
+                with patch.dict(os.environ,{key:value}):
+                    self.assertFalse(verify_coverage._reviewed_same_run_package_build(snap,self.root))
+            with patch.object(baseline,"verify_context",return_value=None):
+                self.assertFalse(verify_coverage._reviewed_same_run_package_build(snap,self.root))
+        plan=verify_coverage.classify_tree(snap,self.root)
+        with patch.object(verify_coverage,"_run_lake") as lake:
+            verify_coverage.build_independent_targets(plan,self.root,layer="national",exec_root=self.root,local_verified_cache=True)
+            modules=sorted(plan.independent_modules_for_layer("national"))
+            self.assertEqual([c.args[0] for c in lake.call_args_list],[["--no-cache","build",*modules],["--no-build","--no-cache","--rehash","build",*modules]])
+            lake.reset_mock();lake.side_effect=[None,RuntimeError("real stock failure")]
+            with self.assertRaisesRegex(RuntimeError,"real stock failure"):
+                verify_coverage.build_independent_targets(plan,self.root,layer="national",exec_root=self.root,local_verified_cache=True)
     def test_classification_reads_fixed_git_blob_not_dirty_worktree(self) -> None:
         advisory = self.root / "CnLaw/Generated/CivilCommercial/NormVerify.lean"
         advisory.write_text("-- marker removed only in dirty working tree\n", encoding="utf-8", newline="\n")
@@ -358,6 +515,40 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         contract.write_text("example : True := True.intro\n", encoding="utf-8")
         with self.assertRaisesRegex(RuntimeError, source + ": contains sorry"):
             verify_coverage.check_independent_purity(plan(), self.root)
+
+    def test_command_fixture_requires_actual_runner_and_pure_fixed_blob(self) -> None:
+        from dataclasses import replace
+        contracts = verify_coverage.COMMAND_RUNNERS
+        self.assertTrue(contracts)
+        for source in contracts:
+            path = self.root / source
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("def main (_ : List String) : IO Unit := pure ()\n", encoding="utf-8")
+        for runner in set(contracts.values()):
+            path = self.root / runner
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.root / "scripts/tests/test_sample.py", path)
+        # Ensure the synthetic nested runner is discoverable by unittest.
+        package = self.root / "scripts/tests/authoring/__init__.py"
+        package.touch()
+        _git(self.root, "add", *contracts, *set(contracts.values()), package.relative_to(self.root).as_posix())
+        _git(self.root, "commit", "-qm", "registered command fixture")
+        plan, _, _ = self._baseline_plan_and_evidence()
+        verify_coverage.assert_all_classified(plan)
+        verify_coverage.check_independent_purity(plan, self.root)
+        def classify(blobs):
+            return verify_coverage.classify_tree(replace(plan.snapshot, blobs=blobs), self.root)
+        impure = self.root / "impure-command.txt"
+        impure.write_text("example : True := by sorry\n", encoding="utf-8")
+        bad_blob = _git(self.root, "hash-object", "-w", impure.name).strip()
+        for source, runner in contracts.items():
+            self.assertIn(runner, plan.exemptions[source]["alternative_check"])
+            blobs = dict(plan.snapshot.blobs)
+            del blobs[runner]
+            with self.assertRaisesRegex(RuntimeError, runner):
+                verify_coverage.assert_all_classified(classify(blobs))
+            with self.assertRaisesRegex(RuntimeError, source + ": contains sorry"):
+                verify_coverage.check_independent_purity(classify({**plan.snapshot.blobs, source: bad_blob}), self.root)
 
     def test_migrated_fixed_tree_requires_exact_paths_runners_and_pure_blobs(self) -> None:
         from dataclasses import replace
@@ -664,16 +855,60 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         ):
             verify_coverage.verify_evidence_record(old_evidence, new_plan, expected_theorems)
 
+    def test_registered_compilation_tools_are_audited_unknown_tools_fail(self) -> None:
+        expected = {
+            "CnLawTools/Constitution.lean", "CnLawTools/HeaderCache/Detect.lean",
+            "CnLawTools/HeaderCache/LakeNative.lean", "CnLawTools/HeaderCache/ResidentFrontend.lean",
+            "CnLawTools/HeaderCache/ResidentFrontendCore.lean", "CnLawTools/HeaderCache/ResidentNativeEntry.lean", "CnLawTools/StaticBatch.lean",
+        }
+        for path in expected:
+            file = self.root / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("import Lean\ndef tool : Nat := 1\n", encoding="utf8")
+        _git(self.root, "add", ".")
+        _git(self.root, "commit", "-qm", "registered independent compiler tools")
+        plan = verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+        verify_coverage.assert_all_classified(plan)
+        for path in expected:
+            mod = verify_coverage.module_name_for_path(path)
+            self.assertEqual(plan.independent_norm_verify[mod], path)
+            self.assertEqual(plan.independent_layers[mod], "core")
+            self.assertNotIn(path, plan.exemptions)
+            self.assertEqual(plan.independent_blobs[mod], plan.snapshot.blobs[path])
+        unknown = self.root / "CnLawTools/Unknown.lean"
+        unknown.write_text("import Lean\ndef unknown : Nat := 1\n", encoding="utf8")
+        _git(self.root, "add", ".")
+        _git(self.root, "commit", "-qm", "unknown tool")
+        plan = verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+        with self.assertRaisesRegex(RuntimeError, "CnLawTools/Unknown.lean"):
+            verify_coverage.assert_all_classified(plan)
+
+    def test_source_aware_independent_batches_isolate_registered_native_main(self) -> None:
+        modules = ["CnLawNormVerify.ReviewDeclarations", "CnLawNormVerify.ReviewProofOrigins",
+                   "CnLawTools.HeaderCache.LakeNative", "CnLawTools.HeaderCache.ResidentFrontend", "CnLawTools.StaticBatch"]
+        for mod in modules:
+            path = self.root / Path(*mod.split(".")).with_suffix(".lean")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("public unsafe def main := pure ()\n" if mod.endswith("ResidentFrontend") else "def main := pure ()\n" if not mod.endswith("StaticBatch")
+                            else "-- def main in comment\ndef other := 0\n", encoding="utf8")
+        batches = verify_coverage._independent_import_batches(modules, self.root)
+        self.assertEqual(batches, [["CnLawTools.StaticBatch"], *[[m] for m in sorted(modules[:-1])]])
+        self.assertEqual(sorted(m for batch in batches for m in batch), sorted(modules))
+
     def test_cli_inventory_requires_unique_theorems_across_batches(self) -> None:
         from unittest.mock import patch
 
         modules = ["CnLawNormVerify.ReviewDeclarations", "CnLawNormVerify.ReviewProofOrigins"]
+        for mod in modules:
+            path = self.root / Path(*mod.split(".")).with_suffix(".lean")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("def main := pure ()\n", encoding="utf8")
         batches = [[{"module": mod, "name": "duplicate", "print_name": "duplicate"}] for mod in modules]
         with patch.object(verify_coverage, "_run_lake"), patch.object(
             verify_coverage, "_collect_inventory_batch", side_effect=batches
         ):
             with self.assertRaisesRegex(RuntimeError, "Duplicate theorem record"):
-                verify_coverage.collect_independent_theorems(modules)
+                verify_coverage.collect_independent_theorems(modules, self.root)
 
     def test_followup_triggers_cover_the_replay_protocol(self) -> None:
         import review_followup
@@ -1244,7 +1479,18 @@ class NativeImportParsingTests(unittest.TestCase):
 
 
 class IncrementalConformanceSelectionTests(unittest.TestCase):
+    """Real temporary Git graphs; production Lean parsing is tested separately."""
+
     def setUp(self) -> None:
+        from unittest.mock import patch
+
+        # An isolated Git fixture has no Lake project. Exercise the real
+        # structural fallback without implicitly provisioning the repository's
+        # native parser or fetching its dependencies. The explicitly native
+        # TransitiveConformanceExperimentTests below still run the real parser
+        # and feed its changed_modules selection into actual Lean audits.
+        self.enterContext(patch.object(check_semantics_conformance,
+                                       "_ensure_lean_metadata_tools", return_value=False))
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
@@ -1257,15 +1503,65 @@ class IncrementalConformanceSelectionTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="\n")
 
+    def test_inventory_resource_guard_keeps_actual_targets_and_failure(self) -> None:
+        from unittest.mock import patch
+        from verification import ci_build_resources as resources
+
+        check = check_semantics_conformance
+        targets = ["A", "B"]
+        support = ["CnLawNormVerify.Conformance"]
+        with (
+            patch.object(check.sys, "platform", "linux"),
+            patch.dict(os.environ, CNLAW_INVENTORY_BUILD_GUARD="1"),
+            patch.object(resources, "wait_admission"),
+            patch.object(resources, "run_command") as command,
+        ):
+            command.return_value = 0
+            check.build_inventory_targets(targets, extra=support)
+            command.assert_called_once_with(["lake", "build", *support, *targets], check.ROOT,
+                threads=2, allow_stale=False, label="inventory-build")
+            command.reset_mock()
+            # Only actual observed resource stop permits smaller ordinary
+            # recovery. A validated stock target can remain unchanged.
+            command.side_effect = [resources.ResourceStop("hard-memory", {}), 0, 3, 0]
+            check.build_inventory_targets(targets, extra=support)
+            self.assertEqual([c.args[0] for c in command.call_args_list], [
+                ["lake", "build", *support, *targets],
+                ["lake", "--no-build", "--no-cache", "--rehash", "build", *support, "A"],
+                ["lake", "--no-build", "--no-cache", "--rehash", "build", *support, "B"],
+                ["lake", "build", *support, "B"],
+            ])
+            self.assertEqual([c.kwargs["threads"] for c in command.call_args_list], [2, 1, 1, 1])
+            command.reset_mock()
+            command.side_effect = RuntimeError("actual ordinary Lean error")
+            with self.assertRaisesRegex(RuntimeError, "actual ordinary Lean error"):
+                check.build_inventory_targets(targets, extra=support)
+            command.assert_called_once()
+            command.reset_mock()
+            command.side_effect = [resources.ResourceStop("hard-memory", {}),
+                3, resources.ResourceStop("hard-memory", {})]
+            with self.assertRaisesRegex(RuntimeError, "single ordinary target exceeds memory budget"):
+                check.build_inventory_targets(["A"], extra=support)
+            self.assertEqual(command.call_count, 3)
+
     def test_inventory_budget_is_local_and_preserves_structural_imports(self) -> None:
         from unittest.mock import patch
 
         check = check_semantics_conformance
         self._write("CnLaw/Semantics/Example.lean", "")
+        fixture = "CnLaw.Semantics.A.Tests.Proof"
+        self._write("CnLaw/Semantics/A/Tests/Proof.lean", "")
         self._write("scripts/norm_verify_registrations.json", '{"sources": [], "groups": []}\n')
-        drivers = []
+        from contextlib import redirect_stdout
+        import io
+        drivers, builds = [], []
+        fail = False
 
         def capture(cmd, **kwargs):
+            if cmd[:2] == ["lake", "build"]:
+                builds.append(cmd)
+                if fail:
+                    raise subprocess.CalledProcessError(17, cmd)
             if cmd[:3] == ["lake", "env", "lean"]:
                 drivers.append(Path(cmd[3]).read_text(encoding="utf-8"))
             return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
@@ -1286,15 +1582,76 @@ class IncrementalConformanceSelectionTests(unittest.TestCase):
             patch.object(check, "detect_pr_number", return_value=None),
             patch.object(subprocess, "run", side_effect=capture),
         ):
-            self.assertEqual(check.main(["--inventory"]), 0)
+            output = io.StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(check.main(["--inventory"]), 0)
+            self.assertEqual(builds, [["lake", "build", "CnLawNormVerify.Conformance",
+                "CnLaw.Semantics.A.Tests.Proof", "CnLaw.Semantics.Example", "CnLawNational.Sample"]])
+            self.assertIn("Verified Lean assertions in 1 Semantics test module(s).", output.getvalue())
+            self.assertNotIn(fixture, drivers[0])
+            fail = True
+            output = io.StringIO()
+            with redirect_stdout(output), self.assertRaises(subprocess.CalledProcessError):
+                check.main(["--inventory"])
+            self.assertEqual(len(drivers), 1)
+            self.assertNotIn("Verified Lean assertions", output.getvalue())
+            fail = False
             dependents.assert_not_called()
             self.assertEqual(check.main(["--base", "HEAD"]), 0)
             dependents.assert_called_once()
+            # No production modules: retain the original direct assertion
+            # build, with no conformance driver or independent owner lookup.
+            (self.root / "CnLaw/Semantics/Example.lean").unlink()
+            output = io.StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(check.main(["--inventory"]), 0)
+            self.assertEqual(builds[-1], ["lake", "build", fixture])
+            self.assertIn("Verified Lean assertions in 1 Semantics test module(s).", output.getvalue())
         inventory, incremental = drivers
         self.assertIn("import CnLawNational.Sample\n", inventory)
         self.assertRegex(inventory, r'set_option maxHeartbeats [1-9]\d* in\n#eval auditSemantics \["CnLaw.Semantics.Example"\] "\." true false')
         self.assertNotIn("maxHeartbeats", incremental)
         self.assertIn('#eval auditSemantics ["CnLaw.Semantics.Example"] "." false false', incremental)
+
+    def test_test_module_build_is_required_without_auditing_fixture_as_production(self) -> None:
+        from unittest.mock import patch
+
+        check = check_semantics_conformance
+        fixture = "CnLaw.Semantics.Example.Tests.Guard"
+        self._write("CnLaw/Semantics/Example/Tests/Guard.lean",
+                    "@[legal_organization, legal_edition_family] def synthetic := 0\n")
+        self._write("CnLaw/Semantics/Example/Owner.lean",
+                    "@[legal_organization, legal_edition_family] def real := 0\n")
+        owner = "CnLaw.Semantics.Example.Owner"
+        self.assertEqual(check.organization_owner_candidates(root=self.root), {owner})
+        self.assertEqual(check.edition_owner_candidates(root=self.root), {owner})
+        command = ["lake", "build", fixture]
+        with (
+            patch.object(check, "ROOT", self.root),
+            patch.object(check, "changed_modules", return_value=[fixture]),
+            patch.object(check, "scripts_lean_violations", return_value=[]),
+            patch.object(check, "detect_pr_number", return_value=None),
+            patch.object(check, "existing_org_id_consumers") as org_audit,
+            patch.object(subprocess, "run") as run,
+        ):
+            self.assertEqual(check.main(["--base", "HEAD"]), 0)
+            run.assert_called_once_with(command, cwd=self.root, check=True)
+            org_audit.assert_not_called()
+            run.side_effect = subprocess.CalledProcessError(1, command)
+            with self.assertRaises(subprocess.CalledProcessError):
+                check.main(["--base", "HEAD"])
+
+    def test_untagged_fixture_is_rebuilt_when_untagged_dependency_changes(self) -> None:
+        self._write("CnLaw/Semantics/Example.lean", "def subject := 1\n")
+        self._write("CnLaw/Semantics/Example/Tests/Guard.lean",
+                    "import CnLaw.Semantics.Example\n#guard subject == 1\n")
+        _git(self.root, "add", "CnLaw")
+        _git(self.root, "commit", "-qm", "initial fixture")
+        self._write("CnLaw/Semantics/Example.lean", "def subject := 2\n")
+        _git(self.root, "add", "CnLaw/Semantics/Example.lean")
+        _git(self.root, "commit", "-qm", "change example")
+        self.assertEqual(check_semantics_conformance.changed_modules("HEAD^", root=self.root),
+                         ["CnLaw.Semantics.Example", "CnLaw.Semantics.Example.Tests.Guard"])
 
     def test_git_batch_reads_while_writing_and_rejects_incomplete_output(self) -> None:
         from unittest.mock import patch
@@ -1405,11 +1762,11 @@ class IncrementalConformanceSelectionTests(unittest.TestCase):
         _git(self.root, "add", "CnLaw/Semantics/Shared/Base.lean")
         _git(self.root, "commit", "-qm", "reclassify base")
 
-        # Works via Lean-parsed headers/attributes when Lake is present.
+        # Real Git graph with native metadata tools unavailable.
         expanded = check_semantics_conformance.changed_modules(base, root=self.root, include_reverse_deps=True)
         self.assertEqual(expanded, ["CnLaw.Semantics.Shared.Base", "CnLaw.Semantics.Shared.Top"])
 
-        # Also works via Python fallback if Lean metadata helper is unavailable.
+        # An explicit missing parser result is the same structural selection.
         from unittest.mock import patch
         with patch.object(check_semantics_conformance, "_lean_parse_imports", return_value=None), \
                 patch.object(check_semantics_conformance, "_lean_parse_source_imports", return_value=None), \
@@ -1541,54 +1898,44 @@ class TransitiveConformanceExperimentTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-    def test_three_layer_shared_dependency_regression_escaped_direct_only_check(self) -> None:
-        """Empirical #2034 counterexample: changing Base breaks Top even when Base alone passes.
+    def _prepare_transitive_fixture(self, root: Path):
+        """Prepare the same source-pinned independent fixture for either E2E scenario."""
+        _git(root, "init", "-q")
+        _git(root, "config", "user.email", "test@example.invalid")
+        _git(root, "config", "user.name", "test")
+        pkg = root / "CnLaw" / "Semantics" / "Shared"
+        pkg.mkdir(parents=True)
+        for entry in (ROOT / ".lake/build/lib/lean/CnLaw").iterdir():
+            if entry.name != "Semantics":
+                (root / "CnLaw" / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
+        (pkg / "ActionVocabulary.olean").symlink_to(
+            ROOT / ".lake/build/lib/lean/CnLaw/Semantics/Shared/ActionVocabulary.olean"
+        )
 
-        Uses valid Lean syntax variants (`@[inline, legal_model]`, `@[ legal_source ]`,
-        and guillemet-quoted imports `«TransitiveMidFixture»`) and feeds the actual output of
-        `check_semantics_conformance.changed_modules()` directly into `auditSemantics`.
-        """
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            _git(root, "init", "-q")
-            _git(root, "config", "user.email", "test@example.invalid")
-            _git(root, "config", "user.name", "test")
-            pkg = root / "CnLaw" / "Semantics" / "Shared"
-            pkg.mkdir(parents=True)
-            for entry in (ROOT / ".lake/build/lib/lean/CnLaw").iterdir():
-                if entry.name != "Semantics":
-                    (root / "CnLaw" / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
-            (pkg / "ActionVocabulary.olean").symlink_to(
-                ROOT / ".lake/build/lib/lean/CnLaw/Semantics/Shared/ActionVocabulary.olean"
-            )
+        lean_path = subprocess.check_output(
+            ["lake", "env", sys.executable, "-c", "import os; print(os.environ.get('LEAN_PATH', ''))"],
+            cwd=ROOT,
+            text=True,
+        ).strip()
 
-            base_mod = "CnLaw.Semantics.Shared.TransitiveBaseFixture"
-            mid_mod = "CnLaw.Semantics.Shared.TransitiveMidFixture"
-            top_mod = "CnLaw.Semantics.Shared.TransitiveTopFixture"
-            lean_path = subprocess.check_output(
-                ["lake", "env", sys.executable, "-c", "import os; print(os.environ.get('LEAN_PATH', ''))"],
+        def compile_mod(mod: str, body: str) -> str:
+            rel = mod.replace(".", "/") + ".lean"
+            src = root / rel
+            src.write_text(body, encoding="utf-8", newline="\n")
+            env = os.environ.copy()
+            env["LEAN_PATH"] = str(root) + os.pathsep + lean_path
+            subprocess.run(
+                ["lean", "--root=" + str(root), "-o", str(src.with_suffix(".olean")), str(src)],
                 cwd=ROOT,
+                env=env,
+                check=True,
+                capture_output=True,
                 text=True,
-            ).strip()
+                encoding="utf-8",
+            )
+            return rel
 
-            def compile_mod(mod: str, body: str) -> str:
-                rel = mod.replace(".", "/") + ".lean"
-                src = root / rel
-                src.write_text(body, encoding="utf-8", newline="\n")
-                env = os.environ.copy()
-                env["LEAN_PATH"] = str(root) + os.pathsep + lean_path
-                subprocess.run(
-                    ["lean", "--root=" + str(root), "-o", str(src.with_suffix(".olean")), str(src)],
-                    cwd=ROOT,
-                    env=env,
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    encoding="utf-8",
-                )
-                return rel
-
-            base_before = """import CnLaw.Kernel.LegalModel.Attributes
+        base_before = """import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Shared.ActionVocabulary
 open CnLaw
 namespace TransitiveProbe
@@ -1600,6 +1947,29 @@ namespace TransitiveProbe
      scopeNote := "对照范围" }, baseRule⟩
 end TransitiveProbe
 """
+        base_after = """import CnLaw.Kernel.Metadata.Declarations
+import CnLaw.Semantics.Shared.ActionVocabulary
+open CnLaw
+namespace TransitiveProbe
+@[legal_auxiliary "refactored pure helper"] def baseRule : Nat := 1
+end TransitiveProbe
+"""
+        return compile_mod, base_before, base_after
+
+    def test_three_layer_shared_dependency_regression_escaped_direct_only_check(self) -> None:
+        """Empirical #2034 counterexample: changing Base breaks Top even when Base alone passes.
+
+        Uses valid Lean syntax variants (`@[inline, legal_model]`, `@[ legal_source ]`,
+        and guillemet-quoted imports `«TransitiveMidFixture»`) and feeds the actual output of
+        `check_semantics_conformance.changed_modules()` directly into `auditSemantics`.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base_mod = "CnLaw.Semantics.Shared.TransitiveBaseFixture"
+            mid_mod = "CnLaw.Semantics.Shared.TransitiveMidFixture"
+            top_mod = "CnLaw.Semantics.Shared.TransitiveTopFixture"
+            compile_mod, base_before, base_after = self._prepare_transitive_fixture(root)
+
             mid_src = f"""import {base_mod}
 namespace TransitiveProbe
 def midPassthrough : Nat := baseRule
@@ -1625,13 +1995,6 @@ end TransitiveProbe
             self.assertEqual(baseline.returncode, 0, baseline.stdout + baseline.stderr)
 
             # Mutate ONLY Base: drop LegalModel binding and reclassify baseRule as auxiliary.
-            base_after = """import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Semantics.Shared.ActionVocabulary
-open CnLaw
-namespace TransitiveProbe
-@[legal_auxiliary "refactored pure helper"] def baseRule : Nat := 1
-end TransitiveProbe
-"""
             compile_mod(base_mod, base_after)
             compile_mod(mid_mod, mid_src)
             compile_mod(top_mod, top_src)
@@ -1811,57 +2174,12 @@ end TransitiveProbe
         """Real Lean E2E regressions for P1-2 (proof-only Top) and P1-3 (renamed Base -> BaseV2)."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            _git(root, "init", "-q")
-            _git(root, "config", "user.email", "test@example.invalid")
-            _git(root, "config", "user.name", "test")
-            pkg = root / "CnLaw" / "Semantics" / "Shared"
-            pkg.mkdir(parents=True)
-            for entry in (ROOT / ".lake/build/lib/lean/CnLaw").iterdir():
-                if entry.name != "Semantics":
-                    (root / "CnLaw" / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
-            (pkg / "ActionVocabulary.olean").symlink_to(
-                ROOT / ".lake/build/lib/lean/CnLaw/Semantics/Shared/ActionVocabulary.olean"
-            )
-
             base_mod = "CnLaw.Semantics.Shared.TransitiveBaseFixture"
             base_v2_mod = "CnLaw.Semantics.Shared.TransitiveBaseFixtureV2"
             mid_mod = "CnLaw.Semantics.Shared.TransitiveMidFixture"
             top_mod = "CnLaw.Semantics.Shared.TransitiveTopFixture"
-            lean_path = subprocess.check_output(
-                ["lake", "env", sys.executable, "-c", "import os; print(os.environ.get('LEAN_PATH', ''))"],
-                cwd=ROOT,
-                text=True,
-            ).strip()
+            compile_mod, base_before, base_after = self._prepare_transitive_fixture(root)
 
-            def compile_mod(mod: str, body: str) -> str:
-                rel = mod.replace(".", "/") + ".lean"
-                src = root / rel
-                src.write_text(body, encoding="utf-8", newline="\n")
-                env = os.environ.copy()
-                env["LEAN_PATH"] = str(root) + os.pathsep + lean_path
-                subprocess.run(
-                    ["lean", "--root=" + str(root), "-o", str(src.with_suffix(".olean")), str(src)],
-                    cwd=ROOT,
-                    env=env,
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    encoding="utf-8",
-                )
-                return rel
-
-            base_before = """import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Semantics.Shared.ActionVocabulary
-open CnLaw
-namespace TransitiveProbe
-@[inline, legal_model] def baseRule : Nat := 1
-@[legal_model] def baseBinding : LegalModel Nat :=
-  ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2025-01-01", (.ordinary 1), "1"⟩, "第一条 基准规则"⟩
-     methods := [.literal]
-     conclusion := "基准规则结论"
-     scopeNote := "对照范围" }, baseRule⟩
-end TransitiveProbe
-"""
             mid_before = f"import {base_mod}\n"
             # Proof-only Top: NO architecture tags at all, only a theorem depending on baseRule.
             top_proof_only = f"""import {mid_mod}
@@ -1880,13 +2198,6 @@ end TransitiveProbe
             self.assertEqual(baseline.returncode, 0, baseline.stdout + baseline.stderr)
 
             # Case 1 (P1-2): Reclassify Base in place; proof-only Top MUST be selected and fail auditSemantics.
-            base_after = """import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Semantics.Shared.ActionVocabulary
-open CnLaw
-namespace TransitiveProbe
-@[legal_auxiliary "refactored pure helper"] def baseRule : Nat := 1
-end TransitiveProbe
-"""
             compile_mod(base_mod, base_after)
             compile_mod(mid_mod, mid_before)
             compile_mod(top_mod, top_proof_only)
@@ -1920,32 +2231,33 @@ end TransitiveProbe
             src = tmp_path / "src"
             dst = tmp_path / "dst"
             (src / "CnLawNormVerify").mkdir(parents=True)
-            (src / "CnLaw" / "Syntax").mkdir(parents=True)
+            (src / "CnLaw" / "Kernel" / "Syntax").mkdir(parents=True)
             (src / "CnLawNormVerify" / "Inventory.lean").write_text(
                 "import Lean\n"
-                "-- import CnLaw.Syntax.CommentedOut\n"
-                "import CnLaw.Syntax.Article\n"
-                'def note := "import CnLaw.Syntax.InString"\n',
+                "-- import CnLaw.Kernel.Syntax.CommentedOut\n"
+                "import CnLaw.Kernel.Syntax.Article\n"
+                'def note := "import CnLaw.Kernel.Syntax.InString"\n',
                 encoding="utf-8",
                 newline="\n",
             )
-            (src / "CnLaw" / "Syntax" / "Article.lean").write_text(
-                "import CnLaw.Syntax.EditionRegistry\n"
+            (src / "CnLaw" / "Kernel" / "Syntax" / "Article.lean").write_text(
+                "import CnLaw.Kernel.Syntax.Source.EditionRegistry\n"
                 "def articleTag : Nat := 1\n",
                 encoding="utf-8",
                 newline="\n",
             )
-            (src / "CnLaw" / "Syntax" / "EditionRegistry.lean").write_text(
+            (src / "CnLaw" / "Kernel" / "Syntax" / "Source").mkdir()
+            (src / "CnLaw" / "Kernel" / "Syntax" / "Source" / "EditionRegistry.lean").write_text(
                 "def editionTag : Nat := 1\n",
                 encoding="utf-8",
                 newline="\n",
             )
-            (src / "CnLaw" / "Syntax" / "CommentedOut.lean").write_text(
+            (src / "CnLaw" / "Kernel" / "Syntax" / "CommentedOut.lean").write_text(
                 "def ignored : Nat := 0\n",
                 encoding="utf-8",
                 newline="\n",
             )
-            (src / "CnLaw" / "Syntax" / "InString.lean").write_text(
+            (src / "CnLaw" / "Kernel" / "Syntax" / "InString.lean").write_text(
                 "def ignored2 : Nat := 0\n",
                 encoding="utf-8",
                 newline="\n",
@@ -1954,15 +2266,15 @@ end TransitiveProbe
             self.assertEqual(
                 copied,
                 [
-                    "CnLaw/Syntax/Article.lean",
-                    "CnLaw/Syntax/EditionRegistry.lean",
+                    "CnLaw/Kernel/Syntax/Article.lean",
+                    "CnLaw/Kernel/Syntax/Source/EditionRegistry.lean",
                     "CnLawNormVerify/Inventory.lean",
                 ],
             )
             for rel in copied:
                 self.assertTrue((dst / rel).is_file())
-            self.assertFalse((dst / "CnLaw/Syntax/CommentedOut.lean").exists())
-            self.assertFalse((dst / "CnLaw/Syntax/InString.lean").exists())
+            self.assertFalse((dst / "CnLaw/Kernel/Syntax/CommentedOut.lean").exists())
+            self.assertFalse((dst / "CnLaw/Kernel/Syntax/InString.lean").exists())
 
     def test_fixed_tree_lean_dependency_isolation_blocks_cross_commit_and_dirty_dep(self) -> None:
         """Real Lean E2E regression for P1-1: cross-commit A/B and uncommitted dependency edits."""

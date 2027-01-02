@@ -742,9 +742,12 @@ class ArticleDedupAndTestRoutingTests(unittest.TestCase):
                 "theorem boundary_neg : True := trivial\n",
             )
 
+            nested = "CnLaw/Semantics/Social/Demo/Tests/Boundary/RuleEvidence.lean"
+            _write_lf(root / nested, "-- @audit-tag boundary\ntheorem boundary_neg : True := trivial\n")
             flagged = article_dedup_index.find_evidence_only_semantics_modules(
                 root,
                 [
+                    nested,
                     "CnLaw/Semantics/Social/Demo/RuleEvidence.lean",
                     "CnLaw/Semantics/Social/Demo/OnlyTheorems.lean",
                     "CnLaw/Semantics/Social/Demo/Barrel.lean",
@@ -768,6 +771,19 @@ class ArticleDedupAndTestRoutingTests(unittest.TestCase):
                 root, None, ["CnLaw/Semantics/Social/Demo/RuleEvidence.lean"]
             )
             self.assertEqual(res.status, "FAIL")
+
+    def test_only_registered_law_test_support_escapes_production_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            support = "CnLaw/Semantics/Social/Demo/Tests/Boundary/SupportEvidence.lean"
+            impostor = "CnLaw/Semantics/Social/Demo/FakeSupportEvidence.lean"
+            unregistered = "CnLaw/Semantics/Social/Demo/Tests/Boundary/UnregisteredEvidence.lean"
+            _write_lf(root / support, "-- @audit-support\ntheorem support : True := trivial\n")
+            _write_lf(root / impostor, "-- @audit-support\ntheorem fake : True := trivial\n")
+            _write_lf(root / unregistered, "theorem unregistered : True := trivial\n")
+            found = article_dedup_index.find_evidence_only_semantics_modules(
+                root, [support, impostor, unregistered])
+            self.assertEqual({row["path"] for row in found}, {impostor, unregistered})
 
     def test_existing_legacy_evidence_file_at_base_is_not_flagged_as_newly_added(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -19,6 +19,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import normverify_fast as nf  # noqa: E402
+from lean_module_path import source_path_for_module, valid_module_name  # noqa: E402
 
 
 _LEAN_IMPORT_LINE_RE = re.compile(
@@ -38,7 +39,7 @@ def _collect_project_transitive_imports(root: Path, seed_modules: list[str] | se
         if mod in seen:
             continue
         seen.add(mod)
-        src_path = root.joinpath(*mod.split(".")).with_suffix(".lean")
+        src_path = root / source_path_for_module(mod)
         if not src_path.is_file():
             continue
         masked = mask_lean_source(src_path.read_text(encoding="utf-8"))
@@ -46,7 +47,7 @@ def _collect_project_transitive_imports(root: Path, seed_modules: list[str] | se
             for name in match.group(1).split():
                 if (
                     name.startswith(("CnLaw.", "CnLawNational.", "CnLawNormVerify."))
-                    and all(part.isidentifier() for part in name.split("."))
+                    and valid_module_name(name)
                     and name not in seen
                 ):
                     pending.append(name)
@@ -62,7 +63,7 @@ def _seed_isolated_lake_cache(source_root: Path, workspace: Path, modules: set[s
     dst_build = workspace / ".lake/build"
     copied = 0
     for mod in sorted(modules):
-        rel = Path(*mod.split("."))
+        rel = Path(source_path_for_module(mod).with_suffix(""))
         for tree in ("lib/lean", "ir"):
             src_dir = src_build / tree / rel.parent
             if src_dir.is_symlink() or not src_dir.is_dir():
@@ -96,7 +97,7 @@ def _snapshot_lake_state(lake_dir: Path, modules: set[str] | list[str]) -> dict:
     build_dir = lake_dir / "build"
     if build_dir.is_dir():
         for mod in sorted(modules):
-            rel = Path(*mod.split("."))
+            rel = Path(source_path_for_module(mod).with_suffix(""))
             for tree in ("lib/lean", "ir"):
                 art_dir = build_dir / tree / rel.parent
                 if not art_dir.is_dir():
@@ -120,6 +121,42 @@ def _snapshot_lake_state(lake_dir: Path, modules: set[str] | list[str]) -> dict:
 
 
 class NormVerifyFastUnitTest(unittest.TestCase):
+    def test_later_driver_error_after_conformance_is_preserved(self):
+        from normverify_fast import _combined_driver_failure
+        output = ('=== FAST_STAGE:CONFORMANCE ===\nERROR duplicate key\n'
+                  '=== FAST_STAGE:DISCOVERY ===\n{"kind":"realized_positions"}\n'
+                  'FastVerifyDriver.lean:42:0: error: maximum recursion depth has been reached\n'
+                  'diagnostic details')
+        message = _combined_driver_failure(output, "", 1)
+        self.assertIn("DISCOVERY", message)
+        self.assertIn("FastVerifyDriver.lean:42:0: error: maximum recursion depth", message)
+        self.assertNotIn("duplicate key", message)
+        self.assertNotIn('realized_positions', message)
+        self.assertIn("stderr detail", _combined_driver_failure(output, "stderr detail", 1))
+        earlier = ('=== FAST_STAGE:CONFORMANCE ===\n'
+                   'FastVerifyDriver.lean:12:0: error: failure in conformance\n'
+                   '=== FAST_STAGE:DISCOVERY ===\n{"kind":"realized_positions"}\n'
+                   '=== FAST_STAGE:COVERAGE ===\n')
+        preserved = _combined_driver_failure(earlier, "", 1)
+        self.assertIn("CONFORMANCE", preserved)
+        self.assertIn("failure in conformance", preserved)
+        self.assertNotIn("realized_positions", preserved)
+
+    def test_unknown_candidate_bases_do_not_prune_item_or_source_rows(self):
+        from parsers import Article, ArticleId, Paragraph
+        source = {"law": "fixture", "edition": "2024-01-01"}
+        def row(number):
+            return Article(law_id="fixture", article_no=number, header_raw="fixture",
+                           paragraphs=[Paragraph(para_no=1, text="完整原文。", line_no=1)],
+                           source_file="fixture.md", line_no=1, open_texture=[])
+        articles = [row(66), row(ArticleId(121, dot="370a"))]
+        self.assertEqual(nf._articles_for_bases(articles, None), articles)
+        self.assertEqual(nf._articles_for_bases(articles, set()), [])
+        self.assertEqual(nf._articles_for_bases(articles, {"121.370a"}), articles[1:])
+        self.assertTrue(nf.complete_source_rows_for_articles(source, articles, None))
+        self.assertEqual(nf.complete_source_rows_for_articles(source, articles, set()), [])
+        self.assertIn("121.370a", nf._candidate_article_bases('source "121.370a" "a"', None))
+
     def test_normalize_module_name_and_reject_invalid(self):
         expected = "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding"
         self.assertEqual(nf.normalize_module_name(expected, root=ROOT), expected)
@@ -134,6 +171,15 @@ class NormVerifyFastUnitTest(unittest.TestCase):
         abs_path = str(ROOT / "CnLaw/Semantics/CivilCommercial/Contracts/PropertyBinding.lean")
         self.assertEqual(nf.normalize_module_name(abs_path, root=ROOT), expected)
 
+        numbered = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"
+        path = "CnLaw/Semantics/Constitution/1-GeneralPrinciples/004-EthnicRelations.lean"
+        for label in (numbered, path, path.replace("/", "\\"), str(ROOT / path)):
+            self.assertEqual(nf.normalize_module_name(label), numbered)
+        with tempfile.TemporaryDirectory() as temp:
+            overlay = Path(temp)
+            target = nf.prepare_worker_overlay_spine(numbered, overlay, "")
+            self.assertEqual(target, overlay.resolve() / Path(path).with_suffix(".olean"))
+
         for bad in (
             "",
             "CnLaw.Kernel.LegalModel",
@@ -144,6 +190,28 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             with self.subTest(bad=bad):
                 with self.assertRaises(ValueError):
                     nf.normalize_module_name(bad, root=ROOT)
+
+    def test_numbered_co_owner_and_invalid_module_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-First»"
+            second = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-Second»"
+            for name in (first, second):
+                path = root / nf.source_path_for_module(name)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("", encoding="utf-8")
+            leaf = root / "CnLaw/Generated/Constitutional/S001/NormVerify.lean"
+            leaf.parent.mkdir(parents=True)
+            def record(owners):
+                return "-- @norm-verify-text-mapping " + json.dumps({
+                    "key": ["cn_01_001", "2020-01-01", 1, 0, "1", "ref"],
+                    "owners": owners, "spans": [[0, 1]]
+                }, ensure_ascii=False) + "\n"
+            leaf.write_text(record([first, second]) + record([first, "CnLaw./bad"]),
+                            encoding="utf-8")
+            diagnostics = []
+            self.assertEqual(nf._co_owners_from_conclusions(first, root, diagnostics=diagnostics), {second})
+            self.assertEqual([d["code"] for d in diagnostics], ["missing_or_invalid_owners"])
 
     def test_parse_article_filters(self):
         self.assertIsNone(nf.parse_article_filters(None))
@@ -295,7 +363,10 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             root=ROOT,
         )
         self.assertEqual(prop_scope["relevant_laws"], ["cn_03_001"])
-        self.assertEqual(prop_scope["direct_edition_owners"], [])
+        # The newly registered same-law owner must remain in the scoped
+        # verification, including when the protected older source does not
+        # yet use the family. No unrelated law owner is admitted.
+        self.assertEqual(prop_scope["direct_edition_owners"], ["CnLaw.Semantics.CivilCommercial.CivilCode.Editions"])
         self.assertEqual(prop_scope["direct_org_owners"], [])
         self.assertTrue({465, 490, 502, 937, 939, 940}.issubset(prop_scope["candidate_article_bases"]))
 
@@ -396,6 +467,70 @@ class NormVerifyFastUnitTest(unittest.TestCase):
                 root=tmp_root,
             )
             self.assertEqual(scope["relevant_laws"], [])
+
+    def test_static_inventory_owner_is_exact_and_does_not_credit_unverified_semantics(self):
+        identity = ("cn_01_001", "2018")
+        key = [*identity, 66, 0]
+        owner = "CnLaw.Semantics.Test.Static"
+        binding = {
+            "kind": "realized_positions", "registration": "registered", "law": identity[0],
+            "edition": identity[1], "article": 66, "suffix": 0, "paragraph": "1",
+            "module": owner, "declaration": "testArticle", "staticKey": "sentence",
+            "quotation": "甲乙。", "mappedText": [{"kind": "ordered", "terms": [],
+                "pieces": [["甲", True], ["乙", False], ["。", False]]}],
+        }
+        decoys = [{**binding, "module": "WrongEdition", "edition": "2004"},
+                  {**binding, "module": "WrongArticle", "article": 67},
+                  {**binding, "module": "WrongSuffix", "suffix": 1}]
+        row = {"key": key, "records": []}
+        output = "=== FAST_STAGE:DISCOVERY ===\n" + "\n".join(map(json.dumps, [binding, *decoys]))
+        output += "\n=== FAST_STAGE:COVERAGE ===\nARTICLE RECORD RESULT " + json.dumps(row) + "\n"
+        with patch.object(nf.build_norm_verify, "independently_pinned_units",
+                          return_value={"0": "甲乙。", "1": "甲乙。"}):
+            report = nf._parse_combined_driver_output(output, target_mod=owner,
+                sources_by_identity={identity: {"sha256": "0" * 64}},
+                pinned_articles_by_identity={}, national_by_id={})
+        article, = report["articles"]
+        self.assertEqual(article["owners"], [owner])
+        self.assertEqual((article["mapped"], article["extracted"], article["material"]), (1, 0, 2))
+        self.assertEqual(report["status"], "partial")
+
+    def test_judgment_provenance_report_preserves_same_pin_owner_and_unknown(self):
+        identity = ("cn_01_001", "2018")
+        key = [*identity, 66, 0]
+        owner = "CnLaw.Semantics.Test.Provenance"
+        binding = {"kind": "value", "registration": "registered", "law": identity[0],
+                   "title": "", "edition": identity[1], "article": 66, "suffix": 0,
+                   "paragraph": "1", "module": owner, "quotation": "甲乙。",
+                   "directModel": True, "meaningType": "Nat", "mappedText": []}
+        literal = {**binding, "declaration": "Fixture.literal", "models": ["Fixture.literal"],
+                   "judgmentProvenance": {"inspectionScope": "sameModuleCoveredRefs", "status": "inspected", "unresolved": []}}
+        opaque = {**binding, "declaration": "Fixture.opaque", "models": ["Fixture.opaque"],
+                  "judgmentProvenance": {"inspectionScope": "sameModuleCoveredRefs", "status": "unresolved", "unresolved": [
+                      {"declaration": "Fixture.opaque", "reason": "computedOptionGet"}]}}
+        row = {"key": key, "records": []}
+        legacy = {**binding, "declaration": "Fixture.legacy", "models": ["Fixture.legacy"]}
+        output = "=== FAST_STAGE:DISCOVERY ===\n" + "\n".join(map(json.dumps, [literal, opaque, legacy]))
+        output += "\n=== FAST_STAGE:COVERAGE ===\nARTICLE RECORD RESULT " + json.dumps(row) + "\n"
+        with patch.object(nf.build_norm_verify, "independently_pinned_units",
+                          return_value={"0": "甲乙。", "1": "甲乙。"}):
+            report = nf._parse_combined_driver_output(output, target_mod=owner,
+                sources_by_identity={identity: {"sha256": "0" * 64}},
+                pinned_articles_by_identity={}, national_by_id={})
+        article, = report["articles"]
+        self.assertEqual(article["owners"], [owner])
+        self.assertEqual((article["mapped"], article["extracted"], article["material"]), (0, 0, 2))
+        self.assertEqual(report["status"], "partial")
+        self.assertEqual(report["conformanceErrors"], [])
+        by_decl = {r["declaration"]: r for r in report["judgmentProvenance"]}
+        self.assertEqual(set(by_decl), {"Fixture.literal", "Fixture.opaque"})
+        self.assertEqual(by_decl["Fixture.literal"]["inspectionScope"], "sameModuleCoveredRefs")
+        self.assertEqual(by_decl["Fixture.literal"]["status"], "inspected")
+        self.assertEqual(by_decl["Fixture.opaque"]["status"], "unresolved")
+        self.assertEqual(by_decl["Fixture.opaque"]["unresolved"], opaque["judgmentProvenance"]["unresolved"])
+        self.assertEqual({(r["law"], r["edition"], r["article"], r["paragraph"]) for r in by_decl.values()},
+                         {(*identity, 66, "1")})
+        self.assertIn("Fixture.opaque: computedOptionGet", nf.format_human_report(report))
 
     def test_incomplete_targets_do_not_disappear_from_fast_status(self):
         row = {"key": ["cn_01_001", "2018", 66, 0], "records": []}
@@ -525,15 +660,23 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             registered_catalog_lean='[("cn_03_001", "中华人民共和国民法典")]',
             article_filters={(939, 0)},
         )
-        self.assertEqual(driver.count("#eval "), 1)
+        self.assertEqual(driver.count("#eval "), 2)
+        prelude, conformance, discovery = driver.split("#eval ")
+        self.assertIn("auditSemantics", conformance)
+        self.assertNotIn("discoverNormVerifyFor", conformance)
+        self.assertEqual(discovery.count("discoverNormVerifyFor"), 1)
+        self.assertNotIn("auditSemantics", discovery)
+        self.assertIn("FAST_STAGE:COVERAGE", discovery)
+        self.assertNotIn("set_option maxHeartbeats", driver)
         self.assertIn("auditSemantics", driver)
         self.assertIn('(registeredCatalog := [("cn_03_001", "中华人民共和国民法典")])', driver)
         self.assertIn("(antiBypassAdvisory := false)", driver)
+        self.assertNotIn("legacyImportBaseline :=", driver)  # ordinary driver stays strict
         self.assertIn("discoverNormVerifyFor evalModules", driver)
         self.assertIn("CnLawNormVerify.enumerationProjectionRegressions", driver)
         self.assertIn("CnLawNormVerify.articleRecordCoverage", driver)
 
-    def test_complete_source_chunks_precede_the_single_evaluation(self):
+    def test_complete_source_chunks_precede_independent_evaluations(self):
         rows = [f"row_{index:03d}" for index in range(65)]
         definitions, reference = nf.check_semantics_conformance.render_chunked_complete_sources(rows)
         driver = nf.render_combined_fast_driver(
@@ -546,11 +689,12 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             complete_source_defs=definitions,
             registered_catalog_lean="[]",
         )
-        prelude, evaluation = driver.split("#eval ")
+        prelude, conformance, discovery = driver.split("#eval ")
         self.assertIn(definitions, prelude)
         self.assertEqual(re.findall(r"row_[0-9]+", prelude), rows)
-        self.assertNotIn("row_", evaluation)
-        self.assertIn(f"(completeSources := {reference})", evaluation)
+        self.assertNotIn("row_", conformance + discovery)
+        self.assertIn(f"(completeSources := {reference})", conformance)
+        self.assertNotIn(f"(completeSources := {reference})", discovery)
 
     def test_sibling_co_owner_discovery_without_conclusions_and_law_preflight(self):
         import contextlib
@@ -1088,6 +1232,31 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             )
             self.assertIn("Coverage/Leaf Evidence Diagnostics", rendered)
 
+    def test_isolated_cache_canonical_numbered_import(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "source"
+            workspace = Path(tmp) / "isolated"
+            adapter = "CnLaw.Semantics.Adapter"
+            numbered = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»"
+            source = root / source_path_for_module(numbered)
+            source.parent.mkdir(parents=True)
+            source.write_text("def source := 3\n", encoding="utf-8")
+            adapter_path = root / source_path_for_module(adapter)
+            adapter_path.write_text(f"import {numbered}\n", encoding="utf-8")
+            rel = Path(source_path_for_module(numbered).with_suffix(".olean"))
+            artifact = root / ".lake/build/lib/lean" / rel
+            artifact.parent.mkdir(parents=True)
+            artifact.write_bytes(b"numbered artifact")
+            modules = _collect_project_transitive_imports(root, [adapter])
+            self.assertEqual(modules, {adapter, numbered})
+            before = _snapshot_lake_state(root / ".lake", modules)
+            self.assertEqual(_seed_isolated_lake_cache(root, workspace, modules), 1)
+            copied = workspace / ".lake/build/lib/lean" / rel
+            self.assertFalse(copied.is_symlink())
+            self.assertEqual(copied.read_bytes(), artifact.read_bytes())
+            copied.write_bytes(b"new scratch artifact")
+            self.assertEqual(_snapshot_lake_state(root / ".lake", modules), before)
+
     def test_isolated_lake_cache_never_mutates_source_lake(self):
         """Seeding a scratch workspace `.lake` must copy standalone artifacts and never symlink or hardlink."""
         dep_mod = "CnLaw.Kernel.LegalModel.Attributes"
@@ -1147,28 +1316,126 @@ class NormVerifyFastUnitTest(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("lake"), "Lean/Lake toolchain not on PATH (run via WSL Ubuntu)")
 class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
-    def test_real_constitution_module_fast_check(self):
+    def test_numbered_article_uses_the_selected_tree_for_positions_and_quotation(self):
+        report = nf.run_fast_verification(
+            "CnLaw/Semantics/Constitution/1-GeneralPrinciples/004-EthnicRelations.lean",
+            root=ROOT, articles=["4"])
+        self.assertEqual(report["conformanceErrors"], [])
+        self.assertEqual(report["status"], "partial")
+        [article] = report["articles"]
+        self.assertEqual((article["article"], article["edition"]), (4, "2018-03-11"))
+        # Exact source is retained, including historical selection. Explicit
+        # aliases and exported references need an independently pinned registry
+        # before the inventory may credit them; explanation-only tokens are
+        # not evidence. Validated coordination markers are structural only.
+        # Four formerly local two-character bindings now reference the actual
+        # Preamble equality/unity/assistance/harmony sources. Without a pinned
+        # resolver they must remain uncovered, not credit the same object twice.
+        self.assertEqual((article["mapped"], article["extracted"], article["material"]), (128, 0, 204))
+        self.assertEqual([(r["start"], r["end"], r["text"]) for r in report["unmappedSourceSpans"]],
+                         [(0, 7, "中华人民共和国"), (12, 14, "平等"), (15, 17, "国家"),
+                          (40, 42, "民族"), (43, 51, "平等团结互助和谐"), (59, 61, "民族"), (72, 76, "民族团结"),
+                          (79, 81, "民族"), (88, 90, "国家"), (93, 97, "少数民族"),
+                          (107, 111, "少数民族"), (126, 130, "少数民族"), (132, 133, "的"),
+                          (137, 139, "区域"), (144, 148, "自治机关"), (151, 153, "自治"),
+                          (156, 162, "民族自治地方"), (164, 171, "中华人民共和国"),
+                          (175, 176, "的"), (181, 183, "民族"), (190, 193, "自己的"),
+                          (197, 198, "的"), (209, 212, "自己的"), (216, 217, "的")])
+        self.assertIn("rows=7;", article["recordSummary"])
+        self.assertIn("no-evidence=0;", article["recordSummary"])
+        self.assertTrue(report["uncheckedRecords"])
+
+    def test_retired_constitution_adapter_fails_gate_but_keeps_independent_semantics(self):
         report = nf.run_fast_verification(
             "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm",
             root=ROOT,
-            articles=["66"],
+            articles=["65"],
+            include_co_owners=False,
         )
-        self.assertEqual(report["status"], "complete", msg=json.dumps(report, ensure_ascii=False))
-        self.assertEqual(report["conformanceErrors"], [])
+        # Article 66 now has independent native checked readers. Keep the
+        # genuine, still-unmigrated Article 65 obligations on the deprecated
+        # entrance, without granting that entrance conformance.
+        self.assertEqual(report["status"], "failed", msg=json.dumps(report, ensure_ascii=False))
+        self.assertTrue(report["conformanceErrors"])
+        self.assertTrue(any("deprecated" in err for err in report["conformanceErrors"]),
+                        msg=json.dumps(report, ensure_ascii=False))
+        self.assertTrue(all("deprecated" in err or "lacks a source-bound legal_organization owner" in err
+                            for err in report["conformanceErrors"]), report["conformanceErrors"])
+        self.assertCountEqual(
+            [p["projection"].rsplit(".", 1)[-1] for p in report["projections"]],
+            ["minorityRepresentationProjection", "committeeCompositionProjection",
+             "memberSeatProjection", "committeeElectionRelationProjection",
+             "chairSeatProjection", "viceChairSeatProjection", "secretaryGeneralSeatProjection"],
+        )
+        self.assertTrue(all(p["article"] == 65 and p["checksPassed"] == p["checksTotal"] > 0
+                            for p in report["projections"]), report["projections"])
         self.assertEqual(report["projectionFailures"], [])
-        self.assertEqual(report["unmappedSourceSpans"], [])
-        self.assertEqual(report["unverifiedSourceSpans"], [])
-        self.assertEqual(report["uncheckedRecords"], [])
-        self.assertEqual(len(report["articles"]), 1)
-        art66 = report["articles"][0]
-        self.assertEqual((art66["law"], art66["article"], art66["status"]), ("cn_01_001", 66, "complete"))
-        self.assertEqual(art66["mapped"], art66["material"])
-        self.assertEqual(art66["extracted"], art66["material"])
+        self.assertEqual(report["missingArticles"], [])
+        [article] = report["articles"]
+        self.assertEqual((article["law"], article["edition"], article["article"]),
+                         ("cn_01_001", "2018-03-11", 65))
+        self.assertIn(report["module"], article["owners"])
 
         # An unmatched request must not be dropped from the completeness check.
-        incomplete = nf.run_fast_verification(report["module"], root=ROOT, articles=["66", "999999"], no_build=True)
-        self.assertEqual(incomplete["status"], "partial")
+        incomplete = nf.run_fast_verification(report["module"], root=ROOT,
+                                              articles=["65", "999999"], no_build=True,
+                                              include_co_owners=False)
+        self.assertEqual(incomplete["status"], "failed")
         self.assertEqual(incomplete["missingArticles"], [[999999, 0]])
+
+    def test_real_constitution_native_tree_reports_unchecked_source(self):
+        report = nf.run_fast_verification(
+            "CnLaw/Semantics/Constitution/3-StateInstitutions/066-StandingCommitteeDuration.lean",
+            # The old archived co-owner may still be imported by discovery,
+            # but its retired Article 66 projections cannot credit coverage.
+            root=ROOT, articles=["66"], include_co_owners=True)
+        self.assertEqual(report["conformanceErrors"], [])
+        self.assertEqual(report["projectionFailures"], [])
+        self.assertEqual(report["missingArticles"], [])
+        [article] = report["articles"]
+        self.assertEqual((article["law"], article["edition"], article["article"]),
+                         ("cn_01_001", "2018-03-11", 66))
+        self.assertEqual(article["owners"],
+                         ["CnLaw.Semantics.Constitution.«3-StateInstitutions».«066-StandingCommitteeDuration»"])
+        # This fast scanner does not execute the registered CheckedSentence
+        # readers; the independent generator does. Preserve this explicit
+        # limitation instead of claiming complete coverage from raw tokens.
+        self.assertEqual(report["projections"], [])
+        self.assertEqual(report["status"], "partial")
+        # The comparison ADP has actual validated structural geometry. The
+        # unresolved references, including the outgoing-committee pronoun, and
+        # explanation-only tokens remain explicitly uncovered until independently
+        # pinned registry resolution; this is not a verdict about legal meaning.
+        self.assertEqual((article["mapped"], article["extracted"], article["material"]), (15, 0, 76))
+        self.assertEqual([r["path"] for r in report["uncheckedRecords"]], ["1", "2"])
+        self.assertEqual(report["normExtractionReview"], [])
+        self.assertEqual([(r["start"], r["end"], r["text"]) for r in report["unmappedSourceSpans"]],
+                         [(0, 17, "全国人民代表大会常务委员会每届任期"),
+                          (18, 30, "全国人民代表大会每届任期"),
+                          (33, 49, "它行使职权到下届全国人民代表大会"),
+                          (51, 60, "新的常务委员会为止"),
+                          (62, 65, "委员长"), (66, 70, "副委员长")])
+
+    def assert_checked_legacy_import_review(self, report, module, dependency):
+        """An eligible incumbent emits the exact immutable base/blob, not silence.
+        Future removal of the deprecated import needs no migration review.
+        """
+        from legacy_import_baseline import ENV, PIN, decode_context, git
+        owner_path = module.replace(".", "/") + ".lean"
+        dep_path = dependency.replace(".", "/") + ".lean"
+        if (f"import {dependency}" not in (ROOT / owner_path).read_text(encoding="utf-8").splitlines()
+                or "deprecated_module" not in (ROOT / dep_path).read_text(encoding="utf-8")):
+            return
+        context = decode_context(os.environ.get(ENV))
+        if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get(PIN):
+            self.assertIsNotNone(context, "CI verified baseline context lost in the regression worker")
+        if context is None:
+            return  # Original strict conformance/status assertions remain in force.
+        blob = git(Path(context["gitRoot"]), "rev-parse", f"{context['base']}:{owner_path}")
+        self.assertIsNotNone(blob)
+        expected = (f"legacy deprecated import: {module}: direct import of deprecated module {dependency}; "
+                    f"base={context['base']}; importerBlob={blob}")
+        self.assertIn(expected, report["conformanceReviews"])
 
     def test_real_civil_code_module_fast_check_via_verified_manifest(self):
         report = nf.run_fast_verification(
@@ -1179,6 +1446,26 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
         self.assertEqual(report["status"], "partial", msg=json.dumps(report, ensure_ascii=False))
         self.assertEqual(report["conformanceErrors"], [])
         self.assertEqual(len(report["articles"]), 1)
+        self.assert_checked_legacy_import_review(report,
+            "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding",
+            "CnLaw.Kernel.LegalModel.Attributes")
+        # Retain all original semantic and coverage assertions. Where a
+        # verified transition is actually active, require exact base/blob
+        # evidence for each old standalone source, not silent exemption.
+        from legacy_import_baseline import ENV, decode_context, git
+        context = decode_context(os.environ.get(ENV))
+        if context is not None:
+            module = "CnLaw.Semantics.CivilCommercial.Contracts.PropertyBinding"
+            owner_path = module.replace(".", "/") + ".lean"
+            family_path = "CnLaw/Semantics/CivilCommercial/CivilCode/Editions.lean"
+            base = context["base"]
+            git_root = Path(context["gitRoot"])
+            blob = git(git_root, "rev-parse", f"{base}:{owner_path}")
+            if blob is not None and git(git_root, "rev-parse", f"{base}:{family_path}") is None:
+                for name in ("source939", "source937p2", "source502p1", "source465p2", "source490p2", "source940"):
+                    self.assertIn(f"legacy literal source identity: CnLaw.Semantics.PropertyBinding.{name}: "
+                                  "use the centralized edition family instead of a literal source identity (cn_03_001); "
+                                  f"base={base}; sourceBlob={blob}", report["conformanceReviews"])
         art939 = report["articles"][0]
         self.assertEqual((art939["law"], art939["article"]), ("cn_03_001", 939))
         self.assertEqual(art939["mapped"], 9)
@@ -1189,7 +1476,7 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
 
     def test_worker_overlay_penalty_and_effect_projections_pass_and_fail_closed(self):
         def render_fixture(penalty_rel: str, effect_rel: str) -> str:
-            return f"""import CnLaw.Kernel.LegalModel.Attributes
+            return f"""import CnLaw.Kernel.Metadata.Declarations
 
 namespace CnLaw.Semantics.FastLoopOverlayTestFixture
 open CnLaw CnLaw.LawSource CnLaw.LegalModel
@@ -1327,6 +1614,15 @@ end CnLaw.Semantics.FastLoopOverlayTestFixture
             dep_closure = _collect_project_transitive_imports(workspace, seed_roots)
             before_root_lake = _snapshot_lake_state(ROOT / ".lake", dep_closure)
             _seed_isolated_lake_cache(ROOT, workspace, dep_closure)
+            # Lake initializes independent locked package source checkouts;
+            # copy only their actual module dependency outputs, never Git
+            # metadata. The real overlay build below still validates them.
+            from verification.package_artifact_cache import copy_package_artifacts, query_modules
+            try:
+                modules = query_modules(workspace, seed_roots)
+                copy_package_artifacts(ROOT, workspace, modules)
+            except (OSError, ValueError, subprocess.CalledProcessError):
+                pass  # A cache miss is not permission to skip the real build.
             self.assertFalse((workspace / ".lake").is_symlink())
 
             # Force a real Lake dependency write inside `workspace/.lake` when seeded from a warm
@@ -1394,6 +1690,9 @@ end CnLaw.Semantics.FastLoopOverlayTestFixture
         self.assertEqual(report["conformanceErrors"], [])
         self.assertIn(report["status"], {"partial", "complete"})
         self.assertGreater(report["discoveredBindings"], 0)
+        for dependency in ("CnLaw.Kernel.LegalModel.Attributes", "CnLaw.Kernel.Organization"):
+            self.assert_checked_legacy_import_review(report,
+                "CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderAndMerit", dependency)
 
     def test_isolated_lake_workspace_preserves_source_root_lake_on_rebuild(self):
         """Real Lake negative control: rebuilding a seeded dependency in scratch never mutates source_root/.lake."""

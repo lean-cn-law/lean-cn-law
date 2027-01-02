@@ -1,11 +1,18 @@
-import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
+import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Shared.ActionVocabulary
-import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Constitutional.Legislation.InterpretiveCompetence
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Semantics.Shared.OpenEnumeration
 import CnLaw.Semantics.Constitutional.Legislation.Conflict
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Threshold
 
 /-!
 # 形式化范围：中华人民共和国宪法第31、57、58条、第67条第一、四项及第89条第18项（2018年文本）
@@ -21,6 +28,31 @@ import CnLaw.Semantics.Constitutional.Legislation.Conflict
 再交既有权限内核判断事项、期限及地域。授权记录缺失、重号或请求机关错误时，不凭兜底产生权力。
 本文件证明三类区分：立法机关范围、同机关不同解释事项以及缺授权不得认定。
 -/
+namespace CnLaw.Semantics.Constitution.LocalOrgans
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Syntax.Static
+
+private def systemResult (isCongress isLaw : Bool) (circumstances : FactStatus) : FactStatus :=
+  if isCongress && isLaw then circumstances else .negated
+
+private def regionText : String :=
+  String.join (((_root_.CnLaw.Syntax.Static.Corpus.indexed _root_.CnLaw.Generated.Corpus.Constitution.archive article31 .amended2018).getD []).map
+    (·.source.quotation))
+
+/-- 旧投影所用首款读法由两个已核实的原文句子组成。 -/
+@[legal_model] def specialRegion : LegalModel (List Unit) :=
+  ⟨{ source := editionFamily.source .amended2018 31 "1"
+       regionText
+     methods := [.literal]
+     conclusion := "可在必要时设立特别行政区，区内制度由全国人大以法律规定。"
+     scopeNote := "不将普通行政区的层级和权限默认适用于特别行政区。" },
+   [.specialAdministrativeRegion]⟩
+
+@[legal_model] def specialRegionMapping : LegalModel.EnumerationMapping specialRegion :=
+  { entries := [("特别行政区",[.specialAdministrativeRegion])] }
+
+end CnLaw.Semantics.Constitution.LocalOrgans
+
 namespace CnLaw.Semantics.Constitution
 
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
@@ -58,7 +90,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   { entries := [("是最高国家权力机关",[.highest npcOrgId]),
     ("它的常设机关是全国人民代表大会常务委员会",[.standingOf npcscOrgId npcOrgId])] }
 
-@[legal_model] def statePowerRelationRef : StatePowerRelation → Option OrgRef
+@[legal_model] def statePowerRelationRef : StatePowerRelation → Option CnLaw.Organization.OrgRef
   | .highest id => some (.organization id)
   | .standingOf id _ => some (.organization id)
 
@@ -182,16 +214,14 @@ theorem stateLegislativePower_iff (actor : OrgId) :
      scopeNote := "各项对象和条件分别核验。" },[npcscOrgId]⟩
 
 @[legal_model] def standingPowerIntroductionMapping : LegalModel.EnumerationMapping standingPowerIntroduction :=
-  { entries := [("全国人民代表大会常务委员会行使下列职权",[npcscOrgId])] }
+  { entries := [("全国人民代表大会常务委员会行使下列职权：",[npcscOrgId])] }
 
 @[legal_model, legal_organization_use] def standingPowerIntroductionRefs : OrganizationReferences standingPowerIntroductionMapping :=
   ⟨fun organ => some (.organization organ)⟩
 
 @[norm_projection] def standingPowerIntroductionProjection : LegalModel.EnumerationProjection standingPowerIntroduction :=
   { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := [],introductionSuffix := some "行使下列职权："
-    decode := fun text => do
-      let phrase ← text.dropSuffix? "："
-      standingPowerIntroductionMapping.decode phrase.toString }
+    decode := standingPowerIntroductionMapping.decode }
 
 /-- 对每一个建模内的三项职能，机关判定等价于常委会标识；职权对象及行权条件由其他模型限定。 -/
 theorem holdsArt67Function_iff (actor : OrgId) (f : StandingCommitteeFunction) :
@@ -303,10 +333,11 @@ theorem art89OtherPower_established_iff (e : Option FactStatus) :
 /-! ## 第31条：特别行政区设立及制度的法律规定 -/
 
 /-- 必要性须针对具体设立事项核定；本模型不由一般设立权自动确认必要。 -/
-@[legal_model] def specialRegionEstablishment (necessary : FactStatus) : FactStatus := necessary
+@[legal_model] def specialRegionEstablishment (necessary : FactStatus) : FactStatus :=
+  necessary
 
 @[legal_model] def specialRegionEstablishmentBinding : LegalModel (FactStatus → FactStatus) :=
-  ⟨{ source := constitutionFamily.source .amended2018 31 "1" "国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。"
+  ⟨{ source := LocalOrgans.specialRegion.reading.source
      methods := [.literal],conclusion := "国家在必要时得设立特别行政区，其制度按具体情况由全国人大以法律规定。"
      scopeNote := "必要性及具体情况需查证；本条不自行确定具体制度或现实设立事实。" },specialRegionEstablishment⟩
 
@@ -314,7 +345,7 @@ theorem art89OtherPower_established_iff (e : Option FactStatus) :
 该法定路径不自动确认具体制度的内容。 -/
 @[legal_model] def specialRegionSystem (actor : OrgId) (form : CnLaw.Semantics.Legislation.Kind)
     (specificCircumstances : FactStatus) : FactStatus :=
-  (FactStatus.ofBool (actor == npcOrgId && form == .law)).and specificCircumstances
+  LocalOrgans.systemResult (actor == npcOrgId) (form == .law) specificCircumstances
 
 @[legal_model] def specialRegionSystemBinding :
     LegalModel (OrgId → CnLaw.Semantics.Legislation.Kind → FactStatus → FactStatus) :=

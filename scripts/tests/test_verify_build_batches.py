@@ -47,7 +47,7 @@ class BuildBatchTests(unittest.TestCase):
         modules = [f"CnLaw.Semantics.CivilCommercial.Contracts.Fixture_{i:04d}" for i in range(844)]
         modules.append("CnLaw.Orphan")
         original = modules.copy()
-        self.assertGreater(command_units(verify.lean_cmd("lake build cnlaw-audit " + " ".join(modules))), 32767)
+        self.assertGreater(command_units(verify.lean_cmd(" ".join(["lake build", "cnlaw-audit", *modules]))), 32767)
         verify.build_project_modules(modules)
         self.assertGreater(len(self.assert_batches(original)), 1)
         self.assertEqual(modules, original)
@@ -95,8 +95,10 @@ class BuildBatchTests(unittest.TestCase):
             with self.subTest(count=len(modules)):
                 self.run.reset_mock()
                 verify.build_project_modules(modules)
-                expected_inner = " ".join(["lake build", "cnlaw-audit", *modules])
-                self.run.assert_called_once_with(verify.lean_cmd(expected_inner))
+                self.run.assert_called_once_with(
+                    verify.lean_cmd(" ".join(["lake build", "cnlaw-audit", *modules])),
+                    stream_build=f"lake build cnlaw-audit and {len(modules)} explicit modules",
+                )
 
         # Regression test: >131 KiB module list (Linux MAX_ARG_STRLEN) must batch cleanly.
         self.run.reset_mock()
@@ -119,6 +121,17 @@ class BuildBatchTests(unittest.TestCase):
         self.assertEqual(verify.lean_cmd(command)[:2], ["bash", "-lc"])
         self.platform.environ["CNLAW_CI_LAKE"] = "/opt/elan/bin/lake"
         self.assertEqual(verify.lean_cmd(command), ["bash", "-c", command])
+
+
+class BuildTraceTests(unittest.TestCase):
+    def test_streamed_build_keeps_failure_and_stdout_visible(self) -> None:
+        command = ["lake", "build", "fixture"]
+        with patch.object(verify.subprocess, "run") as run:
+            run.return_value = subprocess.CompletedProcess(command, 17)
+            with self.assertRaisesRegex(RuntimeError, "exit code 17"):
+                verify.run_cmd(command, stream_build="fixture build")
+            self.assertIsNone(run.call_args.kwargs["stdout"])
+            self.assertEqual(run.call_args.kwargs["stderr"], subprocess.STDOUT)
 
 
 class NormVerifyAxiomAuditAndCorpusShardsTests(unittest.TestCase):
@@ -232,6 +245,65 @@ class NormVerifyAxiomAuditAndCorpusShardsTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "Disallowed axioms"):
                     verify.verify_normverify_axiom_audit(root)
 
+
+class CoreResidentPlanningTests(unittest.TestCase):
+    def test_actual_graph_excludes_shared_cold_dependency(self):
+        from verification.core_resident_precompile import independent_cold_roots
+        cold=["Law.One","Law.Two","Law.Shared"]
+        closures={"Law.One":{"Core.Article","Law.Shared"},"Law.Two":{"Core.Article"},
+                  "Law.Shared":{"Core.Article"}}
+        self.assertEqual(independent_cold_roots(cold,closures),["Law.One","Law.Two"])
+        for bad in ({"Law.One":set()}, {**closures,"Law.One":{"Law.One"}},
+                    {**closures,"Law.One":{"not a module"}}):
+            with self.assertRaises(ValueError):
+                independent_cold_roots(cold,bad)
+
+    def test_partial_or_warm_author_remains_ordinary(self):
+        import tempfile
+        from verification.core_resident_precompile import cold_authors
+        modules=["Law.One","Law.Two","Law.Three"]
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            first=root/".lake/build/ir/Law/One.setup.json"
+            first.parent.mkdir(parents=True)
+            first.write_bytes(b"partial setup")
+            second=root/".lake/build/lib/lean/Law/Two.olean"
+            second.parent.mkdir(parents=True)
+            second.symlink_to(root/"missing")
+            self.assertEqual(cold_authors(root,modules),["Law.Three"])
+            self.assertEqual(first.read_bytes(),b"partial setup")
+            self.assertTrue(second.is_symlink())
+
+    def test_core_prepass_requires_explicit_nonconflicting_reviewed_lane(self):
+        from verification import core_resident_precompile as p
+        import os
+        for env in ({}, {"CNLAW_CORE_RESIDENT_REQUEST":"true","CORE_RESIDENT_CONFLICT":"true"}):
+            with patch.dict(os.environ,env,clear=True), patch.object(p,"build") as build:
+                with self.assertRaisesRegex(ValueError,"explicit separate reviewed"):
+                    p.qualify_prepass(Path("/"),[],lambda *_: {})
+                build.assert_not_called()
+        with patch.dict(os.environ,{"CNLAW_CORE_RESIDENT_REQUEST":"true","CORE_RESIDENT_CONFLICT":"false",
+                                   p.APPROVAL:"a"*40},clear=True), \
+             patch.object(p,"require_reviewed_source",side_effect=ValueError("unreviewed exact source")), \
+             patch.object(p,"build") as build:
+            with self.assertRaisesRegex(ValueError,"unreviewed exact source"):
+                p.qualify_prepass(Path("/"),[],lambda *_: {})
+            build.assert_not_called()
+
+    def test_final_ordinary_trace_rewrite_not_counted_as_reuse(self):
+        from verification import core_resident_precompile as p
+        from unittest.mock import patch
+        actual={"artifacts":{"a":{"sha":"a"}},"setups":{"m":{"sha":"b"}},
+                "diagnostics":{"m":[]},"traces":{"m":{"sha":"c"}}}
+        result={"candidate":"a"*40,"driver":"driver","modules":["Law.One"],
+                "receipt":{"source":"seal"},"actual":actual}
+        with patch.object(p,"require_reviewed_source"), patch.object(p.frontend,"trusted_trial_context"), \
+             patch.object(p,"driver_sha",return_value="driver"), patch.object(p.frontend,"manifest",return_value={}), \
+             patch.object(p.frontend,"fingerprint",return_value="seal"), patch.object(p,"build") as build, \
+             patch.object(p,"actual_author_outputs",return_value={**actual,"traces":{"m":{"sha":"different"}}}):
+            with self.assertRaisesRegex(ValueError,"did not retain exact"):
+                p.finish_prepass(Path("/"),result)
+            build.assert_called_once_with(["Law.One"],stock=True,label="core-resident-final-stock")
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,5 @@
-import CnLaw.Kernel.Interpretation
+import CnLaw.Kernel.Interpretation.Core
+import CnLaw.Semantics.Administrative.FixedFines.WaterOutlet.Compatibility
 import CnLaw.Semantics.Administrative.FixedFines.Ecology
 
 /-!
@@ -12,31 +13,37 @@ namespace CnLaw.Semantics.FixedFine.WaterOutlet
 
 open CnLaw.Interpretation
 
+private def bothSpec := (Compatibility.metadata `bothMissing).get
+  (Compatibility.metadata_available _ (Or.inl rfl))
+private def anySpec := (Compatibility.metadata `anyMissing).get
+  (Compatibility.metadata_available _ (Or.inr rfl))
+
 /-- 逐一核验两项否定条件。 -/
+@[deprecated "Use the canonical selected source grouping program" (since := "2026-12-31")]
 def bothMissing : Candidate (Bool × Bool) where
   id := "water-67-both-missing"
   provisionId := "cn_07_007#art67"
-  methods := [.literal]
-  basis := { kind := .doctrinalOpinion
-             sourceTitle := "第67条第1款并列否定的合取假设"
-             scopeNote := "仅比较共同前提满足后两项遗漏的组合，待复核" }
-  status := .unverified
+  methods := bothSpec.methods
+  basis := bothSpec.basis
+  status := bothSpec.status
   applies := fun _ => True
-  holds := fun (a, b) => WaterOutletBothMissing.route true true true true a b = .band false 50000 100000
+  holds := fun (a, b) => Compatibility.route `bothMissing true true true true a b = .band false 50000 100000
 
 /-- 以两项义务均完成作为完整履行，其否定是至少有一项尚未完成。 -/
+@[deprecated "Use the canonical selected source grouping program" (since := "2026-12-31")]
 def anyMissing : Candidate (Bool × Bool) where
   id := "water-67-any-missing"
   provisionId := bothMissing.provisionId
-  methods := [.systematic, .purposive]
-  basis := { kind := .doctrinalOpinion
-             sourceTitle := "第67条第1款未完整履行责令事项的假设"
-             scopeNote := bothMissing.basis.scopeNote }
-  status := .unverified
+  methods := anySpec.methods
+  basis := anySpec.basis
+  status := anySpec.status
   applies := fun _ => True
-  holds := fun (a, b) => WaterOutletAnyMissing.route true true true true a b = .band false 50000 100000
+  holds := fun (a, b) => Compatibility.route `anyMissing true true true true a b = .band false 50000 100000
 
 theorem both_pending : bothMissing.isCurrent = false ∧ anyMissing.isCurrent = false := by
+  simp only [Candidate.isCurrent,bothMissing,anyMissing,bothSpec,anySpec,
+    Compatibility.metadata_get_status _ (Or.inl rfl),
+    Compatibility.metadata_get_status _ (Or.inr rfl)]
   decide
 
 /-- 仅拆未复原和仅复原未拆均有分歧。限于可行域，避免假定二者必然可以分别履行。 -/
@@ -44,7 +51,8 @@ theorem disagreement_iff (feasible : Bool × Bool → Prop) :
     DisagreeOn feasible bothMissing.holds anyMissing.holds ↔
       feasible (true, false) ∨ feasible (false, true) := by
   simp [DisagreeOn, Prod.exists, Bool.exists_bool, bothMissing, anyMissing,
-    WaterOutletBothMissing.route, WaterOutletAnyMissing.route, or_comm]
+    WaterOutletBothMissing.route, WaterOutletAnyMissing.route,
+    Compatibility.both_route_exact, Compatibility.any_route_exact, or_comm]
 
 /-- 对全部共通事实、履行组合和拟罚金额（分），恰在逾期部分履行且金额在档内时给出相反结果。 -/
 theorem proposal_difference_iff (p i order late a b : Bool) (n : Nat) :
@@ -62,6 +70,7 @@ theorem agreement_at_extremes (p i order late : Bool) :
       (if p && i && order && late then .band false 50000 100000 else .outside) ∧
     WaterOutletAnyMissing.route p i order late true true =
       WaterOutletBothMissing.route p i order late true true := by
-  simp [WaterOutletBothMissing.route, WaterOutletAnyMissing.route]
+  simp [WaterOutletBothMissing.route, WaterOutletAnyMissing.route,
+    Compatibility.both_route_exact, Compatibility.any_route_exact]
 
 end CnLaw.Semantics.FixedFine.WaterOutlet

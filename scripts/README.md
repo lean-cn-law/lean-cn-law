@@ -64,3 +64,8 @@ CI 将 `scripts/tests` 的 unittest 发现结果按测试标识确定性分成�
 - 固定树逐项登记语义回归、裁判回放和草案回放。迁移前后的路径按 Git 树精确匹配，同一目标不能同时保留两份。语义回归须有对应的单元测试入口，并对固定版本的 Lean 源码做纯度检查。历史 NormPilot 样本仅做纯度检查，不计为已执行的回放。
 - 证据中的默认单元测试数、裁判和草案回放数均为文件数。一个测试入口编译多份语义样本时只计一个入口，执行结果另查回归和回放日志。
 - 显式 E2E 测试仅在同时传入 `--run-triggered`（配合 `--base`）或 `--run-all-explicit` 时执行，否则在证据中记为 `not_run`。
+## 术语索引 / Terminology index
+
+在仓库根目录用 `python scripts/query_terminology.py '工农联盟'` 查现有索引，查询不会编译 Lean；`--refresh` 明确重建。派生词形的 `sourceSegments` 指向各个原文片段，不作逐字引文。查到术语不等于解释可用。新增术语、改名或新增竞争解释时，用作者预检核对精确目标提交的干净全量索引。参见[开发者指南](../docs/developer-guide.md#4-查询复用和导出术语)。
+
+From the repository root, use `python scripts/query_terminology.py '工农联盟'` to query the existing index without compiling Lean. Use `--refresh` to rebuild it explicitly. Derived search terms expose `sourceSegments`, not a verbatim span. A match does not imply that an interpretation applies. For new or renamed terms and new competing interpretations, compare against a clean full index of the exact target commit. See the [developer guide](../docs/en/developer-guide.md#4-finding-reusing-and-exporting-terms).

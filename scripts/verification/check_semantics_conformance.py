@@ -29,6 +29,10 @@ ANTI_BYPASS_GUARDED_INFRA = (
 )
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from lean_module_path import module_name_for_path, source_path_for_module, valid_module_name
+from legacy_import_baseline import context_for_run, lean_argument, git as baseline_git
+from sync_registry import is_semantics_test
+
 from verify import strip_lean_comments_and_strings  # noqa: E402
 
 ARCHITECTURE_TAGS: frozenset[str] = frozenset({
@@ -72,7 +76,7 @@ def complete_source_articles(source: dict, root: Path | None = None):
 
 def complete_source_rows(source: dict, root: Path | None = None) -> list[str]:
     """Lean source anchors for the independent structural check."""
-    from parsers import lean_article_id, child_paths, ITEM_RE, parse_cn_numeral
+    from parsers import addressed_items, lean_article_id, child_paths
     articles = complete_source_articles(source, root=root)
     q = lambda x: json.dumps(x, ensure_ascii=False)
     result = []
@@ -88,11 +92,8 @@ def complete_source_rows(source: dict, root: Path | None = None) -> list[str]:
         add("0", article.full_text)
         for para in article.paragraphs:
             add(str(para.para_no), "\n".join([para.text, *para.items]))
-            for item in para.items:
-                label = ITEM_RE.match(item)
-                if label:
-                    n = parse_cn_numeral(label.group(1) or label.group(2))
-                    add(f"{para.para_no}.{n}", item)
+        for path, item in addressed_items(article):
+            add(".".join(map(str, path)), item)
     return result
 
 
@@ -345,7 +346,8 @@ def new_gate_transition(pr_number: int | None, paths: set[str], *,
         return False, None
     config = json.loads(manifest_path.read_text(encoding="utf-8"))
     allowed = config.get("semantics_paths", {}).get(str(pr_number), [])
-    semantics = {p for p in paths if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")}
+    semantics = {p for p in paths if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")
+                 and not is_semantics_test(ROOT / p, ROOT)}
     infrastructure = ("CnLaw/Kernel/", "CnLawNormVerify/", "scripts/",
                       ".github/workflows/", ".agents/skills/")
     if (not isinstance(allowed, list) or not all(isinstance(p, str) for p in allowed)
@@ -380,7 +382,8 @@ def anti_bypass_transition(
         return False, None
     config = json.loads(manifest_path.read_text(encoding="utf-8"))
     allowed = config.get("semantics_paths", {}).get(str(pr_number), [])
-    semantics = {p for p in paths if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")}
+    semantics = {p for p in paths if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")
+                 and not is_semantics_test(ROOT / p, ROOT)}
     if (not isinstance(allowed, list) or not all(isinstance(p, str) for p in allowed)
             or not semantics or not semantics <= set(allowed)
             or any(p.startswith(ANTI_BYPASS_GUARDED_INFRA) for p in paths)):
@@ -395,6 +398,53 @@ def anti_bypass_transition_for_base(base: str, pr_number: int | None) -> tuple[b
         ["git", "diff", "--name-only", "--no-renames", "-z", base, "HEAD"], cwd=ROOT
     ).decode().split("\0"))
     return anti_bypass_transition(pr_number, paths)
+
+
+def audit_shared_enumerations(modules: set[str]) -> set[str]:
+    """Select both sides of a split mapping without a reverse production import.
+
+    LocalOrgans.Unit is declared in the ordinary divisions article. Its special
+    administrative region constructor is mapped only by the next article.
+    Lean collects constructor evidence only from selected modules. Changing
+    either side (including removing the mapping) must recheck the declaration.
+    """
+    chapter = Path("CnLaw/Semantics/Constitution/1-GeneralPrinciples")
+    divisions = {module_name_for_path(chapter / name) for name in (
+        "030-AdministrativeDivisions.lean", "031-SpecialAdministrativeRegions.lean",
+    )}
+    return modules | divisions if modules & divisions else modules
+
+
+def existing_org_id_consumers(base, modules, root=ROOT):
+    """Keep the new OrgId alias warning advisory only for existing legacy Semantics."""
+    kernel = subprocess.run(
+        ["git", "show", f"{base}:CnLaw/Kernel/Organization.lean"],
+        cwd=root, capture_output=True, check=False,
+    )
+    # This is the transition from the former struct to the deprecated ObjectId
+    # alias. Once main has the alias, its existing deprecation remains strict.
+    if kernel.returncode or b"structure OrgId where" not in kernel.stdout.splitlines():
+        return []
+    existing = subprocess.check_output(
+        ["git", "ls-tree", "-rz", "--name-only", base, "--", "CnLaw/Semantics"], cwd=root,
+    )
+    formalized = subprocess.run(
+        ["git", "grep", "-lzF", "-e", "formalized_article", base, "--", "CnLaw/Semantics"],
+        cwd=root, capture_output=True, check=False,
+    )
+    if formalized.returncode not in (0, 1):
+        formalized.check_returncode()
+    old_paths = set(existing.decode().split("\0"))
+    old_formalized = {
+        field.partition(":")[2] for field in formalized.stdout.decode().split("\0") if field
+    }
+    consumers = []
+    for module in modules:
+        path = source_path_for_module(module)
+        if (path.as_posix() in old_paths and path.as_posix() not in old_formalized
+                and b"formalized_article" not in (root / path).read_bytes()):
+            consumers.append(module)
+    return consumers
 
 
 def _normalize_lean_module_name(raw_name: str) -> str:
@@ -787,32 +837,33 @@ def _walk_reverse_dependents(seeds: set[str], reverse_imports: dict[str, set[str
     return reached
 
 
-def transitive_tagged_reverse_dependents(
+def transitive_conformance_dependents(
     seed_modules: list[str],
     root: Path = ROOT,
     *,
     base: str | None = None,
+    changed: list[str],
 ) -> list[str]:
-    """Find architecture-tagged or theorem-bearing Semantics modules that transitively import any seed.
+    """Select production audits and fixture builds independently from the same import graph.
 
     When `base` is provided, traces reverse dependencies in BOTH the baseline Git tree and the
     current tree so renames/moves/deletions of underlying modules still reach surviving upstream
     modules.
     """
-    if not seed_modules:
-        return []
     reverse_head, mod_to_path = _semantics_reverse_imports(root)
     seed_set = set(seed_modules)
-    reached_base: set[str] = set()
-    if base is not None:
-        reverse_base = _semantics_reverse_imports_at_ref(base, root=root)
-        reached_base = _walk_reverse_dependents(seed_set, reverse_base)
-    reached_head = _walk_reverse_dependents(seed_set | reached_base, reverse_head)
-    reachable = sorted(((reached_base | reached_head) - seed_set) & set(mod_to_path))
-    if not reachable:
-        return []
-    entries = [(mod, mod_to_path[mod].read_text(encoding="utf-8")) for mod in reachable]
-    return sorted(_sources_requiring_reverse_conformance(entries))
+    reverse_base = _semantics_reverse_imports_at_ref(base, root=root) if base is not None else {}
+
+    def surviving_dependents(seeds: set[str]) -> set[str]:
+        at_base = _walk_reverse_dependents(seeds, reverse_base)
+        at_head = _walk_reverse_dependents(seeds | at_base, reverse_head)
+        return ((at_base | at_head) - seeds) & mod_to_path.keys()
+
+    fixtures = {mod for mod in surviving_dependents(set(changed))
+                if is_semantics_test(mod_to_path[mod], root)}
+    entries = [(mod, mod_to_path[mod].read_text(encoding="utf-8"))
+               for mod in sorted(surviving_dependents(seed_set) - fixtures)]
+    return sorted(fixtures | set(_sources_requiring_reverse_conformance(entries)))
 
 
 def _reverse_seeds_at_ref(ref: str, modules: list[str], root: Path = ROOT) -> list[str]:
@@ -848,7 +899,7 @@ def changed_modules(base, root=ROOT, head="HEAD", *, include_reverse_deps: bool 
         ["git", "diff", "--name-only", "-z", "--diff-filter=ACMRT", base, head, "--", "CnLaw/Semantics"],
         cwd=root,
     )
-    direct = sorted({p[:-5].replace("/", ".") for p in output.decode().split("\0") if p.endswith(".lean")})
+    direct = sorted({module_name_for_path(Path(p)) for p in output.decode().split("\0") if p.endswith(".lean")})
     if not include_reverse_deps:
         return direct
     # Preserve pre-rename and deleted paths via `--no-renames` + `D` so renaming/deleting a
@@ -863,8 +914,8 @@ def changed_modules(base, root=ROOT, head="HEAD", *, include_reverse_deps: bool 
     # Untagged legacy leaves cannot re-export a Semantics model. Keep their
     # migration isolated, but trace changed intermediaries even without tags.
     seeds = _reverse_seeds_at_ref(base, all_changed, root=root)
-    extra = transitive_tagged_reverse_dependents(seeds, root=root, base=base)
-    return sorted(set(direct) | set(extra))
+    extra = transitive_conformance_dependents(seeds, root=root, base=base, changed=all_changed)
+    return sorted(set(direct) | {module_name_for_path(Path(m.replace(".", "/") + ".lean")) for m in extra})
 
 
 def scripts_lean_violations(base, root=ROOT, head="HEAD"):
@@ -895,10 +946,10 @@ def edition_owner_candidates(root=ROOT) -> set[str]:
     family attribute in an ordinary single-file topic must also be visible even
     if a new duplicate owner deliberately does not import it.
     """
-    return {".".join(p.relative_to(root).with_suffix("").parts)
+    return {module_name_for_path(p.relative_to(root))
             for p in (root / "CnLaw/Semantics").rglob("*.lean")
-            if p.name == "Editions.lean" or
-            "legal_edition_family" in p.read_text(encoding="utf-8")}
+            if not is_semantics_test(p, root)
+            and (p.name == "Editions.lean" or "legal_edition_family" in p.read_text(encoding="utf-8"))}
 
 
 def organization_owner_candidates(root=ROOT) -> set[str]:
@@ -906,9 +957,10 @@ def organization_owner_candidates(root=ROOT) -> set[str]:
 
     This does not search source for institution names or classify legal content.
     """
-    return {".".join(p.relative_to(root).with_suffix("").parts)
+    return {module_name_for_path(p.relative_to(root))
             for p in (root / "CnLaw/Semantics").rglob("*.lean")
-            if "legal_organization" in p.read_text(encoding="utf-8")}
+            if not is_semantics_test(p, root)
+            and "legal_organization" in p.read_text(encoding="utf-8")}
 
 
 def changed_edition_candidates(changed: list[str], candidates: set[str],
@@ -917,7 +969,7 @@ def changed_edition_candidates(changed: list[str], candidates: set[str],
     result = set(changed) & candidates
     if base is not None:
         for module in set(changed) - result:
-            path = module.replace(".", "/") + ".lean"
+            path = source_path_for_module(module).as_posix()
             previous = subprocess.run(["git", "show", f"{base}:{path}"], cwd=root,
                                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                       check=False)
@@ -943,14 +995,14 @@ def edition_reverse_dependents(changed_owners: set[str], root=ROOT) -> set[str]:
         relative = path.relative_to(root)
         if any(part.startswith(".") or part == "__pycache__" for part in relative.parts):
             continue
-        module = ".".join(relative.with_suffix("").parts)
+        module = module_name_for_path(relative)
         for dependency in direct_imports(path.read_text(encoding="utf-8")):
             importers.setdefault(dependency, set()).add(module)
     seen = set()
     queue = list(changed_owners)
-    same_topics = {".".join(p.relative_to(root).with_suffix("").parts)
+    same_topics = {module_name_for_path(p.relative_to(root))
                    for owner in changed_owners if owner.endswith(".Editions")
-                   for p in (root / owner.replace(".", "/")).parent.rglob("*.lean")}
+                   for p in (root / source_path_for_module(owner)).parent.rglob("*.lean")}
     while queue:
         module = queue.pop()
         if module not in seen:
@@ -997,6 +1049,32 @@ def module_build_batches(imports, platform=None):
     if batch:
         batches.append(batch)
     return batches
+
+
+def build_inventory_targets(imports: list[str], *, extra: list[str] | None = None) -> None:
+    """Build the original default Lake targets, with the shared CI resource guard."""
+    extra = extra or []
+    if sys.platform != "linux" or os.environ.get("CNLAW_INVENTORY_BUILD_GUARD") != "1":
+        for batch in module_build_batches(imports):
+            subprocess.run(["lake", "build", *extra, *batch], cwd=ROOT, check=True)
+        return
+    import time
+    from verification.ci_build_resources import run_command, recover_batch, wait_admission
+    deadline = time.monotonic() + 40 * 60
+    threads = 2
+
+    def execute(row, cap, stock):
+        # These are original default module targets, not a substitute :olean
+        # facet. Only an actual resource interruption permits stock rehash
+        # and an ordinary retry, with the same target identities.
+        command = (["lake", "--no-build", "--no-cache", "--rehash", "build", *extra, *row]
+                   if stock else ["lake", "build", *extra, *row])
+        return run_command(command, ROOT, threads=cap, allow_stale=stock,
+                           label="inventory-stock" if stock else "inventory-build")
+
+    for batch in module_build_batches(imports):
+        wait_admission()
+        threads = recover_batch(batch, threads, execute, deadline=deadline)
 
 
 def filter_new_reverse_dep_errors(head_errors: list[str], baseline_errors: list[str]) -> list[str]:
@@ -1148,9 +1226,8 @@ def main(argv: list[str] | None = None):
     expires_on = None
     pr_number = None
     direct_modules: list[str] = []
-    reverse_dep_modules: list[str] = []
     if args.inventory:
-        modules = sorted(".".join(p.relative_to(ROOT).with_suffix("").parts)
+        modules = sorted(module_name_for_path(p.relative_to(ROOT))
                          for p in (ROOT / "CnLaw/Semantics").rglob("*.lean"))
     else:
         violations = scripts_lean_violations(args.base)
@@ -1161,7 +1238,7 @@ def main(argv: list[str] | None = None):
             )
         direct_modules = changed_modules(args.base, include_reverse_deps=False)
         modules = changed_modules(args.base, include_reverse_deps=True)
-        reverse_dep_modules = sorted(set(modules) - set(direct_modules))
+        modules = sorted(audit_shared_enumerations(set(modules)))
         pr_number = detect_pr_number(args.pr_number)
         advisory_transition, expires_on = is_grandfathered_pr(
             pr_number, manifest_path=args.transition_manifest
@@ -1177,9 +1254,31 @@ def main(argv: list[str] | None = None):
     if not modules:
         print("No added or modified Semantics modules.")
         return 0
-    if any(not all(part.isidentifier() for part in m.split(".")) for m in modules):
+    if any(not valid_module_name(m) for m in modules):
         raise ValueError("Unsupported module name in Semantics change")
+    from verification.article_boundary import check_article_boundary
+    check_article_boundary((source_path_for_module(m) for m in modules), root=ROOT)
+    # A fixture cannot register an owner or be audited as a production model.
+    # Keep fixture environments out of the production audit. Inventory can
+    # build both exact target sets together; changed-file and fixture-only
+    # checks keep their original independent assertion build.
+    test_modules = [m for m in modules if is_semantics_test(ROOT / source_path_for_module(m), ROOT)]
+    if test_modules:
+        if args.inventory and len(test_modules) == len(modules):
+            build_inventory_targets(test_modules)
+            print(f"Verified Lean assertions in {len(test_modules)} Semantics test module(s).", flush=True)
+        elif not args.inventory:
+            for batch in module_build_batches(test_modules):
+                subprocess.run(["lake", "build", *batch], cwd=ROOT, check=True)
+            print(f"Verified Lean assertions in {len(test_modules)} Semantics test module(s).", flush=True)
+        tests = set(test_modules)
+        modules = [m for m in modules if m not in tests]
+        direct_modules = [m for m in direct_modules if m not in tests]
+        if not modules:
+            return 0
+    reverse_dep_modules = sorted(set(modules) - set(direct_modules))
     # Central owners must be visible even if a parallel definition does not
+    legacy_org_ids = existing_org_id_consumers(args.base, modules) if args.base else []
     # import the pre-existing owner. The checked set remains the diff only.
     from norm_verify_registrations import load_registrations, referenced_laws_in_closure
     owners = edition_owner_candidates()
@@ -1190,7 +1289,7 @@ def main(argv: list[str] | None = None):
     if args.inventory:
         batches = inventory_module_batches(modules)
         batch_plans: list[tuple[list[str], list[str], str, str, str]] = []
-        all_build_targets: set[str] = set(owners) | set(organization_owners)
+        all_build_targets: set[str] = set(owners) | set(organization_owners) | set(test_modules)
         for batch_mods in batches:
             rel_laws = referenced_laws_in_closure(batch_mods, registrations["sources"], root=ROOT)
             s_imports, s_values, s_prelude, s_complete = structural_snapshot_driver_inputs(
@@ -1200,9 +1299,9 @@ def main(argv: list[str] | None = None):
             b_imports = sorted(set(batch_mods) | owners | organization_owners | set(s_imports))
             all_build_targets.update(b_imports)
             batch_plans.append((batch_mods, b_imports, s_values, s_prelude, s_complete))
-        for build_batch in module_build_batches(sorted(all_build_targets)):
-            subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", *build_batch],
-                           cwd=ROOT, check=True)
+        build_inventory_targets(sorted(all_build_targets), extra=["CnLawNormVerify.Conformance"])
+        if test_modules:
+            print(f"Verified Lean assertions in {len(test_modules)} Semantics test module(s).", flush=True)
         total_errors = 0
         with tempfile.TemporaryDirectory() as tmp:
             for idx, (batch_mods, b_imports, s_values, s_prelude, s_complete) in enumerate(batch_plans):
@@ -1251,10 +1350,15 @@ def main(argv: list[str] | None = None):
     for batch in module_build_batches(imports):
         subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", *batch],
                        cwd=ROOT, check=True)
+    legacy_context = context_for_run(ROOT) if args.base and not args.inventory else None
+    if legacy_context and baseline_git(ROOT, "rev-parse", args.base) != legacy_context["base"]:
+        legacy_context = None
     with tempfile.TemporaryDirectory() as tmp:
         anti_bypass_args = (
             f" (registeredCatalog := {registered_catalog})"
             + (" (antiBypassAdvisory := true)" if anti_bypass_advisory else "")
+            + (f" (existingOrgIdConsumers := {module_argument(legacy_org_ids)})" if legacy_org_ids else "")
+            + lean_argument(legacy_context)
         )
         if advisory_transition or args.inventory or not reverse_dep_modules:
             driver = Path(tmp) / "Audit.lean"

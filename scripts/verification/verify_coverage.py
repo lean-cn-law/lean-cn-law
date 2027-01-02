@@ -25,7 +25,7 @@ from dataclasses import dataclass, replace
 import fnmatch
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shlex
 import shutil
@@ -45,6 +45,21 @@ from verify import (  # noqa: E402
     strip_lean_comments_and_strings,
     verify_axiom_output_allowlist,
 )
+
+from verification.norm_verify_scope import STABLE_DATA_EXPORTS
+from verification.verify_norm_verify_audit import import_batches
+
+# Reviewed compiler/tool modules in the existing independent audit scope.
+# Adding an arbitrary file under CnLawTools must still fail fixed-tree coverage.
+INDEPENDENT_TOOL_PATHS = frozenset({
+    "CnLawTools/Constitution.lean",
+    "CnLawTools/HeaderCache/Detect.lean",
+    "CnLawTools/HeaderCache/LakeNative.lean",
+    "CnLawTools/HeaderCache/ResidentFrontend.lean",
+    "CnLawTools/HeaderCache/ResidentFrontendCore.lean",
+    "CnLawTools/HeaderCache/ResidentNativeEntry.lean",
+    "CnLawTools/StaticBatch.lean",
+})
 
 ADVISORY_MARKER = "-- @norm-verify-advisory"
 VALID_MODULE_PART = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -68,6 +83,7 @@ MIGRATED_PATHS = (*DRAFT_REPLAY_LOCATIONS, PILOT_PATHS, PROPERTY_REPLAY_PATHS, C
 # One unittest can compile several independent files. Bind each file to
 # its actual runner without counting the shared suite as six test files.
 SEMANTIC_RUNNERS = {
+    "CnLaw/Semantics/Constitution/Tests/Semantics/ResidentsEvidence.lean": "scripts/tests/test_evidence_boundaries.py",
     **{path: "scripts/tests/test_creditor_revocation_deadline.py" for path in CREDITOR_PATHS},
     **{path: "scripts/tests/test_review_outputs.py" for path in REVIEW_OUTPUT_PATHS},
     **{
@@ -75,6 +91,18 @@ SEMANTIC_RUNNERS = {
         for topic in ("Residents", "Fisheries", "Tourism", "FarmerBurden", "Relic", "Donation")
     },
 }
+
+# The same fixed-tree regression contract also covers executable fixtures
+# whose actual runner supplies CLI arguments and checks native output. They
+# are not compile-only fixtures and must not be counted as such.
+COMMAND_RUNNERS = {
+    path: "scripts/tests/authoring/test_export_selected_review.py"
+    for path in (
+        "tests/fixtures/authoring/review/CurrentReviewPacketFixture.lean",
+        "tests/fixtures/authoring/review/SelectedPilotReviewCommand.lean",
+    )
+}
+REGRESSION_RUNNERS = {**SEMANTIC_RUNNERS, **COMMAND_RUNNERS}
 
 DOCUMENTED_EXEMPTIONS: dict[str, dict[str, str]] = {
     "CnLawNormVerify/AxiomAudit.lean": {
@@ -84,11 +112,13 @@ DOCUMENTED_EXEMPTIONS: dict[str, dict[str, str]] = {
     },
     **{
         path: {
-            "scope": f"Compile-time semantics regression for {Path(path).stem}",
-            "reason": "Standalone test outside lean_lib roots; its regression builds imports and compiles this file.",
+            "scope": f"{'Executable command' if path in COMMAND_RUNNERS else 'Compile-time semantics'} regression for {Path(path).stem}",
+            "reason": ("Standalone command outside lean_lib roots; its regression builds imports, executes the real command with its arguments, and checks selected source output."
+                       if path in COMMAND_RUNNERS else
+                       "Standalone test outside lean_lib roots; its regression builds imports and compiles this file."),
             "alternative_check": f"{runner} + fixed-blob purity scan",
         }
-        for path, runner in SEMANTIC_RUNNERS.items()
+        for path, runner in REGRESSION_RUNNERS.items()
     },
     "scripts/norm_verify_witnesses.lean": {
         "scope": "NormVerify witness template assembled into CnLaw/Generated/*/NormVerify.lean",
@@ -143,6 +173,64 @@ DOCUMENTED_EXEMPTIONS: dict[str, dict[str, str]] = {
     },
 }
 
+# The replay protocol belongs to the trusted fixed-ref audit policy, not
+# the potentially unstaged replay worker. Its own file is also a pinned
+# endpoint input. Both replay admission and explicit triggers reuse it.
+FOLLOWUP_COLLECTOR_FILES = (
+    # build_review.collect() imports the event parser, ledger builder and
+    # source lookup lazily. Their local imports also affect question identity
+    # or availability. Pin code, not the per-endpoint data it reads.
+    "scripts/review_ledger.py", "scripts/build_defect_ledger.py",
+    "scripts/numeric_rule_trace.py", "scripts/national_batch_audit.py",
+    "scripts/build_national_skeleton.py", "scripts/china_law_mirror.py",
+    "scripts/norm_batch.py", "scripts/norm_sources.py", "scripts/build_skeleton.py",
+    "scripts/dated_references.py", "scripts/parsers.py", "scripts/citation_index.py",
+    "scripts/civil_sources.py", "scripts/civil_structure.py",
+    "scripts/corpus_checksums.py", "scripts/corpus_manifest.py", "scripts/court_sources.py",
+    "scripts/pension_payment_schedule.py",
+)
+FOLLOWUP_PROTOCOL_FILES = (
+    "scripts/build_review.py", "scripts/review_impact.py",
+    "scripts/review_queue.py", "scripts/review_exchange.py",
+    "scripts/review_declarations.py", "CnLawNormVerify/ReviewDeclarations.lean",
+    "scripts/verify.py", "scripts/verification/verify.py",
+    # Pin the synchronizer and its local import closure, including the lazy
+    # semantic_coverage import. Check Git blobs before executing either side.
+    "scripts/sync_registry.py", "scripts/law_departments.py",
+    "scripts/lean_module_path.py",
+    "scripts/practice_portal.py",
+    "scripts/topic_base.py", "scripts/semantic_coverage.py",
+    "scripts/verification/__init__.py",
+    "scripts/verification/embedded_article_tests.py",
+    "scripts/npc_catalog.py", "scripts/statute_catalog.py",
+    "scripts/onboard_national_source.py", "scripts/norm_verify_registrations.py",
+    # The synchronizer and exact Norm snapshot renderer now share these
+    # existing helpers. Pin their local imports, including lazy branches,
+    # before either historical endpoint can execute.
+    "scripts/check_term_import_cycles.py", "scripts/corpus_publish.py",
+    "scripts/corpus_sources.py", "scripts/draft_replay.py", "scripts/fetch_corpus.py",
+    "scripts/income_tax_tables.py", "scripts/legacy_import_baseline.py",
+    "scripts/pinned_mirror.py", "scripts/retirement_appendices.py",
+    "scripts/semantic_mutation_check.py", "scripts/tax_schedules.py",
+    "scripts/term_binding_index.py", "scripts/terminology_json_stream.py",
+    "scripts/test_article_order.py", "scripts/verification/article_boundary.py",
+    "scripts/verification/check_architecture_imports.py",
+    "scripts/verification/check_semantics_conformance.py",
+    "scripts/verification/ci_build_resources.py",
+    "scripts/verification/constitution_history_audit.py",
+    "scripts/verification/lean_consumers.py", "scripts/verification/norm_verify_generation.py",
+    "scripts/verification/norm_verify_scope.py", "scripts/verification/normverify_deferrals.py",
+    "scripts/verification/run_registered_audits.py",
+    "scripts/verification/verify_norm_verify_audit.py",
+    "scripts/verification/verify_coverage.py",
+    *FOLLOWUP_COLLECTOR_FILES,
+)
+FOLLOWUP_RUNNER_FILES = (
+    "scripts/review_followup.py", "scripts/review_followup_worker.py",
+    "scripts/review_inbox.py", ".github/workflows/review-evidence-followup.yml",
+)
+FOLLOWUP_BUILD_CONFIG = {"lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json"}
+
 EXPLICIT_E2E_TESTS: dict[str, dict[str, object]] = {
     "scripts/tests/declaration_impact_e2e.py": {
         "command": ("scripts/tests/declaration_impact_e2e.py",),
@@ -182,46 +270,8 @@ EXPLICIT_E2E_TESTS: dict[str, dict[str, object]] = {
         # replay worker here would let an unstaged edit suppress a fixed-ref run.
         # The coverage tests compare this list with the worker's input closure.
         "trigger_globs": (
-            ".github/workflows/review-evidence-followup.yml",
-            "CnLawNormVerify/ReviewDeclarations.lean",
-            "lake-manifest.json",
-            "lakefile.lean",
-            "lakefile.toml",
-            "lean-toolchain",
-            "scripts/build_defect_ledger.py",
-            "scripts/build_national_skeleton.py",
-            "scripts/build_review.py",
-            "scripts/build_skeleton.py",
-            "scripts/china_law_mirror.py",
-            "scripts/citation_index.py",
-            "scripts/civil_sources.py",
-            "scripts/civil_structure.py",
-            "scripts/corpus_checksums.py",
-            "scripts/corpus_manifest.py",
-            "scripts/court_sources.py",
-            "scripts/dated_references.py",
-            "scripts/law_departments.py",
-            "scripts/national_batch_audit.py",
-            "scripts/norm_batch.py",
-            "scripts/norm_sources.py",
-            "scripts/numeric_rule_trace.py",
-            "scripts/parsers.py",
-            "scripts/pension_payment_schedule.py",
-            "scripts/practice_portal.py",
-            "scripts/review_declarations.py",
-            "scripts/review_exchange.py",
-            "scripts/review_followup.py",
-            "scripts/review_followup_worker.py",
-            "scripts/review_impact.py",
-            "scripts/review_inbox.py",
-            "scripts/review_ledger.py",
-            "scripts/review_queue.py",
-            "scripts/semantic_coverage.py",
-            "scripts/sync_registry.py",
-            "scripts/topic_base.py",
-            "scripts/verification/__init__.py",
-            "scripts/verification/verify.py",
-            "scripts/verify.py",
+            *FOLLOWUP_RUNNER_FILES, *FOLLOWUP_PROTOCOL_FILES,
+            *sorted(FOLLOWUP_BUILD_CONFIG),
             "scripts/review_bindings.py",
             "scripts/tests/test_review_followup.py",
             "scripts/tests/review_followup_inputs_e2e.py",
@@ -405,6 +455,42 @@ def _python_test_blob_has_unittest_cases(source: str, rel_path: str) -> bool:
     return False
 
 
+AUDIT_REGISTRY = "scripts/verification/audit_cases.json"
+AUDIT_RUNNER = "scripts/verification/run_registered_audits.py"
+
+
+def _discoverable_package_path(rel_path: str, blobs: dict[str, str]) -> bool:
+    """Every nested directory must be a Python package in the fixed tree."""
+    parts = PurePosixPath(rel_path).parts
+    directories = parts[2:-1]
+    return all(
+        component.isidentifier()
+        and "/".join((*parts[:2], *directories[:index + 1], "__init__.py")) in blobs
+        for index, component in enumerate(directories)
+    )
+
+
+def _registered_standalone_paths(snapshot: TreeSnapshot, blob_texts: dict[str, str]) -> set[str]:
+    sha = snapshot.blobs.get(AUDIT_REGISTRY)
+    if sha is None:
+        return set()
+    rows = json.loads(blob_texts[sha]).get("standalone", [])
+    if not isinstance(rows, list) or (rows and AUDIT_RUNNER not in snapshot.blobs):
+        raise RuntimeError("Fixed-tree standalone audit registry has no runner or invalid rows")
+    paths: set[str] = set()
+    for row in rows:
+        path = row.get("file") if isinstance(row, dict) else None
+        tag = row.get("tag") if isinstance(row, dict) else None
+        if (not isinstance(path, str) or not path.startswith("tests/")
+            or PurePosixPath(path).as_posix() != path or ".." in PurePosixPath(path).parts
+            or not path.endswith(".lean") or path not in snapshot.blobs
+            or not isinstance(tag, str) or not tag.strip()
+            or not isinstance(row.get("replay", False), bool) or path in paths):
+            raise RuntimeError(f"Invalid fixed-tree standalone audit entry: {row}")
+        paths.add(path)
+    return paths
+
+
 def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
     core_cnlaw: dict[str, str] = {}
     core_axiom_audit: dict[str, str] = {}
@@ -424,6 +510,8 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
     zero_case_tests: list[str] = []
 
     needed_shas: list[str] = []
+    if AUDIT_REGISTRY in snapshot.blobs:
+        needed_shas.append(snapshot.blobs[AUDIT_REGISTRY])
     for rel_path, blob_sha in sorted(snapshot.blobs.items()):
         if rel_path.endswith(".lean"):
             if rel_path == "CnLawNormVerify/AxiomAudit.lean":
@@ -431,6 +519,7 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
             if (
                 rel_path == "CnLawNormVerify.lean"
                 or rel_path.startswith("CnLawNormVerify/")
+                or rel_path in INDEPENDENT_TOOL_PATHS
                 or rel_path in ("CnLaw.lean", "Main.lean")
                 or (rel_path.startswith("CnLaw/") and rel_path != "CnLaw/AxiomAudit.lean")
             ):
@@ -439,7 +528,7 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
             name = Path(rel_path).name
             stem = Path(rel_path).stem
             if (
-                "/" not in rel_path[len("scripts/tests/"):]
+                _discoverable_package_path(rel_path, snapshot.blobs)
                 and name != "__init__.py"
                 and rel_path not in EXPLICIT_E2E_TESTS
                 and rel_path not in DOCUMENTED_EXEMPTIONS
@@ -449,6 +538,7 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
             ):
                 needed_shas.append(blob_sha)
     blob_texts = _read_blobs_batch(needed_shas, root)
+    registered_standalone = _registered_standalone_paths(snapshot, blob_texts)
 
     for rel_path, blob_sha in sorted(snapshot.blobs.items()):
         if rel_path.endswith(".lean"):
@@ -458,7 +548,8 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
                 national_axiom_audit[rel_path] = blob_sha
             elif rel_path == "CnLawNormVerify/AxiomAudit.lean":
                 exemptions[rel_path] = {**DOCUMENTED_EXEMPTIONS[rel_path], "blob_sha": blob_sha}
-            elif rel_path == "CnLawNormVerify.lean" or rel_path.startswith("CnLawNormVerify/"):
+            elif (rel_path == "CnLawNormVerify.lean" or rel_path.startswith("CnLawNormVerify/")
+                  or rel_path in INDEPENDENT_TOOL_PATHS):
                 mod = module_name_for_path(rel_path)
                 independent_norm_verify[mod] = rel_path
                 independent_blobs[mod] = blob_sha
@@ -485,8 +576,26 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
                 judgment_replays[rel_path] = blob_sha
             elif rel_path in DRAFT_REPLAY_PATHS:
                 draft_replays[rel_path] = blob_sha
+            elif rel_path in STABLE_DATA_EXPORTS:
+                artifact = STABLE_DATA_EXPORTS[rel_path]
+                runner = "scripts/verification/verify.py"
+                if artifact not in snapshot.blobs or runner not in snapshot.blobs:
+                    raise RuntimeError(f"Missing fixed-tree stable data verifier or artifact: {rel_path}")
+                exemptions[rel_path] = {
+                    "scope": "Registered standalone stable data producer",
+                    "reason": f"Deterministic producer of {artifact}; not a legal theorem module.",
+                    "alternative_check": f"{runner}: run_stable_data_checks (--check exact artifact bytes) + fixed-blob purity scan",
+                    "blob_sha": blob_sha,
+                }
             elif rel_path in DOCUMENTED_EXEMPTIONS:
                 exemptions[rel_path] = {**DOCUMENTED_EXEMPTIONS[rel_path], "blob_sha": blob_sha}
+            elif rel_path in registered_standalone:
+                exemptions[rel_path] = {
+                    "scope": "Registered standalone Lean regression outside lean_lib roots",
+                    "reason": "The fixed-tree audit registry assigns this exact file to the standalone runner.",
+                    "alternative_check": f"{AUDIT_RUNNER} ({AUDIT_REGISTRY}) + fixed-blob purity scan",
+                    "blob_sha": blob_sha,
+                }
             elif rel_path.startswith("docs/research/interpretation-impact/"):
                 exemptions[rel_path] = {
                     "scope": "Committed interpretation-impact research replay package outside lean_lib roots",
@@ -499,7 +608,7 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
         elif rel_path.startswith("scripts/tests/") and rel_path.endswith(".py"):
             name = Path(rel_path).name
             stem = Path(rel_path).stem
-            if "/" in rel_path[len("scripts/tests/"):]:
+            if not _discoverable_package_path(rel_path, snapshot.blobs):
                 unclassified_tests.append(rel_path)
             elif name == "__init__.py":
                 default_unit_tests[rel_path] = blob_sha
@@ -568,7 +677,7 @@ def assert_all_classified(
     for old, new in MIGRATED_PATHS:
         if old in plan.snapshot.blobs and new in plan.snapshot.blobs:
             issues.append(f"Duplicate migrated paths for one verification target: {old}, {new}")
-    for source, runner in SEMANTIC_RUNNERS.items():
+    for source, runner in REGRESSION_RUNNERS.items():
         if source in plan.exemptions and runner not in plan.default_unit_tests:
             issues.append(f"{source} requires its regression runner {runner}")
     missing_explicit = sorted(set(EXPLICIT_E2E_TESTS) - set(plan.explicit_e2e_tests))
@@ -591,11 +700,142 @@ def _sanitized_subprocess_env(*, bytecode_dir: str | None = None) -> dict[str, s
     return env
 
 
+def _ordinary_locked_package_outputs(package: Path, sources: dict[str, str]) -> bool:
+    """Admit only normal local Lake products, never ignored executable source.
+
+    Output shape and local traces are not independent provenance. Lake still
+    builds and validates the actual target graph; transported package snapshots
+    remain governed by the existing (narrower) artifact cache whitelist.
+    """
+    from verification import package_artifact_cache as pkg
+
+    raw = pkg.git(package, "ls-files", "--others", "--ignored", "--exclude-standard", "-z")
+    entries = {os.fsdecode(row) for row in raw.split(b"\0") if row}
+    build = package / ".lake/build"
+    if not entries:
+        return True
+    prefix = ".lake/build/"
+    if any(not entry.startswith(prefix) for entry in entries):
+        return False
+    files = {entry[len(prefix):] for entry in entries}
+    if any(not pkg.no_links(package, build / rel) or not (build / rel).is_file() for rel in files):
+        return False
+    module_outputs = {path for module in sources for path in pkg.artifact_names(module)}
+    module_outputs.update("ir/" + module + ".setup.json" for module in sources)
+    remaining = files - module_outputs
+    # Existing same-job native compiler outputs can have Lake custom target
+    # paths. Require the exact companion non-synthetic trace and hash; reject
+    # a bare executable, shared library or C/header source anywhere else.
+    products = set()
+    for rel in remaining:
+        path = PurePosixPath(rel)
+        if rel.endswith((".hash", ".trace", ".rsp")):
+            continue
+        if rel.endswith((".o", ".o.export")):
+            # Generated module C or a tracked C source compiled by a custom
+            # extern_lib target in the pinned package; no loose C input.
+            module = rel.removeprefix("ir/").split(".c.o", 1)[0]
+            tracked_c = (package / path.with_suffix(".c"))
+            if rel.startswith("ir/") and module in sources:
+                suffix = ".o"
+            elif path.suffix == ".o" and tracked_c.is_file() and pkg.no_links(package, tracked_c) and pkg.git(
+                    package, "ls-files", "--error-unmatch", "--", tracked_c.relative_to(package).as_posix()):
+                suffix = ".o"
+            else:
+                return False
+        elif path.parts[0] == "lib" and path.suffix in {".a", ".so", ".dylib", ".dll"}:
+            suffix = path.suffix
+        elif path.parts[0] == "bin" and (not path.suffix or path.suffix == ".exe"):
+            suffix = path.suffix
+        else:
+            return False
+        if rel + ".hash" not in files or rel + ".trace" not in files:
+            return False
+        digest = (build / (rel + ".hash")).read_text(encoding="ascii").strip()
+        trace = json.loads((build / (rel + ".trace")).read_bytes())
+        # Lake custom extern libraries may have an opaque (null) output
+        # descriptor; the original target graph and stock rehash below remain
+        # authoritative, not the presence of this metadata.
+        ordinary_output = (trace.get("outputs") == digest + suffix or
+                           (path.parts[0] == "lib" and "outputs" in trace and trace["outputs"] is None))
+        if (not re.fullmatch(r"[0-9a-f]{16}", digest) or trace.get("synthetic") is not False or
+                not ordinary_output or not trace.get("inputs")):
+            return False
+        products.update((rel, rel + ".hash", rel + ".trace"))
+        if rel + ".rsp" in files:
+            products.add(rel + ".rsp")
+    return remaining <= products
+
+
+def _verified_locked_package_directories(root: Path, commit_sha: str, entries: list[str]) -> set[str]:
+    """Recognize only exact pinned Lake Git checkouts, never loose ignored sources.
+
+    Git lists a nested package repository as one ignored directory for a
+    *.lean/*.py pathspec. Independently inspect its own tracked and ignored
+    source inventory before admitting that directory as an ordinary dependency.
+    """
+    from verification import package_artifact_cache as pkg
+
+    candidates = {}
+    for entry in entries:
+        path = PurePosixPath(entry)
+        if len(path.parts) == 3 and path.parts[:2] == (".lake", "packages") and entry == path.as_posix() + "/":
+            candidates[path.name] = entry
+    if not candidates:
+        return set()
+    try:
+        lock = root / "lake-manifest.json"
+        if not pkg.no_links(root, lock) or not lock.is_file() or lock.read_bytes() != subprocess.check_output(
+                ["git", "show", f"{commit_sha}:lake-manifest.json"], cwd=root, stderr=subprocess.DEVNULL):
+            return set()
+        locked = pkg.locked_packages(root)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError):
+        return set()
+    accepted = set()
+    for name, entry in candidates.items():
+        if name not in locked:
+            continue
+        try:
+            verified = pkg.verified_package(root, name, locked[name])
+            if verified is None:
+                continue
+            package, sources = verified
+            if (not (package / ".git").is_dir() or (package / ".git").is_symlink() or
+                    pkg.git(package, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none") or
+                    not _ordinary_locked_package_outputs(package, sources)):
+                continue
+            # Gitlink content and symlinked source directories cannot be
+            # authenticated merely by the outer package commit. Ordinary
+            # tracked document symlinks to in-package files are harmless.
+            linked_source = False
+            for row in pkg.git(package, "ls-files", "--stage", "-z").split(b"\0"):
+                if not row:
+                    continue
+                meta, path = row.split(b"\t", 1)
+                if meta.startswith(b"160000 "):
+                    linked_source = True
+                    break
+                if meta.startswith(b"120000 "):
+                    link = package / os.fsdecode(path)
+                    dest = link.resolve(strict=True)
+                    if (not dest.is_relative_to(package.resolve()) or not dest.is_file() or
+                            link.suffix in {".lean", ".py"} or dest.suffix in {".lean", ".py"}):
+                        linked_source = True
+                        break
+            if not linked_source:
+                accepted.add(entry)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.CalledProcessError):
+            # Unverifiable dependency remains a dirty-tree issue below.
+            continue
+    return accepted
+
+
 def _worktree_dirtiness(
     commit_sha: str,
     root: Path = ROOT,
     *,
     ignore_paths: set[Path] | None = None,
+    reuse_package_build: bool = False,
 ) -> list[str]:
     """Return reasons why `root` does not cleanly match `commit_sha` on disk."""
     ignored = {p.resolve() for p in (ignore_paths or set())}
@@ -656,11 +896,14 @@ def _worktree_dirtiness(
          "--", "*.lean", "*.py"],
         cwd=root,
     )
-    for entry in ignored_sources.split(b"\x00"):
-        if entry:
-            rel = os.fsdecode(entry)
-            kind = "Lean" if rel.endswith(".lean") else "Python"
-            issues.append(f"{rel} (ignored untracked {kind} file in working tree)")
+    ignored_entries = [os.fsdecode(entry) for entry in ignored_sources.split(b"\x00") if entry]
+    verified_packages = (_verified_locked_package_directories(root, commit_sha, ignored_entries)
+                         if reuse_package_build else set())
+    for rel in ignored_entries:
+        if rel in verified_packages:
+            continue
+        kind = "Lean" if rel.endswith(".lean") else "Python"
+        issues.append(f"{rel} (ignored untracked {kind} file in working tree)")
     return issues
 
 
@@ -684,6 +927,7 @@ def isolated_commit_workspace(
     root: Path = ROOT,
     *,
     ignore_paths: set[Path] | None = None,
+    reuse_package_build: bool = False,
 ) -> Iterator[Path]:
     """Yield an execution root guaranteed to match `snapshot.commit_sha` hermetically.
 
@@ -693,7 +937,7 @@ def isolated_commit_workspace(
     otherwise materializes a fresh checkout of `snapshot.commit_sha` via `git archive`
     with isolated build cache and import paths.
     """
-    issues = _worktree_dirtiness(snapshot.commit_sha, root=root, ignore_paths=ignore_paths)
+    issues = _worktree_dirtiness(snapshot.commit_sha, root=root, ignore_paths=ignore_paths, reuse_package_build=reuse_package_build)
     if not issues:
         yield root
         return
@@ -703,7 +947,8 @@ def isolated_commit_workspace(
         work_dir = tmp_path / "work"
         work_dir.mkdir()
         subprocess.run(
-            ["git", "archive", "--format=tar", f"--output={tar_path}", snapshot.commit_sha],
+            ["git", "-c", "core.autocrlf=false", "archive", "--format=tar",
+             f"--output={tar_path}", snapshot.commit_sha],
             cwd=root,
             check=True,
         )
@@ -870,7 +1115,7 @@ def check_independent_purity(plan: CoveragePlan, root: Path = ROOT) -> None:
         (rel_path, plan.independent_blobs[mod])
         for mod, rel_path in sorted(plan.independent_norm_verify.items(), key=lambda kv: kv[1])
     ]
-    for rel_path in (*PILOT_PATHS, *SEMANTIC_RUNNERS, "tests/fixtures/review-proof/CnLaw/Fixture.lean"):
+    for rel_path in (*PILOT_PATHS, *REGRESSION_RUNNERS, "tests/fixtures/review-proof/CnLaw/Fixture.lean"):
         if rel_path in plan.exemptions:
             entries.append((rel_path, plan.exemptions[rel_path]["blob_sha"]))
     sorry_pat = re.compile(r"\b(sorry|admit|native_decide)\b")
@@ -920,6 +1165,7 @@ def build_independent_targets(
     *,
     layer: str = "all",
     exec_root: Path | None = None,
+    local_verified_cache: bool = False,
 ) -> dict[str, dict[str, str]]:
     selected = plan.independent_modules_for_layer(layer)
     modules = sorted(selected)
@@ -930,7 +1176,11 @@ def build_independent_targets(
         run_root = root
     else:
         run_root = exec_root
-    _run_lake(["build", *modules], cwd=run_root)
+    if local_verified_cache:
+        _run_lake(["--no-cache", "build", *modules], cwd=run_root)
+        _run_lake(["--no-build", "--no-cache", "--rehash", "build", *modules], cwd=run_root)
+    else:
+        _run_lake(["build", *modules], cwd=run_root)
     return {
         mod: {
             "path": selected[mod],
@@ -942,13 +1192,13 @@ def build_independent_targets(
     }
 
 
-def _independent_import_batches(modules: list[str]) -> list[list[str]]:
-    # Both CLIs export a root-level main. Never import them in the same Lean
-    # process, including when both have public theorems to audit.
-    origins = "CnLawNormVerify.ReviewProofOrigins"
-    if origins in modules and "CnLawNormVerify.ReviewDeclarations" in modules:
-        return [sorted(m for m in modules if m != origins), [origins]]
-    return [sorted(modules)]
+def _independent_import_batches(modules: list[str], root: Path) -> list[list[str]]:
+    # Reuse the ordinary independent audit's source-aware batching, including
+    # any registered native compiler executable with a root-level main.
+    ordered = sorted(modules)
+    sources = {mod: (root / Path(*mod.split(".")).with_suffix(".lean")).read_text(encoding="utf8")
+               for mod in ordered}
+    return import_batches(ordered, sources)
 
 
 def collect_independent_theorems(
@@ -960,7 +1210,7 @@ def collect_independent_theorems(
     _run_lake(["build", "CnLawNormVerify.Inventory"], cwd=root, display_output=False)
     seen: set[str] = set()
     theorems: list[dict[str, str]] = []
-    for batch in _independent_import_batches(modules):
+    for batch in _independent_import_batches(modules, root):
         for record in _collect_inventory_batch(batch, root):
             name = record["name"]
             if name in seen:
@@ -1032,7 +1282,7 @@ def audit_independent_axioms(
         print("Verified independent-layer kernel axiom allowlist: 0 explicit public theorems in selected layer.")
         return {}
     theorem_mods = {item["module"] for item in theorems}
-    for batch in _independent_import_batches(list(theorem_mods)):
+    for batch in _independent_import_batches(list(theorem_mods), root):
         selected = [item for item in theorems if item["module"] in batch]
         lines = [f"import {mod}" for mod in batch]
         lines.append("")
@@ -1435,6 +1685,24 @@ def verify_evidence_record(
         raise RuntimeError("Verification coverage evidence check failed:\n  " + "\n  ".join(errors))
 
 
+def _reviewed_same_run_package_build(snapshot: TreeSnapshot, root: Path) -> bool:
+    """Only an official reviewed manual same-job proof lane may opt in.
+
+    The caller runs the original ordinary build first. Local/other invocations
+    cannot silently accept a pre-existing package build of unknown provenance.
+    """
+    import legacy_import_baseline as baseline
+    env = os.environ
+    if (env.get("GITHUB_ACTIONS") != "true" or env.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or
+            env.get("GITHUB_SHA") != snapshot.commit_sha or not baseline.official_ci_root(root, env)):
+        return False
+    try:
+        context = baseline.context_for_run(root, env)
+        return bool(context and context.get("candidate") == snapshot.commit_sha and baseline.verify_context(context, env) == context)
+    except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError):
+        return False
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ref", default="HEAD", help="Git commit/tree ref to classify (default: HEAD)")
@@ -1483,6 +1751,8 @@ def main(argv: list[str] | None = None) -> int:
             "--run-triggered/--run-all-explicit is also passed"
         ),
     )
+    parser.add_argument("--reuse-local-package-build", action="store_true",
+                        help="reuse only verified same-job package builds after the official reviewed National proof stage")
     args = parser.parse_args(argv)
     if args.write_evidence and not args.audit_independent:
         parser.error("--write-evidence requires --audit-independent")
@@ -1530,7 +1800,11 @@ def main(argv: list[str] | None = None) -> int:
         run_all=args.run_all_explicit,
     )
 
-    with isolated_commit_workspace(snapshot, ROOT, ignore_paths=ignore_paths) as exec_root:
+    reuse_package_build = (args.reuse_local_package_build and args.audit_independent and args.layer == "national" and
+                           args.no_base and not (args.run_triggered or args.run_all_explicit or args.verify_evidence or
+                                                args.write_evidence or args.check_test_discovery) and
+                           _reviewed_same_run_package_build(snapshot, ROOT))
+    with isolated_commit_workspace(snapshot, ROOT, ignore_paths=ignore_paths, reuse_package_build=reuse_package_build) as exec_root:
         if args.check_test_discovery or plan.zero_case_tests:
             verify_default_unit_test_discovery(
                 plan, ROOT, exec_root=exec_root, pending_only=not args.check_test_discovery
@@ -1547,7 +1821,8 @@ def main(argv: list[str] | None = None) -> int:
             check_independent_purity(plan, ROOT)
             layer_modules = sorted(plan.independent_modules_for_layer(args.layer))
             built_targets = build_independent_targets(
-                plan, ROOT, layer=args.layer, exec_root=exec_root
+                plan, ROOT, layer=args.layer, exec_root=exec_root,
+                local_verified_cache=bool(reuse_package_build and exec_root == ROOT)
             )
             theorems_list = collect_independent_theorems(
                 layer_modules,

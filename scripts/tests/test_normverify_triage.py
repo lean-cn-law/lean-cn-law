@@ -430,6 +430,34 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
             "/-! 《中华人民共和国刑法》第1条 -/\ntheorem purpose_holds : 1 = 1 := rfl\n",
         )
 
+    def test_verified_directory_snapshot_is_the_only_parser_input(self) -> None:
+        entry = next(row for row in json.loads(
+            (self.root / "corpus/manifest.json").read_text(encoding="utf-8")
+        )["corpora"] if row["id"] == "administrative_penalty_law")
+        directory = self.root / entry["local_file"]
+        verified = corpus_checksums.read_verified_corpus(self.root, entry)
+        original = triage.parsers.parse_china_law_dir(entry["id"], directory, self.root)
+
+        # A later filesystem view must not replace verified bytes or add
+        # a new unverified article, even when the names look legitimate.
+        (directory / "第001条.md").write_text("第一条 不可信文本。", encoding="utf-8")
+        with patch.object(Path, "read_text", side_effect=AssertionError("verified article bytes reread")):
+            parsed = triage.parsers.parse_china_law_dir(
+                entry["id"], directory, self.root, verified_bytes=verified
+            )
+        self.assertEqual(parsed, original)
+        self.assertEqual([a.article_no for a in parsed], [1, 2])
+        (directory / "第003条.md").write_text("第三条 不可信新增。", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Verified article snapshot mismatch.*unverified"):
+            triage.parsers.parse_china_law_dir(entry["id"], directory, self.root, verified_bytes=verified)
+        with self.assertRaisesRegex(ValueError, "Unexpected verified article locator"):
+            triage.parsers.parse_china_law_dir(
+                entry["id"], directory, self.root,
+                verified_bytes={**verified, "unrelated/第003条.md": b"unverified"},
+            )
+        with self.assertRaises(ValueError):
+            corpus_checksums.read_verified_corpus(self.root, entry)
+
     def test_summary_completeness_gate_and_comment_safe_classification(self) -> None:
         summary = triage.scan_summary(root=self.root)
         self.assertEqual(summary["national_totals"]["live_statutes"], 4)
@@ -475,6 +503,40 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
                 triage.law_readiness_report("cn_01_001", root=self.root)
         finally:
             const_file.write_bytes(orig_const)
+
+    def test_summary_quote_counts_preserve_detailed_overlap_and_multiline_rules(self) -> None:
+        article = triage.parsers.Article(
+            "cn_01_001", 1, "第一条",
+            [triage.parsers.Paragraph(1, "甲甲甲"), triage.parsers.Paragraph(2, "乙丙")],
+            [], "fixture.md", 1,
+        )
+        for quote, expected_gap in (("乙", 4), ("甲甲甲乙丙", 0)):
+            with self.subTest(quote=quote):
+                rows = [{"read": True, "rules": [
+                    {"path": "0", "quote": quote}, {"path": "1", "quote": "甲甲"},
+                ]}]
+                detail = triage.evaluate_article_quote_coverage(article, rows)
+                summary = triage.evaluate_article_quote_coverage(article, rows, include_spans=False)
+                self.assertEqual(detail["unlocated_quotes"], 1)  # overlapping matches
+                self.assertEqual(detail["quote_gap_chars"], expected_gap)
+                self.assertEqual(summary, {**detail, "uncovered_spans": []})
+                self.assertEqual(sum(span["end"] - span["start"] for span in detail["uncovered_spans"]), expected_gap)
+
+    def test_advisory_marker_uses_the_same_source_snapshot(self) -> None:
+        path = self.root / "fixture.lean"
+        # A marker on a later line is not an advisory opt-in.
+        for contents, expected in (
+            ("  -- @norm-verify-advisory  \nimport X\n", True),
+            ("import X\n-- @norm-verify-advisory\n", False),
+            ("", False),
+        ):
+            with self.subTest(contents=contents):
+                path.write_text(contents, encoding="utf-8")
+                self.assertEqual(triage.sync_registry.is_advisory_norm_module(path), expected)
+                with patch.object(Path, "open", side_effect=AssertionError("source reopened")):
+                    self.assertEqual(
+                        triage.sync_registry.is_advisory_norm_module(path, contents=contents), expected
+                    )
 
     def test_per_article_readiness_tiers_and_extraction_defects(self) -> None:
         # 1) Constitution: Art 1 strict clean; Art 2 corpus quote gap + clause omission
@@ -524,6 +586,26 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
         self.assertFalse(cr2["has_readable_records"])
         self.assertEqual(cr2["missing_paragraphs"], ["2"])
         self.assertEqual(cr2["triage_tier"], "tier_d_needs_reextraction")
+
+    def test_tree_ownership_does_not_imply_a_law_or_a_verified_projection(self):
+        folder = self.root / "CnLaw/Semantics/Fixture/2-Part"
+        folder.mkdir(parents=True)
+        tree = folder / "017-Rule.lean"
+        tree.write_text("formalized_article rule where\n", encoding="utf-8")
+        fake = folder / "Tests/Copy.lean"
+        fake.parent.mkdir()
+        fake.write_text(tree.read_text(), encoding="utf-8")
+        name = "CnLaw.Semantics.Fixture.«2-Part».«017-Rule»"
+        law = dict(law_id="example", short_title="AB", department_en="Fixture")
+        modules, _ = triage._scan_semantics_modules(self.root, [law], {})
+        found = [m for m in modules if m["department"] == "Fixture"]
+        self.assertEqual([m["module"] for m in found], [name])
+        self.assertTrue(found[0]["migrated"])
+        self.assertFalse(found[0]["has_norm_projection"])
+        self.assertFalse(triage._file_mentions_statute(found[0], law))
+        linked, _ = triage._scan_semantics_modules(self.root, [law], {name: {"example"}}, only_statute=law)
+        self.assertIn(name, [m["module"] for m in linked])
+        self.assertFalse(next(m for m in linked if m["module"] == name)["bound_articles"])
 
     def test_high_yield_and_unmigrated_semantics_cli_and_json(self) -> None:
         # High-yield prioritizes full-corpus laws with ready articles ahead of partial-corpus laws
@@ -1047,6 +1129,25 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
                 text_out = buf.getvalue()
                 self.assertIn("WARNING:", text_out)
                 self.assertIn(expected_substr, text_out)
+
+
+class LeanStringPatternEquivalenceTests(unittest.TestCase):
+    def test_run_based_string_pattern_preserves_escape_and_boundary_semantics(self) -> None:
+        # Original grammar: either one ordinary character or one escaped character.
+        import itertools
+        import re
+        original = re.compile(r'"(?:[^"\\]|\\.)*"')
+        current = re.compile(triage._STR_LIT)
+        alphabet = ('a', '法', '"', '\\', '\n')
+        for n in range(5):
+            for chars in itertools.product(alphabet, repeat=n):
+                text = '"' + ''.join(chars) + '"'
+                expected = original.match(text)
+                actual = current.match(text)
+                self.assertEqual(actual.span() if actual else None,
+                                 expected.span() if expected else None, text)
+                self.assertEqual(bool(current.fullmatch(text)),
+                                 bool(original.fullmatch(text)), text)
 
 
 class LiveRepositoryTriageTests(unittest.TestCase):

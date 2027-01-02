@@ -24,6 +24,19 @@ class PreflightDependencyTests(fixtures.ReplayFixture):
     COLLECTORS = ("scripts/review_ledger.py", "scripts/build_defect_ledger.py",
                   "scripts/numeric_rule_trace.py", "scripts/norm_sources.py")
 
+    def test_external_package_endpoint_is_rejected_before_replay(self):
+        manifest = self.repo / "lake-manifest.json"
+        locked = json.loads(manifest.read_text(encoding="utf-8"))
+        locked["packages"] = [{
+            "type": "git", "name": "linglib", "url": "https://github.com/linglib-community/linglib",
+            "rev": "38d5d882a15ffb8c6158692683228daed20533ab",
+        }]
+        self.write("lake-manifest.json", json.dumps(locked))
+        after = self.commit(["lake-manifest.json"])
+        for before, end in ((self.base, after), (after, self.base)):
+            with self.assertRaisesRegex(followup.ReplayError, "external_packages_not_supported"):
+                followup.preflight(self.repo, before, end)
+
     def test_synchronizer_and_collector_drift_reject_both_sides(self):
         names = ("scripts/sync_registry.py", "scripts/law_departments.py", "scripts/practice_portal.py",
                  "scripts/topic_base.py", "scripts/semantic_coverage.py", *followup.COLLECTOR_FILES)

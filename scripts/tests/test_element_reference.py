@@ -71,7 +71,7 @@ class ElementReferenceTest(unittest.TestCase):
                           declarations[corpus_id, r["article"].replace("-", "_")], key)
 
     def test_labels_are_unique_grounded_spans_or_kernel_modalities(self):
-        kernel = (ref.ROOT / "CnLaw/Kernel/Norm.lean").read_text(encoding="utf8")
+        kernel = (ref.ROOT / "CnLaw/Kernel/Normative/Kind.lean").read_text(encoding="utf8")
         kinds = set(re.findall(r"^  \| (\w+)\s+--", kernel.split("deriving", 1)[0], re.M))
         for r in self.rows:
             self.assertGreater(r["para"], 0)

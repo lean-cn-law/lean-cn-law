@@ -5,14 +5,18 @@ This test is opt-in because it builds Lean dependencies, potentially including
 large national modules; default unittest discovery must not trigger that build.
 """
 
+import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
 LEAN = r'''
 import CnLawNormVerify.Pairing
 
@@ -62,6 +66,53 @@ def main : IO Unit := do
 
 
 class NormVerifyLookupE2ETests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("lake"), "Lake is required for the article report")
+    def test_missing_pursuit_rule_affects_only_its_sentence(self):
+        from generation import build_norm_verify as verify
+
+        registrations = verify.with_validity_snapshots(json.loads(verify.REGISTRATIONS.read_text()))
+        sources = verify.registered_sources(registrations)
+        bindings = verify.discover_bindings(registrations)
+        discovered = verify.resolve_discovered(bindings, sources, registrations)
+
+        def report():
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "report.json"
+                verify.report_article_coverage(bindings, discovered, sources, "HEAD", str(path),
+                                               selected_modules=[verify.RULE_OWNER])
+                articles = json.loads(path.read_text())["articles"]
+            article, = [a for a in articles if (a["law"], a["edition"], a["article"]) ==
+                        ("cn_01_001", "2018-03-11", 5)]
+            rows = article["sentenceComparisons"]
+            self.assertEqual(len(rows), 6)
+            by_key = {}
+            for row in rows:
+                key, = row["sentenceKeys"]
+                self.assertNotIn(key, by_key)
+                by_key[key] = row
+            return by_key
+
+        first = "source.«cn_01_001:2018-03-11:5:4».1"
+        second = "source.«cn_01_001:2018-03-11:5:4».2"
+        baseline = report()
+        self.assertEqual(baseline[first]["status"], "agrees")
+        self.assertEqual(baseline[second]["status"], "differs")
+        render = verify.render_snapshot
+
+        def without_pursuit(source):
+            # Change only the in-memory Lean fixture after resolving real imports.
+            if (source["law"], source["edition"]) == ("cn_01_001", "2018-03-11"):
+                items = f'''({source["items"]}.map fun item =>
+    if item.loc.sec.articleId == .ordinary 5 then
+      {{ item with rules := item.rules.filter (·.quote != "一切违反宪法和法律的行为，必须予以追究。") }}
+    else item)'''
+                source = dict(source, items=items)
+            return render(source)
+
+        with patch.object(verify, "render_snapshot", without_pursuit):
+            changed = report()
+        self.assertEqual(changed, {**baseline, second: dict(baseline[second], status="unavailable")})
+
     @unittest.skipUnless(shutil.which("lake"), "Lake is required for Lean lookup E2E")
     def test_pairing_reason(self):
         # Pairing need not be imported by the library's root module.

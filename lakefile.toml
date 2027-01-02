@@ -1,6 +1,12 @@
 name = "CnLaw"
 defaultTargets = ["CnLaw", "cnlaw-audit"]
 
+# Syntax uses Linglib's clause-linking relations, not its full language modules.
+[[require]]
+name = "linglib"
+git = "https://github.com/lean-cn-law/linglib"
+rev = "6808dab68204f1b85689e1465ec756e890b7d2fb"
+
 # Put the pilots first so the full library retains module lookup precedence.
 [[lean_lib]]
 name = "CnLawSocialLaw"
@@ -30,3 +36,27 @@ root = "Main"
 
 [[lean_lib]]
 name = "CnLawNormVerify"
+
+# Opt-in, deliberately not a dependency of CnLaw or the author grammar.
+[[lean_lib]]
+name = "CnLawTools"
+# Every tracked tool submodule is an explicit audit target; no umbrella source needed.
+globs = ["CnLawTools.+"]
+
+# Opt-in native verification driver; not a default target or author dependency.
+[[lean_exe]]
+name = "cnlaw-static-header"
+root = "CnLawTools.HeaderCache.LakeNative"
+supportInterpreter = true
+
+# Private opt-in resident frontend, never an author or default target.
+[[lean_exe]]
+name = "cnlaw-static-resident"
+root = "CnLawTools.HeaderCache.ResidentFrontend"
+supportInterpreter = true
+
+# Reviewed opt-in profile A/B only, never a default compilation target.
+[[lean_exe]]
+name = "cnlaw-static-resident-native-command"
+root = "CnLawTools.HeaderCache.ResidentNativeEntry"
+supportInterpreter = true

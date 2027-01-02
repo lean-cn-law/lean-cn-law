@@ -1,14 +1,16 @@
 """NormVerify deferral requires a trusted base and exact model scope."""
 from datetime import date
 from pathlib import Path
+import hashlib
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from verification.normverify_deferrals import (APPROVAL_FILE, read_approvals,
+from verification.normverify_deferrals import (APPROVAL_FILE, approved_deferrals, read_approvals,
     resolve_approvals, scoped_deferral_verdict, select_non_deferred)
 from generation.build_norm_verify import complete_article_errors
 
@@ -68,10 +70,29 @@ class DeferralTest(unittest.TestCase):
             self.assertEqual(read_approvals(root,base),[])
             self.assertEqual(read_approvals(root,"HEAD"),[self.approval])
 
+    def test_numbered_module_requires_the_exact_source_file(self):
+        module = "Fixture.«1-GeneralPrinciples».«004-EthnicRelations»"
+        model = dict(self.model, module=module)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "Fixture/1-GeneralPrinciples/004-EthnicRelations.lean"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"def fixture := 1\n")
+            approval = dict(self.approval, expires="9999-12-31",
+                            moduleSha256=hashlib.sha256(path.read_bytes()).hexdigest())
+            with patch("verification.normverify_deferrals.read_approvals", return_value=[approval]):
+                approved = approved_deferrals([model], self.sources, root, "base", {module})
+                self.assertIn(model["declaration"], approved)
+                path.write_bytes(b"def fixture := 2\n")
+                with self.assertRaises(SystemExit):
+                    approved_deferrals([model], self.sources, root, "base", {module})
+
     def test_only_approved_model_projection_skips(self):
         approved, _ = self.resolve(self.approval)
         checks = [dict(arguments=[dict(declaration=n)]) for n in
                   (self.model["declaration"],"Fixture.Model.second")]
+        # An approval for a declaration cannot suppress a reader selection.
+        checks.append(dict(arguments=[dict(retained_reader=self.model["declaration"], index=5)]))
         self.assertEqual(select_non_deferred(checks,approved),checks[1:])
 
     def test_deferral_does_not_credit_coverage_or_waive_other_scope(self):

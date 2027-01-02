@@ -4,16 +4,107 @@ on:
   schedule:
     - cron: "23 19 * * *"
   workflow_dispatch:
+    inputs:
+      resident_smoke_sha:
+        description: "Reviewed exact commit SHA for tiny native resident Lake qualification only"
+        required: false
+        default: ""
+        type: string
+
+      history_audit_sha:
+        description: "Reviewed exact commit SHA for independent native history qualification (optional)"
+        required: false
+        default: ""
+        type: string
+      history_resident:
+        description: "Optional reviewed native resident frontend for the original cold history build"
+        required: false
+        default: false
+        type: boolean
+
+      history_full_ab:
+        description: "Reviewed full cold history ordinary vs candidate resident comparison; requires history resident and exact SHA"
+        required: false
+        default: false
+        type: boolean
+
+      history_shared_seal:
+        description: "Reviewed two-law source-seal qualification only; separate from complete history and full A/B"
+        required: false
+        default: false
+        type: boolean
+
+      history_profile:
+        description: "Reviewed 12 real-author resident frontend exclusive profile only; separate diagnostic"
+        required: false
+        default: false
+        type: boolean
+
+      history_native_command_profile:
+        description: "Reviewed same-job resident native command link A/B; requires history_profile"
+        required: false
+        default: false
+        type: boolean
+
+      semantic_audit_sha:
+        description: "Reviewed exact commit SHA for registered Lean audit qualification (optional)"
+        required: false
+        default: ""
+        type: string
+      semantic_audit_tags:
+        description: "Comma-separated registered Lean audit tags (no external scripts)"
+        required: false
+        default: ""
+        type: string
+
+      semantic_audit_sources:
+        description: "Comma-separated exact tracked native EOF test or registered law-test module paths (optional)"
+        required: false
+        default: ""
+        type: string
+      semantic_audit_ordinary:
+        description: "Qualify one exact registered law-test path using ordinary Lake module and stock validation (optional)"
+        required: false
+        default: false
+        type: boolean
+
+      semantic_audit_external:
+        description: "Also execute the selected tags' exact registered external checks (reviewed SHA only; optional)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
+# A reviewed manual qualification is independent of earlier inventory runs.
+# Use a run-specific key, not a SHA/tag key: distinct selections at the same
+# commit must never silently replace one another in the pending queue.
 concurrency:
-  group: semantics-inventory
+  group: >-
+    ${{ github.event_name == 'workflow_dispatch' &&
+        github.repository == 'lean-cn-law/lean-cn-law' &&
+        (inputs.history_audit_sha != '' || inputs.semantic_audit_sha != '' || inputs.resident_smoke_sha != '') &&
+        (inputs.history_audit_sha == '' || inputs.history_audit_sha == github.sha) &&
+        (inputs.semantic_audit_sha == '' || inputs.semantic_audit_sha == github.sha) &&
+        (inputs.resident_smoke_sha == '' || inputs.resident_smoke_sha == github.sha) &&
+        format('semantics-inventory-reviewed-{0}', github.run_id) || 'semantics-inventory' }}
   cancel-in-progress: false
 
 jobs:
   inventory:
+    # The existing advisory inventory still runs for all schedules, ordinary
+    # dispatches and ordinary history/semantic qualification. Sole exact
+    # reviewed smoke or profile diagnostics select only their independent job.
+    if: >-
+      ${{ !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'lean-cn-law/lean-cn-law' &&
+            ((inputs.resident_smoke_sha != '' && inputs.resident_smoke_sha == github.sha &&
+              inputs.history_audit_sha == '' && inputs.semantic_audit_sha == '') ||
+             (inputs.history_profile && inputs.history_resident &&
+              !inputs.history_full_ab && !inputs.history_shared_seal &&
+              inputs.history_audit_sha != '' && inputs.history_audit_sha == github.sha &&
+              inputs.resident_smoke_sha == '' && inputs.semantic_audit_sha == ''))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -56,6 +147,8 @@ jobs:
             lake-${{ runner.os }}-v2-
 
       - name: Inventory existing Semantics migration debt (advisory)
+        env:
+          CNLAW_INVENTORY_BUILD_GUARD: "1"
         shell: bash
         run: |
           report="$RUNNER_TEMP/semantics-inventory.txt"
@@ -66,3 +159,118 @@ jobs:
             echo "PASS: $(grep -c '^ARCHITECTURE PASS ' "$report" || true); REVIEW: $(grep -c '^ARCHITECTURE REVIEW ' "$report" || true)"
             echo 'See this step log for each module and declaration.'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  history_qualification:
+    name: Independent native constitution history qualification
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'lean-cn-law/lean-cn-law' && inputs.history_audit_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      APPROVED_HISTORY_SHA: ${{ inputs.history_audit_sha }}
+      CNLAW_HISTORY_RESIDENT: ${{ inputs.history_resident }}
+      CNLAW_HISTORY_FULL_AB: ${{ inputs.history_full_ab }}
+      CNLAW_HISTORY_SHARED_SEAL: ${{ inputs.history_shared_seal }}
+      CNLAW_HISTORY_PROFILE: ${{ inputs.history_profile }}
+      CNLAW_HISTORY_NATIVE_COMMAND_PROFILE: ${{ inputs.history_native_command_profile }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify reviewed source and pinned toolchain
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_HISTORY_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Build actual history dependency scope and run unchanged corpus audit
+        run: python3 scripts/verification/history_qualification.py
+
+  semantic_qualification:
+    name: Independent registered Lean audit qualification
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'lean-cn-law/lean-cn-law' && inputs.semantic_audit_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      APPROVED_SEMANTIC_SHA: ${{ inputs.semantic_audit_sha }}
+      REGISTERED_SEMANTIC_TAGS: ${{ inputs.semantic_audit_tags }}
+      REGISTERED_SEMANTIC_SOURCES: ${{ inputs.semantic_audit_sources }}
+      REGISTERED_SEMANTIC_ORDINARY: ${{ inputs.semantic_audit_ordinary }}
+      REGISTERED_SEMANTIC_EXTERNAL: ${{ inputs.semantic_audit_external }}
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify reviewed source and pinned toolchain
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_SEMANTIC_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Run original selected registered Lean audits
+        run: python3 scripts/verification/registered_qualification.py
+
+  resident_smoke:
+    name: Independent resident native Lake smoke qualification
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'lean-cn-law/lean-cn-law' && inputs.resident_smoke_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      APPROVED_STATIC_HEADER_SHA: ${{ inputs.resident_smoke_sha }}
+      HISTORY_REQUEST: ${{ inputs.history_audit_sha }}
+      SEMANTIC_REQUEST: ${{ inputs.semantic_audit_sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify reviewed source and pinned toolchain
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_STATIC_HEADER_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$HISTORY_REQUEST"
+          test -z "$SEMANTIC_REQUEST"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Real stock Lake resident compiler and proof-failure smoke
+        env:
+          CNLAW_DISPOSABLE_TRUSTED_JOB: "1"
+        run: python3 -B scripts/verification/static_header/resident_smoke.py

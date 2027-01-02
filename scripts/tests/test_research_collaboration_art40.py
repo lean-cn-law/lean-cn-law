@@ -13,16 +13,24 @@ upstream summary into typed `ResultRightsNormClause` values:
 
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from verification import norm_verify_generation as nv
 
 LEAN_PROBE = """\
 import CnLaw.Semantics.Administrative.ResearchCollaboration.ResultRights
 import CnLawNormVerify.Adapter
-import CnLaw.Generated.Administrative.S028.NormVerify
+import CnLaw.Semantics.Administrative.TechnologyTransfer.Rewards
+import CnLawNational.N.Administrative.S028
+import CnLawNational.S.Administrative.S028
+
+__LIVE_SNAPSHOT__
 
 open CnLaw CnLaw.LegalModel CnLaw.Semantics.ResearchCollaboration.ResultRights
 
@@ -30,6 +38,22 @@ open CnLaw CnLaw.LegalModel CnLaw.Semantics.ResearchCollaboration.ResultRights
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     art40p1DefaultModel art40p1DefaultProjection NormSemanticsPilot.snapshot_cn_04_028)
+
+-- Each printed reward item needs independently parsed source evidence; an
+-- archived snapshot with only extracted records must not be accepted.
+open CnLaw.Semantics.TechnologyTransfer.Rewards in
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions art45p1Item1Model art45p1Item1Projection
+    NormSemanticsPilot.snapshot_cn_04_028) &&
+  (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions art45p1Item2Model art45p1Item2Projection
+    NormSemanticsPilot.snapshot_cn_04_028) &&
+  (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions art45p1Item3Model art45p1Item3Projection
+    NormSemanticsPilot.snapshot_cn_04_028)
+open CnLaw.Semantics.TechnologyTransfer.Rewards in
+#guard !(CnLawNormVerify.enumerationProjectionRegressions art45p1Item1Model art45p1Item1Projection
+  { NormSemanticsPilot.snapshot_cn_04_028 with itemSources := [] }).all id
 
 -- 2. Independent component decoding produces the exact four typed clauses regardless of model.expected.
 private def realArt40Summary : String :=
@@ -82,14 +106,20 @@ class ResearchCollaborationArt40Tests(unittest.TestCase):
                 "build",
                 "CnLaw.Semantics.Administrative.ResearchCollaboration.ResultRights",
                 "CnLawNormVerify.Adapter",
-                "CnLaw.Generated.Administrative.S028.NormVerify",
+                "CnLaw.Semantics.Administrative.TechnologyTransfer.Rewards",
+                "CnLawNational.N.Administrative.S028",
+                "CnLawNational.S.Administrative.S028",
             ],
             cwd=ROOT,
             check=True,
         )
         with tempfile.TemporaryDirectory() as tmpdir:
             probe = Path(tmpdir) / "ProbeArt40.lean"
-            probe.write_bytes(LEAN_PROBE.encode("utf-8"))
+            registrations = nv.with_validity_snapshots(nv.load_registrations())
+            source = nv.registered_sources(registrations)["NormSemanticsPilot.snapshot_cn_04_028"]
+            snapshot = "\n".join(nv.render_snapshot(source))
+            self.assertIn("itemSources :=", snapshot)
+            probe.write_bytes(LEAN_PROBE.replace("__LIVE_SNAPSHOT__", snapshot).encode("utf-8"))
             res = subprocess.run(
                 ["lake", "env", "lean", str(probe)],
                 cwd=ROOT,

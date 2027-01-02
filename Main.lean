@@ -1,8 +1,8 @@
 -- 演示程序直接导入算例所需的模块，避免其他专题更新 CnLaw.lean 时也重新链接。
 -- scripts/verify.py 仍单独编译根模块和全部源码，并审计所有公开定理。
-import CnLaw.Kernel.Basic
+import CnLaw.Kernel.Source.Basic
 import CnLaw.Kernel.Index
-import CnLaw.Kernel.Organization
+import CnLaw.Kernel.Entity.Organization
 import CnLaw.Kernel.TemporalValidity
 
 import CnLaw.Generated.SkeletonProofs

@@ -1,0 +1,195 @@
+{
+  "external": {
+    "native-enumeration-review": [
+      {"script": "scripts/build_norm_verify.py", "args": ["--check", "--build", "CnLawNormVerify", "CnLaw.Generated.Constitution.NormVerify"]}
+    ],
+    "stable-data-certificate": [
+      {
+        "build": [
+          "CnLaw.Kernel.Interpretation.Authority.CitedSelection",
+          "CnLaw.Kernel.Normative.ConductScope",
+          "CnLaw.Semantics.Constitutional.Legislation.Promulgation"
+        ]
+      },
+      {"script": "scripts/verification/check_stable_data.py"}
+    ],
+    "source-concordance": [
+      {
+        "script": "scripts/verification/check_sentence_sources.py"
+      }
+    ],
+    "warm-core": [
+      {"script": "scripts/build_norm_verify.py", "args": ["--check"]},
+      {
+        "build": [
+          "CnLawNormVerify.Conformance",
+          "CnLawNormVerify.Discovery",
+          "CnLawNormVerify.Adapter",
+          "CnLaw.Semantics.Constitution.Editions",
+          "CnLawNormVerify"
+        ]
+      }
+    ],
+    "warm-national": [
+      {
+        "build": [
+          "CnLawNormVerify.Conformance",
+          "CnLawNormVerify.Discovery",
+          "CnLawNormVerify.Adapter",
+          "CnLaw.Semantics.Constitution.Editions",
+          "CnLaw.Kernel.DatedReference",
+          "CnLaw.Generated.Constitutional.LegislationLaw2015",
+          "CnLaw.Generated.Social.LaborContractLaw2007",
+          "CnLaw.Semantics.Administrative.CivilAirDefense.Liability"
+        ]
+      }
+    ]
+  },
+  "standalone": [
+    {"file": "tests/fixtures/authoring/support/StaticSourceFixture.lean", "tag": "static-source-fixture-support", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/StaticParentColumn.lean", "tag": "static-parent-column", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/StaticTagsOnly.lean", "tag": "static-metadata-compatibility", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/LegacyMetadataCompatibility.lean", "tag": "static-metadata-compatibility", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/StaticEnumInput.lean", "tag": "static-enumeration-evidence", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/StaticEnumAudit.lean", "tag": "static-enumeration-evidence", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/StaticFragments.lean", "tag": "static-fragments", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/StaticSource.lean", "tag": "static-source", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/FixedRetainedPoint.lean", "tag": "fixed-retained-point", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/StaticAlignment.lean", "tag": "static-alignment", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/StaticArtifact.lean", "tag": "static-artifact", "replay": false},
+    {"file": "tests/fixtures/authoring/architecture/TimeSourceBoundary/LegacyValidity.lean", "tag": "time-source-boundary", "replay": false},
+    {"file": "tests/fixtures/authoring/architecture/TimeSourceBoundary/LegacyClock.lean", "tag": "time-source-boundary", "replay": false},
+    {"file": "tests/fixtures/authoring/architecture/TimeSourceBoundary/LegacyAddress.lean", "tag": "time-source-boundary", "replay": false},
+    {"file": "tests/fixtures/authoring/architecture/TimeSourceBoundary/LegacyEdition.lean", "tag": "time-source-boundary", "replay": false},
+    {"file": "tests/fixtures/authoring/architecture/TimeSourceBoundary/StaticTimeOnly.lean", "tag": "time-source-boundary", "replay": false},
+    {"file": "tests/fixtures/authoring/architecture/SourceTypeBoundary/LegacyModel.lean", "tag": "source-type-boundary", "replay": false},
+    {"file": "tests/fixtures/authoring/architecture/SourceTypeBoundary/LegacyEffect.lean", "tag": "source-type-boundary", "replay": false},
+    {"file": "tests/fixtures/authoring/architecture/SourceTypeBoundary/LegacyObjects.lean", "tag": "source-type-boundary", "replay": false},
+    {"file": "tests/fixtures/authoring/architecture/SourceTypeBoundary/StaticSourceOnly.lean", "tag": "source-type-boundary", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/StaticAscription.lean", "tag": "static-ascription", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/SelectedReviewFacts.lean", "tag": "selected-review-facts", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/StaticSourceAuthority.lean", "tag": "static-source-authority", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/AutomaticCompetition.lean", "tag": "automatic-competition", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/StaticComputedReadingStrings.lean", "tag": "static-computed-reading-strings", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeBodySource.lean", "tag": "native-body-source", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativePredicateViewpoint.lean", "tag": "native-predicate-viewpoint", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeSourceEvidence.lean", "tag": "native-source-evidence", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeGeometryRegression.lean", "tag": "native-geometry-regression", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/EditionCommencementGaps.lean", "tag": "edition-commencement-gaps", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/RetainedWindows.lean", "tag": "retained-windows", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/TemporalClockPrecision.lean", "tag": "temporal-clock-precision", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/TemporalWindowIndexScale.lean", "tag": "temporal-window-index-scale", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/PrintedAviationAddresses.lean", "tag": "printed-aviation-addresses", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/SourceAliasAvailability.lean", "tag": "source-alias-availability", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/QuantifiedEvidence.lean", "tag": "quantified-evidence", "replay": false},
+    {"file": "tests/fixtures/authoring/relations/AuthorRelationExample.lean", "tag": "author-relation-example", "replay": false},
+    {"file": "tests/fixtures/authoring/relations/ConductScope.lean", "tag": "conduct-scope", "replay": false},
+    {"file": "tests/fixtures/authoring/relations/ScopedDefaultSelection.lean", "tag": "scoped-default-selection", "replay": false},
+    {"file": "tests/fixtures/authoring/relations/ScopedMembers.lean", "tag": "scoped-members", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/ArticleExactText.lean", "tag": "article-exact-text", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean", "tag": "author-minimal-article", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/LegacyDependencyResolution.lean", "tag": "author-minimal-article", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/AscribedActionBoundary.lean", "tag": "ascribed-action-boundary", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeNominalConditions.lean", "tag": "native-nominal-conditions", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeInstitutionalLinks.lean", "tag": "native-institutional-links", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeInstitutionalLinksJoint.lean", "tag": "native-institutional-links-joint", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeNominalQuantity.lean", "tag": "native-nominal-quantity", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeReciprocalDuty.lean", "tag": "native-reciprocal-duty", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeMixedConditionInputs.lean", "tag": "native-mixed-condition-inputs", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeScopedPredicateEvidence.lean", "tag": "native-scoped-predicate-evidence", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativePurposeAndCaseEvidence.lean", "tag": "native-purpose-and-case-evidence", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeNominalGroups.lean", "tag": "native-nominal-groups", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeNominalConduct.lean", "tag": "native-nominal-conduct", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeTemporalQualifiedCases.lean", "tag": "native-temporal-qualified-cases", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeExactMeasures.lean", "tag": "native-exact-measures", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeQualifiedAlternatives.lean", "tag": "native-qualified-alternatives", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativePredicateEvents.lean", "tag": "native-predicate-events", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeMixedPredicateScope.lean", "tag": "native-mixed-predicate-scope", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeDecisionSourceGeometry.lean", "tag": "native-decision-source-geometry", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeSourceIdentity.lean", "tag": "native-source-identity", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeSharedRoleEnumeration.lean", "tag": "native-shared-role-enumeration", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeAdjectiveQualifications.lean", "tag": "native-adjective-qualifications", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeSharedPositionAndBenefit.lean", "tag": "native-shared-position-and-benefit", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeSharedNestedConditions.lean", "tag": "native-shared-nested-conditions", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeSharedNestedQualifications.lean", "tag": "native-shared-nested-qualifications", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeSharedBaseGeometry.lean", "tag": "native-shared-base-geometry", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeSharedMalformedConditions.lean", "tag": "native-shared-malformed-conditions", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeSharedModalityAndNominals.lean", "tag": "native-shared-modality-and-nominals", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeValidatedNumericBounds.lean", "tag": "native-validated-numeric-bounds", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeDecomposedRatioThresholds.lean", "tag": "nativedecomposedratiothresholds", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeNominalChoiceGeometry.lean", "tag": "nativenominalchoicegeometry", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeRatioThresholdProofs.lean", "tag": "nativeratiothresholdproofs", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeMeasureOwnerGroups.lean", "tag": "native-measure-owner-groups", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/NativeRetainedQualifiedAlternatives.lean", "tag": "native-retained-qualified-alternatives", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/RetainedConditions.lean", "tag": "retained-conditions", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/SharedAdjunct.lean", "tag": "shared-adjunct", "replay": false},
+    {"file": "tests/fixtures/authoring/terms/AuthoritativeTerminology.lean", "tag": "authoritative-terminology", "replay": false},
+    {"file": "tests/fixtures/authoring/terms/DerivedTerminology.lean", "tag": "derived-terminology", "replay": false},
+    {
+      "file": "tests/fixtures/authoring/editions/RetainedPhraseLabels.lean",
+      "tag": "retained-phrase-labels",
+      "replay": false
+    },
+    {
+      "file": "tests/fixtures/authoring/syntax/NativeApposition.lean",
+      "tag": "native-apposition",
+      "replay": false
+    },
+    {
+      "file": "tests/fixtures/authoring/syntax/NativeNominalPredications.lean",
+      "tag": "native-predicate-structure",
+      "replay": false
+    },
+    {
+      "file": "tests/fixtures/authoring/syntax/NativeExerciseConsequence.lean",
+      "tag": "native-exercise-consequence",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/RelicEvidence.lean",
+      "tag": "relic-evidence",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/FisheriesEvidence.lean",
+      "tag": "fisheries-evidence",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/TourismEvidence.lean",
+      "tag": "tourism-evidence",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/CreditorRevocationDeadline.lean",
+      "tag": "creditor-revocation",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/ReviewOutputs.lean",
+      "tag": "review-outputs",
+      "replay": false
+    },
+    {
+      "file": "tests/judgments/PropertyOvercharge.lean",
+      "tag": "property-overcharge",
+      "replay": true
+    },
+    {"file": "tests/fixtures/norm-pilot/CheckedKnownReader.lean", "tag": "checked-known-reader", "replay": false},
+    {
+      "file": "tests/fixtures/norm-pilot/NormPilotCheck.lean",
+      "tag": "pilot-provenance",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/DonationEvidence.lean",
+      "tag": "donation-evidence",
+      "replay": false
+    },
+    {
+      "file": "tests/semantics/FarmerBurdenEvidence.lean",
+      "tag": "farmer-burden",
+      "replay": false
+    }
+  ]
+}

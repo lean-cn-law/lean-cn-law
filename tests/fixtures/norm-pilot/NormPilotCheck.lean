@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Norm
+import CnLaw.Kernel.Normative.Norm
 import CnLaw.Semantics.Shared.LookupProvisionGenerated
 
 namespace CnLaw.OfflineNormBatch

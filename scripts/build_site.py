@@ -2705,6 +2705,8 @@ def main(argv: list[str] | None = None) -> int:
         "--output-dir", type=Path,
         help="Assemble a complete site in a new or empty directory outside site/ (Git checkout required)",
     )
+    parser.add_argument("--law-review-bundle", type=Path,
+                        help="Exact current trusted CI law-review data artifact")
     parser.add_argument(
         "--check-topic",
         action="store_true",
@@ -2720,6 +2722,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if args.law_review_bundle is not None and args.output_dir is None:
+        parser.error("--law-review-bundle requires --output-dir")
     if args.base is not None and (not args.check_topic or not re.fullmatch(r"[a-f0-9]{40}", args.base)):
         parser.error("--base requires --check-topic and a full commit SHA")
     if args.check_topic and (args.check or args.exclude_phase3):
@@ -2770,6 +2774,8 @@ def main(argv: list[str] | None = None) -> int:
         with sync_registry.reuse_theorem_scans():
             if not args.tracked_only:
                 review_outputs = list(build_review.render_outputs(ROOT))
+                from build_law_review import render_outputs as law_review_outputs
+                review_outputs.extend(law_review_outputs(ROOT, bundle=args.law_review_bundle))
             dashboard_data = _load_dashboard_data(ROOT)
         volatile_outputs.extend(
             [

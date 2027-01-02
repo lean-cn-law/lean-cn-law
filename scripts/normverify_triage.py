@@ -39,6 +39,8 @@ if str(SCRIPTS_DIR) not in sys.path:
 import corpus_checksums  # noqa: E402
 from generation import build_norm_verify as bnv  # noqa: E402
 import parsers  # noqa: E402
+from lean_module_path import module_name_for_path
+from verification.check_architecture_imports import module_roles
 from semantic_mutation_check import mask_lean_source  # noqa: E402
 import statute_catalog  # noqa: E402
 import sync_registry  # noqa: E402
@@ -55,7 +57,8 @@ FAST_SEC_RE = re.compile(
 SUB_INFORCE_RE = re.compile(r'\("(\d+)",\s*\.inForce\)')
 CPATH_RE = re.compile(r"\[(\d+(?:,\s*\d+)+)\]")
 
-_STR_LIT = r'"(?:[^"\\]|\\.)*"'
+# Consume ordinary runs together; each subsequent run starts with one escape.
+_STR_LIT = r'"[^"\\]*(?:\\.[^"\\]*)*"'
 _STR_LIST = rf"\[(?:{_STR_LIT}(?:,\s*{_STR_LIT})*)?\]"
 FAST_ITEM_RE = re.compile(
     r'^def i_\d+ : Item := ⟨⟨[A-Za-z0-9_.]+\.(?P<sname>s_\w+), "(?P<path>[^"]+)", (?:some \d+|none)⟩, '
@@ -812,13 +815,10 @@ def _discover_verified_corpora(
     by_mirror_path = {s["mirror_path"]: s for s in statutes if s.get("mirror_path")}
     by_title_zh = {s["title_zh"]: s for s in statutes if s.get("title_zh")}
 
-    links: dict[str, str] = {}
-    cat_sources_path = root / "corpus/catalog/sources.json"
-    if cat_sources_path.is_file():
-        cat_data = json.loads(cat_sources_path.read_text(encoding="utf-8"))
-        for row in cat_data.get("law_identity_links", []):
-            if row.get("corpus_id") and row.get("national_law_id"):
-                links[row["corpus_id"]] = row["national_law_id"]
+    from corpus_checksums import load_law_identity_links, read_registered_complete_archive
+
+    links = {row["corpus_id"]: row["national_law_id"] for row in load_law_identity_links(root)
+             if row.get("corpus_id") and row.get("national_law_id")}
 
     result: dict[str, dict[str, Any]] = {}
 
@@ -828,6 +828,7 @@ def _discover_verified_corpora(
     except ImportError:
         nvr = None
 
+    read_registered_source = nvr.complete_source_reader(root) if nvr is not None and hasattr(nvr, "complete_source_reader") else None
     reg_sources = _load_registration_sources(root)
     for src in reg_sources:
         lid = src.get("law")
@@ -837,33 +838,41 @@ def _discover_verified_corpora(
         if src.get("effective") and src["effective"] != meta["effective_date"]:
             continue
         ct = src.get("complete_text")
-        if not isinstance(ct, dict):
-            continue
-        if ct.get("manifest") == "corpus/manifest.json" or "corpus_id" in ct or "corpus_ids" in ct:
-            cids = [ct["corpus_id"]] if isinstance(ct.get("corpus_id"), str) else list(ct.get("corpus_ids", []))
-            for cid in cids:
-                if isinstance(cid, str) and cid:
-                    links[cid] = lid
-            continue
-        if "file" in ct and "manifest" in ct:
-            parsed: list[parsers.Article] | None = None
-            chapters: list[dict[str, Any]] = []
-            if nvr is not None and hasattr(nvr, "complete_source_articles"):
-                sig = inspect.signature(nvr.complete_source_articles)
-                if "root" in sig.parameters:
-                    parsed = nvr.complete_source_articles(src, root=root)
-                elif len(sig.parameters) >= 2:
-                    parsed = nvr.complete_source_articles(src, root)
-                elif root.resolve() == ROOT.resolve():
-                    parsed = nvr.complete_source_articles(src)
+        if isinstance(ct, dict):
+            if ct.get("manifest") == "corpus/manifest.json" or "corpus_id" in ct or "corpus_ids" in ct:
+                cids = [ct["corpus_id"]] if isinstance(ct.get("corpus_id"), str) else list(ct.get("corpus_ids", []))
+                for cid in cids:
+                    if isinstance(cid, str) and cid:
+                        links[cid] = lid
+                continue
+        if isinstance(ct, str) or (isinstance(ct, dict) and "file" in ct and "manifest" in ct):
+            if isinstance(ct, str):
+                source_locator = ct
+                _, raw = read_registered_complete_archive(root, src)
+                parsed = parsers.parse_single_markdown(lid, root / ct, ct, source_bytes=raw)
+                chapters = _extract_chapters_from_markdown(parsed, raw.decode("utf-8"))
+            else:
+                source_locator = f"{ct['manifest']}:{ct['file']}"
+                parsed: list[parsers.Article] | None = None
+                chapters: list[dict[str, Any]] = []
+                if read_registered_source is not None:
+                    parsed = read_registered_source(src)
+                elif nvr is not None and hasattr(nvr, "complete_source_articles"):
+                    sig = inspect.signature(nvr.complete_source_articles)
+                    if "root" in sig.parameters:
+                        parsed = nvr.complete_source_articles(src, root=root)
+                    elif len(sig.parameters) >= 2:
+                        parsed = nvr.complete_source_articles(src, root)
+                    elif root.resolve() == ROOT.resolve():
+                        parsed = nvr.complete_source_articles(src)
                 if parsed is not None:
                     target_cand = ((root / ct["manifest"]).resolve().parent / ct["file"]).resolve()
                     if target_cand.is_file():
                         chapters = _extract_chapters_from_markdown(parsed, target_cand.read_text(encoding="utf-8"))
-            if parsed is None:
-                parsed, _, chapters = _verify_and_load_consolidated_file(
-                    root, ct["manifest"], ct["file"], lid, src.get("edition")
-                )
+                if parsed is None:
+                    parsed, _, chapters = _verify_and_load_consolidated_file(
+                        root, ct["manifest"], ct["file"], lid, src.get("edition")
+                    )
             live_numbered = live_keys_by_law[lid] - {"body"}
             art_map: dict[str, parsers.Article] = {}
             for art in parsed:
@@ -885,7 +894,7 @@ def _discover_verified_corpora(
             result[lid] = {
                 "status": status,
                 "source_kind": "consolidated_sources",
-                "corpus_ids": [f"{ct['manifest']}:{ct['file']}"],
+                "corpus_ids": [source_locator],
                 "edition": src.get("edition", ""),
                 "articles": art_map,
                 "chapters": chapters,
@@ -1036,6 +1045,8 @@ def _discover_verified_corpora(
 def evaluate_article_quote_coverage(
     article_obj: parsers.Article,
     item_rows: list[dict[str, Any]],
+    *,
+    include_spans: bool = True,
 ) -> dict[str, Any]:
     """Check character-level material quote coverage against a verified corpus Article.
 
@@ -1103,9 +1114,10 @@ def evaluate_article_quote_coverage(
         if "\n" in unit and unit.replace("\n", "") == quote:
             original = [i for i, ch in enumerate(unit) if ch != "\n"]
             return {start + original[i] for i in range(len(original))}
-        if quote not in unit or unit.find(quote) != unit.rfind(quote):
+        first = unit.find(quote)
+        if first < 0 or unit.find(quote, first + 1) >= 0:
             return set()
-        pos = start + unit.index(quote)
+        pos = start + first
         return set(range(pos, pos + len(quote)))
 
     quote_covered: set[int] = set()
@@ -1129,22 +1141,23 @@ def evaluate_article_quote_coverage(
                     quote_covered |= locate_quote(path, first_line)
 
     covered_material = material & quote_covered
-    uncovered = sorted(material - quote_covered)
-    runs: list[list[int]] = []
-    for idx in uncovered:
-        if runs and runs[-1][1] == idx:
-            runs[-1][1] += 1
-        else:
-            runs.append([idx, idx + 1])
-    spans = [{"start": a, "end": b, "text": whole[a:b]} for a, b in runs]
     total_mat = len(material)
     cov_mat = len(covered_material)
+    spans = []
+    if include_spans:
+        runs: list[list[int]] = []
+        for idx in sorted(material - quote_covered):
+            if runs and runs[-1][1] == idx:
+                runs[-1][1] += 1
+            else:
+                runs.append([idx, idx + 1])
+        spans = [{"start": a, "end": b, "text": whole[a:b]} for a, b in runs]
     return {
         "corpus_available": True,
         "material_chars": total_mat,
         "quote_covered_chars": cov_mat,
         "coverage_ratio": round(cov_mat / total_mat, 4) if total_mat else 1.0,
-        "quote_gap_chars": len(uncovered),
+        "quote_gap_chars": total_mat - cov_mat,
         "unlocated_quotes": unlocated_quotes,
         "uncovered_spans": spans,
     }
@@ -1196,6 +1209,7 @@ def _triage_single_article(
     corpus_art: parsers.Article | None = None,
     *,
     check_clause_omissions: bool = False,
+    include_quote_spans: bool = True,
 ) -> dict[str, Any]:
     live_paras: list[str] = sec["live_paragraphs"]
     cpaths: list[list[int]] = sec["child_paths"]
@@ -1235,7 +1249,9 @@ def _triage_single_article(
     non_verbatim_who = any(r["who"] not in r["quote"] for r in all_rules)
     non_verbatim_what = any(r["what"] not in r["quote"] for r in all_rules)
 
-    quote_cov = evaluate_article_quote_coverage(corpus_art, item_rows) if corpus_art is not None else None
+    quote_cov = evaluate_article_quote_coverage(
+        corpus_art, item_rows, include_spans=include_quote_spans
+    ) if corpus_art is not None else None
     has_corpus_quote_gap = bool(
         quote_cov and quote_cov["corpus_available"] and (quote_cov["quote_gap_chars"] > 0 or quote_cov["unlocated_quotes"] > 0)
     )
@@ -1370,11 +1386,9 @@ def _raw_mentions_statute(raw: str, dept: str, statute: dict[str, Any], linked_l
             return True
         if len(short_title) >= 4 and short_title in raw:
             return True
-        if short_title == "宪法" and dept == "Constitution":
-            return True
-        if short_title == "民法典" and "民法典" in raw:
-            return True
-        if short_title == "刑法" and dept == "Criminal" and "刑法" in raw:
+        # A department alone is never evidence of a law. Short names
+        # outside title brackets need corroboration from the catalogue.
+        if short_title in raw and dept == statute.get("department_en"):
             return True
     return False
 
@@ -1395,11 +1409,11 @@ def _scan_semantics_modules(
     by_title_zh = {s["title_zh"]: s["law_id"] for s in statutes if s.get("title_zh")}
     # Map corpus_id -> national law_id for EditionHistory references like editionRef_legislation_law
     corpus_to_national: dict[str, str] = {}
-    cat_path = root / "corpus/catalog/sources.json"
-    if cat_path.is_file():
-        for row in json.loads(cat_path.read_text(encoding="utf-8")).get("law_identity_links", []):
-            if row.get("corpus_id") and row.get("national_law_id"):
-                corpus_to_national[row["corpus_id"]] = row["national_law_id"]
+    from corpus_checksums import load_law_identity_links
+
+    for row in load_law_identity_links(root):
+        if row.get("corpus_id") and row.get("national_law_id"):
+            corpus_to_national[row["corpus_id"]] = row["national_law_id"]
     manifest_path = root / "corpus/manifest.json"
     by_mirror_path = {s["mirror_path"]: s["law_id"] for s in statutes if s.get("mirror_path")}
     if manifest_path.is_file():
@@ -1408,9 +1422,9 @@ def _scan_semantics_modules(
             if not cid:
                 continue
             if entry.get("china_law_path") in by_mirror_path:
-                corpus_to_national[cid] = by_mirror_path[entry["china_law_path"]]
+                corpus_to_national.setdefault(cid, by_mirror_path[entry["china_law_path"]])
             elif entry.get("title_zh") in by_title_zh:
-                corpus_to_national[cid] = by_title_zh[entry["title_zh"]]
+                corpus_to_national.setdefault(cid, by_title_zh[entry["title_zh"]])
 
     raw_cache: list[tuple[Path, str, str, str, str | None, str | None]] = []
     family_to_law: dict[str, str] = {}
@@ -1418,13 +1432,13 @@ def _scan_semantics_modules(
 
     for path in sorted(sem_dir.rglob("*.lean")):
         rel_sem = path.relative_to(sem_dir)
-        if len(rel_sem.parts) < 2:
+        if len(rel_sem.parts) < 2 or sync_registry.is_semantics_test(path, root):
             continue
         raw = path.read_text(encoding="utf-8")
-        if raw.partition("\n")[0].strip() == "-- @norm-verify-advisory":
+        if sync_registry.is_advisory_norm_module(path, contents=raw):
             continue
         dept = rel_sem.parts[0]
-        mod_name = ".".join(path.relative_to(root).with_suffix("").parts)
+        mod_name = module_name_for_path(path.relative_to(root))
         if only_statute is not None and "legal_edition_family" not in raw:
             if not _raw_mentions_statute(raw, dept, only_statute, mod_to_laws.get(mod_name, set())):
                 if ".source" not in raw and "fromEditions" not in raw:
@@ -1495,7 +1509,8 @@ def _scan_semantics_modules(
 
     modules: list[dict[str, Any]] = []
     for path, dept, mod_name, raw, clean, masked in raw_cache:
-        has_legal_model = bool(clean and LEGAL_MODEL_ATTR_RE.search(clean))
+        has_tree = "formalized_article" in raw and module_roles(path.relative_to(root), raw)[0]
+        has_legal_model = has_tree or bool(clean and LEGAL_MODEL_ATTR_RE.search(clean))
         has_norm_projection = bool(clean and NORM_PROJECTION_ATTR_RE.search(clean))
         has_support_attr = bool(clean and SUPPORT_LEGAL_ATTR_RE.search(clean))
         has_enum_mapping = bool(clean and ENUM_MAPPING_TOKEN_RE.search(clean))
@@ -1653,7 +1668,7 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
         if type(row.get("article")) is not int or row["article"] <= 0:
             continue
         akey = _article_key_from_parts(row["article"], int(row.get("suffix", 0)))
-        if akey not in (live_keys_by_law.get(law, set()) - {"body"}):
+        if akey == "body" or akey not in live_keys_by_law.get(law, ()):
             continue
         if st_name == "complete":
             complete_numbered.add((law, akey))
@@ -1690,7 +1705,7 @@ def scan_summary(*, root: Path = ROOT) -> dict[str, Any]:
                 continue
             extraction_totals["numbered_live_articles"] += 1
             c_art = corpus_info["articles"].get(akey) if corpus_info else None
-            tri = _triage_single_article(sec, item_rows, c_art)
+            tri = _triage_single_article(sec, item_rows, c_art, include_quote_spans=False)
             if tri["has_readable_records"]:
                 extraction_totals["articles_with_readable_records"] += 1
             if tri["missing_paragraphs"]:
@@ -1867,7 +1882,7 @@ def rank_high_yield(
         if type(row.get("article")) is not int or row["article"] <= 0:
             continue
         akey = _article_key_from_parts(row["article"], int(row.get("suffix", 0)))
-        if akey not in (live_keys_by_law.get(law, set()) - {"body"}):
+        if akey == "body" or akey not in live_keys_by_law.get(law, ()):
             continue
         if row.get("status") == "complete":
             complete_by_law[law].add(akey)
@@ -2463,7 +2478,7 @@ def list_unregistered_ready(
 
     cov_articles_by_law: Counter[str] = Counter()
     for (lid, akey) in art_to_cov_mods:
-        if lid in by_law_meta and akey in (live_keys_by_law.get(lid, set()) - {"body"}):
+        if lid in by_law_meta and akey != "body" and akey in live_keys_by_law.get(lid, ()):
             cov_articles_by_law[lid] += 1
 
     rows: list[dict[str, Any]] = []
@@ -2583,7 +2598,7 @@ def list_deepen_registered(
 
     cov_articles_by_law: Counter[str] = Counter()
     for (lid, akey) in art_to_cov_mods:
-        if lid in by_law_meta and akey in (live_keys_by_law.get(lid, set()) - {"body"}):
+        if lid in by_law_meta and akey != "body" and akey in live_keys_by_law.get(lid, ()):
             cov_articles_by_law[lid] += 1
 
     rows: list[dict[str, Any]] = []

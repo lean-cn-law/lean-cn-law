@@ -26,6 +26,12 @@ import time
 import build_review
 import review_impact
 import review_queue
+from verification.verify_coverage import (
+    FOLLOWUP_BUILD_CONFIG as BUILD_CONFIG,
+    FOLLOWUP_COLLECTOR_FILES as COLLECTOR_FILES,
+    FOLLOWUP_PROTOCOL_FILES as PROTOCOL_FILES,
+    FOLLOWUP_RUNNER_FILES as RUNNER_FILES,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMAT = "cnlaw.review-followup.v2"
@@ -33,37 +39,6 @@ PUBLIC_SNAPSHOT = "cnlaw.review-followup.comparison-witness.v1"
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 TOOLCHAIN = re.compile(r"leanprover/lean4:v[0-9]+\.[0-9]+\.[0-9]+")
-COLLECTOR_FILES = (
-    # build_review.collect() imports the event parser, ledger builder and
-    # source lookup lazily. Their local imports also affect question identity
-    # or availability. Pin code, not the per-endpoint data it reads.
-    "scripts/review_ledger.py", "scripts/build_defect_ledger.py",
-    "scripts/numeric_rule_trace.py", "scripts/national_batch_audit.py",
-    "scripts/build_national_skeleton.py", "scripts/china_law_mirror.py",
-    "scripts/norm_batch.py", "scripts/norm_sources.py", "scripts/build_skeleton.py",
-    "scripts/dated_references.py", "scripts/parsers.py", "scripts/citation_index.py",
-    "scripts/civil_sources.py", "scripts/civil_structure.py",
-    "scripts/corpus_checksums.py", "scripts/corpus_manifest.py", "scripts/court_sources.py",
-    "scripts/pension_payment_schedule.py",
-)
-PROTOCOL_FILES = (
-    "scripts/build_review.py", "scripts/review_impact.py",
-    "scripts/review_queue.py", "scripts/review_exchange.py",
-    "scripts/review_declarations.py", "CnLawNormVerify/ReviewDeclarations.lean",
-    "scripts/verify.py", "scripts/verification/verify.py",
-    # Pin the synchronizer and its local import closure, including the lazy
-    # semantic_coverage import. Check Git blobs before executing either side.
-    "scripts/sync_registry.py", "scripts/law_departments.py",
-    "scripts/practice_portal.py",
-    "scripts/topic_base.py", "scripts/semantic_coverage.py",
-    "scripts/verification/__init__.py",
-    *COLLECTOR_FILES,
-)
-RUNNER_FILES = (
-    "scripts/review_followup.py", "scripts/review_followup_worker.py",
-    "scripts/review_inbox.py", ".github/workflows/review-evidence-followup.yml",
-)
-BUILD_CONFIG = {"lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json"}
 # Only this closed literal form in active code proves a tracked input. Unknown
 # syntax takes the all-tracked/no-reuse path; examples are not dependencies.
 LITERAL_INCLUDE = re.compile(r'\(\s*(include_str)\s+"([^"\\\r\n]*)"\s*\)')

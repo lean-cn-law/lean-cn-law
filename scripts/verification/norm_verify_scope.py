@@ -16,13 +16,37 @@ import dataclasses
 import pathlib
 import re
 import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from lean_module_path import module_name_for_path
+from sync_registry import is_semantics_test
 
 ADVISORY_MARKER = "-- @norm-verify-advisory"
 AUDIT_FILE_NAME = "AxiomAudit.lean"
 NORM_VERIFY_SCOPE = "norm-verify"
-_MODULE_PART = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# Both are opt-in audited Lean libraries, never dependencies of core authors.
+AUDITED_LAYER_ROOTS = ("CnLawNormVerify", "CnLawTools")
+
+
+def is_layer_module(name: str) -> bool:
+    return any(name == root or name.startswith(root + ".") for root in AUDITED_LAYER_ROOTS)
+# Test and advisory executables, not sources of certified legal declarations.
+# Match known files only so an unrelated Lean object still fails the inventory.
+ADVISORY_PROGRAMS = {"scripts/verification/PrintArticleLayers.lean"}
+# Exact producer/artifact pairs: an unreviewed generator may not opt out of
+# the inventory merely by sitting in this directory.
+STABLE_DATA_EXPORTS = {
+    "scripts/generation/StableDataExport.lean":
+        "CnLaw/Semantics/Constitution/StateInstitutions/StateCouncil/StableData.lean",
+    "scripts/generation/AdministrativeDivisionDataExport.lean":
+        "CnLaw/Semantics/Constitution/Compatibility/AdministrativeDivisions/Data.lean",
+    "scripts/generation/PresidentialStableDataExport.lean":
+        "CnLaw/Semantics/Constitution/Compatibility/Presidency/Data.lean",
+}
+
 
 
 @dataclasses.dataclass(frozen=True)
@@ -67,13 +91,13 @@ SCOPES: dict[str, Scope] = {
         Scope(
             name=NORM_VERIFY_SCOPE,
             coverage=(
-                "CnLawNormVerify.lean, CnLawNormVerify/**, "
+                "CnLawNormVerify.lean, CnLawNormVerify/**, CnLawTools/**, "
                 "plus every module marked with " + ADVISORY_MARKER
             ),
             manifest="CnLawNormVerify/AxiomAudit.lean",
             obligation="scripts/verification/verify_norm_verify_audit.py",
             reason=(
-                "Independent verification layer and its cross-layer advisory bridges. "
+                "Independent verification and opt-in static compilation tools, plus cross-layer advisory bridges. "
                 "Advisory bridges stay here so the core library never imports this layer."
             ),
             alternative_check="Full-kernel build of each enumerated module, then per-theorem #print axioms allowlist.",
@@ -111,6 +135,23 @@ SCOPES: dict[str, Scope] = {
             ),
         ),
         Scope(
+            name="stable-data-export",
+            coverage=", ".join(STABLE_DATA_EXPORTS),
+            manifest=None,
+            obligation="scripts/verification/verify.py",
+            reason=(
+                "Standalone source-derived stable data executable, not a certified law "
+                "module. The actual generated data and its source-equality certificate "
+                "are separately included in the core library and axiom audit."
+            ),
+            alternative_check=(
+                "verify.py includes the executable in its proof-placeholder lexer and "
+                "native standalone declaration check (no public theorems), and after "
+                "the core build runs its --check command against the exact tracked "
+                "artifact; missing or stale data fails verification."
+            ),
+        ),
+        Scope(
             name="judgment-replay",
             coverage="scripts/judgments/*.lean",
             manifest=None,
@@ -128,7 +169,6 @@ SCOPES: dict[str, Scope] = {
             name="research-artifact",
             coverage=(
                 "docs/research/interpretation-impact/**/*.lean, "
-                "tests/fixtures/norm-pilot/NormPilotCheck.lean "
                 "(results/**/*.lean stays classified here if reintroduced)"
             ),
             manifest=None,
@@ -136,8 +176,8 @@ SCOPES: dict[str, Scope] = {
             reason=(
                 "Committed research sources outside every lean_lib root: the "
                 "docs/research/interpretation-impact/** package, which carries its own "
-                "replay.py/verify.py for manual runs, and the relocated NormPilotCheck.lean. "
-                "Neither has a build target or CI replay. Any results/**/*.lean would "
+                "replay.py/verify.py for manual runs. This has no build target or CI replay. "
+                "Any results/**/*.lean would "
                 "classify here too."
             ),
             alternative_check=(
@@ -147,30 +187,42 @@ SCOPES: dict[str, Scope] = {
             ),
         ),
         Scope(
+            name="advisory-programs",
+            coverage="Standalone reader for authored article syntax layers",
+            manifest=None,
+            obligation=".github/workflows/ci.yml",
+            reason="Read-only diagnostics and synthetic fixtures, not certified law modules.",
+            alternative_check=(
+                "The reader-label audit runs through scripts/verification/article_layer_advisory.py. "
+                "Law-specific relation advisories run as registered embedded audits."
+            ),
+        ),
+        Scope(
             name="lean-tests",
             coverage=(
-                "tests/**/*.lean, tests/fixtures/**/*.lean, tests/semantics/**/*.lean "
+                "tests/{fixtures,semantics,judgments}/**/*.lean and law-scoped "
+                "CnLaw/Semantics/<law>/Tests/**/*.lean "
                 "(historical uppercase Tests/** stays classified as lean-tests)"
             ),
             manifest=None,
             obligation="scripts/tests/test_creditor_revocation_deadline.py",
             reason=(
-                "Test Lean sources outside every lean_lib root: compile-time example checks, an "
+                "Lean sources excluded from the production inventory: compile-time examples, an "
                 "executable judgment replay, and a synthetic review-proof fixture that is not "
                 "legal or compiler evidence. The draft replays are checked separately from "
-                "the unreplayed Norm pilot. None is a build target of the library."
+                "law-owned provenance checks and executable replays. None is a build target of the library."
             ),
             alternative_check=(
                 "scripts/verification/verify.py checks and replays the draft-labor and "
                 "draft-schedule fixtures. "
                 "scripts/tests/test_creditor_revocation_deadline.py builds the imported bridge "
-                "and compiles tests/semantics/CreditorRevocationDeadline.lean; "
+                "and runs the registered creditor-revocation test; "
                 "scripts/tests/test_review_outputs.py builds the dependencies and checks "
-                "tests/semantics/ReviewOutputs.lean in the CI "
+                "the law-owned review-output fixtures in the CI "
                 "regression suite; scripts/tests/test_review_proof_bindings.py copies "
                 "tests/fixtures/review-proof/CnLaw/Fixture.lean into a scratch repository. "
-                "tests/judgments/PropertyOvercharge.lean is an executable replay documented in "
-                "the mapping docs but no CI step runs it."
+                "The verification runner executes tests/fixtures/authoring/terms/DerivedTerminology.lean; "
+                "the registered law suites execute the provenance checks and judgment replays."
             ),
         ),
     )
@@ -187,10 +239,10 @@ class LeanObject:
 
     @property
     def module(self) -> str:
-        parts = pathlib.PurePosixPath(self.rel).with_suffix("").parts
-        if any(not _MODULE_PART.fullmatch(part) for part in parts):
-            raise RuntimeError(f"Unsupported Lean module path: {self.rel}")
-        return ".".join(parts)
+        try:
+            return module_name_for_path(pathlib.PurePosixPath(self.rel))
+        except ValueError as error:
+            raise RuntimeError(str(error)) from error
 
 
 @dataclasses.dataclass(frozen=True)
@@ -406,21 +458,26 @@ def _classify_one(rel: str, advisory: bool) -> str | None:
             ("CnLawNational",): "national-manifest",
             ("CnLawNormVerify",): "norm-verify-manifest",
         }.get(parts[:-1])
-    if advisory or rel == "CnLawNormVerify.lean" or rel.startswith("CnLawNormVerify/"):
+    if advisory or any(rel == root + ".lean" or rel.startswith(root + "/")
+                       for root in AUDITED_LAYER_ROOTS):
         return NORM_VERIFY_SCOPE
+    if is_semantics_test(ROOT / rel, ROOT):
+        return "lean-tests"
     if rel in {"CnLaw.lean", "Main.lean"} or rel.startswith("CnLaw/"):
         return "core"
     if rel == "CnLawNational.lean" or rel.startswith("CnLawNational/"):
         return "national"
-    if rel == "tests/fixtures/norm-pilot/NormPilotCheck.lean":
-        return "research-artifact"
     if rel == "scripts/norm_verify_witnesses.lean":
         return "generator-source"
+    if rel in STABLE_DATA_EXPORTS:
+        return "stable-data-export"
     if rel.startswith("scripts/judgments/"):
         return "judgment-replay"
     if rel.startswith("results/") or rel.startswith("docs/research/interpretation-impact/"):
         return "research-artifact"
-    if rel.startswith("Tests/") or rel.startswith("tests/"):
+    if rel in ADVISORY_PROGRAMS:
+        return "advisory-programs"
+    if rel.startswith(("Tests/", "tests/fixtures/", "tests/semantics/", "tests/judgments/")):
         return "lean-tests"
     return None
 
@@ -462,6 +519,16 @@ def require_fully_classified(result: Classification) -> None:
             "Tracked Lean objects belong to no declared audit scope:\n  "
             + "\n  ".join(result.unclassified)
         )
+    # Classification of a producer alone does not certify its generated
+    # data. Both objects must appear in the SAME pinned Git tree.
+    objects = {obj.rel: obj.scope for obj in result.objects}
+    for producer, artifact in STABLE_DATA_EXPORTS.items():
+        if producer not in objects and artifact not in objects:
+            continue
+        if objects.get(producer) != "stable-data-export":
+            raise RuntimeError(f"Missing or incorrectly classified tracked stable data producer: {producer}")
+        if objects.get(artifact) != "core":
+            raise RuntimeError(f"Missing or incorrectly classified tracked stable data artifact: {artifact}")
 
 
 def require_ledger_justified() -> None:

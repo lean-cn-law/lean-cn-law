@@ -275,11 +275,13 @@ class MutantSpec:
     replacement: str
 
 
-def mask_lean_source(source: str, *, referent_docs: dict[int, int] | None = None) -> str:
+def mask_lean_source(source: str, *, referent_docs: dict[int, int] | None = None,
+                     line_comments: list[int] | None = None) -> str:
     """Preserve offsets while masking literals and comments.
 
     Extended and referent scans also hide quoted identifiers and collect proof docstrings.
     Neither extension changes the historical benchmark's lexical boundaries.
+    Optional line_comments records offsets of actual line-comment openers.
     """
     chars = list(source)
     n = len(chars)
@@ -342,6 +344,8 @@ def mask_lean_source(source: str, *, referent_docs: dict[int, int] | None = None
             continue
 
         if ch == "-" and nxt == "-":
+            if line_comments is not None:
+                line_comments.append(i)
             chars[i] = " "
             chars[i + 1] = " "
             in_line_comment = True
@@ -1660,16 +1664,38 @@ def apply_mutant(source: str, mutant: MutantSpec) -> str:
 
 
 def _module_name_from_rel(module_rel: str) -> str:
-    return module_rel[:-5].replace("/", ".") if module_rel.endswith(".lean") else module_rel.replace("/", ".")
+    """Use the same canonical Lean name as source discovery and Lake."""
+    if __package__:
+        from .lean_module_path import module_name_for_path
+    else:
+        from lean_module_path import module_name_for_path
+    from pathlib import PurePosixPath
+    return module_name_for_path(PurePosixPath(module_rel))
+
+
+_header_cache = None
+
+
+def _actual_downstream_headers(root: Path, paths: list[str]) -> dict[str, set[str]]:
+    """One pinned Lean header reader, cached only while source stamps agree."""
+    global _header_cache
+    if _header_cache is None:
+        if __package__:
+            from .check_term_import_cycles import HeaderCache
+        else:
+            from check_term_import_cycles import HeaderCache
+        _header_cache = HeaderCache(prefer_native=True)
+    absolute = [str((root / rel).resolve()) for rel in paths]
+    # Parse even synthetic test graphs with the repository's pinned toolchain.
+    records = _header_cache.read(ROOT, absolute, {})
+    return dict(zip(paths, records, strict=True))
 
 
 def discover_direct_importers(module_rel: str, root: Path = ROOT) -> list[str]:
-    """Find directly compilable consumers, excluding aggregate roots and source fragments.
+    """Find direct consumers using the actual Lean header and canonical name.
 
-    CnLaw/CnLawNormVerify are Lake libraries; scripts/judgments contains standalone
-    witnesses. Compiling a witness checks its proofs but does not execute its `main`.
-    Standalone semantic regressions are compiled like witnesses. Keep the former
-    Semantics/Findings order, then append the additional consumers.
+    This remains a direct-only plan. Transitive compilation requires an
+    isolated topological rebuild, not a widened list of stale consumers.
     """
     if __package__:
         from .verification.lean_consumers import downstream_sources
@@ -1677,12 +1703,121 @@ def discover_direct_importers(module_rel: str, root: Path = ROOT) -> list[str]:
         from verification.lean_consumers import downstream_sources
 
     mod_name = _module_name_from_rel(module_rel)
-    importers = [rel for rel in downstream_sources(root)
-                 if rel != module_rel and _directly_imports((root / rel).read_text(encoding="utf-8"), mod_name)]
+    paths = list(downstream_sources(root))
+    graph = _actual_downstream_headers(root, paths)
+    importers = [rel for rel, dependencies in graph.items()
+                 if rel != module_rel and mod_name in dependencies]
     return sorted(importers, key=lambda rel: (
         0 if rel.startswith("CnLaw/Semantics/") else 1 if rel.startswith("CnLaw/Findings/") else 2,
         rel,
     ))
+
+
+_EMBEDDED_STEP = "embedded:"
+
+
+def _embedded_body(root: Path, rel: str) -> str:
+    if __package__:
+        from .verification.embedded_article_tests import read_embedded_article_tests
+    else:
+        from verification.embedded_article_tests import read_embedded_article_tests
+    return read_embedded_article_tests(root / rel)
+
+
+def _embedded_consumer_headers(root: Path) -> dict[str, set[str]]:
+    """Use the same independently extracted EOF suites as ordinary verification."""
+    if __package__:
+        from .verification.embedded_article_tests import discover_embedded_articles
+        from .check_term_import_cycles import _read_snapshot_headers
+    else:
+        from verification.embedded_article_tests import discover_embedded_articles
+        from check_term_import_cycles import _read_snapshot_headers
+    paths = [path.relative_to(root).as_posix() for path in discover_embedded_articles(root)]
+    buffers = {str((root / rel).resolve()): _embedded_body(root, rel) for rel in paths}
+    if not buffers:
+        return {}
+    # The headers are parsed by Lean, including the test suite's own
+    # imports. They are not guessed from the production module header.
+    imports = _read_snapshot_headers(ROOT, list(buffers), buffers)
+    return dict(zip(paths, imports, strict=True))
+
+
+def discover_affected_importers(module_rel: str, root: Path = ROOT, *,
+                                 include_embedded: bool = False) -> list[str]:
+    """Return all reachable consumers in dependency order, including necessary relays.
+
+    Use canonical module names and the pinned Lean header parser. Aggregate
+    module files are allowed as relays, but do not add them solely because
+    they import the changed module: only retain those on a reachable path
+    ending in a real compilable consumer.
+    """
+    if __package__:
+        from .verification.lean_consumers import downstream_sources
+    else:
+        from verification.lean_consumers import downstream_sources
+
+    consumers = set(downstream_sources(root))
+    if include_embedded:
+        if __package__:
+            from .verification.run_registered_audits import registered_audits
+        else:
+            from verification.run_registered_audits import registered_audits
+        consumers.update(audit.file.relative_to(root).as_posix()
+                         for audit in registered_audits(root=root) if not audit.embedded)
+    # Aggregate roots can re-export the affected source to a standalone
+    # witness. They are dependencies, not automatically an extra test.
+    roots = {p for p in ("CnLaw.lean", "CnLawNormVerify.lean")
+             if (root / p).is_file()}
+    paths = sorted(consumers | roots | {module_rel})
+    headers = _actual_downstream_headers(root, paths)
+    module_paths = {_module_name_from_rel(rel): rel for rel in paths
+                    if rel in roots or rel.startswith(("CnLaw/", "CnLawNormVerify/"))}
+    dependencies = {rel: {module_paths[name] for name in imports if name in module_paths}
+                    for rel, imports in headers.items()}
+    reverse: dict[str, set[str]] = {}
+    for rel, imports in dependencies.items():
+        for dep in imports:
+            reverse.setdefault(dep, set()).add(rel)
+    reached = {module_rel}
+    pending = [module_rel]
+    while pending:
+        for rel in reverse.get(pending.pop(), ()):
+            if rel not in reached:
+                reached.add(rel)
+                pending.append(rel)
+
+    # A relay belongs in the plan only where an actual consumer needs it.
+    needed = (reached & consumers) - {module_rel}
+    embedded: list[str] = []
+    if include_embedded:
+        for rel, imports in _embedded_consumer_headers(root).items():
+            owners = {module_paths[name] for name in imports if name in module_paths}
+            if owners & reached:
+                embedded.append(_EMBEDDED_STEP + rel)
+                needed.update((owners & reached) - {module_rel})
+    pending = list(needed)
+    while pending:
+        for dep in dependencies[pending.pop()] & reached - {module_rel}:
+            if dep not in needed:
+                needed.add(dep)
+                pending.append(dep)
+
+    def order(rel: str):
+        return (0 if rel.startswith("CnLaw/Semantics/") else
+                1 if rel.startswith("CnLaw/Findings/") else 2, rel)
+
+    result: list[str] = []
+    remaining = set(needed)
+    while remaining:
+        ready = sorted((rel for rel in remaining
+                        if not (dependencies[rel] & remaining)), key=order)
+        if not ready:
+            raise ValueError("Cyclic downstream compilation plan")
+        result.extend(ready)
+        remaining.difference_update(ready)
+    # The test-only code runs only after all of its changed imports have
+    # been rebuilt. An embedded suite is not a production Lean module.
+    return result + sorted(embedded)
 
 
 def direct_imports(source: str) -> set[str]:
@@ -1705,8 +1840,15 @@ def _downstream_unchecked_sources(module_rel: str, root: Path) -> list[str]:
     # CnLaw/Generated/*/NormVerify.lean entries, which are discovered above.
     rel = "scripts/norm_verify_witnesses.lean"
     path = root / rel
-    if path.is_file() and _directly_imports(path.read_text(encoding="utf-8"), _module_name_from_rel(module_rel)):
-        return [rel]
+    if path.is_file():
+        if __package__:
+            from .check_term_import_cycles import header_imports
+        else:
+            from check_term_import_cycles import header_imports
+        dependencies, = header_imports(ROOT, [str(path.resolve())])
+        if _module_name_from_rel(module_rel) in dependencies:
+            return [rel]
+
     return []
 
 
@@ -1793,11 +1935,14 @@ def _populate_olean_symlink_overlay(
     lake_lean_lib: Path,
     olean_root: Path,
     override_rel: str,
+    downstream_rels: list[str] | None = None,
 ) -> None:
     """Create a read-only symlink mirror of `.lake/build/lib/lean` excluding `override_rel`."""
     if not lake_lean_lib.exists():
         return
-    override_stem = Path(override_rel).with_suffix("").as_posix()
+    override_stems = {Path(rel).with_suffix("").as_posix()
+                      for rel in [override_rel, *(downstream_rels or [])]
+                      if not rel.startswith(_EMBEDDED_STEP)}
     for src in lake_lean_lib.rglob("*"):
         rel = src.relative_to(lake_lean_lib)
         dst = olean_root / rel
@@ -1806,7 +1951,8 @@ def _populate_olean_symlink_overlay(
             continue
         rel_posix = rel.as_posix()
         # Skip the overridden module's own .olean/.ilean/.olean.* artifacts so Lean loads the mutant.
-        if rel_posix == override_stem + ".olean" or rel_posix.startswith(override_stem + ".olean.") or rel_posix == override_stem + ".ilean":
+        if any(rel_posix == stem + ".olean" or rel_posix.startswith(stem + ".olean.")
+               or rel_posix == stem + ".ilean" for stem in override_stems):
             continue
         dst.parent.mkdir(parents=True, exist_ok=True)
         if not dst.exists():
@@ -1846,6 +1992,7 @@ def _run_isolated_lean_compile(
                     root / ".lake" / "build" / "lib" / "lean",
                     olean_root,
                     olean_rel,
+                    downstream_rels,
                 )
                 olean_out.parent.mkdir(parents=True, exist_ok=True)
                 local_cmd = (
@@ -1877,10 +2024,28 @@ def _run_isolated_lean_compile(
                 checked.append(ds_rel)
                 # Prepend isolated temp olean_root INSIDE `lake env` so Lean resolves the mutated
                 # module's .olean + symlinked sibling .oleans ahead of .lake/build without touching repo.
-                ds_cmd = (
-                    "lake env sh -c 'LEAN_PATH=\"$1:$LEAN_PATH\" exec lean \"$2\"' _ "
-                    f"{shlex.quote(str(olean_root))} {shlex.quote(ds_rel)}"
-                )
+                if ds_rel.startswith(_EMBEDDED_STEP):
+                    rel = ds_rel.removeprefix(_EMBEDDED_STEP)
+                    test_file = td_path / "embedded" / rel
+                    test_file.parent.mkdir(parents=True, exist_ok=True)
+                    test_file.write_text(_embedded_body(root, rel), encoding="utf-8", newline="\n")
+                    ds_cmd = (
+                        "lake env sh -c 'LEAN_PATH=\"$1:$LEAN_PATH\" exec lean \"$2\"' _ "
+                        f"{shlex.quote(str(olean_root))} {shlex.quote(str(test_file))}"
+                    )
+                elif ds_rel.startswith(("CnLaw/", "CnLawNormVerify/")) or ds_rel in ("CnLaw.lean", "CnLawNormVerify.lean"):
+                    output = olean_root / Path(ds_rel).with_suffix(".olean")
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    ds_cmd = (
+                        "lake env sh -c 'LEAN_PATH=\"$1:$LEAN_PATH\" exec lean --root=\"$2\" -o \"$3\" \"$4\"' _ "
+                        f"{shlex.quote(str(olean_root))} {shlex.quote(str(root))} "
+                        f"{shlex.quote(str(output))} {shlex.quote(ds_rel)}"
+                    )
+                else:
+                    ds_cmd = (
+                        "lake env sh -c 'LEAN_PATH=\"$1:$LEAN_PATH\" exec lean \"$2\"' _ "
+                        f"{shlex.quote(str(olean_root))} {shlex.quote(ds_rel)}"
+                    )
                 try:
                     ds_proc = subprocess.run(
                         _lean_shell_cmd(ds_cmd, root=root),
@@ -1925,6 +2090,7 @@ def _run_isolated_lean_compile(
 
     ds_arg = " ".join(shlex.quote(d) for d in downstream_rels)
     override_stem = Path(olean_rel).with_suffix("").as_posix()
+    extractor = shlex.quote(_to_wsl_path(ROOT / "scripts/verification/embedded_article_tests.py"))
     wsl_script = (
         'set -u; '
         'td=$(mktemp -d /tmp/cnlaw_mut_XXXXXX); '
@@ -1937,8 +2103,19 @@ def _run_isolated_lean_compile(
         f'local_out=$(lake env lean --root="$td/src" -o "$td/olean/{olean_rel}" "$td/src/{rel_clean}" 2>&1); rc=$?; '
         'if [ "$rc" -ne 0 ]; then printf "%s\\n" "$local_out"; exit "$rc"; fi; '
         f'for ds in {ds_arg}; do '
+        '  case "$ds" in embedded:*) continue;; esac; '
+        '  stem="${ds%.lean}"; rm -f "$td/olean/$stem.olean" "$td/olean/$stem.olean."* "$td/olean/$stem.ilean"; '
+        'done; '
+        f'for ds in {ds_arg}; do '
         '  echo "__CNLAW_DS_CHECK__:$ds"; '
-        '  ds_out=$(lake env sh -c \'LEAN_PATH="$1:$LEAN_PATH" exec lean "$2"\' _ "$td/olean" "$ds" 2>&1); drc=$?; '
+        '  case "$ds" in embedded:*) '
+        '    rel="${ds#embedded:}"; candidate="$td/embedded/$rel"; mkdir -p "$(dirname "$candidate")"; '
+        f'    if ! python3 {extractor} "$rel" > "$candidate"; then echo "__CNLAW_DS_FAIL__:$ds"; printf "Lean process failure (exit 2)\\nembedded extraction failed\\n"; exit 0; fi; '
+        '    ds_out=$(lake env sh -c \'LEAN_PATH="$1:$LEAN_PATH" exec lean "$2"\' _ "$td/olean" "$candidate" 2>&1); drc=$?;; '
+        '  CnLaw/*|CnLawNormVerify/*|CnLaw.lean|CnLawNormVerify.lean) '
+        '    stem="${ds%.lean}"; mkdir -p "$(dirname "$td/olean/$stem.olean")"; '
+        '    ds_out=$(lake env sh -c \'LEAN_PATH="$1:$LEAN_PATH" exec lean --root="$2" -o "$3" "$4"\' _ "$td/olean" "$PWD" "$td/olean/$stem.olean" "$ds" 2>&1); drc=$?;; '
+        '  *) ds_out=$(lake env sh -c \'LEAN_PATH="$1:$LEAN_PATH" exec lean "$2"\' _ "$td/olean" "$ds" 2>&1); drc=$?;; esac; '
         '  if [ "$drc" -ne 0 ]; then echo "__CNLAW_DS_FAIL__:$ds"; '
         '    if [ "$drc" -ne 1 ]; then echo "Lean process failure (exit $drc)"; fi; '
         '    printf "%s\\n" "$ds_out"; exit 0; fi; '
@@ -1995,6 +2172,7 @@ def classify_compile_result(
     downstream_declarations: list[Declaration] | None = None,
     *,
     allow_stdin: bool = True,
+    downstream_guards: set[int] | None = None,
 ) -> tuple[str, str, str, list[str], str]:
     """Classify Lean compile output into (status, kill_stage, reason_category, killed_by_decls, excerpt).
 
@@ -2018,22 +2196,39 @@ def classify_compile_result(
                 return "INVALID", "none", "downstream_resource_limit", [], excerpt
             if any(marker in lower for marker in _SYNTAX_INVALID_MARKERS):
                 return "INVALID", "none", "downstream_syntax_or_elab_error", [], excerpt
-            diagnostics = [m for line in downstream_output.splitlines()
+            lines = downstream_output.splitlines()
+            diagnostics = [(i, m) for i, line in enumerate(lines)
                            if (m := _LEAN_ERROR_RE.match(line.strip()))]
             if not diagnostics or downstream_declarations is None:
                 return "INVALID", "none", "downstream_unknown_compile_failure", [], excerpt
             killed_by: list[str] = []
-            for diagnostic in diagnostics:
+            embedded = killed_downstream_rel.startswith(_EMBEDDED_STEP)
+            rel = killed_downstream_rel.removeprefix(_EMBEDDED_STEP)
+            for j, (position, diagnostic) in enumerate(diagnostics):
                 path = diagnostic.group("file").replace("\\", "/")
                 if ("<" in path or ">" in path or
-                        (path != killed_downstream_rel and not path.endswith("/" + killed_downstream_rel))):
+                        (path != rel and not path.endswith("/" + rel))):
                     return "INVALID", "none", "downstream_unknown_compile_failure", [], excerpt
-                owner = _find_decl_for_line(downstream_declarations, int(diagnostic.group("line")))
-                if owner is None or owner.kind not in PROOF_DECL_KINDS:
+                line = int(diagnostic.group("line"))
+                owner = _find_decl_for_line(downstream_declarations, line)
+                if owner is not None and owner.kind in PROOF_DECL_KINDS:
+                    witness = owner.name
+                elif embedded and downstream_guards is not None and line in downstream_guards:
+                    end = diagnostics[j + 1][0] if j + 1 < len(diagnostics) else len(lines)
+                    block = "\n".join(lines[position:end])
+                    # A typed, independently declared guard must actually
+                    # evaluate to false. Syntax or setup errors are not
+                    # semantic rejections and have already been excluded.
+                    if "did not evaluate to `true`" not in block:
+                        return "INVALID", "none", "downstream_syntax_or_elab_error", [], excerpt
+                    witness = f"#guard@L{line}"
+                else:
                     return "INVALID", "none", "downstream_syntax_or_elab_error", [], excerpt
-                if owner.name not in killed_by:
-                    killed_by.append(owner.name)
-            return "KILLED", "downstream", "downstream_proof_rejected", killed_by, excerpt
+                if witness not in killed_by:
+                    killed_by.append(witness)
+            reason = ("downstream_assertion_rejected" if any(w.startswith("#guard@L") for w in killed_by)
+                      else "downstream_proof_rejected")
+            return "KILLED", "downstream", reason, killed_by, excerpt
         return "SURVIVED", "none", "all_theorems_passed", [], ""
 
     # Parse all structured `<file>:<line>:<col>: error: <msg>` diagnostics.
@@ -2137,13 +2332,18 @@ def _evaluate_one_mutant(
         downstream_rels=downstream_rels,
     )
     elapsed_ms = int(round((time.perf_counter() - t0) * 1000))
-    ds_path = root / ds_killed_rel if ds_killed_rel is not None else None
+    embedded = ds_killed_rel is not None and ds_killed_rel.startswith(_EMBEDDED_STEP)
+    rel = ds_killed_rel.removeprefix(_EMBEDDED_STEP) if ds_killed_rel is not None else None
+    ds_path = root / rel if rel is not None else None
+    ds_source = (_embedded_body(root, rel) if embedded else ds_path.read_text(encoding="utf-8")) \
+        if ds_path is not None and ds_path.is_file() else None
     # Match local proof boundaries even for a core operator selected in an extended run.
     track_docs = include_extended or mutant.operator == REFERENT_OPERATOR
-    ds_declarations = (
-        parse_declarations(ds_path.read_text(encoding="utf-8"), doc_starts={} if track_docs else None)
-        if ds_path is not None and ds_path.is_file() else None
-    )
+    ds_declarations = (parse_declarations(ds_source, doc_starts={} if track_docs else None)
+                       if ds_source is not None else None)
+    ds_guards = ({i for i, line in enumerate(mask_lean_source(ds_source).splitlines(), 1)
+                  if re.match(r"^[ \t]*#guard(?:\s|$)", line)}
+                 if embedded and ds_source is not None else None)
     status, kill_stage, reason_cat, killed_by, excerpt = classify_compile_result(
         rc,
         out,
@@ -2154,6 +2354,7 @@ def _evaluate_one_mutant(
         downstream_output=ds_out,
         downstream_declarations=ds_declarations,
         allow_stdin=False,
+        downstream_guards=ds_guards,
     )
     if status == "SURVIVED" and ds_checked != downstream_rels:
         status, reason_cat = "INVALID", "downstream_incomplete"
@@ -2170,7 +2371,9 @@ def _evaluate_one_mutant(
         "status": status,
         "kill_stage": kill_stage,
         "reason_category": reason_cat,
-        "killed_by_declarations": killed_by,
+        "killed_by_declarations": [name for name in killed_by if not name.startswith("#guard@L")],
+        **({"killed_by_assertions": [name for name in killed_by if name.startswith("#guard@L")]}
+           if reason_cat == "downstream_assertion_rejected" else {}),
         "killed_by_module": ds_killed_rel if status == "KILLED" and kill_stage == "downstream" else None,
         "downstream_checked": ds_checked,
         "diagnostic_excerpt": excerpt,
@@ -2232,7 +2435,7 @@ def run_module_mutation(
     selected = select_stratified_mutants(all_candidates, max_mutants, id_prefix=id_prefix)
     mutable_defs = sum(1 for d in declarations if d.kind in MUTABLE_DECL_KINDS and d.body_start_offset is not None)
     proof_decls = sum(1 for d in declarations if d.kind in PROOF_DECL_KINDS)
-    downstream_rels = discover_direct_importers(module_rel, root=root) if check_downstream else []
+    downstream_rels = discover_affected_importers(module_rel, root=root, include_embedded=True) if check_downstream else []
     unchecked_sources = _downstream_unchecked_sources(module_rel, root) if check_downstream else []
 
     if dry_run:
@@ -2243,6 +2446,7 @@ def run_module_mutation(
             "proof_decls_count": proof_decls,
             "candidates_generated": len(all_candidates),
             "downstream_importers": downstream_rels,
+            "downstream_strategy": "affected_import_closure_with_embedded" if check_downstream else "none",
             "downstream_unchecked_sources": unchecked_sources,
             "selected_mutants": [dataclasses.asdict(m) for m in selected],
         }
@@ -2303,6 +2507,7 @@ def run_module_mutation(
         "proof_decls_count": proof_decls,
         "candidates_generated": len(all_candidates),
         "downstream_importers": downstream_rels,
+        "downstream_strategy": "affected_import_closure_with_embedded" if check_downstream else "none",
         "downstream_unchecked_sources": unchecked_sources,
         "summary": _summarize_records(ordered_results),
         "mutants": ordered_results,
@@ -2373,6 +2578,7 @@ def run_benchmark(
             "strategy": "stratified_deterministic",
             "max_mutants_per_module": max_mutants_per_module,
             "check_downstream": check_downstream,
+            "downstream_strategy": "affected_import_closure_with_embedded" if check_downstream else "none",
         },
         "summary": {
             "departments_covered": len(module_entries),
@@ -2460,9 +2666,15 @@ def render_benchmark_report(payload: dict[str, Any]) -> str:
         f"- **实测工具链**：`{payload['lean_version']}`（基准提交 `{payload['git_head']}`）",
         f"- **覆盖范围**：中国现行法律体系全部 **{summary['departments_covered']} 大法律部门**（{summary['modules_benchmarked']} 个代表性旗舰模块）",
         f"- **抽样与隔离策略**：确定性分层轮询抽样（每模块上限 `{policy['max_mutants_per_module']}` 个，从 {summary['candidates_generated']} 个候选中确定性选取 {total} 个单点模型变异）；"
-        f"全过程仅在独立临时目录编译，零仓库原地修改；下游依赖复编检验：`{'开启' if policy['check_downstream'] else '关闭'}`。",
+        f"全过程仅在独立临时目录编译，零仓库原地修改；下游依赖复编检验：`{'开启' if policy['check_downstream'] else '关闭'}`。" +
+        ("（实际传递依赖顺序重建；仅编译证明，不含独立嵌入测试。）"
+         if policy.get("downstream_strategy") == "affected_import_closure" else
+         "（实际依赖重建并独立执行嵌入断言。）"
+         if policy.get("downstream_strategy") == "affected_import_closure_with_embedded" else ""),
         f"- **总体变异击杀率（Kill Rate）**：**`{killed} / {valid_total}`（`{kill_pct:.1f}%`）**",
-        f"  - `KILLED`：**{killed}**（本模块定理击杀 **{killed_local}** + 下游模块定理击杀 **{killed_downstream}**）",
+        f"  - `KILLED`：**{killed}**（本模块定理击杀 **{killed_local}** + 下游"
+        + ("定理或独立断言" if policy.get("downstream_strategy") == "affected_import_closure_with_embedded" else "模块定理")
+        + f"击杀 **{killed_downstream}**）",
         f"  - `SURVIVED`（弱证明覆盖预警）：**{survived}**",
         f"  - `INVALID`（模型自身语法/类型/终止性失败，已从有效分母剔除以免虚增击杀率）：**{invalid}**",
         "",
@@ -2542,7 +2754,8 @@ def render_benchmark_report(payload: dict[str, Any]) -> str:
             repl_cell = _escape_md_cell(mut["replacement"])
             diff_str = f"`{orig_cell}` → `(省略)`" if not repl_cell else f"`{orig_cell}` → `{repl_cell}`"
             ds_list = mut.get("downstream_checked") or []
-            ds_note = f"{len(ds_list)} 个下游均通过" if ds_list else "无直接下游"
+            ds_note = f"{len(ds_list)} 个下游均通过" if ds_list else (
+                "无已发现受影响下游" if policy.get("downstream_strategy") == "affected_import_closure_with_embedded" else "无直接下游")
             rec = _recommend_for_survivor(mod_rel, mut)
             lines.append(
                 f"| `{mut['mutant_id']}` | {mod['dept_zh']} · [`{mod_short}`](../{mod_rel}#L{mut['line']}) | "
@@ -2563,7 +2776,9 @@ def render_benchmark_report(payload: dict[str, Any]) -> str:
                 "",
                 f"### 跨模块下游拦截记录（{len(ds_kills)} 项）",
                 "",
-                "以下变异在本模块内幸存，但在临时 `.olean` 隔离复编直接下游模块时被下游定理成功拦截：",
+                ("以下变异在本模块内幸存，但在实际间接依赖复编或独立嵌入断言执行时被拦截："
+                 if policy.get("downstream_strategy") == "affected_import_closure_with_embedded" else
+                 "以下变异在本模块内幸存，但在临时 `.olean` 隔离复编直接下游模块时被下游定理成功拦截："),
                 "",
             ]
         )
@@ -2571,6 +2786,7 @@ def render_benchmark_report(payload: dict[str, Any]) -> str:
             lines.append(
                 f"- `{mut['mutant_id']}` (`{mod['module_rel']}:{mut['line']}` `{mut['decl_name']}`: "
                 f"`{mut['original']}` → `{mut['replacement']}`) → 被下游模块 `{mut['killed_by_module']}` 拦截"
+                + (f"；实际断言 {', '.join(mut['killed_by_assertions'])}" if mut.get("killed_by_assertions") else "")
             )
 
     lines.extend(
@@ -2666,6 +2882,8 @@ def _validate_mutant_evidence(
         return
     status, stage, reason = mut.get("status"), mut.get("kill_stage"), mut.get("reason_category")
     killed_module = mut.get("killed_by_module")
+    if (status, stage, reason) != ("KILLED", "downstream", "downstream_assertion_rejected") and mut.get("killed_by_assertions"):
+        errors.append(f"{label}.killed_by_assertions must be empty outside a downstream assertion rejection")
     if checked != plan[:len(checked)]:
         errors.append(f"{label}.downstream_checked must be an ordered prefix of downstream_importers")
     if status != "KILLED" and stage != "none":
@@ -2679,12 +2897,22 @@ def _validate_mutant_evidence(
                 errors.append(f"{label}: local KILLED requires proof_rejected, declarations and no downstream checks")
         elif stage == "downstream":
             # Older v1 records did not retain downstream declaration names.
-            if has_downstream_baseline and not declarations:
-                errors.append(
-                    f"{label}.killed_by_declarations must be non-empty when baseline_downstream_checked is recorded"
-                )
-            if reason != "downstream_proof_rejected" or not checked or killed_module != checked[-1]:
-                errors.append(f"{label}: downstream KILLED requires proof rejection in the last checked module")
+            if reason == "downstream_assertion_rejected":
+                assertions = mut.get("killed_by_assertions")
+                valid_assertions = _validate_evidence_list(assertions, f"{label}.killed_by_assertions", errors)
+                if (not valid_assertions or not assertions or
+                        any(not re.fullmatch(r"#guard@L[1-9][0-9]*", name) for name in assertions) or
+                        not isinstance(killed_module, str) or not killed_module.startswith(_EMBEDDED_STEP)):
+                    errors.append(f"{label}: downstream assertion rejection needs real embedded guard evidence")
+            else:
+                if has_downstream_baseline and not declarations:
+                    errors.append(
+                        f"{label}.killed_by_declarations must be non-empty when baseline_downstream_checked is recorded"
+                    )
+                if reason != "downstream_proof_rejected":
+                    errors.append(f"{label}: downstream KILLED requires proof or assertion rejection")
+            if not checked or killed_module != checked[-1]:
+                errors.append(f"{label}: downstream KILLED requires rejection in the last checked module")
         else:
             errors.append(f"{label}: KILLED requires local or downstream kill_stage")
     elif status == "SURVIVED":
@@ -2963,13 +3191,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--check-downstream",
         action="store_true",
-        help="Precheck direct consumers, then recompile against isolated mutant .olean. Includes CnLaw, "
-             "CnLawNormVerify and scripts/judgments; compilation only, without executing witness main.",
+        help="Discover affected consumers using actual Lean imports, then rebuild intermediates in dependency order "
+             "against isolated mutant artifacts and execute actual embedded Lean assertions. Does not execute standalone witness main.",
     )
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="With --file: list deterministic generated mutants without invoking Lean.",
+        help="With --file: list deterministic generated mutants without compiling them (Lean parses dependency headers).",
     )
     parser.add_argument(
         "--referents-only",
@@ -3040,7 +3268,7 @@ def main(argv: list[str] | None = None) -> int:
             out_p.parent.mkdir(parents=True, exist_ok=True)
             out_p.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         if args.check_downstream:
-            print(f"Direct downstream plan ({len(res['downstream_importers'])}; compile only, no witness main execution):")
+            print(f"Affected downstream plan (dependency-ordered; {len(res['downstream_importers'])}; compile and embedded assertions, no witness main execution):")
             for ds_rel in res["downstream_importers"]:
                 print(f"  {ds_rel}")
             for rel_source in res["downstream_unchecked_sources"]:

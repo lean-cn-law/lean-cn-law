@@ -25,8 +25,8 @@ class NationalMirrorCompletenessTest(unittest.TestCase):
         self.mirror.mkdir()
         self.catalog = self.root / "catalog.csv"
         self.lock = self.root / "mirror.json"
-        self.sources = self.root / "sources.json"
-        self.sources.write_text('{}', encoding="utf-8")
+        self.sources = self.root / "manifest.json"
+        self.sources.write_text('{"statute_catalog":{}}', encoding="utf-8")
         mocks = patch.multiple(
             audit, CATALOG_CSV=self.catalog, MIRROR_LOCK=self.lock,
             SOURCES_LOCK=self.sources,

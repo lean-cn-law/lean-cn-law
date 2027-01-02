@@ -514,8 +514,14 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("${{ " + guard + "\n      && format('Inactive PR #{0}', github.event.number)", ci)
         for name in ("verify", "verify-national"):
             header = ci.split("\n  " + name + ":\n")[1].split("    runs-on:")[0]
-            self.assertIn("if: ${{ !(" + guard + ") }}", header)
+            # The Core lane must run after optional dependencies even when
+            # they fail or are skipped, but canceled/inactive PRs never claim
+            # the required name. National has no optional dependency wait.
+            prefix = "always() && !cancelled() && " if name == "verify" else ""
+            self.assertIn("if: ${{ " + prefix + "!(" + guard + ") }}", header)
             self.assertIn("name: ${{ " + guard + " && 'inactive-" + name + "' || '" + name + "' }}", header)
+            if name == "verify":
+                self.assertIn("needs: [partition_producer, partition_left, partition_right, core_trial_aggregate]", header)
         labels = (workflows / "triage-and-label.yml").read_text()
         self.assertNotIn("workflow_run:", labels)
         governance = (workflows / "pr-governance.yml").read_text()
@@ -525,16 +531,43 @@ class WorkflowTests(unittest.TestCase):
 
     def test_lake_cache_writes_only_on_main_after_verification(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
-        saves = [step for step in workflow.split("      - name:") if "actions/cache/save@" in step]
-        self.assertEqual(len(saves), 2)
-        for step in saves:
-            self.assertIn("github.event_name == 'push'", step)
-            self.assertIn("github.ref == 'refs/heads/main'", step)
-            self.assertIn("outputs.cache-hit != 'true'", step)
-            self.assertIn("outputs.cache-primary-key", step)
-        for step in workflow.split("      - name:"):
-            if "path: .lake/build" in step:
-                self.assertNotIn("actions/cache@", step)
+        self.assertEqual(workflow.count("uses: actions/cache/save@"), 4)
+        for job, lane, cache in (
+            ("verify", "core", "core-cache"),
+            ("verify-national", "national", "national-cache"),
+        ):
+            with self.subTest(job=job):
+                body = workflow.split(f"\n  {job}:\n")[1]
+                body = re.split(r"^  \S", body, maxsplit=1, flags=re.M)[0]
+                steps = body.split("      - name:")
+                saves = [step for step in steps if "uses: actions/cache/save@" in step]
+                self.assertEqual(len(saves), 2)
+                main_only = ("if: steps.changes.outputs.docs_only != 'true' && "
+                             "github.event_name == 'push' && github.ref == 'refs/heads/main' && ")
+                for path, cache_id in ((".lake/build", cache),
+                                       (".lake/package-artifact-cache", "package-cache")):
+                    step, = (s for s in saves if f"path: {path}\n" in s)
+                    condition = next(line.strip() for line in step.splitlines()
+                                     if line.strip().startswith("if:"))
+                    self.assertEqual(condition, main_only + f"steps.{cache_id}.outputs.cache-hit != 'true'")
+                    self.assertIn("key: ${{ steps." + cache_id + ".outputs.cache-primary-key }}", step)
+                    self.assertNotIn("restore-keys:", step)
+                    self.assertNotIn("PATH: ${{ steps.decoder.outputs.path }}", step)
+                    for command in (f"run_ci_workers.py {lane} ",
+                                    f"verify_coverage.py --audit-independent --layer {lane}",
+                                    f"ci_checks.sh wait {lane} "):
+                        check, = (s for s in steps if command in s)
+                        self.assertLess(body.index(check), body.index(step))
+                        self.assertNotIn("continue-on-error:", check)
+                prepare, = (s for s in steps if "package_artifact_cache.py save" in s)
+                package_save, = (s for s in saves if "path: .lake/package-artifact-cache" in s)
+                self.assertLess(body.index(prepare), body.index(package_save))
+                condition = next(line.strip() for line in prepare.splitlines()
+                                 if line.strip().startswith("if:"))
+                self.assertEqual(condition, main_only + "steps.package-cache.outputs.cache-hit != 'true'")
+                for step in steps:
+                    if "path: .lake/build" in step or "path: .lake/package-artifact-cache" in step:
+                        self.assertNotIn("uses: actions/cache@", step)
 
     def test_both_required_checks_classify_before_running_pr_code(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
@@ -621,7 +654,17 @@ class WorkflowTests(unittest.TestCase):
             "scripts/tests/test_workflow_normverify_scale.py",
         ))
         for lane, job in (("core", core), ("national", national)):
-            self.assertNotIn("needs:", job)
+            if lane == "core":
+                # Optional partition artifacts may speed the ordinary job;
+                # the protected split must additionally await the exact matrix
+                # aggregator, without suppressing the default required job.
+                self.assertEqual(re.findall(r"(?m)^    needs: (.+)$", job),
+                                 ["[partition_producer, partition_left, partition_right, core_trial_aggregate]"])
+                self.assertIn("CORE_MATRIX_RESULT: ${{ needs.core_trial_aggregate.result }}", job)
+                self.assertIn("CORE_MATRIX_IDENTITY: ${{ needs.core_trial_aggregate.outputs.identity }}", job)
+                self.assertIn("if: ${{ always() && !cancelled() && !(", job)
+            else:
+                self.assertNotIn("needs:", job)
             self.assertIn("fetch-depth: 2", job)
             self.assertLess(job.index('python3 -I "$RUNNER_TEMP/ci_scope.py"'),
                             job.index("python3 scripts/"))

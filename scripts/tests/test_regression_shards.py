@@ -18,6 +18,53 @@ spec.loader.exec_module(runner)
 
 
 class RegressionShardTests(unittest.TestCase):
+    def test_live_failure_keeps_exact_ids_before_suite_summary(self):
+        import io
+        stream = io.StringIO()
+        parent = self
+
+        class InterruptedSuiteProbe(unittest.TestCase):
+            def test_01_failure(self):
+                self.fail("first actual failure")
+
+            def test_02_error(self):
+                raise RuntimeError("first actual error")
+
+            def test_03_subtest(self):
+                with self.subTest(point=7):
+                    self.fail("first actual subtest failure")
+
+            @unittest.expectedFailure
+            def test_04_expected(self):
+                self.fail("expected negative")
+
+            @unittest.skip("no external service")
+            def test_05_skip(self):
+                self.fail("must not run")
+
+            def test_06_before_summary(self):
+                text = stream.getvalue()
+                prefix = "REGRESSION FAILURE:"
+                parent.assertEqual(text.count(prefix), 3)
+                for method in ("test_01_failure", "test_02_error", "test_03_subtest"):
+                    parent.assertIn(prefix + " " + self.id().rsplit(".", 1)[0] + "." + method, text)
+                parent.assertIn("(point=7)", text)
+                parent.assertIn("first actual failure", text)
+                parent.assertIn("first actual error", text)
+                parent.assertIn("first actual subtest failure", text)
+                parent.assertNotIn("Ran 6 tests", text)
+                parent.assertNotIn("expected negative", text)
+
+        result = unittest.TextTestRunner(
+            stream=stream, resultclass=runner.LiveFailureResult
+        ).run(unittest.defaultTestLoader.loadTestsFromTestCase(InterruptedSuiteProbe))
+        self.assertEqual(result.testsRun, 6)
+        self.assertEqual(len(result.failures), 2)
+        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(len(result.expectedFailures), 1)
+        self.assertEqual(len(result.skipped), 1)
+        self.assertFalse(result.wasSuccessful())
+
     def test_partition_is_exhaustive_disjoint_and_keeps_order(self):
         tests = [unittest.FunctionTestCase(lambda: None, description=str(i)) for i in range(12)]
         # Give deterministic distinct test IDs, as in unittest discovery.
@@ -34,6 +81,52 @@ class RegressionShardTests(unittest.TestCase):
             runner.partition(tests[:1], 1, 3)
         with self.assertRaisesRegex(ValueError, "index"):
             runner.partition(tests, 3, 3)
+
+    def test_matrix_exact_original_groups_and_receipt_coverage(self):
+        import copy
+        def case(tid):
+            value = unittest.FunctionTestCase(lambda: None)
+            value.id = lambda: tid
+            return value
+        tests = [case(f"test_other_{j}.Cases.test_{i:02}") for j in range(16) for i in range(12)]
+        tests += [case(f"{runner.PROBE_CLASS}.{method}") for method in runner.PROBE_WEIGHTS]
+        tests += [case(f"test_review_pages.ReviewTests.test_{i:02}") for i in range(8)]
+        plan = runner.matrix_plan(tests, [1, 3], other_parts=3,
+                                  weights={tests[0].id(): 400.})
+        expected = [t.id() for i in (1,3) for t in runner.partition(tests,i,4)]
+        self.assertCountEqual([tid for ids in plan["slots"].values() for tid in ids],expected)
+        self.assertEqual(len([s for s in plan["slots"] if "-other-" in s]),6)
+        identity = {"repo":"r","run":"1","attempt":"1","head":"h","tree":"t","base":"b"}
+        receipts = [dict(identity=identity, plan=runner.matrix_digest(plan), slot=slot,
+                         selection=ids, successful=True) for slot,ids in plan["slots"].items()]
+        runner.verify_matrix_receipts(tests,plan,identity,receipts)
+        for bad in (receipts[:-1],receipts+[receipts[0]]):
+            with self.assertRaises(ValueError):
+                runner.verify_matrix_receipts(tests,plan,identity,bad)
+        for key,value in (("identity",dict(identity,head="wrong")),("plan","wrong"),
+                          ("selection",[]),("successful",False)):
+            broken=copy.deepcopy(receipts); broken[0][key]=value
+            with self.assertRaises(ValueError):
+                runner.verify_matrix_receipts(tests,plan,identity,broken)
+        forged=copy.deepcopy(plan)
+        slot=next(iter(forged["slots"])); forged["slots"][slot].pop()
+        with self.assertRaises(ValueError):runner.validate_matrix_plan(tests,forged)
+        forged=copy.deepcopy(plan)
+        slot=next(iter(forged["slots"])); forged["slots"][slot].append(forged["slots"][slot][0])
+        with self.assertRaises(ValueError):runner.validate_matrix_plan(tests,forged)
+
+    def test_article_syntax_proofs_are_required_but_reader_labels_are_advisory(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        for name, command, advisory in (
+            ("Verify registered syntax-node interpretation proofs", "NodeCompetition.inventoryProblems", False),
+            ("Generate and verify the terminology catalogue", "--check-new-against", False),
+            ("Check semantic completeness for audited rule inputs", "--require-coverage", False),
+            ("Run registered Norm relation advisories", "--tag norm-relations", True),
+            ("Check reader labels on formalized article syntax layers", "article_layer_advisory.py", True),
+        ):
+            step = workflow.split("- name: " + name, 1)[1].split("- name:", 1)[0]
+            self.assertIn(command, step)
+            self.assertEqual("continue-on-error: true" in step, advisory)
 
     def test_unrelated_insertions_and_deletions_cannot_shift_other_classes(self):
         def case(tid):
@@ -247,6 +340,32 @@ class RegressionShardTests(unittest.TestCase):
                         self.assertFalse(pack.samefile(target / pack.relative_to(source)))
                     git(target, "fsck", "--connectivity-only", "--no-progress")
 
+    def test_prepared_kernel_cache_hints_match_exact_sources(self):
+        from scripts.verification import run_ci_workers as ci
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "root"
+            seed = Path(folder) / "seed"
+            good = "CnLaw/Kernel/Syntax/Tree/Selected"
+            parser = "CnLawNormVerify/ArticleLayers"
+            static_parser = "CnLawNormVerify/ArticleLayersStatic"
+            stale = "CnLaw/Kernel/Syntax/Tree/Old"
+            unrelated = "CnLaw/Semantics/Unrelated"
+            missing = "CnLaw/Kernel/Syntax/Tree/Missing"
+            for module in (good, parser, static_parser, stale, unrelated, missing):
+                for base in (root, seed):
+                    if module == missing and base == root:
+                        continue
+                    source = base / (module + ".lean")
+                    source.parent.mkdir(parents=True, exist_ok=True)
+                    source.write_bytes(b"changed" if module == stale and base == root else b"source")
+            self.assertEqual(ci.matching_prepared_sources(root, seed,
+                {good, parser, static_parser, stale, unrelated, missing, "CnLaw", "CnLaw/Kernel/../Escape"}),
+                {seed / (good + ".lean"), seed / (parser + ".lean"),
+                 seed / (static_parser + ".lean")})
+            self.assertIn("CnLawNormVerify.ArticleLayersStatic", ci.PREPARED_TARGETS)
+            self.assertNotIn("CnLawNormVerify.ArticleLayers", ci.PREPARED_TARGETS)
+
     def test_seed_copies_build_inputs_without_enabling_optional_root_tests(self):
         from scripts.verification import run_ci_workers as ci
         with tempfile.TemporaryDirectory() as folder:
@@ -282,6 +401,77 @@ class RegressionShardTests(unittest.TestCase):
             (seed / module).write_bytes(b"recompiled")
             self.assertEqual((root / module).read_bytes(), b"cache")
 
+    def test_common_preparation_finishes_before_private_seed_and_primary(self):
+        from scripts.verification import run_ci_workers as ci
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "CnLaw/Kernel/Basic.lean"
+            source.parent.mkdir(parents=True)
+            source.write_text("-- fixture\n", encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.com",
+                            "commit", "-qm", "pinned source"], cwd=root, check=True)
+            sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+            artifact = Path(".lake/build/lib/lean/CnLaw/Kernel/Basic.olean")
+            real_checkout, real_run = ci.checkout, subprocess.run
+            events = []
+
+            def prepare(workspace, targets):
+                self.assertEqual(targets, ci.PREPARED_TARGETS)
+                if workspace == root:
+                    events.append("root-ready")
+                    (root / artifact).parent.mkdir(parents=True, exist_ok=True)
+                    (root / artifact).write_bytes(b"build hint")
+                else:
+                    # Seed's real source checkout and artifact-copy path must
+                    # happen after root preparation. This is only a scheduling
+                    # test, not a replacement for CI's actual Lake validation.
+                    self.assertEqual((workspace / source.relative_to(root)).read_bytes(), source.read_bytes())
+                    self.assertEqual((workspace / artifact).read_bytes(), b"build hint")
+                    events.append("seed-validated")
+                    (workspace / artifact).write_bytes(b"private seed write")
+                    self.assertEqual((root / artifact).read_bytes(), b"build hint")
+
+            def checkout(original, seed, commit):
+                self.assertEqual(events, ["root-ready"])
+                events.append("checkout")
+                real_checkout(original, seed, commit)
+
+            def primary_or_real(args, *other, **kwargs):
+                if args[0] == "bash":
+                    self.assertEqual(events[:2], ["root-ready", "checkout"])
+                    self.assertEqual((root / artifact).read_bytes(), b"build hint")
+                    events.append("primary")
+                    return real_run([sys.executable, "-c", "pass"], cwd=root, check=True)
+                return real_run(args, *other, **kwargs)
+
+            def regress(index, groups, seed):
+                self.assertIn("seed-validated", events)
+                self.assertEqual((seed / artifact).read_bytes(), b"private seed write")
+                events.append(f"worker-{index}")
+
+            with patch.object(ci, "ROOT", root), patch.object(ci, "parallel_gates", return_value=False), \
+                    patch.object(ci, "prepare_regressions", side_effect=RuntimeError("prepare failed")), \
+                    patch.object(ci, "checkout", wraps=checkout) as never_checkout:
+                with self.assertRaisesRegex(RuntimeError, "prepare failed"):
+                    ci.run("core", "true", sha)
+                never_checkout.assert_not_called()
+            self.assertEqual(events, [])
+
+            with patch.object(ci, "ROOT", root), patch.object(ci, "parallel_gates", return_value=False), \
+                    patch.object(ci, "prepare_regressions", side_effect=prepare), \
+                    patch.object(ci, "checkout", side_effect=checkout), \
+                    patch.object(ci, "primary_env", return_value={}), \
+                    patch.object(ci, "worker_groups", return_value=(("other",),)), \
+                    patch.object(ci, "regress", side_effect=regress), \
+                    patch.object(ci.subprocess, "run", side_effect=primary_or_real):
+                ci.run("core", "true", sha)
+            self.assertCountEqual(events, ["root-ready", "checkout", "seed-validated", "primary",
+                                           "worker-0", "worker-2"])
+            self.assertLess(events.index("seed-validated"), events.index("worker-0"))
+
     @unittest.skipUnless(os.name == "posix", "Ubuntu workflow")
     def test_two_jobs_cover_every_shard_and_propagate_failures(self):
         from scripts.verification import run_ci_workers as ci
@@ -292,7 +482,7 @@ class RegressionShardTests(unittest.TestCase):
         with patch.object(ci, "worker_groups", return_value=groups), \
                 patch.object(ci, "regress") as regress, patch.object(ci, "checkout"), \
                 patch.object(ci, "prepare_regressions") as prepare, \
-                patch.object(ci, "seed_lake"), patch.object(ci, "parallel_gates", return_value=False):
+                patch.object(ci, "seed_lake"), patch.object(ci, "parallel_gates", return_value=False),                 patch.object(ci, "planned_warm_targets", return_value=ci.PREPARED_TARGETS):
             with self.assertRaises(ValueError):
                 ci.run("core", "true", "wrong")
             regress.assert_not_called()
@@ -324,6 +514,109 @@ class RegressionShardTests(unittest.TestCase):
                 regress.side_effect = None
                 with self.assertRaises(subprocess.CalledProcessError):
                     ci.run(lane, "false\ntrue", head)
+
+    def test_shared_warm_targets_follow_actual_fixture_dependencies_not_law_names(self):
+        from scripts.verification import run_ci_workers as ci
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for rel in ("CnLaw/Kernel/Shared.lean", "CnLaw/Kernel/Once.lean",
+                        "CnLawNormVerify/Discovery.lean", "CnLaw/Semantics/AnyLaw/Article.lean"):
+                path = root / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            headers = [
+                {"CnLaw.Kernel.Shared", "CnLaw.Kernel.Once", "CnLawNormVerify.Discovery",
+                 "CnLaw.Semantics.AnyLaw.Article", "CnLaw.Kernel.Missing", "CnLaw.Kernel...Escape"},
+                {"CnLaw.Kernel.Shared", "CnLaw.Semantics.AnyLaw.Article", "CnLaw.Kernel.Missing"},
+            ]
+            self.assertEqual(set(ci.select_shared_targets(root, headers)),
+                             set(ci.PREPARED_TARGETS) | {"CnLaw.Kernel.Shared", "CnLawNormVerify.Discovery"})
+
+    def test_transitive_shared_warm_requires_independent_fixture_support(self):
+        from scripts.verification import run_ci_workers as ci
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            names = ("CnLaw.Kernel.SharedProof", "CnLaw.Kernel.OneOffProof",
+                     "CnLaw.Semantics.AnyLaw.A", "CnLaw.Semantics.OtherLaw.B")
+            for name in names:
+                path = root / (name.replace(".", "/") + ".lean")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            a, b = names[2:]
+            # Two roots used by one fixture still count only once.
+            closures = ci.decode_import_closures([a, b],
+                '["CnLaw.Kernel.SharedProof","CnLaw.Kernel.OneOffProof"]\n'
+                '["CnLaw.Kernel.SharedProof"]\n')
+            closures[names[0]] = {"Init"}
+            one = ci.select_shared_targets(root, [{a, b}], closures)
+            self.assertNotIn(names[0], one)
+            two = ci.select_shared_targets(root, [{a}, {b}], closures)
+            self.assertIn(names[0], two)
+            self.assertNotIn(names[1], two)
+            self.assertNotIn(a, two)
+            self.assertNotIn(b, two)
+            self.assertTrue(set(ci.PREPARED_TARGETS) <= set(two))
+            # Missing candidate closure and over-budget dependencies are never warmed.
+            unknown = dict(closures); unknown.pop(names[0])
+            self.assertNotIn(names[0], ci.select_shared_targets(root, [{a}, {b}], unknown))
+            over = dict(closures)
+            over[names[0]] = {f"Mathlib.Extra{i}" for i in range(ci.MAX_EXTRA_WARM_MODULES + 1)}
+            self.assertNotIn(names[0], ci.select_shared_targets(root, [{a}, {b}], over))
+            # Already-covered dependency need not become a second target.
+            covered = dict(closures); covered[ci.PREPARED_TARGETS[0]] = {names[0]}
+            self.assertNotIn(names[0], ci.select_shared_targets(root, [{a}, {b}], covered))
+            # An actual tracked source is eligible; an untracked sibling is not.
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            shared = root / "CnLaw/Kernel/SharedProof.lean"
+            subprocess.run(["git", "add", "CnLaw/Kernel/SharedProof.lean"], cwd=root, check=True)
+            listed = subprocess.check_output(["git", "ls-files", "-z", "--", "*.lean"], cwd=root)
+            tracked = {root / os.fsdecode(p) for p in listed.split(b"\0") if p}
+            self.assertEqual(tracked, {shared})
+            self.assertEqual(ci.tracked_warm_targets(root, names, tracked), [names[0]])
+            for invalid in ('[]', '[1]\n[]', '{}\n[]', 'garbage\n[]'):
+                with self.assertRaises(ValueError):
+                    ci.decode_import_closures([a,b], invalid)
+
+    def test_expanded_warm_closure_requires_every_source_and_config_identity(self):
+        from scripts.verification import run_ci_workers as ci
+        with tempfile.TemporaryDirectory() as folder:
+            root, seed = Path(folder) / "root", Path(folder) / "seed"
+            kernel, dep = "CnLaw/Kernel/Shared", "CnLaw/Generated/Dependency"
+            for tree in (root, seed):
+                tree.mkdir()
+                for rel in ("lean-toolchain", "lake-manifest.json", "lakefile.toml", kernel + ".lean", dep + ".lean"):
+                    path = tree / rel
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(b"exact source/config")
+            tool = "CnLawTools/NewProof.lean"
+            numbered = "CnLaw/Semantics/OtherLaw/2-Numbered.lean"
+            for tree in (root, seed):
+                for rel in (tool, numbered, "Main.lean"):
+                    path = tree / rel
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(b"exact source/config")
+                subprocess.run(["git", "init", "-q", str(tree)], check=True)
+                subprocess.run(["git", "add", "."], cwd=tree, check=True)
+            modules = {kernel, dep}
+            self.assertEqual(ci.exact_warm_closure(root, seed, modules), {seed / (kernel + ".lean")})
+            for rel in (tool, numbered, "Main.lean"):
+                path = seed / rel
+                path.write_bytes(b"changed omitted source")
+                self.assertEqual(ci.exact_warm_closure(root, seed, modules), set())
+                path.write_bytes(b"exact source/config")
+            extra = seed / "UnknownRoot.lean"
+            extra.write_bytes(b"extra tracked")
+            self.assertEqual(ci.exact_warm_closure(root, seed, modules), set())
+            subprocess.run(["git", "add", "UnknownRoot.lean"], cwd=seed, check=True)
+            self.assertEqual(ci.exact_warm_closure(root, seed, modules), set())
+            subprocess.run(["git", "rm", "-f", "UnknownRoot.lean"], cwd=seed, check=True)
+            for rel in (dep + ".lean", kernel + ".lean", "lake-manifest.json", "lakefile.toml", "lean-toolchain"):
+                p = seed / rel
+                p.write_bytes(b"different")
+                self.assertEqual(ci.exact_warm_closure(root, seed, modules), set())
+                p.write_bytes(b"exact source/config")
+            (seed / (dep + ".lean")).unlink()
+            self.assertEqual(ci.exact_warm_closure(root, seed, modules), set())
 
     def test_only_a_warm_core_pr_can_share_the_build(self):
         from scripts.verification import run_ci_workers as ci
@@ -464,6 +757,21 @@ exit "$STATUS"
                     self.assertFalse(os.path.lexists(dest))
                 if case in ("destination_parent", "broken_parent"):
                     self.assertFalse(list(other.iterdir()))
+
+    def test_lake_inputs_preserve_canonical_quoted_modules(self):
+        from scripts.verification import run_ci_workers as ci
+        response = ("CnLaw.Semantics.«1-General».«001-Article»\n"
+                    "CnLawNormVerify.ArticleLayers\n"
+                    "CnLawNormVerify.ArticleLayersStatic\n"
+                    "CnLawNational...escape\n"
+                    "CnLaw.Semantics.«../escape»\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(ci.subprocess, "check_output", return_value=response):
+                self.assertEqual(ci.lake_inputs(Path(tmp), ()), {
+                    "CnLaw/Semantics/1-General/001-Article",
+                    "CnLawNormVerify/ArticleLayers",
+                    "CnLawNormVerify/ArticleLayersStatic",
+                })
 
     def test_regression_workers_copy_only_their_inputs(self):
         from scripts.verification import run_ci_workers as ci
@@ -708,15 +1016,17 @@ exit "$STATUS"
                     for flag in ["--stage core-proofs", "--base", *gates]:
                         self.assertIn(flag, commands)
                         self.assertNotEqual(run("pull_request", transition, flag, warm=warm)[0], 0)
-                    self.assertIn(f"lake build CnLaw.Generated.NormVerify CnLawNormVerify in {Path.cwd()}", commands)
-                    self.assertEqual(run("pull_request", transition, "lake", warm=warm)[0], 0)
+                    self.assertIn("scripts/build_norm_verify.py --check --base", commands)
+                    self.assertEqual(run("pull_request", transition, "build_norm_verify.py --check", warm=warm)[0], 0)
                     self.assertIn("independent Lean build: 1", summary.read_text())
                     for flag in ("--report", "--check"):
                         self.assertIn(flag, commands)
                         self.assertEqual(run("pull_request", transition, flag, warm=warm)[0], 0)
             self.assertNotEqual(run("pull_request", "")[0], 0)
             self.assertNotEqual(run("workflow_dispatch", "", "--base")[0], 0)
-            self.assertEqual(run("push", ""), (0, "scripts/verify_all.py --stage core-proofs\n"))
+            self.assertEqual(run("push", ""), (0, "scripts/verify_all.py --stage core-proofs\n"
+                                                   "scripts/verification/check_architecture_imports.py\n"))
+            self.assertNotEqual(run("push", "", "check_architecture_imports.py")[0], 0)
 
             report = "PENDING [source] fixture\n" * 50000 + "REVIEW x\nMATCHED x\nTEXT COVERAGE x\n"
             fixture.write_text(report)
