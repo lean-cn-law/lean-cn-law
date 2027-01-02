@@ -445,17 +445,16 @@ theorem wildlifeReg_zero_catch_inversion (catchValFen : Nat)
   simp [hne]
   omega
 
-/-- 《世界博览会标志保护条例》第 11 条（5 万 vs 5 倍）& 《特殊标志管理条例》第 16 条（1 万 vs 5 倍）。 -/
-theorem specialMarks_zero_fallback_inversion (gainFen : Nat)
-    (hPos : 0 < gainFen) (hLt : gainFen < 200_000) :
-    (zeroFallbackRangeFen 0 5_000_000 0 5 gainFen).2 <
-      (zeroFallbackRangeFen 0 5_000_000 0 5 0).2 ∧
-    (zeroFallbackRangeFen 0 1_000_000 0 5 gainFen).2 <
-      (zeroFallbackRangeFen 0 1_000_000 0 5 0).2 := by
-  unfold zeroFallbackRangeFen
-  have hne : gainFen ≠ 0 := by omega
-  simp [hne]
-  omega
+/-- 两条罚款上限严格低于零所得上限的充要条件，违法所得单位为分。
+第一项对应《世界博览会标志保护条例》第十一条，第二项对应《特殊标志管理条例》第十六条。 -/
+theorem specialMarks_zero_fallback_inversion (gainFen : Nat) :
+    ((zeroFallbackRangeFen 0 5_000_000 0 5 gainFen).2 <
+      (zeroFallbackRangeFen 0 5_000_000 0 5 0).2 ↔ 0 < gainFen ∧ gainFen < 1_000_000) ∧
+    ((zeroFallbackRangeFen 0 1_000_000 0 5 gainFen).2 <
+      (zeroFallbackRangeFen 0 1_000_000 0 5 0).2 ↔ 0 < gainFen ∧ gainFen < 200_000) := by
+  by_cases h : gainFen = 0
+  · simp [h]
+  · simp [zeroFallbackRangeFen, h] <;> omega
 
 /-- 《金融违法行为处罚办法》（1999-02-22）第 7、9、10、11、13–18、21、22、26–28 条（共 15 处）：
 两套标准档（`[5 万, 30 万]` vs `1–3 倍`，以及 `[10 万, 50 万]` vs `1–5 倍`）在零所得下均出现全区间倒挂。 -/
