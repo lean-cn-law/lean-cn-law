@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "28",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.AssessmentRewardPunishment",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.AssessmentRewardPunishment.art28_assessment_reward_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "28",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.AssessmentRewardPunishment",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.AssessmentRewardPunishment.art28_praise_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "28",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.AssessmentRewardPunishment",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.AssessmentRewardPunishment.art28_sanction_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "28",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.AssessmentRewardPunishment",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.AssessmentRewardPunishment.art28_assessment_basis_iff"
+  }
+]
