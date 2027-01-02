@@ -1,0 +1,314 @@
+[
+  {
+    "law_id": "cn_03_008",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankDeposits",
+    "theorem": "CnLaw.Semantics.CommercialBankDeposits.four_deposit_principles"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankDeposits",
+    "theorem": "CnLaw.Semantics.CommercialBankDeposits.unit_query_exception_strictly_wider_than_freeze"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankDeposits",
+    "theorem": "CnLaw.Semantics.CommercialBankDeposits.rate_in_bounds_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankDeposits",
+    "theorem": "CnLaw.Semantics.CommercialBankDeposits.reserve_ok_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankDeposits",
+    "theorem": "CnLaw.Semantics.CommercialBankDeposits.fully_paid_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankDeposits",
+    "theorem": "CnLaw.Semantics.CommercialBankDeposits.report_within_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankDeposits",
+    "theorem": "CnLaw.Semantics.CommercialBankDeposits.accounting_year_month_span"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankEntry",
+    "theorem": "CnLaw.Semantics.CommercialBankEntry.change_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankEntry",
+    "theorem": "CnLaw.Semantics.CommercialBankEntry.shareholding_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankOperations",
+    "theorem": "CnLaw.Semantics.CommercialBankOperations.article7_obligations"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankOperations",
+    "theorem": "CnLaw.Semantics.CommercialBankOperations.article20_documents_and_reports"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankOperations",
+    "theorem": "CnLaw.Semantics.CommercialBankOperations.article25_requirements"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankOperations",
+    "theorem": "CnLaw.Semantics.CommercialBankOperations.article26_use_requirements"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankOperations",
+    "theorem": "CnLaw.Semantics.CommercialBankOperations.settlement_on_time_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankOperations",
+    "theorem": "CnLaw.Semantics.CommercialBankOperations.financing_approval_required"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankOperations",
+    "theorem": "CnLaw.Semantics.CommercialBankOperations.article52_prohibitions_all"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankLending",
+    "theorem": "CnLaw.Semantics.CommercialBankLending.loan_rate_ok_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankLending",
+    "theorem": "CnLaw.Semantics.CommercialBankLending.capital_adequate_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankLending",
+    "theorem": "CnLaw.Semantics.CommercialBankLending.disposal_within_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankLending",
+    "theorem": "CnLaw.Semantics.CommercialBankLending.article43_prohibitions"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankLending",
+    "theorem": "CnLaw.Semantics.CommercialBankLending.interbank_fixed_asset_loan_forbidden"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.three_operating_principles"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.company_law_applies"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.supervisor_oversight_conjunction"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.branch_liability_attaches_to_head"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.director_qualified_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.article54_accounting_system"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.article55_accounting_records"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.article57_bad_debt_reserve"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.article59_business_and_risk_rules"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.article60_audit_requirements"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.article61_reporting_requirements"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.article62_inspection_powers"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance",
+    "theorem": "CnLaw.Semantics.CommercialBankGovernance.audit_supervision_required"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "65",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision",
+    "theorem": "CnLaw.Semantics.CommercialBankSupervision.takeover_decision_four_items"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "67",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision",
+    "theorem": "CnLaw.Semantics.CommercialBankSupervision.takeover_within_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "68",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision",
+    "theorem": "CnLaw.Semantics.CommercialBankSupervision.three_termination_grounds"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision",
+    "theorem": "CnLaw.Semantics.CommercialBankSupervision.article74_77_authority_allocation"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "75",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision",
+    "theorem": "CnLaw.Semantics.CommercialBankSupervision.simple_fine_range"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision",
+    "theorem": "CnLaw.Semantics.CommercialBankSupervision.penalty_range_fixed"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision",
+    "theorem": "CnLaw.Semantics.CommercialBankSupervision.simple_fine_nonempty"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision",
+    "theorem": "CnLaw.Semantics.CommercialBankSupervision.staff_discipline_required"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision",
+    "theorem": "CnLaw.Semantics.CommercialBankSupervision.reporting_fine_applies_iff"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision",
+    "theorem": "CnLaw.Semantics.CommercialBankSupervision.article81_liability_routes"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "73",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankAccountability",
+    "theorem": "CnLaw.Semantics.CommercialBankAccountability.article73_civil_liability_axes"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "88",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankAccountability",
+    "theorem": "CnLaw.Semantics.CommercialBankAccountability.coercion_liability"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "89",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankAccountability",
+    "theorem": "CnLaw.Semantics.CommercialBankAccountability.article89_warning_and_fine"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "90",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankAccountability",
+    "theorem": "CnLaw.Semantics.CommercialBankAccountability.judicial_review_available"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "92",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankAccountability",
+    "theorem": "CnLaw.Semantics.CommercialBankAccountability.foreign_bank_application"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "93",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankAccountability",
+    "theorem": "CnLaw.Semantics.CommercialBankAccountability.credit_coop_application"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "94",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankAccountability",
+    "theorem": "CnLaw.Semantics.CommercialBankAccountability.postal_enterprise_covered"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "95",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankAccountability",
+    "theorem": "CnLaw.Semantics.CommercialBankAccountability.effective_date_values"
+  }
+]
