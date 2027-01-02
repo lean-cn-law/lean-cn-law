@@ -1,0 +1,12 @@
+id	version	subject	impact	phase	finding	why
+JM7.456	V94	documents	possible,established	all	yes	事项 4–6 合读，仅记载结果公告。保守外包，公告是否足以认定已确定供应商另验。
+JM2.1	V94	documents	possible,established	unsigned	yes	有公告和未签陈述。技术对照同时保留未确定、已定未签。
+JM99.1	V94	procedure,result	none	named	yes	同项不影响。保留过程或结果两种路由，不从项目动作推本项动作。
+JM99.2	V94	procedure,result	none	named	yes	同项不影响。保留过程或结果两种路由，证书事实各自登记。
+JM99.3	V94	procedure,result	none	named	yes	同项不影响。保留过程或结果两种路由，证书事实各自登记。
+JM99.4	V94	procedure	all	named	no	不成立投影为驳回，过程字段仅用于复现，驳回不读影响。
+JM99.5	V94	result	established	named	yes	明确影响，未签。后续条件要回查，不能指定供应商。
+GZ27.1	V94	procedure	all	signed	yes	已签未履行。把机关主文与独立影响事实分开。过程是本次工程分类，另定条件仍未知。
+GZ27.2	V94	result	all	signed	no	原文驳回。不借事项一填值。
+HB96.1	V94	result	all	winner	yes	中标公告，有供应商事实，未独立核合同阶段及影响。以工程分类为对照。
+JY35.original	V94	result	all	winner	no	原处理仅作历史差异检验。复议已撤销，不作为有效来源。

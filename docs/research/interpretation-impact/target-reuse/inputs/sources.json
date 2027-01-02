@@ -1,0 +1,221 @@
+[
+  {
+    "anchors": [
+      "已满十四周岁不满十六周岁",
+      "投毒罪"
+    ],
+    "id": "L01",
+    "selection_chars": 95,
+    "selection_sha256": "f1107132e03011a4ca27d6a9a71e1e8c1312bc775add244c86578a74581e273d",
+    "url": "https://nx.jcy.gov.cn/xqqy/qwfb/202004/t20200407_626691.html",
+    "where": "修正前第十七条"
+  },
+  {
+    "anchors": [
+      "投放危险物质罪",
+      "经最高人民检察院核准追诉"
+    ],
+    "id": "L02",
+    "selection_chars": 181,
+    "selection_sha256": "db017c3e89b329e57ace304fa7afbea5a16bac19492f9b3555bef1b1ee4692ea",
+    "url": "https://fgk.chinatax.gov.cn/zcfgk/c100009/c5211780/content.html",
+    "where": "刑法修正案（十一）第一项"
+  },
+  {
+    "anchors": [
+      "价款十倍",
+      "增加赔偿的金额不足一千元"
+    ],
+    "id": "L03",
+    "selection_chars": 275,
+    "selection_sha256": "ad03aed5d498ed721a412124793bf77cb025bbe6fe9bce658dc1673a5fc4a6ca",
+    "url": "https://www.samr.gov.cn/spxts/gzdt/art/2023/art_a54cbedacfd44ff5bd2b40504ea98649.html",
+    "where": "食品安全法第一百四十八条"
+  },
+  {
+    "anchors": [
+      "已过食品标明的保质期",
+      "合法进货来源"
+    ],
+    "id": "L04",
+    "selection_chars": 94,
+    "selection_sha256": "963638238a1f2303d676e680ca7da9e92165c36002af9b14e1a81cae464eb20d",
+    "url": "https://www.samr.gov.cn/zfjcj/tzgg/art/2023/art_17926a9da30648448c57e54cfcbd5ad7.html",
+    "where": "食品安全民事纠纷解释（一）第六条"
+  },
+  {
+    "anchors": [
+      "2024年8月22日",
+      "合理生活消费需要范围内"
+    ],
+    "id": "L05",
+    "selection_chars": 318,
+    "selection_sha256": "44704ab809a1276bf3a9f57ec3403908f57ebf7bf62974d16e58cfbcb2631643",
+    "url": "https://www.court.gov.cn/fabu/xiangqing/440841.html",
+    "where": "食品药品惩罚性赔偿解释第十二、十三条"
+  },
+  {
+    "anchors": [
+      "不满十四周岁",
+      "不能控制自己行为",
+      "2021年7月15日"
+    ],
+    "id": "L06",
+    "selection_chars": 238,
+    "selection_sha256": "97cec881200ea5611b9e2329d6bedfafe250730718d798b0614e22bf2e50ae28",
+    "url": "https://www.miit.gov.cn/zwgk/zcwj/flfg/art/2022/art_76d37c09bd594d67b80ec2aa6fababcc.html",
+    "where": "行政处罚法2021修订第三十、三十一、八十六条"
+  },
+  {
+    "anchors": [
+      "不满十四周岁的人违反治安管理的",
+      "监护人严加管教"
+    ],
+    "id": "L07",
+    "selection_chars": 290,
+    "selection_sha256": "392728428de1d87e0039fb7d8c980e419713bc761008edcea82481846b0567fb",
+    "url": "https://jjjcz.mee.gov.cn/djfg/gjflfg/fl/201210/t20121001_444465.html",
+    "where": "2012年修正治安管理处罚法第十二条"
+  },
+  {
+    "anchors": [
+      "2014年9月1日",
+      "拒绝支付工伤保险待遇",
+      "第三人已经支付的医疗费用除外"
+    ],
+    "id": "L08",
+    "selection_chars": 346,
+    "selection_sha256": "a8c7c759b341e277a2fb6ce9f9d3bef22b953fe9214ff7c81dec1322f52305d5",
+    "url": "https://www.court.gov.cn/fabu/xiangqing/6775.html",
+    "where": "工伤保险行政案件规定第八条"
+  },
+  {
+    "anchors": [
+      "2.20元",
+      "46000元",
+      "101.20元",
+      "赔偿原告1012元"
+    ],
+    "id": "C01",
+    "selection_chars": 718,
+    "selection_sha256": "8aaf15685b7fe86bd996c5843fc15c4b613d3c255e63c7c7c089c287207cbe22",
+    "url": "https://www.court.gov.cn/zixun/xiangqing/418922.html",
+    "where": "最高法食品安全惩罚性赔偿典型案例四，咸鸭蛋"
+  },
+  {
+    "anchors": [
+      "9000元",
+      "价款200元",
+      "惩罚性赔偿金2000元"
+    ],
+    "id": "C02",
+    "selection_chars": 1035,
+    "selection_sha256": "ab5cbb38c8f79049a79804e02e5379e3bc0899a760efd41eb70ad5297351cf68",
+    "url": "https://www.court.gov.cn/zixun/xiangqing/487721.html",
+    "where": "规范职业索赔典型案例四，鲜竹笋"
+  },
+  {
+    "anchors": [
+      "28元",
+      "未超出合理生活消费需要",
+      "1000元"
+    ],
+    "id": "C03",
+    "selection_chars": 594,
+    "selection_sha256": "f1fa07e8856f5d531035f2a9330e45dbc2b7a61b09f375fab341703032a64313",
+    "url": "https://www.court.gov.cn/zixun/xiangqing/487721.html",
+    "where": "规范职业索赔典型案例五，麻油鸡"
+  },
+  {
+    "anchors": [
+      "11160元",
+      "10937元",
+      "22097元",
+      "220970元"
+    ],
+    "id": "C04",
+    "selection_chars": 820,
+    "selection_sha256": "1353c0227af3c0862b493a539c7748222ff1a99d6e4e5cf3065cfa1f4d1c0c48",
+    "url": "https://www.court.gov.cn/zixun/xiangqing/418922.html",
+    "where": "最高法食品安全惩罚性赔偿典型案例一，白酒"
+  },
+  {
+    "anchors": [
+      "2013年6月17日",
+      "第96条",
+      "2510元",
+      "维持原判"
+    ],
+    "id": "C05",
+    "selection_chars": 792,
+    "selection_sha256": "2a46bd55e2d89c5d8d1146efc42c1e196b3c7c1aeed2c71a27cf9fc5fe0aa9f5",
+    "url": "https://www.court.gov.cn/zixun/xiangqing/14729.html",
+    "where": "最高法消费者维权典型案例一，过期糕点"
+  },
+  {
+    "anchors": [
+      "11岁",
+      "不满十四周岁",
+      "第十二条",
+      "维持"
+    ],
+    "id": "C06",
+    "selection_chars": 431,
+    "selection_sha256": "f3da345db5e39fcbd8bd9cb4385eff48842466d631940d9811a86c04ef87a644",
+    "url": "https://www.hbdaye.gov.cn/zfxxgk/dfbmptlj/szbm/dyssfjjgjj/fdzdgknr_16661/qtzdgknr_20306/sfjxzfyjds/202410/t20241023_1159708.html",
+    "where": "大冶市公安局不予处罚复议，2024年决定"
+  },
+  {
+    "anchors": [
+      "不能认定第三人",
+      "第九十五条",
+      "维持"
+    ],
+    "id": "C07",
+    "selection_chars": 643,
+    "selection_sha256": "774d3bc9085e04bff49c67e5c042a8f099d7ddbfc50fe0fe8f88b0baba7819b3",
+    "url": "https://sfj.huaibei.gov.cn/pfzx/yfxz/zfgs/xzfy/57786315.html",
+    "where": "淮复决〔2024〕80号"
+  },
+  {
+    "anchors": [
+      "20191003",
+      "撤销",
+      "重新作出行政行为",
+      "2020年6月9日",
+      "2020年8月7日",
+      "民事赔偿不能取代"
+    ],
+    "id": "C08",
+    "selection_chars": 1430,
+    "selection_sha256": "67c155aad686fb8b1a89521e1f64f6aa730691a08bdc8c4e714c3533095ab24b",
+    "url": "https://fsssfj.fushun.gov.cn/gkgz/002005/002005004/20201214/2db6fcd2-6cb0-4559-a82d-7444de05c62d.html",
+    "where": "抚政行复〔2020〕32号"
+  },
+  {
+    "anchors": [
+      "一次性伤残补助金",
+      "救济途径",
+      "指正",
+      "维持"
+    ],
+    "id": "C09",
+    "selection_chars": 2091,
+    "selection_sha256": "f9825924e6cd6ca36915f975732b3257f1ef90c0063d0f36c79148eafdaa1473",
+    "url": "https://www.tinghu.gov.cn/art/2025/8/6/art_32148_4344953.html",
+    "where": "〔2025〕亭政行复（决）字第99号"
+  },
+  {
+    "anchors": [
+      "290829.68元",
+      "127509.31元",
+      "无差额",
+      "维持"
+    ],
+    "id": "C10",
+    "selection_chars": 1513,
+    "selection_sha256": "68403b8336c9859ed6f30f6c7f2c4bc67ed5637a59ab6b41da5266f36fe6c0d8",
+    "url": "https://www.dazu.gov.cn/qzfbm/qsfj/zwgk_53321/zfxxgkml/xzfy/202301/t20230116_11508103.html",
+    "where": "大足府复〔2021〕33号"
+  }
+]

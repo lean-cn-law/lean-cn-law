@@ -1,0 +1,190 @@
+{
+  "design": "Public calibration with manual projections. No labels supplied to Lean. No record is a signed transferable old approval.",
+  "cases": [
+    {
+      "id": "C01",
+      "field": "civil",
+      "use": "calculation",
+      "related": [
+        "L03"
+      ],
+      "before": "split claim",
+      "after": "grouped award",
+      "projection": [
+        "F,S,1,46,220"
+      ],
+      "fen": [
+        4600000,
+        101200
+      ],
+      "boundary": "unit-required"
+    },
+    {
+      "id": "C02",
+      "field": "civil",
+      "use": "calculation",
+      "related": [
+        "L03",
+        "L05"
+      ],
+      "before": "all packs and two actors",
+      "after": "one pack and producer",
+      "projection": [
+        "F,P,0,45,20000",
+        "F,P,0,1,20000",
+        "F,S,0,1,20000"
+      ],
+      "fen": [
+        900000,
+        20000,
+        200000
+      ],
+      "boundary": "base-and-role-required"
+    },
+    {
+      "id": "C03",
+      "field": "civil",
+      "use": "calculation",
+      "related": [
+        "L03",
+        "L04",
+        "L05"
+      ],
+      "before": "requested",
+      "after": "granted",
+      "projection": [
+        "F,S,1,1,2800"
+      ],
+      "fen": [
+        2800,
+        100000
+      ],
+      "boundary": "trigger-required"
+    },
+    {
+      "id": "C04",
+      "field": "civil",
+      "use": "conditional",
+      "related": [
+        "L03",
+        "L04"
+      ],
+      "before": "two purchases",
+      "after": "total award",
+      "projection": [
+        "F,S,0,1,2209700",
+        "F,S,1,1,2209700"
+      ],
+      "fen": [
+        1116000,
+        1093700,
+        22097000
+      ],
+      "boundary": "do-not-infer-knowledge"
+    },
+    {
+      "id": "C05",
+      "field": "civil",
+      "use": "boundary",
+      "related": [
+        "L03"
+      ],
+      "before": "first instance",
+      "after": "affirmed under old Art 96",
+      "projection": [
+        "F,S,1,1,25100"
+      ],
+      "fen": [
+        25100,
+        251000,
+        50000
+      ],
+      "boundary": "old-edition-blocked"
+    },
+    {
+      "id": "C06",
+      "field": "administrative",
+      "use": "shared-effect",
+      "related": [
+        "L06",
+        "L07"
+      ],
+      "before": "police decision",
+      "after": "affirmed age ground",
+      "projection": [
+        "D,established,11"
+      ],
+      "fen": [],
+      "boundary": "specific-rule-separate"
+    },
+    {
+      "id": "C07",
+      "field": "administrative",
+      "use": "boundary",
+      "related": [
+        "L07"
+      ],
+      "before": "police decision",
+      "after": "affirmed evidence ground",
+      "projection": [
+        "D,unproved,_"
+      ],
+      "fen": [],
+      "boundary": "no-offence-input"
+    },
+    {
+      "id": "C08",
+      "field": "social",
+      "use": "conditional",
+      "related": [
+        "L08"
+      ],
+      "before": "nonacceptance and annulment",
+      "after": "acceptance and affirmative determination upheld",
+      "projection": [
+        "R,other",
+        "R,comp"
+      ],
+      "fen": [],
+      "boundary": "different-act-and-ground"
+    },
+    {
+      "id": "C09",
+      "field": "social",
+      "use": "boundary",
+      "related": [
+        "L08"
+      ],
+      "before": "insurance ground",
+      "after": "affirmed with notice correction",
+      "projection": [
+        "W,other"
+      ],
+      "fen": [],
+      "boundary": "outside-suit-ground"
+    },
+    {
+      "id": "C10",
+      "field": "social",
+      "use": "boundary",
+      "related": [
+        "L08"
+      ],
+      "before": "assessed difference",
+      "after": "settlement upheld",
+      "projection": [
+        "W,suit,47672027,_",
+        "W,suit,47672027,29082968"
+      ],
+      "fen": [
+        47732447,
+        60420,
+        47672027,
+        29082968,
+        12750931,
+        0
+      ],
+      "boundary": "award-is-not-proof-of-payment"
+    }
+  ]
+}

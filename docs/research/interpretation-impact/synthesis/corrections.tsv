@@ -1,0 +1,4 @@
+from	kind	attributed	resolved	witness	path
+R15-4dec95d570	direct	R16-e0c17f52f2	R15-6403d38e0a	R/Early15X01|Minimum.optimalIff	R/Early15X01|Observation.certIff
+R15-88303f938c	direct	R16-e0c17f52f2	R15-6403d38e0a	R/Early15X01|Minimum.setIff	R/Early15X01|Observation.certIff
+R15-d941045a6a	direct	R16-e0c17f52f2	R15-6403d38e0a	R/Early15X01|Minimum.poolIff	R/Early15X01|Observation.certIff

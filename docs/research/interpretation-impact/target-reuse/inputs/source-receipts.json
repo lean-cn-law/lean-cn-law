@@ -1,0 +1,203 @@
+{
+  "C01": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "83d462aa93557258d7338f741fb1f366ae99071f5266d1e181386ff878e988f1",
+    "utc": "2026-12-27T19:38:45+00:00"
+  },
+  "C02": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "5851867c1c6c624acb9aedf58453569047e1bef173c04e6bb99c8b8844076f3d",
+    "utc": "2026-12-27T19:38:45+00:00"
+  },
+  "C03": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "5851867c1c6c624acb9aedf58453569047e1bef173c04e6bb99c8b8844076f3d",
+    "utc": "2026-12-27T19:38:45+00:00"
+  },
+  "C04": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "83d462aa93557258d7338f741fb1f366ae99071f5266d1e181386ff878e988f1",
+    "utc": "2026-12-27T19:38:45+00:00"
+  },
+  "C05": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "ddd215f3065a800c7dca794070f4b368c56c67ccb8edfb565c934295b8e55cb6",
+    "utc": "2026-12-27T19:38:46+00:00"
+  },
+  "C06": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "24c02c62aa5d05208ea0772d3ec3fc8f7631349b64d9a72f198f7470efc3024d",
+    "utc": "2026-12-27T19:38:46+00:00"
+  },
+  "C07": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "6c2232a2684182009877ad27049f8632a595a4e9418b067064b19c5afbdf6854",
+    "utc": "2026-12-27T19:38:47+00:00"
+  },
+  "C08": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "c1bc18ced61c2c17505d1cc1323cc869198cfe586fdeec8917335a56b8cb3fa2",
+    "utc": "2026-12-27T19:38:47+00:00"
+  },
+  "C09": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "75707a6a88523c935c8719177d7673d3d5d11d6f0566c72ae0dbb2ea499d4bc0",
+    "utc": "2026-12-27T19:38:48+00:00"
+  },
+  "C10": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "4f8e2919a0b6be1a9eedcaa00ee483eb006f30176525a59090038e0802d1031e",
+    "utc": "2026-12-27T19:42:02+00:00"
+  },
+  "L01": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "d0035dded48e1f3e74bbea1cbf375ad507e335b94bfd4106af1c3cf266161a75",
+    "utc": "2026-12-27T19:38:42+00:00"
+  },
+  "L02": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "be8a1468a0f3a5c302db08a5941106ed48d150f22f6f70a2fd04e2e6fe24c8af",
+    "utc": "2026-12-27T19:38:42+00:00"
+  },
+  "L03": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "cbe7479290af14a1396b213e2974fc248dde6c39dc3befba027dcfaa98fac2fe",
+    "utc": "2026-12-27T19:38:42+00:00"
+  },
+  "L04": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "85b1230f2442ec83256de4123301180645e3197900567c15355827a533186f2f",
+    "utc": "2026-12-27T19:38:42+00:00"
+  },
+  "L05": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "f3b01d02af86960b566e292d52d6484fba73ddee577b98dd4af719c0eb2331c3",
+    "utc": "2026-12-27T19:38:43+00:00"
+  },
+  "L06": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "e3fc92996ecfc904a41960219a926d5b4a347e40c8c485c373930177f29997fa",
+    "utc": "2026-12-27T19:38:44+00:00"
+  },
+  "L07": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "8c4e26898823b98e75b0fdb615d6163d4b04d76f5b63f66d9b9cd6c7d3865338",
+    "utc": "2026-12-27T19:38:44+00:00"
+  },
+  "L08": {
+    "encoding": "utf8",
+    "hits": [
+      true,
+      true,
+      true
+    ],
+    "http": 200,
+    "raw_sha256": "283c8cc4b10d01332b8f631bb91d6060bd3bafd1755cc84abbc0c5d5c36992e2",
+    "utc": "2026-12-27T19:38:44+00:00"
+  }
+}

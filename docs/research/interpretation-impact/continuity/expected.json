@@ -1,0 +1,51 @@
+{
+  "alignment": {
+    "not_unique": {
+      "extra=0,deletable=1": 2602,
+      "extra=1,deletable=0": 4401,
+      "extra=1,deletable=1": 6297
+    },
+    "pairs": 19683,
+    "unique": 6383
+  },
+  "histories": {
+    "complete_assignments": 8128,
+    "deletions": 6858,
+    "determined_after_deletion": 2946,
+    "minimum_by_observation_count": {
+      "1": 755,
+      "2": 244,
+      "3": 17
+    },
+    "partial": {
+      "keep": 1567,
+      "lost": 685,
+      "open": 1177
+    },
+    "support_families": 127
+  },
+  "joint": {
+    "completions": 262144,
+    "cross_world_message_lsb_first": "110",
+    "graph_and_history": 531441,
+    "graphs": 512,
+    "safe_joint": 19489,
+    "safe_windows": 2155,
+    "upper_unattainable": [
+      1,
+      2,
+      4
+    ],
+    "window_death_sets": 1259712,
+    "windows": 19683
+  },
+  "provenance": {
+    "checks": 65536,
+    "graphs": 256,
+    "ranges": {
+      "apart": 521,
+      "possible": 3063,
+      "tied": 2977
+    }
+  }
+}

@@ -1,5 +1,33 @@
 # 从最小区分见证到法律后果追踪与安全复用
 
+[撤销旧依据后，哪些复核必须重开？](live-reuse/README.md) · [四类最小性和反例](live-reuse/proofs.md) · [计时对照](live-reuse/inputs/timing.tsv) · [离线复验](live-reuse/replay.md)
+
+从单项判断扩展到循环依赖和使用时撤销。人民陪审员模型的实际修订与劳动合同月窗的受控变体表明，保留完整答案、重建新值和沿用旧意见需要分别核验。41 个目标中可少请求 31 个时，两个请求批次仍都保留。
+
+[哪些判断可以沿用，旧值失效后还缺什么？](target-reuse/README.md) · [判断条件和最小反例](target-reuse/proofs.md) · [十案校准](target-reuse/cases.md) · [离线复验](target-reuse/replay.md)
+
+从年龄条件本身转到实际使用它的判断。对照 78,697 组输入，分别检验何时能取旧值、何时仍有多个新值、撤销证据后何时必须重开。工作台历史对照还说明了为什么减少调用未必更快。
+
+[换版后先看哪几题？](impact/README.md) · [最小重算集合的证明](impact/proofs.md) · [七案对照](impact/cases.md) · [离线复验](impact/replay.py)
+
+沿用下方的旧值复用判据，加入模块依赖、外部计算与完整重算的逐项对照。说明为什么 1,296 组都要保留换版记录、只有 8 组年龄条件改变，以及何时可以仅重算这 8 项。
+
+[旧结论还能用吗？](continuity/README.md) · [最小复核与证据连续性](continuity/proofs.md) · [公开文书的作用范围](continuity/cases.md) · [离线复验](continuity/replay.py)
+
+从旧值是否还能沿用，推到来源可能相关、撤销历史未收齐时怎样判断。区分结论不变、凭据连续和理由可复用。
+
+[开放解释空间的覆盖判据](open/README.md) · [哪些测试不能省](open/proofs.md) · [跨部门法对照与一次漏判](open/cases.md)
+
+从两份规则的正条件、例外和可行输入出发，判断一批测试能否覆盖全部差异。以救援致伤的漏判为例，区分补入一条新路径与删掉整项条件所需的依据。
+
+[判断目标的遗漏与复用边界](targets/README.md) · [跨模型复验](targets/replay.py) · [新样本逐项对照](targets/data/cases.tsv)
+
+新增研究从基建所需的判断出发，用不同部门法的模型检验共同遗漏、联合见证与最少补查。下列政府采购研究保留为综合样本。
+
+[统一研究入口](synthesis/README.md) · [政府采购七阶段对照](synthesis/cases.md) · [通用数学内核](synthesis/proofs.md) · [联合审计与复验](synthesis/audit.md)
+
+同一案件的处置相同，触发条件、依据或签认可否沿用？从[江门市人民医院采购投诉的三张名单](synthesis/cases.md)开始，逐步核对共同见证、关联来源和变更后的最少检查。研究沿用[第 1–36 轮](rounds/README.md)与[第 37–63 轮](evidence/README.md)的原证明，单列适用前提和反例。下方保留各版模型与早期回放入口。
+
 [提议与第六节验收](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20477148) · [协作计划](https://github.com/lean-cn-law/lean-cn-law/issues/2343#issuecomment-7801098609) · [maix00 的设计](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20476097) · [声明与证明传递 #2242](https://github.com/lean-cn-law/lean-cn-law/pull/2242)
 
 [受遗赠复核表](v8/README.md) · [物业费提价复核表](v9/README.md) · [研究讨论](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20487061)

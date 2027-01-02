@@ -1,0 +1,448 @@
+module	line	declaration	dependencies
+Kernel	33	OpenExt.block_iff	propext, Classical.choice, Quot.sound
+Kernel	63	OpenExt.hereditary	none
+Kernel	68	OpenExt.small_failure	propext, Classical.choice, Quot.sound
+Kernel	85	OpenExt.catalogue	propext, Classical.choice, Quot.sound
+Kernel	96	OpenExt.cutoff	propext, Classical.choice, Quot.sound
+Kernel	103	OpenExt.finiteBans	propext, Classical.choice, Quot.sound
+Kernel	120	OpenExt.finitePaths	propext, Classical.choice, Quot.sound
+PeerA63	22	PeerA63.walkSig	none
+PeerA63	30	PeerA63.along	none
+PeerA63	39	PeerA63.exactCriterion	none
+PeerA63	60	PeerA63.twoWorlds	none
+PeerA63	76	PeerA63.minimal	none
+Proof	17	Recheck.safe_iff	none
+Proof	31	Recheck.safe_on_subset	none
+Proof	36	Recheck.mixed_of_diff	none
+Proof	50	Recheck.exact_iff	propext, Classical.choice, Quot.sound
+Proof	67	Recheck.least_exact	propext, Classical.choice, Quot.sound
+Proof	73	Recheck.impossible	none
+Proof	82	Recheck.seenB_iff	propext, Quot.sound
+Proof	90	Recheck.exactB_iff	propext, Quot.sound
+Proof	118	Recheck.closed_admin	propext, Quot.sound
+Proof	124	Recheck.admin_replay	none
+Proof	128	Recheck.term_replay	none
+Proof	132	Recheck.empty_rejected	propext, Quot.sound
+Proof	139	Recheck.split_fails	propext
+Proof	144	Recheck.threshold	propext
+Proof	148	Recheck.joint_projection	none
+Proof	152	Recheck.same_answer_different_basis	none
+Core	31	Safe46.correct_iff	propext, Classical.choice, Quot.sound
+Core	53	Safe46.least	propext, Classical.choice, Quot.sound
+Core	58	Safe46.counter_or_gate	propext, Classical.choice, Quot.sound
+Core	74	Safe46.subset_clear	none
+Core	78	Safe46.bounds	propext, Classical.choice, Quot.sound
+Core	87	Safe46.robust_iff	propext, Classical.choice, Quot.sound
+Core	98	Safe46.gap	propext, Classical.choice, Quot.sound
+Core	103	Safe46.revoke	none
+Core	111	Safe46.no_domain	none
+Core	114	Safe46.observation_link	propext, Quot.sound
+Core	128	Safe46.keepB_iff	propext, Quot.sound
+Core	135	Safe46.table	propext, Quot.sound
+Bundles	10	Safe46.last_witness	propext, Classical.choice, Quot.sound
+Bundles	29	Safe46.exact_reduction	propext, Classical.choice, Quot.sound
+Bundles	41	Safe46.service_iff	propext, Classical.choice, Quot.sound
+Bundles	46	Safe46.impossible	propext, Classical.choice, Quot.sound
+Bundles	59	Safe46.bill_mono	propext
+Bundles	66	Safe46.one_le	propext
+Bundles	76	Safe46.split_bill	propext, Quot.sound
+Bundles	82	Safe46.swap_bill	propext, Quot.sound
+Bundles	94	Safe46.scale_bill	propext
+Bundles	108	Safe46.lower_bill	propext, Classical.choice, Quot.sound
+Bundles	124	Safe46.rounded_optimum	propext, Classical.choice, Quot.sound
+Paths	16	Nested.uniform_iff	propext, Classical.choice, Quot.sound
+Paths	30	Nested.exactCover	propext, Classical.choice, Quot.sound
+Paths	50	Nested.contained	propext
+Paths	62	Nested.key_mem	propext, Quot.sound
+Paths	74	Nested.unique	propext, Quot.sound
+Paths	84	Nested.retained	propext, Quot.sound
+Paths	89	Nested.smallest	propext, Classical.choice, Quot.sound
+Paths	111	Nested.path_value	propext
+Paths	120	Nested.tree_exact	propext, Classical.choice, Quot.sound
+Chain	17	Nested.parity	propext
+Chain	22	Nested.depth_le	propext, Quot.sound
+Chain	29	Nested.bound	propext, Classical.choice, Quot.sound
+Chain	40	Nested.row_length	propext, Quot.sound
+Chain	44	Nested.row_depth	propext
+Chain	51	Nested.lower	propext, Classical.choice, Quot.sound
+Chain	61	Nested.sharp	propext, Classical.choice, Quot.sound
+Chain	75	Nested.chain_plan	propext, Classical.choice, Quot.sound
+Chain	88	Nested.check_iff	propext, Quot.sound
+Chain	104	Nested.restored	none
+Chain	109	Nested.hiddenSuffix	none
+Facts	30	Nested.self_ok	propext
+Facts	35	Nested.free	propext
+Facts	40	Nested.necessary_head	propext
+Facts	48	Nested.need_suffix	propext
+Facts	54	Nested.positive	propext
+Facts	64	Nested.false_choice	propext
+Facts	74	Nested.enough	propext
+Facts	95	Nested.least_questions	propext, Quot.sound
+Facts	116	Nested.minimum	propext, Quot.sound
+Facts	120	Nested.answer_not_path	propext
+Facts	125	Nested.correlated	none
+Use	15	Nested.separates	propext, Classical.choice, Quot.sound
+Use	30	Nested.anchor	none
+Use	40	Nested.decoder	propext, Classical.choice, Quot.sound
+Use	56	Nested.suffix_source	propext
+Use	68	Nested.atomic_iff	propext, Classical.choice, Quot.sound
+Use	77	Nested.atomic_least	propext, Classical.choice, Quot.sound
+Use	83	Nested.profitable	propext, Classical.choice, Quot.sound
+Use	89	Nested.no_gain	none
+Use	96	Nested.call_floor	propext, Classical.choice, Quot.sound
+Use	99	Nested.validate_floor	propext, Quot.sound
+Plan	21	Policy.member	propext
+Plan	45	Policy.relax	none
+Plan	49	Policy.ask_iff	propext, Quot.sound
+Plan	85	Policy.static_bridge	propext, Classical.choice, Quot.sound
+Plan	90	Policy.branch_sub	propext
+Plan	93	Policy.branch_all	propext, Quot.sound
+Solve	7	Policy.flat_iff	propext, Quot.sound
+Solve	11	Policy.constant_ok	propext, Quot.sound
+Solve	25	Policy.split_iff	propext, Quot.sound
+Solve	31	Policy.sizes	propext, Classical.choice, Quot.sound
+Solve	45	Policy.step	propext, Quot.sound
+Solve	52	Policy.sound	propext, Quot.sound
+Solve	66	Policy.complete	propext, Classical.choice, Quot.sound
+Solve	109	Policy.certified	propext, Classical.choice, Quot.sound
+Solve	116	Policy.adjacent	propext, Classical.choice, Quot.sound
+Limit	6	Policy.indistinguishable	propext
+Limit	19	Policy.must_separate	propext, Classical.choice, Quot.sound
+Limit	30	Policy.restrict_sep	none
+Limit	36	Policy.cut_exists	propext, Classical.choice, Quot.sound
+Limit	53	Policy.cap	propext, Classical.choice, Quot.sound
+Limit	73	Policy.boundary	propext, Classical.choice, Quot.sound
+Limit	82	Policy.impossible	propext, Classical.choice, Quot.sound
+Dynamic	13	Policy.transport	propext
+Dynamic	37	Policy.residual	propext, Classical.choice, Quot.sound
+Dynamic	50	Policy.shrink	none
+Dynamic	58	Policy.expand	none
+Dynamic	61	Policy.pin_optimum	none
+Dynamic	72	Policy.reuse_iff	propext, Classical.choice, Quot.sound
+Dynamic	90	Policy.witness	propext, Classical.choice, Quot.sound
+Dynamic	104	Policy.product_optimum	propext, Classical.choice, Quot.sound
+Dynamic	123	Policy.incompatible_peaks	none
+Choices	10	Policy.start_iff	propext, Classical.choice, Quot.sound
+Choices	26	Policy.first_iff	propext, Classical.choice, Quot.sound
+Choices	38	Policy.first_optimal	propext, Classical.choice, Quot.sound
+Session	8	Policy.invalid_stays	propext
+Session	12	Policy.live_iff	propext, Quot.sound
+Session	16	Policy.endpoint_blind	none
+Session	26	Policy.no_resurrection	propext
+Session	33	Policy.bridge_release	propext, Classical.choice, Quot.sound
+Carry	11	Carry.one_step	propext
+Carry	15	Carry.sound	none
+Carry	26	Carry.edge_iff	none
+Carry	40	Carry.once_lost	propext
+Carry	56	Carry.enough	propext, Quot.sound
+Carry	69	Carry.executable	propext, Classical.choice, Quot.sound
+Carry	85	Carry.shared	propext, Quot.sound
+Carry	95	Carry.pool_monotone	propext, Quot.sound
+JointRows	13	JointRows.one	propext, Classical.choice, Quot.sound
+JointRows	31	JointRows.together	propext, Classical.choice, Quot.sound
+JointRows	49	JointRows.representatives	propext, Classical.choice, Quot.sound
+JointRows	60	JointRows.reflects	propext, Quot.sound
+JointRows	68	JointRows.simple	propext, Classical.choice, Quot.sound
+JointRows	78	JointRows.sharp	propext, Classical.choice, Quot.sound
+ViewAudit	46	Audit46.bind	propext, Quot.sound
+ViewAudit	60	Audit46.represent	propext, Classical.choice, Quot.sound
+ViewAudit	75	Audit46.image	propext, Classical.choice, Quot.sound
+ViewAudit	87	Audit46.inhabited_iff	propext, Classical.choice, Quot.sound
+ViewAudit	93	Audit46.follow	propext, Quot.sound
+ReleaseAudit	11	Audit46.fixed	propext, Classical.choice, Quot.sound
+ReleaseAudit	23	Audit46.delta	propext, Classical.choice, Quot.sound
+ReleaseAudit	35	Audit46.reopen	propext, Classical.choice, Quot.sound
+ReleaseAudit	61	Audit46.sparse	propext, Classical.choice, Quot.sound
+ReleaseAudit	82	Audit46.bounded	propext
+ReleaseAudit	99	Audit46.budget	propext, Classical.choice, Quot.sound
+ReleaseAudit	104	Audit46.local_iff	propext, Classical.choice, Quot.sound
+ReleaseAudit	111	Audit46.cutoff	propext, Classical.choice, Quot.sound
+Fault	16	Fault38.collision	propext, Classical.choice, Quot.sound
+Fault	35	Fault38.criterion	propext, Classical.choice, Quot.sound
+Fault	53	Fault38.supplement	propext, Classical.choice, Quot.sound
+Fault	71	Fault38.covers	none
+Fault	79	Fault38.conservative	none
+Fault	90	Fault38.extraEdges	none
+Fault	101	Fault38.copyExact	propext, Classical.choice, Quot.sound
+Observation	11	Observe39.maximal	none
+Observation	16	Observe39.fiber	none
+Observation	26	Observe39.shared	none
+Observation	32	Observe39.external	propext, Classical.choice, Quot.sound
+Observation	58	Observe39.decoder	propext, Classical.choice, Quot.sound
+Observation	75	Observe39.partialSpec	Classical.choice
+Observation	92	Observe39.pairwiseFails	propext, Quot.sound
+Obs	8	Observation.certIff	propext, Classical.choice, Quot.sound
+Obs	23	Observation.indispensable	propext, Classical.choice, Quot.sound
+Obs	31	Observation.jointKey	none
+Obs	41	Observation.projectionTrap	none
+Minimum	13	Minimum.optimalIff	propext, Classical.choice, Quot.sound
+Minimum	37	Minimum.attain	propext, Classical.choice, Quot.sound
+Minimum	57	Minimum.poolIff	propext, Classical.choice, Quot.sound
+Minimum	66	Minimum.setIff	propext, Classical.choice, Quot.sound
+Minimum	87	Minimum.restrict	none
+Minimum	90	Minimum.enlargeFails	none
+Cover	12	Cover19.exactDecode	none
+Cover	21	Cover19.hit	propext, Classical.choice, Quot.sound
+Cover	44	Cover19.restrictDomain	none
+Cover	48	Cover19.sandwich	none
+Cover	57	Cover19.impossible	propext, Classical.choice, Quot.sound
+Cover	69	Cover19.transport	none
+Cover	76	Cover19.localComplete	none
+Origin47	15	Origin47.oneStep	propext, Classical.choice, Quot.sound
+Origin47	30	Origin47.later	propext, Quot.sound
+Origin47	43	Origin47.here	none
+Origin47	48	Origin47.findOrigin	propext, Classical.choice, Quot.sound
+Origin47	62	Origin47.notEarlier	propext, Quot.sound
+Origin47	69	Origin47.unique	propext, Quot.sound
+Origin47	75	Origin47.pairRepair	propext, Classical.choice, Quot.sound
+Origin47	89	Origin47.canRepairAll	propext, Classical.choice, Quot.sound
+Separate47	11	Separate47.sameKey	Quot.sound
+Separate47	20	Separate47.byFiber	propext, Quot.sound
+Separate47	30	Separate47.readBack	propext, Quot.sound
+Separate47	42	Separate47.separation	propext, Classical.choice, Quot.sound
+Separate47	63	Separate47.blocked	propext, Classical.choice, Quot.sound
+Separate47	77	Separate47.pointwise	Quot.sound
+Separate47	86	Separate47.noTool	propext, Classical.choice, Quot.sound
+Separate47	94	Separate47.located	propext, Classical.choice, Quot.sound
+Separate47	106	Separate47.independence	Quot.sound
+Source48	15	Source48.distinguish	propext, Classical.choice, Quot.sound
+Source48	26	Source48.bracket	none
+Source48	30	Source48.exactBands	propext, Quot.sound
+Source48	61	Source48.relax	none
+Source48	65	Source48.marginalSafe	none
+Source48	70	Source48.rectangular	propext, Quot.sound
+Source48	84	Source48.coupled	Quot.sound
+Source48	107	Source48.noSingleton	Quot.sound
+Source48	126	Source48.noCopies	none
+Groups48	14	Groups48.union	propext
+Groups48	23	Groups48.criterionFor	propext, Classical.choice, Quot.sound
+Groups48	43	Groups48.correction	propext, Classical.choice, Quot.sound
+Groups48	62	Groups48.erasure	propext, Classical.choice, Quot.sound
+Groups48	72	Groups48.twice	propext, Classical.choice, Quot.sound
+Groups48	76	Groups48.pessimistic	propext, Classical.choice, Quot.sound
+Groups48	87	Groups48.reportBridge	Quot.sound
+Groups48	98	Groups48.indivisible	propext, Quot.sound
+JointSource	17	Trace46.agree	none
+JointSource	25	Trace46.project	propext, Classical.choice, Quot.sound
+JointSource	40	Trace46.collisionTest	propext, Classical.choice, Quot.sound
+JointSource	53	Trace46.priceOfFault	propext, Classical.choice, Quot.sound
+JointSource	83	Trace46.blind	propext, Classical.choice, Quot.sound
+Chronicle	14	Chronicle.span	propext, Quot.sound
+Chronicle	26	Chronicle.anchored	propext, Quot.sound
+Chronicle	39	Chronicle.supplied	propext, Quot.sound
+Chronicle	51	Chronicle.replay	propext, Classical.choice, Quot.sound
+Chronicle	72	Chronicle.lost	propext, Classical.choice, Quot.sound
+Chronicle	78	Chronicle.revocation_no_change_of_value	propext
+Chronicle	86	Chronicle.no_tail_oracle	none
+Supports	16	Supports.enlarge	none
+Supports	26	Supports.cut_iff	propext, Classical.choice, Quot.sound
+Supports	39	Supports.retained_iff	propext, Classical.choice, Quot.sound
+Supports	45	Supports.propagate	propext, Classical.choice, Quot.sound
+Supports	53	Supports.minimal	propext, Classical.choice, Quot.sound
+Supports	64	Supports.carry	propext, Classical.choice, Quot.sound
+Supports	69	Supports.scope	propext, Classical.choice, Quot.sound
+Supports	76	Supports.witnesses	none
+Supports	87	Supports.unfounded	none
+Noisy	10	Trace46.same	propext, Quot.sound
+Noisy	41	Trace46.full	propext, Quot.sound
+Noisy	60	Trace46.listedSheet	propext, Quot.sound
+Noisy	64	Trace46.materialize	propext, Classical.choice, Quot.sound
+Noisy	83	Trace46.solve	propext, Classical.choice, Quot.sound
+Noisy	88	Trace46.decideAll	propext, Classical.choice, Quot.sound
+MasterTrace	20	Trace46.screen_correct	propext, Quot.sound
+MasterTrace	48	Trace46.after	propext, Classical.choice, Quot.sound
+MasterTrace	66	Trace46.complete	propext, Classical.choice, Quot.sound
+MasterTrace	83	Trace46.oneWay	none
+FastTrace	17	Trace46.fast	propext, Classical.choice, Quot.sound
+FastTrace	40	Trace46.sameDecision	propext, Classical.choice, Quot.sound
+FastTrace	45	Trace46.endToEnd	propext, Classical.choice, Quot.sound
+FastTrace	57	Trace46.oldTicket	propext, Classical.choice, Quot.sound
+Hidden	12	Trace46.uncertain	propext, Classical.choice, Quot.sound
+Hidden	35	Trace46.wrongOrder	propext
+Trial	31	Trial.typed	propext, Classical.choice, Quot.sound
+Trial	67	Trial.allMasks	propext, Classical.choice, Quot.sound
+Trial	81	Trial.contrast	propext, Classical.choice, Quot.sound
+Trial	87	Trial.realizable	propext, Classical.choice, Quot.sound
+Trial	90	Trial.obstructed	propext, Classical.choice, Quot.sound
+Demo	13	BenchTrace.sameComputation	propext, Classical.choice, Quot.sound
+GapTrace	9	GapTrace.may	propext, Classical.choice, Quot.sound
+GapTrace	22	GapTrace.must	propext, Classical.choice, Quot.sound
+GapTrace	47	GapTrace.common	propext, Classical.choice, Quot.sound
+GapTrace	54	GapTrace.locate	propext, Classical.choice, Quot.sound
+GapTrace	73	GapTrace.unnamed	none
+GapTrace	79	GapTrace.outside	none
+SwitchTrace	12	SwitchTrace.iff_frames	propext, Quot.sound
+SwitchTrace	42	SwitchTrace.least	propext, Classical.choice, Quot.sound
+SwitchTrace	78	SwitchTrace.alternating	propext
+Provenance	14	Provenance.upper	none
+Provenance	20	Provenance.exactClosure	none
+Provenance	28	Provenance.extend	none
+Provenance	35	Provenance.frontier	none
+Provenance	44	Provenance.commonMono	none
+Provenance	52	Provenance.brackets	none
+Provenance	61	Provenance.separate	none
+Provenance	75	Provenance.shift	propext, Classical.choice, Quot.sound
+Provenance	83	Provenance.universal	propext, Classical.choice, Quot.sound
+Provenance	90	Provenance.localAgreement	propext, Classical.choice, Quot.sound
+Window	13	HistoryWindow.more	none
+Window	18	HistoryWindow.original	propext, Classical.choice, Quot.sound
+Window	27	HistoryWindow.realizes	propext, Classical.choice, Quot.sound
+Window	33	HistoryWindow.sharp	propext, Classical.choice, Quot.sound
+Window	59	HistoryWindow.irreversible	none
+Window	70	HistoryWindow.projection	propext, Classical.choice, Quot.sound
+Window	80	HistoryWindow.supportCertificate	propext, Classical.choice, Quot.sound
+Window	100	HistoryWindow.lossCertificate	propext, Classical.choice, Quot.sound
+Window	121	HistoryWindow.ambiguity	propext, Classical.choice, Quot.sound
+Window	138	HistoryWindow.coupled	propext
+Origin	15	Origin.joint	propext, Classical.choice, Quot.sound
+Origin	44	Origin.sound	propext, Classical.choice, Quot.sound
+Origin	60	Origin.tight	propext, Classical.choice, Quot.sound
+Origin	79	Origin.endToEnd	propext, Classical.choice, Quot.sound
+Receipt	12	Receipt.seen	propext, Classical.choice, Quot.sound
+Receipt	28	Receipt.split	none
+Receipt	34	Receipt.anchorOne	propext, Quot.sound
+Receipt	43	Receipt.reject	propext, Classical.choice, Quot.sound
+Receipt	52	Receipt.accept	propext, Classical.choice, Quot.sound
+Receipt	65	Receipt.certificate	propext, Classical.choice, Quot.sound
+Receipt	84	Receipt.removable	propext, Classical.choice, Quot.sound
+Receipt	91	Receipt.permutations	propext, Quot.sound
+Receipt	99	Receipt.orderMatters	propext, Quot.sound
+Receipt	113	Receipt.indistinguishable	none
+Bulletin	18	Bulletin.audit	propext, Classical.choice, Quot.sound
+Bulletin	22	Bulletin.event	propext, Classical.choice, Quot.sound
+Bulletin	27	Bulletin.scopedRetention	propext, Classical.choice, Quot.sound
+Bulletin	34	Bulletin.stillHit	propext, Classical.choice, Quot.sound
+Bulletin	39	Bulletin.other	propext, Classical.choice, Quot.sound
+Bulletin	50	Bulletin.stopOnly	propext, Classical.choice, Quot.sound
+Bulletin	56	Bulletin.cross	propext, Classical.choice, Quot.sound
+Alignment	16	Alignment.exact	propext, Classical.choice, Quot.sound
+Alignment	81	Alignment.deterministic	propext, Classical.choice, Quot.sound
+Alignment	89	Alignment.crossing	none
+Trust	14	Trust.localPositive	propext, Classical.choice, Quot.sound
+Trust	37	Trust.lostIff	propext, Classical.choice, Quot.sound
+Trust	48	Trust.localNegative	propext, Classical.choice, Quot.sound
+Transfer	11	Safe46.carry_iff	none
+Transfer	15	Safe46.key_iff	propext, Classical.choice, Quot.sound
+Transfer	26	Safe46.guarded_iff	none
+Transfer	39	Safe46.withdrawn	none
+Transfer	49	Safe46.threshold_diff	propext, Quot.sound
+Transfer	55	Safe46.threshold_domain	propext, Classical.choice, Quot.sound
+Transfer	68	Safe46.union_needed	propext, Classical.choice, Quot.sound
+Transfer	86	Safe46.Triangle.must	none
+Transfer	89	Safe46.Triangle.cert	propext, Quot.sound
+Transfer	100	Safe46.Triangle.optimum	propext, Classical.choice, Quot.sound
+End	11	Safe46.mask_spec	propext, Quot.sound
+End	20	Safe46.end_to_end	propext, Classical.choice, Quot.sound
+End	33	Safe46.factor	none
+End	45	Safe46.single_false_negative	propext, Classical.choice, Quot.sound
+End	56	Safe46.joint	none
+End	68	Safe46.blind	none
+End	77	Safe46.pipeline	none
+Extremal	8	Safe46.dominating_iff	none
+Extremal	23	Safe46.extreme	propext, Quot.sound
+Extremal	49	Safe46.once_exact	propext, Quot.sound
+Extremal	57	Safe46.wrong_side	none
+Extremal	62	Safe46.exception_inside	none
+Extremal	68	Safe46.outside_edge	propext, Quot.sound
+Workflow	8	Safe46.two_cuts	propext, Classical.choice, Quot.sound
+Workflow	30	Safe46.projection	propext
+Workflow	34	Safe46.dispatch_gap	propext
+Workflow	42	Safe46.not_from_value	propext
+Workflow	49	Safe46.chain	none
+Workflow	59	Safe46.split_middle	none
+Workflow	66	Safe46.joint_edit	none
+Gap	14	Nested.prefix_sufficient	propext
+Gap	31	Nested.route_minimum	propext, Classical.choice, Quot.sound
+Gap	55	Nested.prefix_price	propext, Quot.sound
+Gap	70	Nested.pair_price	propext
+Gap	76	Nested.exact_gap	propext, Quot.sound
+Gap	90	Nested.two_targets	propext, Classical.choice, Quot.sound
+Replay	6	Nested.use_formula	none
+Replay	10	Nested.defence_formula	none
+Replay	14	Nested.process_formula	none
+Replay	19	Nested.unneeded_middle	none
+Replay	23	Nested.missing_last	none
+Joint	8	Policy.must_pay	propext
+Joint	33	Policy.lower_pair	propext
+Joint	58	Policy.Switch.works	propext
+Joint	66	Policy.Switch.exact_linked	propext, Quot.sound
+Joint	90	Policy.Switch.exact_free	propext, Quot.sound
+Price	8	Policy.harder_of	propext
+Price	30	Policy.drift_bounds	none
+Price	41	Policy.fixed_iff	propext, Classical.choice, Quot.sound
+Price	49	Policy.fixed_upper	propext, Classical.choice, Quot.sound
+Horizon	30	Horizon.pick_iff	propext
+Horizon	42	Horizon.fork_iff	none
+Horizon	68	Horizon.cheap_iff	propext, Classical.choice, Quot.sound
+Horizon	71	Horizon.worse_iff	propext, Classical.choice, Quot.sound
+Horizon	75	Horizon.exact_budget	propext, Classical.choice, Quot.sound
+Horizon	87	Horizon.minimum	propext, Classical.choice, Quot.sound
+Horizon	102	Horizon.fail_iff	propext, Classical.choice, Quot.sound
+Horizon	115	Horizon.clairvoyance	propext
+Horizon	123	Horizon.strict_info	propext, Classical.choice, Quot.sound
+Jump	10	Horizon.choices	propext, Classical.choice, Quot.sound
+Jump	19	Horizon.known_future	propext
+Jump	23	Horizon.jump_spend	propext, Classical.choice, Quot.sound
+Jump	33	Horizon.jump_regret	propext, Classical.choice, Quot.sound
+Jump	46	Horizon.no_uniform_bound	propext, Classical.choice, Quot.sound
+Jump	58	Horizon.objectives_differ	propext, Classical.choice, Quot.sound
+Rent	13	Rent.lower	propext, Quot.sound
+Rent	22	Rent.cost_wait	propext, Classical.choice, Quot.sound
+Rent	38	Rent.offline	propext, Classical.choice, Quot.sound
+Rent	50	Rent.adversary	propext, Quot.sound
+Rent	64	Rent.upper	propext, Classical.choice, Quot.sound
+Rent	80	Rent.hard_prefix	propext, Quot.sound
+Rent	100	Rent.regret_exact	propext, Classical.choice, Quot.sound
+Rent	110	Rent.cannot_foresee	propext, Quot.sound
+Rent	122	Rent.reset_bound	propext, Classical.choice, Quot.sound
+Volume	21	Volume.legal	Quot.sound
+Volume	32	Volume.floor	propext, Quot.sound
+Volume	41	Volume.rent_all	none
+Volume	46	Volume.offline	propext, Quot.sound
+Volume	56	Volume.dichotomy	propext, Quot.sound
+Volume	69	Volume.uniform	propext, Quot.sound
+Volume	95	Volume.blocks	propext, Classical.choice, Quot.sound
+Obligation637	22	Joint637.Need.fails	propext, Classical.choice, Quot.sound
+Obligation637	39	Joint637.Need.joint_iff	none
+Obligation637	49	Joint637.Need.constrained	propext, Classical.choice, Quot.sound
+Obligation637	63	Joint637.Need.residual_iff	propext, Classical.choice, Quot.sound
+Obligation637	75	Joint637.Need.optimal_iff	propext, Classical.choice, Quot.sound
+Obligation637	85	Joint637.Need.sandwich	propext, Classical.choice, Quot.sound
+Obligation637	114	Joint637.Screen.transpose	propext, Classical.choice, Quot.sound
+Obligation637	137	Joint637.Screen.least_iff	propext, Classical.choice, Quot.sound
+Obligation637	149	Joint637.Screen.exact_of_sandwich	propext, Classical.choice, Quot.sound
+Obligation637	167	Joint637.Screen.scope_change	propext, Classical.choice, Quot.sound
+SequenceAudit	14	Audit46.first_spec	propext, Classical.choice, Quot.sound
+SequenceAudit	79	Audit46.cheaperStart	propext, Quot.sound
+SequenceAudit	102	Audit46.atPrice	propext, Classical.choice, Quot.sound
+SequenceAudit	126	Audit46.sameRule	propext, Classical.choice, Quot.sound
+SequenceAudit	158	Audit46.optimum	propext, Classical.choice, Quot.sound
+SequenceAudit	163	Audit46.impossible	propext, Classical.choice, Quot.sound
+CutAudit	14	Audit46.benign	propext, Classical.choice, Quot.sound
+CutAudit	18	Audit46.tests	propext, Classical.choice, Quot.sound
+CutAudit	22	Audit46.cheapest	propext, Classical.choice, Quot.sound
+CutAudit	33	Audit46.cutRelease	propext, Classical.choice, Quot.sound
+CutAudit	50	Audit46.samePrice	propext, Classical.choice, Quot.sound
+CutAudit	70	Audit46.auditedOptimum	propext, Classical.choice, Quot.sound
+FiniteGate	9	Audit46.sufficient	propext
+FiniteGate	35	Audit46.trapped	propext
+FiniteGate	41	Audit46.outside	propext, Quot.sound
+FiniteGate	63	Audit46.required	propext, Classical.choice, Quot.sound
+FiniteGate	85	Audit46.criterion	propext, Classical.choice, Quot.sound
+FiniteGate	99	Audit46.finiteGate	propext, Classical.choice, Quot.sound
+FiniteGate	117	Audit46.jointMinimum	propext, Classical.choice, Quot.sound
+Frozen	14	Frozen.noCollision	propext, Quot.sound
+Frozen	21	Frozen.exactCut	propext, Classical.choice, Quot.sound
+Frozen	37	Frozen.included	propext, Classical.choice, Quot.sound
+Frozen	45	Frozen.fewest	propext, Classical.choice, Quot.sound
+Frozen	53	Frozen.blocked	propext, Classical.choice, Quot.sound
+Applied	6	Applied.minAaligned	propext, Classical.choice, Quot.sound
+Applied	10	Applied.minFaligned	propext, Classical.choice, Quot.sound
+Applied	14	Applied.minF2aligned	propext, Classical.choice, Quot.sound
+Applied	17	Applied.conflictW	propext, Classical.choice, Quot.sound
+Applied	21	Applied.minWaligned	propext, Classical.choice, Quot.sound
+Sanity	24	Check46.matched	propext, Classical.choice, Quot.sound
+Sanity	57	Check46.charge	propext, Classical.choice, Quot.sound
+Sanity	63	Check46.attained	propext, Classical.choice, Quot.sound
+Sanity	70	Check46.bad	propext, Classical.choice, Quot.sound
+Sanity	79	Check46.coupled	propext

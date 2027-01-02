@@ -1,0 +1,13 @@
+batch	case	id	domain	bits	label	strict	prediction	without1	without2	without3	url
+first	P0	5de04eac6802	A	1?1	yes	yes	unknown	unknown	yes	unknown	https://www.hncourt.gov.cn/public/detail.php?id=194325
+first	L1	422d30e5f1f8	L	0??	no	no	no	unknown	no	no	https://www.a-court.gov.cn/xxfb/no1court_412/docs/202405/d_4031004.html
+first	T1	75702534e4fa	L	111	yes	yes	yes	yes	yes	yes	https://www.hncourt.gov.cn/public/detail.php?id=195826
+first	A0	20d1b741236e	A	?01	no	no	no	no	unknown	no	https://yzjd.jsjc.gov.cn/zt/yasf/201807/t20180709_940316.shtml
+first	A1	380490f2863c	A	?01	no	no	no	no	unknown	no	https://www.jsfy.gov.cn/article/91667.html
+first	C1	498e48a97145	C	111	yes	?	yes	yes	yes	yes	https://www.sdcourt.gov.cn/ytfsqfy/388233/388204/6179799/index.html
+first	D0	cd85929462e4	L	???	no	no	unknown	unknown	unknown	unknown	https://www.gdjyfy.gov.cn/jyzycourt/web/content?gid=395103&lmdm=1059
+first	L0	9f5a0abc0f82	L	1?1	yes	yes	unknown	unknown	yes	unknown	https://www.hncourt.gov.cn/public/detail.php?id=185929
+first	A8	f14aeb76053b	A	111	yes	yes	yes	yes	yes	yes	https://www.cnts.gov.cn/tssrmzf/zwgk/xzfy/content/post_2710529.html
+first	C3	85122f881326	C	111	yes	yes	yes	yes	yes	yes	https://www.sdcourt.gov.cn/wfcyfy/444541/444519/44561087/index.html
+followup	C98	5871af63c51b	C	011	no	no	no	yes	no	no	https://www.court.gov.cn/shenpan/xiangqing/136371.html
+followup	CR	7a8f96e8fe58	C	101	yes	yes	no	no	yes	no	https://www.shszfy.gov.cn/detail.jhtml?id=20250519090806341691cd65221f7337

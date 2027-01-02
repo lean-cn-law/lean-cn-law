@@ -1,0 +1,18 @@
+{
+  "sha256": {
+    "AgeBridge.lean": "a5e60083cecaa77b731b3a9446733298422151331b6266883bf15a2a529bdf75",
+    "AgeCert.lean": "48c5d9c69318af7d834be90c3f25fcea302a031f7d46bcbbf901b766ff43292d",
+    "Certificate.lean": "2918e6e4c30cb5ed21025f7d9213902a955646c24c50355ed9e54edfd9883058",
+    "Channels.lean": "733a917f6d4244454b645b22bf97f89f47d06356e487734dd52b0edfff305f8d",
+    "Dispatch.lean": "d3a6aedfd052a91446e04f223396d71d24eb01ae85d16b17304268e8a2aaf825",
+    "Joint.lean": "881a3b59a887bdd4890b22ceeccebdd4bd6221d0c7c4e3203f741ea3f25edf1b",
+    "Registered.lean": "d8c95014fa7c16c1f2b61af973aad0249e454daed4b1feb69cd880b756cd592f",
+    "Routing.lean": "6c05fea1188554091dd81fd17d0b4ecc9264cd8bc1d4c9873d6b2b5dd03f4f63",
+    "Signed.lean": "b8f2baca09d280160df9b46aeaf1dfb857ddcd0f145a38df1e5d95cccc77e7d3",
+    "engineering-check.json": "aba86d86352f73741bd11bfdd10454592dc79537856608d5d7c00289cb28eb02",
+    "engineering/evidence/handoff.json": "391ef57521abd57c3c8e46a86d16c852b2f22fb1527d73941d14c1aa8b342572",
+    "inputs/challenge.md": "b20de545708625e8f876952f48d45623124a4c7a4d67ae8b36384dab2d684dc3",
+    "matched.tsv": "cf88ddb5b57e115a683e22265e5caadafec0f62165f59daaaeb17bf53696aac9"
+  },
+  "utc": "2026-12-27T12:39:26.814804+00:00"
+}
