@@ -16,7 +16,7 @@ Article 12 of the People's Mediation Law requires villagers' committees, residen
 
 ## Examples and boundaries
 
-- Holds when both requirements hold; negated when either is negated; undetermined when partly undetermined.
+- Holds when both requirements hold; negated when either is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
