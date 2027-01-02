@@ -16,7 +16,7 @@ Article 1 of the Law of Lawyers provides: 为了完善律师制度，规范律�
 
 ## Examples and boundaries
 
-- Five-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Five-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
