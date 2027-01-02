@@ -16,7 +16,7 @@ Article 75 of the Criminal Law provides: an offender placed on probation shall o
 
 ## Examples and boundaries
 
-- Four-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Four-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
