@@ -1,0 +1,18 @@
+{
+  "schema": "cnlaw.defect_findings_shard.v1",
+  "findings": [],
+  "proof_links": [
+    {
+      "target_channel": "national_semantic_300",
+      "target_id": "2a6a3596f15f",
+      "lean_file": "CnLaw/Findings/SoleShareholderGuarantee.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.SoleShareholderGuarantee.procedural_disagreement",
+        "CnLaw.Findings.SoleShareholderGuarantee.other_creditor_disagreement",
+        "CnLaw.Findings.SoleShareholderGuarantee.full_recusal_no_signature_conclusion",
+        "CnLaw.Findings.SoleShareholderGuarantee.difference_iff",
+        "CnLaw.Findings.SoleShareholderGuarantee.written_decision_does_not_settle_defense"
+      ]
+    }
+  ]
+}
