@@ -18,7 +18,7 @@ Article 91 of the Criminal Law provides: “public property” as used in this L
 ## Examples and boundaries
 
 - Para. 1: any of the three categories established → public property; all three negated → not; one undetermined with the rest negated → undetermined.
-- Para. 2: both elements established → treated as public property; any element negated → negated; an undetermined element → undetermined.
+- Para. 2: both elements established → treated as public property; any element negated → negated; with no element negated, an undetermined element → undetermined.
 
 ## Questions for legal review
 
