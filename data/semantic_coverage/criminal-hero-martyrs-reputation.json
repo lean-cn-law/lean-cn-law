@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "299_1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.HeroMartyrsReputationCrime",
+    "theorem": "CnLaw.Semantics.CriminalHeroMartyrsReputation.art299_1_elements_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "299_1",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.HeroMartyrsReputationCrime",
+    "theorem": "CnLaw.Semantics.CriminalHeroMartyrsReputation.art299_1_fixed_term_bounds_iff"
+  }
+]
