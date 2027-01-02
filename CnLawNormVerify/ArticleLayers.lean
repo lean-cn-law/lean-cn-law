@@ -655,12 +655,106 @@ private def checkArticleLayerParserControls : CommandElabM Unit := do
 
 run_cmd checkArticleLayerParserControls
 
+-- The same canonical registry ordinal map is used for source geometry.
+private abbrev GeometryScope := CnLaw.Edition.SourceAliases × CnLaw.Syntax.Static.Interval
+
+private def articleGeometryScope (aliases : CnLaw.Edition.SourceAliases) (command : Syntax) :
+    Option GeometryScope := do
+  let `(formalized_article $_:ident retained_from $first:term $[through $last:term]?
+       $[source $_:articleRootSource]? where $_:articleSentenceSpec*) := command | none
+  return (aliases, ← (SourceWindow.bounds aliases.size aliases.spellings.find? (some first) last).toOption)
+
+-- Read only the node's own window or grammar variant, not the windows of
+-- its independently selected descendants. The original decoder decides
+-- the interval. Unknown category overrides retain conservative rejection.
+private def geometryActive (domain : CnLaw.Edition.SourceAliases)
+    (ordinal : Nat) (node : Syntax) : Option Bool := do
+  let direct := node.getArgs.flatMap fun child =>
+    if child.getKind == nullKind then child.getArgs else #[child]
+  guard (!direct.any (·.isOfKind `CnLaw.Syntax.articleRetainedPhraseCategory))
+  let windows := direct.filter fun w =>
+    w.isOfKind `CnLaw.Syntax.articleNodeWindowRetainedFrom ||
+      w.isOfKind `CnLaw.Syntax.articleNodeWindowThrough
+  match windows.toList with
+  | [] => some true
+  | [window] => return (← (SourceWindow.nodeWindow domain.size domain.spellings.find? ⟨window⟩).toOption).contains ordinal
+  | _ => none
+
+-- All actual selected editions of this sentence must retain the same
+-- legitimate marker relationship. A stable parent is required here;
+-- a windowed ancestor may not donate an outside source role.
+private def retainedGeometryCoverage (scope : Option GeometryScope)
+    (outer owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $_:str . $role:ident) :=
+    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
+  unless (tag.getId == `AUX && role.getId == `cop) ||
+      (tag.getId == `PART && role.getId == `discourse) ||
+      (tag.getId == `ADP && role.getId == `case) do return false
+  let some (domain, window) := scope | return false
+  unless window.first ≤ window.last && window.last < domain.size do return false
+  return (List.range (window.last - window.first + 1)).all fun offset =>
+    let active := geometryActive domain (window.first + offset)
+    active owner == some true && active child == some true &&
+      (directCopulaMarker owner child (some active) ||
+       (active outer == some true && directCopularDiscourse outer owner child (some active)) ||
+       directCaseMarker owner child (some active))
+
+private def checkRetainedGeometryCoverage : CommandElabM Unit := do
+  let env ← getEnv
+  let .ok registry := Parser.runParserCategory env `command
+    "edition_family for registered \"geometry-control\" titled \"Geometry control\" where\n  enacted (\"2000-01-01\", 20000101)\n  amended (\"2001-01-01\", 20010101) (\"2002-01-01\", 20020101)" |
+    throwError "malformed retained geometry registry control"
+  let some aliases ← liftMacroM (CnLaw.Edition.sourceAliasesOfSyntax registry) |
+    throwError "retained geometry control requires an actual registry domain"
+  let scope : Option GeometryScope := some (aliases, ⟨0, 2⟩)
+  let copular := "| S\n  | NOUN \"subject before\" .nsubj through .enacted2000\n  | NOUN \"subject after\" .nsubj retained_from .amended2001\n  | AUX \"copula\" .cop\n  | ADJ \"quality\"\n  | PART \"discourse\" .discourse"
+  for (source, expected) in [(copular, true),
+      (copular.replace "retained_from .amended2001" "retained_from .enacted2000", false),
+      (copular.replace ".nsubj retained_from" ".obj retained_from", false),
+      (copular.replace ".amended2001" ".unknownEdition", false),
+      (copular.replace "| ADJ \"quality\"" "| ADJ \"quality\"\n  | ADJ \"competing\"", false)] do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed retained copular control"
+    for pos in [`AUX, `PART] do
+      let some marker := root[6].getArgs.find? (fun c => c[1].getId == pos) |
+        throwError "missing retained copular control marker"
+      unless retainedGeometryCoverage scope .missing root marker == expected &&
+          !retainedGeometryCoverage none .missing root marker do
+        throwError "unexpected retained copular geometry coverage"
+  let nested := "| S\n  | NOUN \"subject\" .nsubj\n  | ADV \"focus\" .advmod through .enacted2000\n  | AUX \"copula\" .cop\n  | S\n    | VERB \"act\"\n    | NOUN \"old object\" .obj through .amended2001\n    | NOUN \"new object\" .obj retained_from .amended2002\n    | PART \"discourse\" .discourse"
+  for (source, expected) in [(nested,true),
+      (nested.replace "PART \"discourse\" .discourse" "PART \"discourse\" .obj",false),
+      (nested.replace "VERB \"act\"" "NOUN \"not a predicate\"",false)] do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed retained embedded copular control"
+    let some owner := root[6].getArgs.back? | throwError "missing retained complement"
+    let some marker := owner[6].getArgs.back? | throwError "missing retained complement marker"
+    unless retainedGeometryCoverage scope root owner marker == expected do
+      throwError "unexpected retained embedded copular coverage"
+  let circum := "| ADP .adjunction .obl\n  | ADP \"in\"\n  | NOUN \"area one\" .obl through .amended2001\n  | NOUN \"area two\" .obl retained_from .amended2002\n  | ADP \"inside\" .case"
+  for (source, expected) in [(circum,true),
+      (circum.replace "through .amended2001" "through .amended2002",false),
+      (circum.replace "retained_from .amended2002" "retained_from .unknownEdition",false),
+      (circum.replace ".case" ".obj",false)] do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed retained case geometry control"
+    let some marker := root[6].getArgs.back? | throwError "missing retained case marker"
+    unless retainedGeometryCoverage scope .missing root marker == expected do
+      throwError "unexpected retained case geometry coverage"
+
+run_cmd checkRetainedGeometryCoverage
+
 -- An authored spelling and POS alone is not a semantic binding.
 -- This is a finding list, not a proof of coverage or of rule consumption.
 private partial def bareLeaves (f : FileMap) (s : Syntax)
     (owner : Option (Nat × String) := none) (windows : List (String × Option String) := [])
     (parent : Syntax := .missing) (grandparent : Syntax := .missing)
-    (greatGrandparent : Syntax := .missing) (sentence : Syntax := .missing) : List Json :=
+    (greatGrandparent : Syntax := .missing) (sentence : Syntax := .missing)
+    (geometry : Option GeometryScope := none) : List Json :=
+  let geometry := if isSentence s.getKind then geometry.bind fun (domain, window) => do
+      let (selected, _) ← (SourceWindow.itemScope domain.size domain.spellings.find? window s).toOption
+      return (domain, window.intersect selected)
+    else geometry
   let sentence := if isSentence s.getKind then s else sentence
   let owner := if s.getKind == `CnLaw.Syntax.articleIndentedPhrase || isSentence s.getKind then
     some ((f.toPosition (s.getPos?.getD ⟨0⟩)).line, quotation s)
@@ -682,7 +776,8 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
       else if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
       else (s[3].getArgs.isEmpty &&
         (if s[1].getId == `CCONJ then directCoordinationMarker parent s
-         else directGrammarMarker parent s[1].getId)) || directScopedDelimiter parent s || directCaseMarker parent s || directCircumpositionSuffix grandparent parent s || directGroupedConditionalSuffix grandparent parent s || directRelativeMarker grandparent parent s || directConditionalSuffix grandparent parent s || directCopulaMarker parent s || directCopularDiscourse grandparent parent s
+         else directGrammarMarker parent s[1].getId)) || directScopedDelimiter parent s || directCaseMarker parent s || directCircumpositionSuffix grandparent parent s || directGroupedConditionalSuffix grandparent parent s || directRelativeMarker grandparent parent s || directConditionalSuffix grandparent parent s || directCopulaMarker parent s || directCopularDiscourse grandparent parent s ||
+      retainedGeometryCoverage geometry grandparent parent s
     if covered then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleNamedLeaf then
@@ -706,7 +801,7 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     let direct := if s.isOfKind nullKind then parent else s
     let outer := if s.isOfKind nullKind then grandparent else parent
     let third := if s.isOfKind nullKind then greatGrandparent else grandparent
-    s.getArgs.toList.flatMap (fun child => bareLeaves f child owner windows direct outer third sentence)
+    s.getArgs.toList.flatMap (fun child => bareLeaves f child owner windows direct outer third sentence geometry)
 
 /-- The body of a scoped command remains subject to the same layer audit. -/
 private partial def scopedCommandBody (command : Syntax) : Syntax :=
@@ -972,7 +1067,8 @@ private def modelInventory (env : Environment) (opened : List Name) (f : FileMap
         (nativeData.map (fun kind => [("nativeData", toJson kind)])).getD [])
   return results
 
-def CnLawNormVerify.parseArticleLayers (env : Environment) (path : String) (includeStyle : Bool) : IO Json := do
+def CnLawNormVerify.parseArticleLayers (env : Environment) (path : String) (includeStyle : Bool)
+    (aliases : Option CnLaw.Edition.SourceAliases := none) : IO Json := do
   let input ← IO.FS.readFile path
   let context := Parser.mkInputContext input path
   let (_, initial, messages) ← Parser.parseHeader context
@@ -1033,7 +1129,8 @@ def CnLawNormVerify.parseArticleLayers (env : Environment) (path : String) (incl
       let stop := (context.fileMap.toPosition (source.getTailPos?.getD ⟨0⟩)).line
       result := Json.mkObj [("article", toJson command[1].getId.toString),
         ("start", toJson start), ("end", toJson stop),
-        ("layers", toJson lines), ("bareLeaves", toJson (bareLeaves context.fileMap command))] :: result
+        ("layers", toJson lines), ("bareLeaves", toJson (bareLeaves context.fileMap command
+          (geometry := aliases.bind (articleGeometryScope · command))))] :: result
     else if includeStyle && command.isOfKind `Lean.Parser.Command.declaration then
       style := styleFinding context.fileMap "declaration outside formalized_article" command :: style
   if includeStyle then

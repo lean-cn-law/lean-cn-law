@@ -197,6 +197,12 @@ private def expandFamily (input : Syntax) :
     return (expanded, some (ordinals,prepared,⟨instrument.getString,keyRows.size,spellings,.anonymous⟩))
   | _ => Macro.throwErrorAt input "expected edition family"
 
+/-- The syntax-neutral author reader uses the very same registered spelling
+order as the compiler; this is only a raw grammar inspection domain. -/
+def sourceAliasesOfSyntax (input : Syntax) : MacroM (Option SourceAliases) := do
+  let (_, entry) ← expandFamily input
+  return entry.map (fun (_, _, aliases) => aliases)
+
 open Lean.Elab Lean.Elab.Command
 
 @[command_elab editionsCmd] private def registerFamily : CommandElab := fun input => do

@@ -377,10 +377,24 @@ private def directPredicateParts (owner : Syntax) : Option (Array (TSyntax `arti
       if [`S,`VERB].contains tag.getId then some children else none
     | _ => none
 
-private def syntaxCopularLayout? (owner : Syntax) :
+/-- A supplied registered-edition projection selects actual direct children.
+Unknown source geometry is never considered covered. Without it, retain
+the existing conservative all-versioned rejection. -/
+private def selectedGeometryChildren (children : Array (TSyntax `articleIndentedLine))
+    (active : Option (Syntax → Option Bool)) : Option (Array (TSyntax `articleIndentedLine)) := do
+  match active with
+  | none =>
+    guard (!(children.any (fun c => containsVersionedNode c.raw)))
+    return children
+  | some select =>
+    let marked ← children.toList.mapM (fun c => (select c.raw).map (fun keep => (c, keep)))
+    return (marked.filterMap fun (c, keep) => if keep then some c else none).toArray
+
+private def syntaxCopularLayout? (owner : Syntax)
+    (active : Option (Syntax → Option Bool) := none) :
     Option (CopularLayout (TSyntax `articleIndentedLine)) := do
   let children ← directPredicateParts owner
-  guard (!(children.any (fun c => containsVersionedNode c.raw)))
+  let children ← selectedGeometryChildren children active
   let category := fun (c : TSyntax `articleIndentedLine) => nativeCategory? c.raw[1].getId
   let dependency := fun c => (directMarks c).toList.findSome? nativeDependency?
   let adjunct := fun c => (directMarks c).contains `adjunction
@@ -391,27 +405,29 @@ private def syntaxCopularLayout? (owner : Syntax) :
 /-- A bare copula is covered by an actual direct predication, not a
 lexical model or a typed legal modality. The shared layout may retain
 an absent subject without inferring one; versioned children fail closed. -/
-def directCopulaMarker (owner child : Syntax) : Bool := Id.run do
+def directCopulaMarker (owner child : Syntax)
+    (active : Option (Syntax → Option Bool) := none) : Bool := Id.run do
   let `(articleIndentedLine| | $tag:ident $_:str . $role:ident) :=
     (⟨child⟩ : TSyntax `articleIndentedLine) | return false
   unless tag.getId == `AUX && role.getId == `cop do return false
-  let some layout := syntaxCopularLayout? owner | return false
+  let some layout := syntaxCopularLayout? owner active | return false
   return syntaxSameOccurrence layout.copula ⟨child⟩
 
 /-- An explicitly marked discourse particle belongs to a checked copular
 assertion or to its actual clause/verb complement. It does not assert an
 independent event, duplicate a model, or license an unmarked particle. -/
-def directCopularDiscourse (outer owner child : Syntax) : Bool := Id.run do
+def directCopularDiscourse (outer owner child : Syntax)
+    (active : Option (Syntax → Option Bool) := none) : Bool := Id.run do
   let `(articleIndentedLine| | $tag:ident $_:str . $role:ident) :=
     (⟨child⟩ : TSyntax `articleIndentedLine) | return false
   unless tag.getId == `PART && role.getId == `discourse do return false
-  if let some layout := syntaxCopularLayout? owner then
+  if let some layout := syntaxCopularLayout? owner active then
     if layout.modifiers.any (fun part => syntaxSameOccurrence part ⟨child⟩) then return true
-  let some layout := syntaxCopularLayout? outer | return false
+  let some layout := syntaxCopularLayout? outer active | return false
   unless [CopularComplementKind.clausal,.verbal].contains layout.kind &&
       syntaxSameOccurrence layout.complement ⟨owner⟩ do return false
   let some children := directPredicateParts owner | return false
-  unless !children.any (fun c => containsVersionedNode c.raw) do return false
+  let some children := selectedGeometryChildren children active | return false
   let content := children.filter (fun c => c.raw[1].getId != `PUNCT)
   let some tail := content.back? | return false
   unless syntaxSameOccurrence tail ⟨child⟩ &&
@@ -454,13 +470,16 @@ meaning. Only the actual direct lexical marker in a unique qualifying
 adjunction or an explicit direct nominal-modifier geometry can use this coverage. Competing, detached or nested markers
 remain unresolved; a content word never acquires a semantic binding here. -/
 private def directAttachmentMarker (owner child : Syntax)
-    (expected : Name) (host : Syntax := .missing) : Bool := Id.run do
+    (expected : Name) (host : Syntax := .missing)
+    (active : Option (Syntax → Option Bool) := none) : Bool := Id.run do
   let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$_:articleNodeWindow]?
       $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) :=
     (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
   let `(articleIndentedLine| | $pos:ident $_:str . $role:ident) :=
     (⟨child⟩ : TSyntax `articleIndentedLine) | return false
   unless [`PART,`ADP].contains pos.getId && role.getId == expected do return false
+  let some children := if active.isSome && tag.getId == `ADP && expected == `case then
+    selectedGeometryChildren children active else some children | return false
   let markedCases := children.filter fun c =>
     match c with
     | `(articleIndentedLine| | $p:ident $_:str . $r:ident) =>
@@ -503,7 +522,8 @@ private def directAttachmentMarker (owner child : Syntax)
       | `ADJ => [`ADJ]
       | _ => []
     let heads := children.filter fun c =>
-      allowed.contains c.raw[1].getId && !directConjunct c && !containsVersionedNode c.raw
+      allowed.contains c.raw[1].getId && !directConjunct c &&
+        (!containsVersionedNode c.raw || (tag.getId == `ADP && expected == `case && active.isSome))
     if heads.size == 1 then return true
     -- Actual nominal adjunction may enclose a prefix of shared modifiers,
     -- one unmarked nominal coordination and its final case suffix. The
@@ -592,8 +612,9 @@ def directClausalNominalSuffix (host owner child : Syntax) : Bool := Id.run do
     syntaxSameOccurrence ⟨host⟩ ⟨owner⟩ hostChildren.toList children.toList parts.toList).isSome
 
 /-- The original direct case-marker check is unchanged. -/
-def directCaseMarker (owner child : Syntax) : Bool :=
-  directAttachmentMarker owner child `case
+def directCaseMarker (owner child : Syntax)
+    (active : Option (Syntax → Option Bool) := none) : Bool :=
+  directAttachmentMarker owner child `case (active := active)
 
 /-- A circumposition's final case particle belongs to its actual unique
 nominal complement. The overt adposition supplies the relation; the suffix

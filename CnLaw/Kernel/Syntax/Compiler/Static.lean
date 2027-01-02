@@ -33,29 +33,14 @@ private def position (s : StrLit) : Result Pos := do
   let some p := LawSource.ArticlePosition.parse? s.getString | bad s "invalid structural address"
   return p
 
-private def ord (d : Domain) (s : Term) : Result Nat := do
-  if s.raw.isIdent then
-    let some i := d.ordinal s.raw.getId | bad s "unregistered edition"
-    if i >= d.size then bad s "out of domain"
-    return i
-  unless s.raw.isOfKind `Lean.Parser.Term.dotIdent && s.raw[1].isIdent do
-    bad s "expected registered edition"
-  let some n := d.ordinal s.raw[1].getId | bad s "unknown edition"
-  unless n < d.size do bad s "out of domain"
-  return n
+private def ord (d : Domain) (s : Term) : Result Nat :=
+  SourceWindow.ord d.size d.ordinal s
 
-private def bounds (d : Domain) (first last : Option Term) : Result Interval := do
-  let a := (← first.mapM (ord d)).getD 0
-  let b := (← last.mapM (ord d)).getD (d.size - 1)
-  unless a ≤ b && b < d.size do throw "invalid source window"
-  return ⟨a,b⟩
+private def bounds (d : Domain) (first last : Option Term) : Result Interval :=
+  SourceWindow.bounds d.size d.ordinal first last
 
-private def nodeWindow (d : Domain) (w : TSyntax `articleNodeWindow) : Result Interval := do
-  match w with
-  | `(articleNodeWindow| retained_from $lo:term through $hi:term) => bounds d (some lo) (some hi)
-  | `(articleNodeWindow| retained_from $lo:term) => bounds d (some lo) none
-  | `(articleNodeWindow| through $hi:term) => bounds d none (some hi)
-  | _ => bad w "invalid node window"
+private def nodeWindow (d : Domain) (w : TSyntax `articleNodeWindow) : Result Interval :=
+  SourceWindow.nodeWindow d.size d.ordinal w
 
 /-- A closed request for an actual registered time range. An absent last
 ordinal means the registered contiguous suffix, not an invented future date. -/
@@ -929,14 +914,7 @@ private def lowerItem (domain : Domain) (articleScope : Interval) (root : Option
       pure [(articleScope,printed)]
     | none, some values => pure values
     | _, _ => bad s "expected exactly one source numbering declaration"
-  let scopeNode := s[pos + (if review then 2 else 1)]
-  let (scope, inserted) ← match (scopeNode.getArgs[0]?.map (fun w => (⟨w⟩ : TSyntax `articleEditionScope))) with
-    | none => pure (articleScope, false)
-    | some w =>
-      match w with
-      | `(articleEditionScope| inserted_from $lo:term $[through $hi:term]?) => pure (← period domain lo hi, true)
-      | `(articleEditionScope| retained_from $lo:term $[through $hi:term]?) => pure (← period domain lo hi, false)
-      | _ => bad w "invalid sentence window"
+  let (scope, inserted) ← SourceWindow.itemScope domain.size domain.ordinal articleScope s
   let addresses ← paths domain scope number s[pos]
   let mut fields : Fields := {}
   let mut conclusion : Option String := none
