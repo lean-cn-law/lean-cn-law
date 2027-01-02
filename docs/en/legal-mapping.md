@@ -68111,7 +68111,7 @@ External official statute: *Administrative Measures for Construction Quality Ret
 
 ## Negotiable Instruments Law Bill Limitation Periods and Enrichment Restitution (`CnLaw/Semantics/CivilCommercial/Bills/BillLimitationPeriods.lean`)
 
-External official source: Negotiable Instruments Law of the PRC (2004) (Presidential Order No. 22, effective 2004-08-28, verified against Jufa current effective text, not yet in repository `corpus/`; Arts. 17-18 quoted verbatim). Positive rule verification (18 public theorems); adds no `SEMANTIC_FAULTS` or amendment proposals.
+The 2004 revision of the Negotiable Instruments Law took effect on 28 August 2004. Arts. 17 and 18 appear in `corpus/national/cn_03_009/articles/`. The [26 day-count theorems](mapping/civil-commercial/bill-days-restitution.md) distinguish the selected period from the respondent. Expiry against a prior party leaves loss against the drawer or acceptor open.
 
 | Statutory provision / verification purpose | Model symbols | Theorems |
 |---|---|---|
@@ -68119,6 +68119,7 @@ External official source: Negotiable Instruments Law of the PRC (2004) (Presiden
 | Art. 17: start-day exclusion, next-day start, expiry-day validity, post-expiry extinction, and `Option Nat` missing-date handling | `BillLimitationInput`, `BillLimitationStatus`, `evalBillLimitation` | `art17_missing_start_returns_none`, `art17_missing_exercise_returns_none`, `art17_start_day_excluded`, `art17_next_day_timely`, `art17_expiry_day_timely`, `art17_after_expiry_extinguished`, `art17_period_partition` |
 | Art. 18: face-amount payment conservation, enrichment restitution on expiry/defective particulars, and active/paid/target exclusions | `RestitutionClaimInput`, `RestitutionOutcome`, `unpaidBillAmountFen`, `evalRestitutionClaim` | `art18_payment_conservation`, `art18_missing_face_returns_none`, `art18_active_bill_right_no_restitution`, `art18_expired_right_triggers_restitution`, `art18_defective_record_triggers_restitution`, `art18_fully_paid_no_restitution`, `art18_non_drawer_acceptor_no_restitution` |
 | Arts. 17-18: concrete `decide` examples covering limitation boundaries and Art. 18 handover | `evalBillLimitation`, `evalBillLifecycle` | `art17_five_categories_concrete`, `art18_restitution_concrete` |
+| Arts. 17, 18, 40 and 73 of the statute and Art. 17 of the judicial interpretation on bill disputes | `legacyLifecycleModel` | `art18_target_sources` |
 
 **Scope boundaries:** Not modeled: negotiable instrument signature formal requirements, underlying commercial transactions, limitation suspension/interruption, or exact calendar month/leap-year day counts. Non-overlapping and complementary to `LostBillNotice.lean` and `CivilTimeLimits.lean`.
 

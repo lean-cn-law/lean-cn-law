@@ -66106,7 +66106,7 @@ lake env lean CnLaw/Semantics/Procedural/RuralLandArbitration/InterimRelief.lean
 
 ## 《票据法》票据权利时效与利益返还请求权（`CnLaw/Semantics/CivilCommercial/Bills/BillLimitationPeriods.lean`）
 
-外部官本依据：《中华人民共和国票据法（2004）》（中华人民共和国主席令第 22 号，2004-08-28 施行，经聚法现行有效版本核对，暂未收录于仓库 `corpus/`；第十七条至第十八条正式原文逐字引用）。本专题为现行规则正面实现核验（18 条公开定理），不新增 `SEMANTIC_FAULTS` 或修法草案。
+《中华人民共和国票据法》2004 年 8 月 28 日修正施行。仓库已收录第 17、18 条（`corpus/national/cn_03_009/articles/`）。[日数近似的 26 条定理](mapping/civil-commercial/bill-days-restitution.md)分别核对期间和被请求人。对前手的追索、再追索期限无法证明对出票人或承兑人失权。
 
 | 法定条款项 / 核验目的 | 建模符号 | 证明定理 |
 |---|---|---|
@@ -66114,6 +66114,7 @@ lake env lean CnLaw/Semantics/Procedural/RuralLandArbitration/InterimRelief.lean
 | 第 17 条：起算日排除、次日起算、届满当日有效、届满次日消灭及 `Option Nat` 缺失保留 | `BillLimitationInput`, `BillLimitationStatus`, `evalBillLimitation` | `art17_missing_start_returns_none`, `art17_missing_exercise_returns_none`, `art17_start_day_excluded`, `art17_next_day_timely`, `art17_expiry_day_timely`, `art17_after_expiry_extinguished`, `art17_period_partition` |
 | 第 18 条：票面金额支付守恒、丧失票据权利衔接利益返还请求权及主体/余额排除 | `RestitutionClaimInput`, `RestitutionOutcome`, `unpaidBillAmountFen`, `evalRestitutionClaim` | `art18_payment_conservation`, `art18_missing_face_returns_none`, `art18_active_bill_right_no_restitution`, `art18_expired_right_triggers_restitution`, `art18_defective_record_triggers_restitution`, `art18_fully_paid_no_restitution`, `art18_non_drawer_acceptor_no_restitution` |
 | 第 17–18 条：五档时效与利益返还联动具体算例 | `evalBillLimitation`, `evalBillLifecycle` | `art17_five_categories_concrete`, `art18_restitution_concrete` |
+| 票据法第 17、18、40、73 条和票据纠纷司法解释第 17 条的法源定位 | `legacyLifecycleModel` | `art18_target_sources` |
 
 **建模边界：**本模块不建模票据签章形式要件与基础交易关系，亦不建模时效中止、中断与跨月跨年具体公历日数换算。与既有 `LostBillNotice.lean` 及 `CivilTimeLimits.lean` 条文不重叠、分工互补。
 
