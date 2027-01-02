@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_015",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.Assembly.NonPermissionGrounds",
+    "theorem": "CnLaw.Semantics.Constitutional.Assembly.NonPermissionGrounds.art12_non_permission_grounds_iff"
+  }
+]
