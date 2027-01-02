@@ -4,6 +4,7 @@ import CnLaw.Kernel.TimePeriod
 import CnLaw.Kernel.Interpretation
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitutional.EthnicRegionalAutonomy.AutonomyFoundations
+import CnLaw.Kernel.LegalModel.Builders
 
 /-!
 # 《中华人民共和国民族区域自治法》第六、七章：上级国家机关职责、企业隶属同意门禁与附则
@@ -892,5 +893,505 @@ theorem art74_historical_date_complete (q : Ymd) :
         .determined ((Ymd.mk 1984 10 1).le q, (Ymd.mk 2001 2 28).le q)) := by
   refine ⟨fun h => by simp [art74HistoricalEnactmentVsAmendmentDate, h],
     fun h => by simp [art74HistoricalEnactmentVsAmendmentDate, h]⟩
+
+
+/-! ## 逐条机器核验投影（第54–74条） -/
+
+@[legal_model, legal_non_action] inductive SuperiorOrgansNormClause where
+  | art54p1Clause
+  | art55p1Clause
+  | art55p2Clause
+  | art55p3Clause
+  | art56p1Clause
+  | art56p2Clause
+  | art56p3Clause
+  | art57p1r0Clause
+  | art57p1r1Clause
+  | art57p2Clause
+  | art58p1Clause
+  | art58p2Clause
+  | art59p1Clause
+  | art59p2Clause
+  | art60p1Clause
+  | art61p1Clause
+  | art62p1Sent1
+  | art62p1Sent2
+  | art63p1Clause
+  | art64p1Clause
+  | art65p1Clause
+  | art65p2Clause
+  | art66p1Clause
+  | art66p2Clause
+  | art66p3Clause
+  | art67p1Clause
+  | art67p2Clause
+  | art68p1Clause
+  | art69p1Clause
+  | art70p1Clause
+  | art71p1Clause
+  | art71p2Clause
+  | art71p3Clause
+  | art71p4Clause
+  | art72p1Clause
+  | art73p1Clause
+  | art73p2Clause
+  | art74p1Clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def art54p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 54) "1"
+    "上级国家机关有关民族自治地方的决议、决定、命令和指示，应当适合民族自治地方的实际情况。").literalModel
+    "核验第54条第1款规范条款。" "仅核对第54条第1款。" [.art54p1Clause]
+
+@[legal_model] def art54p1NormMapping : LegalModel.EnumerationMapping art54p1NormModel :=
+  art54p1NormModel.mapSingleExplicit "上级国家机关有关民族自治地方的决议、决定、命令和指示，应当适合民族自治地方的实际情况" [.art54p1Clause]
+
+@[norm_projection] def art54p1NormProjection : LegalModel.EnumerationProjection art54p1NormModel :=
+  art54p1NormMapping.statement .duty "上级国家机关"
+    (decode := art54p1NormMapping.decodeExact "有关民族自治地方的决议、决定、命令和指示应当适合民族自治地方的实际情况" "上级国家机关有关民族自治地方的决议、决定、命令和指示，应当适合民族自治地方的实际情况")
+
+@[legal_model] def art55p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 55) "1"
+    "上级国家机关应当帮助、指导民族自治地方经济发展战略的研究、制定和实施，从财政、金融、物资、技术和人才等方面，帮助各民族自治地方加速发展经济、教育、科学技术、文化、卫生、体育等事业。").literalModel
+    "核验第55条第1款规范条款。" "仅核对第55条第1款。" [.art55p1Clause]
+
+@[legal_model] def art55p1NormMapping : LegalModel.EnumerationMapping art55p1NormModel :=
+  art55p1NormModel.mapSingleExplicit "上级国家机关应当帮助、指导民族自治地方经济发展战略的研究、制定和实施，从财政、金融、物资、技术和人才等方面，帮助各民族自治地方加速发展经济、教育、科学技术、文化、卫生、体育等事业" [.art55p1Clause]
+
+@[norm_projection] def art55p1NormProjection : LegalModel.EnumerationProjection art55p1NormModel :=
+  art55p1NormMapping.statement .duty "上级国家机关"
+    (decode := art55p1NormMapping.decodeExact "帮助、指导民族自治地方经济发展战略的研究、制定和实施，从财政、金融、物资、技术和人才等方面帮助各民族自治地方加速发展经济、教育、科学技术、文化、卫生、体育等事业" "上级国家机关应当帮助、指导民族自治地方经济发展战略的研究、制定和实施，从财政、金融、物资、技术和人才等方面，帮助各民族自治地方加速发展经济、教育、科学技术、文化、卫生、体育等事业")
+
+@[legal_model] def art55p2NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 55) "2"
+    "国家制定优惠政策，引导和鼓励国内外资金投向民族自治地方。").literalModel
+    "核验第55条第2款规范条款。" "仅核对第55条第2款。" [.art55p2Clause]
+
+@[legal_model] def art55p2NormMapping : LegalModel.EnumerationMapping art55p2NormModel :=
+  art55p2NormModel.mapSingleExplicit "国家制定优惠政策，引导和鼓励国内外资金投向民族自治地方" [.art55p2Clause]
+
+@[norm_projection] def art55p2NormProjection : LegalModel.EnumerationProjection art55p2NormModel :=
+  art55p2NormMapping.statement .duty "国家"
+    (decode := art55p2NormMapping.decodeExact "制定优惠政策，引导和鼓励国内外资金投向民族自治地方" "国家制定优惠政策，引导和鼓励国内外资金投向民族自治地方")
+
+@[legal_model] def art55p3NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 55) "3"
+    "上级国家机关在制定国民经济和社会发展计划的时候，应当照顾民族自治地方的特点和需要。").literalModel
+    "核验第55条第3款规范条款。" "仅核对第55条第3款。" [.art55p3Clause]
+
+@[legal_model] def art55p3NormMapping : LegalModel.EnumerationMapping art55p3NormModel :=
+  art55p3NormModel.mapSingleExplicit "上级国家机关在制定国民经济和社会发展计划的时候，应当照顾民族自治地方的特点和需要" [.art55p3Clause]
+
+@[norm_projection] def art55p3NormProjection : LegalModel.EnumerationProjection art55p3NormModel :=
+  art55p3NormMapping.statement .duty "上级国家机关"
+    (decode := art55p3NormMapping.decodeExact "在制定国民经济和社会发展计划的时候，应当照顾民族自治地方的特点和需要" "上级国家机关在制定国民经济和社会发展计划的时候，应当照顾民族自治地方的特点和需要")
+    (prerequisites := ["在制定国民经济和社会发展计划的时候"])
+
+@[legal_model] def art56p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 56) "1"
+    "国家根据统一规划和市场需求，优先在民族自治地方合理安排资源开发项目和基础设施建设项目。国家在重大基础设施投资项目中适当增加投资比重和政策性银行贷款比重。").literalModel
+    "核验第56条第1款规范条款。" "仅核对第56条第1款。" [.art56p1Clause]
+
+@[legal_model] def art56p1NormMapping : LegalModel.EnumerationMapping art56p1NormModel :=
+  art56p1NormModel.mapSingleExplicit "国家根据统一规划和市场需求，优先在民族自治地方合理安排资源开发项目和基础设施建设项目。国家在重大基础设施投资项目中适当增加投资比重和政策性银行贷款比重" [.art56p1Clause]
+
+@[norm_projection] def art56p1NormProjection : LegalModel.EnumerationProjection art56p1NormModel :=
+  art56p1NormMapping.statement .duty "国家"
+    (decode := art56p1NormMapping.decodeExact "优先在民族自治地方合理安排资源开发项目和基础设施建设项目；在重大基础设施投资项目中适当增加投资比重和政策性银行贷款比重" "国家根据统一规划和市场需求，优先在民族自治地方合理安排资源开发项目和基础设施建设项目。国家在重大基础设施投资项目中适当增加投资比重和政策性银行贷款比重")
+    (prerequisites := ["根据统一规划和市场需求"])
+
+@[legal_model] def art56p2NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 56) "2"
+    "国家在民族自治地方安排基础设施建设，需要民族自治地方配套资金的，根据不同情况给予减少或者免除配套资金的照顾。").literalModel
+    "核验第56条第2款规范条款。" "仅核对第56条第2款。" [.art56p2Clause]
+
+@[legal_model] def art56p2NormMapping : LegalModel.EnumerationMapping art56p2NormModel :=
+  art56p2NormModel.mapSingleExplicit "国家在民族自治地方安排基础设施建设，需要民族自治地方配套资金的，根据不同情况给予减少或者免除配套资金的照顾" [.art56p2Clause]
+
+@[norm_projection] def art56p2NormProjection : LegalModel.EnumerationProjection art56p2NormModel :=
+  art56p2NormMapping.statement .duty "国家"
+    (decode := art56p2NormMapping.decodeExact "根据不同情况给予减少或者免除配套资金的照顾" "国家在民族自治地方安排基础设施建设，需要民族自治地方配套资金的，根据不同情况给予减少或者免除配套资金的照顾")
+    (prerequisites := ["在民族自治地方安排基础设施建设，需要民族自治地方配套资金的"])
+
+@[legal_model] def art56p3NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 56) "3"
+    "国家帮助民族自治地方加快实用科技开发和成果转化，大力推广实用技术和有条件发展的高新技术，积极引导科技人才向民族自治地方合理流动。国家向民族自治地方提供转移建设项目的时候，根据当地的条件，提供先进、适用的设备和工艺。").literalModel
+    "核验第56条第3款规范条款。" "仅核对第56条第3款。" [.art56p3Clause]
+
+@[legal_model] def art56p3NormMapping : LegalModel.EnumerationMapping art56p3NormModel :=
+  art56p3NormModel.mapSingleExplicit "国家帮助民族自治地方加快实用科技开发和成果转化，大力推广实用技术和有条件发展的高新技术，积极引导科技人才向民族自治地方合理流动。国家向民族自治地方提供转移建设项目的时候，根据当地的条件，提供先进、适用的设备和工艺" [.art56p3Clause]
+
+@[norm_projection] def art56p3NormProjection : LegalModel.EnumerationProjection art56p3NormModel :=
+  art56p3NormMapping.statement .duty "国家"
+    (decode := art56p3NormMapping.decodeExact "帮助民族自治地方加快实用科技开发和成果转化，大力推广实用技术和有条件发展的高新技术，积极引导科技人才向民族自治地方合理流动；向民族自治地方提供转移建设项目的时候，根据当地的条件，提供先进、适用的设备和工艺" "国家帮助民族自治地方加快实用科技开发和成果转化，大力推广实用技术和有条件发展的高新技术，积极引导科技人才向民族自治地方合理流动。国家向民族自治地方提供转移建设项目的时候，根据当地的条件，提供先进、适用的设备和工艺")
+
+@[legal_model] def art57p1r0NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 57) "1"
+    "国家根据民族自治地方的经济发展特点和需要，综合运用货币市场和资本市场，加大对民族自治地方的金融扶持力度。").literalModel
+    "核验第57条第1款规范条款。" "仅核对第57条第1款。" [.art57p1r0Clause]
+
+@[legal_model] def art57p1r0NormMapping : LegalModel.EnumerationMapping art57p1r0NormModel :=
+  art57p1r0NormModel.mapSingleExplicit "国家根据民族自治地方的经济发展特点和需要，综合运用货币市场和资本市场，加大对民族自治地方的金融扶持力度" [.art57p1r0Clause]
+
+@[norm_projection] def art57p1r0NormProjection : LegalModel.EnumerationProjection art57p1r0NormModel :=
+  art57p1r0NormMapping.statement .duty "国家"
+    (decode := art57p1r0NormMapping.decodeExact "综合运用货币市场和资本市场，加大对民族自治地方的金融扶持力度" "国家根据民族自治地方的经济发展特点和需要，综合运用货币市场和资本市场，加大对民族自治地方的金融扶持力度")
+    (prerequisites := ["根据民族自治地方的经济发展特点和需要"])
+
+@[legal_model] def art57p1r1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 57) "1"
+    "金融机构对民族自治地方的固定资产投资项目和符合国家产业政策的企业，在开发资源、发展多种经济方面的合理资金需求，应当给予重点扶持。").literalModel
+    "核验第57条第1款规范条款。" "仅核对第57条第1款。" [.art57p1r1Clause]
+
+@[legal_model] def art57p1r1NormMapping : LegalModel.EnumerationMapping art57p1r1NormModel :=
+  art57p1r1NormModel.mapSingleExplicit "金融机构对民族自治地方的固定资产投资项目和符合国家产业政策的企业，在开发资源、发展多种经济方面的合理资金需求，应当给予重点扶持" [.art57p1r1Clause]
+
+@[norm_projection] def art57p1r1NormProjection : LegalModel.EnumerationProjection art57p1r1NormModel :=
+  art57p1r1NormMapping.statement .duty "金融机构"
+    (decode := art57p1r1NormMapping.decodeExact "对民族自治地方的固定资产投资项目和符合国家产业政策的企业，在开发资源、发展多种经济方面的合理资金需求，应当给予重点扶持" "金融机构对民族自治地方的固定资产投资项目和符合国家产业政策的企业，在开发资源、发展多种经济方面的合理资金需求，应当给予重点扶持")
+
+@[legal_model] def art57p2NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 57) "2"
+    "国家鼓励商业银行加大对民族自治地方的信贷投入，积极支持当地企业的合理资金需求。").literalModel
+    "核验第57条第2款规范条款。" "仅核对第57条第2款。" [.art57p2Clause]
+
+@[legal_model] def art57p2NormMapping : LegalModel.EnumerationMapping art57p2NormModel :=
+  art57p2NormModel.mapSingleExplicit "国家鼓励商业银行加大对民族自治地方的信贷投入，积极支持当地企业的合理资金需求" [.art57p2Clause]
+
+@[norm_projection] def art57p2NormProjection : LegalModel.EnumerationProjection art57p2NormModel :=
+  art57p2NormMapping.statement .duty "国家"
+    (decode := art57p2NormMapping.decodeExact "鼓励商业银行加大对民族自治地方的信贷投入，积极支持当地企业的合理资金需求" "国家鼓励商业银行加大对民族自治地方的信贷投入，积极支持当地企业的合理资金需求")
+
+@[legal_model] def art58p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 58) "1"
+    "上级国家机关从财政、金融、人才等方面帮助民族自治地方的企业进行技术创新，促进产业结构升级。").literalModel
+    "核验第58条第1款规范条款。" "仅核对第58条第1款。" [.art58p1Clause]
+
+@[legal_model] def art58p1NormMapping : LegalModel.EnumerationMapping art58p1NormModel :=
+  art58p1NormModel.mapSingleExplicit "上级国家机关从财政、金融、人才等方面帮助民族自治地方的企业进行技术创新，促进产业结构升级" [.art58p1Clause]
+
+@[norm_projection] def art58p1NormProjection : LegalModel.EnumerationProjection art58p1NormModel :=
+  art58p1NormMapping.statement .duty "上级国家机关"
+    (decode := art58p1NormMapping.decodeExact "从财政、金融、人才等方面帮助民族自治地方的企业进行技术创新，促进产业结构升级" "上级国家机关从财政、金融、人才等方面帮助民族自治地方的企业进行技术创新，促进产业结构升级")
+
+@[legal_model] def art58p2NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 58) "2"
+    "上级国家机关应当组织和鼓励民族自治地方的企业管理人员和技术人员到经济发达地区学习，同时引导和鼓励经济发达地区的企业管理人员和技术人员到民族自治地方的企业工作。").literalModel
+    "核验第58条第2款规范条款。" "仅核对第58条第2款。" [.art58p2Clause]
+
+@[legal_model] def art58p2NormMapping : LegalModel.EnumerationMapping art58p2NormModel :=
+  art58p2NormModel.mapSingleExplicit "上级国家机关应当组织和鼓励民族自治地方的企业管理人员和技术人员到经济发达地区学习，同时引导和鼓励经济发达地区的企业管理人员和技术人员到民族自治地方的企业工作" [.art58p2Clause]
+
+@[norm_projection] def art58p2NormProjection : LegalModel.EnumerationProjection art58p2NormModel :=
+  art58p2NormMapping.statement .duty "上级国家机关"
+    (decode := art58p2NormMapping.decodeExact "组织和鼓励民族自治地方的企业管理人员和技术人员到经济发达地区学习，同时引导和鼓励经济发达地区的企业管理人员和技术人员到民族自治地方的企业工作" "上级国家机关应当组织和鼓励民族自治地方的企业管理人员和技术人员到经济发达地区学习，同时引导和鼓励经济发达地区的企业管理人员和技术人员到民族自治地方的企业工作")
+
+@[legal_model] def art59p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 59) "1"
+    "国家设立各项专用资金，扶助民族自治地方发展经济文化建设事业。").literalModel
+    "核验第59条第1款规范条款。" "仅核对第59条第1款。" [.art59p1Clause]
+
+@[legal_model] def art59p1NormMapping : LegalModel.EnumerationMapping art59p1NormModel :=
+  art59p1NormModel.mapSingleExplicit "国家设立各项专用资金，扶助民族自治地方发展经济文化建设事业" [.art59p1Clause]
+
+@[norm_projection] def art59p1NormProjection : LegalModel.EnumerationProjection art59p1NormModel :=
+  art59p1NormMapping.statement .duty "国家"
+    (decode := art59p1NormMapping.decodeExact "设立各项专用资金，扶助民族自治地方发展经济文化建设事业" "国家设立各项专用资金，扶助民族自治地方发展经济文化建设事业")
+
+@[legal_model] def art59p2NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 59) "2"
+    "国家设立的各项专用资金和临时性的民族补助专款，任何部门不得扣减、截留、挪用，不得用以顶替民族自治地方的正常的预算收入。").literalModel
+    "核验第59条第2款规范条款。" "仅核对第59条第2款。" [.art59p2Clause]
+
+@[legal_model] def art59p2NormMapping : LegalModel.EnumerationMapping art59p2NormModel :=
+  art59p2NormModel.mapSingleExplicit "国家设立的各项专用资金和临时性的民族补助专款，任何部门不得扣减、截留、挪用，不得用以顶替民族自治地方的正常的预算收入" [.art59p2Clause]
+
+@[norm_projection] def art59p2NormProjection : LegalModel.EnumerationProjection art59p2NormModel :=
+  art59p2NormMapping.statement .prohibition "任何部门"
+    (decode := art59p2NormMapping.decodeExact "不得扣减、截留、挪用国家设立的各项专用资金和临时性的民族补助专款，不得用以顶替民族自治地方的正常的预算收入" "国家设立的各项专用资金和临时性的民族补助专款，任何部门不得扣减、截留、挪用，不得用以顶替民族自治地方的正常的预算收入")
+
+@[legal_model] def art60p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 60) "1"
+    "上级国家机关根据国家的民族贸易政策和民族自治地方的需要，对民族自治地方的商业、供销和医药企业，从投资、金融、税收等方面给予扶持。").literalModel
+    "核验第60条第1款规范条款。" "仅核对第60条第1款。" [.art60p1Clause]
+
+@[legal_model] def art60p1NormMapping : LegalModel.EnumerationMapping art60p1NormModel :=
+  art60p1NormModel.mapSingleExplicit "上级国家机关根据国家的民族贸易政策和民族自治地方的需要，对民族自治地方的商业、供销和医药企业，从投资、金融、税收等方面给予扶持" [.art60p1Clause]
+
+@[norm_projection] def art60p1NormProjection : LegalModel.EnumerationProjection art60p1NormModel :=
+  art60p1NormMapping.statement .duty "上级国家机关"
+    (decode := art60p1NormMapping.decodeExact "对民族自治地方的商业、供销和医药企业，从投资、金融、税收等方面给予扶持" "上级国家机关根据国家的民族贸易政策和民族自治地方的需要，对民族自治地方的商业、供销和医药企业，从投资、金融、税收等方面给予扶持")
+    (prerequisites := ["根据国家的民族贸易政策和民族自治地方的需要"])
+
+@[legal_model] def art61p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 61) "1"
+    "国家制定优惠政策，扶持民族自治地方发展对外经济贸易，扩大民族自治地方生产企业对外贸易经营自主权，鼓励发展地方优势产品出口，实行优惠的边境贸易政策。").literalModel
+    "核验第61条第1款规范条款。" "仅核对第61条第1款。" [.art61p1Clause]
+
+@[legal_model] def art61p1NormMapping : LegalModel.EnumerationMapping art61p1NormModel :=
+  art61p1NormModel.mapSingleExplicit "国家制定优惠政策，扶持民族自治地方发展对外经济贸易，扩大民族自治地方生产企业对外贸易经营自主权，鼓励发展地方优势产品出口，实行优惠的边境贸易政策" [.art61p1Clause]
+
+@[norm_projection] def art61p1NormProjection : LegalModel.EnumerationProjection art61p1NormModel :=
+  art61p1NormMapping.statement .duty "国家"
+    (decode := art61p1NormMapping.decodeExact "制定优惠政策，扶持民族自治地方发展对外经济贸易，扩大民族自治地方生产企业对外贸易经营自主权，鼓励发展地方优势产品出口，实行优惠的边境贸易政策" "国家制定优惠政策，扶持民族自治地方发展对外经济贸易，扩大民族自治地方生产企业对外贸易经营自主权，鼓励发展地方优势产品出口，实行优惠的边境贸易政策")
+
+/-- 第62条上游 `S009.i_111.quote` 仅摘录首句而遗漏次句（87/127 字），且 `what` 混入次句前半而略去目的分句，保留全文逐字映射而不强行投影。 -/
+@[legal_model] def art62p1VerbatimModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 62) "1"
+    "随着国民经济的发展和财政收入的增长，上级财政逐步加大对民族自治地方财政转移支付力度。通过一般性财政转移支付、专项财政转移支付、民族优惠政策财政转移支付以及国家确定的其他方式，增加对民族自治地方的资金投入，用于加快民族自治地方经济发展和社会进步，逐步缩小与发达地区的差距。").literalModel
+    "逐字映射第62条全文（上游 `S009.i_111` 引文截断次句且结构字段遗漏次句目的分句，保持诚实未投影）。"
+    "仅绑定第62条第1款全文。" [.art62p1Sent1, .art62p1Sent2]
+
+@[legal_model] def art62p1VerbatimMapping : LegalModel.EnumerationMapping art62p1VerbatimModel :=
+  art62p1VerbatimModel.mapAtoms
+    [("随着国民经济的发展和财政收入的增长，上级财政逐步加大对民族自治地方财政转移支付力度", .art62p1Sent1),
+     ("通过一般性财政转移支付、专项财政转移支付、民族优惠政策财政转移支付以及国家确定的其他方式，增加对民族自治地方的资金投入，用于加快民族自治地方经济发展和社会进步，逐步缩小与发达地区的差距", .art62p1Sent2)]
+
+@[legal_model] def art63p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 63) "1"
+    "上级国家机关在投资、金融、税收等方面扶持民族自治地方改善农业、牧业、林业等生产条件和水利、交通、能源、通信等基础设施；扶持民族自治地方合理利用本地资源发展地方工业、乡镇企业、中小企业以及少数民族特需商品和传统手工业品的生产。").literalModel
+    "核验第63条第1款规范条款。" "仅核对第63条第1款。" [.art63p1Clause]
+
+@[legal_model] def art63p1NormMapping : LegalModel.EnumerationMapping art63p1NormModel :=
+  art63p1NormModel.mapSingleExplicit "上级国家机关在投资、金融、税收等方面扶持民族自治地方改善农业、牧业、林业等生产条件和水利、交通、能源、通信等基础设施；扶持民族自治地方合理利用本地资源发展地方工业、乡镇企业、中小企业以及少数民族特需商品和传统手工业品的生产" [.art63p1Clause]
+
+@[norm_projection] def art63p1NormProjection : LegalModel.EnumerationProjection art63p1NormModel :=
+  art63p1NormMapping.statement .duty "上级国家机关"
+    (decode := art63p1NormMapping.decodeExact "在投资、金融、税收等方面扶持民族自治地方改善农业、牧业、林业等生产条件和水利、交通、能源、通信等基础设施；扶持民族自治地方合理利用本地资源发展地方工业、乡镇企业、中小企业以及少数民族特需商品和传统手工业品的生产" "上级国家机关在投资、金融、税收等方面扶持民族自治地方改善农业、牧业、林业等生产条件和水利、交通、能源、通信等基础设施；扶持民族自治地方合理利用本地资源发展地方工业、乡镇企业、中小企业以及少数民族特需商品和传统手工业品的生产")
+
+@[legal_model] def art64p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 64) "1"
+    "上级国家机关应当组织、支持和鼓励经济发达地区与民族自治地方开展经济、技术协作和多层次、多方面的对口支援，帮助和促进民族自治地方经济、教育、科学技术、文化、卫生、体育事业的发展。").literalModel
+    "核验第64条第1款规范条款。" "仅核对第64条第1款。" [.art64p1Clause]
+
+@[legal_model] def art64p1NormMapping : LegalModel.EnumerationMapping art64p1NormModel :=
+  art64p1NormModel.mapSingleExplicit "上级国家机关应当组织、支持和鼓励经济发达地区与民族自治地方开展经济、技术协作和多层次、多方面的对口支援，帮助和促进民族自治地方经济、教育、科学技术、文化、卫生、体育事业的发展" [.art64p1Clause]
+
+@[norm_projection] def art64p1NormProjection : LegalModel.EnumerationProjection art64p1NormModel :=
+  art64p1NormMapping.statement .duty "上级国家机关"
+    (decode := art64p1NormMapping.decodeExact "组织、支持和鼓励经济发达地区与民族自治地方开展经济、技术协作和多层次、多方面的对口支援，帮助和促进民族自治地方经济、教育、科学技术、文化、卫生、体育事业的发展" "上级国家机关应当组织、支持和鼓励经济发达地区与民族自治地方开展经济、技术协作和多层次、多方面的对口支援，帮助和促进民族自治地方经济、教育、科学技术、文化、卫生、体育事业的发展")
+
+@[legal_model] def art65p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 65) "1"
+    "国家在民族自治地方开发资源、进行建设的时候，应当照顾民族自治地方的利益，作出有利于民族自治地方经济建设的安排，照顾当地少数民族的生产和生活。国家采取措施，对输出自然资源的民族自治地方给予一定的利益补偿。").literalModel
+    "核验第65条第1款规范条款。" "仅核对第65条第1款。" [.art65p1Clause]
+
+@[legal_model] def art65p1NormMapping : LegalModel.EnumerationMapping art65p1NormModel :=
+  art65p1NormModel.mapSingleExplicit "国家在民族自治地方开发资源、进行建设的时候，应当照顾民族自治地方的利益，作出有利于民族自治地方经济建设的安排，照顾当地少数民族的生产和生活。国家采取措施，对输出自然资源的民族自治地方给予一定的利益补偿" [.art65p1Clause]
+
+@[norm_projection] def art65p1NormProjection : LegalModel.EnumerationProjection art65p1NormModel :=
+  art65p1NormMapping.statement .duty "国家"
+    (decode := art65p1NormMapping.decodeExact "在民族自治地方开发资源、进行建设的时候，应当照顾民族自治地方的利益，作出有利于民族自治地方经济建设的安排，照顾当地少数民族的生产和生活。国家采取措施，对输出自然资源的民族自治地方给予一定的利益补偿" "国家在民族自治地方开发资源、进行建设的时候，应当照顾民族自治地方的利益，作出有利于民族自治地方经济建设的安排，照顾当地少数民族的生产和生活。国家采取措施，对输出自然资源的民族自治地方给予一定的利益补偿")
+    (prerequisites := ["在民族自治地方开发资源、进行建设的时候"])
+
+@[legal_model] def art65p2NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 65) "2"
+    "国家引导和鼓励经济发达地区的企业按照互惠互利的原则，到民族自治地方投资，开展多种形式的经济合作。").literalModel
+    "核验第65条第2款规范条款。" "仅核对第65条第2款。" [.art65p2Clause]
+
+@[legal_model] def art65p2NormMapping : LegalModel.EnumerationMapping art65p2NormModel :=
+  art65p2NormModel.mapSingleExplicit "国家引导和鼓励经济发达地区的企业按照互惠互利的原则，到民族自治地方投资，开展多种形式的经济合作" [.art65p2Clause]
+
+@[norm_projection] def art65p2NormProjection : LegalModel.EnumerationProjection art65p2NormModel :=
+  art65p2NormMapping.statement .duty "国家"
+    (decode := art65p2NormMapping.decodeExact "引导和鼓励经济发达地区的企业按照互惠互利的原则，到民族自治地方投资，开展多种形式的经济合作" "国家引导和鼓励经济发达地区的企业按照互惠互利的原则，到民族自治地方投资，开展多种形式的经济合作")
+
+@[legal_model] def art66p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 66) "1"
+    "上级国家机关应当把民族自治地方的重大生态平衡、环境保护的综合治理工程项目纳入国民经济和社会发展计划，统一部署。").literalModel
+    "核验第66条第1款规范条款。" "仅核对第66条第1款。" [.art66p1Clause]
+
+@[legal_model] def art66p1NormMapping : LegalModel.EnumerationMapping art66p1NormModel :=
+  art66p1NormModel.mapSingleExplicit "上级国家机关应当把民族自治地方的重大生态平衡、环境保护的综合治理工程项目纳入国民经济和社会发展计划，统一部署" [.art66p1Clause]
+
+@[norm_projection] def art66p1NormProjection : LegalModel.EnumerationProjection art66p1NormModel :=
+  art66p1NormMapping.statement .duty "上级国家机关"
+    (decode := art66p1NormMapping.decodeExact "把民族自治地方的重大生态平衡、环境保护的综合治理工程项目纳入国民经济和社会发展计划，统一部署" "上级国家机关应当把民族自治地方的重大生态平衡、环境保护的综合治理工程项目纳入国民经济和社会发展计划，统一部署")
+
+@[legal_model] def art66p2NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 66) "2"
+    "民族自治地方为国家的生态平衡、环境保护作出贡献的，国家给予一定的利益补偿。").literalModel
+    "核验第66条第2款规范条款。" "仅核对第66条第2款。" [.art66p2Clause]
+
+@[legal_model] def art66p2NormMapping : LegalModel.EnumerationMapping art66p2NormModel :=
+  art66p2NormModel.mapSingleExplicit "民族自治地方为国家的生态平衡、环境保护作出贡献的，国家给予一定的利益补偿" [.art66p2Clause]
+
+@[norm_projection] def art66p2NormProjection : LegalModel.EnumerationProjection art66p2NormModel :=
+  art66p2NormMapping.statement .duty "国家"
+    (decode := art66p2NormMapping.decodeExact "给予一定的利益补偿" "民族自治地方为国家的生态平衡、环境保护作出贡献的，国家给予一定的利益补偿")
+    (prerequisites := ["民族自治地方为国家的生态平衡、环境保护作出贡献的"])
+
+@[legal_model] def art66p3NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 66) "3"
+    "任何组织和个人在民族自治地方开发资源、进行建设的时候，要采取有效措施，保护和改善当地的生活环境和生态环境，防治污染和其他公害。").literalModel
+    "核验第66条第3款规范条款。" "仅核对第66条第3款。" [.art66p3Clause]
+
+@[legal_model] def art66p3NormMapping : LegalModel.EnumerationMapping art66p3NormModel :=
+  art66p3NormModel.mapSingleExplicit "任何组织和个人在民族自治地方开发资源、进行建设的时候，要采取有效措施，保护和改善当地的生活环境和生态环境，防治污染和其他公害" [.art66p3Clause]
+
+@[norm_projection] def art66p3NormProjection : LegalModel.EnumerationProjection art66p3NormModel :=
+  art66p3NormMapping.statement .duty "任何组织和个人"
+    (decode := art66p3NormMapping.decodeExact "采取有效措施，保护和改善当地的生活环境和生态环境，防治污染和其他公害" "任何组织和个人在民族自治地方开发资源、进行建设的时候，要采取有效措施，保护和改善当地的生活环境和生态环境，防治污染和其他公害")
+    (prerequisites := ["在民族自治地方开发资源、进行建设的时候"])
+
+@[legal_model] def art67p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 67) "1"
+    "上级国家机关隶属的在民族自治地方的企业、事业单位依照国家规定招收人员时，优先招收当地少数民族人员。").literalModel
+    "核验第67条第1款规范条款。" "仅核对第67条第1款。" [.art67p1Clause]
+
+@[legal_model] def art67p1NormMapping : LegalModel.EnumerationMapping art67p1NormModel :=
+  art67p1NormModel.mapSingleExplicit "上级国家机关隶属的在民族自治地方的企业、事业单位依照国家规定招收人员时，优先招收当地少数民族人员" [.art67p1Clause]
+
+@[norm_projection] def art67p1NormProjection : LegalModel.EnumerationProjection art67p1NormModel :=
+  art67p1NormMapping.statement .duty "上级国家机关隶属的在民族自治地方的企业、事业单位"
+    (decode := art67p1NormMapping.decodeExact "优先招收当地少数民族人员" "上级国家机关隶属的在民族自治地方的企业、事业单位依照国家规定招收人员时，优先招收当地少数民族人员")
+    (prerequisites := ["依照国家规定招收人员时"])
+
+@[legal_model] def art67p2NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 67) "2"
+    "在民族自治地方的企业、事业单位，应当尊重当地自治机关的自治权，遵守当地自治条例、单行条例和地方性法规、规章，接受当地自治机关的监督。").literalModel
+    "核验第67条第2款规范条款。" "仅核对第67条第2款。" [.art67p2Clause]
+
+@[legal_model] def art67p2NormMapping : LegalModel.EnumerationMapping art67p2NormModel :=
+  art67p2NormModel.mapSingleExplicit "在民族自治地方的企业、事业单位，应当尊重当地自治机关的自治权，遵守当地自治条例、单行条例和地方性法规、规章，接受当地自治机关的监督" [.art67p2Clause]
+
+@[norm_projection] def art67p2NormProjection : LegalModel.EnumerationProjection art67p2NormModel :=
+  art67p2NormMapping.statement .duty "在民族自治地方的企业、事业单位"
+    (decode := art67p2NormMapping.decodeExact "尊重当地自治机关的自治权，遵守当地自治条例、单行条例和地方性法规、规章，接受当地自治机关的监督" "在民族自治地方的企业、事业单位，应当尊重当地自治机关的自治权，遵守当地自治条例、单行条例和地方性法规、规章，接受当地自治机关的监督")
+
+@[legal_model] def art68p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 68) "1"
+    "上级国家机关非经民族自治地方自治机关同意，不得改变民族自治地方所属企业的隶属关系。").literalModel
+    "核验第68条第1款规范条款。" "仅核对第68条第1款。" [.art68p1Clause]
+
+@[legal_model] def art68p1NormMapping : LegalModel.EnumerationMapping art68p1NormModel :=
+  art68p1NormModel.mapSingleExplicit "上级国家机关非经民族自治地方自治机关同意，不得改变民族自治地方所属企业的隶属关系" [.art68p1Clause]
+
+@[norm_projection] def art68p1NormProjection : LegalModel.EnumerationProjection art68p1NormModel :=
+  art68p1NormMapping.statement .prohibition "上级国家机关"
+    (decode := art68p1NormMapping.decodeExact "改变民族自治地方所属企业的隶属关系" "上级国家机关非经民族自治地方自治机关同意，不得改变民族自治地方所属企业的隶属关系")
+    (prerequisites := ["非经民族自治地方自治机关同意"])
+
+@[legal_model] def art69p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 69) "1"
+    "国家和上级人民政府应当从财政、金融、物资、技术、人才等方面加大对民族自治地方的贫困地区的扶持力度，帮助贫困人口尽快摆脱贫困状况，实现小康。").literalModel
+    "核验第69条第1款规范条款。" "仅核对第69条第1款。" [.art69p1Clause]
+
+@[legal_model] def art69p1NormMapping : LegalModel.EnumerationMapping art69p1NormModel :=
+  art69p1NormModel.mapSingleExplicit "国家和上级人民政府应当从财政、金融、物资、技术、人才等方面加大对民族自治地方的贫困地区的扶持力度，帮助贫困人口尽快摆脱贫困状况，实现小康" [.art69p1Clause]
+
+@[norm_projection] def art69p1NormProjection : LegalModel.EnumerationProjection art69p1NormModel :=
+  art69p1NormMapping.statement .duty "国家和上级人民政府"
+    (decode := art69p1NormMapping.decodeExact "从财政、金融、物资、技术、人才等方面加大对民族自治地方的贫困地区的扶持力度，帮助贫困人口尽快摆脱贫困状况，实现小康" "国家和上级人民政府应当从财政、金融、物资、技术、人才等方面加大对民族自治地方的贫困地区的扶持力度，帮助贫困人口尽快摆脱贫困状况，实现小康")
+
+@[legal_model] def art70p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 70) "1"
+    "上级国家机关帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人；根据民族自治地方的需要，采取多种形式调派适当数量的教师、医生、科学技术和经营管理人员，参加民族自治地方的工作，对他们的生活待遇给予适当照顾。").literalModel
+    "核验第70条第1款规范条款。" "仅核对第70条第1款。" [.art70p1Clause]
+
+@[legal_model] def art70p1NormMapping : LegalModel.EnumerationMapping art70p1NormModel :=
+  art70p1NormModel.mapSingleExplicit "上级国家机关帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人；根据民族自治地方的需要，采取多种形式调派适当数量的教师、医生、科学技术和经营管理人员，参加民族自治地方的工作，对他们的生活待遇给予适当照顾" [.art70p1Clause]
+
+@[norm_projection] def art70p1NormProjection : LegalModel.EnumerationProjection art70p1NormModel :=
+  art70p1NormMapping.statement .duty "上级国家机关"
+    (decode := art70p1NormMapping.decodeExact "帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人；根据民族自治地方的需要，采取多种形式调派适当数量的教师、医生、科学技术和经营管理人员，参加民族自治地方的工作，对他们的生活待遇给予适当照顾" "上级国家机关帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人；根据民族自治地方的需要，采取多种形式调派适当数量的教师、医生、科学技术和经营管理人员，参加民族自治地方的工作，对他们的生活待遇给予适当照顾")
+
+@[legal_model] def art71p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 71) "1"
+    "国家加大对民族自治地方的教育投入，并采取特殊措施，帮助民族自治地方加速普及九年义务教育和发展其他教育事业，提高各民族人民的科学文化水平。").literalModel
+    "核验第71条第1款规范条款。" "仅核对第71条第1款。" [.art71p1Clause]
+
+@[legal_model] def art71p1NormMapping : LegalModel.EnumerationMapping art71p1NormModel :=
+  art71p1NormModel.mapSingleExplicit "国家加大对民族自治地方的教育投入，并采取特殊措施，帮助民族自治地方加速普及九年义务教育和发展其他教育事业，提高各民族人民的科学文化水平" [.art71p1Clause]
+
+@[norm_projection] def art71p1NormProjection : LegalModel.EnumerationProjection art71p1NormModel :=
+  art71p1NormMapping.statement .duty "国家"
+    (decode := art71p1NormMapping.decodeExact "加大对民族自治地方的教育投入，并采取特殊措施，帮助民族自治地方加速普及九年义务教育和发展其他教育事业，提高各民族人民的科学文化水平" "国家加大对民族自治地方的教育投入，并采取特殊措施，帮助民族自治地方加速普及九年义务教育和发展其他教育事业，提高各民族人民的科学文化水平")
+
+@[legal_model] def art71p2NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 71) "2"
+    "国家举办民族高等学校，在高等学校举办民族班、民族预科，专门或者主要招收少数民族学生，并且可以采取定向招生、定向分配的办法。高等学校和中等专业学校招收新生的时候，对少数民族考生适当放宽录取标准和条件，对人口特少的少数民族考生给予特殊照顾。各级人民政府和学校应当采取多种措施帮助家庭经济困难的少数民族学生完成学业。").literalModel
+    "核验第71条第2款规范条款。" "仅核对第71条第2款。" [.art71p2Clause]
+
+@[legal_model] def art71p2NormMapping : LegalModel.EnumerationMapping art71p2NormModel :=
+  art71p2NormModel.mapSingleExplicit "国家举办民族高等学校，在高等学校举办民族班、民族预科，专门或者主要招收少数民族学生，并且可以采取定向招生、定向分配的办法。高等学校和中等专业学校招收新生的时候，对少数民族考生适当放宽录取标准和条件，对人口特少的少数民族考生给予特殊照顾。各级人民政府和学校应当采取多种措施帮助家庭经济困难的少数民族学生完成学业" [.art71p2Clause]
+
+@[norm_projection] def art71p2NormProjection : LegalModel.EnumerationProjection art71p2NormModel :=
+  art71p2NormMapping.statement .duty "国家"
+    (decode := art71p2NormMapping.decodeExact "举办民族高等学校，在高等学校举办民族班、民族预科，专门或者主要招收少数民族学生，并且可以采取定向招生、定向分配的办法。高等学校和中等专业学校招收新生的时候，对少数民族考生适当放宽录取标准和条件，对人口特少的少数民族考生给予特殊照顾。各级人民政府和学校应当采取多种措施帮助家庭经济困难的少数民族学生完成学业" "国家举办民族高等学校，在高等学校举办民族班、民族预科，专门或者主要招收少数民族学生，并且可以采取定向招生、定向分配的办法。高等学校和中等专业学校招收新生的时候，对少数民族考生适当放宽录取标准和条件，对人口特少的少数民族考生给予特殊照顾。各级人民政府和学校应当采取多种措施帮助家庭经济困难的少数民族学生完成学业")
+
+@[legal_model] def art71p3NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 71) "3"
+    "国家在发达地区举办民族中学或者在普通中学开设民族班，招收少数民族学生实施中等教育。").literalModel
+    "核验第71条第3款规范条款。" "仅核对第71条第3款。" [.art71p3Clause]
+
+@[legal_model] def art71p3NormMapping : LegalModel.EnumerationMapping art71p3NormModel :=
+  art71p3NormModel.mapSingleExplicit "国家在发达地区举办民族中学或者在普通中学开设民族班，招收少数民族学生实施中等教育" [.art71p3Clause]
+
+@[norm_projection] def art71p3NormProjection : LegalModel.EnumerationProjection art71p3NormModel :=
+  art71p3NormMapping.statement .duty "国家"
+    (decode := art71p3NormMapping.decodeExact "在发达地区举办民族中学或者在普通中学开设民族班，招收少数民族学生实施中等教育" "国家在发达地区举办民族中学或者在普通中学开设民族班，招收少数民族学生实施中等教育")
+
+@[legal_model] def art71p4NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 71) "4"
+    "国家帮助民族自治地方培养和培训各民族教师。国家组织和鼓励各民族教师和符合任职条件的各民族毕业生到民族自治地方从事教育教学工作，并给予他们相应的优惠待遇。").literalModel
+    "核验第71条第4款规范条款。" "仅核对第71条第4款。" [.art71p4Clause]
+
+@[legal_model] def art71p4NormMapping : LegalModel.EnumerationMapping art71p4NormModel :=
+  art71p4NormModel.mapSingleExplicit "国家帮助民族自治地方培养和培训各民族教师。国家组织和鼓励各民族教师和符合任职条件的各民族毕业生到民族自治地方从事教育教学工作，并给予他们相应的优惠待遇" [.art71p4Clause]
+
+@[norm_projection] def art71p4NormProjection : LegalModel.EnumerationProjection art71p4NormModel :=
+  art71p4NormMapping.statement .duty "国家"
+    (decode := art71p4NormMapping.decodeExact "帮助民族自治地方培养和培训各民族教师。国家组织和鼓励各民族教师和符合任职条件的各民族毕业生到民族自治地方从事教育教学工作，并给予他们相应的优惠待遇" "国家帮助民族自治地方培养和培训各民族教师。国家组织和鼓励各民族教师和符合任职条件的各民族毕业生到民族自治地方从事教育教学工作，并给予他们相应的优惠待遇")
+
+@[legal_model] def art72p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 72) "1"
+    "上级国家机关应当对各民族的干部和群众加强民族政策的教育，经常检查民族政策和有关法律的遵守和执行。").literalModel
+    "核验第72条第1款规范条款。" "仅核对第72条第1款。" [.art72p1Clause]
+
+@[legal_model] def art72p1NormMapping : LegalModel.EnumerationMapping art72p1NormModel :=
+  art72p1NormModel.mapSingleExplicit "上级国家机关应当对各民族的干部和群众加强民族政策的教育，经常检查民族政策和有关法律的遵守和执行" [.art72p1Clause]
+
+@[norm_projection] def art72p1NormProjection : LegalModel.EnumerationProjection art72p1NormModel :=
+  art72p1NormMapping.statement .duty "上级国家机关"
+    (decode := art72p1NormMapping.decodeExact "对各民族的干部和群众加强民族政策的教育，经常检查民族政策和有关法律的遵守和执行" "上级国家机关应当对各民族的干部和群众加强民族政策的教育，经常检查民族政策和有关法律的遵守和执行")
+
+@[legal_model] def art73p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 73) "1"
+    "国务院及其有关部门应当在职权范围内，为实施本法分别制定行政法规、规章、具体措施和办法。").literalModel
+    "核验第73条第1款规范条款。" "仅核对第73条第1款。" [.art73p1Clause]
+
+@[legal_model] def art73p1NormMapping : LegalModel.EnumerationMapping art73p1NormModel :=
+  art73p1NormModel.mapSingleExplicit "国务院及其有关部门应当在职权范围内，为实施本法分别制定行政法规、规章、具体措施和办法" [.art73p1Clause]
+
+@[norm_projection] def art73p1NormProjection : LegalModel.EnumerationProjection art73p1NormModel :=
+  art73p1NormMapping.statement .duty "国务院及其有关部门"
+    (decode := art73p1NormMapping.decodeExact "在职权范围内为实施本法分别制定行政法规、规章、具体措施和办法" "国务院及其有关部门应当在职权范围内，为实施本法分别制定行政法规、规章、具体措施和办法")
+    (territorialScope := some "职权范围内")
+
+@[legal_model] def art73p2NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 73) "2"
+    "自治区和辖有自治州、自治县的省、直辖市的人民代表大会及其常务委员会结合当地实际情况，制定实施本法的具体办法。").literalModel
+    "核验第73条第2款规范条款。" "仅核对第73条第2款。" [.art73p2Clause]
+
+@[legal_model] def art73p2NormMapping : LegalModel.EnumerationMapping art73p2NormModel :=
+  art73p2NormModel.mapSingleExplicit "自治区和辖有自治州、自治县的省、直辖市的人民代表大会及其常务委员会结合当地实际情况，制定实施本法的具体办法" [.art73p2Clause]
+
+@[norm_projection] def art73p2NormProjection : LegalModel.EnumerationProjection art73p2NormModel :=
+  art73p2NormMapping.statement .duty "自治区和辖有自治州、自治县的省、直辖市的人民代表大会及其常务委员会"
+    (decode := art73p2NormMapping.decodeExact "结合当地实际情况制定实施本法的具体办法" "自治区和辖有自治州、自治县的省、直辖市的人民代表大会及其常务委员会结合当地实际情况，制定实施本法的具体办法")
+
+@[legal_model] def art74p1NormModel : LegalModel (List SuperiorOrgansNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 74) "1"
+    "本法由全国人民代表大会通过，自1984年10月1日起施行。").literalModel
+    "核验第74条第1款规范条款。" "仅核对第74条第1款。" [.art74p1Clause]
+
+@[legal_model] def art74p1NormMapping : LegalModel.EnumerationMapping art74p1NormModel :=
+  art74p1NormModel.mapSingleExplicit "本法由全国人民代表大会通过，自1984年10月1日起施行" [.art74p1Clause]
+
+@[norm_projection] def art74p1NormProjection : LegalModel.EnumerationProjection art74p1NormModel :=
+  art74p1NormMapping.statement .effect "全国人民代表大会"
+    (decode := art74p1NormMapping.decodeExact "通过本法，本法自1984年10月1日起施行" "本法由全国人民代表大会通过，自1984年10月1日起施行")
+    (proceduralTiming := some "1984年10月1日")
 
 end CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy.AutonomySuperiorOrgans

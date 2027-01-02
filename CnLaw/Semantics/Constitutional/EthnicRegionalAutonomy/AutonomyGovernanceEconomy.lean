@@ -1,6 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
+import CnLaw.Kernel.LegalModel.Builders
 
 /-!
 # 《中华人民共和国民族区域自治法》第三章（上）：语言、人事、公安部队与经济财税自治权
@@ -570,5 +571,493 @@ theorem art35_banking_iff (i : LocalFinancialInstitution) (n l : FactStatus) :
 example : art24PublicSecurityForces.expected .established .established .established = .established := by decide
 example : art31ForeignAndBorderTrade.expected .openForeignTradePort .established .negated .established = .established := by decide
 example : art31ForeignAndBorderTrade.expected .borderTrade .established .negated .established = .negated := by decide
+
+
+/-! ## 逐条机器核验投影（第21–35条） -/
+
+@[legal_model, legal_non_action] inductive GovEconNormClause where
+  | art21p1r0Clause
+  | art21p1r1Clause
+  | art22p1Clause
+  | art22p2Clause
+  | art22p3Clause
+  | art23p1r0Clause
+  | art23p1r1Clause
+  | art24p1Clause
+  | art25p1Clause
+  | art26p1Clause
+  | art26p2Clause
+  | art27p1Clause
+  | art27p2r0Clause
+  | art27p2r1Clause
+  | art27p2r2Clause
+  | art28p1Clause
+  | art28p2Clause
+  | art29p1Clause
+  | art30p1Clause
+  | art31p1r0Clause
+  | art31p1r1Clause
+  | art31p2Clause
+  | art31p3Clause
+  | art32p1Clause
+  | art32p2r0Clause
+  | art32p2r1Clause
+  | art32p3Clause
+  | art32p4Clause
+  | art32p5Clause
+  | art33p1r0Clause
+  | art33p1r1Clause
+  | art33p1r2Clause
+  | art34p1r0Clause
+  | art34p1r1Clause
+  | art35p1Clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def art21p1r0NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 21) "1"
+    "民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字").literalModel
+    "核验第21条第1款规范条款。" "仅核对第21条第1款。" [.art21p1r0Clause]
+
+@[legal_model] def art21p1r0NormMapping : LegalModel.EnumerationMapping art21p1r0NormModel :=
+  art21p1r0NormModel.mapSingleExplicit "民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字" [.art21p1r0Clause]
+
+@[norm_projection] def art21p1r0NormProjection : LegalModel.EnumerationProjection art21p1r0NormModel :=
+  art21p1r0NormMapping.statement .permission "民族自治地方的自治机关"
+    (decode := art21p1r0NormMapping.decodeExact "在执行职务时，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字" "民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字")
+    (proceduralTiming := some "执行职务的时候")
+
+@[legal_model] def art21p1r1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 21) "1"
+    "同时使用几种通用的语言文字执行职务的，可以以实行区域自治的民族的语言文字为主。").literalModel
+    "核验第21条第1款规范条款。" "仅核对第21条第1款。" [.art21p1r1Clause]
+
+@[legal_model] def art21p1r1NormMapping : LegalModel.EnumerationMapping art21p1r1NormModel :=
+  art21p1r1NormModel.mapSingleExplicit "同时使用几种通用的语言文字执行职务的，可以以实行区域自治的民族的语言文字为主" [.art21p1r1Clause]
+
+@[norm_projection] def art21p1r1NormProjection : LegalModel.EnumerationProjection art21p1r1NormModel :=
+  art21p1r1NormMapping.statement .permission "民族自治地方的自治机关"
+    (decode := art21p1r1NormMapping.decodeExact "以实行区域自治的民族的语言文字为主" "同时使用几种通用的语言文字执行职务的，可以以实行区域自治的民族的语言文字为主")
+    (prerequisites := ["同时使用几种通用的语言文字执行职务"])
+
+@[legal_model] def art22p1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 22) "1"
+    "民族自治地方的自治机关根据社会主义建设的需要，采取各种措施从当地民族中大量培养各级干部、各种科学技术、经营管理等专业人才和技术工人，充分发挥他们的作用，并且注意在少数民族妇女中培养各级干部和各种专业技术人才。").literalModel
+    "核验第22条第1款规范条款。" "仅核对第22条第1款。" [.art22p1Clause]
+
+@[legal_model] def art22p1NormMapping : LegalModel.EnumerationMapping art22p1NormModel :=
+  art22p1NormModel.mapSingleExplicit "民族自治地方的自治机关根据社会主义建设的需要，采取各种措施从当地民族中大量培养各级干部、各种科学技术、经营管理等专业人才和技术工人，充分发挥他们的作用，并且注意在少数民族妇女中培养各级干部和各种专业技术人才" [.art22p1Clause]
+
+@[norm_projection] def art22p1NormProjection : LegalModel.EnumerationProjection art22p1NormModel :=
+  art22p1NormMapping.statement .duty "民族自治地方的自治机关"
+    (decode := art22p1NormMapping.decodeExact "采取各种措施从当地民族中大量培养各级干部、各种科学技术、经营管理等专业人才和技术工人，充分发挥他们的作用，并且注意在少数民族妇女中培养各级干部和各种专业技术人才" "民族自治地方的自治机关根据社会主义建设的需要，采取各种措施从当地民族中大量培养各级干部、各种科学技术、经营管理等专业人才和技术工人，充分发挥他们的作用，并且注意在少数民族妇女中培养各级干部和各种专业技术人才")
+    (prerequisites := ["根据社会主义建设的需要"])
+
+@[legal_model] def art22p2NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 22) "2"
+    "民族自治地方的自治机关录用工作人员的时候，对实行区域自治的民族和其他少数民族的人员应当给予适当的照顾。").literalModel
+    "核验第22条第2款规范条款。" "仅核对第22条第2款。" [.art22p2Clause]
+
+@[legal_model] def art22p2NormMapping : LegalModel.EnumerationMapping art22p2NormModel :=
+  art22p2NormModel.mapSingleExplicit "民族自治地方的自治机关录用工作人员的时候，对实行区域自治的民族和其他少数民族的人员应当给予适当的照顾" [.art22p2Clause]
+
+@[norm_projection] def art22p2NormProjection : LegalModel.EnumerationProjection art22p2NormModel :=
+  art22p2NormMapping.statement .duty "民族自治地方的自治机关"
+    (decode := art22p2NormMapping.decodeExact "录用工作人员时，对实行区域自治的民族和其他少数民族的人员应当给予适当的照顾" "民族自治地方的自治机关录用工作人员的时候，对实行区域自治的民族和其他少数民族的人员应当给予适当的照顾")
+    (prerequisites := ["录用工作人员的时候"])
+
+@[legal_model] def art22p3NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 22) "3"
+    "民族自治地方的自治机关可以采取特殊措施，优待、鼓励各种专业人员参加自治地方各项建设工作。").literalModel
+    "核验第22条第3款规范条款。" "仅核对第22条第3款。" [.art22p3Clause]
+
+@[legal_model] def art22p3NormMapping : LegalModel.EnumerationMapping art22p3NormModel :=
+  art22p3NormModel.mapSingleExplicit "民族自治地方的自治机关可以采取特殊措施，优待、鼓励各种专业人员参加自治地方各项建设工作" [.art22p3Clause]
+
+@[norm_projection] def art22p3NormProjection : LegalModel.EnumerationProjection art22p3NormModel :=
+  art22p3NormMapping.statement .permission "民族自治地方的自治机关"
+    (decode := art22p3NormMapping.decodeExact "采取特殊措施，优待、鼓励各种专业人员参加自治地方各项建设工作" "民族自治地方的自治机关可以采取特殊措施，优待、鼓励各种专业人员参加自治地方各项建设工作")
+
+@[legal_model] def art23p1r0NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 23) "1"
+    "民族自治地方的企业、事业单位依照国家规定招收人员时，优先招收少数民族人员").literalModel
+    "核验第23条第1款规范条款。" "仅核对第23条第1款。" [.art23p1r0Clause]
+
+@[legal_model] def art23p1r0NormMapping : LegalModel.EnumerationMapping art23p1r0NormModel :=
+  art23p1r0NormModel.mapSingleExplicit "民族自治地方的企业、事业单位依照国家规定招收人员时，优先招收少数民族人员" [.art23p1r0Clause]
+
+@[norm_projection] def art23p1r0NormProjection : LegalModel.EnumerationProjection art23p1r0NormModel :=
+  art23p1r0NormMapping.statement .duty "民族自治地方的企业、事业单位"
+    (decode := art23p1r0NormMapping.decodeExact "依照国家规定招收人员时，优先招收少数民族人员" "民族自治地方的企业、事业单位依照国家规定招收人员时，优先招收少数民族人员")
+    (prerequisites := ["依照国家规定招收人员时"])
+
+@[legal_model] def art23p1r1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 23) "1"
+    "并且可以从农村和牧区少数民族人口中招收。").literalModel
+    "核验第23条第1款规范条款。" "仅核对第23条第1款。" [.art23p1r1Clause]
+
+@[legal_model] def art23p1r1NormMapping : LegalModel.EnumerationMapping art23p1r1NormModel :=
+  art23p1r1NormModel.mapSingleExplicit "并且可以从农村和牧区少数民族人口中招收" [.art23p1r1Clause]
+
+@[norm_projection] def art23p1r1NormProjection : LegalModel.EnumerationProjection art23p1r1NormModel :=
+  art23p1r1NormMapping.statement .permission "民族自治地方的企业、事业单位"
+    (decode := art23p1r1NormMapping.decodeExact "从农村和牧区少数民族人口中招收人员" "并且可以从农村和牧区少数民族人口中招收")
+
+@[legal_model] def art24p1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 24) "1"
+    "民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。").literalModel
+    "核验第24条第1款规范条款。" "仅核对第24条第1款。" [.art24p1Clause]
+
+@[legal_model] def art24p1NormMapping : LegalModel.EnumerationMapping art24p1NormModel :=
+  art24p1NormModel.mapSingleExplicit "民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队" [.art24p1Clause]
+
+@[norm_projection] def art24p1NormProjection : LegalModel.EnumerationProjection art24p1NormModel :=
+  art24p1NormMapping.statement .permission "民族自治地方的自治机关"
+    (decode := art24p1NormMapping.decodeExact "组织本地方维护社会治安的公安部队" "民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队")
+    (prerequisites := ["依照国家的军事制度和当地的实际需要", "经国务院批准"])
+
+@[legal_model] def art25p1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 25) "1"
+    "民族自治地方的自治机关在国家计划的指导下，根据本地方的特点和需要，制定经济建设的方针、政策和计划，自主地安排和管理地方性的经济建设事业。").literalModel
+    "核验第25条第1款规范条款。" "仅核对第25条第1款。" [.art25p1Clause]
+
+@[legal_model] def art25p1NormMapping : LegalModel.EnumerationMapping art25p1NormModel :=
+  art25p1NormModel.mapSingleExplicit "民族自治地方的自治机关在国家计划的指导下，根据本地方的特点和需要，制定经济建设的方针、政策和计划，自主地安排和管理地方性的经济建设事业" [.art25p1Clause]
+
+@[norm_projection] def art25p1NormProjection : LegalModel.EnumerationProjection art25p1NormModel :=
+  art25p1NormMapping.statement .authority "民族自治地方的自治机关"
+    (decode := art25p1NormMapping.decodeExact "制定经济建设的方针、政策和计划，自主地安排和管理地方性的经济建设事业" "民族自治地方的自治机关在国家计划的指导下，根据本地方的特点和需要，制定经济建设的方针、政策和计划，自主地安排和管理地方性的经济建设事业")
+    (prerequisites := ["在国家计划的指导下", "根据本地方的特点和需要"])
+
+@[legal_model] def art26p1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 26) "1"
+    "民族自治地方的自治机关在坚持社会主义原则的前提下，根据法律规定和本地方经济发展的特点，合理调整生产关系和经济结构，努力发展社会主义市场经济。").literalModel
+    "核验第26条第1款规范条款。" "仅核对第26条第1款。" [.art26p1Clause]
+
+@[legal_model] def art26p1NormMapping : LegalModel.EnumerationMapping art26p1NormModel :=
+  art26p1NormModel.mapSingleExplicit "民族自治地方的自治机关在坚持社会主义原则的前提下，根据法律规定和本地方经济发展的特点，合理调整生产关系和经济结构，努力发展社会主义市场经济" [.art26p1Clause]
+
+@[norm_projection] def art26p1NormProjection : LegalModel.EnumerationProjection art26p1NormModel :=
+  art26p1NormMapping.statement .authority "民族自治地方的自治机关"
+    (decode := art26p1NormMapping.decodeExact "合理调整生产关系和经济结构，努力发展社会主义市场经济" "民族自治地方的自治机关在坚持社会主义原则的前提下，根据法律规定和本地方经济发展的特点，合理调整生产关系和经济结构，努力发展社会主义市场经济")
+    (prerequisites := ["在坚持社会主义原则的前提下", "根据法律规定和本地方经济发展的特点"])
+
+@[legal_model] def art26p2NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 26) "2"
+    "民族自治地方的自治机关坚持公有制为主体、多种所有制经济共同发展的基本经济制度，鼓励发展非公有制经济。").literalModel
+    "核验第26条第2款规范条款。" "仅核对第26条第2款。" [.art26p2Clause]
+
+@[legal_model] def art26p2NormMapping : LegalModel.EnumerationMapping art26p2NormModel :=
+  art26p2NormModel.mapSingleExplicit "民族自治地方的自治机关坚持公有制为主体、多种所有制经济共同发展的基本经济制度，鼓励发展非公有制经济" [.art26p2Clause]
+
+@[norm_projection] def art26p2NormProjection : LegalModel.EnumerationProjection art26p2NormModel :=
+  art26p2NormMapping.statement .duty "民族自治地方的自治机关"
+    (decode := art26p2NormMapping.decodeExact "坚持公有制为主体、多种所有制经济共同发展的基本经济制度，鼓励发展非公有制经济" "民族自治地方的自治机关坚持公有制为主体、多种所有制经济共同发展的基本经济制度，鼓励发展非公有制经济")
+
+@[legal_model] def art27p1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 27) "1"
+    "民族自治地方的自治机关根据法律规定，确定本地方内草场和森林的所有权和使用权。").literalModel
+    "核验第27条第1款规范条款。" "仅核对第27条第1款。" [.art27p1Clause]
+
+@[legal_model] def art27p1NormMapping : LegalModel.EnumerationMapping art27p1NormModel :=
+  art27p1NormModel.mapSingleExplicit "民族自治地方的自治机关根据法律规定，确定本地方内草场和森林的所有权和使用权" [.art27p1Clause]
+
+@[norm_projection] def art27p1NormProjection : LegalModel.EnumerationProjection art27p1NormModel :=
+  art27p1NormMapping.statement .authority "民族自治地方的自治机关"
+    (decode := art27p1NormMapping.decodeExact "确定本地方内草场和森林的所有权和使用权" "民族自治地方的自治机关根据法律规定，确定本地方内草场和森林的所有权和使用权")
+    (prerequisites := ["根据法律规定"])
+
+@[legal_model] def art27p2r0NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 27) "2"
+    "民族自治地方的自治机关保护、建设草原和森林，组织和鼓励植树种草。").literalModel
+    "核验第27条第2款规范条款。" "仅核对第27条第2款。" [.art27p2r0Clause]
+
+@[legal_model] def art27p2r0NormMapping : LegalModel.EnumerationMapping art27p2r0NormModel :=
+  art27p2r0NormModel.mapSingleExplicit "民族自治地方的自治机关保护、建设草原和森林，组织和鼓励植树种草" [.art27p2r0Clause]
+
+@[norm_projection] def art27p2r0NormProjection : LegalModel.EnumerationProjection art27p2r0NormModel :=
+  art27p2r0NormMapping.statement .duty "民族自治地方的自治机关"
+    (decode := art27p2r0NormMapping.decodeExact "保护、建设草原和森林，组织和鼓励植树种草" "民族自治地方的自治机关保护、建设草原和森林，组织和鼓励植树种草")
+
+@[legal_model] def art27p2r1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 27) "2"
+    "禁止任何组织或者个人利用任何手段破坏草原和森林。").literalModel
+    "核验第27条第2款规范条款。" "仅核对第27条第2款。" [.art27p2r1Clause]
+
+@[legal_model] def art27p2r1NormMapping : LegalModel.EnumerationMapping art27p2r1NormModel :=
+  art27p2r1NormModel.mapSingleExplicit "禁止任何组织或者个人利用任何手段破坏草原和森林" [.art27p2r1Clause]
+
+@[norm_projection] def art27p2r1NormProjection : LegalModel.EnumerationProjection art27p2r1NormModel :=
+  art27p2r1NormMapping.statement .prohibition "任何组织或者个人"
+    (decode := art27p2r1NormMapping.decodeExact "利用任何手段破坏草原和森林" "禁止任何组织或者个人利用任何手段破坏草原和森林")
+
+@[legal_model] def art27p2r2NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 27) "2"
+    "严禁在草原和森林毁草毁林开垦耕地。").literalModel
+    "核验第27条第2款规范条款。" "仅核对第27条第2款。" [.art27p2r2Clause]
+
+@[legal_model] def art27p2r2NormMapping : LegalModel.EnumerationMapping art27p2r2NormModel :=
+  art27p2r2NormModel.mapSingleExplicit "严禁在草原和森林毁草毁林开垦耕地" [.art27p2r2Clause]
+
+@[norm_projection] def art27p2r2NormProjection : LegalModel.EnumerationProjection art27p2r2NormModel :=
+  art27p2r2NormMapping.statement .prohibition "任何组织或者个人"
+    (decode := art27p2r2NormMapping.decodeExact "在草原和森林毁草毁林开垦耕地" "严禁在草原和森林毁草毁林开垦耕地")
+
+@[legal_model] def art28p1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 28) "1"
+    "民族自治地方的自治机关依照法律规定，管理和保护本地方的自然资源。").literalModel
+    "核验第28条第1款规范条款。" "仅核对第28条第1款。" [.art28p1Clause]
+
+@[legal_model] def art28p1NormMapping : LegalModel.EnumerationMapping art28p1NormModel :=
+  art28p1NormModel.mapSingleExplicit "民族自治地方的自治机关依照法律规定，管理和保护本地方的自然资源" [.art28p1Clause]
+
+@[norm_projection] def art28p1NormProjection : LegalModel.EnumerationProjection art28p1NormModel :=
+  art28p1NormMapping.statement .authority "民族自治地方的自治机关"
+    (decode := art28p1NormMapping.decodeExact "管理和保护本地方的自然资源" "民族自治地方的自治机关依照法律规定，管理和保护本地方的自然资源")
+    (prerequisites := ["依照法律规定"])
+
+@[legal_model] def art28p2NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 28) "2"
+    "民族自治地方的自治机关根据法律规定和国家的统一规划，对可以由本地方开发的自然资源，优先合理开发利用。").literalModel
+    "核验第28条第2款规范条款。" "仅核对第28条第2款。" [.art28p2Clause]
+
+@[legal_model] def art28p2NormMapping : LegalModel.EnumerationMapping art28p2NormModel :=
+  art28p2NormModel.mapSingleExplicit "民族自治地方的自治机关根据法律规定和国家的统一规划，对可以由本地方开发的自然资源，优先合理开发利用" [.art28p2Clause]
+
+@[norm_projection] def art28p2NormProjection : LegalModel.EnumerationProjection art28p2NormModel :=
+  art28p2NormMapping.statement .authority "民族自治地方的自治机关"
+    (decode := art28p2NormMapping.decodeExact "对可以由本地方开发的自然资源，优先合理开发利用" "民族自治地方的自治机关根据法律规定和国家的统一规划，对可以由本地方开发的自然资源，优先合理开发利用")
+    (prerequisites := ["根据法律规定和国家的统一规划"])
+
+@[legal_model] def art29p1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 29) "1"
+    "民族自治地方的自治机关在国家计划的指导下，根据本地方的财力、物力和其他具体条件，自主地安排地方基本建设项目。").literalModel
+    "核验第29条第1款规范条款。" "仅核对第29条第1款。" [.art29p1Clause]
+
+@[legal_model] def art29p1NormMapping : LegalModel.EnumerationMapping art29p1NormModel :=
+  art29p1NormModel.mapSingleExplicit "民族自治地方的自治机关在国家计划的指导下，根据本地方的财力、物力和其他具体条件，自主地安排地方基本建设项目" [.art29p1Clause]
+
+@[norm_projection] def art29p1NormProjection : LegalModel.EnumerationProjection art29p1NormModel :=
+  art29p1NormMapping.statement .authority "民族自治地方的自治机关"
+    (decode := art29p1NormMapping.decodeExact "自主地安排地方基本建设项目" "民族自治地方的自治机关在国家计划的指导下，根据本地方的财力、物力和其他具体条件，自主地安排地方基本建设项目")
+    (prerequisites := ["在国家计划的指导下", "根据本地方的财力、物力和其他具体条件"])
+
+@[legal_model] def art30p1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 30) "1"
+    "民族自治地方的自治机关自主地管理隶属于本地方的企业、事业。").literalModel
+    "核验第30条第1款规范条款。" "仅核对第30条第1款。" [.art30p1Clause]
+
+@[legal_model] def art30p1NormMapping : LegalModel.EnumerationMapping art30p1NormModel :=
+  art30p1NormModel.mapSingleExplicit "民族自治地方的自治机关自主地管理隶属于本地方的企业、事业" [.art30p1Clause]
+
+@[norm_projection] def art30p1NormProjection : LegalModel.EnumerationProjection art30p1NormModel :=
+  art30p1NormMapping.statement .authority "民族自治地方的自治机关"
+    (decode := art30p1NormMapping.decodeExact "自主地管理隶属于本地方的企业、事业" "民族自治地方的自治机关自主地管理隶属于本地方的企业、事业")
+
+@[legal_model] def art31p1r0NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 31) "1"
+    "民族自治地方依照国家规定，可以开展对外经济贸易活动，经国务院批准，可以开辟对外贸易口岸。").literalModel
+    "核验第31条第1款规范条款。" "仅核对第31条第1款。" [.art31p1r0Clause]
+
+@[legal_model] def art31p1r0NormMapping : LegalModel.EnumerationMapping art31p1r0NormModel :=
+  art31p1r0NormModel.mapSingleExplicit "民族自治地方依照国家规定，可以开展对外经济贸易活动" [.art31p1r0Clause]
+
+@[norm_projection] def art31p1r0NormProjection : LegalModel.EnumerationProjection art31p1r0NormModel :=
+  art31p1r0NormMapping.statement .permission "民族自治地方"
+    (decode := art31p1r0NormMapping.decodeExact "开展对外经济贸易活动" "民族自治地方依照国家规定，可以开展对外经济贸易活动")
+    (prerequisites := ["依照国家规定"])
+
+@[legal_model] def art31p1r1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 31) "1"
+    "经国务院批准，可以开辟对外贸易口岸。").literalModel
+    "核验第31条第1款规范条款。" "仅核对第31条第1款。" [.art31p1r1Clause]
+
+@[legal_model] def art31p1r1NormMapping : LegalModel.EnumerationMapping art31p1r1NormModel :=
+  art31p1r1NormModel.mapSingleExplicit "经国务院批准，可以开辟对外贸易口岸" [.art31p1r1Clause]
+
+@[norm_projection] def art31p1r1NormProjection : LegalModel.EnumerationProjection art31p1r1NormModel :=
+  art31p1r1NormMapping.statement .permission "民族自治地方"
+    (decode := art31p1r1NormMapping.decodeExact "开辟对外贸易口岸" "经国务院批准，可以开辟对外贸易口岸")
+    (prerequisites := ["经国务院批准"])
+
+@[legal_model] def art31p2NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 31) "2"
+    "与外国接壤的民族自治地方经国务院批准，开展边境贸易。").literalModel
+    "核验第31条第2款规范条款。" "仅核对第31条第2款。" [.art31p2Clause]
+
+@[legal_model] def art31p2NormMapping : LegalModel.EnumerationMapping art31p2NormModel :=
+  art31p2NormModel.mapSingleExplicit "与外国接壤的民族自治地方经国务院批准，开展边境贸易" [.art31p2Clause]
+
+@[norm_projection] def art31p2NormProjection : LegalModel.EnumerationProjection art31p2NormModel :=
+  art31p2NormMapping.statement .permission "与外国接壤的民族自治地方"
+    (decode := art31p2NormMapping.decodeExact "开展边境贸易" "与外国接壤的民族自治地方经国务院批准，开展边境贸易")
+    (prerequisites := ["经国务院批准"])
+
+@[legal_model] def art31p3NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 31) "3"
+    "民族自治地方在对外经济贸易活动中，享受国家的优惠政策。").literalModel
+    "核验第31条第3款规范条款。" "仅核对第31条第3款。" [.art31p3Clause]
+
+@[legal_model] def art31p3NormMapping : LegalModel.EnumerationMapping art31p3NormModel :=
+  art31p3NormModel.mapSingleExplicit "民族自治地方在对外经济贸易活动中，享受国家的优惠政策" [.art31p3Clause]
+
+@[norm_projection] def art31p3NormProjection : LegalModel.EnumerationProjection art31p3NormModel :=
+  art31p3NormMapping.statement .right "民族自治地方"
+    (decode := art31p3NormMapping.decodeExact "享受国家的优惠政策" "民族自治地方在对外经济贸易活动中，享受国家的优惠政策")
+    (prerequisites := ["在对外经济贸易活动中"])
+
+@[legal_model] def art32p1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 32) "1"
+    "民族自治地方的财政是一级财政，是国家财政的组成部分。").literalModel
+    "核验第32条第1款规范条款。" "仅核对第32条第1款。" [.art32p1Clause]
+
+@[legal_model] def art32p1NormMapping : LegalModel.EnumerationMapping art32p1NormModel :=
+  art32p1NormModel.mapSingleExplicit "民族自治地方的财政是一级财政，是国家财政的组成部分" [.art32p1Clause]
+
+@[norm_projection] def art32p1NormProjection : LegalModel.EnumerationProjection art32p1NormModel :=
+  art32p1NormMapping.statement .composition "民族自治地方的财政"
+    (decode := art32p1NormMapping.decodeExact "是一级财政，是国家财政的组成部分" "民族自治地方的财政是一级财政，是国家财政的组成部分")
+
+@[legal_model] def art32p2r0NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 32) "2"
+    "民族自治地方的自治机关有管理地方财政的自治权。").literalModel
+    "核验第32条第2款规范条款。" "仅核对第32条第2款。" [.art32p2r0Clause]
+
+@[legal_model] def art32p2r0NormMapping : LegalModel.EnumerationMapping art32p2r0NormModel :=
+  art32p2r0NormModel.mapSingleExplicit "民族自治地方的自治机关有管理地方财政的自治权" [.art32p2r0Clause]
+
+@[norm_projection] def art32p2r0NormProjection : LegalModel.EnumerationProjection art32p2r0NormModel :=
+  art32p2r0NormMapping.statement .authority "民族自治地方的自治机关"
+    (decode := art32p2r0NormMapping.decodeExact "管理地方财政的自治权" "民族自治地方的自治机关有管理地方财政的自治权")
+
+@[legal_model] def art32p2r1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 32) "2"
+    "凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。").literalModel
+    "核验第32条第2款规范条款。" "仅核对第32条第2款。" [.art32p2r1Clause]
+
+@[legal_model] def art32p2r1NormMapping : LegalModel.EnumerationMapping art32p2r1NormModel :=
+  art32p2r1NormModel.mapSingleExplicit "凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用" [.art32p2r1Clause]
+
+@[norm_projection] def art32p2r1NormProjection : LegalModel.EnumerationProjection art32p2r1NormModel :=
+  art32p2r1NormMapping.statement .duty "民族自治地方的自治机关"
+    (decode := art32p2r1NormMapping.decodeExact "自主地安排使用属于民族自治地方的财政收入" "凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用")
+    (prerequisites := ["依照国家财政体制属于民族自治地方的财政收入"])
+
+@[legal_model] def art32p3NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 32) "3"
+    "民族自治地方在全国统一的财政体制下，通过国家实行的规范的财政转移支付制度，享受上级财政的照顾。").literalModel
+    "核验第32条第3款规范条款。" "仅核对第32条第3款。" [.art32p3Clause]
+
+@[legal_model] def art32p3NormMapping : LegalModel.EnumerationMapping art32p3NormModel :=
+  art32p3NormModel.mapSingleExplicit "民族自治地方在全国统一的财政体制下，通过国家实行的规范的财政转移支付制度，享受上级财政的照顾" [.art32p3Clause]
+
+@[norm_projection] def art32p3NormProjection : LegalModel.EnumerationProjection art32p3NormModel :=
+  art32p3NormMapping.statement .right "民族自治地方"
+    (decode := art32p3NormMapping.decodeExact "享受上级财政的照顾" "民族自治地方在全国统一的财政体制下，通过国家实行的规范的财政转移支付制度，享受上级财政的照顾")
+    (prerequisites := ["在全国统一的财政体制下", "通过国家实行的规范的财政转移支付制度"])
+
+@[legal_model] def art32p4NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 32) "4"
+    "民族自治地方的财政预算支出，按照国家规定，设机动资金，预备费在预算中所占比例高于一般地区。").literalModel
+    "核验第32条第4款规范条款。" "仅核对第32条第4款。" [.art32p4Clause]
+
+@[legal_model] def art32p4NormMapping : LegalModel.EnumerationMapping art32p4NormModel :=
+  art32p4NormModel.mapSingleExplicit "民族自治地方的财政预算支出，按照国家规定，设机动资金，预备费在预算中所占比例高于一般地区" [.art32p4Clause]
+
+@[norm_projection] def art32p4NormProjection : LegalModel.EnumerationProjection art32p4NormModel :=
+  art32p4NormMapping.statement .procedure "民族自治地方"
+    (decode := art32p4NormMapping.decodeExact "设机动资金，预备费在预算中所占比例高于一般地区" "民族自治地方的财政预算支出，按照国家规定，设机动资金，预备费在预算中所占比例高于一般地区")
+    (prerequisites := ["按照国家规定"])
+    (quantityConstraint := some "预备费比例高于一般地区")
+
+@[legal_model] def art32p5NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 32) "5"
+    "民族自治地方的自治机关在执行财政预算过程中，自行安排使用收入的超收和支出的节余资金。").literalModel
+    "核验第32条第5款规范条款。" "仅核对第32条第5款。" [.art32p5Clause]
+
+@[legal_model] def art32p5NormMapping : LegalModel.EnumerationMapping art32p5NormModel :=
+  art32p5NormModel.mapSingleExplicit "民族自治地方的自治机关在执行财政预算过程中，自行安排使用收入的超收和支出的节余资金" [.art32p5Clause]
+
+@[norm_projection] def art32p5NormProjection : LegalModel.EnumerationProjection art32p5NormModel :=
+  art32p5NormMapping.statement .authority "民族自治地方的自治机关"
+    (decode := art32p5NormMapping.decodeExact "自行安排使用收入的超收和支出的节余资金" "民族自治地方的自治机关在执行财政预算过程中，自行安排使用收入的超收和支出的节余资金")
+    (prerequisites := ["在执行财政预算过程中"])
+
+@[legal_model] def art33p1r0NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 33) "1"
+    "民族自治地方的自治机关对本地方的各项开支标准、定员、定额，根据国家规定的原则，结合本地方的实际情况，可以制定补充规定和具体办法。").literalModel
+    "核验第33条第1款规范条款。" "仅核对第33条第1款。" [.art33p1r0Clause]
+
+@[legal_model] def art33p1r0NormMapping : LegalModel.EnumerationMapping art33p1r0NormModel :=
+  art33p1r0NormModel.mapSingleExplicit "民族自治地方的自治机关对本地方的各项开支标准、定员、定额，根据国家规定的原则，结合本地方的实际情况，可以制定补充规定和具体办法" [.art33p1r0Clause]
+
+@[norm_projection] def art33p1r0NormProjection : LegalModel.EnumerationProjection art33p1r0NormModel :=
+  art33p1r0NormMapping.statement .permission "民族自治地方的自治机关"
+    (decode := art33p1r0NormMapping.decodeExact "制定补充规定和具体办法" "民族自治地方的自治机关对本地方的各项开支标准、定员、定额，根据国家规定的原则，结合本地方的实际情况，可以制定补充规定和具体办法")
+    (prerequisites := ["根据国家规定的原则", "结合本地方的实际情况"])
+    (territorialScope := some "对本地方的各项开支标准、定员、定额")
+
+@[legal_model] def art33p1r1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 33) "1"
+    "自治区制定的补充规定和具体办法，报国务院备案；").literalModel
+    "核验第33条第1款规范条款。" "仅核对第33条第1款。" [.art33p1r1Clause]
+
+@[legal_model] def art33p1r1NormMapping : LegalModel.EnumerationMapping art33p1r1NormModel :=
+  art33p1r1NormModel.mapSingleExplicit "自治区制定的补充规定和具体办法，报国务院备案" [.art33p1r1Clause]
+
+@[norm_projection] def art33p1r1NormProjection : LegalModel.EnumerationProjection art33p1r1NormModel :=
+  art33p1r1NormMapping.statement .procedure "自治区"
+    (decode := art33p1r1NormMapping.decodeExact "制定的补充规定和具体办法报国务院备案" "自治区制定的补充规定和具体办法，报国务院备案")
+
+@[legal_model] def art33p1r2NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 33) "1"
+    "自治州、自治县制定的补充规定和具体办法，须报省、自治区、直辖市人民政府批准。").literalModel
+    "核验第33条第1款规范条款。" "仅核对第33条第1款。" [.art33p1r2Clause]
+
+@[legal_model] def art33p1r2NormMapping : LegalModel.EnumerationMapping art33p1r2NormModel :=
+  art33p1r2NormModel.mapSingleExplicit "自治州、自治县制定的补充规定和具体办法，须报省、自治区、直辖市人民政府批准" [.art33p1r2Clause]
+
+@[norm_projection] def art33p1r2NormProjection : LegalModel.EnumerationProjection art33p1r2NormModel :=
+  art33p1r2NormMapping.statement .procedure "自治州、自治县"
+    (decode := art33p1r2NormMapping.decodeExact "制定的补充规定和具体办法须报省、自治区、直辖市人民政府批准" "自治州、自治县制定的补充规定和具体办法，须报省、自治区、直辖市人民政府批准")
+
+@[legal_model] def art34p1r0NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 34) "1"
+    "民族自治地方的自治机关在执行国家税法的时候，除应由国家统一审批的减免税收项目以外，对属于地方财政收入的某些需要从税收上加以照顾和鼓励的，可以实行减税或者免税。").literalModel
+    "核验第34条第1款规范条款。" "仅核对第34条第1款。" [.art34p1r0Clause]
+
+@[legal_model] def art34p1r0NormMapping : LegalModel.EnumerationMapping art34p1r0NormModel :=
+  art34p1r0NormModel.mapSingleExplicit "民族自治地方的自治机关在执行国家税法的时候，除应由国家统一审批的减免税收项目以外，对属于地方财政收入的某些需要从税收上加以照顾和鼓励的，可以实行减税或者免税" [.art34p1r0Clause]
+
+@[norm_projection] def art34p1r0NormProjection : LegalModel.EnumerationProjection art34p1r0NormModel :=
+  art34p1r0NormMapping.statement .permission "民族自治地方的自治机关"
+    (decode := art34p1r0NormMapping.decodeExact "对属于地方财政收入的某些需要从税收上加以照顾和鼓励的，可以实行减税或者免税" "民族自治地方的自治机关在执行国家税法的时候，除应由国家统一审批的减免税收项目以外，对属于地方财政收入的某些需要从税收上加以照顾和鼓励的，可以实行减税或者免税")
+    (prerequisites := ["在执行国家税法的时候"])
+    (exceptions := ["应由国家统一审批的减免税收项目除外"])
+    (territorialScope := some "属于地方财政收入的某些需要从税收上加以照顾和鼓励的")
+
+@[legal_model] def art34p1r1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 34) "1"
+    "自治州、自治县决定减税或者免税，须报省、自治区、直辖市人民政府批准。").literalModel
+    "核验第34条第1款规范条款。" "仅核对第34条第1款。" [.art34p1r1Clause]
+
+@[legal_model] def art34p1r1NormMapping : LegalModel.EnumerationMapping art34p1r1NormModel :=
+  art34p1r1NormModel.mapSingleExplicit "自治州、自治县决定减税或者免税，须报省、自治区、直辖市人民政府批准" [.art34p1r1Clause]
+
+@[norm_projection] def art34p1r1NormProjection : LegalModel.EnumerationProjection art34p1r1NormModel :=
+  art34p1r1NormMapping.statement .procedure "自治州、自治县"
+    (decode := art34p1r1NormMapping.decodeExact "决定减税或者免税须报省、自治区、直辖市人民政府批准" "自治州、自治县决定减税或者免税，须报省、自治区、直辖市人民政府批准")
+
+@[legal_model] def art35p1NormModel : LegalModel (List GovEconNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_02_009", "2001-02-28"⟩ (.ordinary 35) "1"
+    "民族自治地方根据本地方经济和社会发展的需要，可以依照法律规定设立地方商业银行和城乡信用合作组织。").literalModel
+    "核验第35条第1款规范条款。" "仅核对第35条第1款。" [.art35p1Clause]
+
+@[legal_model] def art35p1NormMapping : LegalModel.EnumerationMapping art35p1NormModel :=
+  art35p1NormModel.mapSingleExplicit "民族自治地方根据本地方经济和社会发展的需要，可以依照法律规定设立地方商业银行和城乡信用合作组织" [.art35p1Clause]
+
+@[norm_projection] def art35p1NormProjection : LegalModel.EnumerationProjection art35p1NormModel :=
+  art35p1NormMapping.statement .permission "民族自治地方"
+    (decode := art35p1NormMapping.decodeExact "设立地方商业银行和城乡信用合作组织" "民族自治地方根据本地方经济和社会发展的需要，可以依照法律规定设立地方商业银行和城乡信用合作组织")
+    (prerequisites := ["根据本地方经济和社会发展的需要", "依照法律规定"])
 
 end CnLaw.Semantics.Constitutional.DeputiesAndRegionalAutonomy.AutonomyGovernanceEconomy
