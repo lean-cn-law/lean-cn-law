@@ -8,3 +8,5 @@
 - `fits` 逐法域输入方式是否符合。任一项符合即在方式上成立，尚无符合项且有未决项时待核，全部核实且均不符合才报告未命中（`established_iff`、`review_iff`、`noMatch_iff`）。在连接点固定且保留已有肯定结论时，新增核验不能推翻方式成立（`positive_persists`）。
 
 例中立遗嘱时经常居所地为 A，死亡时为 B，两个时点均仅有 A 国籍。仅遗嘱行为地 C 的法律认可该方式时，方式成立，效力仍保留 A、B 两地候选。模型只核对连接点和给定的方式符合性，不判断遗嘱实质效力、遗产份额或个案最终选法。第 2、4–6、9、10 条的特别规定、强制适用、公共利益、多法域、排除反致及外国法查明另核，外国法查明另见[解释（二）](https://www.court.gov.cn/fabu/xiangqing/419042.html)（2024 年 1 月 1 日施行）。
+
+**覆盖登记。** 本模块现有定理已登记至 [`data/semantic_coverage/foreign-succession.json`](../../../data/semantic_coverage/foreign-succession.json)：第 19 条 `multiple_iff`、`fallbacks`，第 20 条 `residence_missing`，第 32 条 `established_iff`，第 33 条 `effect_iff`，第 34 条 `situs_rules`，第 35 条 `distinct_situs`（第 31 条已在 `baseline.json` 登记 `intestacy_iff`）。本次仅补登记，不修改 Lean 模型。
