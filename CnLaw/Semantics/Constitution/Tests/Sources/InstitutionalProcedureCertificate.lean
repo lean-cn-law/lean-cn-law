@@ -1,6 +1,5 @@
 -- @audit-tag institutional-procedure-certificate
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
-import Lean.Elab.Tactic.Basic
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -104,20 +103,61 @@ private def expectedPlans :
       [`prescribeSpecialRegionSystem.circumstances,
         `prescribeSpecialRegionSystem.legislator,`prescribeSpecialRegionSystem.law]⟩)
 
--- As in Tests/Adapters/ConstitutionLand, the proof term is only Eq.refl.
--- The kernel must check the entire closed source computation against the
--- specification, including the input order and the evaluation function.
-private theorem establishmentPlan_exact : establishmentPlan = some expectedPlans.1 := by
-  run_tac
-    let goal ← Lean.Elab.Tactic.getMainGoal
-    let some (_,lhs,_) := (← goal.getType).eq? | throwError "expected equality"
-    Lean.Elab.Tactic.closeMainGoal `rfl (← Lean.Meta.mkEqRefl lhs)
+-- Independent finite formula and input-order specification. The status
+-- projection of the same actual fold proves the original arbitrary-facts
+-- plans without comparing two closed registry-dependent closures.
+private def expectedFormulas : (ConditionFormula × List Lean.Name) ×
+    (ConditionFormula × List Lean.Name) :=
+  ((.atom `establishSpecialRegion.requirement,[`establishSpecialRegion.requirement]),
+   (.conjunction (.conjunction (.atom `prescribeSpecialRegionSystem.circumstances)
+      (.atom `prescribeSpecialRegionSystem.legislator))
+      (.atom `prescribeSpecialRegionSystem.law),
+    [`prescribeSpecialRegionSystem.circumstances,`prescribeSpecialRegionSystem.legislator,
+      `prescribeSpecialRegionSystem.law]))
 
-private theorem prescriptionPlan_exact : prescriptionPlan = some expectedPlans.2 := by
-  run_tac
-    let goal ← Lean.Elab.Tactic.getMainGoal
-    let some (_,lhs,_) := (← goal.getType).eq? | throwError "expected equality"
-    Lean.Elab.Tactic.closeMainGoal `rfl (← Lean.Meta.mkEqRefl lhs)
+private def actualFormulas : Option ((ConditionFormula × List Lean.Name) ×
+    (ConditionFormula × List Lean.Name)) := do
+  let source ← readRegion
+  let first ← (proofConditionStatusFormulaIndex source.first.record.tree.index
+    `establishSpecialRegion).toOption
+  let second ← (proofConditionStatusFormulaIndex source.second.record.tree.index
+    `prescribeSpecialRegionSystem).toOption
+  return (first,second)
+
+private theorem actualFormulas_exact : actualFormulas = some expectedFormulas := by decide +kernel
+
+private theorem sourcePlans_exact :
+    establishmentPlan = some expectedPlans.1 ∧ prescriptionPlan = some expectedPlans.2 := by
+  have checked := actualFormulas_exact
+  cases found : readRegion with
+  | none => simp [actualFormulas,found] at checked
+  | some source =>
+    cases first : proofConditionStatusFormulaIndex source.first.record.tree.index
+        `establishSpecialRegion with
+    | error issue => simp [actualFormulas,found,first,Except.toOption] at checked
+    | ok formula1 =>
+      cases second : proofConditionStatusFormulaIndex source.second.record.tree.index
+          `prescribeSpecialRegionSystem with
+      | error issue => simp [actualFormulas,found,first,second,Except.toOption] at checked
+      | ok formula2 =>
+        have receiptEq : (formula1,formula2) = expectedFormulas := by
+          simpa [actualFormulas,found,first,second,Except.toOption] using checked
+        have firstEq : formula1 = expectedFormulas.1 := congrArg Prod.fst receiptEq
+        have secondEq : formula2 = expectedFormulas.2 := congrArg Prod.snd receiptEq
+        constructor
+        · unfold establishmentPlan
+          rw [found]
+          change (interpret source.establishment).toOption = some expectedPlans.1
+          rw [interpret_status_index,compileConditionStatusIndex_formulaReceipt,first,firstEq] <;> rfl
+        · unfold prescriptionPlan
+          rw [found]
+          change (interpret source.prescription).toOption = some expectedPlans.2
+          rw [interpret_status_index,compileConditionStatusIndex_formulaReceipt,second,secondEq] <;> rfl
+
+private theorem establishmentPlan_exact : establishmentPlan = some expectedPlans.1 :=
+  sourcePlans_exact.1
+private theorem prescriptionPlan_exact : prescriptionPlan = some expectedPlans.2 :=
+  sourcePlans_exact.2
 
 private theorem procedurePlans_exact : procedurePlans = some expectedPlans := by
   unfold procedurePlans

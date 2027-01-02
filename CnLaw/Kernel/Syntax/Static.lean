@@ -645,19 +645,20 @@ def interpretLocated (hit : Hit s name) :
 
 -- The located index reader has a single actual root/node lookup and fold.
 -- Both status and proof formula projections consume this same source result.
-private def locatedFormulaScopeIndex (index : Index Grammar Value) (name : Lean.Name) :
+private def formulaScopeIndex (index : Index Grammar Value) (name : Lean.Name)
+    (collectLocations : Bool) :
     Except ConditionError (ConditionScope ConditionFormula) := do
   let some id := index.named[name]? | throw .missingRoot
   match located : index.nodes[id]? with
   | none => throw .invalidScope
-  | some node => formulaScopeAt index id node located true
+  | some node => formulaScopeAt index id node located collectLocations
 
 /-- Structural compilation on a single local source index. This does not
 establish that the index is the effective law, resolve model references, or
 authorize a legal rule. A selected-source proof uses the equality below. -/
 def compileConditionIndex (index : Index Grammar Value) (name : Lean.Name) :
     Except ConditionError (CompiledCondition Facts × List (Lean.Name × Nat)) :=
-  (locatedFormulaScopeIndex index name).map fun scope =>
+  (formulaScopeIndex index name true).map fun scope =>
     (scope.formulaStatus.activeStatusPlan,scope.inputLocations)
 
 /-- A checked occurrence uses exactly the same structural compiler. This
@@ -665,7 +666,7 @@ equality transports the actual source fold without re-reading an archive. -/
 theorem interpretLocated_index (hit : Hit s name) :
     interpretLocated hit = compileConditionIndex s.record.tree.index name := by
   symm
-  simp [interpretLocated,interpretScopeLocated,compileConditionIndex,locatedFormulaScopeIndex,hit.bound]
+  simp [interpretLocated,interpretScopeLocated,compileConditionIndex,formulaScopeIndex,hit.bound]
   split
   · rename_i outside
     have absent : s.record.tree.index.nodes[hit.id]? = none := outside
@@ -682,14 +683,14 @@ theorem interpretLocated_index (hit : Hit s name) :
 ordinary compiler is its status projection, with no independent traversal. -/
 abbrev proofConditionFormulaIndex (index : Index Grammar Value) (name : Lean.Name) :
     Except ConditionError ((ConditionFormula × List Lean.Name) × List (Lean.Name × Nat)) :=
-  (locatedFormulaScopeIndex index name).map fun scope =>
+  (formulaScopeIndex index name true).map fun scope =>
     (scope.activeFormula,scope.inputLocations)
 
 theorem compileConditionIndex_formulaReceipt (index : Index Grammar Value) (name : Lean.Name) :
     compileConditionIndex index name = (proofConditionFormulaIndex index name).map
       (fun receipt => (⟨fun facts => receipt.1.1.evaluate facts,receipt.1.2⟩,receipt.2)) := by
   unfold compileConditionIndex proofConditionFormulaIndex
-  cases folded : locatedFormulaScopeIndex index name with
+  cases folded : formulaScopeIndex index name true with
   | error issue => rfl
   | ok scope =>
     have active := scope.activeFormula_status
@@ -719,31 +720,47 @@ theorem compileConditionIndex_evaluate_fromFormula (index : Index Grammar Value)
 operand checks and status algebra as interpret, without collecting locations.
 It is not an effective-source or model-resolution decision. -/
 def compileConditionStatusIndex (index : Index Grammar Value) (name : Lean.Name) :
-    Except ConditionError (CompiledCondition Facts) := do
-  let some id := index.named[name]? | throw .missingRoot
-  match located : index.nodes[id]? with
-  | none => throw .invalidScope
-  | some node =>
-    let scope ← formulaScopeAt index id node located
-    return scope.formulaStatus.activeStatusPlan
+    Except ConditionError (CompiledCondition Facts) :=
+  (formulaScopeIndex index name false).map fun scope => scope.formulaStatus.activeStatusPlan
+
+/-- The existing status-only fold, projected to a finite proof receipt.
+This does not collect locations or evaluate a higher-order closure. -/
+abbrev proofConditionStatusFormulaIndex (index : Index Grammar Value) (name : Lean.Name) :
+    Except ConditionError (ConditionFormula × List Lean.Name) :=
+  (formulaScopeIndex index name false).map ConditionScope.activeFormula
+
+theorem compileConditionStatusIndex_formulaReceipt (index : Index Grammar Value) (name : Lean.Name) :
+    compileConditionStatusIndex index name = (proofConditionStatusFormulaIndex index name).map
+      (fun receipt => ⟨fun facts => receipt.1.evaluate facts,receipt.2⟩) := by
+  unfold compileConditionStatusIndex proofConditionStatusFormulaIndex
+  cases folded : formulaScopeIndex index name false with
+  | error issue => rfl
+  | ok scope =>
+    have active := scope.activeFormula_status
+    change scope.formulaStatus.activeStatusPlan =
+      ⟨fun facts => scope.activeFormula.1.evaluate facts,scope.activeFormula.2⟩ at active
+    change Except.ok scope.formulaStatus.activeStatusPlan =
+      Except.ok ⟨fun facts => scope.activeFormula.1.evaluate facts,scope.activeFormula.2⟩
+    rw [active]
 
 theorem interpret_status_index (hit : Hit s name) :
     interpret hit = compileConditionStatusIndex s.record.tree.index name := by
-  symm
-  simp [interpret,interpretScope,scopeAt,compileConditionStatusIndex,
-    hit.bound,ConditionScope.activeStatusPlan,Except.map,bind,Except.bind]
-  split
-  · rename_i outside
-    have absent : s.record.tree.index.nodes[hit.id]? = none := outside
-    have impossible : (none : Option (Occurrence Grammar Value)) = some hit.node :=
-      absent.symm.trans hit.located
-    cases impossible
-  · rename_i node found
-    have sameNode := Option.some.inj (found.symm.trans hit.located)
-    subst node
-    cases folded : formulaScopeAt s.record.tree.index hit.id hit.node hit.located with
-    | error issue => rfl
-    | ok scope => rfl
+  have sameFold : formulaScopeIndex s.record.tree.index name false =
+      formulaScopeAt s.record.tree.index hit.id hit.node hit.located false := by
+    simp [formulaScopeIndex,hit.bound]
+    split
+    · rename_i outside
+      have absent : s.record.tree.index.nodes[hit.id]? = none := outside
+      have impossible : (none : Option (Occurrence Grammar Value)) = some hit.node :=
+        absent.symm.trans hit.located
+      cases impossible
+    · rename_i node found
+      have sameNode := Option.some.inj (found.symm.trans hit.located)
+      subst node
+      rfl
+  unfold interpret interpretScope scopeAt compileConditionStatusIndex
+  rw [sameFold]
+  cases folded : formulaScopeAt s.record.tree.index hit.id hit.node hit.located false <;> rfl
 
 /-- Select one actual positive condition alternative, retaining its common
 ancestors, unrelated alternatives and exceptions. The branch must be a

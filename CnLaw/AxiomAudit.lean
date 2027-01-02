@@ -483,6 +483,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Selected.corpus_exact
 #print axioms CnLaw.Syntax.Static.compileConditionIndex_evaluate_fromFormula
 #print axioms CnLaw.Syntax.Static.compileConditionIndex_formulaReceipt
+#print axioms CnLaw.Syntax.Static.compileConditionStatusIndex_formulaReceipt
 #print axioms CnLaw.Syntax.Static.evaluate_of_plan
 #print axioms CnLaw.Syntax.Static.evidence_exact
 #print axioms CnLaw.Syntax.Static.interpretGroupReadingFormulaLocated_index
