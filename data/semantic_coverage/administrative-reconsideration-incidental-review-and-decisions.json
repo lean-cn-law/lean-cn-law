@@ -1,0 +1,770 @@
+[
+  {
+    "law_id": "cn_04_036",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art55_conversion_from_summary_to_ordinary_procedure_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art55_conversion_from_summary_to_ordinary_procedure_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art55_conversion_from_summary_to_ordinary_procedure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art55_conversion_from_summary_to_ordinary_procedure_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art56_agency_with_authority_handles_within_thirty_days_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art56_agency_with_authority_handles_within_thirty_days_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art56_agency_with_authority_handles_within_thirty_days_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art56_agency_with_authority_handles_within_thirty_days_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art56_agency_with_authority_handles_within_thirty_days_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art56_agency_without_authority_transfers_within_seven_days_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art56_agency_without_authority_transfers_within_seven_days_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art56_agency_without_authority_transfers_within_seven_days_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art56_agency_without_authority_transfers_within_seven_days_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art56_agency_without_authority_transfers_within_seven_days_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art57_agency_with_authority_handles_basis_within_thirty_days_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art57_agency_with_authority_handles_basis_within_thirty_days_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art57_agency_with_authority_handles_basis_within_thirty_days_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art57_agency_with_authority_handles_basis_within_thirty_days_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art57_agency_without_authority_transfers_within_seven_days_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art57_agency_without_authority_transfers_within_seven_days_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art57_agency_without_authority_transfers_within_seven_days_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art57_agency_without_authority_transfers_within_seven_days_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art57_agency_without_authority_transfers_within_seven_days_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_office_notifies_formulating_body_within_three_days_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_office_notifies_formulating_body_within_three_days_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_office_notifies_formulating_body_within_three_days_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_office_notifies_formulating_body_within_three_days_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_office_notifies_formulating_body_within_three_days_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_formulating_body_submits_reply_within_ten_days_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_formulating_body_submits_reply_within_ten_days_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_formulating_body_submits_reply_within_ten_days_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_formulating_body_submits_reply_within_ten_days_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_formulating_body_submits_reply_within_ten_days_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_office_may_require_oral_explanation_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_office_may_require_oral_explanation_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_office_may_require_oral_explanation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_office_may_require_oral_explanation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_office_may_require_oral_explanation_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_formulating_body_shall_cooperate_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_formulating_body_shall_cooperate_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_formulating_body_shall_cooperate_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_formulating_body_shall_cooperate_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art58_formulating_body_shall_cooperate_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art59_lawful_clause_stated_in_decision_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art59_lawful_clause_stated_in_decision_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art59_lawful_clause_stated_in_decision_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art59_lawful_clause_stated_in_decision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art59_lawful_clause_stated_in_decision_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art59_unlawful_clause_stops_execution_and_orders_correction_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art59_unlawful_clause_stops_execution_and_orders_correction_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art59_unlawful_clause_stops_execution_and_orders_correction_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art59_unlawful_clause_stops_execution_and_orders_correction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art59_unlawful_clause_stops_execution_and_orders_correction_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art60_transferee_replies_within_sixty_days_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art60_transferee_replies_within_sixty_days_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art60_transferee_replies_within_sixty_days_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art60_transferee_replies_within_sixty_days_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art60_transferee_replies_within_sixty_days_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_decision_making_procedure_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_decision_making_procedure_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_decision_making_procedure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_decision_making_procedure_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_decision_after_hearing_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_decision_after_hearing_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_decision_after_hearing_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_decision_after_hearing_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_decision_after_hearing_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_advisory_opinion_as_important_reference_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_advisory_opinion_as_important_reference_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_advisory_opinion_as_important_reference_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_advisory_opinion_as_important_reference_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art61_advisory_opinion_as_important_reference_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_ordinary_procedure_sixty_days_and_exception_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_ordinary_procedure_sixty_days_and_exception_components_distinct"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_ordinary_procedure_sixty_days_and_exception_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_ordinary_procedure_sixty_days_and_exception_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_extension_and_thirty_day_cap_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_extension_and_thirty_day_cap_components_distinct"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_extension_and_thirty_day_cap_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_extension_and_thirty_day_cap_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_summary_procedure_thirty_days_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_summary_procedure_thirty_days_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_summary_procedure_thirty_days_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_summary_procedure_thirty_days_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art62_summary_procedure_thirty_days_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art63_alteration_decision_on_statutory_circumstances_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art63_alteration_decision_on_statutory_circumstances_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art63_alteration_decision_on_statutory_circumstances_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art63_alteration_decision_on_statutory_circumstances_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art63_alteration_decision_on_statutory_circumstances_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art63_no_more_disadvantageous_alteration_and_exception_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art63_no_more_disadvantageous_alteration_and_exception_components_distinct"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art63_no_more_disadvantageous_alteration_and_exception_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art63_no_more_disadvantageous_alteration_and_exception_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art64_revocation_and_discretion_to_order_new_act_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art64_revocation_and_discretion_to_order_new_act_components_distinct"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art64_revocation_and_discretion_to_order_new_act_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art64_revocation_and_discretion_to_order_new_act_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art64_no_identical_new_act_and_procedure_exception_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art64_no_identical_new_act_and_procedure_exception_components_distinct"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art64_no_identical_new_act_and_procedure_exception_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art64_no_identical_new_act_and_procedure_exception_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art65_confirm_unlawful_without_revocation_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art65_confirm_unlawful_without_revocation_components_distinct"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art65_confirm_unlawful_without_revocation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art65_confirm_unlawful_without_revocation_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art65_confirm_unlawful_without_revocation_or_performance_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art65_confirm_unlawful_without_revocation_or_performance_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art65_confirm_unlawful_without_revocation_or_performance_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art65_confirm_unlawful_without_revocation_or_performance_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art65_confirm_unlawful_without_revocation_or_performance_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art66_order_performance_within_period_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art66_order_performance_within_period_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art66_order_performance_within_period_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art66_order_performance_within_period_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art66_order_performance_within_period_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art67_confirm_void_on_application_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art67_confirm_void_on_application_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art67_confirm_void_on_application_negated_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art67_confirm_void_on_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art67_confirm_void_on_application_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art68_uphold_on_five_cumulative_findings_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art68_uphold_on_five_cumulative_findings_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art68_uphold_on_five_cumulative_findings_provision_article"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art69_reject_request_on_no_duty_or_prior_performance_states"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art69_reject_request_on_no_duty_or_prior_performance_established_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art69_reject_request_on_no_duty_or_prior_performance_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions",
+    "theorem": "CnLaw.Semantics.Administrative.Reconsideration.IncidentalReviewAndDecisions.art69_reject_request_on_no_duty_or_prior_performance_provision_article"
+  }
+]
