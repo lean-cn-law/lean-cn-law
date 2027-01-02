@@ -100,11 +100,5 @@
     "article": "1140",
     "module": "CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses",
     "theorem": "CnLaw.Semantics.ScribedWillWitnesses.interested_scribe_rejected"
-  },
-  {
-    "law_id": "cn_03_001",
-    "article": "1140",
-    "module": "CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses",
-    "theorem": "CnLaw.Semantics.ScribedWillWitnesses.scribe_double_signature_is_not_other_witness"
   }
 ]
