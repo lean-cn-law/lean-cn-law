@@ -18,7 +18,7 @@ Article 3 of the Law provides for the status of deeds/spirit, state duties of pr
 
 ## Examples and boundaries
 
-- Each conjunctive model holds when all requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Each conjunctive model holds when all requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
