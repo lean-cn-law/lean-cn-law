@@ -42,15 +42,16 @@ def run_cmd(
 ) -> str:
     print(f"+ {' '.join(cmd)}", flush=True)
     started = time.monotonic()
+    run_kwargs = {"input": input_text} if input_text is not None else {"stdin": subprocess.DEVNULL}
     proc = subprocess.run(
         cmd,
         cwd=cwd,
-        input=input_text,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
         encoding="utf-8",
         errors="replace",
+        **run_kwargs,
     )
     elapsed = time.monotonic() - started
     if display_output or proc.returncode != 0:

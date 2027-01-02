@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -25,8 +27,9 @@ class AxiomAuditSourceTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         # The parser now lives in a compiled Lean library module: cold CI has
         # not built the inventory yet when the Python tests are first run.
-        subprocess.run(verify.lean_cmd("lake build CnLawNormVerify.Inventory"),
-                       cwd=ROOT, check=True)
+        cls.build_log = verify.run_cmd(
+            verify.lean_cmd("lake build CnLawNormVerify.Inventory"),
+            cwd=ROOT, display_output=False)
 
     def check_source(self, source: str, public: list[str]) -> set[str]:
         with tempfile.TemporaryDirectory() as directory:
@@ -34,9 +37,20 @@ class AxiomAuditSourceTests(unittest.TestCase):
             (root / "CnLaw").mkdir()
             (root / "CnLaw" / "AxiomAudit.lean").write_text(source, encoding="utf-8")
             command = verify.lean_cmd("lake env lean --stdin")
+            run = verify.run_cmd
+
+            def audit_query(cmd, **kwargs):
+                # setUpClass built the helper once. Replacing *both* commands
+                # with `lake env lean --stdin` would start Lean with empty stdin
+                # before every real query (hanging if stdin stays open).
+                if cmd == verify.lean_cmd("lake build CnLawNormVerify.Inventory") and kwargs.get("input_text") is None:
+                    return self.build_log
+                self.assertIsNotNone(kwargs.get("input_text"))
+                return run(command, **kwargs)
+
             with (
                 patch.object(verify, "ROOT", root),
-                patch.object(verify, "lean_cmd", return_value=command),
+                patch.object(verify, "run_cmd", side_effect=audit_query),
                 patch("build_skeleton.SEMANTIC_FAULTS", []),
                 contextlib.redirect_stdout(io.StringIO()),
             ):
@@ -81,6 +95,52 @@ class AxiomAuditSourceTests(unittest.TestCase):
 """
         names = {"Example.α", "Example.«中文定理»", "Example.«a.b»", "Example.a.b", "Example.plain"}
         self.assertEqual(self.check_source(source, list(names)), names)
+
+    def test_audit_query_never_invokes_stdin_without_input_and_survives_open_stdin(self) -> None:
+        recorded: list[tuple[list[str], str | None]] = []
+        real_run = verify.run_cmd
+
+        def spy(cmd, **kwargs):
+            recorded.append((list(cmd), kwargs.get("input_text")))
+            return real_run(cmd, **kwargs)
+
+        with patch.object(verify, "run_cmd", side_effect=spy):
+            with self.assertRaisesRegex(RuntimeError, "missing"):
+                self.check_source("-- #print axioms Example.required\n", ["Example.required"])
+        self.assertEqual(len(recorded), 1)
+        for cmd, input_text in recorded:
+            if "--stdin" in cmd[-1]:
+                self.assertIsNotNone(input_text)
+
+        popen_kwargs = {"start_new_session": True} if hasattr(os, "killpg") else {}
+        with tempfile.TemporaryFile(mode="w+") as out_file:
+            proc = subprocess.Popen(
+                [
+                    sys.executable, "-m", "unittest",
+                    "scripts.tests.test_axiom_audit.AxiomAuditSourceTests.test_commented_commands_do_not_satisfy_coverage",
+                ],
+                cwd=ROOT,
+                stdin=subprocess.PIPE,
+                stdout=out_file,
+                stderr=subprocess.STDOUT,
+                text=True,
+                **popen_kwargs,
+            )
+            try:
+                rc = proc.wait(timeout=60)
+            except subprocess.TimeoutExpired:
+                if hasattr(os, "killpg"):
+                    os.killpg(proc.pid, signal.SIGKILL)
+                else:
+                    proc.kill()
+                proc.wait()
+                self.fail("AxiomAuditSourceTests hung with an open stdin pipe")
+            finally:
+                if proc.stdin is not None:
+                    proc.stdin.close()
+            out_file.seek(0)
+            output = out_file.read()
+        self.assertEqual(rc, 0, output)
 
 
 class AxiomAuditOutputTests(unittest.TestCase):

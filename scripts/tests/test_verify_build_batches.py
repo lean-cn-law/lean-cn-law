@@ -3,8 +3,11 @@
 
 from __future__ import annotations
 
+import os
+import signal
 import subprocess
 import sys
+import tempfile
 import unittest
 from contextlib import ExitStack
 from pathlib import Path, PureWindowsPath
@@ -231,6 +234,58 @@ class NormVerifyAxiomAuditAndCorpusShardsTests(unittest.TestCase):
                 bad = True
                 with self.assertRaisesRegex(RuntimeError, "Disallowed axioms"):
                     verify.verify_normverify_axiom_audit(root)
+
+
+class RunCmdStdinTests(unittest.TestCase):
+    def test_run_cmd_sets_devnull_stdin_only_when_input_text_is_none(self) -> None:
+        completed = subprocess.CompletedProcess(["demo"], 0, stdout="")
+        with patch.object(verify.subprocess, "run", return_value=completed) as run:
+            verify.run_cmd(["demo"], display_output=False)
+        kwargs = run.call_args.kwargs
+        self.assertIs(kwargs.get("stdin"), subprocess.DEVNULL)
+        self.assertNotIn("input", kwargs)
+
+        for text in ("", "payload"):
+            with self.subTest(input_text=text):
+                with patch.object(verify.subprocess, "run", return_value=completed) as run:
+                    verify.run_cmd(["demo"], input_text=text, display_output=False)
+                kwargs = run.call_args.kwargs
+                self.assertEqual(kwargs.get("input"), text)
+                self.assertNotIn("stdin", kwargs)
+
+    def test_run_cmd_without_input_text_does_not_hang_on_open_parent_stdin(self) -> None:
+        code = (
+            "import sys; sys.path.insert(0, 'scripts'); import verify; "
+            "out = verify.run_cmd([sys.executable, '-c', 'import sys; print(repr(sys.stdin.read()))'], "
+            "display_output=False); print(out, end='')"
+        )
+        popen_kwargs = {"start_new_session": True} if hasattr(os, "killpg") else {}
+        with tempfile.TemporaryFile(mode="w+") as out_file:
+            proc = subprocess.Popen(
+                [sys.executable, "-c", code],
+                cwd=ROOT,
+                stdin=subprocess.PIPE,
+                stdout=out_file,
+                stderr=subprocess.STDOUT,
+                text=True,
+                **popen_kwargs,
+            )
+            try:
+                rc = proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                if hasattr(os, "killpg"):
+                    os.killpg(proc.pid, signal.SIGKILL)
+                else:
+                    proc.kill()
+                proc.wait()
+                self.fail("verify.run_cmd hung waiting on inherited open stdin")
+            finally:
+                if proc.stdin is not None:
+                    proc.stdin.close()
+            out_file.seek(0)
+            output = out_file.read()
+        self.assertEqual(rc, 0, output)
+        self.assertEqual(output.splitlines()[-1], "''")
 
 
 if __name__ == "__main__":
