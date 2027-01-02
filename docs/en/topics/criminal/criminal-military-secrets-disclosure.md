@@ -20,7 +20,7 @@ Article 432 of the Criminal Law provides: violating laws and regulations on guar
 
 ## Examples and boundaries
 
-- Para. 1 three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Para. 1 three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Exclusivity: when elements are established and especially serious, the basic tier is negated; when especially serious is undetermined, both tiers are undetermined.
 - Month bounds: 5/6/60/61 for 6–60; 59/60/120/121 for 60–120; 119/120/180/181 for 120–180.
 
