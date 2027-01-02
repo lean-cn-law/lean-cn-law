@@ -19,7 +19,7 @@ Article 72 of the Criminal Law provides: for offenders sentenced to criminal det
 
 ## Examples and boundaries
 
-- Five-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Five-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Exclusivity: when conditions are satisfied and membership in the three categories is undetermined, both tiers are undetermined.
 - Month bounds: 5 negated, 6 and 36 established, 37 negated.
 - Age bounds: 17 counts as “under eighteen”; 18 and 74 count as neither; 75 counts as “aged seventy-five or over”.
