@@ -1,6 +1,24 @@
 {
   "law": "cn_03_023",
   "edition": "2022-04-20",
+  "models": [
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementMarketStructure",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementTradingRules",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementInstitutionPrudential",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementInvestorProtection",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSupervisionLimits",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementLiabilityBands",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementCrossBorder",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.MarketStructure",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.TradingRules",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.InstitutionPrudential",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.InvestorProtection",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SupervisionLimits",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.LiabilityBands",
+    "CnLaw.Semantics.Economic.FinancialRegulation.Futures.CrossBorder"
+  ],
   "complete_text": {
     "manifest": "corpus/national/cn_03_023/source.json",
     "file": "articles"
