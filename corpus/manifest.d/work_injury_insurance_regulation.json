@@ -1,0 +1,20 @@
+{
+  "id": "work_injury_insurance_regulation",
+  "department": "Social",
+  "local_file": "corpus/work_injury_insurance_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.gov.cn/zhengce/2010-12/24/content_2602570.htm",
+  "title_zh": "工伤保险条例",
+  "title_en": "Regulation on Work-Related Injury Insurance",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2003-04-27",
+  "amended_date": "2010-12-20",
+  "effective_date": "2011-01-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "c63532dfa4bc3687a954b383d61f8cb9b9bde7f24b14d481520206ba3e7b435b",
+  "bytes": 28697,
+  "lines": 357,
+  "document_number": "中华人民共和国国务院令第375号"
+}
