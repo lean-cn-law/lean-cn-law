@@ -20,7 +20,7 @@ Article 8 of the Blood Donation Law provides that blood stations are non-profit 
 ## Examples and boundaries
 
 - Sentences 1 and 2 are two-requirement conjunctions; sentences 3 and 4 have a single requirement.
-- Holds when all requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
