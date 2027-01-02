@@ -20,7 +20,7 @@ Article 38 of the Criminal Law provides: the term of public surveillance is thre
 ## Examples and boundaries
 
 - Term bounds: 2 months negated, 3 and 24 established, 25 negated.
-- Para. 2 two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Para. 2 two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 
 ## Questions for legal review
 
