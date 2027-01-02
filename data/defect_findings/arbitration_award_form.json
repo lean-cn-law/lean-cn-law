@@ -1,0 +1,24 @@
+{
+  "schema": "cnlaw.defect_findings_shard.v1",
+  "findings": [],
+  "proof_links": [
+    {
+      "target_channel": "national_semantic_300",
+      "target_id": "c1e21a2cc0e3",
+      "lean_file": "CnLaw/Findings/NationalAudit/TribunalAwardForm.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.NationalAudit.TribunalAwardForm.institution_checks_stamp",
+        "CnLaw.Findings.NationalAudit.TribunalAwardForm.availability_insufficient",
+        "CnLaw.Findings.NationalAudit.TribunalAwardForm.opposite_iff",
+        "CnLaw.Findings.NationalAudit.TribunalAwardForm.same_result_iff",
+        "CnLaw.Findings.NationalAudit.TribunalAwardForm.no_substitute",
+        "CnLaw.Findings.NationalAudit.TribunalAwardForm.eligible_split_iff",
+        "CnLaw.Findings.NationalAudit.TribunalAwardForm.notice_independent",
+        "CnLaw.Findings.NationalAudit.TribunalAwardForm.eligible_disagreement",
+        "CnLaw.Findings.NationalAudit.TribunalAwardForm.notice_boundary",
+        "CnLaw.Findings.NationalAudit.TribunalAwardForm.unsigned_third"
+      ],
+      "counterexample_zh": "两家在自贸试验区设立登记的企业就涉外纠纷书面约定在中国特别组庭。假定人员和规则均合条件，裁决书各项记载齐备。两名仲裁员签名，第三人持不同意见未签。没有承办机构，按第 78 条全项转引第 67 条时无法盖章，按规范性质只对机构仲裁要求盖章时文书核对通过。若第三人无异议却未签名，即使已按期向仲裁协会备案，两种读法下文书核对都不通过。"
+    }
+  ]
+}
