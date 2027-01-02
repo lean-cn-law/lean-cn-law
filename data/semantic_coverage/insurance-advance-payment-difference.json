@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_010",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.AdvancePaymentAndDifference",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.AdvancePaymentAndDifference.art25_advance_payment_iff"
+  }
+]
