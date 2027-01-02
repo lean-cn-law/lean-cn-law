@@ -18,7 +18,7 @@ Article 53 of the Community Corrections Law provides: 未成年社区矫正对�
 
 ## Examples and boundaries
 
-- Conjunction structure: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Conjunction structure: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
