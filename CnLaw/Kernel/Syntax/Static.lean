@@ -643,24 +643,29 @@ def interpretLocated (hit : Hit s name) :
   let scope ← interpretScopeLocated hit
   return (scope.activeStatusPlan,scope.inputLocations)
 
+-- The located index reader has a single actual root/node lookup and fold.
+-- Both status and proof formula projections consume this same source result.
+private def locatedFormulaScopeIndex (index : Index Grammar Value) (name : Lean.Name) :
+    Except ConditionError (ConditionScope ConditionFormula) := do
+  let some id := index.named[name]? | throw .missingRoot
+  match located : index.nodes[id]? with
+  | none => throw .invalidScope
+  | some node => formulaScopeAt index id node located true
+
 /-- Structural compilation on a single local source index. This does not
 establish that the index is the effective law, resolve model references, or
 authorize a legal rule. A selected-source proof uses the equality below. -/
 def compileConditionIndex (index : Index Grammar Value) (name : Lean.Name) :
-    Except ConditionError (CompiledCondition Facts × List (Lean.Name × Nat)) := do
-  let some id := index.named[name]? | throw .missingRoot
-  match located : index.nodes[id]? with
-  | none => throw .invalidScope
-  | some node =>
-    let scope ← interpretScopeLocatedAt index id node located
-    return (scope.activeStatusPlan,scope.inputLocations)
+    Except ConditionError (CompiledCondition Facts × List (Lean.Name × Nat)) :=
+  (locatedFormulaScopeIndex index name).map fun scope =>
+    (scope.formulaStatus.activeStatusPlan,scope.inputLocations)
 
 /-- A checked occurrence uses exactly the same structural compiler. This
 equality transports the actual source fold without re-reading an archive. -/
 theorem interpretLocated_index (hit : Hit s name) :
     interpretLocated hit = compileConditionIndex s.record.tree.index name := by
   symm
-  simp [interpretLocated,interpretScopeLocated,compileConditionIndex,hit.bound]
+  simp [interpretLocated,interpretScopeLocated,compileConditionIndex,locatedFormulaScopeIndex,hit.bound]
   split
   · rename_i outside
     have absent : s.record.tree.index.nodes[hit.id]? = none := outside
@@ -670,7 +675,45 @@ theorem interpretLocated_index (hit : Hit s name) :
   · rename_i node found
     have sameNode := Option.some.inj (found.symm.trans hit.located)
     subst node
-    rfl
+    unfold interpretScopeLocatedAt
+    cases folded : formulaScopeAt s.record.tree.index hit.id hit.node hit.located true <;> rfl
+
+/-- Proof-only first-order receipt of the same located source fold. The
+ordinary compiler is its status projection, with no independent traversal. -/
+abbrev proofConditionFormulaIndex (index : Index Grammar Value) (name : Lean.Name) :
+    Except ConditionError ((ConditionFormula × List Lean.Name) × List (Lean.Name × Nat)) :=
+  (locatedFormulaScopeIndex index name).map fun scope =>
+    (scope.activeFormula,scope.inputLocations)
+
+theorem compileConditionIndex_formulaReceipt (index : Index Grammar Value) (name : Lean.Name) :
+    compileConditionIndex index name = (proofConditionFormulaIndex index name).map
+      (fun receipt => (⟨fun facts => receipt.1.1.evaluate facts,receipt.1.2⟩,receipt.2)) := by
+  unfold compileConditionIndex proofConditionFormulaIndex
+  cases folded : locatedFormulaScopeIndex index name with
+  | error issue => rfl
+  | ok scope =>
+    have active := scope.activeFormula_status
+    change scope.formulaStatus.activeStatusPlan =
+      ⟨fun facts => scope.activeFormula.1.evaluate facts,scope.activeFormula.2⟩ at active
+    change Except.ok (scope.formulaStatus.activeStatusPlan,scope.inputLocations) =
+      Except.ok (⟨fun facts => scope.activeFormula.1.evaluate facts,scope.activeFormula.2⟩,scope.inputLocations)
+    rw [active]
+
+/-- A finite actual formula receipt suffices for the same compiled condition
+evaluation. No equality of closures or dependent archive normalization. -/
+theorem compileConditionIndex_evaluate_fromFormula (index : Index Grammar Value)
+    (name : Lean.Name) (expected : ConditionFormula)
+    (checked : (proofConditionFormulaIndex index name).toOption.map (fun receipt => receipt.1.1) =
+      some expected) (facts : Facts) :
+    ((compileConditionIndex index name).toOption.map (fun result => result.1.evaluate facts)) =
+      some (expected.evaluate facts) := by
+  rw [compileConditionIndex_formulaReceipt]
+  cases found : proofConditionFormulaIndex index name with
+  | error issue => simp [found,Except.toOption] at checked
+  | ok receipt =>
+    have same : receipt.1.1 = expected := by
+      simpa [found,Except.toOption] using checked
+    simp [Except.map,Except.toOption,same]
 
 /-- Structural status-only fold on one actual index. It uses the same
 operand checks and status algebra as interpret, without collecting locations.

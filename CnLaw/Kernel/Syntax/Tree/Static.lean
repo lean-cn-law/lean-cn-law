@@ -71,6 +71,19 @@ theorem Cursor.eq_of_id (left right : Cursor selected) (same : left.id = right.i
       subst rightNode
       rfl
 
+/-- Within one selected source, a list of exact occurrence coordinates
+determines the corresponding cursor list in order. -/
+theorem Cursor.lists_eq_of_ids {left right : List (Cursor selected)}
+    (same : left.map (·.id) = right.map (·.id)) : left = right := by
+  induction left generalizing right with
+  | nil => cases right <;> simp_all
+  | cons a rest ih =>
+    cases right with
+    | nil => simp at same
+    | cons b remaining =>
+      simp only [List.map_cons,List.cons.injEq] at same
+      rw [a.eq_of_id b same.1,ih same.2]
+
 /-- Transport the ordinary indexed cursor lookup from exact raw node reads.
 All actual rows and indices are preserved in order, and a missing index
 cannot be substituted by a different source row. -/

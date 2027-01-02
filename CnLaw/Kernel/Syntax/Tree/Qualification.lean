@@ -599,6 +599,47 @@ def Hit.procedureGeometry {name : Lean.Name} (root : Hit s name) :
   unless act.node.children.isEmpty && act.node.row.grammar.dependency.isNone do throw .wrongSource
   return ⟨subject,condition,act,kind⟩
 
+/-- The original selected procedure reader succeeds on exactly the
+given cursor geometry. All positions, finite role filters and the actual
+normative modality must be checked on the same selected source. -/
+theorem Hit.procedureGeometry_fromCursorCoordinates {name : Lean.Name} (root : Hit s name)
+    (sourceRoot body subject condition focus act : Cursor s)
+    (parts branches words : List (Cursor s)) (kind : NKind)
+    (rootEq : root.cursor = sourceRoot)
+    (rootChildren : sourceRoot.node.children = parts.map (·.id))
+    (bodyChildren : body.node.children = branches.map (·.id))
+    (focusChildren : focus.node.children = words.map (·.id))
+    (rootCategory : sourceRoot.node.row.grammar.category = .S)
+    (subjectIds : (parts.filter (·.node.row.grammar.dependency == some .nsubj)).map (·.id) = [subject.id])
+    (bodyIds : (parts.filter (fun p => p.node.row.grammar.category == .lex .VERB &&
+      p.node.row.grammar.dependency.isNone && !p.node.row.grammar.adjunction)).map (·.id) = [body.id])
+    (branchIds : (branches.filter (·.node.row.grammar.category != .lex .PUNCT)).map (·.id) =
+      [condition.id,focus.id])
+    (scope : (condition.node.row.grammar.link == some .conditional &&
+      condition.node.row.grammar.category == .S && focus.node.row.grammar.category == .lex .VERB &&
+      !focus.node.row.grammar.adjunction && focus.node.row.grammar.dependency.isNone) = true)
+    (actionIds : (words.filter (·.node.row.grammar.category == .lex .VERB)).map (·.id) = [act.id])
+    (valid : (act.node.children.isEmpty && act.node.row.grammar.dependency.isNone) = true)
+    (modal : focus.modality = some kind) (operator : focus.normativeOperator = true) :
+    ∃ geometry, root.procedureGeometry = .ok geometry ∧
+      geometry.condition = condition ∧ geometry.act = act := by
+  have children : root.cursor.children = some parts := by
+    rw [rootEq]; exact sourceRoot.children_fromExact parts rootChildren
+  have category : root.node.row.grammar.category = .S := by
+    change root.cursor.node.row.grammar.category = .S
+    rw [rootEq]; exact rootCategory
+  have subjects := Cursor.lists_eq_of_ids (right := [subject]) subjectIds
+  have bodies := Cursor.lists_eq_of_ids (right := [body]) bodyIds
+  have actualBranches := Cursor.lists_eq_of_ids (right := [condition,focus]) branchIds
+  have actions := Cursor.lists_eq_of_ids (right := [act]) actionIds
+  have ownSubject : root.cursor.role .nsubj = some subject := by
+    simp [Cursor.role,children,subjects,bind,Option.bind]
+  have nested := body.children_fromExact branches bodyChildren
+  have focusParts := focus.children_fromExact words focusChildren
+  refine ⟨⟨subject,condition,act,kind⟩,?_,rfl,rfl⟩
+  simp [Hit.procedureGeometry,category,ownSubject,children,bodies,nested,actualBranches,
+    scope,modal,operator,focusParts,actions,valid,bind,Except.bind] <;> rfl
+
 /-- One actual procedure operand and its own source actor. Each step
 retains its exact predicate occurrence and typed reference. -/
 def ProcedureGeometry.readStep (g : ProcedureGeometry s)
@@ -621,6 +662,51 @@ theorem ProcedureGeometry.readStep_fromChecks (g : ProcedureGeometry s)
     (predicate : input.binding.objectId = .ok action) :
     g.readStep input = .ok (ProcedureStep.mk input.name input.binding action who) := by
   simp [ProcedureGeometry.readStep,inside,subject,actorInside,resolved,predicate,bind,Except.bind] <;> rfl
+
+/-- Public proof boundary for the original containment and typed role
+checks. The numeric bounds must come from the same selected cursors;
+they do not classify any external actor or legal observation. -/
+theorem ProcedureGeometry.readStep_fromBounds (g : ProcedureGeometry s)
+    (input : ConditionInput s) (actor : Cursor s) (who : ObjectRef) (action : ObjectId)
+    (bindingStart : g.condition.node.start ≤ input.binding.id)
+    (bindingEnd : input.binding.id < g.condition.id)
+    (ownerStart : g.condition.node.start ≤ input.owner.id)
+    (ownerEnd : input.owner.id < g.condition.id)
+    (actorStart : g.condition.node.start ≤ actor.id)
+    (actorEnd : actor.id < g.condition.id)
+    (subject : input.binding.conditionSubject = .ok actor)
+    (resolved : actor.objectReference = .ok who)
+    (predicate : input.binding.objectId = .ok action) :
+    g.readStep input = .ok (ProcedureStep.mk input.name input.binding action who) := by
+  have inside : (includes g.condition input.binding && includes g.condition input.owner) = true := by
+    simp [includes,bindingStart,bindingEnd,ownerStart,ownerEnd]
+  have actorInside : includes g.condition actor = true := by
+    simp [includes,actorStart,actorEnd]
+  exact g.readStep_fromChecks input actor who action inside subject actorInside resolved predicate
+
+/-- A successful original operand read retains its exact source name
+and predicate occurrence, independently of the resolved actor/action. -/
+theorem ProcedureGeometry.readStep_source (g : ProcedureGeometry s)
+    (input : ConditionInput s) (step : ProcedureStep s)
+    (built : g.readStep input = .ok step) :
+    (step.input,step.predicate) = (input.name,input.binding) := by
+  unfold ProcedureGeometry.readStep at built
+  by_cases inside : (includes g.condition input.binding && includes g.condition input.owner) = true
+  · cases subject : input.binding.conditionSubject with
+    | error issue => simp [inside,subject,bind,Except.bind] at built
+    | ok actor =>
+      by_cases contained : includes g.condition actor = true
+      · cases reference : actor.objectReference with
+        | error issue => simp [inside,subject,contained,reference,bind,Except.bind] at built
+        | ok who =>
+          cases action : input.binding.objectId with
+          | error issue => simp [inside,subject,contained,reference,action,bind,Except.bind] at built
+          | ok act =>
+            simp [inside,subject,contained,reference,action,bind,Except.bind] at built
+            cases built
+            rfl
+      · simp [inside,subject,contained,bind,Except.bind] at built
+  · simp [inside,bind,Except.bind] at built
 
 /-- Resolve the actual ordered operand occurrences and their actor/action
 references within the checked geometry. A successful geometry alone never
@@ -693,6 +779,43 @@ theorem Hit.procedure_fromChecks {name : Lean.Name} (root : Hit s name)
   · simp [Hit.procedure,geometry,condition,ProcedureGeometry.fromPlan,needed,
       certified,actual,bind,Except.bind] <;> rfl
   · exact located.certify_plan _ source certified
+
+/-- Compose one actual complete source-operand read without rebuilding
+its selected condition or recomputing its anchor geometry. The original
+readSteps, certify and procedure reader all remain authority. -/
+theorem Hit.procedure_fromRoleReads {name : Lean.Name} (root : Hit s name)
+    (geometry : ProcedureGeometry s) (located : LocatedConditionPlan s)
+    (steps : List (ProcedureStep s)) (action : ObjectId)
+    (geometryBuilt : root.procedureGeometry = .ok geometry)
+    (conditionBuilt : root.conditionPlan = .ok located)
+    (reads : located.inputs.mapM geometry.readStep = .ok steps)
+    (names : located.plan.inputs = located.inputs.map (·.name))
+    (nonempty : located.plan.inputs.isEmpty = false)
+    (distinct : (located.inputs.map fun input => input.binding.id).Nodup)
+    (actual : geometry.act.objectId = .ok action) :
+    ∃ p, root.procedure = .ok p ∧ p.plan = located.plan := by
+  have points := checkedMapM_mapped located.inputs geometry.readStep
+    (fun step => (step.input,step.predicate)) (fun input => (input.name,input.binding))
+    (geometry.readStep_source) steps reads
+  have stepNames : steps.map (·.input) = located.inputs.map (·.name) := by
+    simpa only [List.map_map,Function.comp_def] using congrArg (List.map Prod.fst) points
+  have stepAnchors : steps.map (·.predicate) = located.inputs.map (·.binding) := by
+    simpa only [List.map_map,Function.comp_def] using congrArg (List.map Prod.snd) points
+  have ordered : (located.plan.inputs == steps.map (·.input)) = true := by
+    rw [names,stepNames]
+    simp
+  have unique : (steps.map (·.predicate.id)).Nodup := by
+    have ids := congrArg (List.map Cursor.id) stepAnchors
+    simp only [List.map_map,Function.comp_def] at ids
+    rw [ids]
+    exact distinct
+  have assembled := geometry.readSteps_fromChecks located steps nonempty reads ordered unique
+  obtain ⟨certificate,certified,_,_⟩ := located.certify_bindings names distinct
+  have actualCertificate : located.certify (steps.map (·.predicate)) = .ok certificate := by
+    rw [stepAnchors]
+    exact certified
+  exact root.procedure_fromChecks geometry located steps certificate action
+    geometryBuilt conditionBuilt assembled actualCertificate actual
 
 /-- A successful procedure preserves the original selected source condition.
 This projection is proof-only: no alternative procedure or legal judgment

@@ -355,7 +355,8 @@ private def cursorForDiscovery (points : List (Nat × Expr)) (id : Nat) : TermEl
 -- cursor, state and branch premise comes from the real source and the
 -- preceding checked receipt. Unsupported shapes fail explicitly.
 private def generateWalkReceipts (verb : Expr) (route : List (Nat × Nat × List Nat × Bool))
-    (points : List (Nat × Expr)) (facts : Array Expr) : TermElabM (Array WalkStepProof) := do
+    (points : List (Nat × Expr)) (facts : Array Expr) (strictCondition : Bool := false) :
+    TermElabM (Array WalkStepProof) := do
   let expected ← originalWalkReader
   let cursorType ← inferType verb
   let emptyOption ← mkAppOptM ``Option.none #[some cursorType]
@@ -371,7 +372,24 @@ private def generateWalkReceipts (verb : Expr) (route : List (Nat × Nat × List
     unless ← sameSourceTerm current fields[0]! do
       throwError "discovered step is disconnected from the checked prior source state"
     let stateArgs := fields.extract 1 7
-    let step ← match children,finished with
+    let step ← if strictCondition then
+      match children,finished with
+      | [left,connector,right],false =>
+        unless previous.isNone && (left == currentId || right == currentId) do
+          throwError "unsupported strict condition coordination at source {currentId}"
+        let l ← cursorForDiscovery points left
+        let c ← cursorForDiscovery points connector
+        let r ← cursorForDiscovery points right
+        let rule ← mkAppM ``predicateWalkStep_conditionChoice #[verb,parent,l,c,r]
+        readWalkStep expected (← finishGeometryReceipt rule facts)
+      | [actor,head],true =>
+        unless head == currentId do
+          throwError "unsupported strict condition terminal at source {currentId}"
+        let subject ← cursorForDiscovery points actor
+        let rule ← mkAppM ``predicateWalkStep_conditionSubjectClause #[verb,current,parent,subject]
+        readWalkStep expected (← finishGeometryReceipt rule facts)
+      | _,_ => throwError "unsupported strict condition proof schema at source {currentId}"
+    else match children,finished with
       | [marker,head,target],false =>
         if previous.isNone && head == currentId then do
           let marker ← cursorForDiscovery points marker
@@ -520,6 +538,115 @@ syntax (name := assembleSourceFactTerm) "assemble_source_fact "
       let rows ← sourceCursorRoster indexExpr idsExpr source identity
       let facts ← sourceGeometryReceipts indexExpr identity rows roleFilter
       solveGeometryPremise goal facts
+    | _ => throwUnsupportedSyntax
+
+-- Multiple strict condition walks reuse one actual sparse source roster.
+-- The compiled parent hint only determines which additional exact rows
+-- the original inherited-scope proof needs; it never supplies a proof.
+private structure ConditionHostHint where
+  clause : Nat
+  host : Nat
+  row : Occurrence Label Bindings
+
+private meta unsafe def conditionHostHint (index : Expr) (clause : Nat) :
+    TermElabM ConditionHostHint := do
+  let column ← mkAppM ``Index.parents #[index]
+  let query ← mkAppM ``ParentColumn.at? #[column,toExpr clause]
+  let some host ← evalExpr (Option Nat) (toTypeExpr (Option Nat)) query |
+    throwError "strict condition clause has no checked parent hint"
+  let rowQuery ← mkAppM ``Index.sparseRowsAt #[index,toExpr [host]]
+  let some [row] ← evalExpr (Option (List (Occurrence Label Bindings)))
+      (toTypeExpr (Option (List (Occurrence Label Bindings)))) rowQuery |
+    throwError "strict condition host has no actual source row"
+  return ⟨clause,host,row⟩
+
+private def strictInheritedReceipt (verb : Expr) (hint : ConditionHostHint)
+    (points : List (Nat × Expr)) (facts : Array Expr) : TermElabM Expr := do
+  let clause ← cursorForDiscovery points hint.clause
+  let host ← cursorForDiscovery points hint.host
+  if hint.row.row.grammar.category == .lex .VERB then
+    finishGeometryReceipt (← mkAppM ``Cursor.inheritedDistributiveClauseScopes_verbalParent
+      #[clause,verb,host]) facts
+  else
+    let [a,b,c] := hint.row.children |
+      throwError "unsupported enclosing strict condition roster"
+    let left ← cursorForDiscovery points a
+    let middle ← cursorForDiscovery points b
+    let right ← cursorForDiscovery points c
+    finishGeometryReceipt (← mkAppM ``Cursor.inheritedDistributiveClauseScopes_threePlain
+      #[clause,verb,host,left,middle,right]) facts
+
+/-- Assemble exact strict condition actors using the same original checked
+walk rules, existing source facts and one shared sparse row certificate.
+Every unsupported path, missing subject or modal/controller fails closed. -/
+syntax (name := assembleConditionActorsTerm) "assemble_condition_actors "
+  term:max ", " term:max ", " term:max ", " term:max ", " term:max ", " term:max : term
+@[term_elab assembleConditionActorsTerm] meta unsafe def elabAssembleConditionActors : TermElab :=
+  fun stx _expected => do
+    match stx with
+    | `(assemble_condition_actors $routes, $selected, $index, $same, $size, $sizeExact) =>
+      let routeExpr ← elabTermEnsuringType routes
+        (toTypeExpr (List (List (Nat × Nat × List Nat × Bool))))
+      let indexExpr ← elabTermEnsuringType index
+        (mkApp2 (Lean.mkConst ``Index) (toTypeExpr Label) (toTypeExpr Bindings))
+      let source ← elabTerm selected none
+      let identity ← elabTerm same none
+      let sizeExpr ← elabTermEnsuringType size (toTypeExpr Nat)
+      let checkedSize ← elabTerm sizeExact none
+      Term.synthesizeSyntheticMVarsNoPostponing
+      let routeExpr ← instantiateMVars routeExpr
+      let indexExpr ← instantiateMVars indexExpr
+      let sizeExpr ← instantiateMVars sizeExpr
+      if routeExpr.hasFVar || routeExpr.hasMVar || indexExpr.hasFVar || indexExpr.hasMVar ||
+          sizeExpr.hasFVar || sizeExpr.hasMVar then
+        throwError "condition proof requires closed actual source hints"
+      let actual ← evalExpr (List (List (Nat × Nat × List Nat × Bool)))
+        (toTypeExpr (List (List (Nat × Nat × List Nat × Bool)))) routeExpr
+      let nodeCount ← evalExpr Nat (toTypeExpr Nat) sizeExpr
+      if actual.isEmpty then throwError "condition proof roster is empty"
+      let mut hosts : Array ConditionHostHint := #[]
+      for route in actual do
+        let some last := route.getLast? | throwError "strict condition route is empty"
+        unless last.2.2.2 do throwError "strict condition route does not finish"
+        hosts := hosts.push (← conditionHostHint indexExpr last.2.1)
+      let ids := (actual.flatMap fun route => route.flatMap fun (current,parent,children,_) =>
+        current :: parent :: children) ++
+        hosts.toList.flatMap (fun hint => hint.host :: hint.row.children)
+      let rows ← sourceCursorRoster indexExpr (toExpr ids.eraseDups) source identity
+      let points := rows.map fun (id,_,cursor) => (id,cursor)
+      let accept ← elabTerm (← `(fun meaning : SourceAtomicMeaning =>
+        meaning.isPredicateMarker || meaning.isLinguisticModal)) none
+      let facts ← sourceGeometryReceipts indexExpr identity rows accept
+      let mut receipts : Array Expr := #[]
+      for (route,hint) in actual.zip hosts.toList do
+        let some first := route.head? | throwError "strict condition route is empty"
+        let verb ← cursorForDiscovery points first.1
+        let inherited ← strictInheritedReceipt verb hint points facts
+        let steps ← generateWalkReceipts verb route points (facts.push inherited) true
+        let some last := steps.back? | throwError "strict condition walk has no result"
+        unless last.finished do throwError "strict condition walk does not finish"
+        let fuel := nodeCount - first.1
+        if route.length > fuel then throwError "strict condition source walk exhausted fuel"
+        let walked ← assembleChecked (toExpr (fuel - route.length)) last (steps.toList.reverse.drop 1)
+        let equation ← inferType walked
+        let left := equation.getAppArgs[1]!
+        let result := equation.getAppArgs[2]!.headBeta.getAppArgs.back!.headBeta
+        let fields := result.getAppArgs
+        unless fields.size ≥ 7 do throwError "unexpected strict condition result"
+        let fields := fields.extract (fields.size-7) fields.size
+        unless fields[0]!.headBeta.isAppOf ``Option.some &&
+            fields[2]!.headBeta.isAppOf ``Option.none &&
+            fields[4]!.headBeta.isAppOf ``Option.none do
+          throwError "strict condition lacks its own actor or retains a modal/controller"
+        let actor := fields[0]!.headBeta.getAppArgs.back!
+        let leaf ← finishGeometryReceipt (← mkAppM ``Cursor.predicativeLeaf_fromVerb #[verb]) facts
+        let proof ← mkAppM ``Cursor.checkedConditionActorFromWalk
+          #[verb,result,actor,left.getAppArgs[left.getAppArgs.size-2]!,sizeExpr,checkedSize,
+            ← mkEqRefl (toExpr fuel),leaf,walked,← mkEqRefl fields[2]!,
+            ← mkEqRefl fields[4]!,← mkEqRefl fields[0]!]
+        receipts := receipts.push proof
+      let some first := receipts[0]? | throwError "strict condition proof roster is empty"
+      mkListLit (← inferType first) receipts.toList
     | _ => throwUnsupportedSyntax
 
 end CnLaw.Syntax.Static

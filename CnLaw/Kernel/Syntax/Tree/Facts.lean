@@ -555,11 +555,11 @@ private theorem Index.conditionInputPoint_coordinates (index : Index Label Bindi
           rfl
         · cases checked
 
-private theorem checkedMapM_projection {A B F : Type} (rows : List A)
-    (read : A → Except F B) (project : B → A)
-    (point : ∀ row result, read row = .ok result → project result = row)
+theorem checkedMapM_mapped {A B C F : Type} (rows : List A)
+    (read : A → Except F B) (project : B → C) (sourceProject : A → C)
+    (point : ∀ row result, read row = .ok result → project result = sourceProject row)
     (results : List B) (checked : rows.mapM read = .ok results) :
-    results.map project = rows := by
+    results.map project = rows.map sourceProject := by
   induction rows generalizing results with
   | nil =>
     change Except.ok [] = Except.ok results at checked
@@ -576,6 +576,12 @@ private theorem checkedMapM_projection {A B F : Type} (rows : List A)
         change Except.ok (value :: values) = Except.ok results at checked
         cases checked
         simp only [List.map_cons,point head value first,ih values rest]
+
+private theorem checkedMapM_projection {A B F : Type} (rows : List A)
+    (read : A → Except F B) (project : B → A)
+    (point : ∀ row result, read row = .ok result → project result = row)
+    (results : List B) (checked : rows.mapM read = .ok results) : results.map project = rows := by
+  simpa using checkedMapM_mapped rows read project id point results checked
 
 /-- On success the original checked index walk retains each exact ordered
 owner coordinate; the original distinct-owner requirement also holds. -/
@@ -688,6 +694,17 @@ def Hit.conditionPlan {E : Type} {db : Registry E} {key : ProvisionId}
     Except ConditionError (LocatedConditionPlan s) := do
   let (plan,inputs) ← h.conditionInputs
   return ⟨plan,inputs⟩
+
+/-- The original selected condition input reader supplies this exact
+located plan. Keep its private constructor and both projections checked. -/
+theorem Hit.conditionPlan_fromInputs {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} {name : Lean.Name} (h : Hit s name)
+    (plan : CompiledCondition Facts) (inputs : List (ConditionInput s))
+    (built : h.conditionInputs = .ok (plan,inputs)) :
+    ∃ located : LocatedConditionPlan s,
+      h.conditionPlan = .ok located ∧ located.plan = plan ∧ located.inputs = inputs := by
+  refine ⟨⟨plan,inputs⟩,?_,rfl,rfl⟩
+  simp [Hit.conditionPlan,built,bind,Except.bind] <;> rfl
 
 /-- One derived formula and its actual ordered source operands. -/
 structure PreparedGroupingAlternative where
@@ -924,25 +941,26 @@ private def LocatedConditionPlan.checkAnchors {E Result : Type} {db : Registry E
     unless input.anchorMatches anchor do throw .wrongSource
   return ()
 
-private theorem ownerAnchorLoop {E : Type} {db : Registry E} {key : ProvisionId}
-    {s : Selected db key} (inputs : List (ConditionInput s)) :
-    (forIn (inputs.zip (inputs.map (·.owner))) PUnit.unit fun (input,anchor) _ => do
-      unless input.anchorMatches anchor do throw Failure.wrongSource
+private theorem inputAnchorLoop {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (inputs : List (ConditionInput s)) (anchor : ConditionInput s → Cursor s)
+    (matched : ∀ input ∈ inputs, input.anchorMatches (anchor input) = true) :
+    (forIn (inputs.zip (inputs.map anchor)) PUnit.unit fun (input,point) _ => do
+      unless input.anchorMatches point do throw Failure.wrongSource
       return ForInStep.yield PUnit.unit) = (Except.ok PUnit.unit : Except Failure PUnit) := by
   induction inputs with
   | nil => rfl
   | cons input rest ih =>
-    have own : input.anchorMatches input.owner = true := by
-      simp [ConditionInput.anchorMatches]
+    have own := matched input (by simp)
+    have tail := ih (fun child member => matched child (by simp [member]))
     have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
     simp only [List.map_cons,List.zip_cons_cons,List.forIn_cons,own,ite_true,
       pureOk,bind,Except.bind]
-    exact ih
+    exact tail
 
-private theorem ownerAnchorCoordinates {E : Type} {db : Registry E} {key : ProvisionId}
-    {s : Selected db key} (inputs : List (ConditionInput s)) :
-    (inputs.map (·.name)).zip ((inputs.map (·.owner)).map (·.id)) =
-      inputs.map (fun input => (input.name,input.owner.id)) := by
+private theorem inputAnchorCoordinates {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} (inputs : List (ConditionInput s)) (anchor : ConditionInput s → Cursor s) :
+    (inputs.map (·.name)).zip ((inputs.map anchor).map (·.id)) =
+      inputs.map (fun input => (input.name,(anchor input).id)) := by
   induction inputs with
   | nil => rfl
   | cons input rest ih => simp only [List.map_cons,List.zip_cons_cons,ih]
@@ -956,7 +974,29 @@ def LocatedConditionPlan.certify {E Result : Type} {db : Registry E} {key : Prov
   located.checkAnchors anchors
   return ⟨located.plan,s.record.site,(located.inputs.map (·.name)).zip (anchors.map (·.id))⟩
 
-/-- The original location certificate succeeds on its own exact distinct
+private theorem LocatedConditionPlan.certify_sourceInputs {E Result : Type} {db : Registry E}
+    {key : ProvisionId} {s : Selected db key} (located : LocatedConditionPlan s Result)
+    (anchor : ConditionInput s → Cursor s)
+    (names : located.plan.inputs = located.inputs.map (·.name))
+    (distinct : (located.inputs.map fun input => (anchor input).id).Nodup)
+    (matched : ∀ input ∈ located.inputs, input.anchorMatches (anchor input) = true) :
+    ∃ certificate, located.certify (located.inputs.map anchor) = .ok certificate ∧
+      certificate.site = s.record.site ∧
+      certificate.anchors = located.inputs.map (fun input => (input.name,(anchor input).id)) := by
+  have checked : located.checkAnchors (located.inputs.map anchor) = .ok () := by
+    unfold LocatedConditionPlan.checkAnchors
+    simp [names,List.map_map,Function.comp_def,distinct,bind,Except.bind]
+    have loop := inputAnchorLoop located.inputs anchor matched
+    simp only [bind,Except.bind] at loop
+    rw [loop]
+    rfl
+  refine ⟨⟨located.plan,s.record.site,located.inputs.map
+    (fun input => (input.name,(anchor input).id))⟩,?_,rfl,rfl⟩
+  simp only [LocatedConditionPlan.certify,checked,bind,Except.bind]
+  rw [inputAnchorCoordinates]
+  rfl
+
+/-- The actual location certificate succeeds on its own exact distinct
 owners. This checks no observation and supplies no additional legal meaning. -/
 theorem LocatedConditionPlan.certify_owners {E Result : Type} {db : Registry E}
     {key : ProvisionId} {s : Selected db key} (located : LocatedConditionPlan s Result)
@@ -964,19 +1004,22 @@ theorem LocatedConditionPlan.certify_owners {E Result : Type} {db : Registry E}
     (distinct : (located.inputs.map fun input => input.owner.id).Nodup) :
     ∃ certificate, located.certify (located.inputs.map (·.owner)) = .ok certificate ∧
       certificate.site = s.record.site ∧
-      certificate.anchors = located.inputs.map (fun input => (input.name,input.owner.id)) := by
-  have checked : located.checkAnchors (located.inputs.map (·.owner)) = .ok () := by
-    unfold LocatedConditionPlan.checkAnchors
-    simp [names,List.map_map,Function.comp_def,distinct,bind,Except.bind]
-    have loop := ownerAnchorLoop located.inputs
-    simp only [bind,Except.bind] at loop
-    rw [loop]
-    rfl
-  refine ⟨⟨located.plan,s.record.site,located.inputs.map
-    (fun input => (input.name,input.owner.id))⟩,?_,rfl,rfl⟩
-  simp only [LocatedConditionPlan.certify,checked,bind,Except.bind]
-  rw [ownerAnchorCoordinates]
-  rfl
+      certificate.anchors = located.inputs.map (fun input => (input.name,input.owner.id)) :=
+  located.certify_sourceInputs (·.owner) names distinct
+    (by intro input _; simp [ConditionInput.anchorMatches])
+
+/-- The same existing location certificate on actual distinct named
+bindings. A procedure uses those exact predicate occurrences as anchors;
+no proof of roles or case observations follows from this certificate. -/
+theorem LocatedConditionPlan.certify_bindings {E Result : Type} {db : Registry E}
+    {key : ProvisionId} {s : Selected db key} (located : LocatedConditionPlan s Result)
+    (names : located.plan.inputs = located.inputs.map (·.name))
+    (distinct : (located.inputs.map fun input => input.binding.id).Nodup) :
+    ∃ certificate, located.certify (located.inputs.map (·.binding)) = .ok certificate ∧
+      certificate.site = s.record.site ∧
+      certificate.anchors = located.inputs.map (fun input => (input.name,input.binding.id)) :=
+  located.certify_sourceInputs (·.binding) names distinct
+    (by intro input _; simp [ConditionInput.anchorMatches])
 
 /-- Replacing only the formula of an already checked operand roster
 preserves the exact source and anchor authentication. This is an equality

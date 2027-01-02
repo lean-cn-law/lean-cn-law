@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Kernel.Syntax.Compiler.Projection
 import Lean.Meta.Eval
 import Lean.Elab.Term
@@ -303,6 +304,137 @@ def Index.CheckedSparseRows.cursorAt {index : Index Label Bindings} {ids : List 
     (position id : Nat) (node : Occurrence Label Bindings)
     (coordinate : ids[position]? = some id) (actual : rows.val[position]? = some node) : Cursor s :=
   Cursor.fromIndex s index same id node (rows.locatedAt position id node coordinate actual)
+
+-- One ordinary proof projection of a previously checked sparse row.
+-- The selected cursor and coordinate are authenticated against the same
+-- index; legal references are still read by the existing model reader.
+abbrev Index.CheckedSparseRows.rowAt {index : Index Label Bindings} {ids : List Nat}
+    (rows : index.CheckedSparseRows ids) (position : Nat)
+    (ready : rows.val[position]?.isSome = true) : Occurrence Label Bindings :=
+  (rows.val[position]?).get ready
+
+private theorem sparseOptionExact {A : Type} (value : Option A) (ready : value.isSome = true) :
+    value = some (value.get ready) := by cases value <;> simp at ready ⊢
+
+/-- Hydrate one literal sparse row without repeating its indexed lookup. -/
+def Index.CheckedSparseRows.cursorAtReady {index : Index Label Bindings} {ids : List Nat}
+    (rows : index.CheckedSparseRows ids) {E : Type} {db : Registry E} {key : ProvisionId}
+    (s : Selected db key) (same : s.record.tree.index = index)
+    (position id : Nat) (coordinate : ids[position]? = some id)
+    (ready : rows.val[position]?.isSome = true) : Cursor s :=
+  rows.cursorAt s same position id (rows.rowAt position ready) coordinate (sparseOptionExact _ ready)
+
+private theorem Index.CheckedSparseRows.selectedRow {index : Index Label Bindings} {ids : List Nat}
+    (rows : index.CheckedSparseRows ids) {E : Type} {db : Registry E} {key : ProvisionId}
+    (s : Selected db key) (same : s.record.tree.index = index)
+    (c : Cursor s) (position id : Nat) (idEq : c.id = id)
+    (coordinate : ids[position]? = some id) (ready : rows.val[position]?.isSome = true) :
+    s.record.tree.index.nodes[c.id]? = some (rows.rowAt position ready) := by
+  rw [idEq,same]
+  exact rows.locatedAt position id _ coordinate (sparseOptionExact _ ready)
+
+private abbrev directRowValue (row : Occurrence Label Bindings)
+    (ready : (row.row.value.getD []).head?.isSome = true) : CnLaw.Syntax.SourcePayloadBinding :=
+  (row.row.value.getD []).head?.get ready
+
+private abbrev directReferenceFacts (row : Occurrence Label Bindings)
+    (value : CnLaw.Syntax.SourcePayloadBinding) (who : CnLaw.Objects.ObjectRef) : Prop :=
+  row.row.value = some [value] ∧
+  (row.row.grammar.references.filterMap fun link => match link with
+    | .alias n .. => some n | _ => none) = [] ∧
+  (row.row.grammar.references.filterMap fun link => match link with
+    | .exported term => some term | _ => none) = [] ∧
+  (value.identity.isSome || value.referent.isSome) = true ∧
+  (payloadReference value).toOption = some who
+
+private theorem sparseReferenceExact (p : CnLaw.Syntax.SourcePayloadBinding)
+    (who : CnLaw.Objects.ObjectRef)
+    (h : (payloadReference p).toOption = some who) : payloadReference p = .ok who := by
+  cases actual : payloadReference p with
+  | error issue => simp [actual,Except.toOption] at h
+  | ok result => exact congrArg Except.ok (Option.some.inj (by simpa [actual,Except.toOption] using h))
+
+/-- Direct source reference from one certified sparse row. The expected
+reference, payload cardinality, no-alias and no-export premises all remain
+independent checked facts. No fallback for an unidentified payload. -/
+theorem Index.CheckedSparseRows.directReferenceAt {index : Index Label Bindings} {ids : List Nat}
+    (rows : index.CheckedSparseRows ids) {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId}
+    (s : Selected db key) (same : s.record.tree.index = index)
+    (c : Cursor s) (position id : Nat) (idEq : c.id = id)
+    (coordinate : ids[position]? = some id) (ready : rows.val[position]?.isSome = true)
+    (valueReady : ((rows.rowAt position ready).row.value.getD []).head?.isSome = true)
+    (who : CnLaw.Objects.ObjectRef)
+    (facts : directReferenceFacts (rows.rowAt position ready)
+      (directRowValue (rows.rowAt position ready) valueReady) who) :
+    c.objectReference = .ok who := by
+  let row := rows.rowAt position ready
+  let value := directRowValue row valueReady
+  have located := rows.selectedRow s same c position id idEq coordinate ready
+  obtain ⟨direct,aliases,noTerms,bearing,reference⟩ := facts
+  have present : row.row.value.isSome = true := by
+    change (rows.rowAt position ready).row.value.isSome = true
+    rw [direct]
+    rfl
+  have h := c.head_fromDirect (c.field_fromLocated row located (fun r => r.row.value.isSome) true present)
+  have payloads := c.semanticPayloads_fromDirect c value h
+    (c.field_fromLocated row located (fun r => r.row.grammar.references.filterMap fun link =>
+      match link with | .alias n .. => some n | _ => none) _ aliases)
+    (c.field_fromLocated row located (fun r => r.row.value) _ direct)
+  exact (c.objectReference_fromPayload value
+    (c.field_fromLocated row located (fun r => r.row.grammar.references.filterMap fun link =>
+      match link with | .exported term => some term | _ => none) _ noTerms)
+    payloads bearing).trans (sparseReferenceExact _ _ reference)
+
+/-- Direct object identity is the existing object-reference projection;
+a real category cannot become a concrete object. -/
+theorem Index.CheckedSparseRows.directObjectAt {index : Index Label Bindings} {ids : List Nat}
+    (rows : index.CheckedSparseRows ids) {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId}
+    (s : Selected db key) (same : s.record.tree.index = index)
+    (c : Cursor s) (position id : Nat) (idEq : c.id = id)
+    (coordinate : ids[position]? = some id) (ready : rows.val[position]?.isSome = true)
+    (valueReady : ((rows.rowAt position ready).row.value.getD []).head?.isSome = true)
+    (who : CnLaw.Objects.ObjectId)
+    (facts : directReferenceFacts (rows.rowAt position ready)
+      (directRowValue (rows.rowAt position ready) valueReady) (.object who)) :
+    c.objectId = .ok who := by
+  have ref := rows.directReferenceAt s same c position id idEq coordinate ready valueReady (.object who) facts
+  simp [Cursor.objectId,ref,bind,Except.bind] <;> rfl
+
+private abbrev aliasReferenceFacts (row : Occurrence Label Bindings) (written : Lean.Name) : Prop :=
+  row.row.grammar.references.any (fun link => match link with | .alias .. => true | _ => false) = true ∧
+  (row.row.grammar.references.filterMap fun link => match link with
+    | .alias n .. => some n | _ => none) = [written] ∧
+  row.row.value.getD [] = [] ∧ row.row.names.contains written = true ∧
+  (row.row.grammar.references.filterMap fun link => match link with
+    | .exported term => some term | _ => none) = []
+
+/-- The existing registry callback supplies the actual alias payload.
+The row must authenticate its own written alias and selected source. -/
+theorem Index.CheckedSparseRows.aliasReferenceAt {index : Index Label Bindings} {ids : List Nat}
+    (rows : index.CheckedSparseRows ids) {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId}
+    (s : Selected db key) (same : s.record.tree.index = index)
+    (c : Cursor s) (position id : Nat) (idEq : c.id = id)
+    (coordinate : ids[position]? = some id) (ready : rows.val[position]?.isSome = true)
+    (written : Lean.Name) (value : CnLaw.Syntax.SourcePayloadBinding)
+    (who : CnLaw.Objects.ObjectRef)
+    (facts : aliasReferenceFacts (rows.rowAt position ready) written)
+    (resolved : db.model key s.edition written = .ok [value])
+    (bearing : (value.identity.isSome || value.referent.isSome) = true)
+    (reference : payloadReference value = .ok who) :
+    c.objectReference = .ok who := by
+  let row := rows.rowAt position ready
+  have located := rows.selectedRow s same c position id idEq coordinate ready
+  obtain ⟨present,aliases,noDirect,named,noTerms⟩ := facts
+  have h := c.head_fromAlias (c.field_fromLocated row located
+    (fun r => r.row.grammar.references.any (fun link => match link with | .alias .. => true | _ => false)) true present)
+  have payloads := c.semanticPayloads_fromAlias c written value h
+    (c.field_fromLocated row located (fun r => r.row.grammar.references.filterMap fun link =>
+      match link with | .alias n .. => some n | _ => none) _ aliases)
+    (c.field_fromLocated row located (fun r => r.row.value.getD []) _ noDirect)
+    (c.field_fromLocated row located (fun r => r.row.names.contains written) _ named) resolved
+  exact (c.objectReference_fromPayload value
+    (c.field_fromLocated row located (fun r => r.row.grammar.references.filterMap fun link =>
+      match link with | .exported term => some term | _ => none) _ noTerms) payloads bearing).trans reference
 
 theorem Cursor.parentFromIndex {E : Type} {db : Registry E} {key : ProvisionId}
     {s : Selected db key} (index : Index Label Bindings) (same : s.record.tree.index = index)

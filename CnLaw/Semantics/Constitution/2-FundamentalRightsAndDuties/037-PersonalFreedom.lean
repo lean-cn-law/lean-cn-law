@@ -353,10 +353,10 @@ private def procedureCases (e : Edition) : Option Bool := do
     guard (rule.activeStatus ((d,.established)::claimed) == .established)
   let .error .undetermined := rule.conclusion observations.dropLast | none
   for status in values do
-    let scoped ← (p.rule (1 : Nat) person status .established .established).toOption
+    let scopedRule ← (p.rule (1 : Nat) person status .established .established).toOption
     let eligible ← (p.rule (1 : Nat) person .established status .established).toOption
     let occurrence ← (p.rule (1 : Nat) person .established .established status).toOption
-    guard (scoped.activeStatus failed == status &&
+    guard (scopedRule.activeStatus failed == status &&
       eligible.activeStatus failed == status &&
       occurrence.activeStatus failed == status)
   for granted in [a,b,c] do
@@ -458,27 +458,64 @@ private theorem each37_true {p : FactStatus → Bool} (h : each37 p = true)
 -- The independently checked source/model/procedure stages certify actual
 -- availability; neither the whole registry nor a separate condition model
 -- is normalized in the symbolic proof.
-private theorem picked37_available : picked37.isSome = true := by
-  obtain ⟨db,selected,root,p,built,selection,rootBuilt,_,procedureBuilt⟩ :=
+-- Seal the actual selected source and its arbitrary-input evaluation
+-- once; availability and each finite check consume the same proof.
+private theorem picked37_exact :
+    ∃ plan : CompiledCondition Facts, picked37 = some plan ∧
+      ∀ a b c d : FactStatus, plan.evaluate (read37 a b c d) =
+        ((a.or (b.or c)).and d).not := by
+  obtain ⟨db,selected,root,p,built,selection,rootBuilt,recorded,procedureBuilt⟩ :=
     PersonalFreedomRecordCertificate.actualProcedureAvailable
-  simp [picked37,built,selection,rootBuilt,procedureBuilt,Except.toOption,bind,Option.bind] <;> rfl
+  have registryExact : HistoricalCorpus.registryFor [article3,article37] = .ok db := built
+  have selectionExact : db.atEdition (article37.key `arrestProtection) .amended2018 = .ok selected := selection
+  have selectedPlan : picked37 = some p.plan := by
+    unfold picked37
+    rw [registryExact]
+    change (do
+      let source ← (db.atEdition (article37.key `arrestProtection) .amended2018).toOption
+      let h ← (query source `arrestProtection).toOption
+      return (← h.procedure.toOption).plan) = some p.plan
+    rw [selectionExact]
+    change (do
+      let h ← (query selected `arrestProtection).toOption
+      return (← h.procedure.toOption).plan) = some p.plan
+    rw [rootBuilt]
+    change (do
+      let q ← root.procedure.toOption
+      pure q.plan) = some p.plan
+    rw [procedureBuilt] <;> rfl
+  refine ⟨p.plan,selectedPlan,?_⟩
+  intro a b c d
+  exact PersonalFreedomRecordCertificate.selectedProcedurePrepared root p recorded procedureBuilt a b c d
+
+private theorem picked37_available : picked37.isSome = true := by
+  obtain ⟨plan,selected,_⟩ := picked37_exact
+  rw [selected]
+  rfl
 
 private theorem prepared37 (a b c d : FactStatus) :
     (picked37.map fun plan => plan.evaluate (read37 a b c d)) =
       some ((a.or (b.or c)).and d).not := by
-  obtain ⟨db,selected,root,p,built,selection,rootBuilt,recorded,procedureBuilt⟩ :=
-    PersonalFreedomRecordCertificate.actualProcedureAvailable
-  have evaluation := PersonalFreedomRecordCertificate.selectedProcedurePrepared
-    root p recorded procedureBuilt a b c d
-  have selectedPlan : picked37 = some p.plan := by
-    simp [picked37,built,selection,rootBuilt,procedureBuilt,Except.toOption,bind,Option.bind] <;> rfl
-  rw [selectedPlan]
-  exact congrArg some (by simpa [read37,PersonalFreedomRecordCertificate.procedureFacts] using evaluation)
+  obtain ⟨plan,selected,actual⟩ := picked37_exact
+  rw [selected]
+  exact congrArg some (actual a b c d)
+
+private theorem each37_of_forall {p : FactStatus → Bool}
+    (h : ∀ value, p value = true) : each37 p = true := by
+  simp [each37,h]
 
 private theorem verified37 : (each37 fun a => each37 fun b => each37 fun c => each37 fun d =>
     decide ((picked37.map fun plan => plan.evaluate (read37 a b c d)) =
       some ((a.or (b.or c)).and d).not)) = true := by
-  simp only [each37, prepared37, decide_true, Bool.true_and]
+  apply each37_of_forall
+  intro a
+  apply each37_of_forall
+  intro b
+  apply each37_of_forall
+  intro c
+  apply each37_of_forall
+  intro d
+  simp only [prepared37, decide_true]
 
 private theorem compiled37 (a b c d : FactStatus) :
     (picked37.map fun plan => plan.evaluate (read37 a b c d)) =
@@ -504,19 +541,60 @@ private theorem preparedCitizen37 (person nationality : FactStatus) :
     eligibility person nationality = some (person.and nationality) := by
   obtain ⟨db,selected,root,kind,citizen,built,chosen,rootBuilt,kindBuilt,citizenBuilt,
     recorded,modality,identity⟩ := CitizenshipRecordCertificate.actualCitizenAvailable
+  have registryExact : HistoricalCorpus.registryFor
+      [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article13,article33] = .ok db := built
+  have selectionExact : db.atEdition (article33.key `defineCitizenship) .amended2018 = .ok selected := chosen
   have planEq : citizenPlan = (interpret root).toOption := by
-    simp [citizenPlan,built,chosen,rootBuilt,kindBuilt,citizenBuilt,modality,identity,
-      Except.toOption,bind,Option.bind] <;> rfl
+    unfold citizenPlan
+    rw [registryExact]
+    change (do
+      let source ← (db.atEdition (article33.key `defineCitizenship) .amended2018).toOption
+      let h ← (query source `defineCitizenship).toOption
+      let k ← (query source `defineCitizenship.definitionKind).toOption
+      let c ← (query source `defineCitizenship.citizenClass).toOption
+      guard (k.cursor.modality == some .definition &&
+        (← c.cursor.objectId.toOption).key == "cn.constitution.citizen")
+      (interpret h).toOption) = (interpret root).toOption
+    rw [selectionExact]
+    change (do
+      let h ← (query selected `defineCitizenship).toOption
+      let k ← (query selected `defineCitizenship.definitionKind).toOption
+      let c ← (query selected `defineCitizenship.citizenClass).toOption
+      guard (k.cursor.modality == some .definition &&
+        (← c.cursor.objectId.toOption).key == "cn.constitution.citizen")
+      (interpret h).toOption) = (interpret root).toOption
+    rw [rootBuilt]
+    change (do
+      let k ← (query selected `defineCitizenship.definitionKind).toOption
+      let c ← (query selected `defineCitizenship.citizenClass).toOption
+      guard (k.cursor.modality == some .definition &&
+        (← c.cursor.objectId.toOption).key == "cn.constitution.citizen")
+      (interpret root).toOption) = (interpret root).toOption
+    rw [kindBuilt]
+    change (do
+      let c ← (query selected `defineCitizenship.citizenClass).toOption
+      guard (kind.cursor.modality == some .definition &&
+        (← c.cursor.objectId.toOption).key == "cn.constitution.citizen")
+      (interpret root).toOption) = (interpret root).toOption
+    rw [citizenBuilt]
+    change (do
+      guard (kind.cursor.modality == some .definition &&
+        (← citizen.cursor.objectId.toOption).key == "cn.constitution.citizen")
+      (interpret root).toOption) = (interpret root).toOption
+    rw [modality,identity] <;> rfl
   unfold eligibility
   rw [planEq]
-  simpa [CitizenshipRecordCertificate.citizenFacts] using
-    CitizenshipRecordCertificate.selectedCitizenPrepared root recorded person nationality
+  exact CitizenshipRecordCertificate.selectedCitizenPrepared root recorded person nationality
 
 private theorem citizen37 (person nationality : FactStatus) :
     eligibility person nationality = some (person.and nationality) := by
   have h : (each37 fun x => each37 fun y =>
       decide (eligibility x y = some (x.and y))) = true := by
-    simp only [each37, preparedCitizen37, decide_true, Bool.true_and]
+    apply each37_of_forall
+    intro x
+    apply each37_of_forall
+    intro y
+    simp only [preparedCitizen37, decide_true]
   exact of_decide_eq_true (each37_true (each37_true h person) nationality)
 
 private def arrestStatus (scope citizen arrest a b c execution : FactStatus) :=
@@ -526,22 +604,31 @@ private def arrestStatus (scope citizen arrest a b c execution : FactStatus) :=
 private theorem arrestAll (scope citizen arrest a b c execution : FactStatus) :
     arrestStatus scope citizen arrest a b c execution =
       some (scope.and (citizen.and (arrest.and ((a.or (b.or c)).and execution).not))) := by
-  have h := compiled37 a b c execution
+  obtain ⟨plan,selected,actual⟩ := picked37_exact
   unfold arrestStatus
-  generalize picked37 = p at h ⊢
-  cases p with
-  | none => contradiction
-  | some plan =>
-    simp only [Option.map_some, Option.some.injEq] at h ⊢
-    change (scope.and (citizen.and (arrest.and (plan.evaluate (read37 a b c execution))))).and .established = _
-    rw [FactStatus.and_established,h]
+  rw [selected]
+  simp only [Option.map_some, Option.some.injEq]
+  change (scope.and (citizen.and (arrest.and (plan.evaluate (read37 a b c execution))))).and .established = _
+  rw [FactStatus.and_established,actual a b c execution]
+
+-- Pure Option transport, fully abstract in both queries and their values.
+-- Neither closed selected source is normalized by this proof.
+private theorem bind_from_exact {A B : Type} (value : Option A) (item : A)
+    (next : A → Option B) (result : Option B)
+    (available : value = some item) (evaluated : next item = result) :
+    value.bind next = result :=
+  (congrArg (fun x : Option A => x.bind next) available).trans evaluated
 
 private theorem arrestNationalityAll (scope person nationality arrest a b c execution : FactStatus) :
     (eligibility person nationality).bind (fun citizen =>
       arrestStatus scope citizen arrest a b c execution) =
-      some (scope.and ((person.and nationality).and (arrest.and ((a.or (b.or c)).and execution).not))) := by
-  rw [citizen37]
-  exact arrestAll scope _ arrest a b c execution
+      some (scope.and ((person.and nationality).and (arrest.and ((a.or (b.or c)).and execution).not))) :=
+  @bind_from_exact FactStatus FactStatus
+    (eligibility person nationality) (person.and nationality)
+    (fun citizen => arrestStatus scope citizen arrest a b c execution)
+    (some (scope.and ((person.and nationality).and (arrest.and ((a.or (b.or c)).and execution).not))))
+    (citizen37 person nationality)
+    (arrestAll scope (person.and nationality) arrest a b c execution)
 
 private theorem arrestRepresentative (scope citizen arrest a b c execution : FactStatus) :
     let key := (a.or (b.or c)).and execution

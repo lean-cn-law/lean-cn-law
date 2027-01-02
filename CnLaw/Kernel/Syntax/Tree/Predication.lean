@@ -334,6 +334,37 @@ theorem Cursor.inheritedDistributiveClauseScopes_noParent (clause verb : Cursor 
     clause.inheritedDistributiveClauseScopes verb attachment = .ok [] := by
   simp [Cursor.inheritedDistributiveClauseScopes,root] <;> rfl
 
+/-- A checked enclosing non-sentence cannot contribute a distributive
+clause prefix. This is the original reader's actual early exit. -/
+theorem Cursor.inheritedDistributiveClauseScopes_verbalParent (clause verb host : Cursor s)
+    (parent : clause.parent? = some host)
+    (category : host.node.row.grammar.category = .lex .VERB) :
+    clause.inheritedDistributiveClauseScopes verb none = .ok [] := by
+  simp [Cursor.inheritedDistributiveClauseScopes,parent,category] <;> rfl
+
+/-- The actual enclosing child roster has no shared distributive
+clausal marker. The existing inherited-scope reader then returns none,
+including when the enclosing sentence has several coordinated clauses. -/
+theorem Cursor.inheritedDistributiveClauseScopes_noShared (clause verb host : Cursor s)
+    (parts : List (Cursor s)) (parent : clause.parent? = some host)
+    (children : host.children = some parts)
+    (absent : (parts.any fun part =>
+      let g := part.node.row.grammar
+      g.adjunction && g.dependency == some .advcl && g.distribution == .distributive) = false) :
+    clause.inheritedDistributiveClauseScopes verb none = .ok [] := by
+  simp [Cursor.inheritedDistributiveClauseScopes,parent,children,absent] <;> rfl
+
+theorem Cursor.inheritedDistributiveClauseScopes_threePlain
+    (clause verb host left middle right : Cursor s)
+    (parent : clause.parent? = some host)
+    (children : host.children = some [left,middle,right])
+    (leftPlain : left.node.row.grammar.adjunction = false)
+    (middlePlain : middle.node.row.grammar.adjunction = false)
+    (rightPlain : right.node.row.grammar.adjunction = false) :
+    clause.inheritedDistributiveClauseScopes verb none = .ok [] :=
+  clause.inheritedDistributiveClauseScopes_noShared verb host [left,middle,right] parent children
+    (by simp [leftPlain,middlePlain,rightPlain])
+
 -- Each original parent iteration is a single checked step. A completed
 -- result stops the same walk; every conflict, failed role reader and
 -- attachment check below is retained exactly once.
@@ -535,19 +566,20 @@ termination_by structural fuel
 -- step, discarding its semantic result. This never participates in the
 -- production reader or interprets a different grammar/model. A proof
 -- tool must still prove every actual original step independently.
-private def discoverPredicateSteps (verb : Cursor s) (fuel : Nat) (state : PredicateWalkState s) :
+private def discoverPredicateSteps (verb : Cursor s) (retainObliques allowSubjectless : Bool)
+    (fuel : Nat) (state : PredicateWalkState s) :
     Except Failure (List (Nat × Nat × List Nat × Bool)) :=
   match fuel with
   | 0 => .error .invalidTree
   | n+1 => do
-    let next ← predicateWalkStep verb none true none true state
+    let next ← predicateWalkStep verb none retainObliques none allowSubjectless state
     let some parent := state.current.parent? | throw .invalidTree
     let some children := parent.children | throw .invalidTree
     let coordinates := (state.current.id,parent.id,children.map (·.id))
     match next with
     | .inr _ => return [(coordinates.1,coordinates.2.1,coordinates.2.2,true)]
     | .inl continuation =>
-      let rest ← discoverPredicateSteps verb n continuation
+      let rest ← discoverPredicateSteps verb retainObliques allowSubjectless n continuation
       return (coordinates.1,coordinates.2.1,coordinates.2.2,false) :: rest
 termination_by structural fuel
 
@@ -556,7 +588,16 @@ or proof is supplied by this coordinate-only hint. -/
 def Cursor.predicateWalkDiscovery (verb : Cursor s) :
     Except Failure (List (Nat × Nat × List Nat × Bool)) := do
   unless verb.predicativeLeaf do throw .wrongSource
-  discoverPredicateSteps verb (s.record.tree.index.nodes.size - verb.id)
+  discoverPredicateSteps verb true true (s.record.tree.index.nodes.size - verb.id)
+    ⟨verb,none,none,none,[],[],[]⟩
+
+/-- Coordinate-only proof discovery for the actual strict condition
+subject walk (no retained obliques, no subjectless clause). It uses the
+same step reader and exact mode as conditionSubject, not a relaxed walk. -/
+def Cursor.conditionSubjectWalkDiscovery (verb : Cursor s) :
+    Except Failure (List (Nat × Nat × List Nat × Bool)) := do
+  unless verb.predicativeLeaf do throw .wrongSource
+  discoverPredicateSteps verb false false (s.record.tree.index.nodes.size - verb.id)
     ⟨verb,none,none,none,[],[],[]⟩
 
 -- One common terminal clause shape: the existing path reaches a
@@ -670,6 +711,69 @@ theorem predicateWalkStep_rightProjection (verb left punctuation current parent 
         Cursor.governingPredicateProjection,currentAux,punctuationAux,List.forIn_cons,pureOk,
         bind,Except.bind] <;> rfl
 
+-- The strict condition path may pass through a simple verbal coordination
+-- before reaching the clause containing its own subject. The actual
+-- governing members and connective are required by the original walk.
+theorem predicateWalkStep_conditionChoice (verb parent left connector right : Cursor s)
+    (member : verb = left ∨ verb = right)
+    (leftCategory : left.node.row.grammar.category = .lex .VERB)
+    (leftDependency : left.node.row.grammar.dependency = none)
+    (leftAdjunction : left.node.row.grammar.adjunction = false)
+    (rightCategory : right.node.row.grammar.category = .lex .VERB)
+    (rightDependency : right.node.row.grammar.dependency = some .conj)
+    (rightAdjunction : right.node.row.grammar.adjunction = false)
+    (connectorCategory : connector.node.row.grammar.category = .lex .CCONJ)
+    (connectorDependency : connector.node.row.grammar.dependency = none ∨
+      connector.node.row.grammar.dependency = some .cc)
+    (connectorAdjunction : connector.node.row.grammar.adjunction = false)
+    (noController : verb.node.row.grammar.details.controlledSubjectFrom = none)
+    (noModal : verb.annotatedModal = false)
+    (parentFound : verb.parent? = some parent)
+    (parentCategory : parent.node.row.grammar.category = .lex .VERB)
+    (children : parent.children = some [left,connector,right]) :
+    predicateWalkStep verb none false none false ⟨verb,none,none,none,[],[],[]⟩ =
+      .ok (.inl ⟨parent,none,none,none,[],[],[]⟩) := by
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  rcases member with h | h <;> subst verb
+  all_goals
+    rcases connectorDependency with dep | dep <;>
+      simp [predicateWalkStep,leftCategory,leftDependency,leftAdjunction,rightCategory,
+        rightDependency,rightAdjunction,connectorCategory,dep,connectorAdjunction,
+        noController,noModal,parentFound,parentCategory,children,Cursor.governingPredicateProjection,
+        Cursor.localAuxiliaryModal,List.forIn_cons,pureOk,bind,Except.bind] <;> rfl
+
+-- The actual strict condition path stops at its own explicit-subject
+-- finite sentence, with unique direct verbal projection and no
+-- modal/controller. Inherited scope is separately checked, not assumed.
+theorem predicateWalkStep_conditionSubjectClause (verb current parent actor : Cursor s)
+    (currentCategory : current.node.row.grammar.category = .lex .VERB)
+    (currentDependency : current.node.row.grammar.dependency = none)
+    (currentAdjunction : current.node.row.grammar.adjunction = false)
+    (noController : current.node.row.grammar.details.controlledSubjectFrom = none)
+    (noCurrentModal : current.annotatedModal = false)
+    (parentFound : current.parent? = some parent)
+    (parentCategory : parent.node.row.grammar.category = .S)
+    (parentDependency : parent.node.row.grammar.dependency = none ∨
+      parent.node.row.grammar.dependency = some .conj)
+    (noParentModal : parent.annotatedModal = false)
+    (children : parent.children = some [actor,current])
+    (actorCategory : actor.node.row.grammar.category = .lex .PROPN ∨
+      actor.node.row.grammar.category = .lex .NOUN)
+    (actorDependency : actor.node.row.grammar.dependency = some .nsubj)
+    (actorAdjunction : actor.node.row.grammar.adjunction = false)
+    (noInherited : parent.inheritedDistributiveClauseScopes verb none = .ok []) :
+    predicateWalkStep verb none false none false
+      ⟨current,none,none,none,[],[],[]⟩ =
+      .ok (.inr ⟨some actor,none,none,[],none,[],[]⟩) := by
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  rcases parentDependency with dep | dep <;>
+    rcases actorCategory with cat | cat <;>
+      simp [predicateWalkStep,currentCategory,currentDependency,currentAdjunction,
+        noController,noCurrentModal,parentFound,parentCategory,dep,noParentModal,children,
+        cat,actorDependency,actorAdjunction,Cursor.governingPredicateProjection,
+        Cursor.localAuxiliaryModal,governingModal,noInherited,List.forIn_cons,
+        pureOk,bind,Except.bind] <;> rfl
+
 -- Proof rules for the actual step sequence. Neither rule supplies a
 -- transition; the premise is the checked original predicateWalkStep.
 theorem predicateWalk_fromDone (verb : Cursor s) (boundary : Option (Cursor s))
@@ -709,6 +813,46 @@ def Cursor.conditionSubject (verb : Cursor s) : Except Failure (Cursor s) := do
   unless p.modal.isNone && p.controller.isNone do throw .wrongSource
   let some actor := p.subject | throw .missingEvidence
   return actor
+
+/-- A checked walk in the original strict condition mode supplies its
+own explicit actor only after the original modal/controller checks. -/
+theorem Cursor.conditionSubject_fromWalk (verb : Cursor s) (result : PredicatePathResult s)
+    (actor : Cursor s) (leaf : verb.predicativeLeaf = true)
+    (walk : predicateWalk verb none false none false (s.record.tree.index.nodes.size - verb.id)
+      ⟨verb,none,none,none,[],[],[]⟩ = .ok result)
+    (noModal : result.modal = none) (noController : result.controller = none)
+    (subject : result.subject = some actor) :
+    verb.conditionSubject = .ok actor := by
+  simp [Cursor.conditionSubject,predicatePath,leaf,walk,noModal,noController,subject,
+    bind,Except.bind] <;> rfl
+
+/-- A checked lexical verb leaf satisfies the original predicate test. -/
+theorem Cursor.predicativeLeaf_fromVerb (verb : Cursor s)
+    (category : verb.node.row.grammar.category = .lex .VERB)
+    (terminal : verb.node.children = []) : verb.predicativeLeaf = true := by
+  simp [Cursor.predicativeLeaf,category,terminal]
+
+/-- Proof-facing exact result of the ordinary condition-subject reader.
+It carries no semantic payload or observation of a factual role. -/
+structure CheckedConditionActor (s : Selected db key) where
+  predicate : Cursor s
+  actor : Cursor s
+  actual : predicate.conditionSubject = .ok actor
+
+/-- Assemble one checked walk using the original selected fuel, without
+exposing the private walk result in a closed dependent fixture theorem. -/
+def Cursor.checkedConditionActorFromWalk (verb : Cursor s)
+    (result : PredicatePathResult s) (actor : Cursor s) (fuel size : Nat)
+    (sizeExact : s.record.tree.index.nodes.size = size)
+    (fuelExact : fuel = size - verb.id)
+    (leaf : verb.predicativeLeaf = true)
+    (walk : predicateWalk verb none false none false fuel
+      ⟨verb,none,none,none,[],[],[]⟩ = .ok result)
+    (noModal : result.modal = none) (noController : result.controller = none)
+    (subject : result.subject = some actor) : CheckedConditionActor s := by
+  have checked := walk
+  rw [fuelExact,← sizeExact] at checked
+  exact ⟨verb,actor,verb.conditionSubject_fromWalk result actor leaf checked noModal noController subject⟩
 
 def Cursor.openComplement (verb : Cursor s) : Except Failure (OpenComplement s) := do
   let p ← predicatePath verb none true
