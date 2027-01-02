@@ -16,7 +16,7 @@ Article 22 of the Law on Assemblies, Processions and Demonstrations provides tha
 
 ## Examples and boundaries
 
-- Holds when both requirements hold and no unauthorised crossing; negated when any fails; undetermined when the rest hold and some condition is undetermined.
+- Where both holding/passing at designated organs and setting a temporary cordon hold: no unauthorised crossing → established; unauthorised crossing → negated; with no negated element, partially undetermined → undetermined; either of the two common requirements negated → negated.
 
 ## Questions for legal review
 
