@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimAssessmentAndPayment",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimAssessmentAndPayment.art23_prompt_assessment_iff"
+  }
+]
