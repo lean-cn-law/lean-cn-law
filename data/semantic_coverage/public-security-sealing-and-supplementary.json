@@ -1,0 +1,44 @@
+[
+  {
+    "law_id": "cn_04_046",
+    "article": "134",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules.art134_official_notice_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "135",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules.art135_fine_separation_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "136",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules.art136_sealing_and_exceptions_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "136",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules.art136_conflicts_with_public_security_discredit_publicity"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "138",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules.art138_personal_info_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "142",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules.art142_coast_guard_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "144",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SealingAndSupplementaryRules.art144_in_force_iff"
+  }
+]
