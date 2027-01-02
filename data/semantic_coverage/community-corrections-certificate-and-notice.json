@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "44",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.CertificateAndNotice",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.CertificateAndNotice.art44_certificate_issuance_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "44",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.CertificateAndNotice",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.CertificateAndNotice.art44_release_notification_iff"
+  }
+]
