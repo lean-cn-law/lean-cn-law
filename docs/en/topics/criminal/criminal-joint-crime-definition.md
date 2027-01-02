@@ -17,8 +17,8 @@ Article 25 of the Criminal Law provides: a joint crime is an intentional crime c
 
 ## Examples and boundaries
 
-- Para. 1: both elements established → joint crime established; any element negated → not established; an undetermined element → undetermined.
-- Para. 2: both elements established → not treated as a joint crime; any element negated → exclusion not established; an undetermined element → undetermined.
+- Para. 1: both elements established → joint crime established; any element negated → not established; with no element negated, an undetermined element → undetermined.
+- Para. 2: both elements established → not treated as a joint crime; any element negated → exclusion not established; with no element negated, an undetermined element → undetermined.
 
 ## Questions for legal review
 
