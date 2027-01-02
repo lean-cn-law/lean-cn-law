@@ -16,7 +16,7 @@ Article 117 of the Sports Law provides: 运动员违规使用兴奋剂的，由�
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
