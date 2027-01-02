@@ -18,7 +18,7 @@ Article 436 of the Criminal Law provides: violating regulations on the use of we
 
 ## Examples and boundaries
 
-- Conjunction plus alternative: any element negated → negated; both consequences negated → negated; one consequence undetermined with the rest established → undetermined.
+- Conjunction plus alternative: where violation of weapons/equipment regulations, serious circumstances, and liability accident all hold, at least one of serious injury/death or other serious consequences established → established; any of those three common conditions negated, or both consequences negated → negated; where all three common conditions hold, one consequence undetermined and the other established → established, one consequence undetermined and the other negated → undetermined.
 - Exclusivity: when elements are established and especially serious consequences are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–36 tier, 5 negated, 6 and 36 established, 37 negated; in the 36–84 tier, 35 negated, 36 and 84 established, 85 negated.
 
