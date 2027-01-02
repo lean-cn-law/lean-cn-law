@@ -2301,14 +2301,14 @@ Penryn-wu 在 [#239](https://github.com/lean-cn-law/lean-cn-law/issues/239) 对�
 
 ## 《民法典》债权人撤销权成立、一年/五年期间与行使范围（`CnLaw/Semantics/CivilCommercial/Contracts/CreditorRevocation.lean`）
 
-语料依据：`corpus/civil_code_contracts.md`（第 538–542 条）与 `corpus/civil_code_contract_general_interp.md`（第 42、45 条）。本专题为现行规则正面实现核验（10 条公开定理，与 `CreditorSubrogation.lean` 互补并与 `CivilTimeLimits.lean` 口径一致），不新增 `SEMANTIC_FAULTS` 或修法草案。
+语料依据：`corpus/civil_code_contracts.md`（第 538–542 条）与 `corpus/civil_code_contract_general_interp.md`（第 42、45 条）。本专题为现行规则正面实现核验（15 条公开定理，与 `CreditorSubrogation.lean` 互补并与 `CivilTimeLimits.lean` 口径一致），不新增 `SEMANTIC_FAULTS` 或修法草案。
 
 | 法定条款项 / 核验目的 | 建模符号 | 证明定理 |
 |---|---|---|
 | 第 538–539 条、解释第 42 条：无偿/有偿处分要件、相对人恶意、70%/130% 精确交叉乘法与亲属/关联关系例外 | `isUnreasonablyLowPrice`, `isUnreasonablyHighPrice`, `hasSubstantiveRevocationRight` | `interp42_price_threshold_cross_mul_concrete`, `art538_gratuitous_no_counterparty_knowledge_needed`, `art539_onerous_requires_counterparty_knowledge`, `interp42_related_party_not_bound_by_70_130_threshold` |
 | 第 540 条、解释第 45 条：可分标的全称以债权额为限截断、不可分标的全部撤销 | `revocableAmount` | `art540_divisible_revocable_le_claim`, `interp45_indivisible_revokes_full_act` |
-| 第 541 条：一年（365 日近似）与五年（1825 日近似）双除斥期间截断及 `none` 未行使兜底 | `evaluateRevocationPeriod` | `art541_one_year_and_five_year_cliff_concrete`, `art541_five_year_absolute_cap_extinguishes`, `art541_unexercised_none_is_unexercised` |
-| 第 542 条：行为被撤销后自始没有法律约束力 | `isBindingAfterRevocation` | `art542_revoked_act_void_ab_initio` |
+| 第 541 条：一年（365 日近似）与五年（1825 日近似）双除斥期间截断及 `none` 未行使兜底 | `evaluateRevocationPeriod` | `art541_one_year_and_five_year_cliff_concrete`, `art541_five_year_absolute_cap_extinguishes`, `art541_missing_known_day_within_five_years_undetermined`, `art541_unexercised_none_is_unexercised` |
+| 第 542 条。已撤销时自始没有法律约束力，未撤销时本条不判断效力 | `isBindingAfterRevocation` | `art542_revoked_act_void_ab_initio`, `art542_effect_scope`, `art542_unrevoked_collusion`, `art542_collusion_controls`, `revocation_source_locations` |
 
 **建模边界：**一年（365 日）与五年（1825 日）为平年整日算术近似；影响债权实现、相对人明知/应知、必要费用数额核定及诉讼管辖合并审理（解释第 44、46 条）由外部裁量。
 ---
