@@ -152,6 +152,13 @@
           ]
         },
         {
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStandingCommitteeDuration",
+          "checks": [
+            "durationReview",
+            "limitReview"
+          ]
+        },
+        {
           "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions",
           "checks": [
             "item1",
@@ -283,6 +290,7 @@
         "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel",
         "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers",
         "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers",
+        "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStandingCommitteeDuration",
         "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions"
       ],
       "imports": [
@@ -318,9 +326,21 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm",
         "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions",
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel",
+        "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStandingCommitteeDuration",
         "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCouncilFunctions"
       ],
       "checks": [
+        {
+          "function": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStandingCommitteeDuration.durationBehaviorRegressions",
+          "arguments": [
+            {
+              "declaration": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStandingCommitteeDuration.durationReview"
+            },
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            }
+          ]
+        },
         {
           "function": "CnLaw.Semantics.Constitution.LocalOrgans.establishmentRegressions",
           "arguments": [

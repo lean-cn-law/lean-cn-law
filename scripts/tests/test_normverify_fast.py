@@ -1349,46 +1349,46 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
         report = nf.run_fast_verification(
             "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm",
             root=ROOT,
-            articles=["66"],
+            articles=["65"],
+            include_co_owners=False,
         )
-        # Legacy adapters are not a second accepted authoring architecture.
-        # Their independent semantic projection still must execute without
-        # forcing the retained syntax tree during dependency discovery.
+        # Article 66 now has independent native checked readers. Keep the
+        # genuine, still-unmigrated Article 65 obligations on the deprecated
+        # entrance, without granting that entrance conformance.
         self.assertEqual(report["status"], "failed", msg=json.dumps(report, ensure_ascii=False))
         self.assertTrue(report["conformanceErrors"])
         self.assertTrue(any("deprecated" in err for err in report["conformanceErrors"]),
                         msg=json.dumps(report, ensure_ascii=False))
         self.assertTrue(all("deprecated" in err or "lacks a source-bound legal_organization owner" in err
                             for err in report["conformanceErrors"]), report["conformanceErrors"])
-        self.assertEqual(sorted((p["checksPassed"], p["checksTotal"])
-                                for p in report["projections"]), [(7, 7), (9, 9)])
+        self.assertCountEqual(
+            [p["projection"].rsplit(".", 1)[-1] for p in report["projections"]],
+            ["minorityRepresentationProjection", "committeeCompositionProjection",
+             "memberSeatProjection", "committeeElectionRelationProjection",
+             "chairSeatProjection", "viceChairSeatProjection", "secretaryGeneralSeatProjection"],
+        )
+        self.assertTrue(all(p["article"] == 65 and p["checksPassed"] == p["checksTotal"] > 0
+                            for p in report["projections"]), report["projections"])
         self.assertEqual(report["projectionFailures"], [])
-        self.assertEqual(report["unmappedSourceSpans"], [])
-        self.assertEqual(report["unverifiedSourceSpans"], [])
-        self.assertEqual(report["uncheckedRecords"], [])
-        self.assertEqual(len(report["articles"]), 1)
-        art66 = report["articles"][0]
-        self.assertEqual((art66["law"], art66["article"], art66["status"]), ("cn_01_001", 66, "complete"))
-        # Combined coverage retains the genuine independent legacy proof until
-        # the native owner has its own complete checked projection.
-        self.assertCountEqual(art66["owners"], [
-            "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm",
-            "CnLaw.Semantics.Constitution.«3-StateInstitutions».«066-StandingCommitteeDuration»",
-        ])
-        self.assertEqual(art66["mapped"], art66["material"])
-        self.assertEqual(art66["extracted"], art66["material"])
+        self.assertEqual(report["missingArticles"], [])
+        [article] = report["articles"]
+        self.assertEqual((article["law"], article["edition"], article["article"]),
+                         ("cn_01_001", "2018-03-11", 65))
+        self.assertIn(report["module"], article["owners"])
 
         # An unmatched request must not be dropped from the completeness check.
-        incomplete = nf.run_fast_verification(report["module"], root=ROOT, articles=["66", "999999"], no_build=True)
+        incomplete = nf.run_fast_verification(report["module"], root=ROOT,
+                                              articles=["65", "999999"], no_build=True,
+                                              include_co_owners=False)
         self.assertEqual(incomplete["status"], "failed")
         self.assertEqual(incomplete["missingArticles"], [[999999, 0]])
 
     def test_real_constitution_native_tree_reports_unchecked_source(self):
         report = nf.run_fast_verification(
             "CnLaw/Semantics/Constitution/3-StateInstitutions/066-StandingCommitteeDuration.lean",
-            # Audit native source alone here; combined co-owner coverage is
-            # checked above and cannot count as its independent projection.
-            root=ROOT, articles=["66"], include_co_owners=False)
+            # The old archived co-owner may still be imported by discovery,
+            # but its retired Article 66 projections cannot credit coverage.
+            root=ROOT, articles=["66"], include_co_owners=True)
         self.assertEqual(report["conformanceErrors"], [])
         self.assertEqual(report["projectionFailures"], [])
         self.assertEqual(report["missingArticles"], [])
@@ -1397,8 +1397,10 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
                          ("cn_01_001", "2018-03-11", 66))
         self.assertEqual(article["owners"],
                          ["CnLaw.Semantics.Constitution.«3-StateInstitutions».«066-StandingCommitteeDuration»"])
-        # The two native sentences are discovered, while their independent
-        # record/projection coverage must not be credited prematurely.
+        # This fast scanner does not execute the registered CheckedSentence
+        # readers; the independent generator does. Preserve this explicit
+        # limitation instead of claiming complete coverage from raw tokens.
+        self.assertEqual(report["projections"], [])
         self.assertEqual(report["status"], "partial")
         # The comparison ADP has actual validated structural geometry. The
         # unresolved references, including the outgoing-committee pronoun, and

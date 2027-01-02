@@ -5,9 +5,9 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Con
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
-# 形式化范围：中华人民共和国宪法第65条第二至七款及第66条第一、二款（2018年文本）
+# 旧入口保留范围：中华人民共和国宪法第65条第二至七款（2018年文本）
 - 第65条第二至五款：常委会职务类别（已有真实对照的类型模型）；第六、七款：少数民族适当名额、全国人大选举及罢免权限。
-- 第66条：届期相同、履职延续、委员长和副委员长连续任职限制。
+- 第66条改由 StandingCommitteeDuration.article66 的原生句法树及通用内核派生；本入口不再提供重复规则。
 配套第60条非常情况延任规则；适当性、具体选举事实及连续任职届数另核。
 
 ## 组成、任期与个人任职期限
@@ -15,7 +15,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 全国人大选举并有权罢免常委会组成人员，不向常委会自身转移该权限。
 第66条每届任期与全国人大相同，上一届继续履职至下届选出新常委会；
 委员长、副委员长的连续任职不得超过两届与普通委员不同。普通委员不适用本条明确两届上限，不意味其他法律无任何限制。
-回归验证任期相等与不等、未知选举事实、两届临界、三届超限以及普通委员不属于本款限制。
+第66条的独立数值及未知事实对照保留于测试夹具。
 -/
 namespace CnLaw.Semantics.Constitution.StandingCommitteeTerm
 
@@ -99,69 +99,6 @@ def committeeElectionReading : CnLaw.Interpretation.Reading SourceText where
 example : electsOrMayRemoveMembers npcOrgId npcscOrgId = true := by decide
 -- 将选举罢免者替换为常委会自身不符合本款的机关关系。
 example : electsOrMayRemoveMembers npcscOrgId npcscOrgId = false := by decide
-
-/-! ## 第66条第一款：届期与履职延续 -/
-
-
-def committeeTermReading : CnLaw.Interpretation.Reading SourceText where
-  source := (constitutionFamily.source .amended2018 66 "1" "全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。")
-  methods := [.literal,.systematic]
-  conclusion := "常委会届期同本届全国人大相同，行权延续至下届人大选出新常委会为止。"
-  scopeNote := "届期相等与继续履职为不同判断；不能把届期届满自动当作新常委会已选出。"
-  supporting := [⟨(constitutionFamily.source .amended2018 60 "2" "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。"),.relatedProvision,"非常情况可依法延长本届全国人大届期；实际是否延长须核定。"⟩]
-  externalFacts := ["对应两机关实际届期、下届人大是否已经选出新常委会。"]
-
-
-
-/-- 上一届常委会行使职权至下届全国人大选出新的常委会为止；证据须对应该次选举。
-下一届全国人大尚未选出新常委会时，原常委会继续行权；选举事实未知则延续判断也未知。 -/
-@[legal_model] def outgoingContinues (nextCongressElectedNewCommittee : CnLaw.Organization.FactStatus) :=
-  nextCongressElectedNewCommittee.not
-
-@[legal_model] def committeeTermModelBinding : CnLaw.LegalModel ((Nat → Nat → Bool) × (FactStatus → FactStatus)) :=
-  ⟨committeeTermReading, (sameTerm, outgoingContinues)⟩
-
-/-! ### 模型回归 -/
--- 两个同口径届期长度相等；未证明实际日期。
-example : sameTerm 6 6 = true := rfl
--- 五年和六年的不同届期不符合相等条件。
-example : sameTerm 5 6 = false := rfl
--- 新常委会是否选出未知，上一届履职延续判断保持未知。
-example : outgoingContinues .undetermined = .undetermined := by decide
-
-/-! ## 第66条第二款：委员长、副委员长不得连续任职超过两届 -/
-
-
-def committeeTermLimitReading : CnLaw.Interpretation.Reading SourceText where
-  source := (constitutionFamily.source .amended2018 66 "2" "委员长、副委员长连续任职不得超过两届。")
-  methods := [.literal]
-  conclusion := "委员长、副委员长连续任职至多两届，含第二届；本款未明定其余常委会职务的届数上限。"
-  scopeNote := "仅该款两类职务和连续任职届数，不推定其他法源无限制。"
-  externalFacts := ["实际职务及已经核定的连续任职届数。"]
-
-/-- 第66条第二款的连续任职限制适用于委员长、副委员长。
-对委员长、副委员长比较连续任职届数是否不超过二；其它职务返回 none 表示本款无明示限制，而非另一种许可。 -/
-@[legal_model] def consecutiveTermCeiling : Office → Option Nat
-  | .chair | .viceChair => some 2
-  | .secretaryGeneral | .member => none
-
-@[legal_model] def consecutiveTermCeilingBinding : CnLaw.LegalModel (Office → Option Nat) :=
-  ⟨committeeTermLimitReading,consecutiveTermCeiling⟩
-
-@[legal_model] def withinConsecutiveLimit (office : Office) (terms : Nat) : Option Bool :=
-  (consecutiveTermCeiling office).map (fun ceiling => terms ≤ ceiling)
-
-@[legal_model] def committeeTermLimitModelBinding : CnLaw.LegalModel (Office → Nat → Option Bool) :=
-  ⟨committeeTermLimitReading, withinConsecutiveLimit⟩
-
-/-! ### 模型回归 -/
--- 委员长连续两届在该条明示上限内。
-example : withinConsecutiveLimit .chair 2 = some true := by decide
--- 副委员长三届超过明示上限。
-example : withinConsecutiveLimit .viceChair 3 = some false := by decide
--- 普通委员没有本款明示两届限制；none 不是无条件连任许可。
-example : withinConsecutiveLimit .member 3 = none := by decide
-
 
 /-! ## 第65条各款的实际记录：组成机关、职务数量、适当名额与选举资格
 各职务及数量按实际所在款绑定。“若干人”不确定具体人数，单数职务
@@ -280,49 +217,5 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 @[norm_projection] def committeeElectionRelationProjection : EnumerationProjection committeeElectionRelation :=
   { relation := .authority,actor := "全国人民代表大会",prerequisites := [],auditModelOmissions := true
     decode := fun text => committeeElectionRelationMapping.decode ("全国人民代表大会" ++ text) }
-
-/-! ## 第66条：届期对等、履职截止事件及两届上限 -/
-
-/-- 届期长度相同与旧常委会继续行权的截止事件分别表示，不能合成同一个日期。 -/
-@[legal_model, legal_non_action] inductive TermRule where
-  | sameLength (organ : OrgId)
-  | untilReplacementElected (elector : OrgId)
-  deriving DecidableEq
-
-@[legal_model] def committeeTermRules : CnLaw.LegalModel (List TermRule) :=
-  ⟨committeeTermModelBinding.reading,[.sameLength npcOrgId,.untilReplacementElected npcOrgId]⟩
-
-@[legal_model] def committeeTermRulesMapping : EnumerationMapping committeeTermRules :=
-  { entries := [("全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同",[.sameLength npcOrgId]),
-    ("它行使职权到下届全国人民代表大会选出新的常务委员会为止",[.untilReplacementElected npcOrgId])] }
-
-@[legal_model, legal_organization_use] def committeeTermRulesRefs : OrganizationReferences committeeTermRulesMapping :=
-  ⟨fun rule => match rule with | .sameLength org | .untilReplacementElected org => some (.organization org)⟩
-
-@[norm_projection] def committeeTermRulesProjection : EnumerationProjection committeeTermRules :=
-  { relation := .procedure,actor := "全国人民代表大会常务委员会",prerequisites := []
-    proceduralTiming := some "每届", auditModelOmissions := true
-    decode := fun text => do
-      let [term,continuation] := text.splitOn "，" | none
-      let length ← committeeTermRulesMapping.decode ("全国人民代表大会常务委员会" ++ term)
-      let continued ← committeeTermRulesMapping.decode ("它" ++ continuation)
-      return length ++ continued }
-
-/-- 限制落于两个职务和连续任职计数。普通委员不属于本款明示两届限制。 -/
-@[legal_model] def committeeTermLimit : CnLaw.LegalModel (List (Office × Nat)) :=
-  ⟨committeeTermLimitModelBinding.reading,committeeOfficeTypeModel.expected.filterMap (fun office => (consecutiveTermCeiling office).map (fun ceiling => (office,ceiling)))⟩
-
-@[legal_model] def committeeTermLimitMapping : EnumerationMapping committeeTermLimit :=
-  { entries := [("委员长、副委员长连续任职不得超过两届",[(.chair,2),(.viceChair,2)])] }
-
-@[norm_projection] def committeeTermLimitProjection : EnumerationProjection committeeTermLimit :=
-  { relation := .prohibition,focus := .subject "连续任职不得超过两届",prerequisites := []
-    proceduralTiming := some "连续任职",quantityConstraint := some "两届",auditModelOmissions := true
-    decode := fun text => do
-      let roles ← decodeCoveredClauses "、" (fun t => match t with
-        | "委员长" => some [(.chair,2)]
-        | "副委员长" => some [(.viceChair,2)]
-        | _ => none) text
-      return roles }
 
 end CnLaw.Semantics.Constitution.StandingCommitteeTerm

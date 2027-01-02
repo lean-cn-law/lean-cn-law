@@ -19,12 +19,12 @@ def Binding.source (b : Binding E) := b.review.source
 
 /-- A comparison carries its exact source and canonical selected occurrence.
 An aspect has its own semantic contract, not a second printed position. -/
-def Binding.describe (b : Binding E) :
-    Option (Lean.Name × String × LawSource.SourceText × String × Option String × Option Nat × Bool) :=
+def Binding.describeWithCoverage (b : Binding E) :
+    Option (Lean.Name × String × LawSource.SourceText × String × Option String × Option Nat × Bool × List (Nat × Nat)) :=
   letI := b.article.domain.equal
-  match b.review.checkWithOccurrence b.article with
+  match b.review.checkWithCoverage b.article with
   | .error _ => none
-  | .ok (_,occurrence) =>
+  | .ok (_,occurrence,spans) =>
     let (contract,address,aspect,introduction) := match b.review.scope with
       | .sentence => ("typedSentence",none,none,false)
       | .enumeration _ => ("enumeration",none,none,false)
@@ -33,7 +33,13 @@ def Binding.describe (b : Binding E) :
       | .enumerationIntroduction .. => ("enumeration",none,some occurrence,true)
       | .discrepancy .. => ("discrepancy",none,none,false)
     some (b.article.symbols ++ b.review.owner, b.review.site.identity.key, b.source, contract,
-      address,aspect,introduction)
+      address,aspect,introduction,spans)
+
+/-- Existing structural description without auxiliary source spans. -/
+def Binding.describe (b : Binding E) :
+    Option (Lean.Name × String × LawSource.SourceText × String × Option String × Option Nat × Bool) :=
+  b.describeWithCoverage.map fun (owner,key,source,contract,address,occurrence,introduction,_) =>
+    (owner,key,source,contract,address,occurrence,introduction)
 
 private def scopeSourceMatches (scope : ComparisonScope) (source : LawSource.SourceText)
     (snapshot : Snapshot) : Bool :=

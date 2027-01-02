@@ -1796,6 +1796,43 @@ private def officeAt (path : String) : Option Office := (src 65 path).decode fun
     some [.chair,.viceChair,.secretaryGeneral,.member]
 #guard officeAt "6" = none
 
+/- Independent expected arithmetic and fact-status values, not a second production model. -/
+/-! ## 第66条第一款：届期与履职延续 -/
+
+
+/-- 上一届常委会行使职权至下届全国人大选出新的常委会为止；证据须对应该次选举。
+下一届全国人大尚未选出新常委会时，原常委会继续行权；选举事实未知则延续判断也未知。 -/
+private def outgoingContinues (nextCongressElectedNewCommittee : CnLaw.Organization.FactStatus) :=
+  nextCongressElectedNewCommittee.not
+
+/-! ### 模型回归 -/
+-- 两个同口径届期长度相等；未证明实际日期。
+example : sameTerm 6 6 = true := rfl
+-- 五年和六年的不同届期不符合相等条件。
+example : sameTerm 5 6 = false := rfl
+-- 新常委会是否选出未知，上一届履职延续判断保持未知。
+example : outgoingContinues .undetermined = .undetermined := by decide
+
+/-! ## 第66条第二款：委员长、副委员长不得连续任职超过两届 -/
+
+
+/-- 第66条第二款的连续任职限制适用于委员长、副委员长。
+对委员长、副委员长比较连续任职届数是否不超过二；其它职务返回 none 表示本款无明示限制，而非另一种许可。 -/
+private def consecutiveTermCeiling : Office → Option Nat
+  | .chair | .viceChair => some 2
+  | .secretaryGeneral | .member => none
+
+private def withinConsecutiveLimit (office : Office) (terms : Nat) : Option Bool :=
+  (consecutiveTermCeiling office).map (fun ceiling => terms ≤ ceiling)
+
+/-! ### 模型回归 -/
+-- 委员长连续两届在该条明示上限内。
+example : withinConsecutiveLimit .chair 2 = some true := by decide
+-- 副委员长三届超过明示上限。
+example : withinConsecutiveLimit .viceChair 3 = some false := by decide
+-- 普通委员没有本款明示两届限制；none 不是无条件连任许可。
+example : withinConsecutiveLimit .member 3 = none := by decide
+
 private def termLimit (o : Office) (n : Nat) : List Norm → Option Bool
   | [r] => do
     guard (r.kind == .prohibition && r.what == "连续任职不得超过两届" &&
@@ -1861,27 +1898,6 @@ private def memberPower (edit : Norm → Norm) : Option Bool := (src 65 "7").dec
 #guard memberPower id == some true
 #guard memberPower (fun r => {r with who := "全国人民代表大会常务委员会"}) == some false
 #guard memberPower (fun r => {r with who := ""}) == none
-
-
-/-- 真实条文条件与个案选举事实分开；直接的 LegalModel 声明即为发现入口。 -/
-def _root_.CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermModelBindingReview
-    (model : CnLaw.LegalModel ((Nat → Nat → Bool) × (FactStatus → FactStatus)))
-    (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
-  let check (s : CnLawNormVerify.Snapshot) (edit : Norm → Norm)
-      (elected : FactStatus) (a b : Nat) : Option (Bool × FactStatus) :=
-    (lookup model.provision s).decode fun rs => do
-      let [original] := rs | none
-      let r := edit original
-      guard (r.quote == model.quotation)
-      continuation elected a b [r]
-  [model.readingCompleteness == some true,
-   [FactStatus.established,.negated,.undetermined].all (fun e =>
-     [(5,5),(5,6),(6,6)].all fun (a,b) => check snapshot id e a b ==
-       some (model.expected.1 a b, model.expected.2 e)),
-   check snapshot id .undetermined 5 5 == some (true,.undetermined),
-   check snapshot (fun r => {r with what := r.what.replace "选出新的常务委员会为止" "届满为止"}) .undetermined 5 5 == none,
-   check {snapshot with edition := "wrong-edition"} id .undetermined 5 5 == none,
-   check {snapshot with items := []} id .undetermined 5 5 == none]
 
 
 /-- 类型建模本身也给出真实明列类别的独立对照；不由构造子数推断人员数量。 -/

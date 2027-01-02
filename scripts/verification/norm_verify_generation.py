@@ -1917,6 +1917,45 @@ def projection_inventory(check: dict) -> dict | None:
     return {"owner": check["ownerImport"], "key": check["projectionKey"]}
 
 
+def attach_certified_spans(target: dict, review: dict) -> None:
+    """Merge compiled complete-occurrence evidence into the exact token inventory."""
+    if "certifiedSpans" not in review:
+        return
+    spans = review["certifiedSpans"]
+    if (review.get("contract") != "enumeration" or review.get("staticAddress")
+            or "staticOccurrence" in review or review.get("staticIntroduction")
+            or not reviewed_sentence(dict(target, checkedReader=review))
+            or not isinstance(spans, list) or not spans):
+        raise ValueError("Invalid certified source occurrence")
+    ordered = [m for m in target["mappedText"] if m["kind"] == "ordered"]
+    if len(ordered) != 1:
+        raise ValueError("Missing certified source token inventory")
+    pieces = ordered[0]["pieces"]
+    boundaries = {0}
+    pos = 0
+    for text, bound in pieces:
+        if not text or type(bound) is not bool or not target["quotation"].startswith(text, pos):
+            raise ValueError("Invalid certified source token geometry")
+        pos += len(text)
+        boundaries.add(pos)
+    if pos != len(target["quotation"]):
+        raise ValueError("Incomplete certified source token geometry")
+    prior = 0
+    for span in spans:
+        if (not isinstance(span, list) or len(span) != 2
+                or any(type(i) is not int or i not in boundaries for i in span)
+                or not prior <= span[0] < span[1]):
+            raise ValueError("Invalid certified source span")
+        prior = span[1]
+    pos = 0
+    aligned = []
+    for text, bound in pieces:
+        end = pos + len(text)
+        aligned.append([text, bound or any(a <= pos and end <= b for a, b in spans)])
+        pos = end
+    ordered[0]["pieces"] = aligned
+
+
 def attach_reviews(bindings, rows, positions=(), *, reviewers):
     """Match compiled test readers to one realized tree or direct model."""
     # A scoped checked reader may select one nested native occurrence from
@@ -2000,6 +2039,7 @@ def attach_reviews(bindings, rows, positions=(), *, reviewers):
             if len(matches) != 1:
                 raise ValueError(f"Missing or ambiguous checked sentence: {name}")
             target = matches[0]
+            attach_certified_spans(target, row)
             occurrence = row.get("staticOccurrence")
             if occurrence is not None:
                 identity = (row["module"],row["staticKey"],row["edition"],occurrence)

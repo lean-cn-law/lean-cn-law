@@ -1151,6 +1151,28 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertNotIn("selectPrinted", driver)
         self.assertNotIn("selectRetained", driver)
 
+    def test_certified_source_spans_match_exact_ordered_occurrence(self):
+        from copy import deepcopy
+        from verification.norm_verify_generation import attach_reviews
+        row = dict(kind="realized_positions", registration="registered", law="fixture",
+                   edition="v2", article=1, suffix=0, paragraph="1", quotation="item，item",
+                   module="Fixture.Owner", sentence="Fixture.line", staticKey="fixture/key",
+                   declaration="Fixture.article", mappedText=[dict(kind="ordered", terms=[],
+                       pieces=[["item", False], ["，", False], ["item", True]])])
+        reader = dict(row, kind="checked_reader", reader="Fixture.line", staticArticle="Fixture.article",
+                      declaration="Fixture.Review.checked", contract="enumeration", certifiedSpans=[[0,4]])
+        reviewers = {reader["declaration"]: ("fixture", "v2")}
+        for bad in ([[1,4]], [[0,10]], [[0,4],[0,4]], [[False,4]], [[4,0]], []):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                attach_reviews([], [dict(reader, certifiedSpans=bad)], [deepcopy(row)], reviewers=reviewers)
+        for field, value in (("contract", "discrepancy"), ("staticOccurrence", 1),
+                             ("staticKey", "other"), ("quotation", "else")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                attach_reviews([], [dict(reader, **{field:value})], [deepcopy(row)], reviewers=reviewers)
+        accepted = deepcopy(row)
+        attach_reviews([], [reader], [accepted], reviewers=reviewers)
+        self.assertEqual(accepted["mappedText"][0]["pieces"], [["item",True], ["，",False], ["item",True]])
+
     def test_scoped_static_review_requires_one_exact_native_child(self):
         from copy import deepcopy
         from generation.build_norm_verify import attach_reviews, reviewed_sentence, sentence_projection

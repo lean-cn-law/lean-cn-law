@@ -474,10 +474,10 @@
     ]
   },
   {
-    "function": "CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermModelBindingReview",
+    "function": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStandingCommitteeDuration.durationBehaviorRegressions",
     "arguments": [
       {
-        "declaration": "CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermModelBinding"
+        "declaration": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStandingCommitteeDuration.durationReview"
       },
       {
         "declaration": "NormSemanticsPilot.constitution"

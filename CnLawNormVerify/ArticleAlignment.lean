@@ -1,6 +1,8 @@
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLawNormVerify.Comparison
 import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Completion
+import CnLaw.Kernel.Syntax.Tree.Quantity
 
 /-! Compare a selected static sentence with a separately pinned source
 and an independent national extraction. No scan of the Lean environment. -/
@@ -86,6 +88,106 @@ def embeddedPredication {s : Selected db key} (root : Cursor s) (kind : NKind) :
   let quote := s.record.site.source.quotation
   guard (!who.isEmpty && !action.isEmpty && verb ++ who ++ action ++ mark == quote)
   return { kind, who, what := verb ++ action, quote }
+
+/-- A nonmodal procedure may compare two actual measured occurrences and
+continue the first state until a distinct completion event. Reuse the typed
+quantity and event readers; omit only the certified coreferential subject
+when aligning the independent normalized extraction. No source wording or
+law identity determines the classification. -/
+def comparisonCompletionNorm [DecidableEq E] {s : Selected db key}
+    (root : Cursor s) (anchors : List Lean.Name) : Option Norm := do
+  let [comparisonName,completionName] := anchors | none
+  let frame := (← (query s comparisonName).toOption).cursor
+  let event := (← (query s completionName).toOption).cursor
+  let comparison ← frame.measureComparison.toOption
+  let operands ← frame.comparisonOperands.toOption
+  let completion ← event.completion.toOption
+  let [first,sep,host,stop] ← root.children | none
+  let embedded ← event.parent?
+  let adjunct ← embedded.parent?
+  let actualHost ← adjunct.parent?
+  let pronoun ← host.role .nsubj
+  let antecedent ← pronoun.antecedent.toOption
+  guard (root.node.row.grammar.category == .S && frame.id == first.id &&
+    sep.node.row.grammar.category == .lex .PUNCT &&
+    stop.node.row.grammar.category == .lex .PUNCT &&
+    actualHost.id == host.id && completion.antecedent.id == operands.leftOwner.id &&
+    antecedent.id == operands.leftOwner.id && comparison.operation == .eq &&
+    comparison.referenceOwner == completion.actorType &&
+    operands.leftQuantifier.spelling == operands.rightQuantifier.spelling)
+  let who := operands.leftOwner.spelling
+  let comparisonText ← frame.spelling.dropPrefix? who
+  let continuation ← host.spelling.dropPrefix? pronoun.spelling
+  let time := operands.leftQuantifier.spelling
+  let quote := s.record.site.source.quotation
+  guard (!who.isEmpty && !pronoun.spelling.isEmpty && !time.isEmpty &&
+    !comparisonText.isEmpty && !continuation.isEmpty &&
+    frame.spelling ++ sep.spelling ++ host.spelling ++ stop.spelling == quote)
+  return { kind := .procedure
+           who := who
+           what := comparisonText.toString ++ sep.spelling ++ continuation.toString
+           «when» := time
+           quote := quote }
+
+/-- A typed participant bound supplies the actual duration qualifier and
+quantity phrase, in addition to the ordinary source predication. -/
+def memberBoundNorm [DecidableEq E] {s : Selected db key} (root frame : Cursor s)
+    (kind : NKind) : Option Norm := do
+  let actual ← frame.memberBound.toOption
+  let parent ← frame.parent?
+  guard (parent.id == root.id && actual.kind == kind)
+  let qualifier ← frame.role .advcl
+  let amount ← frame.role .obj
+  let norm ← simplePredication root kind
+  return { norm with «when» := qualifier.spelling, amt := amount.spelling }
+
+/-- The independently typed comparison and completion cover their actual
+constituents, not arbitrary sibling text. Require the supported exact geometry
+before crediting either region. -/
+private def comparisonCompletionSpans {s : Selected db key} (root : Cursor s) :
+    Option (List (Nat × Nat)) := do
+  let [frame,_,host,_] ← root.children | none
+  let [left,oblique,relation] ← frame.children | none
+  let [marker,right] ← oblique.children | none
+  let [leftOwner,leftQuantifier,leftQuantity] ← left.children | none
+  let [rightOwner,rightQuantifier,rightQuantity] ← right.children | none
+  let [pronoun,action,object,adjunct] ← host.children | none
+  let [beginMark,embedded,endMark] ← adjunct.children | none
+  let [actor,event,target] ← embedded.children | none
+  let [actorModifier,actorHead] ← actor.children | none
+  let [targetModifier,targetHead] ← target.children | none
+  let [quality,modifierMark] ← targetModifier.children | none
+  guard (leftOwner.node.row.grammar.dependency == some .nmod &&
+    rightOwner.node.row.grammar.dependency == some .nmod &&
+    leftQuantifier.node.row.grammar.dependency == some .det &&
+    rightQuantifier.node.row.grammar.dependency == some .det &&
+    leftQuantity.node.row.grammar.category == .lex .NOUN &&
+    rightQuantity.node.row.grammar.category == .lex .NOUN &&
+    marker.node.row.grammar.category == .lex .ADP &&
+    relation.node.row.grammar.category == .lex .ADJ &&
+    pronoun.node.row.grammar.category == .lex .PRON &&
+    action.node.row.grammar.category == .lex .VERB &&
+    object.node.row.grammar.category == .lex .NOUN &&
+    beginMark.node.row.grammar.category == .lex .ADP &&
+    endMark.node.row.grammar.category == .lex .PART &&
+    actorModifier.node.row.grammar.category == .lex .ADJ &&
+    [.lex .NOUN,.lex .PROPN].contains actorHead.node.row.grammar.category &&
+    event.node.row.grammar.category == .lex .VERB &&
+    quality.node.row.grammar.category == .lex .ADJ &&
+    modifierMark.node.row.grammar.category == .lex .PART &&
+    targetHead.node.row.grammar.category == .lex .NOUN)
+  -- Exclude sentence-level punctuation from these structural intervals.
+  return [(frame.node.first,frame.node.stop),(host.node.first,host.node.stop)]
+
+/-- Credit only the actual participant phrase of a certified member bound.
+The predicate's already bound tokens keep their ordinary inventory. -/
+private def memberBoundSpans [DecidableEq E] {s : Selected db key}
+    (root : Cursor s) (norm : Norm) : Option (List (Nat × Nat)) := do
+  let subject :: frame :: _ ← root.children | none
+  guard (subject.node.row.grammar.dependency == some .nsubj)
+  let expected ← memberBoundNorm root frame norm.kind
+  guard (expected == norm)
+  return [(subject.node.first,subject.node.stop)]
 
 /-- A review names every contributing modality. Shared modifiers and
 projections do not count as new occurrences of their heads. -/
@@ -198,8 +300,8 @@ theorem enumerationAgrees_exact [DecidableEq α] (actual expected : List α)
 /-- Resolve the registered record once. Reconstruct only the selected
 rows of the supplied author data and compare them to the certified program.
 An untrusted article cannot borrow a review by using the same wording. -/
-def Review.checkWithOccurrence [DecidableEq E] (review : Review E) (article : Article E Label Bindings) :
-    Except Failure (Norm × Nat) := do
+def Review.checkWithCoverage [DecidableEq E] (review : Review E) (article : Article E Label Bindings)
+    (collectSpans : Bool := true) : Except Failure (Norm × Nat × List (Nat × Nat)) := do
   let key := review.site.identity
   unless article.key review.owner == key do throw .wrongSource
   let some i := article.domain.ordinal? review.edition | throw .missingEvidence
@@ -215,11 +317,21 @@ def Review.checkWithOccurrence [DecidableEq E] (review : Review E) (article : Ar
   unless validate selected site rows do throw .wrongSource
   selected.auditLocal
   let some actual := modalities selected | throw .missingField
-  unless !review.effects.isEmpty && review.effects.eraseDups == review.effects &&
-      actual.length == review.effects.length &&
-      review.effects.all (fun n => actual.contains (n, review.kind)) do throw .conflict
+  let explicit := !review.effects.isEmpty && review.effects.eraseDups == review.effects &&
+    actual.length == review.effects.length &&
+    review.effects.all (fun n => actual.contains (n, review.kind))
   let root ← query selected review.owner
   unless root.id + 1 == selected.record.tree.index.nodes.size do throw .wrongSource
+  let structural : Option Norm ←
+    if explicit then pure none
+    else if actual.isEmpty && review.kind == .procedure &&
+        (match review.scope with
+        | .sentence | .enumeration .procedure | .enumerationAspect none _ _ .procedure _ => true
+        | _ => false) then
+      match comparisonCompletionNorm root.cursor review.effects with
+      | some norm => pure (some norm)
+      | none => throw .conflict
+    else throw .conflict
   let checkParent : Except Failure Unit := do
     let .paragraph label := selected.record.site.address | throw .wrongSource
     let owners := (article.activeSentences i).filter fun sentence =>
@@ -252,7 +364,19 @@ def Review.checkWithOccurrence [DecidableEq E] (review : Review E) (article : Ar
     | _ => pure root.cursor
   let some norm := review.project cursor review.kind | throw .missingField
   unless norm.kind == review.kind && norm.quote == review.source.quotation do throw .wrongSource
-  return (norm,cursor.id)
+  unless structural.all (· == norm) do throw .conflict
+  -- Proper aspects and discrepancies do not acquire sentence-wide spans.
+  let spans := if !collectSpans then [] else match review.scope with
+    | .enumeration _ =>
+      if structural.isSome then (comparisonCompletionSpans cursor).getD []
+      else (memberBoundSpans cursor norm).getD []
+    | _ => []
+  return (norm,cursor.id,spans)
+
+/-- Ordinary occurrence callers keep their original result and contract. -/
+def Review.checkWithOccurrence [DecidableEq E] (review : Review E)
+    (article : Article E Label Bindings) : Except Failure (Norm × Nat) :=
+  (review.checkWithCoverage article false).map fun (norm,id,_) => (norm,id)
 
 /-- Ordinary callers keep the same checked source and comparison result. -/
 def Review.check [DecidableEq E] (review : Review E) (article : Article E Label Bindings) :
