@@ -17,7 +17,7 @@ Article 4 of the Red Cross Law provides that the Red Cross Society of China obse
 
 ## Examples and boundaries
 
-- Paragraph 1 holds when all four requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Paragraph 1 holds when all four requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 - Paragraph 2 is negated where the Charter conflicts.
 
 ## Questions for legal review
