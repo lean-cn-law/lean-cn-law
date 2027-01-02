@@ -1,0 +1,7 @@
+[
+  {"law_id": "cn_08_001", "article": "433", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.WartimeRumorMoraleCrime", "theorem": "CnLaw.Semantics.CriminalWartimeRumorMorale.art433_elements_iff"},
+  {"law_id": "cn_08_001", "article": "433", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.WartimeRumorMoraleCrime", "theorem": "CnLaw.Semantics.CriminalWartimeRumorMorale.art433_serious_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "433", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.WartimeRumorMoraleCrime", "theorem": "CnLaw.Semantics.CriminalWartimeRumorMorale.art433_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "433", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.WartimeRumorMoraleCrime", "theorem": "CnLaw.Semantics.CriminalWartimeRumorMorale.art433_serious_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "433", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.WartimeRumorMoraleCrime", "theorem": "CnLaw.Semantics.CriminalWartimeRumorMorale.art433_especially_serious_fixed_term_bounds_iff"}
+]
