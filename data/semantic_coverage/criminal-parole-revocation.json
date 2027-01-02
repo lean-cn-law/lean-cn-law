@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "86", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ParoleRevocationCrime", "theorem": "CnLaw.Semantics.CriminalParoleRevocation.art86_new_crime_grounds_iff"},
+  {"law_id": "cn_08_001", "article": "86", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ParoleRevocationCrime", "theorem": "CnLaw.Semantics.CriminalParoleRevocation.art86_violation_grounds_iff"},
+  {"law_id": "cn_08_001", "article": "86", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ParoleRevocationCrime", "theorem": "CnLaw.Semantics.CriminalParoleRevocation.art86_consequence_tiers_iff"}
+]
