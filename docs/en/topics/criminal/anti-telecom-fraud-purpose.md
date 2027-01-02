@@ -16,7 +16,7 @@ Article 1 of the Anti-Telecom and Online Fraud Law provides: 为了预防、遏�
 
 ## Examples and boundaries
 
-- Four-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Four-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
