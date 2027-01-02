@@ -1,6 +1,6 @@
 # Important Data Export Assessment Boundaries under Articles 37–38 of the Network Data Security Regulation
 
-[Chinese](../../../topics/economic/network-data-export-assessment.md) · [Lean model](../../../CnLaw/Semantics/Economic/NetworkData/ExportAssessment.lean) · [Mapping shard](../../mapping/economic/network-data-export-assessment.md)
+[Chinese](../../../topics/economic/network-data-export-assessment.md) · [Lean model](../../../../CnLaw/Semantics/Economic/NetworkData/ExportAssessment.lean) · [Mapping shard](../../mapping/economic/network-data-export-assessment.md)
 
 Articles 37–38 of the Network Data Security Regulation (State Council Order No. 790, effective 1 January 2025) govern security assessment for important data exports and prohibit exceeding the assessed scope after assessment. This topic uses three-valued `FactStatus`; undetermined facts are never reported as negation.
 

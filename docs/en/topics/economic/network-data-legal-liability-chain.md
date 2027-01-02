@@ -1,6 +1,6 @@
 # Liability Trigger Boundaries under Article 61 of the Network Data Security Regulation
 
-[Chinese](../../../topics/economic/network-data-legal-liability-chain.md) · [Lean model](../../../CnLaw/Semantics/Economic/NetworkData/LegalLiabilityChain.lean) · [Mapping shard](../../mapping/economic/network-data-legal-liability-chain.md)
+[Chinese](../../../topics/economic/network-data-legal-liability-chain.md) · [Lean model](../../../../CnLaw/Semantics/Economic/NetworkData/LegalLiabilityChain.lean) · [Mapping shard](../../mapping/economic/network-data-legal-liability-chain.md)
 
 Article 61 of the Network Data Security Regulation (State Council Order No. 790, effective 1 January 2025) provides for civil liability for harm, public security penalties for public security violations, and criminal liability for crimes arising from violation of the Regulation. This topic checks the three liability triggers with three-valued `FactStatus`.
 
