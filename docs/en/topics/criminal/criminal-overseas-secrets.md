@@ -19,7 +19,7 @@ Article 111 of the Criminal Law provides: stealing, spying, buying or illegally 
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 - Gradation split: when especially serious circumstances are undetermined, both “especially serious tier” and “not especially serious” are undetermined; same for relatively minor circumstances.
 - Month bounds: in the 60–120 tier, 59 negated, 60 and 120 established, 121 negated; in the 120–180 tier, 119 negated, 120 and 180 established, 181 negated; in the 6–60 tier, 5 negated, 6 and 60 established, 61 negated.
 
