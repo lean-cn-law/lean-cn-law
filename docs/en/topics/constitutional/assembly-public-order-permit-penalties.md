@@ -18,7 +18,7 @@ Article 28 of the Law on Assemblies, Processions and Demonstrations provides for
 ## Examples and boundaries
 
 - Detention day 15 holds, day 16 negated; any one circumstance suffices for the circumstance element.
-- Negated when neither application nor permit compliance issue exists; undetermined when partly undetermined.
+- Negated when neither application nor permit compliance issue exists; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
