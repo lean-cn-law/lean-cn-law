@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "19",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.TransactionInfo",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.TransactionInfo.art19_transaction_info_iff"
+  }
+]
