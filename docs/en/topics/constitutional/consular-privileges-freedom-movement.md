@@ -16,7 +16,7 @@ Article 7 of the Regulations provides that members of consular posts enjoy freed
 
 ## Examples and boundaries
 
-- Holds where freedom holds and not in a restricted area; negated where in a restricted area or freedom fails; undetermined when partly undetermined.
+- Holds where freedom holds and not in a restricted area; negated where in a restricted area or freedom fails; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
