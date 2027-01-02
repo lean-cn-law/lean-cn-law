@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "91", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PublicPropertyDefinitionCrime", "theorem": "CnLaw.Semantics.CriminalPublicPropertyDefinition.art91_public_property_iff"},
+  {"law_id": "cn_08_001", "article": "91", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PublicPropertyDefinitionCrime", "theorem": "CnLaw.Semantics.CriminalPublicPropertyDefinition.art91_deemed_public_property_iff"}
+]
