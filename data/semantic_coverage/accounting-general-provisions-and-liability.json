@@ -1,0 +1,686 @@
+[
+  {
+    "law_id": "cn_05_004",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art2_units_must_follow_law_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art2_units_must_follow_law_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art2_units_must_follow_law_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art2_units_must_follow_law_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art2_units_must_follow_law_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art3_books_lawful_true_complete_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art3_books_lawful_true_complete_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art3_books_lawful_true_complete_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art3_books_lawful_true_complete_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art4_head_responsibility_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art4_head_responsibility_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art4_head_responsibility_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art4_head_responsibility_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art4_head_responsibility_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art5_accounting_and_supervision_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art5_accounting_and_supervision_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art5_accounting_and_supervision_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art5_accounting_and_supervision_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art5_incitement_prohibition_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art5_incitement_prohibition_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art5_incitement_prohibition_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art5_incitement_prohibition_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art5_retaliation_prohibition_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art5_retaliation_prohibition_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art5_retaliation_prohibition_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art5_retaliation_prohibition_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art7_state_council_authority_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art7_state_council_authority_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art7_state_council_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art7_state_council_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art7_state_council_authority_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art7_local_authority_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art7_local_authority_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art7_local_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art7_local_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art7_local_authority_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art8_unified_system_promulgation_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art8_unified_system_promulgation_components_distinct"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art8_unified_system_promulgation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art8_unified_system_promulgation_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art8_industry_rules_approval_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art8_industry_rules_approval_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art8_industry_rules_approval_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art8_industry_rules_approval_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art8_industry_rules_approval_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art9_real_transactions_duty_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art9_real_transactions_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art9_real_transactions_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art9_false_data_prohibition_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art9_false_data_prohibition_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art9_false_data_prohibition_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art9_false_data_prohibition_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art10_accounting_scope_enumeration_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art10_accounting_scope_enumeration_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_retaliation_sanction_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_retaliation_sanction_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_retaliation_sanction_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_retaliation_sanction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_retaliation_sanction_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_criminal_liability_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_criminal_liability_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_criminal_liability_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_criminal_liability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_criminal_liability_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_restoration_duty_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_restoration_duty_components_distinct"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_restoration_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art43_restoration_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art44_official_misconduct_sanction_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art44_official_misconduct_sanction_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art44_official_misconduct_sanction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art44_official_misconduct_sanction_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art44_criminal_liability_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art44_criminal_liability_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art44_criminal_liability_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art44_criminal_liability_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art44_criminal_liability_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art45_disclosure_of_whistleblower_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art45_disclosure_of_whistleblower_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art45_disclosure_of_whistleblower_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art45_disclosure_of_whistleblower_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art45_disclosure_of_whistleblower_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art46_administrative_penalty_act_exemption_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art46_administrative_penalty_act_exemption_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art46_administrative_penalty_act_exemption_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art46_administrative_penalty_act_exemption_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art46_administrative_penalty_act_exemption_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art47_credit_record_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art47_credit_record_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art47_credit_record_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art47_credit_record_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art47_credit_record_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art47_concurrent_penalties_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art47_concurrent_penalties_components_distinct"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art47_concurrent_penalties_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art47_concurrent_penalties_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art48_unit_head_definition_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art48_unit_head_definition_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art48_unit_head_definition_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art48_unit_head_definition_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art48_unified_system_definition_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art48_unified_system_definition_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art48_unified_system_definition_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art48_unified_system_definition_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art49_military_rules_power_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art49_military_rules_power_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art49_military_rules_power_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art49_military_rules_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art49_military_rules_power_provision_article"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art50_individual_business_rules_power_states"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art50_individual_business_rules_power_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art50_individual_business_rules_power_negated_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art50_individual_business_rules_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.MarketDuties.AccountingGeneralProvisionsAndLiability.art50_individual_business_rules_power_provision_article"
+  }
+]
