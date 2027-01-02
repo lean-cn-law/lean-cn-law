@@ -18,7 +18,7 @@ Article 2 of the Community Corrections Law provides: 对被判处管制、宣告
 ## Examples and boundaries
 
 - Para. 1 four-way disjunction: any one established → established; all four negated → negated; an undetermined element with none established → undetermined.
-- Para. 2 two-way conjunction: any element negated → negated; an undetermined element → undetermined; both established → established.
+- Para. 2 two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; both established → established.
 
 ## Questions for legal review
 
