@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_052",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.Immunity.ProceduralFallback",
+    "theorem": "CnLaw.Semantics.Constitutional.Immunity.ProceduralFallback.art16_procedural_fallback_iff"
+  }
+]
