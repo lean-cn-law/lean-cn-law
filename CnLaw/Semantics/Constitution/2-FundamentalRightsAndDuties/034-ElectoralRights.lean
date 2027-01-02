@@ -179,22 +179,28 @@ private def adultVoter : ObjectId := ⟨"case.citizen"⟩
 private def anotherVoter : ObjectId := ⟨"case.another-citizen"⟩
 private def states := [FactStatus.established,.negated,.undetermined]
 private def sentences := (Tests.Sources.HistoricalCorpus.checkedSites inputs article34).getD []
-private def country34 (e : Edition) : Option ObjectId := do
-  let db ← (HistoricalCorpus.registryFor inputs).toOption
-  let s ← (db.atEdition (article34.key `votingAndCandidacy) e).toOption
-  let h ← (query s `votingAndCandidacy.country).toOption
+private def countryAt (sources : List (Article Edition Label Bindings)) (key : ProvisionId)
+    (name : Lean.Name) (e : Edition) : Option ObjectId := do
+  let db ← (HistoricalCorpus.registryFor sources).toOption
+  let s ← (db.atEdition key e).toOption
+  let h ← (query s name).toOption
   h.cursor.objectId.toOption
-private def country33 (e : Edition) : Option ObjectId := do
-  let db ← (HistoricalCorpus.registryFor inputs).toOption
-  let s ← (db.atEdition (article33.key `defineCitizenship) e).toOption
-  let h ← (query s `defineCitizenship.citizenshipState).toOption
-  h.cursor.objectId.toOption
+-- As in Article33, only the actual name's Preamble/Article1 origin chain
+-- and the selected article are required for these exact identity reads.
+private def country34 := countryAt [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article34]
+  (article34.key `votingAndCandidacy) `votingAndCandidacy.country
+private def country33 := countryAt [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article33]
+  (article33.key `defineCitizenship) `defineCitizenship.citizenshipState
 example : country34 .enacted1982 = country33 .enacted1982 := by decide +kernel
-#guard HistoricalCorpus.supportedEditions.all fun e => country34 e == some state && country33 e == some state
+#guard HistoricalCorpus.supportedEditions.all fun e => country34 e == some state && country33 e == some state &&
+  countryAt inputs (article34.key `votingAndCandidacy) `votingAndCandidacy.country e == country34 e &&
+  countryAt inputs (article33.key `defineCitizenship) `defineCitizenship.citizenshipState e == country33 e
+#guard (countryAt [article1,article34] (article34.key `votingAndCandidacy) `votingAndCandidacy.country .enacted1982).isNone
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-private def rights34 (e : Edition) : Option (List (ObjectId × ObjectId × NKind)) := do
-  let db ← (HistoricalCorpus.registryFor inputs).toOption
+private def rightsFrom34 (sources : List (Article Edition Label Bindings)) (e : Edition) :
+    Option (List (ObjectId × ObjectId × NKind)) := do
+  let db ← (HistoricalCorpus.registryFor sources).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) e).toOption
   let root ← (query s `votingAndCandidacy.eligibilityScope).toOption
   let positions ← root.cursor.ascriptions
@@ -208,8 +214,12 @@ private def rights34 (e : Edition) : Option (List (ObjectId × ObjectId × NKind
       (if identity == vote then auxiliaries.isEmpty else auxiliaries.length == 1 &&
         auxiliaries.all (fun c => c.binding.bind (·.meaning) == some (.participantRole .theme))))
     return (← head.objectId.toOption,← relative.predicate.objectId.toOption,position.kind)
+-- The two ascribed positions and their distinct conduct/role markers are
+-- written directly in Article34. No country or statute lookup is used here.
+private def rights34 := rightsFrom34 [article34]
 example : rights34 .enacted1982 = some [(vote,id34 "actOfVoting",.right),(candidacy,id34 "actOfBeingElected",.right)] := by decide +kernel
-#guard HistoricalCorpus.supportedEditions.all fun e => rights34 e == some [(vote,id34 "actOfVoting",.right),(candidacy,id34 "actOfBeingElected",.right)]
+#guard HistoricalCorpus.supportedEditions.all fun e => rights34 e == some [(vote,id34 "actOfVoting",.right),(candidacy,id34 "actOfBeingElected",.right)] &&
+  rightsFrom34 inputs e == rights34 e
 private def roleForRight (right : ObjectId) := (rights34 .amended2018).bind (fun rows => (rows.find? (·.1 == right)).map (fun row => (row.2.2,row.2.1)))
 private def caseKey (time : Nat) := toString time
 private structure VoterCase where
