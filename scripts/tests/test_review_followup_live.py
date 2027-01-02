@@ -306,16 +306,25 @@ class LiveTests(BindingFixture):
 
     def test_existing_protocol_and_toolchain_checks_still_precede_binding_imports(self):
         paths = self.inputs(self.base)
-        for index, path in enumerate(("scripts/review_queue.py", "scripts/review_ledger.py", "lean-toolchain")):
+        for index, path in enumerate(("scripts/review_queue.py", "scripts/review_ledger.py", "lean-toolchain",
+                                      "scripts/verification/norm_verify_generation.py",
+                                      "scripts/verification/check_semantics_conformance.py",
+                                      "scripts/legacy_import_baseline.py",
+                                      "scripts/verification/verify_coverage.py")):
             original = (self.repo / path).read_bytes()
             (self.repo / path).write_bytes(original + b"\n# drift\n")
             after = self.commit([path])
-            with patch.object(driver, "prepare_endpoint") as prepare, \
-                    patch.object(driver, "decode_public_binding_inputs") as decode:
-                report, _ = self.run_live(after, paths=paths, name=f"base-drift-{index}")
-                self.assertEqual(report["execution_status"], "NOT_RUN")
-                prepare.assert_not_called()
-                decode.assert_not_called()
+            for side, (before, end) in enumerate(((self.base, after), (after, self.base))):
+                with self.subTest(path=path, side=side), \
+                        patch.object(driver, "prepare_endpoint") as prepare, \
+                        patch.object(driver, "decode_public_binding_inputs") as decode:
+                    report = live.run(driver, self.repo, before, end, paths,
+                                      self.home / f"base-drift-{index}-{side}", 30)
+                    self.assertEqual(report["execution_status"], "NOT_RUN")
+                    if path != "lean-toolchain":
+                        self.assertEqual(report["reason"], "incompatible_protocol")
+                    prepare.assert_not_called()
+                    decode.assert_not_called()
             (self.repo / path).write_bytes(original)
             self.commit([path])
 

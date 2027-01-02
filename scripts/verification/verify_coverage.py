@@ -173,6 +173,64 @@ DOCUMENTED_EXEMPTIONS: dict[str, dict[str, str]] = {
     },
 }
 
+# The replay protocol belongs to the trusted fixed-ref audit policy, not
+# the potentially unstaged replay worker. Its own file is also a pinned
+# endpoint input. Both replay admission and explicit triggers reuse it.
+FOLLOWUP_COLLECTOR_FILES = (
+    # build_review.collect() imports the event parser, ledger builder and
+    # source lookup lazily. Their local imports also affect question identity
+    # or availability. Pin code, not the per-endpoint data it reads.
+    "scripts/review_ledger.py", "scripts/build_defect_ledger.py",
+    "scripts/numeric_rule_trace.py", "scripts/national_batch_audit.py",
+    "scripts/build_national_skeleton.py", "scripts/china_law_mirror.py",
+    "scripts/norm_batch.py", "scripts/norm_sources.py", "scripts/build_skeleton.py",
+    "scripts/dated_references.py", "scripts/parsers.py", "scripts/citation_index.py",
+    "scripts/civil_sources.py", "scripts/civil_structure.py",
+    "scripts/corpus_checksums.py", "scripts/corpus_manifest.py", "scripts/court_sources.py",
+    "scripts/pension_payment_schedule.py",
+)
+FOLLOWUP_PROTOCOL_FILES = (
+    "scripts/build_review.py", "scripts/review_impact.py",
+    "scripts/review_queue.py", "scripts/review_exchange.py",
+    "scripts/review_declarations.py", "CnLawNormVerify/ReviewDeclarations.lean",
+    "scripts/verify.py", "scripts/verification/verify.py",
+    # Pin the synchronizer and its local import closure, including the lazy
+    # semantic_coverage import. Check Git blobs before executing either side.
+    "scripts/sync_registry.py", "scripts/law_departments.py",
+    "scripts/lean_module_path.py",
+    "scripts/practice_portal.py",
+    "scripts/topic_base.py", "scripts/semantic_coverage.py",
+    "scripts/verification/__init__.py",
+    "scripts/verification/embedded_article_tests.py",
+    "scripts/npc_catalog.py", "scripts/statute_catalog.py",
+    "scripts/onboard_national_source.py", "scripts/norm_verify_registrations.py",
+    # The synchronizer and exact Norm snapshot renderer now share these
+    # existing helpers. Pin their local imports, including lazy branches,
+    # before either historical endpoint can execute.
+    "scripts/check_term_import_cycles.py", "scripts/corpus_publish.py",
+    "scripts/corpus_sources.py", "scripts/draft_replay.py", "scripts/fetch_corpus.py",
+    "scripts/income_tax_tables.py", "scripts/legacy_import_baseline.py",
+    "scripts/pinned_mirror.py", "scripts/retirement_appendices.py",
+    "scripts/semantic_mutation_check.py", "scripts/tax_schedules.py",
+    "scripts/term_binding_index.py", "scripts/terminology_json_stream.py",
+    "scripts/test_article_order.py", "scripts/verification/article_boundary.py",
+    "scripts/verification/check_architecture_imports.py",
+    "scripts/verification/check_semantics_conformance.py",
+    "scripts/verification/ci_build_resources.py",
+    "scripts/verification/constitution_history_audit.py",
+    "scripts/verification/lean_consumers.py", "scripts/verification/norm_verify_generation.py",
+    "scripts/verification/norm_verify_scope.py", "scripts/verification/normverify_deferrals.py",
+    "scripts/verification/run_registered_audits.py",
+    "scripts/verification/verify_norm_verify_audit.py",
+    "scripts/verification/verify_coverage.py",
+    *FOLLOWUP_COLLECTOR_FILES,
+)
+FOLLOWUP_RUNNER_FILES = (
+    "scripts/review_followup.py", "scripts/review_followup_worker.py",
+    "scripts/review_inbox.py", ".github/workflows/review-evidence-followup.yml",
+)
+FOLLOWUP_BUILD_CONFIG = {"lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json"}
+
 EXPLICIT_E2E_TESTS: dict[str, dict[str, object]] = {
     "scripts/tests/declaration_impact_e2e.py": {
         "command": ("scripts/tests/declaration_impact_e2e.py",),
@@ -212,52 +270,8 @@ EXPLICIT_E2E_TESTS: dict[str, dict[str, object]] = {
         # replay worker here would let an unstaged edit suppress a fixed-ref run.
         # The coverage tests compare this list with the worker's input closure.
         "trigger_globs": (
-            ".github/workflows/review-evidence-followup.yml",
-            "CnLawNormVerify/ReviewDeclarations.lean",
-            "lake-manifest.json",
-            "lakefile.lean",
-            "lakefile.toml",
-            "lean-toolchain",
-            "scripts/build_defect_ledger.py",
-            "scripts/build_national_skeleton.py",
-            "scripts/build_review.py",
-            "scripts/build_skeleton.py",
-            "scripts/china_law_mirror.py",
-            "scripts/citation_index.py",
-            "scripts/civil_sources.py",
-            "scripts/civil_structure.py",
-            "scripts/corpus_checksums.py",
-            "scripts/corpus_manifest.py",
-            "scripts/court_sources.py",
-            "scripts/dated_references.py",
-            "scripts/law_departments.py",
-            "scripts/lean_module_path.py",
-            "scripts/national_batch_audit.py",
-            "scripts/npc_catalog.py",
-            "scripts/norm_batch.py",
-            "scripts/norm_sources.py",
-            "scripts/norm_verify_registrations.py",
-            "scripts/numeric_rule_trace.py",
-            "scripts/onboard_national_source.py",
-            "scripts/parsers.py",
-            "scripts/pension_payment_schedule.py",
-            "scripts/practice_portal.py",
-            "scripts/review_declarations.py",
-            "scripts/review_exchange.py",
-            "scripts/review_followup.py",
-            "scripts/review_followup_worker.py",
-            "scripts/review_impact.py",
-            "scripts/review_inbox.py",
-            "scripts/review_ledger.py",
-            "scripts/review_queue.py",
-            "scripts/semantic_coverage.py",
-            "scripts/statute_catalog.py",
-            "scripts/sync_registry.py",
-            "scripts/topic_base.py",
-            "scripts/verification/__init__.py",
-            "scripts/verification/embedded_article_tests.py",
-            "scripts/verification/verify.py",
-            "scripts/verify.py",
+            *FOLLOWUP_RUNNER_FILES, *FOLLOWUP_PROTOCOL_FILES,
+            *sorted(FOLLOWUP_BUILD_CONFIG),
             "scripts/review_bindings.py",
             "scripts/tests/test_review_followup.py",
             "scripts/tests/review_followup_inputs_e2e.py",

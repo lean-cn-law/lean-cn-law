@@ -26,6 +26,12 @@ import time
 import build_review
 import review_impact
 import review_queue
+from verification.verify_coverage import (
+    FOLLOWUP_BUILD_CONFIG as BUILD_CONFIG,
+    FOLLOWUP_COLLECTOR_FILES as COLLECTOR_FILES,
+    FOLLOWUP_PROTOCOL_FILES as PROTOCOL_FILES,
+    FOLLOWUP_RUNNER_FILES as RUNNER_FILES,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMAT = "cnlaw.review-followup.v2"
@@ -33,59 +39,6 @@ PUBLIC_SNAPSHOT = "cnlaw.review-followup.comparison-witness.v1"
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 TOOLCHAIN = re.compile(r"leanprover/lean4:v[0-9]+\.[0-9]+\.[0-9]+")
-COLLECTOR_FILES = (
-    # build_review.collect() imports the event parser, ledger builder and
-    # source lookup lazily. Their local imports also affect question identity
-    # or availability. Pin code, not the per-endpoint data it reads.
-    "scripts/review_ledger.py", "scripts/build_defect_ledger.py",
-    "scripts/numeric_rule_trace.py", "scripts/national_batch_audit.py",
-    "scripts/build_national_skeleton.py", "scripts/china_law_mirror.py",
-    "scripts/norm_batch.py", "scripts/norm_sources.py", "scripts/build_skeleton.py",
-    "scripts/dated_references.py", "scripts/parsers.py", "scripts/citation_index.py",
-    "scripts/civil_sources.py", "scripts/civil_structure.py",
-    "scripts/corpus_checksums.py", "scripts/corpus_manifest.py", "scripts/court_sources.py",
-    "scripts/pension_payment_schedule.py",
-)
-PROTOCOL_FILES = (
-    "scripts/build_review.py", "scripts/review_impact.py",
-    "scripts/review_queue.py", "scripts/review_exchange.py",
-    "scripts/review_declarations.py", "CnLawNormVerify/ReviewDeclarations.lean",
-    "scripts/verify.py", "scripts/verification/verify.py",
-    # Pin the synchronizer and its local import closure, including the lazy
-    # semantic_coverage import. Check Git blobs before executing either side.
-    "scripts/sync_registry.py", "scripts/law_departments.py",
-    "scripts/lean_module_path.py",
-    "scripts/practice_portal.py",
-    "scripts/topic_base.py", "scripts/semantic_coverage.py",
-    "scripts/verification/__init__.py",
-    "scripts/verification/embedded_article_tests.py",
-    "scripts/npc_catalog.py", "scripts/statute_catalog.py",
-    "scripts/onboard_national_source.py", "scripts/norm_verify_registrations.py",
-    # The synchronizer and exact Norm snapshot renderer now share these
-    # existing helpers. Pin their local imports, including lazy branches,
-    # before either historical endpoint can execute.
-    "scripts/check_term_import_cycles.py", "scripts/corpus_publish.py",
-    "scripts/corpus_sources.py", "scripts/draft_replay.py", "scripts/fetch_corpus.py",
-    "scripts/income_tax_tables.py", "scripts/legacy_import_baseline.py",
-    "scripts/pinned_mirror.py", "scripts/retirement_appendices.py",
-    "scripts/semantic_mutation_check.py", "scripts/tax_schedules.py",
-    "scripts/term_binding_index.py", "scripts/terminology_json_stream.py",
-    "scripts/test_article_order.py", "scripts/verification/article_boundary.py",
-    "scripts/verification/check_architecture_imports.py",
-    "scripts/verification/check_semantics_conformance.py",
-    "scripts/verification/ci_build_resources.py",
-    "scripts/verification/constitution_history_audit.py",
-    "scripts/verification/lean_consumers.py", "scripts/verification/norm_verify_generation.py",
-    "scripts/verification/norm_verify_scope.py", "scripts/verification/normverify_deferrals.py",
-    "scripts/verification/run_registered_audits.py",
-    "scripts/verification/verify_norm_verify_audit.py",
-    *COLLECTOR_FILES,
-)
-RUNNER_FILES = (
-    "scripts/review_followup.py", "scripts/review_followup_worker.py",
-    "scripts/review_inbox.py", ".github/workflows/review-evidence-followup.yml",
-)
-BUILD_CONFIG = {"lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json"}
 # Only this closed literal form in active code proves a tracked input. Unknown
 # syntax takes the all-tracked/no-reuse path; examples are not dependencies.
 LITERAL_INCLUDE = re.compile(r'\(\s*(include_str)\s+"([^"\\\r\n]*)"\s*\)')
