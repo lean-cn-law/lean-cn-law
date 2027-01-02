@@ -17,7 +17,7 @@ Article 28 of the Anti-Telecom and Online Fraud Law provides: 金融、电信、
 
 ## Examples and boundaries
 
-- Two-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Two-way conjunctions: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
