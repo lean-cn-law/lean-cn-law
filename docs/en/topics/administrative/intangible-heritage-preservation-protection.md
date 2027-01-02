@@ -17,7 +17,7 @@ Article 3 of the Intangible Cultural Heritage Law provides that the State preser
 
 ## Examples and boundaries
 
-- Holds when the preservation two requirements or protection three requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when the preservation two requirements or protection three requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
