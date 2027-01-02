@@ -1,0 +1,32 @@
+[
+  {
+    "law_id": "cn_05_049",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection.art9_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection.art9_paragraph1_selection"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection.art9_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection.art9_paragraph2_selection"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxPollutantSelection.art9_paragraph3_iff"
+  }
+]
