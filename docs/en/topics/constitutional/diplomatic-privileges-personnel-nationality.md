@@ -19,7 +19,7 @@ Article 2 of the Regulations provides that embassy diplomatic personnel shall in
 ## Examples and boundaries
 
 - Sentences 1 and 3 have a single requirement; sentence 2 is a two-requirement conjunction.
-- Holds when all requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
