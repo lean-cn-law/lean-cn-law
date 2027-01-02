@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "102", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TreasonColludingForeignStateCrime", "theorem": "CnLaw.Semantics.CriminalTreasonColludingForeignState.art102_elements_iff"},
+  {"law_id": "cn_08_001", "article": "102", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TreasonColludingForeignStateCrime", "theorem": "CnLaw.Semantics.CriminalTreasonColludingForeignState.art102_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "102", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TreasonColludingForeignStateCrime", "theorem": "CnLaw.Semantics.CriminalTreasonColludingForeignState.art102_paragraph_two_elements_iff"}
+]
