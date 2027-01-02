@@ -17,7 +17,7 @@ Article 27 of the Regulations provides in two paragraphs that where an internati
 
 ## Examples and boundaries
 
-- Paragraph 1 holds when all three requirements hold; paragraph 2 when both hold; negated when any is negated; undetermined when partly undetermined.
+- Paragraph 1 holds when all three requirements hold; paragraph 2 when both hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
