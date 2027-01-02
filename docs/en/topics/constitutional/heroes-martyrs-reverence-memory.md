@@ -17,7 +17,7 @@ Article 2 of the Law provides that the State and people revere and remember hero
 
 ## Examples and boundaries
 
-- Paragraph 1 single requirement; paragraph 2 holds when both requirements hold, negated when any is negated, undetermined when partly undetermined.
+- Paragraph 1 single requirement; paragraph 2 holds when both requirements hold, negated when any is negated, undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
