@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "7",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.Coordination",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.Coordination.art7_coordination_iff"
+  }
+]
