@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_005",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.Metrology.BenchmarkInstrumentsAuthority",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.BenchmarkInstrumentsAuthority.art5_benchmark_instruments_authority_iff"
+  }
+]
