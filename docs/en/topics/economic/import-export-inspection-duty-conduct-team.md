@@ -19,7 +19,7 @@ Article 29 of the Law sets requirements for lawful performance, team building, t
 
 ## Examples and boundaries
 
-- Each conjunctive model holds when all requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Each conjunctive model holds when all requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
