@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.Interpretation
 import CnLaw.Semantics.Economic.CentralBankAndBankingSupervision.PBOCGovernance
@@ -50,7 +51,7 @@ inductive PoliceSanctionOutcome where
 `sell` 依文义未重复冠以“明知”，`transport` 明文要求“明知”。 -/
 @[legal_model] def art42CounterfeitSupplyLiability :
     LegalModel (Bool → Bool → Bool → Bool → Bool → PoliceSanctionOutcome) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 42) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 42) "1"
         "伪造、变造人民币，出售伪造、变造的人民币，或者明知是伪造、变造的人民币而运输，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由公安机关处十五日以下拘留、一万元以下罚款。"
      methods := [.literal]
      conclusion := "伪造变造、出售、或明知而运输任一成立时，构成犯罪移送刑事追责，尚不构成犯罪由公安机关处 15 日以下拘留、1 万元（1,000,000 分）以下罚款；不知情而运输不触发本条。"
@@ -73,7 +74,7 @@ theorem art42_unwitting_transport_no_liability (crime : Bool) :
 - `true`（主观归责对称读法）：“明知”亦作为“购买”项的主观要件。 -/
 @[legal_model] def art43CounterfeitDemandLiability :
     LegalModel (Bool → Bool → Bool → Bool → Bool → PoliceSanctionOutcome) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 43) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 43) "1"
         "购买伪造、变造的人民币或者明知是伪造、变造的人民币而持有、使用，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由公安机关处十五日以下拘留、一万元以下罚款。"
      methods := [.literal, .systematic]
      conclusion := "明知而持有或使用必触发本条；对于不知情而购买的情形，严格句法读法与主观归责对称读法结论相反，并列保留供法学复核。"
@@ -113,7 +114,7 @@ structure Art44Sanction where
 返回 `(法定并处措施与上限, 拟处罚款是否在法定 5,000,000 分上限内)`。 -/
 @[legal_model] def art44IllegalImagePenalty :
     LegalModel (Bool → Nat → Option Art44Sanction × Bool) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 44) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 44) "1"
         "在宣传品、出版物或者其他商品上非法使用人民币图样的，中国人民银行应当责令改正，并销毁非法使用的人民币图样，没收违法所得，并处五万元以下罚款。"
      methods := [.literal]
      conclusion := "四项措施均为“应当”并处，罚款上限为 5 万元（5,000,000 分，含本数）。"
@@ -163,7 +164,7 @@ theorem art19_deliberate_destruction_lacks_direct_ch7_penalty :
 返回 `(是否触发责令停止违法行为, 拟处罚款是否在 20,000,000 分上限内)`。 -/
 @[legal_model] def art45TokenVoucherPenalty :
     LegalModel (Bool → Bool → Bool → Nat → Bool × Bool) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 45) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 45) "1"
         "印制、发售代币票券，以代替人民币在市场上流通的，中国人民银行应当责令停止违法行为，并处二十万元以下罚款。"
      methods := [.literal]
      conclusion := "印制或发售代币票券且具备替代人民币市场流通目的时，央行应当责令停止违法行为并处 20 万元（20,000,000 分，含本数）以下罚款。"
@@ -193,8 +194,8 @@ theorem art45_purpose_and_ceiling_boundary (p s : Bool) (f : Nat) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art32InspectionBehaviors : LegalModel (List Art32InspectionBehavior) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 32) "1"
-        "中国人民银行有权对金融机构以及其他单位和个人的下列行为进行检查监督：（一）执行有关存款准备金管理规定的行为；（二）与中国人民银行特种贷款有关的行为；（三）执行有关人民币管理规定的行为；（四）执行有关银行间同业拆借市场、银行间债券市场管理规定的行为；（五）执行有关外汇管理规定的行为；（六）执行有关黄金管理规定的行为；（七）代理中国人民银行经理国库的行为；（八）执行有关清算管理规定的行为；（九）执行有关反洗钱规定的行为。"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 32) "1"
+        "中国人民银行有权对金融机构以及其他单位和个人的下列行为进行检查监督：\n（一）执行有关存款准备金管理规定的行为；\n（二）与中国人民银行特种贷款有关的行为；\n（三）执行有关人民币管理规定的行为；\n（四）执行有关银行间同业拆借市场、银行间债券市场管理规定的行为；\n（五）执行有关外汇管理规定的行为；\n（六）执行有关黄金管理规定的行为；\n（七）代理中国人民银行经理国库的行为；\n（八）执行有关清算管理规定的行为；\n（九）执行有关反洗钱规定的行为。"
      methods := [.literal]
      conclusion := "第 32 条第 1 款列举九类检查监督对象，覆盖金融机构以及其他单位和个人；该检查权独立于第 30 条贷款禁令。"
      scopeNote := "仅作第 46 条罚则衔接所需之完整九项类别明列，不改动既有模块中第 32 条第 2 项特种贷款专项细化。" },
@@ -232,7 +233,7 @@ inductive Art46Outcome where
 对直接负责的董事、高级管理人员和其他直接责任人员处警告及 5 万元至 50 万元罚款 `[5_000_000, 50_000_000]`。 -/
 @[legal_model] def art46SupervisoryPenalty :
     LegalModel (Art32InspectionBehavior → Bool → Nat → Bool → Art46Outcome) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 46) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 46) "1"
         "本法第三十二条所列行为违反有关规定，有关法律、行政法规有处罚规定的，依照其规定给予处罚；有关法律、行政法规未作处罚规定的，由中国人民银行区别不同情形给予警告，没收违法所得，违法所得五十万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五十万元的，处五十万元以上二百万元以下罚款；对负有直接责任的董事、高级管理人员和其他直接责任人员给予警告，处五万元以上五十万元以下罚款；构成犯罪的，依法追究刑事责任。"
      methods := [.literal, .systematic]
      supporting := [⟨art32InspectionBehaviors.reading.source, .relatedProvision, "适用对象限定为第 32 条所列九类行为。"⟩]
@@ -345,7 +346,7 @@ theorem art32_art46_supervision_consistent_with_art30_ban (b : Art32InspectionBe
 
 /-- 第 47 条：当事人对行政处罚不服的行政诉讼救济权。 -/
 @[legal_model] def art47AdminLitigationRight : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 47) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 47) "1"
         "当事人对行政处罚不服的，可以依照《中华人民共和国行政诉讼法》的规定提起行政诉讼。"
      methods := [.literal]
      conclusion := "当事人受到本法项下行政处罚且不服的，享有依法提起行政诉讼的权利（非强制复议前置）。"
@@ -368,8 +369,8 @@ theorem art47_litigation_right_iff (p d : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art48PbocViolations : LegalModel (List Art48PbocViolation) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 48) "1"
-        "中国人民银行有下列行为之一的，对负有直接责任的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任：（一）违反本法第三十条第一款的规定提供贷款的；（二）对单位和个人提供担保的；（三）擅自动用发行基金的。"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 48) "1"
+        "中国人民银行有下列行为之一的，对负有直接责任的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任：\n（一）违反本法第三十条第一款的规定提供贷款的；\n（二）对单位和个人提供担保的；\n（三）擅自动用发行基金的。"
      methods := [.literal]
      conclusion := "第 48 条第 1 款仅明列三项央行行为：违反第 30 条第 1 款提供贷款、提供担保、擅自动用发行基金。"
      scopeNote := "注意第 29 条财政透支/包销国债与第 26 条账户透支未列入本款明列清单。" },
@@ -388,7 +389,7 @@ theorem art47_litigation_right_iff (p d : FactStatus) :
 @[legal_model] def art48InsiderLiability :
     LegalModel ((Art48PbocViolation → FactStatus) → FactStatus → FactStatus →
       FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 48) "2"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 48) "2"
         "有前款所列行为之一，造成损失的，负有直接责任的主管人员和其他直接责任人员应当承担部分或者全部赔偿责任。"
      methods := [.literal, .systematic]
      supporting := [⟨art48PbocViolations.reading.source, .relatedProvision, "第 48 条第 1 款规定行政处分与刑事责任触发情形。"⟩]
@@ -414,7 +415,7 @@ theorem art48_compensation_requires_loss (occ : Art48PbocViolation → FactStatu
 @[legal_model] def art49ExternalCoercionLiability :
     LegalModel ((ExternalInterferer → FactStatus) → FactStatus → FactStatus → FactStatus →
       FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 49) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 49) "1"
         "地方政府、各级政府部门、社会团体和个人强令中国人民银行及其工作人员违反本法第三十条的规定提供贷款或者担保的，对负有直接责任的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任；造成损失的，应当承担部分或者全部赔偿责任。"
      methods := [.literal, .systematic]
      supporting := [⟨prohibitedInterferers.reading.source, .relatedProvision, "强令主体与第 7 条四类外部主体完全对应。"⟩]
@@ -440,7 +441,7 @@ theorem art49_coercion_requires_art30_breach (a c l : FactStatus) :
 返回 `(是否追究刑事责任, 是否给予行政处分)`。 -/
 @[legal_model] def art50SecrecyLeakLiability :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 50) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 50) "1"
         "中国人民银行的工作人员泄露国家秘密或者所知悉的商业秘密，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分。"
      methods := [.literal]
      conclusion := "央行工作人员泄露国家秘密或商业秘密任一即触发追责；构成犯罪走刑事责任，尚不构成犯罪给予行政处分。"
@@ -466,7 +467,7 @@ theorem art50_criminal_and_discipline_split (s c : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def art51MisconductList : LegalModel (List Art51StaffMisconduct) :=
-  ⟨{ source := .inEdition ⟨"cn_05_023", "2004-02-01"⟩ (.ordinary 51) "1"
+  ⟨{ source := .inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 51) "1"
         "中国人民银行的工作人员贪污受贿、徇私舞弊、滥用职权、玩忽职守，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分。"
      methods := [.literal]
      conclusion := "四类职务违法行为任一成立即触发第 51 条刑行分流追责。"
@@ -510,5 +511,218 @@ theorem ch4_art29_not_in_art48_or_art49_special_triggers :
     (art49ExternalCoercionLiability.expected (fun _ => .established) .negated .negated .established) =
       (.negated, .negated, .negated) := by
   decide
+
+/-! ## 逐条机器核验投影（第44–51条及第32/48条全款映射补全；第42–43条投影由 `CounterfeitReview` 承载） -/
+
+@[legal_model, legal_non_action] inductive PbocLiabNormClause where
+  | art32p1LeadText
+  | art44p1ImagePenalty
+  | art45p1TokenPenalty
+  | art46p1SupervisoryPenalty
+  | art47p1LitigationRight
+  | art48p1LeadPenalty
+  | art48p2Compensation
+  | art49p1CoercionPenalty
+  | art50p1LeakPenalty
+  | art51p1MisconductPenalty
+  deriving DecidableEq, Repr
+
+@[legal_model] def pbocLiabArt32p1LeadTextModel : LegalModel (List PbocLiabNormClause) :=
+  art32InspectionBehaviors.reading.source.literalModel
+    "第32条第1款统领句逐字补齐映射（与九项列举映射合并实现整款无漏项）。"
+    "仅补全整款统领句跨度。"
+    [.art32p1LeadText]
+
+@[legal_model] def pbocLiabArt32p1LeadTextMapping : LegalModel.EnumerationMapping pbocLiabArt32p1LeadTextModel :=
+  pbocLiabArt32p1LeadTextModel.mapSingleExplicit
+    "中国人民银行有权对金融机构以及其他单位和个人的下列行为进行检查监督："
+    [.art32p1LeadText]
+
+@[legal_model] def pbocLiabArt44p1Model : LegalModel (List PbocLiabNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 44) "1"
+    "在宣传品、出版物或者其他商品上非法使用人民币图样的，中国人民银行应当责令改正，并销毁非法使用的人民币图样，没收违法所得，并处五万元以下罚款。").literalModel
+    "第44条规定非法使用人民币图样的行政处罚。"
+    "仅核对第44条第1款。"
+    [.art44p1ImagePenalty]
+
+@[legal_model] def pbocLiabArt44p1Mapping : LegalModel.EnumerationMapping pbocLiabArt44p1Model :=
+  pbocLiabArt44p1Model.mapSingleExplicit
+    "在宣传品、出版物或者其他商品上非法使用人民币图样的，中国人民银行应当责令改正，并销毁非法使用的人民币图样，没收违法所得，并处五万元以下罚款"
+    [.art44p1ImagePenalty]
+
+@[norm_projection] def pbocLiabArt44p1Projection : LegalModel.EnumerationProjection pbocLiabArt44p1Model :=
+  pbocLiabArt44p1Mapping.statement .penalty "在宣传品、出版物或者其他商品上非法使用人民币图样的行为人"
+    (decode := pbocLiabArt44p1Mapping.decodeExact
+      "中国人民银行应当责令改正，并销毁非法使用的人民币图样，没收违法所得，并处五万元以下罚款"
+      "在宣传品、出版物或者其他商品上非法使用人民币图样的，中国人民银行应当责令改正，并销毁非法使用的人民币图样，没收违法所得，并处五万元以下罚款")
+    (prerequisites := ["在宣传品、出版物或者其他商品上非法使用人民币图样"])
+    (quantityConstraint := some "五万元以下罚款")
+
+@[legal_model] def pbocLiabArt45p1Model : LegalModel (List PbocLiabNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 45) "1"
+    "印制、发售代币票券，以代替人民币在市场上流通的，中国人民银行应当责令停止违法行为，并处二十万元以下罚款。").literalModel
+    "第45条规定印制发售代币票券的行政处罚。"
+    "仅核对第45条第1款。"
+    [.art45p1TokenPenalty]
+
+@[legal_model] def pbocLiabArt45p1Mapping : LegalModel.EnumerationMapping pbocLiabArt45p1Model :=
+  pbocLiabArt45p1Model.mapSingleExplicit
+    "印制、发售代币票券，以代替人民币在市场上流通的，中国人民银行应当责令停止违法行为，并处二十万元以下罚款"
+    [.art45p1TokenPenalty]
+
+@[norm_projection] def pbocLiabArt45p1Projection : LegalModel.EnumerationProjection pbocLiabArt45p1Model :=
+  pbocLiabArt45p1Mapping.statement .penalty "印制、发售代币票券，以代替人民币在市场上流通的行为人"
+    (decode := pbocLiabArt45p1Mapping.decodeExact
+      "中国人民银行应当责令停止违法行为，并处二十万元以下罚款"
+      "印制、发售代币票券，以代替人民币在市场上流通的，中国人民银行应当责令停止违法行为，并处二十万元以下罚款")
+    (prerequisites := ["印制、发售代币票券，以代替人民币在市场上流通"])
+    (quantityConstraint := some "二十万元以下罚款")
+
+@[legal_model] def pbocLiabArt46p1Model : LegalModel (List PbocLiabNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 46) "1"
+    "本法第三十二条所列行为违反有关规定，有关法律、行政法规有处罚规定的，依照其规定给予处罚；有关法律、行政法规未作处罚规定的，由中国人民银行区别不同情形给予警告，没收违法所得，违法所得五十万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五十万元的，处五十万元以上二百万元以下罚款；对负有直接责任的董事、高级管理人员和其他直接责任人员给予警告，处五万元以上五十万元以下罚款；构成犯罪的，依法追究刑事责任。").literalModel
+    "第46条规定违反第32条所列行为的特别法优先与央行兜底双罚。"
+    "仅核对第46条第1款。"
+    [.art46p1SupervisoryPenalty]
+
+@[legal_model] def pbocLiabArt46p1Mapping : LegalModel.EnumerationMapping pbocLiabArt46p1Model :=
+  pbocLiabArt46p1Model.mapSingleExplicit
+    "本法第三十二条所列行为违反有关规定，有关法律、行政法规有处罚规定的，依照其规定给予处罚；有关法律、行政法规未作处罚规定的，由中国人民银行区别不同情形给予警告，没收违法所得，违法所得五十万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五十万元的，处五十万元以上二百万元以下罚款；对负有直接责任的董事、高级管理人员和其他直接责任人员给予警告，处五万元以上五十万元以下罚款；构成犯罪的，依法追究刑事责任"
+    [.art46p1SupervisoryPenalty]
+
+@[norm_projection] def pbocLiabArt46p1Projection : LegalModel.EnumerationProjection pbocLiabArt46p1Model :=
+  pbocLiabArt46p1Mapping.statement .penalty "违反本法第三十二条所列行为有关规定的行为人"
+    (decode := pbocLiabArt46p1Mapping.decodeExact
+      "有关法律、行政法规有处罚规定的，依照其规定给予处罚；未作处罚规定的，由中国人民银行区别不同情形给予警告，没收违法所得，并处罚款；对负有直接责任的董事、高级管理人员和其他直接责任人员给予警告，并处罚款；构成犯罪的，依法追究刑事责任"
+      "本法第三十二条所列行为违反有关规定，有关法律、行政法规有处罚规定的，依照其规定给予处罚；有关法律、行政法规未作处罚规定的，由中国人民银行区别不同情形给予警告，没收违法所得，违法所得五十万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五十万元的，处五十万元以上二百万元以下罚款；对负有直接责任的董事、高级管理人员和其他直接责任人员给予警告，处五万元以上五十万元以下罚款；构成犯罪的，依法追究刑事责任")
+    (prerequisites := ["本法第三十二条所列行为违反有关规定"])
+    (exceptions := ["有关法律、行政法规有处罚规定的，依照其规定给予处罚"])
+    (quantityConstraint := some "违法所得五十万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五十万元的，处五十万元以上二百万元以下罚款；对直接责任人员处五万元以上五十万元以下罚款")
+
+@[legal_model] def pbocLiabArt47p1Model : LegalModel (List PbocLiabNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 47) "1"
+    "当事人对行政处罚不服的，可以依照《中华人民共和国行政诉讼法》的规定提起行政诉讼。").literalModel
+    "第47条规定当事人对行政处罚不服的行政诉讼权。"
+    "仅核对第47条第1款。"
+    [.art47p1LitigationRight]
+
+@[legal_model] def pbocLiabArt47p1Mapping : LegalModel.EnumerationMapping pbocLiabArt47p1Model :=
+  pbocLiabArt47p1Model.mapSingleExplicit
+    "当事人对行政处罚不服的，可以依照《中华人民共和国行政诉讼法》的规定提起行政诉讼"
+    [.art47p1LitigationRight]
+
+@[norm_projection] def pbocLiabArt47p1Projection : LegalModel.EnumerationProjection pbocLiabArt47p1Model :=
+  pbocLiabArt47p1Mapping.statement .right "当事人"
+    (decode := pbocLiabArt47p1Mapping.decodeExact
+      "对行政处罚不服的，可以依照《中华人民共和国行政诉讼法》的规定提起行政诉讼"
+      "当事人对行政处罚不服的，可以依照《中华人民共和国行政诉讼法》的规定提起行政诉讼")
+    (prerequisites := ["对行政处罚不服"])
+
+-- 第48条第1款：上游 `i_62[0]` 截断分项（一）至（三）原文，仅投影统领句并补全整款统领句映射。
+@[legal_model] def pbocLiabArt48p1LeadFullModel : LegalModel (List PbocLiabNormClause) :=
+  art48PbocViolations.reading.source.literalModel
+    "第48条第1款统领句逐字补齐映射（与三项列举映射合并实现整款无漏项）。"
+    "仅补全整款统领句跨度。"
+    [.art48p1LeadPenalty]
+
+@[legal_model] def pbocLiabArt48p1LeadFullMapping : LegalModel.EnumerationMapping pbocLiabArt48p1LeadFullModel :=
+  pbocLiabArt48p1LeadFullModel.mapSingleExplicit
+    "中国人民银行有下列行为之一的，对负有直接责任的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任："
+    [.art48p1LeadPenalty]
+
+@[legal_model] def pbocLiabArt48p1LeadModel : LegalModel (List PbocLiabNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 48) "1"
+    "中国人民银行有下列行为之一的，对负有直接责任的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任：").literalModel
+    "第48条第1款统领句规定央行实施三项违法行为时对直接责任人员的行政处分和刑事追责。"
+    "仅核对第48条第1款上游统领句记录。"
+    [.art48p1LeadPenalty]
+
+@[legal_model] def pbocLiabArt48p1LeadMapping : LegalModel.EnumerationMapping pbocLiabArt48p1LeadModel :=
+  pbocLiabArt48p1LeadModel.mapSingleExplicit
+    "中国人民银行有下列行为之一的，对负有直接责任的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任："
+    [.art48p1LeadPenalty]
+
+@[norm_projection] def pbocLiabArt48p1LeadProjection : LegalModel.EnumerationProjection pbocLiabArt48p1LeadModel :=
+  pbocLiabArt48p1LeadMapping.statement .penalty "中国人民银行负有直接责任的主管人员和其他直接责任人员"
+    (decode := pbocLiabArt48p1LeadMapping.decodeExact
+      "依法给予行政处分；构成犯罪的，依法追究刑事责任"
+      "中国人民银行有下列行为之一的，对负有直接责任的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任：")
+    (prerequisites := ["中国人民银行有下列行为之一：违反本法第三十条第一款的规定提供贷款；对单位和个人提供担保；擅自动用发行基金"])
+
+@[legal_model] def pbocLiabArt48p2Model : LegalModel (List PbocLiabNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 48) "2"
+    "有前款所列行为之一，造成损失的，负有直接责任的主管人员和其他直接责任人员应当承担部分或者全部赔偿责任。").literalModel
+    "第48条第2款规定造成损失时直接责任人员的赔偿责任。"
+    "仅核对第48条第2款。"
+    [.art48p2Compensation]
+
+@[legal_model] def pbocLiabArt48p2Mapping : LegalModel.EnumerationMapping pbocLiabArt48p2Model :=
+  pbocLiabArt48p2Model.mapSingleExplicit
+    "有前款所列行为之一，造成损失的，负有直接责任的主管人员和其他直接责任人员应当承担部分或者全部赔偿责任"
+    [.art48p2Compensation]
+
+@[norm_projection] def pbocLiabArt48p2Projection : LegalModel.EnumerationProjection pbocLiabArt48p2Model :=
+  pbocLiabArt48p2Mapping.statement .penalty "负有直接责任的主管人员和其他直接责任人员"
+    (decode := pbocLiabArt48p2Mapping.decodeExact
+      "承担部分或者全部赔偿责任"
+      "有前款所列行为之一，造成损失的，负有直接责任的主管人员和其他直接责任人员应当承担部分或者全部赔偿责任")
+    (prerequisites := ["有前款所列行为之一，造成损失"])
+
+@[legal_model] def pbocLiabArt49p1Model : LegalModel (List PbocLiabNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 49) "1"
+    "地方政府、各级政府部门、社会团体和个人强令中国人民银行及其工作人员违反本法第三十条的规定提供贷款或者担保的，对负有直接责任的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任；造成损失的，应当承担部分或者全部赔偿责任。").literalModel
+    "第49条规定外部强令央行违法放贷或担保的追责。"
+    "仅核对第49条第1款。"
+    [.art49p1CoercionPenalty]
+
+@[legal_model] def pbocLiabArt49p1Mapping : LegalModel.EnumerationMapping pbocLiabArt49p1Model :=
+  pbocLiabArt49p1Model.mapSingleExplicit
+    "地方政府、各级政府部门、社会团体和个人强令中国人民银行及其工作人员违反本法第三十条的规定提供贷款或者担保的，对负有直接责任的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任；造成损失的，应当承担部分或者全部赔偿责任"
+    [.art49p1CoercionPenalty]
+
+@[norm_projection] def pbocLiabArt49p1Projection : LegalModel.EnumerationProjection pbocLiabArt49p1Model :=
+  pbocLiabArt49p1Mapping.statement .penalty "地方政府、各级政府部门、社会团体和个人"
+    (decode := pbocLiabArt49p1Mapping.decodeExact
+      "对负有直接责任的主管人员和其他直接责任人员依法给予行政处分；构成犯罪的，依法追究刑事责任；造成损失的，应当承担部分或者全部赔偿责任"
+      "地方政府、各级政府部门、社会团体和个人强令中国人民银行及其工作人员违反本法第三十条的规定提供贷款或者担保的，对负有直接责任的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任；造成损失的，应当承担部分或者全部赔偿责任")
+    (prerequisites := ["强令中国人民银行及其工作人员违反本法第三十条的规定提供贷款或者担保"])
+
+@[legal_model] def pbocLiabArt50p1Model : LegalModel (List PbocLiabNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 50) "1"
+    "中国人民银行的工作人员泄露国家秘密或者所知悉的商业秘密，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分。").literalModel
+    "第50条规定央行工作人员泄密的刑行责任。"
+    "仅核对第50条第1款。"
+    [.art50p1LeakPenalty]
+
+@[legal_model] def pbocLiabArt50p1Mapping : LegalModel.EnumerationMapping pbocLiabArt50p1Model :=
+  pbocLiabArt50p1Model.mapSingleExplicit
+    "中国人民银行的工作人员泄露国家秘密或者所知悉的商业秘密，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分"
+    [.art50p1LeakPenalty]
+
+@[norm_projection] def pbocLiabArt50p1Projection : LegalModel.EnumerationProjection pbocLiabArt50p1Model :=
+  pbocLiabArt50p1Mapping.statement .penalty "中国人民银行的工作人员"
+    (decode := pbocLiabArt50p1Mapping.decodeExact
+      "泄露国家秘密或者所知悉的商业秘密，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分"
+      "中国人民银行的工作人员泄露国家秘密或者所知悉的商业秘密，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分")
+    (prerequisites := ["泄露国家秘密或者所知悉的商业秘密"])
+
+@[legal_model] def pbocLiabArt51p1Model : LegalModel (List PbocLiabNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_05_023", "2003-12-27"⟩ (.ordinary 51) "1"
+    "中国人民银行的工作人员贪污受贿、徇私舞弊、滥用职权、玩忽职守，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分。").literalModel
+    "第51条规定央行工作人员贪污渎职等行为的刑行责任。"
+    "仅核对第51条第1款。"
+    [.art51p1MisconductPenalty]
+
+@[legal_model] def pbocLiabArt51p1Mapping : LegalModel.EnumerationMapping pbocLiabArt51p1Model :=
+  pbocLiabArt51p1Model.mapSingleExplicit
+    "中国人民银行的工作人员贪污受贿、徇私舞弊、滥用职权、玩忽职守，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分"
+    [.art51p1MisconductPenalty]
+
+@[norm_projection] def pbocLiabArt51p1Projection : LegalModel.EnumerationProjection pbocLiabArt51p1Model :=
+  pbocLiabArt51p1Mapping.statement .penalty "中国人民银行的工作人员"
+    (decode := pbocLiabArt51p1Mapping.decodeExact
+      "贪污受贿、徇私舞弊、滥用职权、玩忽职守，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分"
+      "中国人民银行的工作人员贪污受贿、徇私舞弊、滥用职权、玩忽职守，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予行政处分")
+    (prerequisites := ["贪污受贿、徇私舞弊、滥用职权、玩忽职守"])
 
 end CnLaw.Semantics.Economic.CentralBankAndBankingSupervision.PBOCLiability
