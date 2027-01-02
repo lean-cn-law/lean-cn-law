@@ -16,7 +16,7 @@ Article 1 of the Regulations states the purpose of determining the consular priv
 
 ## Examples and boundaries
 
-- Holds when both purposes hold; negated when either is negated; undetermined when partly undetermined.
+- Holds when both purposes hold; negated when either is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
