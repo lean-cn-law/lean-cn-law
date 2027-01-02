@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.Interpretation
 
@@ -45,17 +46,17 @@ private theorem list_sum_map_mul (amount : Nat) (weights : List Nat) :
   deriving DecidableEq, Repr
 
 @[legal_model] def collectivePropertyCategories : LegalModel (List CollectivePropertyCategory) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 37 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 37) "1"
        "集体所有和国家所有依法由农民集体使用的耕地、林地、草地以及其他依法用于农业的土地，依照农村土地承包的法律实行承包经营。"
      methods := [.literal]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 37 "2"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 37) "2"
           "集体所有的宅基地等建设用地，依照法律、行政法规和国家有关规定取得、使用、管理。",
         .relatedProvision, "第37条第2款"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 37 "3"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 37) "3"
           "集体所有的建筑物、生产设施、农田水利设施，由农村集体经济组织按照国家有关规定和农村集体经济组织章程使用、管理。",
         .relatedProvision, "第37条第3款"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 37 "4"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 37) "4"
           "集体所有的教育、科技、文化、卫生、体育、交通等设施和农村人居环境基础设施，依照法律法规、国家有关规定和农村集体经济组织章程使用、管理。",
         .relatedProvision, "第37条第4款"⟩]
      conclusion := "第37条按农用地、宅基地等建设用地、生产建筑物水利设施、科教文卫人居公益基础设施四类分设法定管理规则。"
@@ -103,7 +104,7 @@ theorem art37_regime_distinctions (l s c : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def nonHouseholdLandModes : LegalModel (List NonHouseholdLandMode) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 38 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 38) "1"
        "依法应当实行家庭承包的耕地、林地、草地以外的其他农村土地，农村集体经济组织可以直接组织经营或者依法实行承包经营，也可以依法采取土地经营权出租、入股等方式经营。"
      methods := [.literal]
      conclusion := "非依法应当实行家庭承包的农村土地可由组织直接经营、依法承包经营，或以土地经营权出租、入股等方式经营。"
@@ -142,7 +143,7 @@ theorem art38_household_contract_land_excluded (m : NonHouseholdLandMode) (p : F
 
 @[legal_model] def commercialConstructionLandUseCompliant :
     LegalModel (CommercialLandUseFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 39 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 39) "1"
        "对符合国家规定的集体经营性建设用地，农村集体经济组织应当优先用于保障乡村产业发展和乡村建设，也可以依法通过出让、出租等方式交由单位或者个人有偿使用。"
      methods := [.literal]
      conclusion := "前提为符合国家规定；须优先保障乡村产业发展与乡村建设；通过出让、出租等方式交由单位或个人有偿使用时须依法履行程序。"
@@ -170,7 +171,7 @@ theorem art39_paid_transfer_requires_lawful_procedure :
   deriving DecidableEq, Repr
 
 @[legal_model] def newCollectivePathways : LegalModel (List NewCollectivePathway) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 41 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 41) "1"
        "农村集体经济组织可以探索通过资源发包、物业出租、居间服务、经营性财产参股等多样化途径发展新型农村集体经济。"
      methods := [.literal]
      conclusion := "第41条明列资源发包、物业出租、居间服务、经营性财产参股四类法定发展途径并留有“等”字开放空间。"
@@ -214,11 +215,11 @@ theorem art41_all_pathways_listed (p : NewCollectivePathway) :
    若未量化（`totalShares = 0`），分母为零无计算依据，忠实返回 `none`（严禁擅自编造替代分母隐藏冲突）。 -/
 @[legal_model] def allocateAnnualIncome :
     LegalModel (AnnualIncomeInput → Option IncomeDistributionPool) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 42 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 42) "1"
        "农村集体经济组织当年收益应当按照农村集体经济组织章程规定提取公积公益金，用于弥补亏损、扩大生产经营等，剩余的可分配收益按照量化给农村集体经济组织成员的集体经营性财产收益权份额进行分配。"
      methods := [.literal, .systematic]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 40 "1"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 40) "1"
           "农村集体经济组织可以将集体所有的经营性财产的收益权以份额形式量化到本农村集体经济组织成员，作为其参与集体收益分配的基本依据。",
         .relatedProvision, "第40条第1款使用“可以”授权而非强制要求量化，导致未量化组织按第42条分配时分母为零。"⟩]
      conclusion := "当年收益先扣减按章程提取的公积公益金，剩余可分配收益严格按各成员量化份额比例分配；若存在正的可分配收益但组织尚未完成量化（总份额为零），字面规则因分母为零而无法算出任何成员份额。"
@@ -377,11 +378,11 @@ theorem art42_literal_vs_patched_disagree :
 
 @[legal_model] def propertyManagementSystemItems :
     LegalModel (List PropertyManagementSystemItem) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 43 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 43) "1"
        "农村集体经济组织应当加强集体财产管理，建立集体财产清查、保管、使用、处置、公开等制度，促进集体财产保值增值。"
      methods := [.literal]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 43 "2"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 43) "2"
           "省、自治区、直辖市可以根据实际情况，制定本行政区域农村集体财产管理具体办法，实现集体财产管理制度化、规范化和信息化。",
         .relatedProvision, "第43条第2款授权省级制定集体财产管理具体办法。"⟩]
      conclusion := "农村集体经济组织须建立清查、保管、使用、处置、公开五项明列集体财产管理制度。"
@@ -421,14 +422,14 @@ theorem art43_systems_iff (has : PropertyManagementSystemItem → FactStatus) :
 
 @[legal_model] def financialAccountingCompliant :
     LegalModel (FinancialAccountingFacts → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 44 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 44) "1"
        "农村集体经济组织应当按照国务院有关部门制定的农村集体经济组织财务会计制度进行财务管理和会计核算。"
      methods := [.literal]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 44 "2"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 44) "2"
           "农村集体经济组织应当根据会计业务的需要，设置会计机构，或者设置会计人员并指定会计主管人员，也可以按照规定委托代理记账。",
         .relatedProvision, "第44条第2款给出三种可选会计配置路径。"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 44 "3"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 44) "3"
           "集体所有的资金不得存入以个人名义开立的账户。",
         .relatedProvision, "第44条第3款绝对禁止集体资金存入个人名义账户。"⟩]
      conclusion := "须同时满足执行国家农村集体经济组织财务会计制度、具备三种法定会计配置路径之一，且绝对不得将集体资金存入以个人名义开立的账户。"
@@ -467,7 +468,7 @@ theorem art44_compliant_iff (f : FinancialAccountingFacts) :
 /-- 第 45 条：定期公布财务情况、及时公布重大事项及理事会真实性保证责任。 -/
 @[legal_model] def financialDisclosureCompliant :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 45 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 45) "1"
        "农村集体经济组织应当定期将财务情况向农村集体经济组织成员公布。集体财产使用管理情况、涉及农村集体经济组织及其成员利益的重大事项应当及时公布。农村集体经济组织理事会应当保证所公布事项的真实性。"
      methods := [.literal]
      conclusion := "定期向成员公布财务情况、及时公布集体财产使用管理及重大事项、且理事会保证所公布事项真实，三者缺一不可。"
@@ -489,7 +490,7 @@ theorem art45_disclosure_iff (a b c : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_model] def preMeetingDocuments : LegalModel (List PreMeetingDocument) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 46 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 46) "1"
        "农村集体经济组织应当编制年度经营报告、年度财务会计报告和收益分配方案，并于成员大会、成员代表大会召开十日前，提供给农村集体经济组织成员查阅。"
      methods := [.literal]
      conclusion := "须齐备年度经营报告、年度财务会计报告和收益分配方案三份文件，并在会议召开十日前向成员提供查阅。"
@@ -543,14 +544,14 @@ theorem art46_ten_day_boundary :
 /-- 第 47 条第 1–3 款：农业农村部门及乡镇政府/街道办事处定期、专项审计（普遍适用）与国家审计机关财政资金审计（以接受、运用财政资金为触发条件）。 -/
 @[legal_model] def auditSupervisionScope :
     LegalModel (FactStatus → FactStatus → AuditSupervisionScope) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 47 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 47) "1"
        "农村集体经济组织应当依法接受审计监督。"
      methods := [.literal, .systematic]
      supporting := [
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 47 "2"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 47) "2"
           "县级以上地方人民政府农业农村主管部门和乡镇人民政府、街道办事处根据情况对农村集体经济组织开展定期审计、专项审计。审计办法由国务院农业农村主管部门制定。",
         .relatedProvision, "第47条第2款规定农业农村部门和乡镇/街道的定期、专项审计。"⟩,
-       ⟨.inEdition ⟨"cn_03_024", "2025-05-01"⟩ 47 "3"
+       ⟨.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 47) "3"
           "审计机关依法对农村集体经济组织接受、运用财政资金的真实、合法和效益情况进行审计监督。",
         .relatedProvision, "第47条第3款将国家审计机关的审计监督限定于接受、运用财政资金情形。"⟩]
      conclusion := "农村集体经济组织普遍接受农业农村部门和乡镇/街道的定期、专项审计；审计机关的法定审计监督仅在组织接受、运用财政资金时触发。"
@@ -568,7 +569,7 @@ theorem art47_audit_office_requires_fiscal_funds (org fiscal : FactStatus) :
 /-- 第 48 条：农村集体经济组织自觉接受有关机关和组织对集体财产使用管理情况监督的义务。 -/
 @[legal_model] def propertySupervisionAccepted :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_024", "2025-05-01"⟩ 48 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 48) "1"
        "农村集体经济组织应当自觉接受有关机关和组织对集体财产使用管理情况的监督。"
      methods := [.literal]
      conclusion := "有关机关和组织依法对集体财产使用管理情况实施监督时，农村集体经济组织负有自觉接受并配合监督的义务。"
@@ -671,5 +672,407 @@ theorem art48_supervision_tristate_iff (lawful accepted : FactStatus) :
     (propertySupervisionAccepted.expected lawful accepted = .negated ↔
       lawful = .established ∧ accepted = .negated) := by
   cases lawful <;> cases accepted <;> decide
+
+/-! ## 逐条机器核验投影（`cn_03_024`，2024-06-28 版） -/
+
+/-- 本模块所覆盖条文及分句的逐款规范子句索引。 -/
+@[legal_model, legal_non_action] inductive PropertyNormClause where
+  | art37p1
+  | art37p2
+  | art37p3
+  | art37p4
+  | art38p1
+  | art39p1r0
+  | art39p1r1
+  | art41p1
+  | art42p1
+  | art43p1
+  | art43p2
+  | art44p1
+  | art44p2r0
+  | art44p2r1
+  | art44p3
+  | art45p1r0
+  | art45p1r1
+  | art45p1r2
+  | art46p1
+  | art47p1
+  | art47p2r0
+  | art47p2r1
+  | art47p3
+  | art48p1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt37p1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 37) "1"
+    "集体所有和国家所有依法由农民集体使用的耕地、林地、草地以及其他依法用于农业的土地，依照农村土地承包的法律实行承包经营。").literalModel
+    "核对第 37 条第 1 款规范。"
+    "仅核对第 37 条第 1 款对应规范记录。"
+    [.art37p1]
+
+@[legal_model] def nvArt37p1Map : LegalModel.EnumerationMapping nvArt37p1Model :=
+  nvArt37p1Model.mapSingleExplicit "集体所有和国家所有依法由农民集体使用的耕地、林地、草地以及其他依法用于农业的土地，依照农村土地承包的法律实行承包经营" [.art37p1]
+
+@[norm_projection] def nvArt37p1Proj : LegalModel.EnumerationProjection nvArt37p1Model :=
+  nvArt37p1Map.statement .duty "农民集体"
+    (decode := nvArt37p1Map.decodeExact
+      "对耕地、林地、草地等农业土地依照农村土地承包的法律实行承包经营"
+      "集体所有和国家所有依法由农民集体使用的耕地、林地、草地以及其他依法用于农业的土地，依照农村土地承包的法律实行承包经营")
+    (prerequisites := ["土地属于集体所有或国家所有依法由农民集体使用", "用于农业"])
+
+@[legal_model] def nvArt37p2Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 37) "2"
+    "集体所有的宅基地等建设用地，依照法律、行政法规和国家有关规定取得、使用、管理。").literalModel
+    "核对第 37 条第 2 款规范。"
+    "仅核对第 37 条第 2 款对应规范记录。"
+    [.art37p2]
+
+@[legal_model] def nvArt37p2Map : LegalModel.EnumerationMapping nvArt37p2Model :=
+  nvArt37p2Model.mapSingleExplicit "集体所有的宅基地等建设用地，依照法律、行政法规和国家有关规定取得、使用、管理" [.art37p2]
+
+@[norm_projection] def nvArt37p2Proj : LegalModel.EnumerationProjection nvArt37p2Model :=
+  nvArt37p2Map.statement .duty "相关主体"
+    (decode := nvArt37p2Map.decodeExact
+      "依照法律、行政法规和国家有关规定取得、使用、管理集体所有的宅基地等建设用地"
+      "集体所有的宅基地等建设用地，依照法律、行政法规和国家有关规定取得、使用、管理")
+    (prerequisites := ["土地为集体所有的宅基地等建设用地"])
+
+@[legal_model] def nvArt37p3Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 37) "3"
+    "集体所有的建筑物、生产设施、农田水利设施，由农村集体经济组织按照国家有关规定和农村集体经济组织章程使用、管理。").literalModel
+    "核对第 37 条第 3 款规范。"
+    "仅核对第 37 条第 3 款对应规范记录。"
+    [.art37p3]
+
+@[legal_model] def nvArt37p3Map : LegalModel.EnumerationMapping nvArt37p3Model :=
+  nvArt37p3Model.mapSingleExplicit "集体所有的建筑物、生产设施、农田水利设施，由农村集体经济组织按照国家有关规定和农村集体经济组织章程使用、管理" [.art37p3]
+
+@[norm_projection] def nvArt37p3Proj : LegalModel.EnumerationProjection nvArt37p3Model :=
+  nvArt37p3Map.statement .duty "农村集体经济组织"
+    (decode := nvArt37p3Map.decodeExact
+      "按照国家有关规定和农村集体经济组织章程使用、管理集体所有的建筑物、生产设施、农田水利设施"
+      "集体所有的建筑物、生产设施、农田水利设施，由农村集体经济组织按照国家有关规定和农村集体经济组织章程使用、管理")
+    (prerequisites := ["设施为集体所有"])
+
+@[legal_model] def nvArt37p4Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 37) "4"
+    "集体所有的教育、科技、文化、卫生、体育、交通等设施和农村人居环境基础设施，依照法律法规、国家有关规定和农村集体经济组织章程使用、管理。").literalModel
+    "核对第 37 条第 4 款规范。"
+    "仅核对第 37 条第 4 款对应规范记录。"
+    [.art37p4]
+
+@[legal_model] def nvArt37p4Map : LegalModel.EnumerationMapping nvArt37p4Model :=
+  nvArt37p4Model.mapSingleExplicit "集体所有的教育、科技、文化、卫生、体育、交通等设施和农村人居环境基础设施，依照法律法规、国家有关规定和农村集体经济组织章程使用、管理" [.art37p4]
+
+@[norm_projection] def nvArt37p4Proj : LegalModel.EnumerationProjection nvArt37p4Model :=
+  nvArt37p4Map.statement .duty "相关主体"
+    (decode := nvArt37p4Map.decodeExact
+      "依照法律法规、国家有关规定和农村集体经济组织章程使用、管理集体所有的教育、科技、文化、卫生、体育、交通等设施和农村人居环境基础设施"
+      "集体所有的教育、科技、文化、卫生、体育、交通等设施和农村人居环境基础设施，依照法律法规、国家有关规定和农村集体经济组织章程使用、管理")
+    (prerequisites := ["设施为集体所有"])
+
+@[legal_model] def nvArt38p1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 38) "1"
+    "依法应当实行家庭承包的耕地、林地、草地以外的其他农村土地，农村集体经济组织可以直接组织经营或者依法实行承包经营，也可以依法采取土地经营权出租、入股等方式经营。").literalModel
+    "核对第 38 条第 1 款规范。"
+    "仅核对第 38 条第 1 款对应规范记录。"
+    [.art38p1]
+
+@[legal_model] def nvArt38p1Map : LegalModel.EnumerationMapping nvArt38p1Model :=
+  nvArt38p1Model.mapSingleExplicit "依法应当实行家庭承包的耕地、林地、草地以外的其他农村土地，农村集体经济组织可以直接组织经营或者依法实行承包经营，也可以依法采取土地经营权出租、入股等方式经营" [.art38p1]
+
+@[norm_projection] def nvArt38p1Proj : LegalModel.EnumerationProjection nvArt38p1Model :=
+  nvArt38p1Map.statement .permission "农村集体经济组织"
+    (decode := nvArt38p1Map.decodeExact
+      "对依法应当实行家庭承包的耕地、林地、草地以外的其他农村土地，可以直接组织经营、依法实行承包经营，或依法采取土地经营权出租、入股等方式经营"
+      "依法应当实行家庭承包的耕地、林地、草地以外的其他农村土地，农村集体经济组织可以直接组织经营或者依法实行承包经营，也可以依法采取土地经营权出租、入股等方式经营")
+    (prerequisites := ["土地为依法应当实行家庭承包的耕地、林地、草地以外的其他农村土地"])
+
+@[legal_model] def nvArt39p1r0Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 39) "1"
+    "对符合国家规定的集体经营性建设用地，农村集体经济组织应当优先用于保障乡村产业发展和乡村建设").literalModel
+    "核对第 39 条第 1 款规范。"
+    "仅核对第 39 条第 1 款对应规范记录。"
+    [.art39p1r0]
+
+@[legal_model] def nvArt39p1r0Map : LegalModel.EnumerationMapping nvArt39p1r0Model :=
+  nvArt39p1r0Model.mapSingleExplicit "对符合国家规定的集体经营性建设用地，农村集体经济组织应当优先用于保障乡村产业发展和乡村建设" [.art39p1r0]
+
+@[norm_projection] def nvArt39p1r0Proj : LegalModel.EnumerationProjection nvArt39p1r0Model :=
+  nvArt39p1r0Map.statement .duty "农村集体经济组织"
+    (decode := nvArt39p1r0Map.decodeExact
+      "将符合国家规定的集体经营性建设用地优先用于保障乡村产业发展和乡村建设"
+      "对符合国家规定的集体经营性建设用地，农村集体经济组织应当优先用于保障乡村产业发展和乡村建设")
+    (prerequisites := ["建设用地符合国家规定的集体经营性建设用地"])
+
+@[legal_model] def nvArt39p1r1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 39) "1"
+    "也可以依法通过出让、出租等方式交由单位或者个人有偿使用。").literalModel
+    "核对第 39 条第 1 款规范。"
+    "仅核对第 39 条第 1 款对应规范记录。"
+    [.art39p1r1]
+
+@[legal_model] def nvArt39p1r1Map : LegalModel.EnumerationMapping nvArt39p1r1Model :=
+  nvArt39p1r1Model.mapSingleExplicit "也可以依法通过出让、出租等方式交由单位或者个人有偿使用" [.art39p1r1]
+
+@[norm_projection] def nvArt39p1r1Proj : LegalModel.EnumerationProjection nvArt39p1r1Model :=
+  nvArt39p1r1Map.statement .permission "农村集体经济组织"
+    (decode := nvArt39p1r1Map.decodeExact
+      "依法通过出让、出租等方式将集体经营性建设用地交由单位或者个人有偿使用"
+      "也可以依法通过出让、出租等方式交由单位或者个人有偿使用")
+    (prerequisites := ["建设用地符合国家规定的集体经营性建设用地"])
+
+@[legal_model] def nvArt41p1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 41) "1"
+    "农村集体经济组织可以探索通过资源发包、物业出租、居间服务、经营性财产参股等多样化途径发展新型农村集体经济。").literalModel
+    "核对第 41 条第 1 款规范。"
+    "仅核对第 41 条第 1 款对应规范记录。"
+    [.art41p1]
+
+@[legal_model] def nvArt41p1Map : LegalModel.EnumerationMapping nvArt41p1Model :=
+  nvArt41p1Model.mapSingleExplicit "农村集体经济组织可以探索通过资源发包、物业出租、居间服务、经营性财产参股等多样化途径发展新型农村集体经济" [.art41p1]
+
+@[norm_projection] def nvArt41p1Proj : LegalModel.EnumerationProjection nvArt41p1Model :=
+  nvArt41p1Map.statement .permission "农村集体经济组织"
+    (decode := nvArt41p1Map.decodeWrapped "农村集体经济组织可以" "")
+
+@[legal_model] def nvArt42p1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 42) "1"
+    "农村集体经济组织当年收益应当按照农村集体经济组织章程规定提取公积公益金，用于弥补亏损、扩大生产经营等，剩余的可分配收益按照量化给农村集体经济组织成员的集体经营性财产收益权份额进行分配。").literalModel
+    "核对第 42 条第 1 款规范。"
+    "仅核对第 42 条第 1 款对应规范记录。"
+    [.art42p1]
+
+@[legal_model] def nvArt42p1Map : LegalModel.EnumerationMapping nvArt42p1Model :=
+  nvArt42p1Model.mapSingleExplicit "农村集体经济组织当年收益应当按照农村集体经济组织章程规定提取公积公益金，用于弥补亏损、扩大生产经营等，剩余的可分配收益按照量化给农村集体经济组织成员的集体经营性财产收益权份额进行分配" [.art42p1]
+
+@[norm_projection] def nvArt42p1Proj : LegalModel.EnumerationProjection nvArt42p1Model :=
+  nvArt42p1Map.statement .duty "农村集体经济组织"
+    (decode := nvArt42p1Map.decodeWrapped "农村集体经济组织当年收益应当" "")
+    (prerequisites := ["当年有收益"])
+    (proceduralTiming := some "当年")
+
+@[legal_model] def nvArt43p1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 43) "1"
+    "农村集体经济组织应当加强集体财产管理，建立集体财产清查、保管、使用、处置、公开等制度，促进集体财产保值增值。").literalModel
+    "核对第 43 条第 1 款规范。"
+    "仅核对第 43 条第 1 款对应规范记录。"
+    [.art43p1]
+
+@[legal_model] def nvArt43p1Map : LegalModel.EnumerationMapping nvArt43p1Model :=
+  nvArt43p1Model.mapSingleExplicit "农村集体经济组织应当加强集体财产管理，建立集体财产清查、保管、使用、处置、公开等制度，促进集体财产保值增值" [.art43p1]
+
+@[norm_projection] def nvArt43p1Proj : LegalModel.EnumerationProjection nvArt43p1Model :=
+  nvArt43p1Map.statement .duty "农村集体经济组织"
+    (decode := nvArt43p1Map.decodeWrapped "农村集体经济组织应当" "")
+
+@[legal_model] def nvArt43p2Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 43) "2"
+    "省、自治区、直辖市可以根据实际情况，制定本行政区域农村集体财产管理具体办法，实现集体财产管理制度化、规范化和信息化。").literalModel
+    "核对第 43 条第 2 款规范。"
+    "仅核对第 43 条第 2 款对应规范记录。"
+    [.art43p2]
+
+@[legal_model] def nvArt43p2Map : LegalModel.EnumerationMapping nvArt43p2Model :=
+  nvArt43p2Model.mapSingleExplicit "省、自治区、直辖市可以根据实际情况，制定本行政区域农村集体财产管理具体办法，实现集体财产管理制度化、规范化和信息化" [.art43p2]
+
+@[norm_projection] def nvArt43p2Proj : LegalModel.EnumerationProjection nvArt43p2Model :=
+  nvArt43p2Map.statement .authority "省、自治区、直辖市"
+    (decode := nvArt43p2Map.decodeWrapped "省、自治区、直辖市可以" "")
+
+@[legal_model] def nvArt44p1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 44) "1"
+    "农村集体经济组织应当按照国务院有关部门制定的农村集体经济组织财务会计制度进行财务管理和会计核算。").literalModel
+    "核对第 44 条第 1 款规范。"
+    "仅核对第 44 条第 1 款对应规范记录。"
+    [.art44p1]
+
+@[legal_model] def nvArt44p1Map : LegalModel.EnumerationMapping nvArt44p1Model :=
+  nvArt44p1Model.mapSingleExplicit "农村集体经济组织应当按照国务院有关部门制定的农村集体经济组织财务会计制度进行财务管理和会计核算" [.art44p1]
+
+@[norm_projection] def nvArt44p1Proj : LegalModel.EnumerationProjection nvArt44p1Model :=
+  nvArt44p1Map.statement .duty "农村集体经济组织"
+    (decode := nvArt44p1Map.decodeWrapped "农村集体经济组织应当" "")
+
+@[legal_model] def nvArt44p2r0Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 44) "2"
+    "农村集体经济组织应当根据会计业务的需要，设置会计机构，或者设置会计人员并指定会计主管人员").literalModel
+    "核对第 44 条第 2 款规范。"
+    "仅核对第 44 条第 2 款对应规范记录。"
+    [.art44p2r0]
+
+@[legal_model] def nvArt44p2r0Map : LegalModel.EnumerationMapping nvArt44p2r0Model :=
+  nvArt44p2r0Model.mapSingleExplicit "农村集体经济组织应当根据会计业务的需要，设置会计机构，或者设置会计人员并指定会计主管人员" [.art44p2r0]
+
+@[norm_projection] def nvArt44p2r0Proj : LegalModel.EnumerationProjection nvArt44p2r0Model :=
+  nvArt44p2r0Map.statement .duty "农村集体经济组织"
+    (decode := nvArt44p2r0Map.decodeWrapped "农村集体经济组织应当" "")
+    (prerequisites := ["根据会计业务的需要"])
+
+@[legal_model] def nvArt44p2r1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 44) "2"
+    "也可以按照规定委托代理记账。").literalModel
+    "核对第 44 条第 2 款规范。"
+    "仅核对第 44 条第 2 款对应规范记录。"
+    [.art44p2r1]
+
+@[legal_model] def nvArt44p2r1Map : LegalModel.EnumerationMapping nvArt44p2r1Model :=
+  nvArt44p2r1Model.mapSingleExplicit "也可以按照规定委托代理记账" [.art44p2r1]
+
+@[norm_projection] def nvArt44p2r1Proj : LegalModel.EnumerationProjection nvArt44p2r1Model :=
+  nvArt44p2r1Map.statement .permission "农村集体经济组织"
+    (decode := nvArt44p2r1Map.decodeWrapped "也可以" "")
+
+@[legal_model] def nvArt44p3Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 44) "3"
+    "集体所有的资金不得存入以个人名义开立的账户。").literalModel
+    "核对第 44 条第 3 款规范。"
+    "仅核对第 44 条第 3 款对应规范记录。"
+    [.art44p3]
+
+@[legal_model] def nvArt44p3Map : LegalModel.EnumerationMapping nvArt44p3Model :=
+  nvArt44p3Model.mapSingleExplicit "集体所有的资金不得存入以个人名义开立的账户" [.art44p3]
+
+@[norm_projection] def nvArt44p3Proj : LegalModel.EnumerationProjection nvArt44p3Model :=
+  nvArt44p3Map.statement .prohibition "任何主体"
+    (decode := nvArt44p3Map.decodeExact
+      "将集体所有的资金存入以个人名义开立的账户"
+      "集体所有的资金不得存入以个人名义开立的账户")
+
+@[legal_model] def nvArt45p1r0Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 45) "1"
+    "农村集体经济组织应当定期将财务情况向农村集体经济组织成员公布。").literalModel
+    "核对第 45 条第 1 款规范。"
+    "仅核对第 45 条第 1 款对应规范记录。"
+    [.art45p1r0]
+
+@[legal_model] def nvArt45p1r0Map : LegalModel.EnumerationMapping nvArt45p1r0Model :=
+  nvArt45p1r0Model.mapSingleExplicit "农村集体经济组织应当定期将财务情况向农村集体经济组织成员公布" [.art45p1r0]
+
+@[norm_projection] def nvArt45p1r0Proj : LegalModel.EnumerationProjection nvArt45p1r0Model :=
+  nvArt45p1r0Map.statement .duty "农村集体经济组织"
+    (decode := nvArt45p1r0Map.decodeWrapped "农村集体经济组织应当" "")
+    (proceduralTiming := some "定期")
+
+@[legal_model] def nvArt45p1r1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 45) "1"
+    "集体财产使用管理情况、涉及农村集体经济组织及其成员利益的重大事项应当及时公布。").literalModel
+    "核对第 45 条第 1 款规范。"
+    "仅核对第 45 条第 1 款对应规范记录。"
+    [.art45p1r1]
+
+@[legal_model] def nvArt45p1r1Map : LegalModel.EnumerationMapping nvArt45p1r1Model :=
+  nvArt45p1r1Model.mapSingleExplicit "集体财产使用管理情况、涉及农村集体经济组织及其成员利益的重大事项应当及时公布" [.art45p1r1]
+
+@[norm_projection] def nvArt45p1r1Proj : LegalModel.EnumerationProjection nvArt45p1r1Model :=
+  nvArt45p1r1Map.statement .duty "农村集体经济组织"
+    (decode := nvArt45p1r1Map.decodeExact
+      "及时公布集体财产使用管理情况、涉及农村集体经济组织及其成员利益的重大事项"
+      "集体财产使用管理情况、涉及农村集体经济组织及其成员利益的重大事项应当及时公布")
+    (prerequisites := ["涉及农村集体经济组织及其成员利益的重大事项"])
+    (proceduralTiming := some "及时")
+
+@[legal_model] def nvArt45p1r2Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 45) "1"
+    "农村集体经济组织理事会应当保证所公布事项的真实性。").literalModel
+    "核对第 45 条第 1 款规范。"
+    "仅核对第 45 条第 1 款对应规范记录。"
+    [.art45p1r2]
+
+@[legal_model] def nvArt45p1r2Map : LegalModel.EnumerationMapping nvArt45p1r2Model :=
+  nvArt45p1r2Model.mapSingleExplicit "农村集体经济组织理事会应当保证所公布事项的真实性" [.art45p1r2]
+
+@[norm_projection] def nvArt45p1r2Proj : LegalModel.EnumerationProjection nvArt45p1r2Model :=
+  nvArt45p1r2Map.statement .duty "农村集体经济组织理事会"
+    (decode := nvArt45p1r2Map.decodeWrapped "农村集体经济组织理事会应当" "")
+
+@[legal_model] def nvArt46p1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 46) "1"
+    "农村集体经济组织应当编制年度经营报告、年度财务会计报告和收益分配方案，并于成员大会、成员代表大会召开十日前，提供给农村集体经济组织成员查阅。").literalModel
+    "核对第 46 条第 1 款规范。"
+    "仅核对第 46 条第 1 款对应规范记录。"
+    [.art46p1]
+
+@[legal_model] def nvArt46p1Map : LegalModel.EnumerationMapping nvArt46p1Model :=
+  nvArt46p1Model.mapSingleExplicit "农村集体经济组织应当编制年度经营报告、年度财务会计报告和收益分配方案，并于成员大会、成员代表大会召开十日前，提供给农村集体经济组织成员查阅" [.art46p1]
+
+@[norm_projection] def nvArt46p1Proj : LegalModel.EnumerationProjection nvArt46p1Model :=
+  nvArt46p1Map.statement .duty "农村集体经济组织"
+    (decode := nvArt46p1Map.decodeWrapped "农村集体经济组织应当" "")
+    (proceduralTiming := some "成员大会、成员代表大会召开十日前")
+    (quantityConstraint := some "十日前")
+
+@[legal_model] def nvArt47p1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 47) "1"
+    "农村集体经济组织应当依法接受审计监督。").literalModel
+    "核对第 47 条第 1 款规范。"
+    "仅核对第 47 条第 1 款对应规范记录。"
+    [.art47p1]
+
+@[legal_model] def nvArt47p1Map : LegalModel.EnumerationMapping nvArt47p1Model :=
+  nvArt47p1Model.mapSingleExplicit "农村集体经济组织应当依法接受审计监督" [.art47p1]
+
+@[norm_projection] def nvArt47p1Proj : LegalModel.EnumerationProjection nvArt47p1Model :=
+  nvArt47p1Map.statement .duty "农村集体经济组织"
+    (decode := nvArt47p1Map.decodeWrapped "农村集体经济组织应当" "")
+
+@[legal_model] def nvArt47p2r0Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 47) "2"
+    "县级以上地方人民政府农业农村主管部门和乡镇人民政府、街道办事处根据情况对农村集体经济组织开展定期审计、专项审计。").literalModel
+    "核对第 47 条第 2 款规范。"
+    "仅核对第 47 条第 2 款对应规范记录。"
+    [.art47p2r0]
+
+@[legal_model] def nvArt47p2r0Map : LegalModel.EnumerationMapping nvArt47p2r0Model :=
+  nvArt47p2r0Model.mapSingleExplicit "县级以上地方人民政府农业农村主管部门和乡镇人民政府、街道办事处根据情况对农村集体经济组织开展定期审计、专项审计" [.art47p2r0]
+
+@[norm_projection] def nvArt47p2r0Proj : LegalModel.EnumerationProjection nvArt47p2r0Model :=
+  nvArt47p2r0Map.statement .authority "县级以上地方人民政府农业农村主管部门和乡镇人民政府、街道办事处"
+    (decode := nvArt47p2r0Map.decodeWrapped "县级以上地方人民政府农业农村主管部门和乡镇人民政府、街道办事处" "")
+    (prerequisites := ["根据情况"])
+
+@[legal_model] def nvArt47p2r1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 47) "2"
+    "审计办法由国务院农业农村主管部门制定。").literalModel
+    "核对第 47 条第 2 款规范。"
+    "仅核对第 47 条第 2 款对应规范记录。"
+    [.art47p2r1]
+
+@[legal_model] def nvArt47p2r1Map : LegalModel.EnumerationMapping nvArt47p2r1Model :=
+  nvArt47p2r1Model.mapSingleExplicit "审计办法由国务院农业农村主管部门制定" [.art47p2r1]
+
+@[norm_projection] def nvArt47p2r1Proj : LegalModel.EnumerationProjection nvArt47p2r1Model :=
+  nvArt47p2r1Map.statement .authority "国务院农业农村主管部门"
+    (decode := nvArt47p2r1Map.decodeExact
+      "制定审计办法"
+      "审计办法由国务院农业农村主管部门制定")
+
+@[legal_model] def nvArt47p3Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 47) "3"
+    "审计机关依法对农村集体经济组织接受、运用财政资金的真实、合法和效益情况进行审计监督。").literalModel
+    "核对第 47 条第 3 款规范。"
+    "仅核对第 47 条第 3 款对应规范记录。"
+    [.art47p3]
+
+@[legal_model] def nvArt47p3Map : LegalModel.EnumerationMapping nvArt47p3Model :=
+  nvArt47p3Model.mapSingleExplicit "审计机关依法对农村集体经济组织接受、运用财政资金的真实、合法和效益情况进行审计监督" [.art47p3]
+
+@[norm_projection] def nvArt47p3Proj : LegalModel.EnumerationProjection nvArt47p3Model :=
+  nvArt47p3Map.statement .authority "审计机关"
+    (decode := nvArt47p3Map.decodeWrapped "审计机关" "")
+
+@[legal_model] def nvArt48p1Model : LegalModel (List PropertyNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 48) "1"
+    "农村集体经济组织应当自觉接受有关机关和组织对集体财产使用管理情况的监督。").literalModel
+    "核对第 48 条第 1 款规范。"
+    "仅核对第 48 条第 1 款对应规范记录。"
+    [.art48p1]
+
+@[legal_model] def nvArt48p1Map : LegalModel.EnumerationMapping nvArt48p1Model :=
+  nvArt48p1Model.mapSingleExplicit "农村集体经济组织应当自觉接受有关机关和组织对集体财产使用管理情况的监督" [.art48p1]
+
+@[norm_projection] def nvArt48p1Proj : LegalModel.EnumerationProjection nvArt48p1Model :=
+  nvArt48p1Map.statement .duty "农村集体经济组织"
+    (decode := nvArt48p1Map.decodeWrapped "农村集体经济组织应当" "")
 
 end CnLaw.Semantics.CivilCommercial.RuralCollectiveAndCooperatives.CollectivePropertyAndDistribution

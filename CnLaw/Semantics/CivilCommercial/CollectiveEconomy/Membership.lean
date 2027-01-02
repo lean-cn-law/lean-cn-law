@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -25,11 +26,11 @@ private theorem not_yes (a : FactStatus) :
     a.not = .established ↔ a = .negated := by cases a <;> decide
 
 @[legal_source] def residentText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 11, "1"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 11, "1"⟩
   quotation := "户籍在或者曾经在农村集体经济组织并与农村集体经济组织形成稳定的权利义务关系，以农村集体经济组织成员集体所有的土地等财产为基本生活保障的居民，为农村集体经济组织成员。"
 
 @[legal_source] def assemblyText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 12, "1"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 12, "1"⟩
   quotation := "农村集体经济组织通过成员大会，依据前条规定确认农村集体经济组织成员。"
 
 /-- 限居民。户籍联系、稳定关系和基本生活保障都针对同一组织。
@@ -56,7 +57,7 @@ theorem former_registration_boundary :
   decide
 
 @[legal_source] def additionText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 12, "2"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 12, "2"⟩
   quotation := "对因成员生育而增加的人员，农村集体经济组织应当确认为农村集体经济组织成员。对因成员结婚、收养或者因政策性移民而增加的人员，农村集体经济组织一般应当确认为农村集体经济组织成员。"
 
 /-- 各项均要求因该原因而增员。按原文分别输出“应当”和“一般应当”的依据。
@@ -82,19 +83,19 @@ theorem birth_and_marriage_differ :
   decide
 
 @[legal_source] def extensionText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 15, "1"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 15, "1"⟩
   quotation := "非农村集体经济组织成员长期在农村集体经济组织工作，对集体做出贡献的，经农村集体经济组织成员大会全体成员四分之三以上同意，可以享有本法第十三条第七项、第九项、第十项规定的权利。"
 
 @[legal_source] def rightsText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 13, "1"⟩
-  quotation := "农村集体经济组织成员享有下列权利： （一）依照法律法规和农村集体经济组织章程选举和被选举为成员代表、理事会成员、监事会成员或者监事； （二）依照法律法规和农村集体经济组织章程参加成员大会、成员代表大会，参与表决决定农村集体经济组织重大事项和重要事务； （三）查阅、复制农村集体经济组织财务会计报告、会议记录等资料，了解有关情况； （四）监督农村集体经济组织的生产经营管理活动和集体收益的分配、使用，并提出意见和建议； （五）依法承包农村集体经济组织发包的农村土地； （六）依法申请取得宅基地使用权； （七）参与分配集体收益； （八）集体土地被征收征用时参与分配土地补偿费等； （九）享受农村集体经济组织提供的服务和福利； （十）法律法规和农村集体经济组织章程规定的其他权利。"
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 13, "1"⟩
+  quotation := "农村集体经济组织成员享有下列权利：\n（一）依照法律法规和农村集体经济组织章程选举和被选举为成员代表、理事会成员、监事会成员或者监事；\n（二）依照法律法规和农村集体经济组织章程参加成员大会、成员代表大会，参与表决决定农村集体经济组织重大事项和重要事务；\n（三）查阅、复制农村集体经济组织财务会计报告、会议记录等资料，了解有关情况；\n（四）监督农村集体经济组织的生产经营管理活动和集体收益的分配、使用，并提出意见和建议；\n（五）依法承包农村集体经济组织发包的农村土地；\n（六）依法申请取得宅基地使用权；\n（七）参与分配集体收益；\n（八）集体土地被征收征用时参与分配土地补偿费等；\n（九）享受农村集体经济组织提供的服务和福利；\n（十）法律法规和农村集体经济组织章程规定的其他权利。"
 
 @[legal_source] def compositionText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 26, "1"⟩
-  quotation := "农村集体经济组织成员大会由具有完全民事行为能力的全体成员组成，是本农村集体经济组织的权力机构，依法行使下列职权： （一）制定、修改农村集体经济组织章程； （二）制定、修改农村集体经济组织内部管理制度； （三）确认农村集体经济组织成员； （四）选举、罢免农村集体经济组织理事会成员、监事会成员或者监事； （五）审议农村集体经济组织理事会、监事会或者监事的工作报告； （六）决定农村集体经济组织理事会成员、监事会成员或者监事的报酬及主要经营管理人员的聘任、解聘和报酬； （七）批准农村集体经济组织的集体经济发展规划、业务经营计划、年度财务预决算、收益分配方案； （八）对农村土地承包、宅基地使用和集体经营性财产收益权份额量化方案等事项作出决定； （九）对集体经营性建设用地使用、出让、出租方案等事项作出决定； （十）决定土地补偿费等的分配、使用办法； （十一）决定投资等重大事项； （十二）决定农村集体经济组织合并、分立等重大事项； （十三）法律法规和农村集体经济组织章程规定的其他职权。"
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 26, "1"⟩
+  quotation := "农村集体经济组织成员大会由具有完全民事行为能力的全体成员组成，是本农村集体经济组织的权力机构，依法行使下列职权：\n（一）制定、修改农村集体经济组织章程；\n（二）制定、修改农村集体经济组织内部管理制度；\n（三）确认农村集体经济组织成员；\n（四）选举、罢免农村集体经济组织理事会成员、监事会成员或者监事；\n（五）审议农村集体经济组织理事会、监事会或者监事的工作报告；\n（六）决定农村集体经济组织理事会成员、监事会成员或者监事的报酬及主要经营管理人员的聘任、解聘和报酬；\n（七）批准农村集体经济组织的集体经济发展规划、业务经营计划、年度财务预决算、收益分配方案；\n（八）对农村土地承包、宅基地使用和集体经营性财产收益权份额量化方案等事项作出决定；\n（九）对集体经营性建设用地使用、出让、出租方案等事项作出决定；\n（十）决定土地补偿费等的分配、使用办法；\n（十一）决定投资等重大事项；\n（十二）决定农村集体经济组织合并、分立等重大事项；\n（十三）法律法规和农村集体经济组织章程规定的其他职权。"
 
 @[legal_source] def voteText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 27, "3"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 27, "3"⟩
   quotation := "成员大会实行一人一票的表决方式。成员大会作出决定，应当经本农村集体经济组织成员大会全体成员三分之二以上同意，本法或者其他法律法规、农村集体经济组织章程有更严格规定的，从其规定。"
 
 /-- 一项第13条权利的赋予提案。以成员大会全体成员为分母。
@@ -162,11 +163,11 @@ theorem defective_ballots (n y : Nat) (h : n = 0 ∨ n < y) :
   simp [extension, h, FactStatus.ofBool, FactStatus.all, FactStatus.and]
 
 @[legal_source] def withdrawalText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 16, "1"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 16, "1"⟩
   quotation := "农村集体经济组织成员提出书面申请并经农村集体经济组织同意的，可以自愿退出农村集体经济组织。"
 
 @[legal_source] def afterExitText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 16, "2"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 16, "2"⟩
   quotation := "农村集体经济组织成员自愿退出的，可以与农村集体经济组织协商获得适当补偿或者在一定期限内保留其已经享有的财产权益，但是不得要求分割集体财产。"
 
 /-- 对成员分别输出退出许可、退出后协商适当补偿或限期保留既有财产权益的路径、
@@ -192,11 +193,11 @@ theorem permission_before_exit :
       (.established, .established, .established) := by decide
 
 @[legal_source] def lossText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 17, "1"⟩
-  quotation := "有下列情形之一的，丧失农村集体经济组织成员身份： （一）死亡； （二）丧失中华人民共和国国籍； （三）已经取得其他农村集体经济组织成员身份； （四）已经成为公务员，但是聘任制公务员除外； （五）法律法规和农村集体经济组织章程规定的其他情形。"
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 17, "1"⟩
+  quotation := "有下列情形之一的，丧失农村集体经济组织成员身份：\n（一）死亡；\n（二）丧失中华人民共和国国籍；\n（三）已经取得其他农村集体经济组织成员身份；\n（四）已经成为公务员，但是聘任制公务员除外；\n（五）法律法规和农村集体经济组织章程规定的其他情形。"
 
 @[legal_source] def retentionText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 17, "2"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 17, "2"⟩
   quotation := "因前款第三项、第四项情形而丧失农村集体经济组织成员身份的，依照法律法规、国家有关规定和农村集体经济组织章程，经与农村集体经济组织协商，可以在一定期限内保留其已经享有的相关权益。"
 
 /-- 限原成员。otherGround 须为有法律法规或章程根据的独立事由，
@@ -264,11 +265,11 @@ theorem loss_alone_insufficient :
   decide
 
 @[legal_source] def protectedText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 18, "1"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 18, "1"⟩
   quotation := "农村集体经济组织成员不因就学、服役、务工、经商、离婚、丧偶、服刑等原因而丧失农村集体经济组织成员身份。"
 
 @[legal_source] def marriageText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_024", "2025-05-01", 18, "2"⟩
+  provision := ⟨.registered "cn_03_024", "2024-06-28", .ordinary 18, "2"⟩
   quotation := "农村集体经济组织成员结婚，未取得其他农村集体经济组织成员身份的，原农村集体经济组织不得取消其成员身份。"
 
 /-- 原成员因受保护的原因本身不得丧失身份，另核原组织因结婚不得取消的条件。
@@ -303,5 +304,256 @@ theorem marriage_needs_evidence :
     (loss.expected f).1 = .undetermined ∧
     protection.expected f .established .established = (.established, .undetermined) := by
   decide
+
+/-! ## 逐条机器核验投影（`cn_03_024`，2024-06-28 版） -/
+
+/-- 本模块所覆盖条文及分句的逐款规范子句索引。 -/
+@[legal_model, legal_non_action] inductive MembershipNormClause where
+  | art11p1
+  | art12p1
+  | art12p2
+  | art12p3
+  | art12p4
+  | art12p5
+  | art15p1
+  | art16p1
+  | art16p2r0
+  | art16p2r1
+  | art17p1
+  | art17p1Item1
+  | art17p1Item2
+  | art17p1Item3
+  | art17p1Item4
+  | art17p1Item5
+  | art17p2
+  | art18p1
+  | art18p2
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11p1Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 11) "1"
+    "户籍在或者曾经在农村集体经济组织并与农村集体经济组织形成稳定的权利义务关系，以农村集体经济组织成员集体所有的土地等财产为基本生活保障的居民，为农村集体经济组织成员。").literalModel
+    "核对第 11 条第 1 款规范。"
+    "仅核对第 11 条第 1 款对应规范记录。"
+    [.art11p1]
+
+@[legal_model] def nvArt11p1Map : LegalModel.EnumerationMapping nvArt11p1Model :=
+  nvArt11p1Model.mapSingleExplicit "户籍在或者曾经在农村集体经济组织并与农村集体经济组织形成稳定的权利义务关系，以农村集体经济组织成员集体所有的土地等财产为基本生活保障的居民，为农村集体经济组织成员" [.art11p1]
+
+@[norm_projection] def nvArt11p1Proj : LegalModel.EnumerationProjection nvArt11p1Model :=
+  nvArt11p1Map.statement .composition "农村集体经济组织成员"
+
+@[legal_model] def nvArt12p1Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 12) "1"
+    "农村集体经济组织通过成员大会，依据前条规定确认农村集体经济组织成员。").literalModel
+    "核对第 12 条第 1 款规范。"
+    "仅核对第 12 条第 1 款对应规范记录。"
+    [.art12p1]
+
+@[legal_model] def nvArt12p1Map : LegalModel.EnumerationMapping nvArt12p1Model :=
+  nvArt12p1Model.mapSingleExplicit "农村集体经济组织通过成员大会，依据前条规定确认农村集体经济组织成员" [.art12p1]
+
+@[norm_projection] def nvArt12p1Proj : LegalModel.EnumerationProjection nvArt12p1Model :=
+  nvArt12p1Map.statement .procedure "农村集体经济组织"
+    (decode := nvArt12p1Map.decodeWrapped "农村集体经济组织" "")
+
+@[legal_model] def nvArt12p2Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 12) "2"
+    "对因成员生育而增加的人员，农村集体经济组织应当确认为农村集体经济组织成员。对因成员结婚、收养或者因政策性移民而增加的人员，农村集体经济组织一般应当确认为农村集体经济组织成员。").literalModel
+    "核对第 12 条第 2 款规范。"
+    "仅核对第 12 条第 2 款对应规范记录。"
+    [.art12p2]
+
+@[legal_model] def nvArt12p2Map : LegalModel.EnumerationMapping nvArt12p2Model :=
+  nvArt12p2Model.mapSingleExplicit "对因成员生育而增加的人员，农村集体经济组织应当确认为农村集体经济组织成员。对因成员结婚、收养或者因政策性移民而增加的人员，农村集体经济组织一般应当确认为农村集体经济组织成员" [.art12p2]
+
+@[norm_projection] def nvArt12p2Proj : LegalModel.EnumerationProjection nvArt12p2Model :=
+  nvArt12p2Map.statement .duty "农村集体经济组织"
+    (decode := nvArt12p2Map.decodeExact
+      "对因成员生育而增加的人员，应当确认为农村集体经济组织成员。对因成员结婚、收养或者因政策性移民而增加的人员，一般应当确认为农村集体经济组织成员"
+      "对因成员生育而增加的人员，农村集体经济组织应当确认为农村集体经济组织成员。对因成员结婚、收养或者因政策性移民而增加的人员，农村集体经济组织一般应当确认为农村集体经济组织成员")
+    (prerequisites := ["因成员生育而增加的人员", "因成员结婚、收养或者因政策性移民而增加的人员"])
+
+@[legal_model] def nvArt12p3Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 12) "3"
+    "确认农村集体经济组织成员，不得违反本法和其他法律法规的规定。").literalModel
+    "核对第 12 条第 3 款规范。"
+    "仅核对第 12 条第 3 款对应规范记录。"
+    [.art12p3]
+
+@[legal_model] def nvArt12p3Map : LegalModel.EnumerationMapping nvArt12p3Model :=
+  nvArt12p3Model.mapSingleExplicit "确认农村集体经济组织成员，不得违反本法和其他法律法规的规定" [.art12p3]
+
+@[norm_projection] def nvArt12p3Proj : LegalModel.EnumerationProjection nvArt12p3Model :=
+  nvArt12p3Map.statement .prohibition "农村集体经济组织"
+    (prerequisites := ["确认农村集体经济组织成员"])
+
+@[legal_model] def nvArt12p4Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 12) "4"
+    "农村集体经济组织应当制作或者变更成员名册。成员名册应当报乡镇人民政府、街道办事处和县级人民政府农业农村主管部门备案。").literalModel
+    "核对第 12 条第 4 款规范。"
+    "仅核对第 12 条第 4 款对应规范记录。"
+    [.art12p4]
+
+@[legal_model] def nvArt12p4Map : LegalModel.EnumerationMapping nvArt12p4Model :=
+  nvArt12p4Model.mapSingleExplicit "农村集体经济组织应当制作或者变更成员名册。成员名册应当报乡镇人民政府、街道办事处和县级人民政府农业农村主管部门备案" [.art12p4]
+
+@[norm_projection] def nvArt12p4Proj : LegalModel.EnumerationProjection nvArt12p4Model :=
+  nvArt12p4Map.statement .duty "农村集体经济组织"
+    (decode := nvArt12p4Map.decodeWrapped "农村集体经济组织" "")
+
+@[legal_model] def nvArt12p5Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 12) "5"
+    "省、自治区、直辖市人民代表大会及其常务委员会可以根据本法，结合本行政区域实际情况，对农村集体经济组织的成员确认作出具体规定。").literalModel
+    "核对第 12 条第 5 款规范。"
+    "仅核对第 12 条第 5 款对应规范记录。"
+    [.art12p5]
+
+@[legal_model] def nvArt12p5Map : LegalModel.EnumerationMapping nvArt12p5Model :=
+  nvArt12p5Model.mapSingleExplicit "省、自治区、直辖市人民代表大会及其常务委员会可以根据本法，结合本行政区域实际情况，对农村集体经济组织的成员确认作出具体规定" [.art12p5]
+
+@[norm_projection] def nvArt12p5Proj : LegalModel.EnumerationProjection nvArt12p5Model :=
+  nvArt12p5Map.statement .authority "省、自治区、直辖市人民代表大会及其常务委员会"
+    (decode := nvArt12p5Map.decodeWrapped "省、自治区、直辖市人民代表大会及其常务委员会" "")
+    (territorialScope := some "本行政区域")
+
+@[legal_model] def nvArt15p1Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 15) "1"
+    "非农村集体经济组织成员长期在农村集体经济组织工作，对集体做出贡献的，经农村集体经济组织成员大会全体成员四分之三以上同意，可以享有本法第十三条第七项、第九项、第十项规定的权利。").literalModel
+    "核对第 15 条第 1 款规范。"
+    "仅核对第 15 条第 1 款对应规范记录。"
+    [.art15p1]
+
+@[legal_model] def nvArt15p1Map : LegalModel.EnumerationMapping nvArt15p1Model :=
+  nvArt15p1Model.mapSingleExplicit "非农村集体经济组织成员长期在农村集体经济组织工作，对集体做出贡献的，经农村集体经济组织成员大会全体成员四分之三以上同意，可以享有本法第十三条第七项、第九项、第十项规定的权利" [.art15p1]
+
+@[norm_projection] def nvArt15p1Proj : LegalModel.EnumerationProjection nvArt15p1Model :=
+  nvArt15p1Map.statement .permission "非农村集体经济组织成员"
+    (decode := nvArt15p1Map.decodeWrapped "非农村集体经济组织成员长期在农村集体经济组织工作，对集体做出贡献的，经农村集体经济组织成员大会全体成员四分之三以上同意，" "")
+    (prerequisites := ["长期在农村集体经济组织工作", "对集体做出贡献", "经农村集体经济组织成员大会全体成员四分之三以上同意"])
+    (quantityConstraint := some "四分之三以上")
+
+@[legal_model] def nvArt16p1Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 16) "1"
+    "农村集体经济组织成员提出书面申请并经农村集体经济组织同意的，可以自愿退出农村集体经济组织。").literalModel
+    "核对第 16 条第 1 款规范。"
+    "仅核对第 16 条第 1 款对应规范记录。"
+    [.art16p1]
+
+@[legal_model] def nvArt16p1Map : LegalModel.EnumerationMapping nvArt16p1Model :=
+  nvArt16p1Model.mapSingleExplicit "农村集体经济组织成员提出书面申请并经农村集体经济组织同意的，可以自愿退出农村集体经济组织" [.art16p1]
+
+@[norm_projection] def nvArt16p1Proj : LegalModel.EnumerationProjection nvArt16p1Model :=
+  nvArt16p1Map.statement .permission "农村集体经济组织成员"
+    (decode := nvArt16p1Map.decodeWrapped "农村集体经济组织成员提出书面申请并经农村集体经济组织同意的，" "")
+    (prerequisites := ["提出书面申请", "经农村集体经济组织同意"])
+
+@[legal_model] def nvArt16p2r0Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 16) "2"
+    "农村集体经济组织成员自愿退出的，可以与农村集体经济组织协商获得适当补偿或者在一定期限内保留其已经享有的财产权益").literalModel
+    "核对第 16 条第 2 款规范。"
+    "仅核对第 16 条第 2 款对应规范记录。"
+    [.art16p2r0]
+
+@[legal_model] def nvArt16p2r0Map : LegalModel.EnumerationMapping nvArt16p2r0Model :=
+  nvArt16p2r0Model.mapSingleExplicit "农村集体经济组织成员自愿退出的，可以与农村集体经济组织协商获得适当补偿或者在一定期限内保留其已经享有的财产权益" [.art16p2r0]
+
+@[norm_projection] def nvArt16p2r0Proj : LegalModel.EnumerationProjection nvArt16p2r0Model :=
+  nvArt16p2r0Map.statement .permission "自愿退出的农村集体经济组织成员"
+    (decode := nvArt16p2r0Map.decodeWrapped "农村集体经济组织成员自愿退出的，" "")
+    (prerequisites := ["自愿退出"])
+
+@[legal_model] def nvArt16p2r1Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 16) "2"
+    "但是不得要求分割集体财产。").literalModel
+    "核对第 16 条第 2 款规范。"
+    "仅核对第 16 条第 2 款对应规范记录。"
+    [.art16p2r1]
+
+@[legal_model] def nvArt16p2r1Map : LegalModel.EnumerationMapping nvArt16p2r1Model :=
+  nvArt16p2r1Model.mapSingleExplicit "但是不得要求分割集体财产" [.art16p2r1]
+
+@[norm_projection] def nvArt16p2r1Proj : LegalModel.EnumerationProjection nvArt16p2r1Model :=
+  nvArt16p2r1Map.statement .prohibition "自愿退出的农村集体经济组织成员"
+    (decode := nvArt16p2r1Map.decodeWrapped "但是" "")
+    (prerequisites := ["自愿退出"])
+
+@[legal_model] def nvArt17p1Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 17) "1"
+    "有下列情形之一的，丧失农村集体经济组织成员身份：").literalModel
+    "核对第 17 条第 1 款规范。"
+    "仅核对第 17 条第 1 款对应规范记录。"
+    [.art17p1]
+
+@[legal_model] def nvArt17p1Map : LegalModel.EnumerationMapping nvArt17p1Model :=
+  nvArt17p1Model.mapSingleExplicit "有下列情形之一的，丧失农村集体经济组织成员身份" [.art17p1]
+
+@[norm_projection] def nvArt17p1Proj : LegalModel.EnumerationProjection nvArt17p1Model :=
+  nvArt17p1Map.statement .other "农村集体经济组织成员"
+    (decode := nvArt17p1Map.decodeWrapped "有下列情形之一的，" "")
+    (prerequisites := ["死亡", "丧失中华人民共和国国籍", "已经取得其他农村集体经济组织成员身份", "已经成为公务员（聘任制公务员除外）", "法律法规和农村集体经济组织章程规定的其他情形"])
+    (exceptions := ["聘任制公务员除外"])
+
+/-- 第 17 条第 1 款分项原文词项映射（未投影）：上游 `CnLawNational.N.CivilCommercial.S024`
+在冒号处截断 `quote` 而未展开各项原文，故保留忠实原文映射而不附加 `@[norm_projection]`，如实保持部分核验状态。 -/
+@[legal_model] def nvArt17p1ItemsModel : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 17) "1"
+    "有下列情形之一的，丧失农村集体经济组织成员身份：\n（一）死亡；\n（二）丧失中华人民共和国国籍；\n（三）已经取得其他农村集体经济组织成员身份；\n（四）已经成为公务员，但是聘任制公务员除外；\n（五）法律法规和农村集体经济组织章程规定的其他情形。").literalModel
+    "保留第 17 条第 1 款全部分项原文词项。"
+    "因上游规范层截断分项，本映射故意不附加 `@[norm_projection]`。"
+    [.art17p1Item1, .art17p1Item2, .art17p1Item3, .art17p1Item4, .art17p1Item5]
+
+@[legal_model] def nvArt17p1ItemsMap : LegalModel.EnumerationMapping nvArt17p1ItemsModel :=
+  nvArt17p1ItemsModel.mapAtoms
+    [("（一）死亡", .art17p1Item1),
+     ("（二）丧失中华人民共和国国籍", .art17p1Item2),
+     ("（三）已经取得其他农村集体经济组织成员身份", .art17p1Item3),
+     ("（四）已经成为公务员，但是聘任制公务员除外", .art17p1Item4),
+     ("（五）法律法规和农村集体经济组织章程规定的其他情形", .art17p1Item5)]
+
+@[legal_model] def nvArt17p2Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 17) "2"
+    "因前款第三项、第四项情形而丧失农村集体经济组织成员身份的，依照法律法规、国家有关规定和农村集体经济组织章程，经与农村集体经济组织协商，可以在一定期限内保留其已经享有的相关权益。").literalModel
+    "核对第 17 条第 2 款规范。"
+    "仅核对第 17 条第 2 款对应规范记录。"
+    [.art17p2]
+
+@[legal_model] def nvArt17p2Map : LegalModel.EnumerationMapping nvArt17p2Model :=
+  nvArt17p2Model.mapSingleExplicit "因前款第三项、第四项情形而丧失农村集体经济组织成员身份的，依照法律法规、国家有关规定和农村集体经济组织章程，经与农村集体经济组织协商，可以在一定期限内保留其已经享有的相关权益" [.art17p2]
+
+@[norm_projection] def nvArt17p2Proj : LegalModel.EnumerationProjection nvArt17p2Model :=
+  nvArt17p2Map.statement .permission "因取得其他农村集体经济组织成员身份或成为公务员而丧失成员身份的人员"
+    (decode := nvArt17p2Map.decodeWrapped "因前款第三项、第四项情形而丧失农村集体经济组织成员身份的，依照法律法规、国家有关规定和农村集体经济组织章程，经与农村集体经济组织协商，" "")
+    (prerequisites := ["因前款第三项、第四项情形而丧失成员身份", "依照法律法规、国家有关规定和农村集体经济组织章程", "经与农村集体经济组织协商"])
+
+@[legal_model] def nvArt18p1Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 18) "1"
+    "农村集体经济组织成员不因就学、服役、务工、经商、离婚、丧偶、服刑等原因而丧失农村集体经济组织成员身份。").literalModel
+    "核对第 18 条第 1 款规范。"
+    "仅核对第 18 条第 1 款对应规范记录。"
+    [.art18p1]
+
+@[legal_model] def nvArt18p1Map : LegalModel.EnumerationMapping nvArt18p1Model :=
+  nvArt18p1Model.mapSingleExplicit "农村集体经济组织成员不因就学、服役、务工、经商、离婚、丧偶、服刑等原因而丧失农村集体经济组织成员身份" [.art18p1]
+
+@[norm_projection] def nvArt18p1Proj : LegalModel.EnumerationProjection nvArt18p1Model :=
+  nvArt18p1Map.statement .other "农村集体经济组织成员"
+    (decode := nvArt18p1Map.decodeWrapped "农村集体经济组织成员" "")
+    (prerequisites := ["因就学、服役、务工、经商、离婚、丧偶、服刑等原因"])
+
+@[legal_model] def nvArt18p2Model : LegalModel (List MembershipNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_03_024", "2024-06-28"⟩ (.ordinary 18) "2"
+    "农村集体经济组织成员结婚，未取得其他农村集体经济组织成员身份的，原农村集体经济组织不得取消其成员身份。").literalModel
+    "核对第 18 条第 2 款规范。"
+    "仅核对第 18 条第 2 款对应规范记录。"
+    [.art18p2]
+
+@[legal_model] def nvArt18p2Map : LegalModel.EnumerationMapping nvArt18p2Model :=
+  nvArt18p2Model.mapSingleExplicit "农村集体经济组织成员结婚，未取得其他农村集体经济组织成员身份的，原农村集体经济组织不得取消其成员身份" [.art18p2]
+
+@[norm_projection] def nvArt18p2Proj : LegalModel.EnumerationProjection nvArt18p2Model :=
+  nvArt18p2Map.statement .prohibition "原农村集体经济组织"
+    (decode := nvArt18p2Map.decodeWrapped "农村集体经济组织成员结婚，未取得其他农村集体经济组织成员身份的，原农村集体经济组织" "")
+    (prerequisites := ["成员结婚", "未取得其他农村集体经济组织成员身份"])
 
 end CnLaw.Semantics.CivilCommercial.CollectiveEconomy.Membership
