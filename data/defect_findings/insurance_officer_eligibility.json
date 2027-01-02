@@ -1,0 +1,26 @@
+{
+  "schema": "cnlaw.defect_findings_shard.v1",
+  "findings": [],
+  "proof_links": [
+    {
+      "target_channel": "national_semantic_300",
+      "target_id": "09e7fbb90618",
+      "lean_file": "CnLaw/Findings/NationalAudit/InsuranceOfficerEligibility.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.NationalAudit.InsuranceOfficerEligibility.new_debt_iff",
+        "CnLaw.Findings.NationalAudit.InsuranceOfficerEligibility.definite_debt_split_iff",
+        "CnLaw.Findings.NationalAudit.InsuranceOfficerEligibility.unresolved_debt_iff",
+        "CnLaw.Findings.NationalAudit.InsuranceOfficerEligibility.name_only_overstates_iff",
+        "CnLaw.Findings.NationalAudit.InsuranceOfficerEligibility.reference_reading_split_iff",
+        "CnLaw.Findings.NationalAudit.InsuranceOfficerEligibility.approval_still_required",
+        "CnLaw.Findings.NationalAudit.InsuranceOfficerEligibility.fallback_needs_scope",
+        "CnLaw.Findings.NationalAudit.InsuranceOfficerEligibility.original_case_still_caught",
+        "CnLaw.Findings.NationalAudit.InsuranceOfficerEligibility.missing_expiry",
+        "CnLaw.Findings.NationalAudit.InsuranceOfficerEligibility.separated_iff",
+        "CnLaw.Findings.NationalAudit.InsuranceOfficerEligibility.anniversary_checks",
+        "CnLaw.Findings.NationalAudit.InsuranceOfficerEligibility.strictly_between"
+      ],
+      "counterexample_zh": "保险公司首次申报拟任董事资格。拟任人个人所负数额较大的债务到期未清偿，人民法院仅因其他事由将其列为失信被执行人。旧公司法第 146 条的债务项成立，2023 年修订第 178 条的同项不成立。按银保监会令 2021 年第 6 号第 25 条第 10 项文义，仍符合该项不予核准条件。另设金融机构董事因违法于 2022 年 8 月 15 日被取消任职资格，年限于 2024 年 8 月 15 日期满。固定文本在 2027 年 8 月 16 日核对，保险法第 82 条第 1 项已过五年，规章第 25 条第 4 项仍在五年内。各项分算，转引和规章适用范围待核。"
+    }
+  ]
+}
