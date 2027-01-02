@@ -1,0 +1,18 @@
+{
+  "schema": "cnlaw.defect_findings_shard.v1",
+  "findings": [],
+  "proof_links": [
+    {
+      "target_channel": "national_semantic_300",
+      "target_id": "532aaf0e8b05",
+      "lean_file": "CnLaw/Findings/NationalAudit/NonresidentIncomeTax.lean",
+      "lean_theorems": [
+        "CnLaw.Findings.NationalAudit.NonresidentIncomeTax.note_covers_iff",
+        "CnLaw.Findings.NationalAudit.NonresidentIncomeTax.other_rates",
+        "CnLaw.Findings.NationalAudit.NonresidentIncomeTax.exact_monthly_tax",
+        "CnLaw.Findings.NationalAudit.NonresidentIncomeTax.same_gross"
+      ],
+      "counterexample_zh": "已核定的非居民个人取得境内月工资 30,000 元。只匹配第 2、3 条正文，初筛函数没有给出税率。按税率表一注 2 换算月表，适用一般规则且无其他扣除、减免时，计税工资为 25,000 元，税额为 3,590 元。同样依注 2 计算的还有劳务报酬、稿酬、特许权使用费。"
+    }
+  ]
+}
