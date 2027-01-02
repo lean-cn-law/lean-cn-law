@@ -1,0 +1,824 @@
+[
+  {
+    "law_id": "cn_04_033",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art67_reconstruction_planning_basis_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art67_reconstruction_planning_basis_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art67_reconstruction_planning_basis_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art67_reconstruction_planning_basis_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art67_reconstruction_planning_basis_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art67_relocation_site_selection_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art67_relocation_site_selection_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art67_relocation_site_selection_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art67_relocation_site_selection_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art67_relocation_site_selection_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art68_phased_implementation_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art68_phased_implementation_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art68_phased_implementation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art68_phased_implementation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art68_phased_implementation_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art69_cleanup_protection_plan_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art69_cleanup_protection_plan_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art69_cleanup_protection_plan_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art69_cleanup_protection_plan_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art69_cleanup_protection_plan_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art69_site_cleanup_procedure_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art69_site_cleanup_procedure_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art69_site_cleanup_procedure_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art69_site_cleanup_procedure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art69_site_cleanup_procedure_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_coordinated_infrastructure_arrangement_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_coordinated_infrastructure_arrangement_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_coordinated_infrastructure_arrangement_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_coordinated_infrastructure_arrangement_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_coordinated_infrastructure_arrangement_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_village_reconstruction_principles_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_village_reconstruction_principles_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_village_reconstruction_principles_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_village_reconstruction_principles_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_village_reconstruction_principles_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_ethnic_area_willingness_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_ethnic_area_willingness_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_ethnic_area_willingness_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_ethnic_area_willingness_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art70_ethnic_area_willingness_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art71_archive_rescue_and_restoration_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art71_archive_rescue_and_restoration_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art71_archive_rescue_and_restoration_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art71_archive_rescue_and_restoration_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art71_archive_rescue_and_restoration_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art72_production_self_rescue_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art72_production_self_rescue_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art72_production_self_rescue_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art72_production_self_rescue_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art72_production_self_rescue_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art72_state_support_measures_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art72_state_support_measures_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art72_state_support_measures_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art72_state_support_measures_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art72_state_support_measures_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art73_victim_assistance_services_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art73_victim_assistance_services_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art73_victim_assistance_services_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art73_victim_assistance_services_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art73_victim_assistance_services_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art73_employment_support_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art73_employment_support_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art73_employment_support_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art73_employment_support_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art73_employment_support_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art74_administrative_approval_facilitation_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art74_administrative_approval_facilitation_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art74_administrative_approval_facilitation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art74_administrative_approval_facilitation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art74_administrative_approval_facilitation_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art75_government_supervision_scope_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art75_government_supervision_scope_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art75_government_supervision_scope_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art75_government_supervision_scope_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art75_government_supervision_scope_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art75_material_quality_supervision_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art75_material_quality_supervision_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art75_material_quality_supervision_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art75_material_quality_supervision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art75_material_quality_supervision_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art76_departmental_duty_division_supervision_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art76_departmental_duty_division_supervision_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art76_departmental_duty_division_supervision_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art76_departmental_duty_division_supervision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art76_departmental_duty_division_supervision_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art77_misappropriation_prohibition_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art77_misappropriation_prohibition_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art77_misappropriation_prohibition_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art77_misappropriation_prohibition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art77_misappropriation_prohibition_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art77_funds_management_and_disclosure_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art77_funds_management_and_disclosure_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art77_funds_management_and_disclosure_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art77_funds_management_and_disclosure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art77_funds_management_and_disclosure_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art78_periodic_disclosure_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art78_periodic_disclosure_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art78_periodic_disclosure_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art78_periodic_disclosure_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art78_periodic_disclosure_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art79_audit_and_result_publication_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art79_audit_and_result_publication_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art79_audit_and_result_publication_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art79_audit_and_result_publication_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art79_audit_and_result_publication_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art80_supervisory_organs_monitoring_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art80_supervisory_organs_monitoring_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art80_supervisory_organs_monitoring_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art80_supervisory_organs_monitoring_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art80_supervisory_organs_monitoring_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art81_reporting_right_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art81_reporting_right_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art81_reporting_right_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art81_reporting_right_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art81_reporting_right_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art81_report_handling_and_confidentiality_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art81_report_handling_and_confidentiality_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art81_report_handling_and_confidentiality_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art81_report_handling_and_confidentiality_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art81_report_handling_and_confidentiality_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art82_failure_to_perform_duty_sanction_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art82_failure_to_perform_duty_sanction_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art82_failure_to_perform_duty_sanction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art82_failure_to_perform_duty_sanction_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art83_noncompliant_network_construction_sanction_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art83_noncompliant_network_construction_sanction_components_distinct"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art83_noncompliant_network_construction_sanction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art83_noncompliant_network_construction_sanction_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art84_cessation_restitution_and_compensation_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art84_cessation_restitution_and_compensation_components_distinct"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art84_cessation_restitution_and_compensation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art84_cessation_restitution_and_compensation_provision_article"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art84_aggravated_fine_grades_states"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art84_aggravated_fine_grades_established_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art84_aggravated_fine_grades_negated_iff"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art84_aggravated_fine_grades_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeEmergency.RecoverySupervisionAndLiability.art84_aggravated_fine_grades_provision_article"
+  }
+]
