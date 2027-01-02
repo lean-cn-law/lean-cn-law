@@ -19,7 +19,7 @@ Article 59 of the Criminal Law provides: confiscation of property means the conf
 ## Examples and boundaries
 
 - Scope: part or all established → within scope; both negated → not within scope; one undetermined with the other negated → undetermined.
-- Both violations are two-way conjunctions: any element negated → no violation; an undetermined element → undetermined.
+- Both violations are two-way conjunctions: any element negated → no violation; with no element negated, an undetermined element → undetermined.
 
 ## Questions for legal review
 
