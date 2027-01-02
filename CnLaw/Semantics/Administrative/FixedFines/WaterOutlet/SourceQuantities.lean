@@ -200,12 +200,8 @@ private def pointRows : record.tree.index.CheckedSparseRows pointRoster :=
 
 private def localPoint (id ordinal : Nat) (position : pointRoster[ordinal]? = some id)
     (ready : (pointRows.val[ordinal]?).isSome = true) : LocalPoint :=
-  let node := (pointRows.val[ordinal]?).get ready
-  have located : record.tree.index.nodes[id]? = some node := by
-    have actual := pointRows.lookupAt ordinal
-    rw [position] at actual
-    exact actual.trans ((Option.some_get ready).symm)
-  ⟨id,node,located⟩
+  let node := pointRows.rowAt ordinal ready
+  ⟨id,node,pointRows.locatedAt ordinal id node position ((Option.some_get ready).symm)⟩
 
 private def localRoot : LocalPoint := localPoint localRootId 0 rfl (by decide +kernel)
 private def localBody : LocalPoint := localPoint (pointAt 1 (by decide +kernel)) 1 rfl (by decide +kernel)
@@ -319,43 +315,6 @@ private theorem conditionLink : localCondition.node.row.grammar.link = some .con
 
 -- Fully abstract cursors keep elaboration of the original filter, bind
 -- and constructor proof independent of any concrete source payload.
-private theorem conditionalBody_fromChildren {db : Registry Edition}
-    {s : Selected db sourceKey}
-    (root actualRoot body rootPunct condition punct result : Cursor s)
-    (rootExact : root = actualRoot)
-    (rootParts : actualRoot.children = some [body,rootPunct])
-    (bodyParts : body.children = some [condition,punct,result])
-    (rc : actualRoot.node.row.grammar.category = .S)
-    (bc : body.node.row.grammar.category = .lex .VERB)
-    (bd : body.node.row.grammar.dependency = none)
-    (ba : body.node.row.grammar.adjunction = false)
-    (rp : rootPunct.node.row.grammar.category = .lex .PUNCT)
-    (cc : condition.node.row.grammar.category = .S)
-    (cl : condition.node.row.grammar.link = some .conditional)
-    (pc : punct.node.row.grammar.category = .lex .PUNCT)
-    (xc : result.node.row.grammar.category = .lex .VERB) :
-    ∃ scope, root.conditionalBody = some scope ∧
-      scope.body.children = some [scope.condition,punct,result] ∧
-      scope.condition.id = condition.id ∧
-      scope.condition.node.start = condition.node.start := by
-  have projected : (root.conditionalBody.map (fun scope =>
-      (scope.body,scope.condition))) = some (body,condition) := by
-    simp [rootExact,Cursor.conditionalBody,rootParts,bodyParts,
-      rc,bc,bd,ba,rp,cc,cl,pc,xc,guard,bind,Option.bind] <;> rfl
-  cases found : root.conditionalBody with
-  | none =>
-    rw [found] at projected
-    cases projected
-  | some scope =>
-    rw [found] at projected
-    change some (scope.body,scope.condition) = some (body,condition) at projected
-    have parts := Prod.mk.inj (Option.some.inj projected)
-    refine ⟨scope,rfl,?_,?_,?_⟩
-    · rw [parts.1,parts.2]
-      exact bodyParts
-    · rw [parts.2]
-    · rw [parts.2]
-
 /-- Prove the original selected conditional-body reader by the actual
 source children's geometry and their typed grammatical fields; no closed
 computation of conditionalResult or of the registry is needed. -/
@@ -395,14 +354,23 @@ theorem selectedFineConditionalBody {db : Registry Edition} {s : Selected db sou
   have cl : condition.node.row.grammar.link = (some .conditional) := conditionLink
   have pc : punct.node.row.grammar.category = (.lex .PUNCT) := pathBodyPunctuationShape.1
   have xc : result.node.row.grammar.category = (.lex .VERB) := pathResultShape.1
-  obtain ⟨scope,found,parts,conditionId,conditionStart⟩ :=
-    conditionalBody_fromChildren root.cursor actualRoot body rootPunct condition punct result
-      rootExact rootParts bodyParts rc bc bd ba rp cc cl pc xc
-  exact ⟨scope,result,punct,found,parts,
-    conditionId.trans (LocalPoint.selected_id (s := s) localCondition same),
-    conditionStart.trans (LocalPoint.selected_start (s := s) localCondition same),
+  obtain ⟨scope,found,bodyExact,conditionExact⟩ :=
+    actualRoot.conditionalBody_fromComponents body condition [body,rootPunct]
+      [condition,punct,result] rc rootParts (by simp [bc,bd,ba,rp] <;> rfl) bodyParts
+      (by simp [cc,cl,pc,xc] <;> rfl)
+  refine ⟨scope,result,punct,?_,?_,?_,?_,
     LocalPoint.selected_id (s := s) localResult same,
     LocalPoint.selected_id (s := s) localBodyPunctuation same⟩
+  · exact (congrArg Cursor.conditionalBody rootExact).trans found
+  · calc
+      scope.body.children = body.children := congrArg Cursor.children bodyExact
+      _ = some [condition,punct,result] := bodyParts
+      _ = some [scope.condition,punct,result] :=
+        congrArg (fun c : Cursor s => some [c,punct,result]) conditionExact.symm
+  · exact (congrArg (fun c : Cursor s => c.id) conditionExact).trans
+      (LocalPoint.selected_id (s := s) localCondition same)
+  · exact (congrArg (fun c : Cursor s => c.node.start) conditionExact).trans
+      (LocalPoint.selected_start (s := s) localCondition same)
 
 -- The original bounded reader supplies the actual typed source
 -- discovery; its proof uses one shared checked roster and generic

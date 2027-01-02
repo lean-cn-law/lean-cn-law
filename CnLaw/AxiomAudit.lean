@@ -565,6 +565,7 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Predication
 #print axioms CnLaw.Syntax.Static.BoundTarget.evaluate_established_iff
 #print axioms CnLaw.Syntax.Static.Cursor.conditionSubject_fromWalk
+#print axioms CnLaw.Syntax.Static.Cursor.conditionalBody_fromComponents
 #print axioms CnLaw.Syntax.Static.Cursor.conditionalResult_fromBodyResult
 #print axioms CnLaw.Syntax.Static.Cursor.conditionalResult_fromComponents
 #print axioms CnLaw.Syntax.Static.Cursor.governingLeaves_adverbObject

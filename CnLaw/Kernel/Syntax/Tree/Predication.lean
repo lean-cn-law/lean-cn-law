@@ -2279,6 +2279,23 @@ def Cursor.conditionalBody (root : Cursor s) : Option (ConditionalBody s) := do
     p.node.row.grammar.link == some .conditional) | none
   return ⟨body,condition⟩
 
+/-- Assemble the original conditional-body read from checked child rosters.
+Both filters must select exactly one member; arbitrary remaining children
+are permitted, without assuming a fixed punctuation or clause layout. -/
+theorem Cursor.conditionalBody_fromComponents (root body condition : Cursor s)
+    (parts children : List (Cursor s))
+    (category : root.node.row.grammar.category = .S)
+    (rootParts : root.children = some parts)
+    (bodyPart : parts.filter (fun p => p.node.row.grammar.category == .lex .VERB &&
+      p.node.row.grammar.dependency.isNone && !p.node.row.grammar.adjunction) = [body])
+    (bodyParts : body.children = some children)
+    (conditionPart : children.filter (fun p => p.node.row.grammar.category == .S &&
+      p.node.row.grammar.link == some .conditional) = [condition]) :
+    ∃ scope, root.conditionalBody = some scope ∧ scope.body = body ∧ scope.condition = condition := by
+  refine ⟨⟨body,condition⟩,?_,rfl,rfl⟩
+  simp [Cursor.conditionalBody,category,rootParts,bodyPart,bodyParts,conditionPart,
+    guard,bind,Option.bind] <;> rfl
+
 /-- A conditional result uses the same actual predicate spine, including
 independent local modalities in coordinated result predicates. The
 condition may not donate a predicate or a quantity to a result. -/
