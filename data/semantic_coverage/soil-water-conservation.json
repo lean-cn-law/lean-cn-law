@@ -1,0 +1,230 @@
+[
+  {
+    "law_id": "cn_07_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.schemeRequired_established_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.schemeRequired_negated_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.majorChangeReapproval_established_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.majorChangeReapproval_negated_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.commencementBar_established_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.commencementBar_negated_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.commissioningBar_established_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.commissioningBar_negated_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.wasteDisposal_utilize_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.wasteDisposal_designatedSite_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.wasteDisposal_components_separate"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.restorationAndFee_restore_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.restorationAndFee_fee_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.ProductionProjects.restorationAndFee_mixed_witness"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art48FineAdmissible_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art48_unit_is_twenty_times_individual"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art48_tight_boundaries"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art49FineAdmissible_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art49_tight_boundaries"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art52Sanction_order_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art52Sanction_fine_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art52_witnesses"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art53Sanction_order_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art53Sanction_fine_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art53_vs_art54_overdue_asymmetry"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art54Sanction_order_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art54Sanction_fine_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art55Sanction_fine_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art55Sanction_substitute_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art55_witnesses"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art56Sanction_order_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art56Sanction_substitute_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art56_witnesses"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art57Sanction_order_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art57Sanction_lateFee_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art57Sanction_fine_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art57_witnesses"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.SoilAndWaterConservation.Liability.art57_literal_late_fee_exceeds_principal_iff"
+  }
+]
