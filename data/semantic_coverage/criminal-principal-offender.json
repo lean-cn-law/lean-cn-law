@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "26", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PrincipalOffenderCrime", "theorem": "CnLaw.Semantics.CriminalPrincipalOffender.art26_principal_iff"},
+  {"law_id": "cn_08_001", "article": "26", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PrincipalOffenderCrime", "theorem": "CnLaw.Semantics.CriminalPrincipalOffender.art26_criminal_group_iff"},
+  {"law_id": "cn_08_001", "article": "26", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PrincipalOffenderCrime", "theorem": "CnLaw.Semantics.CriminalPrincipalOffender.art26_punishment_scope_tiers_iff"}
+]
