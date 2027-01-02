@@ -19,7 +19,7 @@ Article 6 of the Blood Donation Law sets out the mobilisation duties of state or
 ## Examples and boundaries
 
 - Paragraphs 1 and 3 are two-requirement conjunctions; paragraph 2 has a single requirement.
-- Holds when all requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
