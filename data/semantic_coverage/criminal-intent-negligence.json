@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "14",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IntentAndNegligence",
+    "theorem": "CnLaw.Semantics.Criminal.GeneralProvisions.IntentAndNegligence.art14_intent_iff_and_kinds"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "15",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IntentAndNegligence",
+    "theorem": "CnLaw.Semantics.Criminal.GeneralProvisions.IntentAndNegligence.art15_negligence_and_statutory_gate_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "14",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IntentAndNegligence",
+    "theorem": "CnLaw.Semantics.Criminal.GeneralProvisions.IntentAndNegligence.putative_defense_disagree_and_unavoidable_converge"
+  }
+]
