@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "12",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.IoTCards",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.IoTCards.art12_iot_risk_assessment_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "12",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.IoTCards",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.IoTCards.art12_iot_resale_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "12",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.IoTCards",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.IoTCards.art12_iot_monitoring_iff"
+  }
+]
