@@ -17,7 +17,7 @@ Article 44 of the Intangible Cultural Heritage Law provides that intellectual pr
 
 ## Examples and boundaries
 
-- Paragraph 1 holds when both requirements hold; paragraph 2 when all three hold; negated when any is negated; undetermined when partly undetermined.
+- Paragraph 1 holds when both requirements hold; paragraph 2 when all three hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
