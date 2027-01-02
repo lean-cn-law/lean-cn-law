@@ -25,6 +25,18 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 open CnLaw.TimePeriod
 open CnLaw.Semantics.SaleInspectionPeriod
 
+/-- Case-specific reasonable notice evaluation under Civil Code Art. 621(2): notice before
+discovery is undetermined, notice within `discovery + r` days is timely, otherwise deemed
+conforming; missing `discoveryDay` or `reasonableNoticeDays` is undetermined. -/
+def saleInspectionReasonableOutcome (noticeDay : Ymd) (discoveryDay : Option Ymd)
+    (reasonableNoticeDays : Option Nat) : InspectionNoticeResult :=
+  match discoveryDay, reasonableNoticeDays with
+  | some disc, some r =>
+    if noticeDay.lt disc then .undetermined
+    else if noticeDay.toOrdinal ≤ disc.toOrdinal + r then .timelyNotice
+    else .deemedConforming
+  | _, _ => .undetermined
+
 /-- Exact Gregorian 2-year statutory inspection outer limit coupled with the independent
 reasonable-period check under Civil Code Art. 621(2)–(3) (aligned with `#2381`):
 - Fails closed to `.unknown .invalidDate` if any supplied `Ymd` is invalid;
@@ -53,12 +65,7 @@ reasonable-period check under Civil Code Art. 621(2)–(3) (aligned with `#2381`
   else if noticeDay.lt deliveryDay then .determined .undetermined
   else
     let evalReasonable : InspectionNoticeResult :=
-      match discoveryDay, reasonableNoticeDays with
-      | some disc, some r =>
-        if noticeDay.lt disc then .undetermined
-        else if noticeDay.toOrdinal ≤ disc.toOrdinal + r then .timelyNotice
-        else .deemedConforming
-      | _, _ => .undetermined
+      saleInspectionReasonableOutcome noticeDay discoveryDay reasonableNoticeDays
     if evalReasonable == .deemedConforming then
       .determined .deemedConforming
     else
@@ -99,7 +106,7 @@ theorem sale_inspection_reasonable_expired_independent_of_two_year_calendar
   have hnotle : ¬ (noticeDay.toOrdinal ≤ disc.toOrdinal + r) := Nat.not_le.mpr hexp
   unfold evaluateSaleInspectionOuterLimitExact
   rw [hqg]
-  simp [optionYmdValid, hd, hn, hdisc, hnd, hndisc, hnotle]
+  simp [saleInspectionReasonableOutcome, optionYmdValid, hd, hn, hdisc, hnd, hndisc, hnotle]
 
 /-- Universal fail-closed guarantee aligned with `#2381`: when the seller is not in bad faith
 and either `discoveryDay` or `reasonableNoticeDays` is omitted, staying within the 2-year
@@ -120,7 +127,7 @@ theorem sale_inspection_missing_reasonable_never_timely
       · split
         · simp
         · have hne : (InspectionNoticeResult.undetermined == .deemedConforming) = false := by decide
-          simp only [hne, Bool.false_eq_true, ↓reduceIte]
+          simp only [saleInspectionReasonableOutcome, hne, Bool.false_eq_true, ↓reduceIte]
           cases qualityGuaranteeEnd with
           | some qg =>
             dsimp only
@@ -139,7 +146,7 @@ theorem sale_inspection_missing_reasonable_never_timely
         · simp
         · cases discoveryDay <;>
           (have hne : (InspectionNoticeResult.undetermined == .deemedConforming) = false := by decide
-           simp only [hne, Bool.false_eq_true, ↓reduceIte]
+           simp only [saleInspectionReasonableOutcome, hne, Bool.false_eq_true, ↓reduceIte]
            cases qualityGuaranteeEnd with
            | some qg =>
              dsimp only
@@ -150,6 +157,90 @@ theorem sale_inspection_missing_reasonable_never_timely
              | determined _ =>
                dsimp only
                split <;> simp)
+
+/-- Quality-guarantee branch (`qualityGuaranteeEnd = some qg`) exact characterization: with valid
+dates, a seller not in bad faith and `noticeDay ≥ deliveryDay`, the result is
+`.determined (if noticeDay ≤ qg then evalReasonable else .deemedConforming)`. -/
+theorem sale_inspection_quality_guarantee_branch_iff
+    (cal : StatutoryHolidayCalendar) (deliveryDay noticeDay qg : Ymd)
+    (policy : HolidayPolicy) (discoveryDay : Option Ymd) (reasonableNoticeDays : Option Nat)
+    (hd : deliveryDay.valid = true) (hn : noticeDay.valid = true)
+    (hqg : optionYmdValid (some qg) = true) (hdisc : optionYmdValid discoveryDay = true)
+    (hnd : noticeDay.lt deliveryDay = false) :
+    evaluateSaleInspectionOuterLimitExact cal deliveryDay noticeDay (some qg) false policy
+      discoveryDay reasonableNoticeDays =
+      .determined (if noticeDay.le qg then
+        saleInspectionReasonableOutcome noticeDay discoveryDay reasonableNoticeDays
+      else .deemedConforming) := by
+  unfold evaluateSaleInspectionOuterLimitExact
+  simp only [hd, hn, hqg, hdisc, hnd, Bool.not_true, Bool.or_false, Bool.false_eq_true,
+    ↓reduceIte]
+  cases h : saleInspectionReasonableOutcome noticeDay discoveryDay reasonableNoticeDays <;>
+    simp
+
+/-- Universal iff for the quality-guarantee branch: the result is `.determined evalReasonable`
+exactly when the notice day is within the quality-guarantee period, or the reasonable-period
+evaluation itself is `.deemedConforming` (in which case both branches coincide). -/
+theorem sale_inspection_quality_guarantee_within_iff
+    (cal : StatutoryHolidayCalendar) (deliveryDay noticeDay qg : Ymd)
+    (policy : HolidayPolicy) (discoveryDay : Option Ymd) (reasonableNoticeDays : Option Nat)
+    (hd : deliveryDay.valid = true) (hn : noticeDay.valid = true)
+    (hqg : optionYmdValid (some qg) = true) (hdisc : optionYmdValid discoveryDay = true)
+    (hnd : noticeDay.lt deliveryDay = false) :
+    evaluateSaleInspectionOuterLimitExact cal deliveryDay noticeDay (some qg) false policy
+      discoveryDay reasonableNoticeDays =
+      .determined (saleInspectionReasonableOutcome noticeDay discoveryDay reasonableNoticeDays) ↔
+      noticeDay.le qg = true ∨
+        saleInspectionReasonableOutcome noticeDay discoveryDay reasonableNoticeDays = .deemedConforming := by
+  rw [sale_inspection_quality_guarantee_branch_iff cal deliveryDay noticeDay qg policy discoveryDay
+    reasonableNoticeDays hd hn hqg hdisc hnd]
+  cases h : noticeDay.le qg <;>
+    cases h2 : saleInspectionReasonableOutcome noticeDay discoveryDay reasonableNoticeDays <;>
+    simp
+
+/-- Universal iff for the quality-guarantee branch: the result is `.determined .deemedConforming`
+exactly when the notice day exceeds the quality-guarantee period, or the reasonable-period
+evaluation itself is `.deemedConforming`. -/
+theorem sale_inspection_quality_guarantee_exceeded_iff
+    (cal : StatutoryHolidayCalendar) (deliveryDay noticeDay qg : Ymd)
+    (policy : HolidayPolicy) (discoveryDay : Option Ymd) (reasonableNoticeDays : Option Nat)
+    (hd : deliveryDay.valid = true) (hn : noticeDay.valid = true)
+    (hqg : optionYmdValid (some qg) = true) (hdisc : optionYmdValid discoveryDay = true)
+    (hnd : noticeDay.lt deliveryDay = false) :
+    evaluateSaleInspectionOuterLimitExact cal deliveryDay noticeDay (some qg) false policy
+      discoveryDay reasonableNoticeDays = .determined .deemedConforming ↔
+      noticeDay.le qg = false ∨
+        saleInspectionReasonableOutcome noticeDay discoveryDay reasonableNoticeDays = .deemedConforming := by
+  rw [sale_inspection_quality_guarantee_branch_iff cal deliveryDay noticeDay qg policy discoveryDay
+    reasonableNoticeDays hd hn hqg hdisc hnd]
+  cases h : noticeDay.le qg <;>
+    cases h2 : saleInspectionReasonableOutcome noticeDay discoveryDay reasonableNoticeDays <;>
+    simp
+
+/-- Within the quality-guarantee period the adapter returns the reasonable-period evaluation. -/
+theorem sale_inspection_quality_guarantee_within
+    (cal : StatutoryHolidayCalendar) (deliveryDay noticeDay qg : Ymd)
+    (policy : HolidayPolicy) (discoveryDay : Option Ymd) (reasonableNoticeDays : Option Nat)
+    (hd : deliveryDay.valid = true) (hn : noticeDay.valid = true)
+    (hqg : optionYmdValid (some qg) = true) (hdisc : optionYmdValid discoveryDay = true)
+    (hnd : noticeDay.lt deliveryDay = false) (hle : noticeDay.le qg = true) :
+    evaluateSaleInspectionOuterLimitExact cal deliveryDay noticeDay (some qg) false policy
+      discoveryDay reasonableNoticeDays =
+      .determined (saleInspectionReasonableOutcome noticeDay discoveryDay reasonableNoticeDays) :=
+  (sale_inspection_quality_guarantee_within_iff cal deliveryDay noticeDay qg policy discoveryDay
+    reasonableNoticeDays hd hn hqg hdisc hnd).mpr (Or.inl hle)
+
+/-- Beyond the quality-guarantee period the adapter returns `.determined .deemedConforming`. -/
+theorem sale_inspection_quality_guarantee_exceeded
+    (cal : StatutoryHolidayCalendar) (deliveryDay noticeDay qg : Ymd)
+    (policy : HolidayPolicy) (discoveryDay : Option Ymd) (reasonableNoticeDays : Option Nat)
+    (hd : deliveryDay.valid = true) (hn : noticeDay.valid = true)
+    (hqg : optionYmdValid (some qg) = true) (hdisc : optionYmdValid discoveryDay = true)
+    (hnd : noticeDay.lt deliveryDay = false) (hgt : noticeDay.le qg = false) :
+    evaluateSaleInspectionOuterLimitExact cal deliveryDay noticeDay (some qg) false policy
+      discoveryDay reasonableNoticeDays = .determined .deemedConforming :=
+  (sale_inspection_quality_guarantee_exceeded_iff cal deliveryDay noticeDay qg policy discoveryDay
+    reasonableNoticeDays hd hn hqg hdisc hnd).mpr (Or.inl hgt)
 
 /-- Concrete witnesses reproducing the `#2381` reasonable-period boundary (`2024-01-01` delivery,
 day 10 discovery, day 100 notice) and the leap-year 2-year outer limit (`2023-03-11` → `2025-03-11`,
