@@ -1,0 +1,20 @@
+## Community Corrections Law Art. 8: competent departments, related organs and the community correction committee
+
+The [Community Corrections Law of the PRC](https://www.szns.gov.cn/nsqsfj/gkmlpt/content/7/7126/post_7126759.html) (`cn_04_072`, adopted 2019-12-28, effective 2020-07-01), Article 8: the justice administration department of the State Council is in charge of community correction nationwide; justice administration departments of local governments at or above county level are in charge within their administrative regions. People's courts, people's procuratorates, public security organs and other related departments shall do community correction work according to law within their respective functions; people's procuratorates exercise legal supervision over community correction according to law. Local governments may, as needed, establish community correction committees responsible for coordinating and guiding community correction work within their administrative regions.
+
+Module `CnLaw.Semantics.Procedural.CommunityCorrections.Administration`, namespace `CnLaw.Semantics.CommunityCorrections.Administration`. Distinct from the existing `CommunityCorrections` modules; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 8 para. 1 (justice administration departments) | State Council justice administration department ∨ local justice administration department at or above county level → within scope of supervision. | `art8_justice_administration_iff`, `art8_justice_administration_negated_iff`, `art8_justice_administration_edges` |
+| Article 8 para. 2 sentence 1 (related departments) | People's court, procuratorate, public security and other departments ∧ perform duties according to law → duty satisfied. | `art8_related_department_duties_iff`, `art8_related_department_duties_negated_iff`, `art8_related_department_duties_edges` |
+| Article 8 para. 2 sentence 2 (legal supervision) | People's procuratorate ∧ exercises legal supervision over community correction → supervision requirement satisfied. | `art8_procuratorate_supervision_iff`, `art8_procuratorate_supervision_negated_iff`, `art8_procuratorate_supervision_edges` |
+| Article 8 para. 3 (community correction committee) | Local government as needed ∧ establishes committee ∧ coordinates and guides work in its jurisdiction → requirement satisfied. | `art8_community_correction_committee_iff`, `art8_community_correction_committee_negated_iff`, `art8_community_correction_committee_edges` |
+
+**Outside this module.** The assessment of “State Council justice administration department”, “local justice administration departments at or above county level”, “respective functions”, “legal supervision”, “as needed” and “coordinating and guiding” — all determined by external norms or facts.
+
+**Scope note.** The four groups of rules in Article 8 model the scope of justice administration departments (disjunction), related departments' duties (two-way conjunction), procuratorial legal supervision (two-way conjunction) and the community correction committee (three-way conjunction). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Procedural.CommunityCorrections.Administration`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Procedural.CommunityCorrections.Administration.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_04_072/articles/第008条.md`; national coverage entries are in [`data/semantic_coverage/community-corrections-administration.json`](../../../../data/semantic_coverage/community-corrections-administration.json).
