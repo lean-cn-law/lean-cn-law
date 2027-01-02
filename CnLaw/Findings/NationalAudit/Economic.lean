@@ -427,7 +427,7 @@ theorem exportControl_art36_patched_step_bound (t : Nat) :
   unfold exportControlArt36PatchedMinFen
   omega
 
-/-! ## 8. 船舶吨税法第4、9条：30 日执照叠加 50 元免税门槛致永久免税（高优先级 #25） -/
+/-! ## 8. 船舶吨税法第4、9条：分期适用 50 元门槛时的税额差异（高优先级 #25） -/
 
 /-- 《船舶吨税法》税目税率表（普通税率、不超过 2,000 净吨，单位：分/净吨）：
 30 日期执照 2.1 元/净吨（`210` 分），1 年期执照 12.6 元/净吨（`1,260` 分）；第9条第（一）项免税线 `≤ 50` 元（`5,000` 分）。 -/
@@ -440,14 +440,14 @@ def tonnageTax1YearPayableFen (netTons : Nat) : Nat :=
   if raw ≤ 5_000 then 0 else raw
 
 /-- 23 净吨船舶选 1 年期执照应缴 289.80 元，选 30 日期执照每期仅 48.30 元落入 50 元免税线，
-连续续领任意 `k` 期（例如全年 12 期）累计实缴税额恒为 0 元。 -/
+若各期可连续办理且分别适用同一门槛，任意有限期数的累计应缴额为零。12 期共 360 日，未覆盖整个公历年。 -/
 theorem tonnageTax_art4_art9_23ton_infinite_exemption (k : Nat) :
     tonnageTax1YearPayableFen 23 = 28_980 ∧
     tonnageTax30DayPayableFen 23 = 0 ∧
     k * tonnageTax30DayPayableFen 23 = 0 := by
   simp [tonnageTax1YearPayableFen, tonnageTax30DayPayableFen]
 
-/-- 全称漏洞区间刻画：对全部 `4 ≤ netTons ≤ 23` 净吨的船舶，1 年期均须缴税，但 30 日期反复续领恒零缴税。 -/
+/-- 全称漏洞区间刻画：对全部 `4 ≤ netTons ≤ 23` 净吨的船舶，仅考虑小额免征时，1 年期税额为正，30 日逐期计算的合计为零。 -/
 theorem tonnageTax_art4_art9_exemption_arbitrage_band (netTons k : Nat)
     (hLo : 4 ≤ netTons) (hHi : netTons ≤ 23) :
     0 < tonnageTax1YearPayableFen netTons ∧
