@@ -16,7 +16,7 @@ Article 1 of the Blood Donation Law provides that the Law is enacted to ensure t
 
 ## Examples and boundaries
 
-- Holds when all four purposes hold; negated when any is negated; undetermined when partly undetermined.
+- Holds when all four purposes hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
