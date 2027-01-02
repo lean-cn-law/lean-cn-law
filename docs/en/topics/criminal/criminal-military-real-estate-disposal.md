@@ -18,7 +18,7 @@ Article 442 of the Criminal Law provides: violating regulations by selling or tr
 
 ## Examples and boundaries
 
-- Conjunction plus alternative: violation and (sale ∨ transfer) and serious circumstances → established; any element negated → negated; both sale and transfer negated → negated; one act undetermined with the rest established → undetermined.
+- Conjunction plus alternative: where violation of regulations and serious circumstances both hold, at least one of sale or transfer established → established; violation or serious circumstances negated, or both sale and transfer negated → negated; where violation and serious circumstances both hold, one act undetermined and the other established → established, one act undetermined and the other negated → undetermined.
 - Exclusivity: when elements are established and especially serious circumstances are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–36 tier, 5 negated, 6 and 36 established, 37 negated; in the 36–120 tier, 35 negated, 36 and 120 established, 121 negated.
 
