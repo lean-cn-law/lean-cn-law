@@ -17,7 +17,7 @@ Article 44 of the Community Corrections Law provides: 社区矫正对象矫正�
 
 ## Examples and boundaries
 
-- Two-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Two-way conjunctions: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
