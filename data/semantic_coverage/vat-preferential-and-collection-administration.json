@@ -1,0 +1,962 @@
+[
+  {
+    "law_id": "cn_05_067",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art25_state_council_special_preference_power_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art25_state_council_special_preference_power_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art25_state_council_special_preference_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art25_state_council_special_preference_power_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art25_state_council_evaluation_adjustment_duty_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art25_state_council_evaluation_adjustment_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art25_state_council_evaluation_adjustment_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art25_state_council_evaluation_adjustment_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art26_separate_accounting_duty_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art26_separate_accounting_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art26_separate_accounting_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art26_separate_accounting_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art26_separate_accounting_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art26_no_preference_without_separate_accounting_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art26_no_preference_without_separate_accounting_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art26_no_preference_without_separate_accounting_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art26_no_preference_without_separate_accounting_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art26_no_preference_without_separate_accounting_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_tax_liability_timing_taxable_transaction_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_tax_liability_timing_taxable_transaction_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_tax_liability_timing_taxable_transaction_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_tax_liability_timing_taxable_transaction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_tax_liability_timing_taxable_transaction_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_timing_deemed_taxable_transaction_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_timing_deemed_taxable_transaction_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_timing_deemed_taxable_transaction_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_timing_deemed_taxable_transaction_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_timing_deemed_taxable_transaction_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_timing_imported_goods_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_timing_imported_goods_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_timing_imported_goods_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_timing_imported_goods_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_timing_imported_goods_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_withholding_timing_follows_taxpayer_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_withholding_timing_follows_taxpayer_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_withholding_timing_follows_taxpayer_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_withholding_timing_follows_taxpayer_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art28_withholding_timing_follows_taxpayer_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_fixed_place_taxpayer_filing_location_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_fixed_place_taxpayer_filing_location_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_fixed_place_taxpayer_filing_location_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_fixed_place_taxpayer_filing_location_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_fixed_place_taxpayer_filing_location_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_branch_separate_filing_and_approved_consolidation_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_branch_separate_filing_and_approved_consolidation_components_distinct"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_branch_separate_filing_and_approved_consolidation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_branch_separate_filing_and_approved_consolidation_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_no_fixed_place_filing_and_backstop_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_no_fixed_place_filing_and_backstop_components_distinct"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_no_fixed_place_filing_and_backstop_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_no_fixed_place_filing_and_backstop_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_natural_person_real_estate_and_construction_filing_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_natural_person_real_estate_and_construction_filing_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_natural_person_real_estate_and_construction_filing_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_natural_person_real_estate_and_construction_filing_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_natural_person_real_estate_and_construction_filing_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_imported_goods_filing_location_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_imported_goods_filing_location_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_imported_goods_filing_location_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_imported_goods_filing_location_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_imported_goods_filing_location_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_withholding_agent_filing_location_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_withholding_agent_filing_location_components_distinct"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_withholding_agent_filing_location_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art29_withholding_agent_filing_location_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_tax_period_determination_power_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_tax_period_determination_power_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_tax_period_determination_power_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_tax_period_determination_power_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_tax_period_determination_power_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_per_transaction_permission_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_per_transaction_permission_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_per_transaction_permission_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_per_transaction_permission_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_per_transaction_permission_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_monthly_or_quarterly_declaration_deadline_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_monthly_or_quarterly_declaration_deadline_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_monthly_or_quarterly_declaration_deadline_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_monthly_or_quarterly_declaration_deadline_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_monthly_or_quarterly_declaration_deadline_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_ten_or_fifteen_day_declaration_deadline_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_ten_or_fifteen_day_declaration_deadline_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_ten_or_fifteen_day_declaration_deadline_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_ten_or_fifteen_day_declaration_deadline_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_ten_or_fifteen_day_declaration_deadline_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_withholding_agent_follows_preceding_two_paragraphs_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_withholding_agent_follows_preceding_two_paragraphs_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_withholding_agent_follows_preceding_two_paragraphs_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_withholding_agent_follows_preceding_two_paragraphs_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_withholding_agent_follows_preceding_two_paragraphs_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_imported_goods_customs_deadline_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_imported_goods_customs_deadline_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_imported_goods_customs_deadline_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_imported_goods_customs_deadline_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art30_imported_goods_customs_deadline_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art31_prepayment_duty_ten_or_fifteen_day_period_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art31_prepayment_duty_ten_or_fifteen_day_period_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art31_prepayment_duty_ten_or_fifteen_day_period_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art31_prepayment_duty_ten_or_fifteen_day_period_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art31_prepayment_duty_ten_or_fifteen_day_period_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art31_alternate_law_or_regulation_prepayment_exception_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art31_alternate_law_or_regulation_prepayment_exception_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art31_alternate_law_or_regulation_prepayment_exception_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art31_alternate_law_or_regulation_prepayment_exception_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art31_alternate_law_or_regulation_prepayment_exception_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_tax_authority_levies_vat_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_tax_authority_levies_vat_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_tax_authority_levies_vat_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_tax_authority_levies_vat_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_tax_authority_levies_vat_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_customs_collects_on_imports_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_customs_collects_on_imports_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_customs_collects_on_imports_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_customs_collects_on_imports_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_customs_collects_on_imports_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_customs_information_sharing_duty_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_customs_information_sharing_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_customs_information_sharing_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_customs_information_sharing_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_customs_information_sharing_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_state_council_rules_for_inbound_articles_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_state_council_rules_for_inbound_articles_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_state_council_rules_for_inbound_articles_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_state_council_rules_for_inbound_articles_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art32_state_council_rules_for_inbound_articles_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art33_export_zero_rate_refund_declaration_duty_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art33_export_zero_rate_refund_declaration_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art33_export_zero_rate_refund_declaration_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art33_export_zero_rate_refund_declaration_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art33_export_zero_rate_refund_declaration_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art33_state_council_refund_measures_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art33_state_council_refund_measures_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art33_state_council_refund_measures_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art33_state_council_refund_measures_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art33_state_council_refund_measures_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art34_lawful_invoice_issuance_and_use_duty_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art34_lawful_invoice_issuance_and_use_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art34_lawful_invoice_issuance_and_use_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art34_lawful_invoice_issuance_and_use_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art34_lawful_invoice_issuance_and_use_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art35_information_sharing_and_cooperation_mechanism_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art35_information_sharing_and_cooperation_mechanism_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art35_information_sharing_and_cooperation_mechanism_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art35_information_sharing_and_cooperation_mechanism_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art35_information_sharing_and_cooperation_mechanism_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art35_department_assistance_duty_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art35_department_assistance_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art35_department_assistance_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art35_department_assistance_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art35_department_assistance_duty_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art36_administration_referral_to_tax_collection_law_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art36_administration_referral_to_tax_collection_law_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art36_administration_referral_to_tax_collection_law_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art36_administration_referral_to_tax_collection_law_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art36_administration_referral_to_tax_collection_law_provision_article"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art37_liability_referral_states"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art37_liability_referral_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art37_liability_referral_negated_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art37_liability_referral_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.PreferentialPolicyAndCollectionAdministration.art37_liability_referral_provision_article"
+  }
+]
