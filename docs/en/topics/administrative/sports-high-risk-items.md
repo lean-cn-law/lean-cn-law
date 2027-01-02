@@ -16,7 +16,7 @@ Article 105 of the Sports Law provides: 经营高危险性体育项目，应当�
 
 ## Examples and boundaries
 
-- Seven-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Seven-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
