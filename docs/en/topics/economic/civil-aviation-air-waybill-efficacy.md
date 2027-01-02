@@ -17,7 +17,7 @@ Article 118 of the Civil Aviation Law provides that cargo transport shall produc
 
 ## Examples and boundaries
 
-- Paragraph 1 holds when all three requirements hold; it is negated when any is negated; it is undetermined when partly undetermined.
+- Paragraph 1 holds when all three requirements hold; it is negated when any is negated; it is undetermined when the rest hold and some condition is undetermined.
 - Paragraph 2 holds when any of the three circumstances holds and the contract exists or is valid; it is negated when all three circumstances are negated or the contract is negated.
 
 ## Questions for legal review
