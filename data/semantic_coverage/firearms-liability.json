@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_04_030",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.Liability",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.Liability.art39_paragraph1_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.Liability",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.Liability.art39_paragraph2_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.Liability",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.Liability.art40_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "41",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.Liability",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.Liability.art41_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.Liability",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.Liability.art42_criminal_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.Liability",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.Liability.art42_detention_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.Liability",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.Liability.art45_criminal_iff"
+  },
+  {
+    "law_id": "cn_04_030",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.FirearmsControl.Liability",
+    "theorem": "CnLaw.Semantics.Administrative.FirearmsControl.Liability.art45_administrative_iff"
+  }
+]
