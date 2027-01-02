@@ -19,7 +19,7 @@ Article 435 of the Criminal Law has two paragraphs: paragraph 1 — violating mi
 
 ## Examples and boundaries
 
-- Para. 1 three-way conjunction / para. 2 two-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Para. 1 three-way conjunction / para. 2 two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Month bounds: in the 6–36 tier, 5 negated, 6 and 36 established, 37 negated; in the 36–84 tier, 35 negated, 36 and 84 established, 85 negated.
 
 ## Questions for legal review
