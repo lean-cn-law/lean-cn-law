@@ -17,7 +17,7 @@ Article 21 of the People's Mediation Law requires mediators to adhere to princip
 
 ## Examples and boundaries
 
-- Holds when all three hold in each paragraph; negated when any is negated; undetermined when partly undetermined.
+- Holds when all three hold in each paragraph; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
