@@ -16,7 +16,7 @@ Article 32 of the Metrology Law provides: 中国人民解放军和国防科技�
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Two-way conjunction: all necessary conditions established → established; any element explicitly negated → negated; with no element negated, an undetermined element → undetermined.
 
 ## Questions for legal review
 
