@@ -17,7 +17,7 @@ Article 222 of the Criminal Law provides: advertisers, advertising operators or 
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 - Month bounds: 5 negated, 6 and 24 established, 25 negated.
 
 ## Questions for legal review
