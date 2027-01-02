@@ -118,5 +118,41 @@
     "article": "39",
     "module": "CnLaw.Semantics.Procedural.LaborArbitration.MediationAccess",
     "theorem": "CnLaw.Semantics.LaborArbitration.MediationAccess.tribunalEvidence_status"
+  },
+  {
+    "law_id": "cn_09_007",
+    "article": "5",
+    "module": "CnLaw.Semantics.Procedural.LaborArbitration.MediationAccess",
+    "theorem": "CnLaw.Semantics.LaborArbitration.MediationAccess.art5_full_dispute_path_iff"
+  },
+  {
+    "law_id": "cn_09_007",
+    "article": "6",
+    "module": "CnLaw.Semantics.Procedural.LaborArbitration.MediationAccess",
+    "theorem": "CnLaw.Semantics.LaborArbitration.MediationAccess.art6_party_burden_iff"
+  },
+  {
+    "law_id": "cn_09_007",
+    "article": "14",
+    "module": "CnLaw.Semantics.Procedural.LaborArbitration.MediationAccess",
+    "theorem": "CnLaw.Semantics.LaborArbitration.MediationAccess.art14_drafting_duty_iff"
+  },
+  {
+    "law_id": "cn_09_007",
+    "article": "16",
+    "module": "CnLaw.Semantics.Procedural.LaborArbitration.MediationAccess",
+    "theorem": "CnLaw.Semantics.LaborArbitration.MediationAccess.art16_court_payment_order_iff"
+  },
+  {
+    "law_id": "cn_09_007",
+    "article": "29",
+    "module": "CnLaw.Semantics.Procedural.LaborArbitration.MediationAccess",
+    "theorem": "CnLaw.Semantics.LaborArbitration.MediationAccess.art29_acceptance_review_iff"
+  },
+  {
+    "law_id": "cn_09_007",
+    "article": "39",
+    "module": "CnLaw.Semantics.Procedural.LaborArbitration.MediationAccess",
+    "theorem": "CnLaw.Semantics.LaborArbitration.MediationAccess.art39_verified_evidence_iff"
   }
 ]

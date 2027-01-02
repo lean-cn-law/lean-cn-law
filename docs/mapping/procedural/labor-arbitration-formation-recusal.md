@@ -2,7 +2,7 @@
 
 ## 劳动争议调解仲裁法第31–34条 · 仲裁庭组成通知、仲裁员回避与解聘
 
-[法律原文](https://chinajob.mohrss.gov.cn/c/2022-07-15/356212.shtml)（cn_09_007），2008-05-01 施行，2026-12-15 核对。
+[法律原文](https://chinajob.mohrss.gov.cn/c/2022-07-15/356212.shtml)（`cn_09_007`，2007-12-29 通过，2008-05-01 施行，2026-12-15 核对）。
 
 模块 `CnLaw.Semantics.Procedural.LaborArbitration.FormationRecusal`，命名空间 `CnLaw.Semantics.LaborArbitration.FormationRecusal`。
 

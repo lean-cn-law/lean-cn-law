@@ -900,4 +900,232 @@ theorem art30_five_ten_five_deadlines :
       ⟨.determined ⟨2024, 3, 11⟩, some (.determined ⟨2024, 3, 25⟩), some (.determined ⟨2024, 4, 1⟩)⟩ := by
   decide
 
+/-! ## 逐条原文—规则机器核验（NormVerify）投影与逐字词项映射 -/
+
+/-- 本模块覆盖条款在逐条原文—规则机器核验中的类型化条款标签。 -/
+@[legal_model, legal_non_action] inductive LimitationFilingNormClause where
+  | art27p1
+  | art27p2
+  | art27p3
+  | art27p4
+  | art28p1
+  | art28p3
+  | art30p1
+  | art30p2n1
+  | art30p2n2
+  | art30p2n3
+  | art28p2Lead
+  | art28Item1
+  | art28Item2
+  | art28Item3
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt27p1Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 27) "1" "劳动争议申请仲裁的时效期间为一年。仲裁时效期间从当事人知道或者应当知道其权利被侵害之日起计算。").literalModel
+    "第27条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第27条第1款该项抽取记录。"
+    [.art27p1]
+
+@[legal_model] def nvArt27p1Map : LegalModel.EnumerationMapping nvArt27p1Model :=
+  nvArt27p1Model.mapSingleExplicit "劳动争议申请仲裁的时效期间为一年。仲裁时效期间从当事人知道或者应当知道其权利被侵害之日起计算" [.art27p1]
+
+@[norm_projection] def nvArt27p1Projection : LegalModel.EnumerationProjection nvArt27p1Model :=
+  nvArt27p1Map.statement .procedure "当事人"
+    (decode := nvArt27p1Map.decodeExact "劳动争议申请仲裁的时效期间为一年，从知道或者应当知道权利被侵害之日起计算" "劳动争议申请仲裁的时效期间为一年。仲裁时效期间从当事人知道或者应当知道其权利被侵害之日起计算")
+    (proceduralTiming := some "从当事人知道或者应当知道其权利被侵害之日起计算")
+    (quantityConstraint := some "一年")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt27p2Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 27) "2" "前款规定的仲裁时效，因当事人一方向对方当事人主张权利，或者向有关部门请求权利救济，或者对方当事人同意履行义务而中断。从中断时起，仲裁时效期间重新计算。").literalModel
+    "第27条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第27条第2款该项抽取记录。"
+    [.art27p2]
+
+@[legal_model] def nvArt27p2Map : LegalModel.EnumerationMapping nvArt27p2Model :=
+  nvArt27p2Model.mapSingleExplicit "前款规定的仲裁时效，因当事人一方向对方当事人主张权利，或者向有关部门请求权利救济，或者对方当事人同意履行义务而中断。从中断时起，仲裁时效期间重新计算" [.art27p2]
+
+@[norm_projection] def nvArt27p2Projection : LegalModel.EnumerationProjection nvArt27p2Model :=
+  nvArt27p2Map.statement .procedure "当事人"
+    (decode := nvArt27p2Map.decodeExact "仲裁时效中断，从中断时起重新计算" "前款规定的仲裁时效，因当事人一方向对方当事人主张权利，或者向有关部门请求权利救济，或者对方当事人同意履行义务而中断。从中断时起，仲裁时效期间重新计算")
+    (prerequisites := ["一方当事人向对方当事人主张权利", "向有关部门请求权利救济", "对方当事人同意履行义务"])
+    (proceduralTiming := some "从中断时起")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt27p3Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 27) "3" "因不可抗力或者有其他正当理由，当事人不能在本条第一款规定的仲裁时效期间申请仲裁的，仲裁时效中止。从中止时效的原因消除之日起，仲裁时效期间继续计算。").literalModel
+    "第27条第3款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第27条第3款该项抽取记录。"
+    [.art27p3]
+
+@[legal_model] def nvArt27p3Map : LegalModel.EnumerationMapping nvArt27p3Model :=
+  nvArt27p3Model.mapSingleExplicit "因不可抗力或者有其他正当理由，当事人不能在本条第一款规定的仲裁时效期间申请仲裁的，仲裁时效中止。从中止时效的原因消除之日起，仲裁时效期间继续计算" [.art27p3]
+
+@[norm_projection] def nvArt27p3Projection : LegalModel.EnumerationProjection nvArt27p3Model :=
+  nvArt27p3Map.statement .procedure "当事人"
+    (decode := nvArt27p3Map.decodeExact "仲裁时效中止，从中止时效的原因消除之日起继续计算" "因不可抗力或者有其他正当理由，当事人不能在本条第一款规定的仲裁时效期间申请仲裁的，仲裁时效中止。从中止时效的原因消除之日起，仲裁时效期间继续计算")
+    (prerequisites := ["因不可抗力或者有其他正当理由不能申请仲裁"])
+    (proceduralTiming := some "从中止时效的原因消除之日起")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt27p4Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 27) "4" "劳动关系存续期间因拖欠劳动报酬发生争议的，劳动者申请仲裁不受本条第一款规定的仲裁时效期间的限制；但是，劳动关系终止的，应当自劳动关系终止之日起一年内提出。").literalModel
+    "第27条第4款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第27条第4款该项抽取记录。"
+    [.art27p4]
+
+@[legal_model] def nvArt27p4Map : LegalModel.EnumerationMapping nvArt27p4Model :=
+  nvArt27p4Model.mapSingleExplicit "劳动关系存续期间因拖欠劳动报酬发生争议的，劳动者申请仲裁不受本条第一款规定的仲裁时效期间的限制；但是，劳动关系终止的，应当自劳动关系终止之日起一年内提出" [.art27p4]
+
+@[norm_projection] def nvArt27p4Projection : LegalModel.EnumerationProjection nvArt27p4Model :=
+  nvArt27p4Map.statement .procedure "劳动者"
+    (decode := nvArt27p4Map.decodeExact "申请仲裁不受一年仲裁时效期间的限制；但劳动关系终止的，应当自劳动关系终止之日起一年内提出" "劳动关系存续期间因拖欠劳动报酬发生争议的，劳动者申请仲裁不受本条第一款规定的仲裁时效期间的限制；但是，劳动关系终止的，应当自劳动关系终止之日起一年内提出")
+    (prerequisites := ["劳动关系存续期间因拖欠劳动报酬发生争议"])
+    (exceptions := ["劳动关系终止的，应当自劳动关系终止之日起一年内提出"])
+    (proceduralTiming := some "劳动关系终止之日起一年内")
+    (quantityConstraint := some "一年")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt28p1Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 28) "1" "申请人申请仲裁应当提交书面仲裁申请，并按照被申请人人数提交副本。").literalModel
+    "第28条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第28条第1款该项抽取记录。"
+    [.art28p1]
+
+@[legal_model] def nvArt28p1Map : LegalModel.EnumerationMapping nvArt28p1Model :=
+  nvArt28p1Model.mapSingleExplicit "申请人申请仲裁应当提交书面仲裁申请，并按照被申请人人数提交副本" [.art28p1]
+
+@[norm_projection] def nvArt28p1Projection : LegalModel.EnumerationProjection nvArt28p1Model :=
+  nvArt28p1Map.statement .duty "申请人"
+    (decode := nvArt28p1Map.decodeExact "提交书面仲裁申请，并按照被申请人人数提交副本" "申请人申请仲裁应当提交书面仲裁申请，并按照被申请人人数提交副本")
+    (prerequisites := ["申请仲裁"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt28p3Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 28) "3" "书写仲裁申请确有困难的，可以口头申请，由劳动争议仲裁委员会记入笔录，并告知对方当事人。").literalModel
+    "第28条第3款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第28条第3款该项抽取记录。"
+    [.art28p3]
+
+@[legal_model] def nvArt28p3Map : LegalModel.EnumerationMapping nvArt28p3Model :=
+  nvArt28p3Model.mapSingleExplicit "书写仲裁申请确有困难的，可以口头申请，由劳动争议仲裁委员会记入笔录，并告知对方当事人" [.art28p3]
+
+@[norm_projection] def nvArt28p3Projection : LegalModel.EnumerationProjection nvArt28p3Model :=
+  nvArt28p3Map.statement .permission "申请人"
+    (decode := nvArt28p3Map.decodeExact "可以口头申请，由劳动争议仲裁委员会记入笔录，并告知对方当事人" "书写仲裁申请确有困难的，可以口头申请，由劳动争议仲裁委员会记入笔录，并告知对方当事人")
+    (prerequisites := ["书写仲裁申请确有困难"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt30p1Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 30) "1" "劳动争议仲裁委员会受理仲裁申请后，应当在五日内将仲裁申请书副本送达被申请人。").literalModel
+    "第30条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第30条第1款该项抽取记录。"
+    [.art30p1]
+
+@[legal_model] def nvArt30p1Map : LegalModel.EnumerationMapping nvArt30p1Model :=
+  nvArt30p1Model.mapSingleExplicit "劳动争议仲裁委员会受理仲裁申请后，应当在五日内将仲裁申请书副本送达被申请人" [.art30p1]
+
+@[norm_projection] def nvArt30p1Projection : LegalModel.EnumerationProjection nvArt30p1Model :=
+  nvArt30p1Map.statement .duty "劳动争议仲裁委员会"
+    (decode := nvArt30p1Map.decodeExact "将仲裁申请书副本送达被申请人" "劳动争议仲裁委员会受理仲裁申请后，应当在五日内将仲裁申请书副本送达被申请人")
+    (prerequisites := ["受理仲裁申请后"])
+    (proceduralTiming := some "受理仲裁申请后五日内")
+    (quantityConstraint := some "五日")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt30p2n1Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 30) "2" "被申请人收到仲裁申请书副本后，应当在十日内向劳动争议仲裁委员会提交答辩书。").literalModel
+    "第30条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第30条第2款该项抽取记录。"
+    [.art30p2n1]
+
+@[legal_model] def nvArt30p2n1Map : LegalModel.EnumerationMapping nvArt30p2n1Model :=
+  nvArt30p2n1Model.mapSingleExplicit "被申请人收到仲裁申请书副本后，应当在十日内向劳动争议仲裁委员会提交答辩书" [.art30p2n1]
+
+@[norm_projection] def nvArt30p2n1Projection : LegalModel.EnumerationProjection nvArt30p2n1Model :=
+  nvArt30p2n1Map.statement .duty "被申请人"
+    (decode := nvArt30p2n1Map.decodeExact "向劳动争议仲裁委员会提交答辩书" "被申请人收到仲裁申请书副本后，应当在十日内向劳动争议仲裁委员会提交答辩书")
+    (prerequisites := ["收到仲裁申请书副本后"])
+    (proceduralTiming := some "收到仲裁申请书副本后十日内")
+    (quantityConstraint := some "十日")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt30p2n2Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 30) "2" "劳动争议仲裁委员会收到答辩书后，应当在五日内将答辩书副本送达申请人。").literalModel
+    "第30条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第30条第2款该项抽取记录。"
+    [.art30p2n2]
+
+@[legal_model] def nvArt30p2n2Map : LegalModel.EnumerationMapping nvArt30p2n2Model :=
+  nvArt30p2n2Model.mapSingleExplicit "劳动争议仲裁委员会收到答辩书后，应当在五日内将答辩书副本送达申请人" [.art30p2n2]
+
+@[norm_projection] def nvArt30p2n2Projection : LegalModel.EnumerationProjection nvArt30p2n2Model :=
+  nvArt30p2n2Map.statement .duty "劳动争议仲裁委员会"
+    (decode := nvArt30p2n2Map.decodeExact "将答辩书副本送达申请人" "劳动争议仲裁委员会收到答辩书后，应当在五日内将答辩书副本送达申请人")
+    (prerequisites := ["收到答辩书后"])
+    (proceduralTiming := some "收到答辩书后五日内")
+    (quantityConstraint := some "五日")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt30p2n3Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 30) "2" "被申请人未提交答辩书的，不影响仲裁程序的进行。").literalModel
+    "第30条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第30条第2款该项抽取记录。"
+    [.art30p2n3]
+
+@[legal_model] def nvArt30p2n3Map : LegalModel.EnumerationMapping nvArt30p2n3Model :=
+  nvArt30p2n3Model.mapSingleExplicit "被申请人未提交答辩书的，不影响仲裁程序的进行" [.art30p2n3]
+
+@[norm_projection] def nvArt30p2n3Projection : LegalModel.EnumerationProjection nvArt30p2n3Model :=
+  nvArt30p2n3Map.statement .other "被申请人"
+    (decode := nvArt30p2n3Map.decodeExact "未提交答辩书的，不影响仲裁程序的进行" "被申请人未提交答辩书的，不影响仲裁程序的进行")
+    (prerequisites := ["被申请人未提交答辩书"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt28p2LeadModel : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 28) "2" "仲裁申请书应当载明下列事项：").literalModel
+    "第28条第2款统领句（上游压缩第1项11项要素为基本信息，保留逐字映射不投影）。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art28p2Lead]
+
+@[legal_model] def nvArt28p2LeadMap : LegalModel.EnumerationMapping nvArt28p2LeadModel :=
+  nvArt28p2LeadModel.mapSingleExplicit "仲裁申请书应当载明下列事项" [.art28p2Lead]
+
+@[legal_model] def nvArt28Item1Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 28) "2.1" "（一）劳动者的姓名、性别、年龄、职业、工作单位和住所，用人单位的名称、住所和法定代表人或者主要负责人的姓名、职务；").literalModel
+    "第28条第2款第1项：劳动者与用人单位法定信息。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art28Item1]
+
+@[legal_model] def nvArt28Item1Map : LegalModel.EnumerationMapping nvArt28Item1Model :=
+  nvArt28Item1Model.mapSingleExplicit "（一）劳动者的姓名、性别、年龄、职业、工作单位和住所，用人单位的名称、住所和法定代表人或者主要负责人的姓名、职务" [.art28Item1]
+
+@[legal_model] def nvArt28Item2Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 28) "2.2" "（二）仲裁请求和所根据的事实、理由；").literalModel
+    "第28条第2款第2项：仲裁请求与事实理由。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art28Item2]
+
+@[legal_model] def nvArt28Item2Map : LegalModel.EnumerationMapping nvArt28Item2Model :=
+  nvArt28Item2Model.mapSingleExplicit "（二）仲裁请求和所根据的事实、理由" [.art28Item2]
+
+@[legal_model] def nvArt28Item3Model : LegalModel (List LimitationFilingNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 28) "2.3" "（三）证据和证据来源、证人姓名和住所。").literalModel
+    "第28条第2款第3项：证据来源与证人信息。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art28Item3]
+
+@[legal_model] def nvArt28Item3Map : LegalModel.EnumerationMapping nvArt28Item3Model :=
+  nvArt28Item3Model.mapSingleExplicit "（三）证据和证据来源、证人姓名和住所" [.art28Item3]
+
 end CnLaw.Semantics.Procedural.LaborDisputeArbitration.LimitationAndFiling

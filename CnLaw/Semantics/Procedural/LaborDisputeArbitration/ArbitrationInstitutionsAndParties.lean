@@ -1093,4 +1093,516 @@ theorem art26_public_principle_and_exceptions :
     art26PublicHearingRequired.expected ⟨.negated, .undetermined, .negated, .negated⟩ = .undetermined := by
   decide
 
+/-! ## 逐条原文—规则机器核验（NormVerify）投影与逐字词项映射 -/
+
+/-- 本模块覆盖条款在逐条原文—规则机器核验中的类型化条款标签。 -/
+@[legal_model, legal_non_action] inductive InstitutionsPartiesNormClause where
+  | art19p2Intro
+  | art17p1n1
+  | art17p1n2
+  | art17p1n3
+  | art17p1n4
+  | art17p1n5
+  | art18p1n1
+  | art18p1n2
+  | art19p1n1
+  | art19p1n2
+  | art19p2n1
+  | art19p2n2
+  | art19p2n3
+  | art19p2n4
+  | art19p3
+  | art20p1
+  | art20p2
+  | art21p1
+  | art21p2n1
+  | art21p2n2
+  | art22p1
+  | art22p2
+  | art23p1n1
+  | art23p1n2
+  | art24p1n1
+  | art24p1n2
+  | art25p1n1
+  | art25p1n2
+  | art26p1
+  | art20Item1
+  | art20Item2
+  | art20Item3
+  | art20Item4
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt19p2IntroModel : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 19) "2" "劳动争议仲裁委员会依法履行下列职责：").literalModel
+    "第19条第2款统领句：劳动争议仲裁委员会依法履行下列职责。"
+    "仅核对第19条第2款编号项共同主体与职权性质。"
+    [.art19p2Intro]
+
+@[legal_model] def nvArt19p2IntroMap : LegalModel.EnumerationMapping nvArt19p2IntroModel :=
+  nvArt19p2IntroModel.mapSingleExplicit "劳动争议仲裁委员会依法履行下列职责" [.art19p2Intro]
+
+@[norm_projection] def nvArt19p2IntroProjection : LegalModel.EnumerationProjection nvArt19p2IntroModel :=
+  nvArt19p2IntroMap.intro .authority "劳动争议仲裁委员会" "依法履行下列职责："
+    (decode := nvArt19p2IntroMap.decodeExact "劳动争议仲裁委员会依法履行下列职责：" "劳动争议仲裁委员会依法履行下列职责")
+
+@[legal_model] def nvArt17p1n1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 17) "1" "劳动争议仲裁委员会按照统筹规划、合理布局和适应实际需要的原则设立。").literalModel
+    "第17条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第17条第1款该项抽取记录。"
+    [.art17p1n1]
+
+@[legal_model] def nvArt17p1n1Map : LegalModel.EnumerationMapping nvArt17p1n1Model :=
+  nvArt17p1n1Model.mapSingleExplicit "劳动争议仲裁委员会按照统筹规划、合理布局和适应实际需要的原则设立" [.art17p1n1]
+
+@[norm_projection] def nvArt17p1n1Projection : LegalModel.EnumerationProjection nvArt17p1n1Model :=
+  nvArt17p1n1Map.statement .purpose "劳动争议仲裁委员会"
+    (decode := nvArt17p1n1Map.decodeExact "按照统筹规划、合理布局和适应实际需要的原则设立" "劳动争议仲裁委员会按照统筹规划、合理布局和适应实际需要的原则设立")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt17p1n2Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 17) "1" "省、自治区人民政府可以决定在市、县设立").literalModel
+    "第17条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第17条第1款该项抽取记录。"
+    [.art17p1n2]
+
+@[legal_model] def nvArt17p1n2Map : LegalModel.EnumerationMapping nvArt17p1n2Model :=
+  nvArt17p1n2Model.mapSingleExplicit "省、自治区人民政府可以决定在市、县设立" [.art17p1n2]
+
+@[norm_projection] def nvArt17p1n2Projection : LegalModel.EnumerationProjection nvArt17p1n2Model :=
+  nvArt17p1n2Map.statement .authority "省、自治区人民政府"
+    (decode := nvArt17p1n2Map.decodeExact "决定在市、县设立劳动争议仲裁委员会" "省、自治区人民政府可以决定在市、县设立")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt17p1n3Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 17) "1" "直辖市人民政府可以决定在区、县设立").literalModel
+    "第17条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第17条第1款该项抽取记录。"
+    [.art17p1n3]
+
+@[legal_model] def nvArt17p1n3Map : LegalModel.EnumerationMapping nvArt17p1n3Model :=
+  nvArt17p1n3Model.mapSingleExplicit "直辖市人民政府可以决定在区、县设立" [.art17p1n3]
+
+@[norm_projection] def nvArt17p1n3Projection : LegalModel.EnumerationProjection nvArt17p1n3Model :=
+  nvArt17p1n3Map.statement .authority "直辖市人民政府"
+    (decode := nvArt17p1n3Map.decodeExact "决定在区、县设立劳动争议仲裁委员会" "直辖市人民政府可以决定在区、县设立")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt17p1n4Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 17) "1" "直辖市、设区的市也可以设立一个或者若干个劳动争议仲裁委员会。").literalModel
+    "第17条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第17条第1款该项抽取记录。"
+    [.art17p1n4]
+
+@[legal_model] def nvArt17p1n4Map : LegalModel.EnumerationMapping nvArt17p1n4Model :=
+  nvArt17p1n4Model.mapSingleExplicit "直辖市、设区的市也可以设立一个或者若干个劳动争议仲裁委员会" [.art17p1n4]
+
+@[norm_projection] def nvArt17p1n4Projection : LegalModel.EnumerationProjection nvArt17p1n4Model :=
+  nvArt17p1n4Map.statement .permission "直辖市、设区的市"
+    (decode := nvArt17p1n4Map.decodeExact "设立一个或者若干个劳动争议仲裁委员会" "直辖市、设区的市也可以设立一个或者若干个劳动争议仲裁委员会")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt17p1n5Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 17) "1" "劳动争议仲裁委员会不按行政区划层层设立。").literalModel
+    "第17条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第17条第1款该项抽取记录。"
+    [.art17p1n5]
+
+@[legal_model] def nvArt17p1n5Map : LegalModel.EnumerationMapping nvArt17p1n5Model :=
+  nvArt17p1n5Model.mapSingleExplicit "劳动争议仲裁委员会不按行政区划层层设立" [.art17p1n5]
+
+@[norm_projection] def nvArt17p1n5Projection : LegalModel.EnumerationProjection nvArt17p1n5Model :=
+  nvArt17p1n5Map.statement .prohibition "劳动争议仲裁委员会"
+    (decode := nvArt17p1n5Map.decodeExact "按行政区划层层设立" "劳动争议仲裁委员会不按行政区划层层设立")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt18p1n1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 18) "1" "国务院劳动行政部门依照本法有关规定制定仲裁规则。").literalModel
+    "第18条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第18条第1款该项抽取记录。"
+    [.art18p1n1]
+
+@[legal_model] def nvArt18p1n1Map : LegalModel.EnumerationMapping nvArt18p1n1Model :=
+  nvArt18p1n1Model.mapSingleExplicit "国务院劳动行政部门依照本法有关规定制定仲裁规则" [.art18p1n1]
+
+@[norm_projection] def nvArt18p1n1Projection : LegalModel.EnumerationProjection nvArt18p1n1Model :=
+  nvArt18p1n1Map.statement .duty "国务院劳动行政部门"
+    (decode := nvArt18p1n1Map.decodeExact "依照本法有关规定制定仲裁规则" "国务院劳动行政部门依照本法有关规定制定仲裁规则")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt18p1n2Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 18) "1" "省、自治区、直辖市人民政府劳动行政部门对本行政区域的劳动争议仲裁工作进行指导。").literalModel
+    "第18条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第18条第1款该项抽取记录。"
+    [.art18p1n2]
+
+@[legal_model] def nvArt18p1n2Map : LegalModel.EnumerationMapping nvArt18p1n2Model :=
+  nvArt18p1n2Model.mapSingleExplicit "省、自治区、直辖市人民政府劳动行政部门对本行政区域的劳动争议仲裁工作进行指导" [.art18p1n2]
+
+@[norm_projection] def nvArt18p1n2Projection : LegalModel.EnumerationProjection nvArt18p1n2Model :=
+  nvArt18p1n2Map.statement .duty "省、自治区、直辖市人民政府劳动行政部门"
+    (decode := nvArt18p1n2Map.decodeExact "对本行政区域的劳动争议仲裁工作进行指导" "省、自治区、直辖市人民政府劳动行政部门对本行政区域的劳动争议仲裁工作进行指导")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt19p1n1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 19) "1" "劳动争议仲裁委员会由劳动行政部门代表、工会代表和企业方面代表组成。").literalModel
+    "第19条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第19条第1款该项抽取记录。"
+    [.art19p1n1]
+
+@[legal_model] def nvArt19p1n1Map : LegalModel.EnumerationMapping nvArt19p1n1Model :=
+  nvArt19p1n1Model.mapSingleExplicit "劳动争议仲裁委员会由劳动行政部门代表、工会代表和企业方面代表组成" [.art19p1n1]
+
+@[norm_projection] def nvArt19p1n1Projection : LegalModel.EnumerationProjection nvArt19p1n1Model :=
+  nvArt19p1n1Map.statement .composition "劳动争议仲裁委员会"
+    (decode := nvArt19p1n1Map.decodeExact "由劳动行政部门代表、工会代表和企业方面代表组成" "劳动争议仲裁委员会由劳动行政部门代表、工会代表和企业方面代表组成")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt19p1n2Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 19) "1" "劳动争议仲裁委员会组成人员应当是单数。").literalModel
+    "第19条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第19条第1款该项抽取记录。"
+    [.art19p1n2]
+
+@[legal_model] def nvArt19p1n2Map : LegalModel.EnumerationMapping nvArt19p1n2Model :=
+  nvArt19p1n2Model.mapSingleExplicit "劳动争议仲裁委员会组成人员应当是单数" [.art19p1n2]
+
+@[norm_projection] def nvArt19p1n2Projection : LegalModel.EnumerationProjection nvArt19p1n2Model :=
+  nvArt19p1n2Map.statement .duty "劳动争议仲裁委员会组成人员"
+    (decode := nvArt19p1n2Map.decodeExact "应当是单数" "劳动争议仲裁委员会组成人员应当是单数")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt19p2n1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 19) "2.1" "（一）聘任、解聘专职或者兼职仲裁员；").literalModel
+    "第19条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第19条第2款该项抽取记录。"
+    [.art19p2n1]
+
+@[legal_model] def nvArt19p2n1Map : LegalModel.EnumerationMapping nvArt19p2n1Model :=
+  nvArt19p2n1Model.mapSingleExplicit "（一）聘任、解聘专职或者兼职仲裁员" [.art19p2n1]
+
+@[norm_projection] def nvArt19p2n1Projection : LegalModel.EnumerationProjection nvArt19p2n1Model :=
+  nvArt19p2n1Map.statement .authority "劳动争议仲裁委员会"
+    (decode := nvArt19p2n1Map.decodeExact "聘任、解聘专职或者兼职仲裁员" "（一）聘任、解聘专职或者兼职仲裁员")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt19p2n2Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 19) "2.2" "（二）受理劳动争议案件；").literalModel
+    "第19条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第19条第2款该项抽取记录。"
+    [.art19p2n2]
+
+@[legal_model] def nvArt19p2n2Map : LegalModel.EnumerationMapping nvArt19p2n2Model :=
+  nvArt19p2n2Model.mapSingleExplicit "（二）受理劳动争议案件" [.art19p2n2]
+
+@[norm_projection] def nvArt19p2n2Projection : LegalModel.EnumerationProjection nvArt19p2n2Model :=
+  nvArt19p2n2Map.statement .authority "劳动争议仲裁委员会"
+    (decode := nvArt19p2n2Map.decodeExact "受理劳动争议案件" "（二）受理劳动争议案件")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt19p2n3Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 19) "2.3" "（三）讨论重大或者疑难的劳动争议案件；").literalModel
+    "第19条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第19条第2款该项抽取记录。"
+    [.art19p2n3]
+
+@[legal_model] def nvArt19p2n3Map : LegalModel.EnumerationMapping nvArt19p2n3Model :=
+  nvArt19p2n3Model.mapSingleExplicit "（三）讨论重大或者疑难的劳动争议案件" [.art19p2n3]
+
+@[norm_projection] def nvArt19p2n3Projection : LegalModel.EnumerationProjection nvArt19p2n3Model :=
+  nvArt19p2n3Map.statement .authority "劳动争议仲裁委员会"
+    (decode := nvArt19p2n3Map.decodeExact "讨论重大或者疑难的劳动争议案件" "（三）讨论重大或者疑难的劳动争议案件")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt19p2n4Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 19) "2.4" "（四）对仲裁活动进行监督。").literalModel
+    "第19条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第19条第2款该项抽取记录。"
+    [.art19p2n4]
+
+@[legal_model] def nvArt19p2n4Map : LegalModel.EnumerationMapping nvArt19p2n4Model :=
+  nvArt19p2n4Model.mapSingleExplicit "（四）对仲裁活动进行监督" [.art19p2n4]
+
+@[norm_projection] def nvArt19p2n4Projection : LegalModel.EnumerationProjection nvArt19p2n4Model :=
+  nvArt19p2n4Map.statement .authority "劳动争议仲裁委员会"
+    (decode := nvArt19p2n4Map.decodeExact "对仲裁活动进行监督" "（四）对仲裁活动进行监督")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt19p3Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 19) "3" "劳动争议仲裁委员会下设办事机构，负责办理劳动争议仲裁委员会的日常工作。").literalModel
+    "第19条第3款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第19条第3款该项抽取记录。"
+    [.art19p3]
+
+@[legal_model] def nvArt19p3Map : LegalModel.EnumerationMapping nvArt19p3Model :=
+  nvArt19p3Model.mapSingleExplicit "劳动争议仲裁委员会下设办事机构，负责办理劳动争议仲裁委员会的日常工作" [.art19p3]
+
+@[norm_projection] def nvArt19p3Projection : LegalModel.EnumerationProjection nvArt19p3Model :=
+  nvArt19p3Map.statement .duty "劳动争议仲裁委员会下设办事机构"
+    (decode := nvArt19p3Map.decodeExact "负责办理劳动争议仲裁委员会的日常工作" "劳动争议仲裁委员会下设办事机构，负责办理劳动争议仲裁委员会的日常工作")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt20p1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 20) "1" "劳动争议仲裁委员会应当设仲裁员名册。").literalModel
+    "第20条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第20条第1款该项抽取记录。"
+    [.art20p1]
+
+@[legal_model] def nvArt20p1Map : LegalModel.EnumerationMapping nvArt20p1Model :=
+  nvArt20p1Model.mapSingleExplicit "劳动争议仲裁委员会应当设仲裁员名册" [.art20p1]
+
+@[norm_projection] def nvArt20p1Projection : LegalModel.EnumerationProjection nvArt20p1Model :=
+  nvArt20p1Map.statement .duty "劳动争议仲裁委员会"
+    (decode := nvArt20p1Map.decodeExact "设仲裁员名册" "劳动争议仲裁委员会应当设仲裁员名册")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt20p2Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 20) "2" "仲裁员应当公道正派并符合下列条件之一：").literalModel
+    "第20条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第20条第2款该项抽取记录。"
+    [.art20p2]
+
+@[legal_model] def nvArt20p2Map : LegalModel.EnumerationMapping nvArt20p2Model :=
+  nvArt20p2Model.mapSingleExplicit "仲裁员应当公道正派并符合下列条件之一" [.art20p2]
+
+@[norm_projection] def nvArt20p2Projection : LegalModel.EnumerationProjection nvArt20p2Model :=
+  nvArt20p2Map.statement .composition "仲裁员"
+    (decode := nvArt20p2Map.decodeExact "应当公道正派并符合下列条件之一：（一）曾任审判员的；（二）从事法律研究、教学工作并具有中级以上职称的；（三）具有法律知识、从事人力资源管理或者工会等专业工作满五年的；（四）律师执业满三年的" "仲裁员应当公道正派并符合下列条件之一")
+    (quantityConstraint := some "中级以上职称；满五年；满三年")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt21p1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 21) "1" "劳动争议仲裁委员会负责管辖本区域内发生的劳动争议。").literalModel
+    "第21条第1款（上游对法定职责“负责管辖”标为 `.power`，诚实保留未投影逐字映射）。"
+    "仅作逐字原文词项映射，不对存在上游抽取瑕疵的记录构造失真投影。"
+    [.art21p1]
+
+@[legal_model] def nvArt21p1Map : LegalModel.EnumerationMapping nvArt21p1Model :=
+  nvArt21p1Model.mapSingleExplicit "劳动争议仲裁委员会负责管辖本区域内发生的劳动争议" [.art21p1]
+
+@[legal_model] def nvArt21p2n1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 21) "2" "劳动争议由劳动合同履行地或者用人单位所在地的劳动争议仲裁委员会管辖。").literalModel
+    "第21条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第21条第2款该项抽取记录。"
+    [.art21p2n1]
+
+@[legal_model] def nvArt21p2n1Map : LegalModel.EnumerationMapping nvArt21p2n1Model :=
+  nvArt21p2n1Model.mapSingleExplicit "劳动争议由劳动合同履行地或者用人单位所在地的劳动争议仲裁委员会管辖" [.art21p2n1]
+
+@[norm_projection] def nvArt21p2n1Projection : LegalModel.EnumerationProjection nvArt21p2n1Model :=
+  nvArt21p2n1Map.statement .procedure "劳动争议仲裁委员会"
+    (decode := nvArt21p2n1Map.decodeExact "劳动争议由劳动合同履行地或者用人单位所在地的劳动争议仲裁委员会管辖" "劳动争议由劳动合同履行地或者用人单位所在地的劳动争议仲裁委员会管辖")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt21p2n2Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 21) "2" "双方当事人分别向劳动合同履行地和用人单位所在地的劳动争议仲裁委员会申请仲裁的，由劳动合同履行地的劳动争议仲裁委员会管辖。").literalModel
+    "第21条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第21条第2款该项抽取记录。"
+    [.art21p2n2]
+
+@[legal_model] def nvArt21p2n2Map : LegalModel.EnumerationMapping nvArt21p2n2Model :=
+  nvArt21p2n2Model.mapSingleExplicit "双方当事人分别向劳动合同履行地和用人单位所在地的劳动争议仲裁委员会申请仲裁的，由劳动合同履行地的劳动争议仲裁委员会管辖" [.art21p2n2]
+
+@[norm_projection] def nvArt21p2n2Projection : LegalModel.EnumerationProjection nvArt21p2n2Model :=
+  nvArt21p2n2Map.statement .procedure "劳动争议仲裁委员会"
+    (decode := nvArt21p2n2Map.decodeExact "由劳动合同履行地的劳动争议仲裁委员会管辖" "双方当事人分别向劳动合同履行地和用人单位所在地的劳动争议仲裁委员会申请仲裁的，由劳动合同履行地的劳动争议仲裁委员会管辖")
+    (prerequisites := ["双方当事人分别向劳动合同履行地和用人单位所在地的劳动争议仲裁委员会申请仲裁"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt22p1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 22) "1" "发生劳动争议的劳动者和用人单位为劳动争议仲裁案件的双方当事人。").literalModel
+    "第22条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第22条第1款该项抽取记录。"
+    [.art22p1]
+
+@[legal_model] def nvArt22p1Map : LegalModel.EnumerationMapping nvArt22p1Model :=
+  nvArt22p1Model.mapSingleExplicit "发生劳动争议的劳动者和用人单位为劳动争议仲裁案件的双方当事人" [.art22p1]
+
+@[norm_projection] def nvArt22p1Projection : LegalModel.EnumerationProjection nvArt22p1Model :=
+  nvArt22p1Map.statement .composition "劳动者和用人单位"
+    (decode := nvArt22p1Map.decodeExact "为劳动争议仲裁案件的双方当事人" "发生劳动争议的劳动者和用人单位为劳动争议仲裁案件的双方当事人")
+    (prerequisites := ["发生劳动争议"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt22p2Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 22) "2" "劳务派遣单位或者用工单位与劳动者发生劳动争议的，劳务派遣单位和用工单位为共同当事人。").literalModel
+    "第22条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第22条第2款该项抽取记录。"
+    [.art22p2]
+
+@[legal_model] def nvArt22p2Map : LegalModel.EnumerationMapping nvArt22p2Model :=
+  nvArt22p2Model.mapSingleExplicit "劳务派遣单位或者用工单位与劳动者发生劳动争议的，劳务派遣单位和用工单位为共同当事人" [.art22p2]
+
+@[norm_projection] def nvArt22p2Projection : LegalModel.EnumerationProjection nvArt22p2Model :=
+  nvArt22p2Map.statement .composition "劳务派遣单位和用工单位"
+    (decode := nvArt22p2Map.decodeExact "为共同当事人" "劳务派遣单位或者用工单位与劳动者发生劳动争议的，劳务派遣单位和用工单位为共同当事人")
+    (prerequisites := ["劳务派遣单位或者用工单位与劳动者发生劳动争议"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt23p1n1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 23) "1" "与劳动争议案件的处理结果有利害关系的第三人，可以申请参加仲裁活动").literalModel
+    "第23条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第23条第1款该项抽取记录。"
+    [.art23p1n1]
+
+@[legal_model] def nvArt23p1n1Map : LegalModel.EnumerationMapping nvArt23p1n1Model :=
+  nvArt23p1n1Model.mapSingleExplicit "与劳动争议案件的处理结果有利害关系的第三人，可以申请参加仲裁活动" [.art23p1n1]
+
+@[norm_projection] def nvArt23p1n1Projection : LegalModel.EnumerationProjection nvArt23p1n1Model :=
+  nvArt23p1n1Map.statement .permission "第三人"
+    (decode := nvArt23p1n1Map.decodeExact "申请参加仲裁活动" "与劳动争议案件的处理结果有利害关系的第三人，可以申请参加仲裁活动")
+    (prerequisites := ["与劳动争议案件的处理结果有利害关系"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt23p1n2Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 23) "1" "或者由劳动争议仲裁委员会通知其参加仲裁活动。").literalModel
+    "第23条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第23条第1款该项抽取记录。"
+    [.art23p1n2]
+
+@[legal_model] def nvArt23p1n2Map : LegalModel.EnumerationMapping nvArt23p1n2Model :=
+  nvArt23p1n2Model.mapSingleExplicit "或者由劳动争议仲裁委员会通知其参加仲裁活动" [.art23p1n2]
+
+@[norm_projection] def nvArt23p1n2Projection : LegalModel.EnumerationProjection nvArt23p1n2Model :=
+  nvArt23p1n2Map.statement .authority "劳动争议仲裁委员会"
+    (decode := nvArt23p1n2Map.decodeExact "通知第三人参加仲裁活动" "或者由劳动争议仲裁委员会通知其参加仲裁活动")
+    (prerequisites := ["与劳动争议案件的处理结果有利害关系"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt24p1n1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 24) "1" "当事人可以委托代理人参加仲裁活动。").literalModel
+    "第24条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第24条第1款该项抽取记录。"
+    [.art24p1n1]
+
+@[legal_model] def nvArt24p1n1Map : LegalModel.EnumerationMapping nvArt24p1n1Model :=
+  nvArt24p1n1Model.mapSingleExplicit "当事人可以委托代理人参加仲裁活动" [.art24p1n1]
+
+@[norm_projection] def nvArt24p1n1Projection : LegalModel.EnumerationProjection nvArt24p1n1Model :=
+  nvArt24p1n1Map.statement .permission "当事人"
+    (decode := nvArt24p1n1Map.decodeExact "委托代理人参加仲裁活动" "当事人可以委托代理人参加仲裁活动")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt24p1n2Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 24) "1" "委托他人参加仲裁活动，应当向劳动争议仲裁委员会提交有委托人签名或者盖章的委托书，委托书应当载明委托事项和权限。").literalModel
+    "第24条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第24条第1款该项抽取记录。"
+    [.art24p1n2]
+
+@[legal_model] def nvArt24p1n2Map : LegalModel.EnumerationMapping nvArt24p1n2Model :=
+  nvArt24p1n2Model.mapSingleExplicit "委托他人参加仲裁活动，应当向劳动争议仲裁委员会提交有委托人签名或者盖章的委托书，委托书应当载明委托事项和权限" [.art24p1n2]
+
+@[norm_projection] def nvArt24p1n2Projection : LegalModel.EnumerationProjection nvArt24p1n2Model :=
+  nvArt24p1n2Map.statement .duty "委托他人参加仲裁活动的当事人"
+    (decode := nvArt24p1n2Map.decodeExact "向劳动争议仲裁委员会提交有委托人签名或者盖章的委托书，委托书载明委托事项和权限" "委托他人参加仲裁活动，应当向劳动争议仲裁委员会提交有委托人签名或者盖章的委托书，委托书应当载明委托事项和权限")
+    (prerequisites := ["委托他人参加仲裁活动"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt25p1n1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 25) "1" "丧失或者部分丧失民事行为能力的劳动者，由其法定代理人代为参加仲裁活动；无法定代理人的，由劳动争议仲裁委员会为其指定代理人。").literalModel
+    "第25条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第25条第1款该项抽取记录。"
+    [.art25p1n1]
+
+@[legal_model] def nvArt25p1n1Map : LegalModel.EnumerationMapping nvArt25p1n1Model :=
+  nvArt25p1n1Model.mapSingleExplicit "丧失或者部分丧失民事行为能力的劳动者，由其法定代理人代为参加仲裁活动；无法定代理人的，由劳动争议仲裁委员会为其指定代理人" [.art25p1n1]
+
+@[norm_projection] def nvArt25p1n1Projection : LegalModel.EnumerationProjection nvArt25p1n1Model :=
+  nvArt25p1n1Map.statement .procedure "丧失或者部分丧失民事行为能力的劳动者"
+    (decode := nvArt25p1n1Map.decodeExact "由其法定代理人代为参加仲裁活动；无法定代理人的，由劳动争议仲裁委员会为其指定代理人" "丧失或者部分丧失民事行为能力的劳动者，由其法定代理人代为参加仲裁活动；无法定代理人的，由劳动争议仲裁委员会为其指定代理人")
+    (prerequisites := ["劳动者丧失或者部分丧失民事行为能力"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt25p1n2Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 25) "1" "劳动者死亡的，由其近亲属或者代理人参加仲裁活动。").literalModel
+    "第25条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第25条第1款该项抽取记录。"
+    [.art25p1n2]
+
+@[legal_model] def nvArt25p1n2Map : LegalModel.EnumerationMapping nvArt25p1n2Model :=
+  nvArt25p1n2Model.mapSingleExplicit "劳动者死亡的，由其近亲属或者代理人参加仲裁活动" [.art25p1n2]
+
+@[norm_projection] def nvArt25p1n2Projection : LegalModel.EnumerationProjection nvArt25p1n2Model :=
+  nvArt25p1n2Map.statement .procedure "劳动者的近亲属或者代理人"
+    (decode := nvArt25p1n2Map.decodeExact "参加仲裁活动" "劳动者死亡的，由其近亲属或者代理人参加仲裁活动")
+    (prerequisites := ["劳动者死亡"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt26p1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 26) "1" "劳动争议仲裁公开进行，但当事人协议不公开进行或者涉及国家秘密、商业秘密和个人隐私的除外。").literalModel
+    "第26条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第26条第1款该项抽取记录。"
+    [.art26p1]
+
+@[legal_model] def nvArt26p1Map : LegalModel.EnumerationMapping nvArt26p1Model :=
+  nvArt26p1Model.mapSingleExplicit "劳动争议仲裁公开进行，但当事人协议不公开进行或者涉及国家秘密、商业秘密和个人隐私的除外" [.art26p1]
+
+@[norm_projection] def nvArt26p1Projection : LegalModel.EnumerationProjection nvArt26p1Model :=
+  nvArt26p1Map.statement .procedure "劳动争议仲裁"
+    (decode := nvArt26p1Map.decodeExact "公开进行" "劳动争议仲裁公开进行，但当事人协议不公开进行或者涉及国家秘密、商业秘密和个人隐私的除外")
+    (exceptions := ["当事人协议不公开进行", "涉及国家秘密", "涉及商业秘密", "涉及个人隐私"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt20Item1Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 20) "2.1" "（一）曾任审判员的；").literalModel
+    "第20条第2款第1项：曾任审判员。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art20Item1]
+
+@[legal_model] def nvArt20Item1Map : LegalModel.EnumerationMapping nvArt20Item1Model :=
+  nvArt20Item1Model.mapSingleExplicit "（一）曾任审判员的" [.art20Item1]
+
+@[legal_model] def nvArt20Item2Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 20) "2.2" "（二）从事法律研究、教学工作并具有中级以上职称的；").literalModel
+    "第20条第2款第2项：法律研究教学并具中级以上职称。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art20Item2]
+
+@[legal_model] def nvArt20Item2Map : LegalModel.EnumerationMapping nvArt20Item2Model :=
+  nvArt20Item2Model.mapSingleExplicit "（二）从事法律研究、教学工作并具有中级以上职称的" [.art20Item2]
+
+@[legal_model] def nvArt20Item3Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 20) "2.3" "（三）具有法律知识、从事人力资源管理或者工会等专业工作满五年的；").literalModel
+    "第20条第2款第3项：法律知识及人力资源工会满五年。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art20Item3]
+
+@[legal_model] def nvArt20Item3Map : LegalModel.EnumerationMapping nvArt20Item3Model :=
+  nvArt20Item3Model.mapSingleExplicit "（三）具有法律知识、从事人力资源管理或者工会等专业工作满五年的" [.art20Item3]
+
+@[legal_model] def nvArt20Item4Model : LegalModel (List InstitutionsPartiesNormClause) :=
+  (SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 20) "2.4" "（四）律师执业满三年的。").literalModel
+    "第20条第2款第4项：律师执业满三年。"
+    "仅作逐字原文词项映射，对应上游抽取未覆盖分项或前提段。"
+    [.art20Item4]
+
+@[legal_model] def nvArt20Item4Map : LegalModel.EnumerationMapping nvArt20Item4Model :=
+  nvArt20Item4Model.mapSingleExplicit "（四）律师执业满三年的" [.art20Item4]
+
 end CnLaw.Semantics.Procedural.LaborDisputeArbitration.ArbitrationInstitutionsAndParties

@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -19,13 +20,12 @@ private theorem or_pos (a b : FactStatus) :
   cases a <;> cases b <;> decide
 
 @[legal_source] def workdays : LawSource.SourceText where
-  provision := ⟨.pending "labor-arbitration-rules-2017" "劳动人事争议仲裁办案规则",
-    "2017-07-01", 80, "1"⟩
+  provision := ⟨.registered "labor_arbitration_case_rules", "2017-07-01", .ordinary 80, "1"⟩
   quotation := "本规则规定的“三日”、“五日”、“十日”指工作日，“十五日”、“四十五日”指自然日。"
 
 @[legal_model] def composition : LegalModel (Nat → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_09_007", "2008-05-01", 31, "1"⟩,
-       "劳动争议仲裁委员会裁决劳动争议案件实行仲裁庭制。仲裁庭由三名仲裁员组成，设首席仲裁员。简单劳动争议案件可以由一名仲裁员独任仲裁。"⟩
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 31) "1"
+       "劳动争议仲裁委员会裁决劳动争议案件实行仲裁庭制。仲裁庭由三名仲裁员组成，设首席仲裁员。简单劳动争议案件可以由一名仲裁员独任仲裁。"
      methods := [.literal]
      conclusion := "三人组成须设首席，独任只在已具相应简单案件独任条件时可以采用。"
      scopeNote := "仅核对人数与首席要求。简单案件仍可组三人庭。集体争议特别组庭及简易处理的准入和决定另核。"
@@ -48,15 +48,14 @@ theorem sole_not_compulsory :
     composition.expected 1 .negated .established = .established := by decide
 
 @[legal_source] def formationRule : LawSource.SourceText where
-  provision := ⟨.pending "labor-arbitration-rules-2017" "劳动人事争议仲裁办案规则",
-    "2017-07-01", 37, "1"⟩
+  provision := ⟨.registered "labor_arbitration_case_rules", "2017-07-01", .ordinary 37, "1"⟩
   quotation := "仲裁委员会应当在受理仲裁申请之日起五日内组成仲裁庭并将仲裁庭的组成情况书面通知当事人。"
 
 /-- 已受理，两个天数均以受理为基准。工作日相同的先后顺序由通知对象是否确为已组之庭另证。 -/
 @[legal_model] def formationNotice :
     LegalModel (Option Nat → Option Nat → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_09_007", "2008-05-01", 32, "1"⟩,
-        "劳动争议仲裁委员会应当在受理仲裁申请之日起五日内将仲裁庭的组成情况书面通知当事人。"⟩
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 32) "1"
+        "劳动争议仲裁委员会应当在受理仲裁申请之日起五日内将仲裁庭的组成情况书面通知当事人。"
      methods := [.literal, .systematic]
      supporting := [⟨formationRule, .relatedProvision, "组成与通知同一受理起点。"⟩,
        ⟨workdays, .relatedProvision, "规则第37条五日按工作日计算。"⟩]
@@ -89,21 +88,21 @@ theorem no_restart :
       m none (some 5) = .undetermined ∧ m (some 6) none = .negated ∧
       formationNotice.expected (some 1) (some 2) .negated .established = .negated := by decide
 
-@[legal_source] def kinship : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_007", "2008-05-01", 33, "1.1"⟩
-  quotation := "（一）是本案当事人或者当事人、代理人的近亲属的；"
+@[legal_source] def kinship : LawSource.SourceText :=
+  LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 33) "1.1"
+    "（一）是本案当事人或者当事人、代理人的近亲属的；"
 
-@[legal_source] def interest : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_007", "2008-05-01", 33, "1.2"⟩
-  quotation := "（二）与本案有利害关系的；"
+@[legal_source] def interest : LawSource.SourceText :=
+  LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 33) "1.2"
+    "（二）与本案有利害关系的；"
 
-@[legal_source] def influence : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_007", "2008-05-01", 33, "1.3"⟩
-  quotation := "（三）与本案当事人、代理人有其他关系，可能影响公正裁决的；"
+@[legal_source] def influence : LawSource.SourceText :=
+  LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 33) "1.3"
+    "（三）与本案当事人、代理人有其他关系，可能影响公正裁决的；"
 
-@[legal_source] def contact : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_007", "2008-05-01", 33, "1.4"⟩
-  quotation := "（四）私自会见当事人、代理人，或者接受当事人、代理人的请客送礼的。"
+@[legal_source] def contact : LawSource.SourceText :=
+  LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 33) "1.4"
+    "（四）私自会见当事人、代理人，或者接受当事人、代理人的请客送礼的。"
 
 @[legal_model] structure Grounds where
   party : FactStatus
@@ -116,8 +115,8 @@ theorem no_restart :
   acceptedHospitalityOrGifts : FactStatus
 
 @[legal_model] def recusal : LegalModel (Grounds → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_09_007", "2008-05-01", 33, "1"⟩,
-       "仲裁员有下列情形之一，应当回避，当事人也有权以口头或者书面方式提出回避申请："⟩
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 33) "1"
+       "仲裁员有下列情形之一，应当回避，当事人也有权以口头或者书面方式提出回避申请："
      methods := [.literal]
      supporting := [⟨kinship, .relatedProvision, "当事人本人或当事人、代理人的近亲属。"⟩,
        ⟨interest, .relatedProvision, "与本案有利害关系。"⟩,
@@ -147,8 +146,7 @@ theorem agent_kin_suffices (g : Grounds) (h : g.kinOfAgent = .established) :
   (grounds_iff g).mpr (Or.inl (Or.inl (Or.inr (Or.inr h))))
 
 @[legal_source] def decisionRule : LawSource.SourceText where
-  provision := ⟨.pending "labor-arbitration-rules-2017" "劳动人事争议仲裁办案规则",
-    "2017-07-01", 11, "3"⟩
+  provision := ⟨.registered "labor_arbitration_case_rules", "2017-07-01", .ordinary 11, "3"⟩
   quotation := "仲裁委员会应当在回避申请提出的三日内，以口头或者书面形式作出决定。以口头形式作出的，应当记入笔录。"
 
 @[legal_model] structure Response where
@@ -161,8 +159,8 @@ theorem agent_kin_suffices (g : Grounds) (h : g.kinOfAgent = .established) :
   writtenNotice : FactStatus
 
 @[legal_model] def handling : LegalModel (Response → FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_09_007", "2008-05-01", 33, "2"⟩,
-       "劳动争议仲裁委员会对回避申请应当及时作出决定，并以口头或者书面方式通知当事人。"⟩
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 33) "2"
+       "劳动争议仲裁委员会对回避申请应当及时作出决定，并以口头或者书面方式通知当事人。"
      methods := [.literal, .systematic]
      supporting := [⟨decisionRule, .relatedProvision, "口头决定另须记入笔录。"⟩,
        ⟨workdays, .relatedProvision, "申请提出起三工作日作出决定。"⟩]
@@ -201,8 +199,8 @@ theorem oral_record :
 
 @[legal_model] def dismissal :
     LegalModel (Grounds → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_09_007", "2008-05-01", 34, "1"⟩,
-        "仲裁员有本法第三十三条第四项规定情形，或者有索贿受贿、徇私舞弊、枉法裁决行为的，应当依法承担法律责任。劳动争议仲裁委员会应当将其解聘。"⟩
+  ⟨{ source := LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 34) "1"
+        "仲裁员有本法第三十三条第四项规定情形，或者有索贿受贿、徇私舞弊、枉法裁决行为的，应当依法承担法律责任。劳动争议仲裁委员会应当将其解聘。"
      methods := [.literal, .systematic]
      supporting := [⟨contact, .relatedProvision, "转引第33条第4项，两类行为独立触发。"⟩]
      conclusion := "第33条第4项或本条另列任一行为触发依法承担责任和仲裁委解聘义务。"
@@ -231,5 +229,135 @@ theorem kinship_not_dismissal :
       dismissal.expected g .negated .negated .negated = .negated ∧
       dismissal.expected g .undetermined .negated .negated = .undetermined ∧
       dismissal.expected g .negated .negated .established = .established := by decide
+
+/-! ## 逐条原文—规则机器核验（NormVerify）投影与逐字词项映射 -/
+
+/-- 本模块覆盖条款在逐条原文—规则机器核验中的类型化条款标签。 -/
+@[legal_model, legal_non_action] inductive FormationRecusalNormClause where
+  | art31p1
+  | art32p1
+  | art33p1n1
+  | art33p1n2
+  | art33p2
+  | art34p1n1
+  | art34p1n2
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt31p1Model : LegalModel (List FormationRecusalNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 31) "1" "劳动争议仲裁委员会裁决劳动争议案件实行仲裁庭制。仲裁庭由三名仲裁员组成，设首席仲裁员。简单劳动争议案件可以由一名仲裁员独任仲裁。").literalModel
+    "第31条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第31条第1款该项抽取记录。"
+    [.art31p1]
+
+@[legal_model] def nvArt31p1Map : LegalModel.EnumerationMapping nvArt31p1Model :=
+  nvArt31p1Model.mapSingleExplicit "劳动争议仲裁委员会裁决劳动争议案件实行仲裁庭制。仲裁庭由三名仲裁员组成，设首席仲裁员。简单劳动争议案件可以由一名仲裁员独任仲裁" [.art31p1]
+
+@[norm_projection] def nvArt31p1Projection : LegalModel.EnumerationProjection nvArt31p1Model :=
+  nvArt31p1Map.statement .procedure "劳动争议仲裁委员会"
+    (decode := nvArt31p1Map.decodeExact "裁决劳动争议案件实行仲裁庭制，仲裁庭由三名仲裁员组成，设首席仲裁员；简单案件可以由一名仲裁员独任仲裁" "劳动争议仲裁委员会裁决劳动争议案件实行仲裁庭制。仲裁庭由三名仲裁员组成，设首席仲裁员。简单劳动争议案件可以由一名仲裁员独任仲裁")
+    (exceptions := ["简单劳动争议案件可以由一名仲裁员独任仲裁"])
+    (quantityConstraint := some "三名仲裁员")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt32p1Model : LegalModel (List FormationRecusalNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 32) "1" "劳动争议仲裁委员会应当在受理仲裁申请之日起五日内将仲裁庭的组成情况书面通知当事人。").literalModel
+    "第32条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第32条第1款该项抽取记录。"
+    [.art32p1]
+
+@[legal_model] def nvArt32p1Map : LegalModel.EnumerationMapping nvArt32p1Model :=
+  nvArt32p1Model.mapSingleExplicit "劳动争议仲裁委员会应当在受理仲裁申请之日起五日内将仲裁庭的组成情况书面通知当事人" [.art32p1]
+
+@[norm_projection] def nvArt32p1Projection : LegalModel.EnumerationProjection nvArt32p1Model :=
+  nvArt32p1Map.statement .duty "劳动争议仲裁委员会"
+    (decode := nvArt32p1Map.decodeExact "将仲裁庭的组成情况书面通知当事人" "劳动争议仲裁委员会应当在受理仲裁申请之日起五日内将仲裁庭的组成情况书面通知当事人")
+    (prerequisites := ["受理仲裁申请后"])
+    (proceduralTiming := some "受理仲裁申请之日起五日内")
+    (quantityConstraint := some "五日")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt33p1n1Model : LegalModel (List FormationRecusalNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 33) "1" "仲裁员有下列情形之一，应当回避，当事人也有权以口头或者书面方式提出回避申请：\n（一）是本案当事人或者当事人、代理人的近亲属的；\n（二）与本案有利害关系的；\n（三）与本案当事人、代理人有其他关系，可能影响公正裁决的；\n（四）私自会见当事人、代理人，或者接受当事人、代理人的请客送礼的。").literalModel
+    "第33条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第33条第1款该项抽取记录。"
+    [.art33p1n1]
+
+@[legal_model] def nvArt33p1n1Map : LegalModel.EnumerationMapping nvArt33p1n1Model :=
+  nvArt33p1n1Model.mapSingleExplicit "仲裁员有下列情形之一，应当回避，当事人也有权以口头或者书面方式提出回避申请：\n（一）是本案当事人或者当事人、代理人的近亲属的；\n（二）与本案有利害关系的；\n（三）与本案当事人、代理人有其他关系，可能影响公正裁决的；\n（四）私自会见当事人、代理人，或者接受当事人、代理人的请客送礼的" [.art33p1n1]
+
+@[norm_projection] def nvArt33p1n1Projection : LegalModel.EnumerationProjection nvArt33p1n1Model :=
+  nvArt33p1n1Map.statement .duty "仲裁员"
+    (decode := nvArt33p1n1Map.decodeExact "应当回避" "仲裁员有下列情形之一，应当回避，当事人也有权以口头或者书面方式提出回避申请：\n（一）是本案当事人或者当事人、代理人的近亲属的；\n（二）与本案有利害关系的；\n（三）与本案当事人、代理人有其他关系，可能影响公正裁决的；\n（四）私自会见当事人、代理人，或者接受当事人、代理人的请客送礼的")
+    (prerequisites := ["是本案当事人或者当事人、代理人的近亲属", "与本案有利害关系", "与本案当事人、代理人有其他关系可能影响公正裁决", "私自会见当事人、代理人或者接受当事人、代理人的请客送礼"])
+    (joinPrintedLines := true)
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt33p1n2Model : LegalModel (List FormationRecusalNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 33) "1" "当事人也有权以口头或者书面方式提出回避申请").literalModel
+    "第33条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第33条第1款该项抽取记录。"
+    [.art33p1n2]
+
+@[legal_model] def nvArt33p1n2Map : LegalModel.EnumerationMapping nvArt33p1n2Model :=
+  nvArt33p1n2Model.mapSingleExplicit "当事人也有权以口头或者书面方式提出回避申请" [.art33p1n2]
+
+@[norm_projection] def nvArt33p1n2Projection : LegalModel.EnumerationProjection nvArt33p1n2Model :=
+  nvArt33p1n2Map.statement .right "当事人"
+    (decode := nvArt33p1n2Map.decodeExact "有权以口头或者书面方式提出回避申请" "当事人也有权以口头或者书面方式提出回避申请")
+    (prerequisites := ["仲裁员有法定回避情形"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt33p2Model : LegalModel (List FormationRecusalNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 33) "2" "劳动争议仲裁委员会对回避申请应当及时作出决定，并以口头或者书面方式通知当事人。").literalModel
+    "第33条第2款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第33条第2款该项抽取记录。"
+    [.art33p2]
+
+@[legal_model] def nvArt33p2Map : LegalModel.EnumerationMapping nvArt33p2Model :=
+  nvArt33p2Model.mapSingleExplicit "劳动争议仲裁委员会对回避申请应当及时作出决定，并以口头或者书面方式通知当事人" [.art33p2]
+
+@[norm_projection] def nvArt33p2Projection : LegalModel.EnumerationProjection nvArt33p2Model :=
+  nvArt33p2Map.statement .duty "劳动争议仲裁委员会"
+    (decode := nvArt33p2Map.decodeExact "及时对回避申请作出决定，并以口头或者书面方式通知当事人" "劳动争议仲裁委员会对回避申请应当及时作出决定，并以口头或者书面方式通知当事人")
+    (prerequisites := ["收到回避申请"])
+    (proceduralTiming := some "及时")
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt34p1n1Model : LegalModel (List FormationRecusalNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 34) "1" "仲裁员有本法第三十三条第四项规定情形，或者有索贿受贿、徇私舞弊、枉法裁决行为的，应当依法承担法律责任。").literalModel
+    "第34条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第34条第1款该项抽取记录。"
+    [.art34p1n1]
+
+@[legal_model] def nvArt34p1n1Map : LegalModel.EnumerationMapping nvArt34p1n1Model :=
+  nvArt34p1n1Model.mapSingleExplicit "仲裁员有本法第三十三条第四项规定情形，或者有索贿受贿、徇私舞弊、枉法裁决行为的，应当依法承担法律责任" [.art34p1n1]
+
+@[norm_projection] def nvArt34p1n1Projection : LegalModel.EnumerationProjection nvArt34p1n1Model :=
+  nvArt34p1n1Map.statement .penalty "仲裁员"
+    (decode := nvArt34p1n1Map.decodeExact "依法承担法律责任" "仲裁员有本法第三十三条第四项规定情形，或者有索贿受贿、徇私舞弊、枉法裁决行为的，应当依法承担法律责任")
+    (prerequisites := ["有本法第三十三条第四项规定情形", "有索贿受贿、徇私舞弊、枉法裁决行为"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
+
+@[legal_model] def nvArt34p1n2Model : LegalModel (List FormationRecusalNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_09_007", "2007-12-29"⟩ (.ordinary 34) "1" "劳动争议仲裁委员会应当将其解聘。").literalModel
+    "第34条第1款忠实抽取记录的逐字原文与类型化规范核对锚点。"
+    "仅核对第34条第1款该项抽取记录。"
+    [.art34p1n2]
+
+@[legal_model] def nvArt34p1n2Map : LegalModel.EnumerationMapping nvArt34p1n2Model :=
+  nvArt34p1n2Model.mapSingleExplicit "劳动争议仲裁委员会应当将其解聘" [.art34p1n2]
+
+@[norm_projection] def nvArt34p1n2Projection : LegalModel.EnumerationProjection nvArt34p1n2Model :=
+  nvArt34p1n2Map.statement .duty "劳动争议仲裁委员会"
+    (decode := nvArt34p1n2Map.decodeExact "将其解聘" "劳动争议仲裁委员会应当将其解聘")
+    (prerequisites := ["仲裁员有本法第三十三条第四项规定情形或者有索贿受贿、徇私舞弊、枉法裁决行为"])
+    (wrongActors := ["非本条法定主体"])
+    (variants := [(fun s => s ++ "（非本条事项）", none)])
 
 end CnLaw.Semantics.LaborArbitration.FormationRecusal
