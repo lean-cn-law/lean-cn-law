@@ -16,7 +16,7 @@ Article 13 of the Territorial Sea and Contiguous Zone Law provides: 中华人民
 
 ## Examples and boundaries
 
-- Two-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Two-way conjunction: any element negated → negated; with no element negated, an undetermined element → undetermined; all established → established.
 
 ## Questions for legal review
 
