@@ -1,0 +1,1370 @@
+[
+  {
+    "law_id": "cn_06_025",
+    "article": "2",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art2_ngo_definition_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "2",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art2_ngo_definition_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "2",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art2_ngo_definition_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "2",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art2_ngo_definition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "2",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art2_ngo_definition_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art3_permitted_public_welfare_activity_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art3_permitted_public_welfare_activity_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art3_permitted_public_welfare_activity_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art3_permitted_public_welfare_activity_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art3_permitted_public_welfare_activity_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "4",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art4_lawful_activity_protected_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "4",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art4_lawful_activity_protected_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "4",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art4_lawful_activity_protected_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "4",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art4_lawful_activity_protected_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "4",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art4_lawful_activity_protected_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art5_compliance_duty_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art5_compliance_duty_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art5_compliance_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art5_compliance_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art5_compliance_duty_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art5_prohibited_activities_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art5_prohibited_activities_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art5_prohibited_activities_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art5_prohibited_activities_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "5",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art5_prohibited_activities_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art6_registration_authority_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art6_registration_authority_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art6_registration_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art6_registration_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art6_registration_authority_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art6_competent_authority_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art6_competent_authority_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art6_competent_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art6_competent_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "6",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art6_competent_authority_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art7_supervision_authority_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art7_supervision_authority_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art7_supervision_authority_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art7_supervision_authority_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art7_supervision_authority_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art7_coordination_mechanism_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art7_coordination_mechanism_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art7_coordination_mechanism_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art7_coordination_mechanism_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art7_coordination_mechanism_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art9_registration_or_filing_duty_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art9_registration_or_filing_duty_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art9_registration_or_filing_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art9_registration_or_filing_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art9_registration_or_filing_duty_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art9_prohibition_without_registration_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art9_prohibition_without_registration_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art9_prohibition_without_registration_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art9_prohibition_without_registration_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art9_prohibition_without_registration_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "10",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art10_representation_office_application_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "10",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art10_representation_office_application_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "10",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art10_representation_office_application_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "10",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art10_representation_office_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "10",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art10_representation_office_application_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art11_competent_unit_consent_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art11_competent_unit_consent_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art11_competent_unit_consent_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art11_competent_unit_consent_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art11_competent_unit_consent_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art11_competent_unit_directory_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art11_competent_unit_directory_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art11_competent_unit_directory_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art11_competent_unit_directory_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art11_competent_unit_directory_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_thirty_day_application_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_thirty_day_application_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_thirty_day_application_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_thirty_day_application_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_thirty_day_application_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_review_and_expert_evaluation_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_review_and_expert_evaluation_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_review_and_expert_evaluation_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_review_and_expert_evaluation_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_review_and_expert_evaluation_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_sixty_day_decision_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_sixty_day_decision_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_sixty_day_decision_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_sixty_day_decision_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art12_sixty_day_decision_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_certificate_and_announcement_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_certificate_and_announcement_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_certificate_and_announcement_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_certificate_and_announcement_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_certificate_and_announcement_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_registration_items_definition_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_registration_items_definition_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_registration_items_definition_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_registration_items_definition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_registration_items_definition_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_post_certificate_duties_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_post_certificate_duties_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_post_certificate_duties_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_post_certificate_duties_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "13",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art13_post_certificate_duties_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "14",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art14_change_registration_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "14",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art14_change_registration_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "14",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art14_change_registration_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "14",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art14_change_registration_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "14",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art14_change_registration_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art15_cancellation_grounds_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art15_cancellation_grounds_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art15_cancellation_grounds_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art15_cancellation_grounds_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art15_cancellation_grounds_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art15_winding_up_and_no_legal_personality_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art15_winding_up_and_no_legal_personality_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art15_winding_up_and_no_legal_personality_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art15_winding_up_and_no_legal_personality_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art15_winding_up_and_no_legal_personality_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "16",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art16_cooperation_with_chinese_partner_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "16",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art16_cooperation_with_chinese_partner_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "16",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art16_cooperation_with_chinese_partner_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "16",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art16_cooperation_with_chinese_partner_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "16",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art16_cooperation_with_chinese_partner_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_approval_and_advance_filing_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_approval_and_advance_filing_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_approval_and_advance_filing_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_approval_and_advance_filing_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_approval_and_advance_filing_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_filing_documents_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_filing_documents_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_filing_documents_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_filing_documents_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_filing_documents_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_emergency_exemption_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_emergency_exemption_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_emergency_exemption_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_emergency_exemption_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_emergency_exemption_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_one_year_limit_and_refiling_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_one_year_limit_and_refiling_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_one_year_limit_and_refiling_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_one_year_limit_and_refiling_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_one_year_limit_and_refiling_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_non_conformity_stop_notice_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_non_conformity_stop_notice_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_non_conformity_stop_notice_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_non_conformity_stop_notice_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art17_non_conformity_stop_notice_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art18_registered_scope_duty_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art18_registered_scope_duty_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art18_registered_scope_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art18_registered_scope_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art18_registered_scope_duty_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art18_branch_prohibition_with_exception_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art18_branch_prohibition_with_exception_components_distinct"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art18_branch_prohibition_with_exception_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art18_branch_prohibition_with_exception_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art19_annual_plan_filing_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art19_annual_plan_filing_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art19_annual_plan_filing_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art19_annual_plan_filing_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art19_annual_plan_filing_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art19_plan_adjustment_filing_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art19_plan_adjustment_filing_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art19_plan_adjustment_filing_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art19_plan_adjustment_filing_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art19_plan_adjustment_filing_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art20_no_unlawful_conditions_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art20_no_unlawful_conditions_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art20_no_unlawful_conditions_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art20_no_unlawful_conditions_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art20_no_unlawful_conditions_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_funding_sources_definition_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_funding_sources_definition_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_funding_sources_definition_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_funding_sources_definition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_funding_sources_definition_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_other_funds_prohibition_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_other_funds_prohibition_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_other_funds_prohibition_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_other_funds_prohibition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_other_funds_prohibition_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_fundraising_prohibition_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_fundraising_prohibition_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_fundraising_prohibition_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_fundraising_prohibition_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art21_fundraising_prohibition_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art25_foreign_exchange_compliance_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art25_foreign_exchange_compliance_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art25_foreign_exchange_compliance_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art25_foreign_exchange_compliance_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art25_foreign_exchange_compliance_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "26",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art26_tax_duties_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "26",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art26_tax_duties_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "26",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art26_tax_duties_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "26",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art26_tax_duties_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "26",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art26_tax_duties_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "27",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art27_staff_employment_filing_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "27",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art27_staff_employment_filing_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "27",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art27_staff_employment_filing_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "27",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art27_staff_employment_filing_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "27",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art27_staff_employment_filing_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art28_membership_prohibition_with_exception_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art28_membership_prohibition_with_exception_components_distinct"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art28_membership_prohibition_with_exception_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art28_membership_prohibition_with_exception_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_chief_representative_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_chief_representative_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_chief_representative_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_chief_representative_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_chief_representative_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_representative_permission_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_representative_permission_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_representative_permission_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_representative_permission_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_representative_permission_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_disqualification_grounds_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_disqualification_grounds_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_disqualification_grounds_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_disqualification_grounds_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art29_disqualification_grounds_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art30_filed_name_duty_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art30_filed_name_duty_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art30_filed_name_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art30_filed_name_duty_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art30_filed_name_duty_provision_article"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art30_post_activity_report_states"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art30_post_activity_report_established_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art30_post_activity_report_negated_iff"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art30_post_activity_report_gate_undetermined_witness"
+  },
+  {
+    "law_id": "cn_06_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms",
+    "theorem": "CnLaw.Semantics.Social.ForeignNgo.RegistrationAndActivityNorms.art30_post_activity_report_provision_article"
+  }
+]
