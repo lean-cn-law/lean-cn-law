@@ -17,8 +17,8 @@ Article 88 of the Criminal Law provides: after the people's procuratorate, publi
 
 ## Examples and boundaries
 
-- Para. 1: after filing or acceptance and evading investigation or trial → established; any element negated → negated; an undetermined element → undetermined.
-- Para. 2: victim complains within the limitation period and should file but does not → established; any element negated → negated; an undetermined element → undetermined.
+- Para. 1: after filing or acceptance and evading investigation or trial → established; any element negated → negated; with no element negated, an undetermined element → undetermined.
+- Para. 2: victim complains within the limitation period and should file but does not → established; any element negated → negated; with no element negated, an undetermined element → undetermined.
 
 ## Questions for legal review
 
