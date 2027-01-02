@@ -18,7 +18,7 @@ Article 29 of the Red Cross Law defines the fundamental principles of the Intern
 
 ## Examples and boundaries
 
-- Holds when both requirements in each paragraph hold; negated when either is negated; undetermined when partly undetermined.
+- Holds when both requirements in each paragraph hold; negated when either is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
