@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_02_005",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.PublicOffice.NationalityRenunciationEffect",
+    "theorem": "CnLaw.Semantics.Constitutional.PublicOffice.NationalityRenunciationEffect.art11_renunciation_effect_iff"
+  }
+]
