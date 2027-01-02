@@ -17,7 +17,7 @@ Article 2 of the Intangible Cultural Heritage Law defines intangible cultural he
 
 ## Examples and boundaries
 
-- Each paragraph holds when all its conjunctive requirements hold; negated when any is negated; undetermined when partly undetermined.
+- Each paragraph holds when all its conjunctive requirements hold; negated when any is negated; undetermined when the rest hold and some condition is undetermined.
 
 ## Questions for legal review
 
